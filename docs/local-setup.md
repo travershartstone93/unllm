@@ -57,6 +57,16 @@ cat "$work/run/result.json"
 
 On acceptance, `$work/run/project/converter` takes an input JPG and a fresh destination PDF path. For PDF text and JPEG extraction, use that task’s English request and `CHECK_CASE=B`. The evaluator chooses the fixtures. `BRICK_EDITOR=off` measures assembly with editing disabled. [Runner stages and provider order](../experiments/boilerplate/integrated/README.md)
 
+## Use the staged DuckDB row bricks
+
+After setting the pilot environment above, select the 104-card bundle for the shell running the pilot.
+
+```sh
+export BRICK_COMPONENT_CATALOG="$CORPUS_ROOT/experiments/brick-miner/mined-rows-3ej65t4_/run-1/bundle"
+```
+
+The runner finds the bundle's pkg-config files automatically. Generated executables link to its DuckDB runtime, so the bundle must remain accessible when running them. Unset `BRICK_COMPONENT_CATALOG` to return to the active USB release.
+
 ## Pilot evidence on disk
 
 The [experiment log](EXPERIMENT_LOG.md) records results in Git. Some entries also link to raw artifacts kept on the research volume. Resolve the following paths relative to `CORPUS_ROOT`.

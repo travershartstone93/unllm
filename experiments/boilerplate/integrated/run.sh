@@ -20,10 +20,16 @@ if [[ ! -v BRICK_COMPONENT_CATALOG && -f $root/boilerplate/active/providers/cont
 elif [[ ${BRICK_COMPONENT_CATALOG:-} == off ]]; then
     unset BRICK_COMPONENT_CATALOG
 fi
+if [[ -n ${BRICK_COMPONENT_CATALOG:-} ]]; then
+    BRICK_COMPONENT_CATALOG=$(realpath -m "$BRICK_COMPONENT_CATALOG")
+    for pc_dir in "$BRICK_COMPONENT_CATALOG"/runtime/*/lib/pkgconfig; do
+        [[ ! -d $pc_dir ]] || export PKG_CONFIG_PATH="$pc_dir${PKG_CONFIG_PATH:+:$PKG_CONFIG_PATH}"
+    done
+fi
 b16="$root/experiments/boilerplate-B16"; b19="$root/experiments/boilerplate-B19"
 cd "$run"
 status() { jq -cn --arg stage "$1" --arg detail "$2" '{stage:$stage,detail:$detail}' >> steps.jsonl; }
-call_model() { bash "$here/opencode-call.sh" "calls/$1"; }
+call_model() { bash "$here/opencode-call.sh" "calls/$1" "$run/calls/service-recovery"; }
 # A provider bundle needs one interpretation shared by lookup, picking and planning.
 combined=false
 if [[ -f ${BRICK_COMPONENT_CATALOG:-}/providers/contracts.json && -z $interpreted_requirements ]]; then combined=true; fi
@@ -195,6 +201,12 @@ if [[ -f components/helpers.json ]]; then
     if [[ -f $BRICK_COMPONENT_CATALOG/providers/contracts.json ]]; then
         status provider_plan started
         "$here/provider-stage.sh" "$BRICK_COMPONENT_CATALOG"
+        if jq -e '(.interpretation_errors|length)>0' components/emission.json >/dev/null; then
+            jq '{passed:false,completed_at:"invalid_interpretation",stage5_used:false,
+                interpretation_errors}' components/emission.json > result.json
+            status failed invalid_interpretation
+            exit 2
+        fi
     else
         component_emitter=${COMPONENT_EMITTER:-"$(dirname "$PICKER")/brick-component-emit"}
         if [[ -z ${COMPONENT_EMITTER:-} && ! -x $component_emitter ]]; then
@@ -251,7 +263,7 @@ build_program() {
     mapfile -t packages < project/packages.txt
     local result=""
     if (( ${#packages[@]} )); then result=$(pkg-config --cflags --libs "${packages[@]}") || return 1; fi
-    read -r -a flags <<< "$result"
+    mapfile -d '' -t flags < <(xargs -r printf '%s\0' <<< "$result")
     rm -f "$target"
     c++ -std=c++17 -fPIC -O2 -Ibricks "$target.cpp" -o "$target" "${flags[@]}"
 }
@@ -280,7 +292,7 @@ else
     mapfile -t packages < project/packages.txt
     cflags=""
     if (( ${#packages[@]} )); then cflags=$(pkg-config --cflags "${packages[@]}") || cflags=""; fi
-    read -r -a flags <<< "$cflags"
+    mapfile -d '' -t flags < <(xargs -r printf '%s\0' <<< "$cflags")
     if "$b19/compiler-repair" project/converter.cpp project/fixed.cpp -std=c++17 "-resource-dir=$(clang -print-resource-dir)" -Ibricks "${flags[@]}" 2> fixit.log; then
         cp project/converter.cpp before-fixit.cpp
         if build_program project/fixed > fixit-build.log 2>&1; then
@@ -290,12 +302,6 @@ else
             assess_candidate fixit compiler_fixit false
         fi
     fi
-fi
-if [[ -f components/emission.json ]] && jq -e '(.interpretation_errors|length)>0' components/emission.json >/dev/null; then
-    jq '{passed:false,completed_at:"invalid_interpretation",stage5_used:false,
-        interpretation_errors}' components/emission.json > result.json
-    status failed invalid_interpretation
-    exit 2
 fi
 if [[ -n $learning_client && -f components/typed-gaps.json ]] && (( gaps == 1 )); then
     status brick_learning attempted

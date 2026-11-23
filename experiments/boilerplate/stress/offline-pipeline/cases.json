@@ -1,0 +1,739 @@
+[
+  {
+    "id": "order-a",
+    "request": "From a text file, sort the lines, then take the first 2. Write a text file.",
+    "input": "text/plain",
+    "roles": [
+      {
+        "operations": [
+          [
+            "sort_lines",
+            {}
+          ],
+          [
+            "first_items",
+            {
+              "count": 2
+            }
+          ]
+        ],
+        "format": "text/plain",
+        "from": "input"
+      }
+    ],
+    "dev": [
+      [
+        "a",
+        "b"
+      ]
+    ],
+    "held": [
+      [
+        [
+          "a",
+          "a"
+        ]
+      ],
+      [
+        [
+          "a",
+          "é"
+        ]
+      ],
+      [
+        []
+      ]
+    ]
+  },
+  {
+    "id": "order-b",
+    "request": "From a text file, take the first 2 lines, then sort them. Write a text file.",
+    "input": "text/plain",
+    "roles": [
+      {
+        "operations": [
+          [
+            "first_items",
+            {
+              "count": 2
+            }
+          ],
+          [
+            "sort_lines",
+            {}
+          ]
+        ],
+        "format": "text/plain",
+        "from": "input"
+      }
+    ],
+    "dev": [
+      [
+        "a",
+        "b"
+      ]
+    ],
+    "held": [
+      [
+        [
+          "a",
+          "z"
+        ]
+      ],
+      [
+        [
+          "a",
+          "é"
+        ]
+      ],
+      [
+        []
+      ]
+    ]
+  },
+  {
+    "id": "before",
+    "request": "From a text file, before taking the first two lines, sort them. Write a text file.",
+    "input": "text/plain",
+    "roles": [
+      {
+        "operations": [
+          [
+            "sort_lines",
+            {}
+          ],
+          [
+            "first_items",
+            {
+              "count": 2
+            }
+          ]
+        ],
+        "format": "text/plain",
+        "from": "input"
+      }
+    ],
+    "dev": [
+      [
+        "a",
+        "b"
+      ]
+    ],
+    "held": [
+      [
+        [
+          "a",
+          "a"
+        ]
+      ],
+      [
+        [
+          "a",
+          "é"
+        ]
+      ],
+      [
+        []
+      ]
+    ]
+  },
+  {
+    "id": "counts-a",
+    "request": "From a text file, take the first 3 lines, then take the last 1. Write a text file.",
+    "input": "text/plain",
+    "roles": [
+      {
+        "operations": [
+          [
+            "first_items",
+            {
+              "count": 3
+            }
+          ],
+          [
+            "last_items",
+            {
+              "count": 1
+            }
+          ]
+        ],
+        "format": "text/plain",
+        "from": "input"
+      }
+    ],
+    "dev": [
+      [
+        "a"
+      ]
+    ],
+    "held": [
+      [
+        [
+          "z"
+        ]
+      ],
+      [
+        [
+          "é"
+        ]
+      ],
+      [
+        []
+      ]
+    ]
+  },
+  {
+    "id": "counts-b",
+    "request": "From a text file, take the first 1 line, then take the last 3. Write a text file.",
+    "input": "text/plain",
+    "roles": [
+      {
+        "operations": [
+          [
+            "first_items",
+            {
+              "count": 1
+            }
+          ],
+          [
+            "last_items",
+            {
+              "count": 3
+            }
+          ]
+        ],
+        "format": "text/plain",
+        "from": "input"
+      }
+    ],
+    "dev": [
+      [
+        "b"
+      ]
+    ],
+    "held": [
+      [
+        [
+          "z"
+        ]
+      ],
+      [
+        [
+          "é"
+        ]
+      ],
+      [
+        []
+      ]
+    ]
+  },
+  {
+    "id": "commute-a",
+    "request": "From a text file, sort the lines and remove duplicate lines. Write a text file.",
+    "input": "text/plain",
+    "roles": [
+      {
+        "operations": [
+          [
+            "sort_lines",
+            {}
+          ],
+          [
+            "unique_lines",
+            {}
+          ]
+        ],
+        "format": "text/plain",
+        "from": "input"
+      }
+    ],
+    "dev": [
+      [
+        "a",
+        "b"
+      ]
+    ],
+    "held": [
+      [
+        [
+          "a",
+          "b",
+          "z"
+        ]
+      ],
+      [
+        [
+          "a",
+          "é"
+        ]
+      ],
+      [
+        []
+      ]
+    ],
+    "equivalents": [
+      [
+        {
+          "operations": [
+            [
+              "unique_lines",
+              {}
+            ],
+            [
+              "sort_lines",
+              {}
+            ]
+          ],
+          "format": "text/plain",
+          "from": "input"
+        }
+      ],
+      [
+        {
+          "operations": [
+            [
+              "sort_lines",
+              {}
+            ],
+            [
+              "adjacent_unique",
+              {}
+            ]
+          ],
+          "format": "text/plain",
+          "from": "input"
+        }
+      ]
+    ]
+  },
+  {
+    "id": "commute-b",
+    "request": "From a text file, remove duplicate lines and sort the lines. Write a text file.",
+    "input": "text/plain",
+    "roles": [
+      {
+        "operations": [
+          [
+            "unique_lines",
+            {}
+          ],
+          [
+            "sort_lines",
+            {}
+          ]
+        ],
+        "format": "text/plain",
+        "from": "input"
+      }
+    ],
+    "dev": [
+      [
+        "a",
+        "b"
+      ]
+    ],
+    "held": [
+      [
+        [
+          "a",
+          "b",
+          "z"
+        ]
+      ],
+      [
+        [
+          "a",
+          "é"
+        ]
+      ],
+      [
+        []
+      ]
+    ],
+    "equivalents": [
+      [
+        {
+          "operations": [
+            [
+              "sort_lines",
+              {}
+            ],
+            [
+              "unique_lines",
+              {}
+            ]
+          ],
+          "format": "text/plain",
+          "from": "input"
+        }
+      ],
+      [
+        {
+          "operations": [
+            [
+              "sort_lines",
+              {}
+            ],
+            [
+              "adjacent_unique",
+              {}
+            ]
+          ],
+          "format": "text/plain",
+          "from": "input"
+        }
+      ]
+    ]
+  },
+  {
+    "id": "adjacent",
+    "request": "From a text file, collapse adjacent equal lines. Write a text file.",
+    "input": "text/plain",
+    "roles": [
+      {
+        "operations": [
+          [
+            "adjacent_unique",
+            {}
+          ]
+        ],
+        "format": "text/plain",
+        "from": "input"
+      }
+    ],
+    "dev": [
+      [
+        "b",
+        "a"
+      ]
+    ],
+    "held": [
+      [
+        [
+          "z",
+          "a",
+          "z",
+          "b",
+          "a"
+        ]
+      ],
+      [
+        [
+          "é",
+          "a",
+          "é"
+        ]
+      ],
+      [
+        []
+      ]
+    ],
+    "variant": "adjacent"
+  },
+  {
+    "id": "literal",
+    "request": "From a text file, keep lines containing 'z', then take the first 1. Write a text file.",
+    "input": "text/plain",
+    "roles": [
+      {
+        "operations": [
+          [
+            "matching_lines",
+            {
+              "needle": "z"
+            }
+          ],
+          [
+            "first_items",
+            {
+              "count": 1
+            }
+          ]
+        ],
+        "format": "text/plain",
+        "from": "input"
+      }
+    ],
+    "dev": [
+      []
+    ],
+    "held": [
+      [
+        [
+          "z"
+        ]
+      ],
+      [
+        []
+      ],
+      [
+        []
+      ]
+    ]
+  },
+  {
+    "id": "directory",
+    "request": "From a directory, list direct regular files. Write a JSON array.",
+    "input": "inode/directory",
+    "roles": [
+      {
+        "operations": [
+          [
+            "file_names",
+            {}
+          ]
+        ],
+        "format": "application/json",
+        "from": "input"
+      }
+    ],
+    "dev": [
+      [
+        "one"
+      ]
+    ],
+    "held": [
+      [
+        [
+          "a",
+          "z"
+        ]
+      ],
+      [
+        [
+          "é"
+        ]
+      ],
+      [
+        []
+      ]
+    ]
+  },
+  {
+    "id": "database",
+    "request": "From a SQLite database, list view names. Write a JSON array.",
+    "input": "application/vnd.sqlite3",
+    "roles": [
+      {
+        "operations": [
+          [
+            "database_views",
+            {}
+          ]
+        ],
+        "format": "application/json",
+        "from": "input"
+      }
+    ],
+    "dev": [
+      [
+        "v"
+      ]
+    ],
+    "held": [
+      [
+        [
+          "alpha",
+          "omega"
+        ]
+      ],
+      [
+        [
+          "only"
+        ]
+      ],
+      [
+        []
+      ]
+    ]
+  },
+  {
+    "id": "keys",
+    "request": "From a JSON object, list the object keys. Write a text file.",
+    "input": "application/json",
+    "roles": [
+      {
+        "operations": [
+          [
+            "object_keys",
+            {}
+          ]
+        ],
+        "format": "text/plain",
+        "from": "input"
+      }
+    ],
+    "dev": [
+      [
+        "one"
+      ]
+    ],
+    "held": [
+      [
+        [
+          "a",
+          "z"
+        ]
+      ],
+      [
+        [
+          "é"
+        ]
+      ],
+      [
+        []
+      ]
+    ]
+  },
+  {
+    "id": "dependent",
+    "request": "From a text file, sort the lines into the first text output; from that output, take the first 1 line into the second text output.",
+    "input": "text/plain",
+    "roles": [
+      {
+        "operations": [
+          [
+            "sort_lines",
+            {}
+          ]
+        ],
+        "format": "text/plain",
+        "from": "input"
+      },
+      {
+        "operations": [
+          [
+            "first_items",
+            {
+              "count": 1
+            }
+          ]
+        ],
+        "format": "text/plain",
+        "from": "r1"
+      }
+    ],
+    "dev": [
+      [
+        "a",
+        "b"
+      ],
+      [
+        "a"
+      ]
+    ],
+    "held": [
+      [
+        [
+          "a",
+          "a",
+          "b",
+          "z",
+          "z"
+        ],
+        [
+          "a"
+        ]
+      ],
+      [
+        [
+          "a",
+          "é",
+          "é"
+        ],
+        [
+          "a"
+        ]
+      ],
+      [
+        [],
+        []
+      ]
+    ]
+  },
+  {
+    "id": "independent",
+    "request": "From a text file, sort the lines into the first text output; from the original input, take the first 1 line into the second text output.",
+    "input": "text/plain",
+    "roles": [
+      {
+        "operations": [
+          [
+            "sort_lines",
+            {}
+          ]
+        ],
+        "format": "text/plain",
+        "from": "input"
+      },
+      {
+        "operations": [
+          [
+            "first_items",
+            {
+              "count": 1
+            }
+          ]
+        ],
+        "format": "text/plain",
+        "from": "input"
+      }
+    ],
+    "dev": [
+      [
+        "a",
+        "b"
+      ],
+      [
+        "b"
+      ]
+    ],
+    "held": [
+      [
+        [
+          "a",
+          "a",
+          "b",
+          "z",
+          "z"
+        ],
+        [
+          "z"
+        ]
+      ],
+      [
+        [
+          "a",
+          "é",
+          "é"
+        ],
+        [
+          "é"
+        ]
+      ],
+      [
+        [],
+        []
+      ]
+    ]
+  },
+  {
+    "id": "ambiguous",
+    "request": "From a text file, take the first few lines. Write a text file.",
+    "input": "text/plain",
+    "roles": [],
+    "dev": [],
+    "held": [],
+    "status": "clarify",
+    "missing": "count"
+  },
+  {
+    "id": "outside",
+    "request": "From a text file, translate the lines into Finnish. Write a text file.",
+    "input": "text/plain",
+    "roles": [],
+    "dev": [],
+    "held": [],
+    "status": "unsupported"
+  }
+]

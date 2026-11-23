@@ -3,15 +3,19 @@
 set -euo pipefail
 here=$(cd "$(dirname "$0")" && pwd)
 call=$(realpath -e "${1:?Supply the stage call directory}")
+recovery=${2:-$call/service-recovery}
+service_state=${XDG_STATE_HOME:-$HOME/.local/state}/opencode
 command -v opencode >/dev/null
 mkdir -p "$call/empty" "$call/attempts"
 cd "$call/empty"
 prompt=$(<"$call/prompt.txt")
 models=(opencode/big-pickle opencode/iceman-free)
 quota_limited=false
-for ((index=0; index<${#models[@]}; index++)); do
+attempt_count=0
+for ((index=0; index<${#models[@]}; )); do
     model=${models[index]}
-    attempt="attempts/$((index + 1))"
+    attempt_count=$((attempt_count + 1))
+    attempt="attempts/$attempt_count"
     mkdir "$call/$attempt"
     printf '%s\n' "$model" > "$call/$attempt/model.txt"
     for file in model.txt events.jsonl stderr.txt; do
@@ -19,11 +23,14 @@ for ((index=0; index<${#models[@]}; index++)); do
     done
     rc=0
     if [[ $model == opencode/* ]]; then
-        OPENCODE_CONFIG_CONTENT='{"permission":{"*":"deny"}}' timeout 480 opencode run \
+        # A restart takes the exclusive lock on this same stable directory.
+        gate=()
+        if [[ -d $service_state ]] && command -v flock >/dev/null; then
+            gate=(flock --shared --close "$service_state")
+        fi
+        previous_pid=$(jq -er '.pid | numbers' "$service_state/service.json" 2>/dev/null) || previous_pid=
+        OPENCODE_CONFIG_CONTENT='{"permission":{"*":"deny"}}' "${gate[@]}" timeout 480 opencode run \
             --model "$model" --format json "$prompt" > "$call/events.jsonl" 2> "$call/stderr.txt" || rc=$?
-        if jq -es 'any(.[]; .type=="error" and
-            ((.error.status // .error.data.statusCode | tostring)=="429" or .error.type=="provider.quota"))' \
-            "$call/events.jsonl" >/dev/null 2>&1; then quota_limited=true; fi
     else
         bash "$here/anonymous-call.sh" "$model" "$call" "$call/$attempt" \
             > "$call/events.jsonl" 2> "$call/stderr.txt" || rc=$?
@@ -51,6 +58,22 @@ for ((index=0; index<${#models[@]}; index++)); do
         exit 0
     fi
 
+    if [[ $model == opencode/* ]] && jq -es 'any(.[]; .type=="error" and
+        ((.error.status // .error.data.statusCode | tostring)=="429" or .error.type=="provider.quota"))' \
+        "$call/events.jsonl" >/dev/null 2>&1; then
+        quota_limited=true
+        if mkdir -- "$recovery" 2>/dev/null; then
+            printf '%s\n' "$call/$attempt" > "$recovery/trigger.txt"
+            if [[ -d $service_state ]] && flock --exclusive --nonblock --conflict-exit-code 75 --close "$service_state" \
+                bash "$here/opencode-restart.sh" "$service_state" "$previous_pid" > "$recovery/restart.log" 2>&1; then
+                echo retry_same_model > "$recovery/result.txt"
+                continue
+            elif (( $? == 75 )); then
+                echo "Another pipeline call holds the service lock." > "$recovery/restart.log"
+            fi
+            echo continue_fallback > "$recovery/result.txt"
+        fi
+    fi
     if (( index == 1 )); then
         # Ask for the list only after both preferred models have failed.
         if timeout 30 opencode models > "$call/available-models.txt" 2> "$call/model-list.stderr.txt"; then
@@ -61,6 +84,7 @@ for ((index=0; index<${#models[@]}; index++)); do
     if [[ $model == opencode/* && $quota_limited == true ]] && (( index + 1 == ${#models[@]} )); then
         models+=(ovhcloud/gpt-oss-120b aihorde/Qwen/Qwen3.8-Flash-Next)
     fi
+    index=$((index + 1))
 done
-echo "No usable response from ${#models[@]} hosted model attempts. See $call/attempts." >&2
+echo "No usable response from $attempt_count hosted model attempts. See $call/attempts." >&2
 exit 1

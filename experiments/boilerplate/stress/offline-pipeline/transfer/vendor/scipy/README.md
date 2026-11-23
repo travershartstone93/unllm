@@ -1,0 +1,1 @@
+These two unmodified C++ solver files come from the rectangular linear assignment implementation in SciPy v1.15.3. The original license notices are retained in both files. The candidate links this implementation directly. [Upstream source](https://github.com/scipy/scipy/tree/v1.15.3/scipy/optimize/rectangular_lsap)

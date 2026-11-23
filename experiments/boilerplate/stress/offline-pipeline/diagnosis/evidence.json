@@ -1,0 +1,633 @@
+{
+  "b38_evidence_sha256": "92e7d36790ec86e1c53154d2db5b18c0b6d39d15ac86223b703ecd307d527290",
+  "interpreter_sha256": "2d4c489b0d3853b555fb2ab91ad64e2cddefcbb1ff636ddf034bead14f37ecad",
+  "probe_sha256": "0332c5114aa058cddb62d8256e94207a5022f88b17e77e95d3dd9a6a3c193c26",
+  "historical": [
+    {
+      "id": "transfer",
+      "artifact": "cli",
+      "trace_sha256": "4ea6a17e3a26e65368324905ec95460a65ab3d66e1f175c0eb6e1d1208f5cd92",
+      "delivered": false,
+      "reference": [
+        [
+          "byte_lengths",
+          {}
+        ]
+      ],
+      "inferred_output": "text/plain",
+      "reference_output": "application/json",
+      "ports_correct": false,
+      "clauses": 3,
+      "reference_length": 1,
+      "all_names_in_shortlist": true,
+      "all_names_in_clause_options": true,
+      "required_fields": 0,
+      "complete_bindings_available": true,
+      "exact_rank": null,
+      "same_bag": [],
+      "recoverable": {
+        "original": false,
+        "binding": false,
+        "order": false,
+        "both": false
+      }
+    },
+    {
+      "id": "groups",
+      "artifact": "cli",
+      "trace_sha256": "e9b6596fac604103d72e66399be73925ce93953c79c0fc1dd65ed4e1a5a53a27",
+      "delivered": false,
+      "reference": [
+        [
+          "nested_lists",
+          {}
+        ],
+        [
+          "reverse_order",
+          {}
+        ]
+      ],
+      "inferred_output": "text/plain",
+      "reference_output": "application/json",
+      "ports_correct": false,
+      "clauses": 3,
+      "reference_length": 2,
+      "all_names_in_shortlist": true,
+      "all_names_in_clause_options": true,
+      "required_fields": 0,
+      "complete_bindings_available": true,
+      "exact_rank": null,
+      "same_bag": [],
+      "recoverable": {
+        "original": false,
+        "binding": false,
+        "order": false,
+        "both": false
+      }
+    },
+    {
+      "id": "build",
+      "artifact": "cli",
+      "trace_sha256": "c7dfba1890e62f9ad48f16b20b797239f1678117c662ce72d964e72264f8fb98",
+      "delivered": true,
+      "reference": [
+        [
+          "parallel_layers",
+          {}
+        ]
+      ],
+      "inferred_output": "application/json",
+      "reference_output": "application/json",
+      "ports_correct": true,
+      "clauses": 1,
+      "reference_length": 1,
+      "all_names_in_shortlist": true,
+      "all_names_in_clause_options": true,
+      "required_fields": 0,
+      "complete_bindings_available": true,
+      "exact_rank": 1,
+      "same_bag": [
+        {
+          "rank": 1,
+          "operations": [
+            "parallel_layers"
+          ]
+        }
+      ],
+      "recoverable": {
+        "original": true,
+        "binding": true,
+        "order": true,
+        "both": true
+      }
+    },
+    {
+      "id": "finance",
+      "artifact": "cli",
+      "trace_sha256": "4824b8ed2654b4227f5d9a9d6f2094b90742deeffa796e6805b0fd6fab855ee8",
+      "delivered": false,
+      "reference": [
+        [
+          "unmatched_opposites",
+          {
+            "reference_column": 1,
+            "amount_column": 2,
+            "side_column": 0,
+            "first_side": "book"
+          }
+        ]
+      ],
+      "inferred_output": "text/plain",
+      "reference_output": "application/json",
+      "ports_correct": false,
+      "clauses": 3,
+      "reference_length": 1,
+      "all_names_in_shortlist": true,
+      "all_names_in_clause_options": true,
+      "required_fields": 4,
+      "complete_bindings_available": false,
+      "exact_rank": null,
+      "same_bag": [],
+      "recoverable": {
+        "original": false,
+        "binding": false,
+        "order": false,
+        "both": false
+      }
+    },
+    {
+      "id": "gzip",
+      "artifact": "cli",
+      "trace_sha256": "e7b35821047c0586baefdf1afcae9190dce087a0f822ffb7fe85dd4edc45a85b",
+      "delivered": false,
+      "reference": [
+        [
+          "original_bytes",
+          {}
+        ]
+      ],
+      "inferred_output": "text/plain",
+      "reference_output": "application/octet-stream",
+      "ports_correct": false,
+      "clauses": 4,
+      "reference_length": 1,
+      "all_names_in_shortlist": true,
+      "all_names_in_clause_options": true,
+      "required_fields": 0,
+      "complete_bindings_available": true,
+      "exact_rank": null,
+      "same_bag": [],
+      "recoverable": {
+        "original": false,
+        "binding": false,
+        "order": false,
+        "both": false
+      }
+    },
+    {
+      "id": "inventory",
+      "artifact": "cli",
+      "trace_sha256": "1d0a897b646ba98507198e86bef5969c398a50a57833924f5047ac7d23c5e247",
+      "delivered": false,
+      "reference": [
+        [
+          "threshold_entries",
+          {
+            "key_column": 0,
+            "value_column": 1,
+            "trigger": "le",
+            "threshold": 2,
+            "reset": "ge",
+            "reset_threshold": 5,
+            "emit": [
+              "key"
+            ]
+          }
+        ]
+      ],
+      "inferred_output": "application/json",
+      "reference_output": "application/json",
+      "ports_correct": true,
+      "clauses": 3,
+      "reference_length": 1,
+      "all_names_in_shortlist": true,
+      "all_names_in_clause_options": true,
+      "required_fields": 7,
+      "complete_bindings_available": false,
+      "exact_rank": null,
+      "same_bag": [],
+      "recoverable": {
+        "original": false,
+        "binding": false,
+        "order": false,
+        "both": false
+      }
+    },
+    {
+      "id": "lines",
+      "artifact": "cli",
+      "trace_sha256": "89a1ff6dc03a1b490de91457f915d62ce3782736d2725cdb0c1212851b77af92",
+      "delivered": false,
+      "reference": [
+        [
+          "trim_lines",
+          {}
+        ],
+        [
+          "nonempty_lines",
+          {}
+        ],
+        [
+          "sort_lines",
+          {}
+        ]
+      ],
+      "inferred_output": "text/plain",
+      "reference_output": "text/plain",
+      "ports_correct": true,
+      "clauses": 3,
+      "reference_length": 3,
+      "all_names_in_shortlist": true,
+      "all_names_in_clause_options": true,
+      "required_fields": 0,
+      "complete_bindings_available": true,
+      "exact_rank": null,
+      "same_bag": [
+        {
+          "rank": 11,
+          "operations": [
+            "nonempty_lines",
+            "trim_lines",
+            "sort_lines"
+          ]
+        },
+        {
+          "rank": 12,
+          "operations": [
+            "sort_lines",
+            "trim_lines",
+            "nonempty_lines"
+          ]
+        },
+        {
+          "rank": 13,
+          "operations": [
+            "trim_lines",
+            "sort_lines",
+            "nonempty_lines"
+          ]
+        }
+      ],
+      "recoverable": {
+        "original": false,
+        "binding": false,
+        "order": true,
+        "both": true
+      }
+    },
+    {
+      "id": "queue",
+      "artifact": "header",
+      "trace_sha256": "e4198def4f13b15b5a4bfc22abd65d7e22934fc77aa1063ed29a7f9d7cfef956",
+      "delivered": false
+    },
+    {
+      "id": "sensors",
+      "artifact": "cli",
+      "trace_sha256": "c6a8c77d181154a72e622598c1a7e521fc20b5a6604084aba1b91e0ef5fe1cf4",
+      "delivered": false,
+      "reference": [
+        [
+          "threshold_entries",
+          {
+            "key_column": 0,
+            "value_column": 1,
+            "trigger": "ge",
+            "threshold": 30,
+            "reset": "le",
+            "reset_threshold": 25,
+            "emit": [
+              "row_number"
+            ]
+          }
+        ]
+      ],
+      "inferred_output": "application/json",
+      "reference_output": "application/json",
+      "ports_correct": true,
+      "clauses": 2,
+      "reference_length": 1,
+      "all_names_in_shortlist": true,
+      "all_names_in_clause_options": true,
+      "required_fields": 7,
+      "complete_bindings_available": false,
+      "exact_rank": null,
+      "same_bag": [],
+      "recoverable": {
+        "original": false,
+        "binding": false,
+        "order": false,
+        "both": false
+      }
+    },
+    {
+      "id": "create",
+      "artifact": "cli",
+      "trace_sha256": "7e96b6bb763ec5a7075cfe7dd263ce951f649f607f20204ff2b3baa5abbf47b4",
+      "delivered": false,
+      "reference": [
+        [
+          "reverse_order",
+          {}
+        ]
+      ],
+      "inferred_output": "text/uri-list",
+      "reference_output": "application/json",
+      "ports_correct": false,
+      "clauses": 1,
+      "reference_length": 1,
+      "all_names_in_shortlist": true,
+      "all_names_in_clause_options": false,
+      "required_fields": 0,
+      "complete_bindings_available": false,
+      "exact_rank": null,
+      "same_bag": [],
+      "recoverable": {
+        "original": false,
+        "binding": false,
+        "order": false,
+        "both": false
+      }
+    }
+  ],
+  "probes": [
+    {
+      "id": "count-a",
+      "axis": "binding",
+      "clauses": 1,
+      "status": "ok",
+      "correct": true,
+      "bindings": [
+        {
+          "count": 4
+        }
+      ]
+    },
+    {
+      "id": "count-b",
+      "axis": "binding",
+      "clauses": 1,
+      "status": "ok",
+      "correct": true,
+      "bindings": [
+        {
+          "count": 7
+        }
+      ]
+    },
+    {
+      "id": "substring-a",
+      "axis": "binding",
+      "clauses": 1,
+      "status": "ok",
+      "correct": true,
+      "bindings": [
+        {
+          "needle": "ivy"
+        }
+      ]
+    },
+    {
+      "id": "substring-b",
+      "axis": "binding",
+      "clauses": 1,
+      "status": "ok",
+      "correct": true,
+      "bindings": [
+        {
+          "needle": "ash"
+        }
+      ]
+    },
+    {
+      "id": "alert-a",
+      "axis": "binding",
+      "clauses": 2,
+      "status": "clarify",
+      "correct": false,
+      "bindings": [
+        {},
+        {}
+      ]
+    },
+    {
+      "id": "alert-b",
+      "axis": "binding",
+      "clauses": 2,
+      "status": "clarify",
+      "correct": false,
+      "bindings": [
+        {},
+        {}
+      ]
+    },
+    {
+      "id": "reconcile-a",
+      "axis": "binding",
+      "clauses": 3,
+      "status": "clarify",
+      "correct": false,
+      "bindings": [
+        {},
+        {},
+        {}
+      ]
+    },
+    {
+      "id": "reconcile-b",
+      "axis": "binding",
+      "clauses": 3,
+      "status": "clarify",
+      "correct": false,
+      "bindings": [
+        {},
+        {},
+        {}
+      ]
+    },
+    {
+      "id": "order-then-a",
+      "axis": "order",
+      "clauses": 2,
+      "status": "ok",
+      "correct": true,
+      "first_eligible": [
+        "trim_lines",
+        "nonempty_lines"
+      ],
+      "correct_in_pool": true
+    },
+    {
+      "id": "order-then-b",
+      "axis": "order",
+      "clauses": 2,
+      "status": "ok",
+      "correct": true,
+      "first_eligible": [
+        "nonempty_lines",
+        "trim_lines"
+      ],
+      "correct_in_pool": true
+    },
+    {
+      "id": "order-before-a",
+      "axis": "order",
+      "clauses": 2,
+      "status": "ok",
+      "correct": true,
+      "first_eligible": [
+        "trim_lines",
+        "adjacent_unique"
+      ],
+      "correct_in_pool": true
+    },
+    {
+      "id": "order-before-b",
+      "axis": "order",
+      "clauses": 2,
+      "status": "ok",
+      "correct": true,
+      "first_eligible": [
+        "adjacent_unique",
+        "trim_lines"
+      ],
+      "correct_in_pool": true
+    },
+    {
+      "id": "order-sentence-a",
+      "axis": "order",
+      "clauses": 1,
+      "status": "ok",
+      "correct": false,
+      "first_eligible": null,
+      "correct_in_pool": false
+    },
+    {
+      "id": "order-sentence-b",
+      "axis": "order",
+      "clauses": 1,
+      "status": "ok",
+      "correct": false,
+      "first_eligible": null,
+      "correct_in_pool": false
+    },
+    {
+      "id": "order-precedence-a",
+      "axis": "order",
+      "clauses": 1,
+      "status": "ok",
+      "correct": false,
+      "first_eligible": null,
+      "correct_in_pool": false
+    },
+    {
+      "id": "order-precedence-b",
+      "axis": "order",
+      "clauses": 1,
+      "status": "ok",
+      "correct": false,
+      "first_eligible": null,
+      "correct_in_pool": false
+    }
+  ],
+  "lines_behavior": [
+    {
+      "rank": null,
+      "operations": [
+        "trim_lines",
+        "nonempty_lines",
+        "sort_lines"
+      ],
+      "stage": "deterministic",
+      "accepted_by_old_suite": true,
+      "archived_checks": {
+        "reserved": true,
+        "empty": true,
+        "missing": true
+      },
+      "extra": [
+        {
+          "ok": true,
+          "expected": "a\na\nz\n",
+          "actual": "a\na\nz\n"
+        },
+        {
+          "ok": true,
+          "expected": "a\nb\nz\n",
+          "actual": "a\nb\nz\n"
+        }
+      ]
+    },
+    {
+      "rank": 11,
+      "operations": [
+        "nonempty_lines",
+        "trim_lines",
+        "sort_lines"
+      ],
+      "stage": "deterministic",
+      "accepted_by_old_suite": true,
+      "archived_checks": {
+        "reserved": true,
+        "empty": true,
+        "missing": true
+      },
+      "extra": [
+        {
+          "ok": false,
+          "expected": "a\na\nz\n",
+          "actual": "\na\na\nz\n"
+        },
+        {
+          "ok": false,
+          "expected": "a\nb\nz\n",
+          "actual": "\na\nb\nz\n"
+        }
+      ]
+    },
+    {
+      "rank": 12,
+      "operations": [
+        "sort_lines",
+        "trim_lines",
+        "nonempty_lines"
+      ],
+      "stage": "editor_disabled",
+      "accepted_by_old_suite": false,
+      "archived_checks": {
+        "reserved": false,
+        "empty": true,
+        "missing": true
+      },
+      "extra": [
+        {
+          "ok": true,
+          "expected": "a\na\nz\n",
+          "actual": "a\na\nz\n"
+        },
+        {
+          "ok": false,
+          "expected": "a\nb\nz\n",
+          "actual": "b\na\nz\n"
+        }
+      ]
+    },
+    {
+      "rank": 13,
+      "operations": [
+        "trim_lines",
+        "sort_lines",
+        "nonempty_lines"
+      ],
+      "stage": "deterministic",
+      "accepted_by_old_suite": true,
+      "archived_checks": {
+        "reserved": true,
+        "empty": true,
+        "missing": true
+      },
+      "extra": [
+        {
+          "ok": true,
+          "expected": "a\na\nz\n",
+          "actual": "a\na\nz\n"
+        },
+        {
+          "ok": true,
+          "expected": "a\nb\nz\n",
+          "actual": "a\nb\nz\n"
+        }
+      ]
+    }
+  ]
+}

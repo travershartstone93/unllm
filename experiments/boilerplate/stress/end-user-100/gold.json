@@ -1,0 +1,3542 @@
+[
+  {
+    "id": "H001",
+    "family": "Inventory desk",
+    "prompt": "List each SKU whose most recent on-hand reading is below three. Use the last reading in file order. Alphabetize the SKUs.\n\nThe input is headerless TSV: SKU, aisle, integer on-hand quantity. Reading numbers start at one. Make a reusable C++ command-line program taking the input path followed by one output file path. Write headerless text, one result row per line with a tab between fields. For no results, write an empty array or empty text file as appropriate.",
+    "expected": {
+      "ordinary": [
+        [
+          "A",
+          "B",
+          "D",
+          "E"
+        ]
+      ],
+      "boundary": [
+        [
+          "A",
+          "C",
+          "E"
+        ]
+      ],
+      "empty": [
+        []
+      ],
+      "transfer": [
+        [
+          "r",
+          "s"
+        ]
+      ],
+      "sparse": [
+        [
+          "q"
+        ]
+      ]
+    }
+  },
+  {
+    "id": "H002",
+    "family": "Inventory desk",
+    "prompt": "I need one reorder alert per SKU when stock first reaches two or fewer. A reading of five or more rearms that SKU. Write the SKU at each alert in event order.\n\nThe input is headerless TSV: SKU, aisle, integer on-hand quantity. Reading numbers start at one. Make a reusable C++ command-line program taking the input path followed by one output file path. Write headerless text, one result row per line with a tab between fields. For no results, write an empty array or empty text file as appropriate.",
+    "expected": {
+      "ordinary": [
+        [
+          "A",
+          "C",
+          "B",
+          "A",
+          "D",
+          "E"
+        ]
+      ],
+      "boundary": [
+        [
+          "E",
+          "A",
+          "A",
+          "C"
+        ]
+      ],
+      "empty": [
+        []
+      ],
+      "transfer": [
+        [
+          "q",
+          "q",
+          "r",
+          "s"
+        ]
+      ],
+      "sparse": [
+        [
+          "q"
+        ]
+      ]
+    }
+  },
+  {
+    "id": "H003",
+    "family": "Inventory desk",
+    "prompt": "Find the biggest drop between consecutive readings for each SKU. Ignore increases and unchanged readings. List SKU and positive drop size, largest drop first, breaking ties by SKU.\n\nThe input is headerless TSV: SKU, aisle, integer on-hand quantity. Reading numbers start at one. Make a reusable C++ command-line program taking the input path followed by one output file path. Write headerless text, one result row per line with a tab between fields. For no results, write an empty array or empty text file as appropriate.",
+    "expected": {
+      "ordinary": [
+        [
+          "B\t4",
+          "A\t3"
+        ]
+      ],
+      "boundary": [
+        [
+          "A\t4",
+          "C\t4"
+        ]
+      ],
+      "empty": [
+        []
+      ],
+      "transfer": [
+        [
+          "s\t7",
+          "q\t4"
+        ]
+      ],
+      "sparse": [
+        []
+      ]
+    }
+  },
+  {
+    "id": "H004",
+    "family": "Inventory desk",
+    "prompt": "For each aisle, give me the number of distinct SKUs ever seen there and the lowest reading from that aisle, sorted by aisle name.\n\nThe input is headerless TSV: SKU, aisle, integer on-hand quantity. Reading numbers start at one. Make a reusable C++ command-line program taking the input path followed by one output file path. Write headerless text, one result row per line with a tab between fields. For no results, write an empty array or empty text file as appropriate.",
+    "expected": {
+      "ordinary": [
+        [
+          "E\t3\t0",
+          "N\t1\t2",
+          "S\t3\t0",
+          "W\t2\t2"
+        ]
+      ],
+      "boundary": [
+        [
+          "E\t2\t0",
+          "N\t1\t2",
+          "S\t2\t0",
+          "W\t1\t6"
+        ]
+      ],
+      "empty": [
+        []
+      ],
+      "transfer": [
+        [
+          "Cold\t2\t0",
+          "Up\t2\t2"
+        ]
+      ],
+      "sparse": [
+        [
+          "Cold\t1\t0"
+        ]
+      ]
+    }
+  },
+  {
+    "id": "H005",
+    "family": "Inventory desk",
+    "prompt": "Show the SKUs that have appeared in more than one aisle, with how many aisles each visited. Sort by SKU.\n\nThe input is headerless TSV: SKU, aisle, integer on-hand quantity. Reading numbers start at one. Make a reusable C++ command-line program taking the input path followed by one output file path. Write headerless text, one result row per line with a tab between fields. For no results, write an empty array or empty text file as appropriate.",
+    "expected": {
+      "ordinary": [
+        [
+          "A\t2",
+          "B\t2",
+          "C\t2"
+        ]
+      ],
+      "boundary": [
+        [
+          "A\t2",
+          "C\t2"
+        ]
+      ],
+      "empty": [
+        []
+      ],
+      "transfer": [
+        [
+          "q\t2"
+        ]
+      ],
+      "sparse": [
+        []
+      ]
+    }
+  },
+  {
+    "id": "H006",
+    "family": "Inventory desk",
+    "prompt": "Make two pick lists from the last reading for each SKU. Put zero-stock SKUs in the first file and SKUs with one or two left in the second. Alphabetize each list.\n\nThe input is headerless TSV: SKU, aisle, integer on-hand quantity. Reading numbers start at one. Make a reusable C++ command-line program taking the input path followed by the first and second output file paths in the stated order. Write both files as headerless text, one result row per line with a tab between fields. For no results, write an empty array or empty text file as appropriate.",
+    "expected": {
+      "ordinary": [
+        [
+          "B",
+          "E"
+        ],
+        [
+          "A",
+          "D"
+        ]
+      ],
+      "boundary": [
+        [
+          "C",
+          "E"
+        ],
+        [
+          "A"
+        ]
+      ],
+      "empty": [
+        [],
+        []
+      ],
+      "transfer": [
+        [
+          "r"
+        ],
+        [
+          "s"
+        ]
+      ],
+      "sparse": [
+        [
+          "q"
+        ],
+        []
+      ]
+    }
+  },
+  {
+    "id": "H007",
+    "family": "Inventory desk",
+    "prompt": "Find stale scanner repeats. When the same SKU's previous reading in its own history had the same aisle and quantity, print the current SKU and reading number. Keep file order.\n\nThe input is headerless TSV: SKU, aisle, integer on-hand quantity. Reading numbers start at one. Make a reusable C++ command-line program taking the input path followed by one output file path. Write headerless text, one result row per line with a tab between fields. For no results, write an empty array or empty text file as appropriate.",
+    "expected": {
+      "ordinary": [
+        [
+          "B\t6",
+          "A\t9"
+        ]
+      ],
+      "boundary": [
+        []
+      ],
+      "empty": [
+        []
+      ],
+      "transfer": [
+        [
+          "r\t5"
+        ]
+      ],
+      "sparse": [
+        []
+      ]
+    }
+  },
+  {
+    "id": "H008",
+    "family": "Inventory desk",
+    "prompt": "For each aisle show its two lowest distinct observed quantities, lowest first. Skip repeats and list aisles alphabetically. Print aisle and quantity.\n\nThe input is headerless TSV: SKU, aisle, integer on-hand quantity. Reading numbers start at one. Make a reusable C++ command-line program taking the input path followed by one output file path. Write headerless text, one result row per line with a tab between fields. For no results, write an empty array or empty text file as appropriate.",
+    "expected": {
+      "ordinary": [
+        [
+          "E\t0",
+          "E\t1",
+          "N\t2",
+          "N\t5",
+          "S\t0",
+          "S\t1",
+          "W\t2",
+          "W\t6"
+        ]
+      ],
+      "boundary": [
+        [
+          "E\t0",
+          "E\t1",
+          "N\t2",
+          "N\t5",
+          "S\t0",
+          "S\t4",
+          "W\t6"
+        ]
+      ],
+      "empty": [
+        []
+      ],
+      "transfer": [
+        [
+          "Cold\t0",
+          "Cold\t1",
+          "Up\t2",
+          "Up\t7"
+        ]
+      ],
+      "sparse": [
+        [
+          "Cold\t0"
+        ]
+      ]
+    }
+  },
+  {
+    "id": "H009",
+    "family": "Inventory desk",
+    "prompt": "Which SKUs recovered from zero? Write each SKU and the reading number of its first positive reading after it had reached zero. Sort by recovery reading.\n\nThe input is headerless TSV: SKU, aisle, integer on-hand quantity. Reading numbers start at one. Make a reusable C++ command-line program taking the input path followed by one output file path. Write headerless text, one result row per line with a tab between fields. For no results, write an empty array or empty text file as appropriate.",
+    "expected": {
+      "ordinary": [
+        [
+          "C\t7"
+        ]
+      ],
+      "boundary": [
+        []
+      ],
+      "empty": [
+        []
+      ],
+      "transfer": [
+        [
+          "q\t2"
+        ]
+      ],
+      "sparse": [
+        []
+      ]
+    }
+  },
+  {
+    "id": "H010",
+    "family": "Inventory desk",
+    "prompt": "Turn the scanner file into an aisle manifest. Walk the rows backwards and output each aisle the first time you encounter it in that backwards scan.\n\nThe input is headerless TSV: SKU, aisle, integer on-hand quantity. Reading numbers start at one. Make a reusable C++ command-line program taking the input path followed by one output file path. Write headerless text, one result row per line with a tab between fields. For no results, write an empty array or empty text file as appropriate.",
+    "expected": {
+      "ordinary": [
+        [
+          "W",
+          "S",
+          "N",
+          "E"
+        ]
+      ],
+      "boundary": [
+        [
+          "W",
+          "E",
+          "S",
+          "N"
+        ]
+      ],
+      "empty": [
+        []
+      ],
+      "transfer": [
+        [
+          "Up",
+          "Cold"
+        ]
+      ],
+      "sparse": [
+        [
+          "Cold"
+        ]
+      ]
+    }
+  },
+  {
+    "id": "H011",
+    "family": "Finance reconciliation",
+    "prompt": "Pair each book entry with the earliest remaining bank entry of the same reference and signed amount. Write the line numbers of all unpaired entries from either side in original order.\n\nThe input is a CSV with the header side,ref,cents. Side is book or bank; cents is a signed integer. Data row numbers start at one, excluding the header. Make a reusable C++ command-line program taking the input path followed by one output file path. Write headerless text, one result row per line with a tab between fields. For no results, write an empty array or empty text file as appropriate.",
+    "expected": {
+      "ordinary": [
+        [
+          "5",
+          "6",
+          "7",
+          "8",
+          "10",
+          "11",
+          "12",
+          "13",
+          "14"
+        ]
+      ],
+      "boundary": [
+        [
+          "3",
+          "4",
+          "5",
+          "6"
+        ]
+      ],
+      "empty": [
+        []
+      ],
+      "transfer": [
+        [
+          "3",
+          "4",
+          "5",
+          "6",
+          "7",
+          "8"
+        ]
+      ],
+      "sparse": [
+        [
+          "1"
+        ]
+      ]
+    }
+  },
+  {
+    "id": "H012",
+    "family": "Finance reconciliation",
+    "prompt": "Compare signed totals per reference. Report reference and book minus bank in cents only where the difference is nonzero. Sort by reference.\n\nThe input is a CSV with the header side,ref,cents. Side is book or bank; cents is a signed integer. Data row numbers start at one, excluding the header. Make a reusable C++ command-line program taking the input path followed by one output file path. Write headerless text, one result row per line with a tab between fields. For no results, write an empty array or empty text file as appropriate.",
+    "expected": {
+      "ordinary": [
+        [
+          "R,3\t-10",
+          "R1\t-5",
+          "R2\t5",
+          "R4\t-5",
+          "R6\t20"
+        ]
+      ],
+      "boundary": [
+        [
+          "R,3\t-10",
+          "R2\t20",
+          "R5\t-2"
+        ]
+      ],
+      "empty": [
+        []
+      ],
+      "transfer": [
+        [
+          "E,7\t7",
+          "ZZ\t6"
+        ]
+      ],
+      "sparse": [
+        [
+          "E,7\t7"
+        ]
+      ]
+    }
+  },
+  {
+    "id": "H013",
+    "family": "Finance reconciliation",
+    "prompt": "Flag duplicate bank imports. Keep the earliest bank row for each reference and signed amount, and print only the later bank row numbers in file order.\n\nThe input is a CSV with the header side,ref,cents. Side is book or bank; cents is a signed integer. Data row numbers start at one, excluding the header. Make a reusable C++ command-line program taking the input path followed by one output file path. Write headerless text, one result row per line with a tab between fields. For no results, write an empty array or empty text file as appropriate.",
+    "expected": {
+      "ordinary": [
+        [
+          "4",
+          "13"
+        ]
+      ],
+      "boundary": [
+        [
+          "4"
+        ]
+      ],
+      "empty": [
+        []
+      ],
+      "transfer": [
+        [
+          "3",
+          "6"
+        ]
+      ],
+      "sparse": [
+        []
+      ]
+    }
+  },
+  {
+    "id": "H014",
+    "family": "Finance reconciliation",
+    "prompt": "Produce a list of references present on just one side, sorted by reference. Next to each reference put the side where it was found.\n\nThe input is a CSV with the header side,ref,cents. Side is book or bank; cents is a signed integer. Data row numbers start at one, excluding the header. Make a reusable C++ command-line program taking the input path followed by one output file path. Write headerless text, one result row per line with a tab between fields. For no results, write an empty array or empty text file as appropriate.",
+    "expected": {
+      "ordinary": [
+        [
+          "R,3\tbank",
+          "R4\tbook",
+          "R6\tbank"
+        ]
+      ],
+      "boundary": [
+        [
+          "R,3\tbank",
+          "R2\tbank"
+        ]
+      ],
+      "empty": [
+        []
+      ],
+      "transfer": [
+        [
+          "T\tbook",
+          "ZZ\tbank"
+        ]
+      ],
+      "sparse": [
+        [
+          "E,7\tbank"
+        ]
+      ]
+    }
+  },
+  {
+    "id": "H015",
+    "family": "Finance reconciliation",
+    "prompt": "Write every book line number alongside its running signed book balance. Bank entries must never affect the balance. Keep file order.\n\nThe input is a CSV with the header side,ref,cents. Side is book or bank; cents is a signed integer. Data row numbers start at one, excluding the header. Make a reusable C++ command-line program taking the input path followed by one output file path. Write headerless text, one result row per line with a tab between fields. For no results, write an empty array or empty text file as appropriate.",
+    "expected": {
+      "ordinary": [
+        [
+          "1\t5",
+          "2\t10",
+          "6\t-5",
+          "8\t-10",
+          "10\t-8",
+          "11\t-6",
+          "14\t-11",
+          "15\t-7"
+        ]
+      ],
+      "boundary": [
+        [
+          "1\t4",
+          "3\t6",
+          "8\t11"
+        ]
+      ],
+      "empty": [
+        []
+      ],
+      "transfer": [
+        [
+          "2\t-7",
+          "4\t-1",
+          "7\t-1"
+        ]
+      ],
+      "sparse": [
+        []
+      ]
+    }
+  },
+  {
+    "id": "H016",
+    "family": "Finance reconciliation",
+    "prompt": "I want two lists for the auditor. First list references having any negative book entry. In the second list put references whose bank total is negative. Deduplicate and alphabetize each.\n\nThe input is a CSV with the header side,ref,cents. Side is book or bank; cents is a signed integer. Data row numbers start at one, excluding the header. Make a reusable C++ command-line program taking the input path followed by the first and second output file paths in the stated order. Write both files as headerless text, one result row per line with a tab between fields. For no results, write an empty array or empty text file as appropriate.",
+    "expected": {
+      "ordinary": [
+        [
+          "R1",
+          "R2",
+          "R4"
+        ],
+        [
+          "R2",
+          "R6"
+        ]
+      ],
+      "boundary": [
+        [],
+        [
+          "R2"
+        ]
+      ],
+      "empty": [
+        [],
+        []
+      ],
+      "transfer": [
+        [
+          "E,7"
+        ],
+        [
+          "E,7",
+          "ZZ"
+        ]
+      ],
+      "sparse": [
+        [],
+        [
+          "E,7"
+        ]
+      ]
+    }
+  },
+  {
+    "id": "H017",
+    "family": "Finance reconciliation",
+    "prompt": "For each side find its largest absolute transaction. Break ties using the earliest row. Output side, reference and original signed cents, in side-name order.\n\nThe input is a CSV with the header side,ref,cents. Side is book or bank; cents is a signed integer. Data row numbers start at one, excluding the header. Make a reusable C++ command-line program taking the input path followed by one output file path. Write headerless text, one result row per line with a tab between fields. For no results, write an empty array or empty text file as appropriate.",
+    "expected": {
+      "ordinary": [
+        [
+          "bank\tR2\t-20",
+          "book\tR2\t-15"
+        ]
+      ],
+      "boundary": [
+        [
+          "bank\tR2\t-20",
+          "book\tR1\t5"
+        ]
+      ],
+      "empty": [
+        []
+      ],
+      "transfer": [
+        [
+          "bank\tE,7\t-7",
+          "book\tE,7\t-7"
+        ]
+      ],
+      "sparse": [
+        [
+          "bank\tE,7\t-7"
+        ]
+      ]
+    }
+  },
+  {
+    "id": "H018",
+    "family": "Finance reconciliation",
+    "prompt": "Give me the first bank row that takes the running bank balance below zero, including its row number and balance. Leave the report empty if this never occurs.\n\nThe input is a CSV with the header side,ref,cents. Side is book or bank; cents is a signed integer. Data row numbers start at one, excluding the header. Make a reusable C++ command-line program taking the input path followed by one output file path. Write headerless text, one result row per line with a tab between fields. For no results, write an empty array or empty text file as appropriate.",
+    "expected": {
+      "ordinary": [
+        [
+          "5\t-10"
+        ]
+      ],
+      "boundary": [
+        [
+          "6\t-2"
+        ]
+      ],
+      "empty": [
+        []
+      ],
+      "transfer": [
+        [
+          "1\t-7"
+        ]
+      ],
+      "sparse": [
+        [
+          "1\t-7"
+        ]
+      ]
+    }
+  },
+  {
+    "id": "H019",
+    "family": "Finance reconciliation",
+    "prompt": "Which references have equal bank and book totals but different transaction counts? Require both sides. Print just the references alphabetically.\n\nThe input is a CSV with the header side,ref,cents. Side is book or bank; cents is a signed integer. Data row numbers start at one, excluding the header. Make a reusable C++ command-line program taking the input path followed by one output file path. Write headerless text, one result row per line with a tab between fields. For no results, write an empty array or empty text file as appropriate.",
+    "expected": {
+      "ordinary": [
+        [
+          "R5"
+        ]
+      ],
+      "boundary": [
+        []
+      ],
+      "empty": [
+        []
+      ],
+      "transfer": [
+        [
+          "Z"
+        ]
+      ],
+      "sparse": [
+        []
+      ]
+    }
+  },
+  {
+    "id": "H020",
+    "family": "Finance reconciliation",
+    "prompt": "List every exact signed amount appearing on both sides under the same reference, once per reference and amount. Sort by reference then numeric amount.\n\nThe input is a CSV with the header side,ref,cents. Side is book or bank; cents is a signed integer. Data row numbers start at one, excluding the header. Make a reusable C++ command-line program taking the input path followed by one output file path. Write headerless text, one result row per line with a tab between fields. For no results, write an empty array or empty text file as appropriate.",
+    "expected": {
+      "ordinary": [
+        [
+          "R1\t5",
+          "R5\t4"
+        ]
+      ],
+      "boundary": [
+        [
+          "R1\t5",
+          "R5\t4"
+        ]
+      ],
+      "empty": [
+        []
+      ],
+      "transfer": [
+        [
+          "E,7\t-7"
+        ]
+      ],
+      "sparse": [
+        []
+      ]
+    }
+  },
+  {
+    "id": "H021",
+    "family": "Parcel dispatch",
+    "prompt": "Tell me which parcels are still out for delivery. Use each parcel's last scan, keep those marked out, and list parcel IDs alphabetically.\n\nThe input is a SQLite database with a scans table: seq (integer scan ID), parcel, depot, state, minute (integer). Scan order is ascending seq. Make a reusable C++ command-line program taking the input path followed by one output file path. Write headerless text, one result row per line with a tab between fields. For no results, write an empty array or empty text file as appropriate.",
+    "expected": {
+      "ordinary": [
+        [
+          "P1",
+          "P3"
+        ]
+      ],
+      "boundary": [
+        []
+      ],
+      "empty": [
+        []
+      ],
+      "transfer": [
+        [
+          "X",
+          "Z"
+        ]
+      ],
+      "sparse": [
+        []
+      ]
+    }
+  },
+  {
+    "id": "H022",
+    "family": "Parcel dispatch",
+    "prompt": "Print the parcel and scan ID for every transition into delivered, excluding repeated delivered scans for that parcel. Order by scan ID.\n\nThe input is a SQLite database with a scans table: seq (integer scan ID), parcel, depot, state, minute (integer). Scan order is ascending seq. Make a reusable C++ command-line program taking the input path followed by one output file path. Write headerless text, one result row per line with a tab between fields. For no results, write an empty array or empty text file as appropriate.",
+    "expected": {
+      "ordinary": [
+        [
+          "P1\t5",
+          "P2\t8"
+        ]
+      ],
+      "boundary": [
+        [
+          "P1\t3",
+          "P2\t4"
+        ]
+      ],
+      "empty": [
+        []
+      ],
+      "transfer": [
+        [
+          "X\t1",
+          "Y\t5"
+        ]
+      ],
+      "sparse": [
+        [
+          "X\t1"
+        ]
+      ]
+    }
+  },
+  {
+    "id": "H023",
+    "family": "Parcel dispatch",
+    "prompt": "Calculate minutes from the first pickup to the first delivery after that pickup for each parcel. Ignore parcels without both events and sort by parcel. Print parcel and minutes.\n\nThe input is a SQLite database with a scans table: seq (integer scan ID), parcel, depot, state, minute (integer). Scan order is ascending seq. Make a reusable C++ command-line program taking the input path followed by one output file path. Write headerless text, one result row per line with a tab between fields. For no results, write an empty array or empty text file as appropriate.",
+    "expected": {
+      "ordinary": [
+        [
+          "P1\t35",
+          "P2\t70"
+        ]
+      ],
+      "boundary": [
+        [
+          "P1\t40"
+        ]
+      ],
+      "empty": [
+        []
+      ],
+      "transfer": [
+        [
+          "Y\t60"
+        ]
+      ],
+      "sparse": [
+        []
+      ]
+    }
+  },
+  {
+    "id": "H024",
+    "family": "Parcel dispatch",
+    "prompt": "Make one line per depot showing its name and number of distinct parcels. Rank busiest first, then alphabetically for ties.\n\nThe input is a SQLite database with a scans table: seq (integer scan ID), parcel, depot, state, minute (integer). Scan order is ascending seq. Make a reusable C++ command-line program taking the input path followed by one output file path. Write headerless text, one result row per line with a tab between fields. For no results, write an empty array or empty text file as appropriate.",
+    "expected": {
+      "ordinary": [
+        [
+          "East\t2",
+          "North\t2",
+          "West\t2",
+          "South\t1"
+        ]
+      ],
+      "boundary": [
+        [
+          "North\t2",
+          "East\t1",
+          "South\t1",
+          "West\t1"
+        ]
+      ],
+      "empty": [
+        []
+      ],
+      "transfer": [
+        [
+          "T\t2",
+          "V\t2",
+          "Q\t1"
+        ]
+      ],
+      "sparse": [
+        [
+          "T\t1"
+        ]
+      ]
+    }
+  },
+  {
+    "id": "H025",
+    "family": "Parcel dispatch",
+    "prompt": "Give me the parcel ID and new depot each time a parcel changes depots. Ignore its first scan and consecutive scans at the same depot. Use scan order.\n\nThe input is a SQLite database with a scans table: seq (integer scan ID), parcel, depot, state, minute (integer). Scan order is ascending seq. Make a reusable C++ command-line program taking the input path followed by one output file path. Write headerless text, one result row per line with a tab between fields. For no results, write an empty array or empty text file as appropriate.",
+    "expected": {
+      "ordinary": [
+        [
+          "P1\tSouth",
+          "P2\tNorth",
+          "P1\tEast"
+        ]
+      ],
+      "boundary": [
+        [
+          "P1\tSouth",
+          "P2\tNorth"
+        ]
+      ],
+      "empty": [
+        []
+      ],
+      "transfer": [
+        [
+          "X\tV",
+          "Y\tT",
+          "Y\tV",
+          "X\tT"
+        ]
+      ],
+      "sparse": [
+        []
+      ]
+    }
+  },
+  {
+    "id": "H026",
+    "family": "Parcel dispatch",
+    "prompt": "List parcels that were scanned after delivery in a non-delivered state. Write each parcel only at its first such scan, in that scan order.\n\nThe input is a SQLite database with a scans table: seq (integer scan ID), parcel, depot, state, minute (integer). Scan order is ascending seq. Make a reusable C++ command-line program taking the input path followed by one output file path. Write headerless text, one result row per line with a tab between fields. For no results, write an empty array or empty text file as appropriate.",
+    "expected": {
+      "ordinary": [
+        [
+          "P1"
+        ]
+      ],
+      "boundary": [
+        []
+      ],
+      "empty": [
+        []
+      ],
+      "transfer": [
+        [
+          "X"
+        ]
+      ],
+      "sparse": [
+        []
+      ]
+    }
+  },
+  {
+    "id": "H027",
+    "family": "Parcel dispatch",
+    "prompt": "Split the last scans into two manifests. In the first put delivered parcels, in the second every other parcel. Each line needs the parcel and its latest depot, sorted by parcel.\n\nThe input is a SQLite database with a scans table: seq (integer scan ID), parcel, depot, state, minute (integer). Scan order is ascending seq. Make a reusable C++ command-line program taking the input path followed by the first and second output file paths in the stated order. Write both files as headerless text, one result row per line with a tab between fields. For no results, write an empty array or empty text file as appropriate.",
+    "expected": {
+      "ordinary": [
+        [
+          "P2\tNorth"
+        ],
+        [
+          "P1\tEast",
+          "P3\tWest",
+          "P4\tWest"
+        ]
+      ],
+      "boundary": [
+        [
+          "P1\tSouth",
+          "P2\tNorth"
+        ],
+        [
+          "P4\tWest"
+        ]
+      ],
+      "empty": [
+        [],
+        []
+      ],
+      "transfer": [
+        [
+          "Y\tV"
+        ],
+        [
+          "X\tT",
+          "Z\tQ"
+        ]
+      ],
+      "sparse": [
+        [
+          "X\tT"
+        ],
+        []
+      ]
+    }
+  },
+  {
+    "id": "H028",
+    "family": "Parcel dispatch",
+    "prompt": "Find idle legs of at least 30 minutes between successive scans of the same parcel. Print parcel and elapsed minutes, longest first and then by ending scan ID.\n\nThe input is a SQLite database with a scans table: seq (integer scan ID), parcel, depot, state, minute (integer). Scan order is ascending seq. Make a reusable C++ command-line program taking the input path followed by one output file path. Write headerless text, one result row per line with a tab between fields. For no results, write an empty array or empty text file as appropriate.",
+    "expected": {
+      "ordinary": [
+        [
+          "P2\t45",
+          "P1\t30",
+          "P3\t30"
+        ]
+      ],
+      "boundary": [
+        [
+          "P2\t45",
+          "P1\t40"
+        ]
+      ],
+      "empty": [
+        []
+      ],
+      "transfer": [
+        [
+          "X\t60",
+          "Y\t30",
+          "Y\t30"
+        ]
+      ],
+      "sparse": [
+        []
+      ]
+    }
+  },
+  {
+    "id": "H029",
+    "family": "Parcel dispatch",
+    "prompt": "I need the last three distinct depots visited across the fleet, most recent first. A depot visited in two of the last three scans still counts only once.\n\nThe input is a SQLite database with a scans table: seq (integer scan ID), parcel, depot, state, minute (integer). Scan order is ascending seq. Make a reusable C++ command-line program taking the input path followed by one output file path. Write headerless text, one result row per line with a tab between fields. For no results, write an empty array or empty text file as appropriate.",
+    "expected": {
+      "ordinary": [
+        [
+          "West",
+          "East",
+          "North"
+        ]
+      ],
+      "boundary": [
+        [
+          "West",
+          "North",
+          "South"
+        ]
+      ],
+      "empty": [
+        []
+      ],
+      "transfer": [
+        [
+          "Q",
+          "T",
+          "V"
+        ]
+      ],
+      "sparse": [
+        [
+          "T"
+        ]
+      ]
+    }
+  },
+  {
+    "id": "H030",
+    "family": "Parcel dispatch",
+    "prompt": "Show every depot with zero delivered scans but at least one out scan, alongside its number of out scans. Alphabetize the depots.\n\nThe input is a SQLite database with a scans table: seq (integer scan ID), parcel, depot, state, minute (integer). Scan order is ascending seq. Make a reusable C++ command-line program taking the input path followed by one output file path. Write headerless text, one result row per line with a tab between fields. For no results, write an empty array or empty text file as appropriate.",
+    "expected": {
+      "ordinary": [
+        [
+          "East\t2",
+          "West\t2"
+        ]
+      ],
+      "boundary": [
+        [
+          "East\t1"
+        ]
+      ],
+      "empty": [
+        []
+      ],
+      "transfer": [
+        [
+          "Q\t1"
+        ]
+      ],
+      "sparse": [
+        []
+      ]
+    }
+  },
+  {
+    "id": "H031",
+    "family": "Cold-room telemetry",
+    "prompt": "Send me the sensor ID every time its temperature hits eight or above; suppress repeats until it falls to four or below. Sensors start armed. Preserve reading order.\n\nThe input is a JSON array of readings with sensor and room strings and integer minute and temp. Use array order for reading order. Make a reusable C++ command-line program taking the input path followed by one output file path. Write headerless text, one result row per line with a tab between fields. For no results, write an empty array or empty text file as appropriate.",
+    "expected": {
+      "ordinary": [
+        [
+          "S1",
+          "S2",
+          "S1"
+        ]
+      ],
+      "boundary": [
+        [
+          "S1",
+          "S2"
+        ]
+      ],
+      "empty": [
+        []
+      ],
+      "transfer": [
+        [
+          "z",
+          "z"
+        ]
+      ],
+      "sparse": [
+        [
+          "z"
+        ]
+      ]
+    }
+  },
+  {
+    "id": "H032",
+    "family": "Cold-room telemetry",
+    "prompt": "For each sensor report the first minute at its peak temperature and that temperature. Sort by sensor and break tied peaks by first reading. Print sensor, minute, peak.\n\nThe input is a JSON array of readings with sensor and room strings and integer minute and temp. Use array order for reading order. Make a reusable C++ command-line program taking the input path followed by one output file path. Write headerless text, one result row per line with a tab between fields. For no results, write an empty array or empty text file as appropriate.",
+    "expected": {
+      "ordinary": [
+        [
+          "S1\t2\t9",
+          "S2\t12\t8",
+          "S3\t1441\t0",
+          "S4\t1441\t-1"
+        ]
+      ],
+      "boundary": [
+        [
+          "S1\t1\t8",
+          "S2\t12\t8",
+          "S3\t1441\t0"
+        ]
+      ],
+      "empty": [
+        []
+      ],
+      "transfer": [
+        [
+          "q\t1450\t-1",
+          "z\t4\t9"
+        ]
+      ],
+      "sparse": [
+        [
+          "z\t2\t8"
+        ]
+      ]
+    }
+  },
+  {
+    "id": "H033",
+    "family": "Cold-room telemetry",
+    "prompt": "Find missing sampling intervals. Consecutive readings of the same sensor more than ten minutes apart should produce sensor, earlier minute and later minute. Order by the later reading's array position.\n\nThe input is a JSON array of readings with sensor and room strings and integer minute and temp. Use array order for reading order. Make a reusable C++ command-line program taking the input path followed by one output file path. Write headerless text, one result row per line with a tab between fields. For no results, write an empty array or empty text file as appropriate.",
+    "expected": {
+      "ordinary": [
+        [
+          "S2\t1\t12",
+          "S1\t3\t14",
+          "S3\t2\t1441",
+          "S2\t12\t1442"
+        ]
+      ],
+      "boundary": [
+        [
+          "S3\t2\t1441",
+          "S2\t12\t1442"
+        ]
+      ],
+      "empty": [
+        []
+      ],
+      "transfer": [
+        [
+          "z\t4\t16",
+          "q\t2\t1450"
+        ]
+      ],
+      "sparse": [
+        []
+      ]
+    }
+  },
+  {
+    "id": "H034",
+    "family": "Cold-room telemetry",
+    "prompt": "Only report warm streaks on their third consecutive reading above five. Keep separate streaks per sensor and emit its ID and that third minute, ordered by reading position.\n\nThe input is a JSON array of readings with sensor and room strings and integer minute and temp. Use array order for reading order. Make a reusable C++ command-line program taking the input path followed by one output file path. Write headerless text, one result row per line with a tab between fields. For no results, write an empty array or empty text file as appropriate.",
+    "expected": {
+      "ordinary": [
+        [
+          "S1\t3"
+        ]
+      ],
+      "boundary": [
+        []
+      ],
+      "empty": [
+        []
+      ],
+      "transfer": [
+        [
+          "z\t4"
+        ]
+      ],
+      "sparse": [
+        []
+      ]
+    }
+  },
+  {
+    "id": "H035",
+    "family": "Cold-room telemetry",
+    "prompt": "Generate a daily range report for each room, grouping minute numbers into days of 1440 minutes starting at zero. Print room, day number and highest minus lowest temperature; order by room then day.\n\nThe input is a JSON array of readings with sensor and room strings and integer minute and temp. Use array order for reading order. Make a reusable C++ command-line program taking the input path followed by one output file path. Write headerless text, one result row per line with a tab between fields. For no results, write an empty array or empty text file as appropriate.",
+    "expected": {
+      "ordinary": [
+        [
+          "A\t0\t5",
+          "B\t0\t4",
+          "B\t1\t0",
+          "C\t0\t0",
+          "C\t1\t1"
+        ]
+      ],
+      "boundary": [
+        [
+          "A\t0\t3",
+          "B\t1\t0",
+          "C\t0\t0",
+          "C\t1\t0"
+        ]
+      ],
+      "empty": [
+        []
+      ],
+      "transfer": [
+        [
+          "cool\t0\t5",
+          "top\t0\t13",
+          "top\t1\t0"
+        ]
+      ],
+      "sparse": [
+        [
+          "cool\t0\t0"
+        ]
+      ]
+    }
+  },
+  {
+    "id": "H036",
+    "family": "Cold-room telemetry",
+    "prompt": "Which sensors moved rooms? Compare successive readings per sensor and print sensor, old room and new room only on changes, in reading order.\n\nThe input is a JSON array of readings with sensor and room strings and integer minute and temp. Use array order for reading order. Make a reusable C++ command-line program taking the input path followed by one output file path. Write headerless text, one result row per line with a tab between fields. For no results, write an empty array or empty text file as appropriate.",
+    "expected": {
+      "ordinary": [
+        [
+          "S1\tA\tB",
+          "S2\tA\tB"
+        ]
+      ],
+      "boundary": [
+        [
+          "S2\tA\tB"
+        ]
+      ],
+      "empty": [
+        []
+      ],
+      "transfer": [
+        [
+          "z\tcool\ttop"
+        ]
+      ],
+      "sparse": [
+        []
+      ]
+    }
+  },
+  {
+    "id": "H037",
+    "family": "Cold-room telemetry",
+    "prompt": "Make two lists of sensor IDs sorted alphabetically. One lists sensors ever below zero; the other lists sensors that never went above zero. A sensor may appear in both.\n\nThe input is a JSON array of readings with sensor and room strings and integer minute and temp. Use array order for reading order. Make a reusable C++ command-line program taking the input path followed by the first and second output file paths in the stated order. Write both files as headerless text, one result row per line with a tab between fields. For no results, write an empty array or empty text file as appropriate.",
+    "expected": {
+      "ordinary": [
+        [
+          "S3",
+          "S4"
+        ],
+        [
+          "S3",
+          "S4"
+        ]
+      ],
+      "boundary": [
+        [
+          "S3"
+        ],
+        [
+          "S3"
+        ]
+      ],
+      "empty": [
+        [],
+        []
+      ],
+      "transfer": [
+        [
+          "q"
+        ],
+        [
+          "q"
+        ]
+      ],
+      "sparse": [
+        [],
+        []
+      ]
+    }
+  },
+  {
+    "id": "H038",
+    "family": "Cold-room telemetry",
+    "prompt": "Find the lower median temperature per sensor, retaining repeated readings. For even counts take the smaller middle value. Print sensor and median alphabetically.\n\nThe input is a JSON array of readings with sensor and room strings and integer minute and temp. Use array order for reading order. Make a reusable C++ command-line program taking the input path followed by one output file path. Write headerless text, one result row per line with a tab between fields. For no results, write an empty array or empty text file as appropriate.",
+    "expected": {
+      "ordinary": [
+        [
+          "S1\t8",
+          "S2\t5",
+          "S3\t-2",
+          "S4\t-1"
+        ]
+      ],
+      "boundary": [
+        [
+          "S1\t8",
+          "S2\t8",
+          "S3\t-2"
+        ]
+      ],
+      "empty": [
+        []
+      ],
+      "transfer": [
+        [
+          "q\t-5",
+          "z\t8"
+        ]
+      ],
+      "sparse": [
+        [
+          "z\t8"
+        ]
+      ]
+    }
+  },
+  {
+    "id": "H039",
+    "family": "Cold-room telemetry",
+    "prompt": "Detect conflicting readings for the same sensor at the same minute. Keep groups with at least two different temperatures. Print sensor, minute, minimum and maximum, sorted by sensor then minute.\n\nThe input is a JSON array of readings with sensor and room strings and integer minute and temp. Use array order for reading order. Make a reusable C++ command-line program taking the input path followed by one output file path. Write headerless text, one result row per line with a tab between fields. For no results, write an empty array or empty text file as appropriate.",
+    "expected": {
+      "ordinary": [
+        [
+          "S2\t12\t5\t8"
+        ]
+      ],
+      "boundary": [
+        [
+          "S2\t12\t5\t8"
+        ]
+      ],
+      "empty": [
+        []
+      ],
+      "transfer": [
+        [
+          "z\t4\t4\t9"
+        ]
+      ],
+      "sparse": [
+        []
+      ]
+    }
+  },
+  {
+    "id": "H040",
+    "family": "Cold-room telemetry",
+    "prompt": "Export the last reading of every sensor as a JSON array of sensor IDs, hottest last-reading first. Break equal temperatures by sensor ID.\n\nThe input is a JSON array of readings with sensor and room strings and integer minute and temp. Use array order for reading order. Make a reusable C++ command-line program taking the input path followed by one output file path. Write a JSON array of strings. For no results, write an empty array or empty text file as appropriate.",
+    "expected": {
+      "ordinary": [
+        [
+          "S1",
+          "S2",
+          "S3",
+          "S4"
+        ]
+      ],
+      "boundary": [
+        [
+          "S1",
+          "S2",
+          "S3"
+        ]
+      ],
+      "empty": [
+        []
+      ],
+      "transfer": [
+        [
+          "z",
+          "q"
+        ]
+      ],
+      "sparse": [
+        [
+          "z"
+        ]
+      ]
+    }
+  },
+  {
+    "id": "H041",
+    "family": "Publishing desk",
+    "prompt": "I need a JSON reading list of published article titles in document order. Keep the first copy of each exact title by a published article, even if the first article with that title was a draft.\n\nThe input XML is a feed containing article elements in document order. Each article has editor, section and state attributes and one title child. The states draft and live mean draft and published. Make a reusable C++ command-line program taking the input path followed by one output file path. Write a JSON array of strings. For no results, write an empty array or empty text file as appropriate.",
+    "expected": {
+      "ordinary": [
+        [
+          "Fish & Chips",
+          "Café",
+          "Today",
+          "A < B"
+        ]
+      ],
+      "boundary": [
+        [
+          "Today",
+          "Café",
+          "Fish & Chips"
+        ]
+      ],
+      "empty": [
+        []
+      ],
+      "transfer": [
+        [
+          "A & B",
+          "Straße"
+        ]
+      ],
+      "sparse": [
+        []
+      ]
+    }
+  },
+  {
+    "id": "H042",
+    "family": "Publishing desk",
+    "prompt": "Show each editor's count of drafts and published articles, in that order after their name. Include editors with a zero in either column. Alphabetize by editor.\n\nThe input XML is a feed containing article elements in document order. Each article has editor, section and state attributes and one title child. The states draft and live mean draft and published. Make a reusable C++ command-line program taking the input path followed by one output file path. Write headerless text, one result row per line with a tab between fields. For no results, write an empty array or empty text file as appropriate.",
+    "expected": {
+      "ordinary": [
+        [
+          "Amy\t1\t2",
+          "Bo\t1\t2",
+          "Cal\t1\t1",
+          "Di\t1\t0",
+          "Eve\t0\t1"
+        ]
+      ],
+      "boundary": [
+        [
+          "Amy\t1\t1",
+          "Bo\t1\t1",
+          "Eve\t0\t1"
+        ]
+      ],
+      "empty": [
+        []
+      ],
+      "transfer": [
+        [
+          "E\t2\t0",
+          "F\t0\t1",
+          "G\t0\t2"
+        ]
+      ],
+      "sparse": [
+        [
+          "E\t1\t0"
+        ]
+      ]
+    }
+  },
+  {
+    "id": "H043",
+    "family": "Publishing desk",
+    "prompt": "Which titles have both a draft and a live article? Decode XML entities. Print each matching title once in title order.\n\nThe input XML is a feed containing article elements in document order. Each article has editor, section and state attributes and one title child. The states draft and live mean draft and published. Make a reusable C++ command-line program taking the input path followed by one output file path. Write headerless text, one result row per line with a tab between fields. For no results, write an empty array or empty text file as appropriate.",
+    "expected": {
+      "ordinary": [
+        [
+          "Café",
+          "Fish & Chips"
+        ]
+      ],
+      "boundary": [
+        [
+          "Café",
+          "Fish & Chips"
+        ]
+      ],
+      "empty": [
+        []
+      ],
+      "transfer": [
+        [
+          "A & B"
+        ]
+      ],
+      "sparse": [
+        []
+      ]
+    }
+  },
+  {
+    "id": "H044",
+    "family": "Publishing desk",
+    "prompt": "Build a JSON array of distinct section names in reverse order of their last appearance in the feed, most recent first.\n\nThe input XML is a feed containing article elements in document order. Each article has editor, section and state attributes and one title child. The states draft and live mean draft and published. Make a reusable C++ command-line program taking the input path followed by one output file path. Write a JSON array of strings. For no results, write an empty array or empty text file as appropriate.",
+    "expected": {
+      "ordinary": [
+        [
+          "Arts",
+          "News",
+          "Brief"
+        ]
+      ],
+      "boundary": [
+        [
+          "News",
+          "Arts"
+        ]
+      ],
+      "empty": [
+        []
+      ],
+      "transfer": [
+        [
+          "Q",
+          "X",
+          "Z"
+        ]
+      ],
+      "sparse": [
+        [
+          "Z"
+        ]
+      ]
+    }
+  },
+  {
+    "id": "H045",
+    "family": "Publishing desk",
+    "prompt": "List the most recently mentioned live title per section. Print section and title, ordered by section. Ignore draft articles when deciding what is most recent.\n\nThe input XML is a feed containing article elements in document order. Each article has editor, section and state attributes and one title child. The states draft and live mean draft and published. Make a reusable C++ command-line program taking the input path followed by one output file path. Write headerless text, one result row per line with a tab between fields. For no results, write an empty array or empty text file as appropriate.",
+    "expected": {
+      "ordinary": [
+        [
+          "Arts\tA < B",
+          "News\tToday"
+        ]
+      ],
+      "boundary": [
+        [
+          "Arts\tCafé",
+          "News\tFish & Chips"
+        ]
+      ],
+      "empty": [
+        []
+      ],
+      "transfer": [
+        [
+          "Q\tStraße",
+          "Z\tA & B"
+        ]
+      ],
+      "sparse": [
+        []
+      ]
+    }
+  },
+  {
+    "id": "H046",
+    "family": "Publishing desk",
+    "prompt": "For each editor flag repeated titles, even across sections. Print only the second and later mentions as editor and decoded title, in document order.\n\nThe input XML is a feed containing article elements in document order. Each article has editor, section and state attributes and one title child. The states draft and live mean draft and published. Make a reusable C++ command-line program taking the input path followed by one output file path. Write headerless text, one result row per line with a tab between fields. For no results, write an empty array or empty text file as appropriate.",
+    "expected": {
+      "ordinary": [
+        [
+          "Amy\tFish & Chips",
+          "Bo\tCafé"
+        ]
+      ],
+      "boundary": [
+        [
+          "Bo\tCafé",
+          "Amy\tFish & Chips"
+        ]
+      ],
+      "empty": [
+        []
+      ],
+      "transfer": [
+        [
+          "E\tA & B"
+        ]
+      ],
+      "sparse": [
+        []
+      ]
+    }
+  },
+  {
+    "id": "H047",
+    "family": "Publishing desk",
+    "prompt": "Make separate lists of section names. In the first put sections with both drafts and live articles, in the second sections with drafts only. Alphabetize both lists.\n\nThe input XML is a feed containing article elements in document order. Each article has editor, section and state attributes and one title child. The states draft and live mean draft and published. Make a reusable C++ command-line program taking the input path followed by the first and second output file paths in the stated order. Write both files as headerless text, one result row per line with a tab between fields. For no results, write an empty array or empty text file as appropriate.",
+    "expected": {
+      "ordinary": [
+        [
+          "Arts",
+          "News"
+        ],
+        [
+          "Brief"
+        ]
+      ],
+      "boundary": [
+        [
+          "News"
+        ],
+        []
+      ],
+      "empty": [
+        [],
+        []
+      ],
+      "transfer": [
+        [
+          "Z"
+        ],
+        [
+          "X"
+        ]
+      ],
+      "sparse": [
+        [],
+        [
+          "Z"
+        ]
+      ]
+    }
+  },
+  {
+    "id": "H048",
+    "family": "Publishing desk",
+    "prompt": "Give me the longest decoded title in each section. Count characters, break ties by earliest article, and print section and title sorted by section.\n\nThe input XML is a feed containing article elements in document order. Each article has editor, section and state attributes and one title child. The states draft and live mean draft and published. Make a reusable C++ command-line program taking the input path followed by one output file path. Write headerless text, one result row per line with a tab between fields. For no results, write an empty array or empty text file as appropriate.",
+    "expected": {
+      "ordinary": [
+        [
+          "Arts\tMorning",
+          "Brief\tShort",
+          "News\tFish & Chips"
+        ]
+      ],
+      "boundary": [
+        [
+          "Arts\tCafé",
+          "News\tFish & Chips"
+        ]
+      ],
+      "empty": [
+        []
+      ],
+      "transfer": [
+        [
+          "Q\tStraße",
+          "X\tA & B",
+          "Z\tA & B"
+        ]
+      ],
+      "sparse": [
+        [
+          "Z\tA & B"
+        ]
+      ]
+    }
+  },
+  {
+    "id": "H049",
+    "family": "Publishing desk",
+    "prompt": "Find syndicated titles, meaning a live title attributed to at least two distinct editors. Output title and number of distinct live editors, ordered by title.\n\nThe input XML is a feed containing article elements in document order. Each article has editor, section and state attributes and one title child. The states draft and live mean draft and published. Make a reusable C++ command-line program taking the input path followed by one output file path. Write headerless text, one result row per line with a tab between fields. For no results, write an empty array or empty text file as appropriate.",
+    "expected": {
+      "ordinary": [
+        [
+          "Café\t2",
+          "Fish & Chips\t2"
+        ]
+      ],
+      "boundary": [
+        []
+      ],
+      "empty": [
+        []
+      ],
+      "transfer": [
+        [
+          "A & B\t2"
+        ]
+      ],
+      "sparse": [
+        []
+      ]
+    }
+  },
+  {
+    "id": "H050",
+    "family": "Publishing desk",
+    "prompt": "I need a JSON list of the first three different editors on live articles. Scan in document order and stop after the third distinct editor; preserve that discovery order.\n\nThe input XML is a feed containing article elements in document order. Each article has editor, section and state attributes and one title child. The states draft and live mean draft and published. Make a reusable C++ command-line program taking the input path followed by one output file path. Write a JSON array of strings. For no results, write an empty array or empty text file as appropriate.",
+    "expected": {
+      "ordinary": [
+        [
+          "Bo",
+          "Amy",
+          "Eve"
+        ]
+      ],
+      "boundary": [
+        [
+          "Eve",
+          "Bo",
+          "Amy"
+        ]
+      ],
+      "empty": [
+        []
+      ],
+      "transfer": [
+        [
+          "F",
+          "G"
+        ]
+      ],
+      "sparse": [
+        []
+      ]
+    }
+  },
+  {
+    "id": "H051",
+    "family": "Archive inspection",
+    "prompt": "Make a JSON array of the distinct final filenames of regular files in this ZIP, preserving their first appearance in archive order. Ignore directory entries.\n\nThe input is a ZIP of regular files and directory entries. Member paths are relative and use forward slashes. Use exact case unless instructed otherwise. Make a reusable C++ command-line program taking the input path followed by one output file path. Write a JSON array of strings. For no results, write an empty array or empty text file as appropriate.",
+    "expected": {
+      "ordinary": [
+        [
+          "main.cpp",
+          "Readme.TXT",
+          "README",
+          "A.csv",
+          "a.CSV",
+          "empty",
+          "root.txt",
+          ".env",
+          "lib.hpp",
+          "test.cpp",
+          ".stamp",
+          "z.txt",
+          "readme.txt"
+        ]
+      ],
+      "boundary": [
+        [
+          "empty",
+          "z.txt",
+          "test.cpp",
+          ".env",
+          "A.csv",
+          "Readme.TXT",
+          "main.cpp"
+        ]
+      ],
+      "empty": [
+        []
+      ],
+      "transfer": [
+        [
+          "root",
+          ".hide",
+          "b.txt",
+          "b.TXT",
+          "ab.csv",
+          "lib.CPP",
+          "x.hpp",
+          ".f",
+          "c"
+        ]
+      ],
+      "sparse": [
+        [
+          "root"
+        ]
+      ]
+    }
+  },
+  {
+    "id": "H052",
+    "family": "Archive inspection",
+    "prompt": "Find basename collisions in different folders of a ZIP. Write each colliding basename and its distinct parent-folder count, alphabetized by basename.\n\nThe input is a ZIP of regular files and directory entries. Member paths are relative and use forward slashes. Use exact case unless instructed otherwise. Make a reusable C++ command-line program taking the input path followed by one output file path. Write headerless text, one result row per line with a tab between fields. For no results, write an empty array or empty text file as appropriate.",
+    "expected": {
+      "ordinary": [
+        [
+          "empty\t2",
+          "main.cpp\t2"
+        ]
+      ],
+      "boundary": [
+        [
+          "empty\t2"
+        ]
+      ],
+      "empty": [
+        []
+      ],
+      "transfer": [
+        [
+          "b.txt\t2"
+        ]
+      ],
+      "sparse": [
+        []
+      ]
+    }
+  },
+  {
+    "id": "H053",
+    "family": "Archive inspection",
+    "prompt": "Give me the three largest regular files by uncompressed size. Print full path and bytes, largest first and then path alphabetically for ties.\n\nThe input is a ZIP of regular files and directory entries. Member paths are relative and use forward slashes. Use exact case unless instructed otherwise. Make a reusable C++ command-line program taking the input path followed by one output file path. Write headerless text, one result row per line with a tab between fields. For no results, write an empty array or empty text file as appropriate.",
+    "expected": {
+      "ordinary": [
+        [
+          "build/test.cpp\t6",
+          "deep/x/y/z.txt\t6",
+          "notes/Readme.TXT\t5"
+        ]
+      ],
+      "boundary": [
+        [
+          "build/test.cpp\t6",
+          "deep/x/y/z.txt\t6",
+          "notes/Readme.TXT\t5"
+        ]
+      ],
+      "empty": [
+        []
+      ],
+      "transfer": [
+        [
+          ".dd/.f\t2",
+          "A/sub/lib.CPP\t2",
+          "a/b.TXT\t2"
+        ]
+      ],
+      "sparse": [
+        [
+          "root\t0"
+        ]
+      ]
+    }
+  },
+  {
+    "id": "H054",
+    "family": "Archive inspection",
+    "prompt": "Report unpacked bytes per top-level folder. Use a single dot for root files. Print folder and bytes, descending total then folder name.\n\nThe input is a ZIP of regular files and directory entries. Member paths are relative and use forward slashes. Use exact case unless instructed otherwise. Make a reusable C++ command-line program taking the input path followed by one output file path. Write headerless text, one result row per line with a tab between fields. For no results, write an empty array or empty text file as appropriate.",
+    "expected": {
+      "ordinary": [
+        [
+          "notes\t14",
+          "src\t8",
+          "build\t6",
+          "data\t6",
+          "deep\t6",
+          ".\t4",
+          ".git\t0",
+          "cache\t0",
+          "test\t0"
+        ]
+      ],
+      "boundary": [
+        [
+          "build\t6",
+          "deep\t6",
+          "notes\t5",
+          "src\t5",
+          "data\t3",
+          ".\t0",
+          "cache\t0"
+        ]
+      ],
+      "empty": [
+        []
+      ],
+      "transfer": [
+        [
+          ".dd\t3",
+          "a\t3",
+          "A\t2",
+          "t\t2",
+          "temp\t2",
+          ".\t0"
+        ]
+      ],
+      "sparse": [
+        [
+          ".\t0"
+        ]
+      ]
+    }
+  },
+  {
+    "id": "H055",
+    "family": "Archive inspection",
+    "prompt": "I want a JSON list of every empty regular file, sorted by full path. Empty directories must stay out of this report.\n\nThe input is a ZIP of regular files and directory entries. Member paths are relative and use forward slashes. Use exact case unless instructed otherwise. Make a reusable C++ command-line program taking the input path followed by one output file path. Write a JSON array of strings. For no results, write an empty array or empty text file as appropriate.",
+    "expected": {
+      "ordinary": [
+        [
+          ".env",
+          ".git/.stamp",
+          "cache/empty",
+          "empty",
+          "test/main.cpp"
+        ]
+      ],
+      "boundary": [
+        [
+          ".env",
+          "cache/empty",
+          "empty"
+        ]
+      ],
+      "empty": [
+        []
+      ],
+      "transfer": [
+        [
+          "A/ab.csv",
+          "root"
+        ]
+      ],
+      "sparse": [
+        [
+          "root"
+        ]
+      ]
+    }
+  },
+  {
+    "id": "H056",
+    "family": "Archive inspection",
+    "prompt": "Compare file payloads in the archive. For each group of byte-identical files, keep its lexicographically first path and output each other path beside the one to keep. Sort by the path being removed.\n\nThe input is a ZIP of regular files and directory entries. Member paths are relative and use forward slashes. Use exact case unless instructed otherwise. Make a reusable C++ command-line program taking the input path followed by one output file path. Write headerless text, one result row per line with a tab between fields. For no results, write an empty array or empty text file as appropriate.",
+    "expected": {
+      "ordinary": [
+        [
+          ".git/.stamp\t.env",
+          "cache/empty\t.env",
+          "data/sub/a.CSV\tdata/A.csv",
+          "empty\t.env",
+          "notes/readme.txt\tnotes/Readme.TXT",
+          "root.txt\tnotes/README",
+          "src/main.cpp\tnotes/Readme.TXT",
+          "test/main.cpp\t.env"
+        ]
+      ],
+      "boundary": [
+        [
+          "cache/empty\t.env",
+          "empty\t.env",
+          "src/main.cpp\tnotes/Readme.TXT"
+        ]
+      ],
+      "empty": [
+        []
+      ],
+      "transfer": [
+        [
+          "A/sub/lib.CPP\t.dd/.f",
+          "root\tA/ab.csv",
+          "t/b.txt\tt/.hide"
+        ]
+      ],
+      "sparse": [
+        []
+      ]
+    }
+  },
+  {
+    "id": "H057",
+    "family": "Archive inspection",
+    "prompt": "Split the archive manifest into a list of root files and a list of nested files, both in ZIP entry order and using full paths. Ignore directories in both.\n\nThe input is a ZIP of regular files and directory entries. Member paths are relative and use forward slashes. Use exact case unless instructed otherwise. Make a reusable C++ command-line program taking the input path followed by the first and second output file paths in the stated order. Write both files as headerless text, one result row per line with a tab between fields. For no results, write an empty array or empty text file as appropriate.",
+    "expected": {
+      "ordinary": [
+        [
+          "root.txt",
+          ".env",
+          "empty"
+        ],
+        [
+          "src/main.cpp",
+          "test/main.cpp",
+          "notes/Readme.TXT",
+          "notes/README",
+          "data/A.csv",
+          "data/sub/a.CSV",
+          "cache/empty",
+          "src/lib.hpp",
+          "build/test.cpp",
+          ".git/.stamp",
+          "deep/x/y/z.txt",
+          "notes/readme.txt"
+        ]
+      ],
+      "boundary": [
+        [
+          "empty",
+          ".env"
+        ],
+        [
+          "deep/x/y/z.txt",
+          "build/test.cpp",
+          "cache/empty",
+          "data/A.csv",
+          "notes/Readme.TXT",
+          "src/main.cpp"
+        ]
+      ],
+      "empty": [
+        [],
+        []
+      ],
+      "transfer": [
+        [
+          "root"
+        ],
+        [
+          "t/.hide",
+          "t/b.txt",
+          "a/b.txt",
+          "a/b.TXT",
+          "A/ab.csv",
+          "A/sub/lib.CPP",
+          "temp/build/x.hpp",
+          ".dd/.f",
+          ".dd/a/b/c"
+        ]
+      ],
+      "sparse": [
+        [
+          "root"
+        ],
+        []
+      ]
+    }
+  },
+  {
+    "id": "H058",
+    "family": "Archive inspection",
+    "prompt": "List the distinct parent paths of files ending in .csv, matching case-insensitively. Use a dot for the root and sort the parent paths alphabetically.\n\nThe input is a ZIP of regular files and directory entries. Member paths are relative and use forward slashes. Use exact case unless instructed otherwise. Make a reusable C++ command-line program taking the input path followed by one output file path. Write headerless text, one result row per line with a tab between fields. For no results, write an empty array or empty text file as appropriate.",
+    "expected": {
+      "ordinary": [
+        [
+          "data",
+          "data/sub"
+        ]
+      ],
+      "boundary": [
+        [
+          "data"
+        ]
+      ],
+      "empty": [
+        []
+      ],
+      "transfer": [
+        [
+          "A"
+        ]
+      ],
+      "sparse": [
+        []
+      ]
+    }
+  },
+  {
+    "id": "H059",
+    "family": "Archive inspection",
+    "prompt": "Which file extensions account for the most unpacked bytes? Fold extensions to lowercase, drop extensionless files, and print extension without the dot plus total bytes. Sort by descending total then extension. A filename starting with just one dot has no extension.\n\nThe input is a ZIP of regular files and directory entries. Member paths are relative and use forward slashes. Use exact case unless instructed otherwise. Make a reusable C++ command-line program taking the input path followed by one output file path. Write headerless text, one result row per line with a tab between fields. For no results, write an empty array or empty text file as appropriate.",
+    "expected": {
+      "ordinary": [
+        [
+          "txt\t20",
+          "cpp\t11",
+          "csv\t6",
+          "hpp\t3"
+        ]
+      ],
+      "boundary": [
+        [
+          "cpp\t11",
+          "txt\t11",
+          "csv\t3"
+        ]
+      ],
+      "empty": [
+        []
+      ],
+      "transfer": [
+        [
+          "txt\t4",
+          "cpp\t2",
+          "hpp\t2",
+          "csv\t0"
+        ]
+      ],
+      "sparse": [
+        []
+      ]
+    }
+  },
+  {
+    "id": "H060",
+    "family": "Archive inspection",
+    "prompt": "I want the smallest nonempty file in each immediate parent folder. Print parent, full path and bytes. Break size ties by full path and sort the report by parent. Use a dot for root.\n\nThe input is a ZIP of regular files and directory entries. Member paths are relative and use forward slashes. Use exact case unless instructed otherwise. Make a reusable C++ command-line program taking the input path followed by one output file path. Write headerless text, one result row per line with a tab between fields. For no results, write an empty array or empty text file as appropriate.",
+    "expected": {
+      "ordinary": [
+        [
+          ".\troot.txt\t4",
+          "build\tbuild/test.cpp\t6",
+          "data\tdata/A.csv\t3",
+          "data/sub\tdata/sub/a.CSV\t3",
+          "deep/x/y\tdeep/x/y/z.txt\t6",
+          "notes\tnotes/README\t4",
+          "src\tsrc/lib.hpp\t3"
+        ]
+      ],
+      "boundary": [
+        [
+          "build\tbuild/test.cpp\t6",
+          "data\tdata/A.csv\t3",
+          "deep/x/y\tdeep/x/y/z.txt\t6",
+          "notes\tnotes/Readme.TXT\t5",
+          "src\tsrc/main.cpp\t5"
+        ]
+      ],
+      "empty": [
+        []
+      ],
+      "transfer": [
+        [
+          ".dd\t.dd/.f\t2",
+          ".dd/a/b\t.dd/a/b/c\t1",
+          "A/sub\tA/sub/lib.CPP\t2",
+          "a\ta/b.txt\t1",
+          "t\tt/.hide\t1",
+          "temp/build\ttemp/build/x.hpp\t2"
+        ]
+      ],
+      "sparse": [
+        []
+      ]
+    }
+  },
+  {
+    "id": "H061",
+    "family": "Project file audit",
+    "prompt": "Recursively inspect my project directory for regular files with the same filename in different folders. Output the colliding filenames once each in alphabetical order.\n\nThe input is a directory of regular files and subdirectories. Use forward slashes in relative paths. Include hidden entries unless explicitly excluded. Make a reusable C++ command-line program taking the input path followed by one output file path. Write headerless text, one result row per line with a tab between fields. For no results, write an empty array or empty text file as appropriate.",
+    "expected": {
+      "ordinary": [
+        [
+          "empty",
+          "main.cpp"
+        ]
+      ],
+      "boundary": [
+        [
+          "empty"
+        ]
+      ],
+      "empty": [
+        []
+      ],
+      "transfer": [
+        [
+          "b.txt"
+        ]
+      ],
+      "sparse": [
+        []
+      ]
+    }
+  },
+  {
+    "id": "H062",
+    "family": "Project file audit",
+    "prompt": "Find empty regular files below the root, excluding files directly in the root. Return their relative paths in a sorted JSON array.\n\nThe input is a directory of regular files and subdirectories. Use forward slashes in relative paths. Include hidden entries unless explicitly excluded. Make a reusable C++ command-line program taking the input path followed by one output file path. Write a JSON array of strings. For no results, write an empty array or empty text file as appropriate.",
+    "expected": {
+      "ordinary": [
+        [
+          ".git/.stamp",
+          "cache/empty",
+          "test/main.cpp"
+        ]
+      ],
+      "boundary": [
+        [
+          "cache/empty"
+        ]
+      ],
+      "empty": [
+        []
+      ],
+      "transfer": [
+        [
+          "A/ab.csv"
+        ]
+      ],
+      "sparse": [
+        []
+      ]
+    }
+  },
+  {
+    "id": "H063",
+    "family": "Project file audit",
+    "prompt": "List immediate child directories that contain any regular file at any depth, along with their total file count. Ignore files at the root. Sort directory names alphabetically.\n\nThe input is a directory of regular files and subdirectories. Use forward slashes in relative paths. Include hidden entries unless explicitly excluded. Make a reusable C++ command-line program taking the input path followed by one output file path. Write headerless text, one result row per line with a tab between fields. For no results, write an empty array or empty text file as appropriate.",
+    "expected": {
+      "ordinary": [
+        [
+          ".git\t1",
+          "build\t1",
+          "cache\t1",
+          "data\t2",
+          "deep\t1",
+          "notes\t3",
+          "src\t2",
+          "test\t1"
+        ]
+      ],
+      "boundary": [
+        [
+          "build\t1",
+          "cache\t1",
+          "data\t1",
+          "deep\t1",
+          "notes\t1",
+          "src\t1"
+        ]
+      ],
+      "empty": [
+        []
+      ],
+      "transfer": [
+        [
+          ".dd\t2",
+          "A\t2",
+          "a\t2",
+          "t\t2",
+          "temp\t1"
+        ]
+      ],
+      "sparse": [
+        []
+      ]
+    }
+  },
+  {
+    "id": "H064",
+    "family": "Project file audit",
+    "prompt": "Which files have identical contents? Group by exact bytes, and for every group with at least two members output the smallest relative path and the number of files. Sort by that path.\n\nThe input is a directory of regular files and subdirectories. Use forward slashes in relative paths. Include hidden entries unless explicitly excluded. Make a reusable C++ command-line program taking the input path followed by one output file path. Write headerless text, one result row per line with a tab between fields. For no results, write an empty array or empty text file as appropriate.",
+    "expected": {
+      "ordinary": [
+        [
+          ".env\t5",
+          "data/A.csv\t2",
+          "notes/README\t2",
+          "notes/Readme.TXT\t3"
+        ]
+      ],
+      "boundary": [
+        [
+          ".env\t3",
+          "notes/Readme.TXT\t2"
+        ]
+      ],
+      "empty": [
+        []
+      ],
+      "transfer": [
+        [
+          ".dd/.f\t2",
+          "A/ab.csv\t2",
+          "t/.hide\t2"
+        ]
+      ],
+      "sparse": [
+        []
+      ]
+    }
+  },
+  {
+    "id": "H065",
+    "family": "Project file audit",
+    "prompt": "Generate a clean source manifest. Recursively include .cpp and .hpp regular files case-insensitively but skip any path having an exact component named build. Sort the relative paths.\n\nThe input is a directory of regular files and subdirectories. Use forward slashes in relative paths. Include hidden entries unless explicitly excluded. Make a reusable C++ command-line program taking the input path followed by one output file path. Write headerless text, one result row per line with a tab between fields. For no results, write an empty array or empty text file as appropriate.",
+    "expected": {
+      "ordinary": [
+        [
+          "src/lib.hpp",
+          "src/main.cpp",
+          "test/main.cpp"
+        ]
+      ],
+      "boundary": [
+        [
+          "src/main.cpp"
+        ]
+      ],
+      "empty": [
+        []
+      ],
+      "transfer": [
+        [
+          "A/sub/lib.CPP"
+        ]
+      ],
+      "sparse": [
+        []
+      ]
+    }
+  },
+  {
+    "id": "H066",
+    "family": "Project file audit",
+    "prompt": "List the largest regular file under each first-level directory, including descendants. Break ties by relative path. Print directory name and relative path alphabetically by directory.\n\nThe input is a directory of regular files and subdirectories. Use forward slashes in relative paths. Include hidden entries unless explicitly excluded. Make a reusable C++ command-line program taking the input path followed by one output file path. Write headerless text, one result row per line with a tab between fields. For no results, write an empty array or empty text file as appropriate.",
+    "expected": {
+      "ordinary": [
+        [
+          ".git\t.git/.stamp",
+          "build\tbuild/test.cpp",
+          "cache\tcache/empty",
+          "data\tdata/A.csv",
+          "deep\tdeep/x/y/z.txt",
+          "notes\tnotes/Readme.TXT",
+          "src\tsrc/main.cpp",
+          "test\ttest/main.cpp"
+        ]
+      ],
+      "boundary": [
+        [
+          "build\tbuild/test.cpp",
+          "cache\tcache/empty",
+          "data\tdata/A.csv",
+          "deep\tdeep/x/y/z.txt",
+          "notes\tnotes/Readme.TXT",
+          "src\tsrc/main.cpp"
+        ]
+      ],
+      "empty": [
+        []
+      ],
+      "transfer": [
+        [
+          ".dd\t.dd/.f",
+          "A\tA/sub/lib.CPP",
+          "a\ta/b.TXT",
+          "t\tt/.hide",
+          "temp\ttemp/build/x.hpp"
+        ]
+      ],
+      "sparse": [
+        []
+      ]
+    }
+  },
+  {
+    "id": "H067",
+    "family": "Project file audit",
+    "prompt": "Make two sorted newline lists from this tree: files whose basename begins with a dot, and regular files underneath any dot-prefixed directory. Use relative paths; a file may belong in both.\n\nThe input is a directory of regular files and subdirectories. Use forward slashes in relative paths. Include hidden entries unless explicitly excluded. Make a reusable C++ command-line program taking the input path followed by the first and second output file paths in the stated order. Write both files as headerless text, one result row per line with a tab between fields. For no results, write an empty array or empty text file as appropriate.",
+    "expected": {
+      "ordinary": [
+        [
+          ".env",
+          ".git/.stamp"
+        ],
+        [
+          ".git/.stamp"
+        ]
+      ],
+      "boundary": [
+        [
+          ".env"
+        ],
+        []
+      ],
+      "empty": [
+        [],
+        []
+      ],
+      "transfer": [
+        [
+          ".dd/.f",
+          "t/.hide"
+        ],
+        [
+          ".dd/.f",
+          ".dd/a/b/c"
+        ]
+      ],
+      "sparse": [
+        [],
+        []
+      ]
+    }
+  },
+  {
+    "id": "H068",
+    "family": "Project file audit",
+    "prompt": "Find case-insensitive collisions across the tree. Convert each basename to lowercase; if multiple distinct original spellings occur, print the lowercase name and spelling count, ordered by lowercase name. Filenames are ASCII.\n\nThe input is a directory of regular files and subdirectories. Use forward slashes in relative paths. Include hidden entries unless explicitly excluded. Make a reusable C++ command-line program taking the input path followed by one output file path. Write headerless text, one result row per line with a tab between fields. For no results, write an empty array or empty text file as appropriate.",
+    "expected": {
+      "ordinary": [
+        [
+          "a.csv\t2",
+          "readme.txt\t2"
+        ]
+      ],
+      "boundary": [
+        []
+      ],
+      "empty": [
+        []
+      ],
+      "transfer": [
+        [
+          "b.txt\t2"
+        ]
+      ],
+      "sparse": [
+        []
+      ]
+    }
+  },
+  {
+    "id": "H069",
+    "family": "Project file audit",
+    "prompt": "Give me the relative paths of all files tied for deepest nesting in this tree, sorted alphabetically. Count parent directories, so a root file has depth zero.\n\nThe input is a directory of regular files and subdirectories. Use forward slashes in relative paths. Include hidden entries unless explicitly excluded. Make a reusable C++ command-line program taking the input path followed by one output file path. Write headerless text, one result row per line with a tab between fields. For no results, write an empty array or empty text file as appropriate.",
+    "expected": {
+      "ordinary": [
+        [
+          "deep/x/y/z.txt"
+        ]
+      ],
+      "boundary": [
+        [
+          "deep/x/y/z.txt"
+        ]
+      ],
+      "empty": [
+        []
+      ],
+      "transfer": [
+        [
+          ".dd/a/b/c"
+        ]
+      ],
+      "sparse": [
+        [
+          "root"
+        ]
+      ]
+    }
+  },
+  {
+    "id": "H070",
+    "family": "Project file audit",
+    "prompt": "List each immediate parent that contains both an extensionless file and a filename ending in .txt ignoring case. A lone leading dot doesn't count as an extension. Use a dot for the root and alphabetize parent paths.\n\nThe input is a directory of regular files and subdirectories. Use forward slashes in relative paths. Include hidden entries unless explicitly excluded. Make a reusable C++ command-line program taking the input path followed by one output file path. Write headerless text, one result row per line with a tab between fields. For no results, write an empty array or empty text file as appropriate.",
+    "expected": {
+      "ordinary": [
+        [
+          ".",
+          "notes"
+        ]
+      ],
+      "boundary": [
+        []
+      ],
+      "empty": [
+        []
+      ],
+      "transfer": [
+        [
+          "t"
+        ]
+      ],
+      "sparse": [
+        []
+      ]
+    }
+  },
+  {
+    "id": "H071",
+    "family": "Bookmark export",
+    "prompt": "Read my URI list. After dropping comments and blank lines, reverse the URI sequence including duplicates and write a JSON array. A hash inside a URI is part of the URI.\n\nThe input is a text/uri-list file. Skip empty lines and lines beginning with #, accept LF or CRLF, and retain the original URI spelling. HTTP(S) authorities in this export are plain hostnames. Make a reusable C++ command-line program taking the input path followed by one output file path. Write a JSON array of strings. For no results, write an empty array or empty text file as appropriate.",
+    "expected": {
+      "ordinary": [
+        [
+          "https://EXAMPLE.com/a#one",
+          "https://z.net/f#x",
+          "https://z.net/f#x",
+          "http://example.com/x",
+          "ftp://srv/x",
+          "HTTPS://Example.Com/b",
+          "file:///tmp/x",
+          "http://other.org/k",
+          "https://EXAMPLE.com/a#two",
+          "https://EXAMPLE.com/a#one",
+          "file:///tmp/x",
+          "https://EXAMPLE.com/a#one"
+        ]
+      ],
+      "boundary": [
+        [
+          "https://EXAMPLE.com/a#one",
+          "https://EXAMPLE.com/a#one",
+          "http://other.org/k",
+          "HTTPS://Example.Com/b",
+          "http://example.com/x",
+          "https://z.net/f#x"
+        ]
+      ],
+      "empty": [
+        []
+      ],
+      "transfer": [
+        [
+          "https://NEW.org/a#Z",
+          "http://a.org/",
+          "file:///new",
+          "file:///new",
+          "HTTPS://new.org/b",
+          "https://NEW.org/a#z",
+          "https://NEW.org/a#Z",
+          "file:///new"
+        ]
+      ],
+      "sparse": [
+        [
+          "file:///new"
+        ]
+      ]
+    }
+  },
+  {
+    "id": "H072",
+    "family": "Bookmark export",
+    "prompt": "I want a shortlist of the first three distinct HTTPS bookmarks in encounter order. Ignore other schemes and match the scheme case-insensitively, but deduplicate by the exact original URI.\n\nThe input is a text/uri-list file. Skip empty lines and lines beginning with #, accept LF or CRLF, and retain the original URI spelling. HTTP(S) authorities in this export are plain hostnames. Make a reusable C++ command-line program taking the input path followed by one output file path. Write a JSON array of strings. For no results, write an empty array or empty text file as appropriate.",
+    "expected": {
+      "ordinary": [
+        [
+          "https://EXAMPLE.com/a#one",
+          "https://EXAMPLE.com/a#two",
+          "HTTPS://Example.Com/b"
+        ]
+      ],
+      "boundary": [
+        [
+          "https://z.net/f#x",
+          "HTTPS://Example.Com/b",
+          "https://EXAMPLE.com/a#one"
+        ]
+      ],
+      "empty": [
+        []
+      ],
+      "transfer": [
+        [
+          "https://NEW.org/a#Z",
+          "https://NEW.org/a#z",
+          "HTTPS://new.org/b"
+        ]
+      ],
+      "sparse": [
+        []
+      ]
+    }
+  },
+  {
+    "id": "H073",
+    "family": "Bookmark export",
+    "prompt": "Generate a list of hostnames for HTTP and HTTPS links only. Lowercase the hostnames and count distinct original URIs per host. Print hostname and count sorted by descending count then hostname.\n\nThe input is a text/uri-list file. Skip empty lines and lines beginning with #, accept LF or CRLF, and retain the original URI spelling. HTTP(S) authorities in this export are plain hostnames. Make a reusable C++ command-line program taking the input path followed by one output file path. Write headerless text, one result row per line with a tab between fields. For no results, write an empty array or empty text file as appropriate.",
+    "expected": {
+      "ordinary": [
+        [
+          "example.com\t4",
+          "other.org\t1",
+          "z.net\t1"
+        ]
+      ],
+      "boundary": [
+        [
+          "example.com\t3",
+          "other.org\t1",
+          "z.net\t1"
+        ]
+      ],
+      "empty": [
+        []
+      ],
+      "transfer": [
+        [
+          "new.org\t3",
+          "a.org\t1"
+        ]
+      ],
+      "sparse": [
+        []
+      ]
+    }
+  },
+  {
+    "id": "H074",
+    "family": "Bookmark export",
+    "prompt": "Collapse adjacent identical bookmark lines after skipping comments and blank lines. A later nonadjacent repeat stays. Write the remaining URIs in order, one per line.\n\nThe input is a text/uri-list file. Skip empty lines and lines beginning with #, accept LF or CRLF, and retain the original URI spelling. HTTP(S) authorities in this export are plain hostnames. Make a reusable C++ command-line program taking the input path followed by one output file path. Write headerless text, one result row per line with a tab between fields. For no results, write an empty array or empty text file as appropriate.",
+    "expected": {
+      "ordinary": [
+        [
+          "https://EXAMPLE.com/a#one",
+          "file:///tmp/x",
+          "https://EXAMPLE.com/a#one",
+          "https://EXAMPLE.com/a#two",
+          "http://other.org/k",
+          "file:///tmp/x",
+          "HTTPS://Example.Com/b",
+          "ftp://srv/x",
+          "http://example.com/x",
+          "https://z.net/f#x",
+          "https://EXAMPLE.com/a#one"
+        ]
+      ],
+      "boundary": [
+        [
+          "https://z.net/f#x",
+          "http://example.com/x",
+          "HTTPS://Example.Com/b",
+          "http://other.org/k",
+          "https://EXAMPLE.com/a#one"
+        ]
+      ],
+      "empty": [
+        []
+      ],
+      "transfer": [
+        [
+          "file:///new",
+          "https://NEW.org/a#Z",
+          "https://NEW.org/a#z",
+          "HTTPS://new.org/b",
+          "file:///new",
+          "http://a.org/",
+          "https://NEW.org/a#Z"
+        ]
+      ],
+      "sparse": [
+        [
+          "file:///new"
+        ]
+      ]
+    }
+  },
+  {
+    "id": "H075",
+    "family": "Bookmark export",
+    "prompt": "Produce separate files for local file: bookmarks and HTTPS bookmarks, ignoring all other schemes. Keep duplicates and relative order in each output; scheme matching is case-insensitive.\n\nThe input is a text/uri-list file. Skip empty lines and lines beginning with #, accept LF or CRLF, and retain the original URI spelling. HTTP(S) authorities in this export are plain hostnames. Make a reusable C++ command-line program taking the input path followed by the first and second output file paths in the stated order. Write both files as headerless text, one result row per line with a tab between fields. For no results, write an empty array or empty text file as appropriate.",
+    "expected": {
+      "ordinary": [
+        [
+          "file:///tmp/x",
+          "file:///tmp/x"
+        ],
+        [
+          "https://EXAMPLE.com/a#one",
+          "https://EXAMPLE.com/a#one",
+          "https://EXAMPLE.com/a#two",
+          "HTTPS://Example.Com/b",
+          "https://z.net/f#x",
+          "https://z.net/f#x",
+          "https://EXAMPLE.com/a#one"
+        ]
+      ],
+      "boundary": [
+        [],
+        [
+          "https://z.net/f#x",
+          "HTTPS://Example.Com/b",
+          "https://EXAMPLE.com/a#one",
+          "https://EXAMPLE.com/a#one"
+        ]
+      ],
+      "empty": [
+        [],
+        []
+      ],
+      "transfer": [
+        [
+          "file:///new",
+          "file:///new",
+          "file:///new"
+        ],
+        [
+          "https://NEW.org/a#Z",
+          "https://NEW.org/a#z",
+          "HTTPS://new.org/b",
+          "https://NEW.org/a#Z"
+        ]
+      ],
+      "sparse": [
+        [
+          "file:///new"
+        ],
+        []
+      ]
+    }
+  },
+  {
+    "id": "H076",
+    "family": "Bookmark export",
+    "prompt": "Find bookmarks that differ only by their URL fragment. Strip from the first hash onward, group by the remaining exact text, and report bases with at least two different original URIs. Print each qualifying base once alphabetically.\n\nThe input is a text/uri-list file. Skip empty lines and lines beginning with #, accept LF or CRLF, and retain the original URI spelling. HTTP(S) authorities in this export are plain hostnames. Make a reusable C++ command-line program taking the input path followed by one output file path. Write headerless text, one result row per line with a tab between fields. For no results, write an empty array or empty text file as appropriate.",
+    "expected": {
+      "ordinary": [
+        [
+          "https://EXAMPLE.com/a"
+        ]
+      ],
+      "boundary": [
+        []
+      ],
+      "empty": [
+        []
+      ],
+      "transfer": [
+        [
+          "https://NEW.org/a"
+        ]
+      ],
+      "sparse": [
+        []
+      ]
+    }
+  },
+  {
+    "id": "H077",
+    "family": "Bookmark export",
+    "prompt": "Which bookmarks occurred more than once? Print the exact URI and its count in order of its second occurrence, ignoring comments and blank lines.\n\nThe input is a text/uri-list file. Skip empty lines and lines beginning with #, accept LF or CRLF, and retain the original URI spelling. HTTP(S) authorities in this export are plain hostnames. Make a reusable C++ command-line program taking the input path followed by one output file path. Write headerless text, one result row per line with a tab between fields. For no results, write an empty array or empty text file as appropriate.",
+    "expected": {
+      "ordinary": [
+        [
+          "https://EXAMPLE.com/a#one\t3",
+          "file:///tmp/x\t2",
+          "https://z.net/f#x\t2"
+        ]
+      ],
+      "boundary": [
+        [
+          "https://EXAMPLE.com/a#one\t2"
+        ]
+      ],
+      "empty": [
+        []
+      ],
+      "transfer": [
+        [
+          "file:///new\t3",
+          "https://NEW.org/a#Z\t2"
+        ]
+      ],
+      "sparse": [
+        []
+      ]
+    }
+  },
+  {
+    "id": "H078",
+    "family": "Bookmark export",
+    "prompt": "For my recent list, keep only each URI's last occurrence. Return those survivors in their original chronological order as a JSON array.\n\nThe input is a text/uri-list file. Skip empty lines and lines beginning with #, accept LF or CRLF, and retain the original URI spelling. HTTP(S) authorities in this export are plain hostnames. Make a reusable C++ command-line program taking the input path followed by one output file path. Write a JSON array of strings. For no results, write an empty array or empty text file as appropriate.",
+    "expected": {
+      "ordinary": [
+        [
+          "https://EXAMPLE.com/a#two",
+          "http://other.org/k",
+          "file:///tmp/x",
+          "HTTPS://Example.Com/b",
+          "ftp://srv/x",
+          "http://example.com/x",
+          "https://z.net/f#x",
+          "https://EXAMPLE.com/a#one"
+        ]
+      ],
+      "boundary": [
+        [
+          "https://z.net/f#x",
+          "http://example.com/x",
+          "HTTPS://Example.Com/b",
+          "http://other.org/k",
+          "https://EXAMPLE.com/a#one"
+        ]
+      ],
+      "empty": [
+        []
+      ],
+      "transfer": [
+        [
+          "https://NEW.org/a#z",
+          "HTTPS://new.org/b",
+          "file:///new",
+          "http://a.org/",
+          "https://NEW.org/a#Z"
+        ]
+      ],
+      "sparse": [
+        [
+          "file:///new"
+        ]
+      ]
+    }
+  },
+  {
+    "id": "H079",
+    "family": "Bookmark export",
+    "prompt": "List schemes in the order they first appear, normalized to lowercase. Beside each scheme print the number of bookmarks of that scheme, including repeated bookmarks.\n\nThe input is a text/uri-list file. Skip empty lines and lines beginning with #, accept LF or CRLF, and retain the original URI spelling. HTTP(S) authorities in this export are plain hostnames. Make a reusable C++ command-line program taking the input path followed by one output file path. Write headerless text, one result row per line with a tab between fields. For no results, write an empty array or empty text file as appropriate.",
+    "expected": {
+      "ordinary": [
+        [
+          "https\t7",
+          "file\t2",
+          "http\t2",
+          "ftp\t1"
+        ]
+      ],
+      "boundary": [
+        [
+          "https\t4",
+          "http\t2"
+        ]
+      ],
+      "empty": [
+        []
+      ],
+      "transfer": [
+        [
+          "file\t3",
+          "https\t4",
+          "http\t1"
+        ]
+      ],
+      "sparse": [
+        [
+          "file\t1"
+        ]
+      ]
+    }
+  },
+  {
+    "id": "H080",
+    "family": "Bookmark export",
+    "prompt": "Generate a JSON array of original HTTPS bookmark strings that contain a fragment. Deduplicate exact URIs and sort by exact URI before exporting. Match the scheme without regard to case.\n\nThe input is a text/uri-list file. Skip empty lines and lines beginning with #, accept LF or CRLF, and retain the original URI spelling. HTTP(S) authorities in this export are plain hostnames. Make a reusable C++ command-line program taking the input path followed by one output file path. Write a JSON array of strings. For no results, write an empty array or empty text file as appropriate.",
+    "expected": {
+      "ordinary": [
+        [
+          "https://EXAMPLE.com/a#one",
+          "https://EXAMPLE.com/a#two",
+          "https://z.net/f#x"
+        ]
+      ],
+      "boundary": [
+        [
+          "https://EXAMPLE.com/a#one",
+          "https://z.net/f#x"
+        ]
+      ],
+      "empty": [
+        []
+      ],
+      "transfer": [
+        [
+          "https://NEW.org/a#Z",
+          "https://NEW.org/a#z"
+        ]
+      ],
+      "sparse": [
+        []
+      ]
+    }
+  },
+  {
+    "id": "H081",
+    "family": "Build scheduling",
+    "prompt": "I need a list of starting modules in our dependency manifest. Include every module mentioned on either side that has no prerequisites of its own, sorted alphabetically.\n\nThe input is a headerless TSV. Each line gives a prerequisite and then its dependent module. Line numbers start at one. Make a reusable C++ command-line program taking the input path followed by one output file path. Write headerless text, one result row per line with a tab between fields. For no results, write an empty array or empty text file as appropriate.",
+    "expected": {
+      "ordinary": [
+        [
+          "code",
+          "core",
+          "solo"
+        ]
+      ],
+      "boundary": [
+        [
+          "code",
+          "core",
+          "tip"
+        ]
+      ],
+      "empty": [
+        []
+      ],
+      "transfer": [
+        [
+          "extra"
+        ]
+      ],
+      "sparse": [
+        [
+          "core"
+        ]
+      ]
+    }
+  },
+  {
+    "id": "H082",
+    "family": "Build scheduling",
+    "prompt": "Find the terminal products: modules appearing anywhere that are never prerequisites for another module. Output unique names alphabetically.\n\nThe input is a headerless TSV. Each line gives a prerequisite and then its dependent module. Line numbers start at one. Make a reusable C++ command-line program taking the input path followed by one output file path. Write headerless text, one result row per line with a tab between fields. For no results, write an empty array or empty text file as appropriate.",
+    "expected": {
+      "ordinary": [
+        [
+          "app"
+        ]
+      ],
+      "boundary": [
+        [
+          "app",
+          "io",
+          "parse",
+          "y"
+        ]
+      ],
+      "empty": [
+        []
+      ],
+      "transfer": [
+        []
+      ],
+      "sparse": [
+        [
+          "lib"
+        ]
+      ]
+    }
+  },
+  {
+    "id": "H083",
+    "family": "Build scheduling",
+    "prompt": "Write a cleanup report of duplicate dependency declarations. Print the line number of each repeated prerequisite-target pair after its first appearance. Preserve manifest order.\n\nThe input is a headerless TSV. Each line gives a prerequisite and then its dependent module. Line numbers start at one. Make a reusable C++ command-line program taking the input path followed by one output file path. Write headerless text, one result row per line with a tab between fields. For no results, write an empty array or empty text file as appropriate.",
+    "expected": {
+      "ordinary": [
+        [
+          "6",
+          "11"
+        ]
+      ],
+      "boundary": [
+        [
+          "7"
+        ]
+      ],
+      "empty": [
+        []
+      ],
+      "transfer": [
+        [
+          "5"
+        ]
+      ],
+      "sparse": [
+        []
+      ]
+    }
+  },
+  {
+    "id": "H084",
+    "family": "Build scheduling",
+    "prompt": "For each module with prerequisites count its DISTINCT immediate prerequisites. Print module and count, highest count first and alphabetical on ties.\n\nThe input is a headerless TSV. Each line gives a prerequisite and then its dependent module. Line numbers start at one. Make a reusable C++ command-line program taking the input path followed by one output file path. Write headerless text, one result row per line with a tab between fields. For no results, write an empty array or empty text file as appropriate.",
+    "expected": {
+      "ordinary": [
+        [
+          "app\t4",
+          "io\t2",
+          "x\t2",
+          "parse\t1",
+          "tip\t1",
+          "y\t1"
+        ]
+      ],
+      "boundary": [
+        [
+          "app\t2",
+          "io\t1",
+          "parse\t1",
+          "x\t1",
+          "y\t1"
+        ]
+      ],
+      "empty": [
+        []
+      ],
+      "transfer": [
+        [
+          "app\t3",
+          "a\t1",
+          "b\t1",
+          "core\t1",
+          "lib\t1",
+          "pkg\t1"
+        ]
+      ],
+      "sparse": [
+        [
+          "lib\t1"
+        ]
+      ]
+    }
+  },
+  {
+    "id": "H085",
+    "family": "Build scheduling",
+    "prompt": "List the modules affected when core changes, including indirect downstream consumers. Omit core itself even if dependencies cycle. Give me a sorted JSON array.\n\nThe input is a headerless TSV. Each line gives a prerequisite and then its dependent module. Line numbers start at one. Make a reusable C++ command-line program taking the input path followed by one output file path. Write a JSON array of strings. For no results, write an empty array or empty text file as appropriate.",
+    "expected": {
+      "ordinary": [
+        [
+          "app",
+          "io",
+          "parse"
+        ]
+      ],
+      "boundary": [
+        [
+          "app",
+          "parse"
+        ]
+      ],
+      "empty": [
+        []
+      ],
+      "transfer": [
+        [
+          "app",
+          "lib"
+        ]
+      ],
+      "sparse": [
+        [
+          "lib"
+        ]
+      ]
+    }
+  },
+  {
+    "id": "H086",
+    "family": "Build scheduling",
+    "prompt": "For the app module list all direct and indirect prerequisites exactly once. Exclude app, terminate on cycles, and sort the names.\n\nThe input is a headerless TSV. Each line gives a prerequisite and then its dependent module. Line numbers start at one. Make a reusable C++ command-line program taking the input path followed by one output file path. Write headerless text, one result row per line with a tab between fields. For no results, write an empty array or empty text file as appropriate.",
+    "expected": {
+      "ordinary": [
+        [
+          "code",
+          "core",
+          "io",
+          "parse",
+          "solo",
+          "tip"
+        ]
+      ],
+      "boundary": [
+        [
+          "core",
+          "tip"
+        ]
+      ],
+      "empty": [
+        []
+      ],
+      "transfer": [
+        [
+          "core",
+          "extra",
+          "lib"
+        ]
+      ],
+      "sparse": [
+        []
+      ]
+    }
+  },
+  {
+    "id": "H087",
+    "family": "Build scheduling",
+    "prompt": "Find every module involved in a dependency cycle including self-dependencies. Print each module once in alphabetical order.\n\nThe input is a headerless TSV. Each line gives a prerequisite and then its dependent module. Line numbers start at one. Make a reusable C++ command-line program taking the input path followed by one output file path. Write headerless text, one result row per line with a tab between fields. For no results, write an empty array or empty text file as appropriate.",
+    "expected": {
+      "ordinary": [
+        [
+          "x",
+          "y"
+        ]
+      ],
+      "boundary": [
+        [
+          "x"
+        ]
+      ],
+      "empty": [
+        []
+      ],
+      "transfer": [
+        [
+          "a",
+          "app",
+          "b",
+          "core",
+          "lib",
+          "pkg"
+        ]
+      ],
+      "sparse": [
+        []
+      ]
+    }
+  },
+  {
+    "id": "H088",
+    "family": "Build scheduling",
+    "prompt": "Make two defect reports. First list direct self-dependencies once per module. Second list reciprocal dependencies between distinct modules, once per pair, smaller name first. Alphabetize both outputs.\n\nThe input is a headerless TSV. Each line gives a prerequisite and then its dependent module. Line numbers start at one. Make a reusable C++ command-line program taking the input path followed by the first and second output file paths in the stated order. Write both files as headerless text, one result row per line with a tab between fields. For no results, write an empty array or empty text file as appropriate.",
+    "expected": {
+      "ordinary": [
+        [
+          "x"
+        ],
+        [
+          "x\ty"
+        ]
+      ],
+      "boundary": [
+        [
+          "x"
+        ],
+        []
+      ],
+      "empty": [
+        [],
+        []
+      ],
+      "transfer": [
+        [
+          "pkg"
+        ],
+        [
+          "a\tb",
+          "app\tcore"
+        ]
+      ],
+      "sparse": [
+        [],
+        []
+      ]
+    }
+  },
+  {
+    "id": "H089",
+    "family": "Build scheduling",
+    "prompt": "Which direct dependencies are also connected by a two-edge route through a distinct intermediate module? Print prerequisite and target once per pair in alphabetical order. Require three different modules.\n\nThe input is a headerless TSV. Each line gives a prerequisite and then its dependent module. Line numbers start at one. Make a reusable C++ command-line program taking the input path followed by one output file path. Write headerless text, one result row per line with a tab between fields. For no results, write an empty array or empty text file as appropriate.",
+    "expected": {
+      "ordinary": [
+        [
+          "core\tapp"
+        ]
+      ],
+      "boundary": [
+        []
+      ],
+      "empty": [
+        []
+      ],
+      "transfer": [
+        [
+          "core\tapp"
+        ]
+      ],
+      "sparse": [
+        []
+      ]
+    }
+  },
+  {
+    "id": "H090",
+    "family": "Build scheduling",
+    "prompt": "Give me the dependency pairs in the order they LAST occurred, retaining each exact pair once. Write the prerequisite and the dependent module on each line, oldest surviving declaration first.\n\nThe input is a headerless TSV. Each line gives a prerequisite and then its dependent module. Line numbers start at one. Make a reusable C++ command-line program taking the input path followed by one output file path. Write headerless text, one result row per line with a tab between fields. For no results, write an empty array or empty text file as appropriate.",
+    "expected": {
+      "ordinary": [
+        [
+          "core\tapp",
+          "io\tapp",
+          "code\tio",
+          "parse\tapp",
+          "x\ty",
+          "y\tx",
+          "x\tx",
+          "core\tio",
+          "core\tparse",
+          "solo\ttip",
+          "tip\tapp"
+        ]
+      ],
+      "boundary": [
+        [
+          "tip\tapp",
+          "x\tx",
+          "x\ty",
+          "code\tio",
+          "core\tapp",
+          "core\tparse"
+        ]
+      ],
+      "empty": [
+        []
+      ],
+      "transfer": [
+        [
+          "core\tlib",
+          "app\tcore",
+          "core\tapp",
+          "lib\tapp",
+          "pkg\tpkg",
+          "a\tb",
+          "b\ta",
+          "extra\tapp"
+        ]
+      ],
+      "sparse": [
+        [
+          "core\tlib"
+        ]
+      ]
+    }
+  },
+  {
+    "id": "H091",
+    "family": "Room bookings",
+    "prompt": "Which bookings overlap in the same room? Endpoints that just touch do not overlap. Print the two booking IDs in smaller-ID-first order, and sort the list by that pair. Ignore canceled bookings.\n\nThe input is a JSON array of bookings with unique string id, string room, integer start and stop minutes, and state equal to active or canceled. Each stop is later than its start. Make a reusable C++ command-line program taking the input path followed by one output file path. Write headerless text, one result row per line with a tab between fields. For no results, write an empty array or empty text file as appropriate.",
+    "expected": {
+      "ordinary": [
+        [
+          "A\tB",
+          "A\tC",
+          "A\tD",
+          "C\tD"
+        ]
+      ],
+      "boundary": [
+        []
+      ],
+      "empty": [
+        []
+      ],
+      "transfer": [
+        [
+          "Q\tX",
+          "Q\tY",
+          "X\tY",
+          "X\tZ",
+          "Y\tZ"
+        ]
+      ],
+      "sparse": [
+        []
+      ]
+    }
+  },
+  {
+    "id": "H092",
+    "family": "Room bookings",
+    "prompt": "List each room's earliest active booking, breaking equal start times by ID. Print room and booking ID sorted by room.\n\nThe input is a JSON array of bookings with unique string id, string room, integer start and stop minutes, and state equal to active or canceled. Each stop is later than its start. Make a reusable C++ command-line program taking the input path followed by one output file path. Write headerless text, one result row per line with a tab between fields. For no results, write an empty array or empty text file as appropriate.",
+    "expected": {
+      "ordinary": [
+        [
+          "Hall\tH",
+          "West\tB"
+        ]
+      ],
+      "boundary": [
+        [
+          "Hall\tH",
+          "West\tB"
+        ]
+      ],
+      "empty": [
+        []
+      ],
+      "transfer": [
+        [
+          "A\tQ",
+          "B\tV"
+        ]
+      ],
+      "sparse": [
+        [
+          "A\tQ"
+        ]
+      ]
+    }
+  },
+  {
+    "id": "H093",
+    "family": "Room bookings",
+    "prompt": "I need active bookings covering minute 60. The start minute is included and the end minute is excluded. Return a JSON array of their IDs sorted alphabetically.\n\nThe input is a JSON array of bookings with unique string id, string room, integer start and stop minutes, and state equal to active or canceled. Each stop is later than its start. Make a reusable C++ command-line program taking the input path followed by one output file path. Write a JSON array of strings. For no results, write an empty array or empty text file as appropriate.",
+    "expected": {
+      "ordinary": [
+        [
+          "A",
+          "C",
+          "D"
+        ]
+      ],
+      "boundary": [
+        [
+          "C"
+        ]
+      ],
+      "empty": [
+        []
+      ],
+      "transfer": [
+        [
+          "V",
+          "X",
+          "Y",
+          "Z"
+        ]
+      ],
+      "sparse": [
+        []
+      ]
+    }
+  },
+  {
+    "id": "H094",
+    "family": "Room bookings",
+    "prompt": "Calculate occupied minutes per room after merging overlapping active bookings. Ignore canceled bookings and rooms with no active bookings. Print room and occupied minutes in room order.\n\nThe input is a JSON array of bookings with unique string id, string room, integer start and stop minutes, and state equal to active or canceled. Each stop is later than its start. Make a reusable C++ command-line program taking the input path followed by one output file path. Write headerless text, one result row per line with a tab between fields. For no results, write an empty array or empty text file as appropriate.",
+    "expected": {
+      "ordinary": [
+        [
+          "Hall\t20",
+          "West\t60"
+        ]
+      ],
+      "boundary": [
+        [
+          "Hall\t10",
+          "West\t35"
+        ]
+      ],
+      "empty": [
+        []
+      ],
+      "transfer": [
+        [
+          "A\t3",
+          "B\t1"
+        ]
+      ],
+      "sparse": [
+        [
+          "A\t1"
+        ]
+      ]
+    }
+  },
+  {
+    "id": "H095",
+    "family": "Room bookings",
+    "prompt": "Find the shortest active booking in each room. Print room, ID and duration; prefer alphabetical ID in ties. Sort by room.\n\nThe input is a JSON array of bookings with unique string id, string room, integer start and stop minutes, and state equal to active or canceled. Each stop is later than its start. Make a reusable C++ command-line program taking the input path followed by one output file path. Write headerless text, one result row per line with a tab between fields. For no results, write an empty array or empty text file as appropriate.",
+    "expected": {
+      "ordinary": [
+        [
+          "Hall\tH\t10",
+          "West\tC\t15"
+        ]
+      ],
+      "boundary": [
+        [
+          "Hall\tH\t10",
+          "West\tC\t15"
+        ]
+      ],
+      "empty": [
+        []
+      ],
+      "transfer": [
+        [
+          "A\tQ\t1",
+          "B\tV\t1"
+        ]
+      ],
+      "sparse": [
+        [
+          "A\tQ\t1"
+        ]
+      ]
+    }
+  },
+  {
+    "id": "H096",
+    "family": "Room bookings",
+    "prompt": "Make one report of rooms with only cancellations and another of rooms with both active and canceled bookings. List room names once in each file, alphabetically.\n\nThe input is a JSON array of bookings with unique string id, string room, integer start and stop minutes, and state equal to active or canceled. Each stop is later than its start. Make a reusable C++ command-line program taking the input path followed by the first and second output file paths in the stated order. Write both files as headerless text, one result row per line with a tab between fields. For no results, write an empty array or empty text file as appropriate.",
+    "expected": {
+      "ordinary": [
+        [
+          "East"
+        ],
+        [
+          "Hall"
+        ]
+      ],
+      "boundary": [
+        [
+          "East"
+        ],
+        [
+          "Hall"
+        ]
+      ],
+      "empty": [
+        [],
+        []
+      ],
+      "transfer": [
+        [
+          "C"
+        ],
+        [
+          "B"
+        ]
+      ],
+      "sparse": [
+        [],
+        []
+      ]
+    }
+  },
+  {
+    "id": "H097",
+    "family": "Room bookings",
+    "prompt": "Find active back-to-back reservations in the same room. Print the first ID and successor ID whenever one ends exactly as the other starts. Sort by the first ID then the successor.\n\nThe input is a JSON array of bookings with unique string id, string room, integer start and stop minutes, and state equal to active or canceled. Each stop is later than its start. Make a reusable C++ command-line program taking the input path followed by one output file path. Write headerless text, one result row per line with a tab between fields. For no results, write an empty array or empty text file as appropriate.",
+    "expected": {
+      "ordinary": [
+        [
+          "B\tC",
+          "B\tD",
+          "H\tI"
+        ]
+      ],
+      "boundary": [
+        [
+          "B\tC"
+        ]
+      ],
+      "empty": [
+        []
+      ],
+      "transfer": [
+        [
+          "Q\tZ"
+        ]
+      ],
+      "sparse": [
+        []
+      ]
+    }
+  },
+  {
+    "id": "H098",
+    "family": "Room bookings",
+    "prompt": "Which active reservations fully contain another active reservation in the same room? Require at least one endpoint to differ. Print each containing ID once alphabetically.\n\nThe input is a JSON array of bookings with unique string id, string room, integer start and stop minutes, and state equal to active or canceled. Each stop is later than its start. Make a reusable C++ command-line program taking the input path followed by one output file path. Write headerless text, one result row per line with a tab between fields. For no results, write an empty array or empty text file as appropriate.",
+    "expected": {
+      "ordinary": [
+        [
+          "A"
+        ]
+      ],
+      "boundary": [
+        []
+      ],
+      "empty": [
+        []
+      ],
+      "transfer": [
+        [
+          "X",
+          "Y"
+        ]
+      ],
+      "sparse": [
+        []
+      ]
+    }
+  },
+  {
+    "id": "H099",
+    "family": "Room bookings",
+    "prompt": "Rank rooms by total canceled booking minutes. Sum durations even if canceled appointments overlap. Skip rooms with no cancellations; report room and total descending with ties by room.\n\nThe input is a JSON array of bookings with unique string id, string room, integer start and stop minutes, and state equal to active or canceled. Each stop is later than its start. Make a reusable C++ command-line program taking the input path followed by one output file path. Write headerless text, one result row per line with a tab between fields. For no results, write an empty array or empty text file as appropriate.",
+    "expected": {
+      "ordinary": [
+        [
+          "East\t70",
+          "Hall\t55"
+        ]
+      ],
+      "boundary": [
+        [
+          "Hall\t55",
+          "East\t10"
+        ]
+      ],
+      "empty": [
+        []
+      ],
+      "transfer": [
+        [
+          "B\t4",
+          "C\t1"
+        ]
+      ],
+      "sparse": [
+        []
+      ]
+    }
+  },
+  {
+    "id": "H100",
+    "family": "Room bookings",
+    "prompt": "For each room count peak simultaneous active bookings. Departures free the room at their end minute. Ignore rooms with no active bookings and output room and peak in room order.\n\nThe input is a JSON array of bookings with unique string id, string room, integer start and stop minutes, and state equal to active or canceled. Each stop is later than its start. Make a reusable C++ command-line program taking the input path followed by one output file path. Write headerless text, one result row per line with a tab between fields. For no results, write an empty array or empty text file as appropriate.",
+    "expected": {
+      "ordinary": [
+        [
+          "Hall\t1",
+          "West\t3"
+        ]
+      ],
+      "boundary": [
+        [
+          "Hall\t1",
+          "West\t1"
+        ]
+      ],
+      "empty": [
+        []
+      ],
+      "transfer": [
+        [
+          "A\t3",
+          "B\t1"
+        ]
+      ],
+      "sparse": [
+        [
+          "A\t1"
+        ]
+      ]
+    }
+  }
+]

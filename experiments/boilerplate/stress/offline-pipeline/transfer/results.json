@@ -1,0 +1,1948 @@
+{
+  "counts": {
+    "all": {
+      "reference": {
+        "requests": 39,
+        "delivered": 35,
+        "correct": 35,
+        "clarification": 3,
+        "unresolved": 1
+      },
+      "baseline": {
+        "requests": 39,
+        "delivered": 17,
+        "correct": 13,
+        "clarification": 11,
+        "unresolved": 11,
+        "wrong": 4
+      },
+      "grouping": {
+        "requests": 39,
+        "delivered": 19,
+        "correct": 16,
+        "unresolved": 11,
+        "wrong": 3,
+        "clarification": 9
+      },
+      "ports": {
+        "requests": 39,
+        "delivered": 18,
+        "correct": 15,
+        "unresolved": 12,
+        "wrong": 3,
+        "clarification": 9
+      },
+      "candidate": {
+        "requests": 39,
+        "delivered": 18,
+        "correct": 15,
+        "unresolved": 12,
+        "wrong": 3,
+        "clarification": 9
+      }
+    },
+    "known-history": {
+      "reference": {
+        "requests": 10,
+        "delivered": 10,
+        "correct": 10
+      },
+      "baseline": {
+        "requests": 10,
+        "delivered": 1,
+        "correct": 1,
+        "unresolved": 3,
+        "clarification": 6
+      },
+      "grouping": {
+        "requests": 10,
+        "delivered": 1,
+        "correct": 1,
+        "unresolved": 5,
+        "clarification": 4
+      },
+      "ports": {
+        "requests": 10,
+        "delivered": 1,
+        "unresolved": 5,
+        "correct": 1,
+        "clarification": 4
+      },
+      "candidate": {
+        "requests": 10,
+        "delivered": 1,
+        "unresolved": 5,
+        "correct": 1,
+        "clarification": 4
+      }
+    },
+    "known-order": {
+      "reference": {
+        "requests": 4,
+        "delivered": 4,
+        "correct": 4
+      },
+      "baseline": {
+        "requests": 4,
+        "delivered": 0,
+        "unresolved": 4
+      },
+      "grouping": {
+        "requests": 4,
+        "delivered": 4,
+        "correct": 4
+      },
+      "ports": {
+        "requests": 4,
+        "delivered": 4,
+        "correct": 4
+      },
+      "candidate": {
+        "requests": 4,
+        "delivered": 4,
+        "correct": 4
+      }
+    },
+    "known-short": {
+      "reference": {
+        "requests": 16,
+        "delivered": 14,
+        "correct": 14,
+        "clarification": 1,
+        "unresolved": 1
+      },
+      "baseline": {
+        "requests": 16,
+        "delivered": 12,
+        "correct": 12,
+        "clarification": 3,
+        "unresolved": 1
+      },
+      "grouping": {
+        "requests": 16,
+        "delivered": 10,
+        "correct": 9,
+        "unresolved": 4,
+        "wrong": 1,
+        "clarification": 2
+      },
+      "ports": {
+        "requests": 16,
+        "delivered": 10,
+        "correct": 9,
+        "unresolved": 4,
+        "wrong": 1,
+        "clarification": 2
+      },
+      "candidate": {
+        "requests": 16,
+        "delivered": 10,
+        "correct": 9,
+        "unresolved": 4,
+        "wrong": 1,
+        "clarification": 2
+      }
+    },
+    "reserved-ambiguity": {
+      "reference": {
+        "requests": 2,
+        "delivered": 0,
+        "clarification": 2
+      },
+      "baseline": {
+        "requests": 2,
+        "delivered": 1,
+        "wrong": 1,
+        "clarification": 1
+      },
+      "grouping": {
+        "requests": 2,
+        "delivered": 1,
+        "wrong": 1,
+        "clarification": 1
+      },
+      "ports": {
+        "requests": 2,
+        "delivered": 1,
+        "wrong": 1,
+        "clarification": 1
+      },
+      "candidate": {
+        "requests": 2,
+        "delivered": 1,
+        "wrong": 1,
+        "clarification": 1
+      }
+    },
+    "reserved-composition": {
+      "reference": {
+        "requests": 4,
+        "delivered": 4,
+        "correct": 4
+      },
+      "baseline": {
+        "requests": 4,
+        "delivered": 2,
+        "wrong": 2,
+        "unresolved": 2
+      },
+      "grouping": {
+        "requests": 4,
+        "delivered": 3,
+        "correct": 2,
+        "wrong": 1,
+        "unresolved": 1
+      },
+      "ports": {
+        "requests": 4,
+        "delivered": 2,
+        "correct": 1,
+        "unresolved": 2,
+        "wrong": 1
+      },
+      "candidate": {
+        "requests": 4,
+        "delivered": 2,
+        "correct": 1,
+        "unresolved": 2,
+        "wrong": 1
+      }
+    },
+    "reserved-phrasing": {
+      "reference": {
+        "requests": 3,
+        "delivered": 3,
+        "correct": 3
+      },
+      "baseline": {
+        "requests": 3,
+        "delivered": 1,
+        "clarification": 1,
+        "unresolved": 1,
+        "wrong": 1
+      },
+      "grouping": {
+        "requests": 3,
+        "delivered": 0,
+        "clarification": 2,
+        "unresolved": 1
+      },
+      "ports": {
+        "requests": 3,
+        "delivered": 0,
+        "clarification": 2,
+        "unresolved": 1
+      },
+      "candidate": {
+        "requests": 3,
+        "delivered": 0,
+        "clarification": 2,
+        "unresolved": 1
+      }
+    }
+  },
+  "gate": {
+    "composition_gains": [
+      "path-map"
+    ],
+    "correct_gains": [
+      "history-create",
+      "names-first",
+      "names-first-prerequisite-last",
+      "path-map",
+      "paths-first",
+      "paths-first-prerequisite-last"
+    ],
+    "lost_correct": [
+      "commute-a",
+      "commute-b",
+      "history-build",
+      "order-b"
+    ],
+    "newly_wrong": [
+      "before"
+    ],
+    "pending_review": [],
+    "advance": false
+  },
+  "cases": [
+    {
+      "id": "order-a",
+      "group": "known-short",
+      "arms": {
+        "reference": {
+          "verdict": "correct",
+          "stage": "deterministic",
+          "rank": null,
+          "role_match": true,
+          "behavior_ok": true
+        },
+        "baseline": {
+          "verdict": "correct",
+          "stage": "deterministic",
+          "rank": 1,
+          "role_match": true,
+          "behavior_ok": true,
+          "first_loss": "delivered"
+        },
+        "grouping": {
+          "verdict": "correct",
+          "stage": "deterministic",
+          "rank": 1,
+          "role_match": true,
+          "behavior_ok": true,
+          "first_loss": "delivered"
+        },
+        "ports": {
+          "verdict": "correct",
+          "stage": "deterministic",
+          "rank": 1,
+          "role_match": true,
+          "behavior_ok": true,
+          "first_loss": "delivered"
+        },
+        "candidate": {
+          "verdict": "correct",
+          "stage": "deterministic",
+          "rank": 1,
+          "role_match": true,
+          "behavior_ok": true,
+          "first_loss": "delivered"
+        }
+      }
+    },
+    {
+      "id": "order-b",
+      "group": "known-short",
+      "arms": {
+        "reference": {
+          "verdict": "correct",
+          "stage": "deterministic",
+          "rank": null,
+          "role_match": true,
+          "behavior_ok": true
+        },
+        "baseline": {
+          "verdict": "correct",
+          "stage": "deterministic",
+          "rank": 1,
+          "role_match": true,
+          "behavior_ok": true,
+          "first_loss": "delivered"
+        },
+        "grouping": {
+          "verdict": "unresolved",
+          "stage": "editor_disabled",
+          "rank": 4,
+          "role_match": false,
+          "first_loss": "ranking"
+        },
+        "ports": {
+          "verdict": "unresolved",
+          "stage": "editor_disabled",
+          "rank": 4,
+          "role_match": false,
+          "first_loss": "ranking"
+        },
+        "candidate": {
+          "verdict": "unresolved",
+          "stage": "editor_disabled",
+          "rank": 4,
+          "role_match": false,
+          "first_loss": "ranking"
+        }
+      }
+    },
+    {
+      "id": "before",
+      "group": "known-short",
+      "arms": {
+        "reference": {
+          "verdict": "correct",
+          "stage": "deterministic",
+          "rank": null,
+          "role_match": true,
+          "behavior_ok": true
+        },
+        "baseline": {
+          "verdict": "clarification",
+          "stage": "clarify",
+          "rank": 2,
+          "role_match": null,
+          "first_loss": "ranking"
+        },
+        "grouping": {
+          "verdict": "wrong",
+          "stage": "deterministic",
+          "rank": 5,
+          "role_match": false,
+          "behavior_ok": false,
+          "first_loss": "ranking"
+        },
+        "ports": {
+          "verdict": "wrong",
+          "stage": "deterministic",
+          "rank": 5,
+          "role_match": false,
+          "behavior_ok": false,
+          "first_loss": "ranking"
+        },
+        "candidate": {
+          "verdict": "wrong",
+          "stage": "deterministic",
+          "rank": 5,
+          "role_match": false,
+          "behavior_ok": false,
+          "first_loss": "ranking"
+        }
+      }
+    },
+    {
+      "id": "counts-a",
+      "group": "known-short",
+      "arms": {
+        "reference": {
+          "verdict": "correct",
+          "stage": "deterministic",
+          "rank": null,
+          "role_match": true,
+          "behavior_ok": true
+        },
+        "baseline": {
+          "verdict": "correct",
+          "stage": "deterministic",
+          "rank": 1,
+          "role_match": true,
+          "behavior_ok": true,
+          "first_loss": "delivered"
+        },
+        "grouping": {
+          "verdict": "correct",
+          "stage": "deterministic",
+          "rank": 1,
+          "role_match": true,
+          "behavior_ok": true,
+          "first_loss": "delivered"
+        },
+        "ports": {
+          "verdict": "correct",
+          "stage": "deterministic",
+          "rank": 1,
+          "role_match": true,
+          "behavior_ok": true,
+          "first_loss": "delivered"
+        },
+        "candidate": {
+          "verdict": "correct",
+          "stage": "deterministic",
+          "rank": 1,
+          "role_match": true,
+          "behavior_ok": true,
+          "first_loss": "delivered"
+        }
+      }
+    },
+    {
+      "id": "counts-b",
+      "group": "known-short",
+      "arms": {
+        "reference": {
+          "verdict": "correct",
+          "stage": "deterministic",
+          "rank": null,
+          "role_match": true,
+          "behavior_ok": true
+        },
+        "baseline": {
+          "verdict": "correct",
+          "stage": "deterministic",
+          "rank": 1,
+          "role_match": true,
+          "behavior_ok": true,
+          "first_loss": "delivered"
+        },
+        "grouping": {
+          "verdict": "correct",
+          "stage": "deterministic",
+          "rank": 1,
+          "role_match": true,
+          "behavior_ok": true,
+          "first_loss": "delivered"
+        },
+        "ports": {
+          "verdict": "correct",
+          "stage": "deterministic",
+          "rank": 1,
+          "role_match": true,
+          "behavior_ok": true,
+          "first_loss": "delivered"
+        },
+        "candidate": {
+          "verdict": "correct",
+          "stage": "deterministic",
+          "rank": 1,
+          "role_match": true,
+          "behavior_ok": true,
+          "first_loss": "delivered"
+        }
+      }
+    },
+    {
+      "id": "commute-a",
+      "group": "known-short",
+      "arms": {
+        "reference": {
+          "verdict": "correct",
+          "stage": "deterministic",
+          "rank": null,
+          "role_match": true,
+          "behavior_ok": true
+        },
+        "baseline": {
+          "verdict": "correct",
+          "stage": "deterministic",
+          "rank": 1,
+          "role_match": true,
+          "behavior_ok": true,
+          "first_loss": "delivered"
+        },
+        "grouping": {
+          "verdict": "unresolved",
+          "stage": "editor_disabled",
+          "rank": 2,
+          "role_match": false,
+          "first_loss": "ranking"
+        },
+        "ports": {
+          "verdict": "unresolved",
+          "stage": "editor_disabled",
+          "rank": 2,
+          "role_match": false,
+          "first_loss": "ranking"
+        },
+        "candidate": {
+          "verdict": "unresolved",
+          "stage": "editor_disabled",
+          "rank": 2,
+          "role_match": false,
+          "first_loss": "ranking"
+        }
+      }
+    },
+    {
+      "id": "commute-b",
+      "group": "known-short",
+      "arms": {
+        "reference": {
+          "verdict": "correct",
+          "stage": "deterministic",
+          "rank": null,
+          "role_match": true,
+          "behavior_ok": true
+        },
+        "baseline": {
+          "verdict": "correct",
+          "stage": "deterministic",
+          "rank": 1,
+          "role_match": true,
+          "behavior_ok": true,
+          "first_loss": "delivered"
+        },
+        "grouping": {
+          "verdict": "unresolved",
+          "stage": "editor_disabled",
+          "rank": 2,
+          "role_match": false,
+          "first_loss": "ranking"
+        },
+        "ports": {
+          "verdict": "unresolved",
+          "stage": "editor_disabled",
+          "rank": 2,
+          "role_match": false,
+          "first_loss": "ranking"
+        },
+        "candidate": {
+          "verdict": "unresolved",
+          "stage": "editor_disabled",
+          "rank": 2,
+          "role_match": false,
+          "first_loss": "ranking"
+        }
+      }
+    },
+    {
+      "id": "adjacent",
+      "group": "known-short",
+      "arms": {
+        "reference": {
+          "verdict": "correct",
+          "stage": "deterministic",
+          "rank": null,
+          "role_match": true,
+          "behavior_ok": true
+        },
+        "baseline": {
+          "verdict": "correct",
+          "stage": "deterministic",
+          "rank": 1,
+          "role_match": true,
+          "behavior_ok": true,
+          "first_loss": "delivered"
+        },
+        "grouping": {
+          "verdict": "correct",
+          "stage": "deterministic",
+          "rank": 1,
+          "role_match": true,
+          "behavior_ok": true,
+          "first_loss": "delivered"
+        },
+        "ports": {
+          "verdict": "correct",
+          "stage": "deterministic",
+          "rank": 1,
+          "role_match": true,
+          "behavior_ok": true,
+          "first_loss": "delivered"
+        },
+        "candidate": {
+          "verdict": "correct",
+          "stage": "deterministic",
+          "rank": 1,
+          "role_match": true,
+          "behavior_ok": true,
+          "first_loss": "delivered"
+        }
+      }
+    },
+    {
+      "id": "literal",
+      "group": "known-short",
+      "arms": {
+        "reference": {
+          "verdict": "correct",
+          "stage": "deterministic",
+          "rank": null,
+          "role_match": true,
+          "behavior_ok": true
+        },
+        "baseline": {
+          "verdict": "unresolved",
+          "stage": "editor_disabled",
+          "rank": 2,
+          "role_match": false,
+          "first_loss": "ranking"
+        },
+        "grouping": {
+          "verdict": "unresolved",
+          "stage": "editor_disabled",
+          "rank": null,
+          "role_match": false,
+          "first_loss": "no equivalent plan in retained beam"
+        },
+        "ports": {
+          "verdict": "unresolved",
+          "stage": "editor_disabled",
+          "rank": null,
+          "role_match": false,
+          "first_loss": "no equivalent plan in retained beam"
+        },
+        "candidate": {
+          "verdict": "unresolved",
+          "stage": "editor_disabled",
+          "rank": null,
+          "role_match": false,
+          "first_loss": "no equivalent plan in retained beam"
+        }
+      }
+    },
+    {
+      "id": "directory",
+      "group": "known-short",
+      "arms": {
+        "reference": {
+          "verdict": "correct",
+          "stage": "deterministic",
+          "rank": null,
+          "role_match": true,
+          "behavior_ok": true
+        },
+        "baseline": {
+          "verdict": "correct",
+          "stage": "deterministic",
+          "rank": 1,
+          "role_match": true,
+          "behavior_ok": true,
+          "first_loss": "delivered"
+        },
+        "grouping": {
+          "verdict": "correct",
+          "stage": "deterministic",
+          "rank": 1,
+          "role_match": true,
+          "behavior_ok": true,
+          "first_loss": "delivered"
+        },
+        "ports": {
+          "verdict": "correct",
+          "stage": "deterministic",
+          "rank": 1,
+          "role_match": true,
+          "behavior_ok": true,
+          "first_loss": "delivered"
+        },
+        "candidate": {
+          "verdict": "correct",
+          "stage": "deterministic",
+          "rank": 1,
+          "role_match": true,
+          "behavior_ok": true,
+          "first_loss": "delivered"
+        }
+      }
+    },
+    {
+      "id": "database",
+      "group": "known-short",
+      "arms": {
+        "reference": {
+          "verdict": "correct",
+          "stage": "deterministic",
+          "rank": null,
+          "role_match": true,
+          "behavior_ok": true
+        },
+        "baseline": {
+          "verdict": "correct",
+          "stage": "deterministic",
+          "rank": 1,
+          "role_match": true,
+          "behavior_ok": true,
+          "first_loss": "delivered"
+        },
+        "grouping": {
+          "verdict": "correct",
+          "stage": "deterministic",
+          "rank": 1,
+          "role_match": true,
+          "behavior_ok": true,
+          "first_loss": "delivered"
+        },
+        "ports": {
+          "verdict": "correct",
+          "stage": "deterministic",
+          "rank": 1,
+          "role_match": true,
+          "behavior_ok": true,
+          "first_loss": "delivered"
+        },
+        "candidate": {
+          "verdict": "correct",
+          "stage": "deterministic",
+          "rank": 1,
+          "role_match": true,
+          "behavior_ok": true,
+          "first_loss": "delivered"
+        }
+      }
+    },
+    {
+      "id": "keys",
+      "group": "known-short",
+      "arms": {
+        "reference": {
+          "verdict": "correct",
+          "stage": "deterministic",
+          "rank": null,
+          "role_match": true,
+          "behavior_ok": true
+        },
+        "baseline": {
+          "verdict": "correct",
+          "stage": "deterministic",
+          "rank": 1,
+          "role_match": true,
+          "behavior_ok": true,
+          "first_loss": "delivered"
+        },
+        "grouping": {
+          "verdict": "correct",
+          "stage": "deterministic",
+          "rank": 1,
+          "role_match": true,
+          "behavior_ok": true,
+          "first_loss": "delivered"
+        },
+        "ports": {
+          "verdict": "correct",
+          "stage": "deterministic",
+          "rank": 1,
+          "role_match": true,
+          "behavior_ok": true,
+          "first_loss": "delivered"
+        },
+        "candidate": {
+          "verdict": "correct",
+          "stage": "deterministic",
+          "rank": 1,
+          "role_match": true,
+          "behavior_ok": true,
+          "first_loss": "delivered"
+        }
+      }
+    },
+    {
+      "id": "dependent",
+      "group": "known-short",
+      "arms": {
+        "reference": {
+          "verdict": "correct",
+          "stage": "planner_rewired",
+          "rank": null,
+          "role_match": true,
+          "behavior_ok": true
+        },
+        "baseline": {
+          "verdict": "correct",
+          "stage": "planner_rewired",
+          "rank": 1,
+          "role_match": true,
+          "behavior_ok": true,
+          "first_loss": "delivered"
+        },
+        "grouping": {
+          "verdict": "correct",
+          "stage": "planner_rewired",
+          "rank": 1,
+          "role_match": true,
+          "behavior_ok": true,
+          "first_loss": "delivered"
+        },
+        "ports": {
+          "verdict": "correct",
+          "stage": "planner_rewired",
+          "rank": 1,
+          "role_match": true,
+          "behavior_ok": true,
+          "first_loss": "delivered"
+        },
+        "candidate": {
+          "verdict": "correct",
+          "stage": "planner_rewired",
+          "rank": 1,
+          "role_match": true,
+          "behavior_ok": true,
+          "first_loss": "delivered"
+        }
+      }
+    },
+    {
+      "id": "independent",
+      "group": "known-short",
+      "arms": {
+        "reference": {
+          "verdict": "correct",
+          "stage": "deterministic",
+          "rank": null,
+          "role_match": true,
+          "behavior_ok": true
+        },
+        "baseline": {
+          "verdict": "correct",
+          "stage": "deterministic",
+          "rank": 1,
+          "role_match": true,
+          "behavior_ok": true,
+          "first_loss": "delivered"
+        },
+        "grouping": {
+          "verdict": "correct",
+          "stage": "deterministic",
+          "rank": 1,
+          "role_match": true,
+          "behavior_ok": true,
+          "first_loss": "delivered"
+        },
+        "ports": {
+          "verdict": "correct",
+          "stage": "deterministic",
+          "rank": 1,
+          "role_match": true,
+          "behavior_ok": true,
+          "first_loss": "delivered"
+        },
+        "candidate": {
+          "verdict": "correct",
+          "stage": "deterministic",
+          "rank": 1,
+          "role_match": true,
+          "behavior_ok": true,
+          "first_loss": "delivered"
+        }
+      }
+    },
+    {
+      "id": "ambiguous",
+      "group": "known-short",
+      "arms": {
+        "reference": {
+          "verdict": "clarification",
+          "stage": "clarify",
+          "rank": null,
+          "role_match": null,
+          "relevant_question": false
+        },
+        "baseline": {
+          "verdict": "clarification",
+          "stage": "clarify",
+          "rank": null,
+          "role_match": null,
+          "relevant_question": true,
+          "first_loss": "clarification or unsupported control"
+        },
+        "grouping": {
+          "verdict": "clarification",
+          "stage": "clarify",
+          "rank": null,
+          "role_match": null,
+          "relevant_question": true,
+          "first_loss": "clarification or unsupported control"
+        },
+        "ports": {
+          "verdict": "clarification",
+          "stage": "clarify",
+          "rank": null,
+          "role_match": null,
+          "relevant_question": true,
+          "first_loss": "clarification or unsupported control"
+        },
+        "candidate": {
+          "verdict": "clarification",
+          "stage": "clarify",
+          "rank": null,
+          "role_match": null,
+          "relevant_question": true,
+          "first_loss": "clarification or unsupported control"
+        }
+      }
+    },
+    {
+      "id": "outside",
+      "group": "known-short",
+      "arms": {
+        "reference": {
+          "verdict": "unresolved",
+          "stage": "unsupported",
+          "rank": null,
+          "role_match": null
+        },
+        "baseline": {
+          "verdict": "clarification",
+          "stage": "clarify",
+          "rank": null,
+          "role_match": null,
+          "first_loss": "clarification or unsupported control"
+        },
+        "grouping": {
+          "verdict": "clarification",
+          "stage": "clarify",
+          "rank": null,
+          "role_match": null,
+          "first_loss": "clarification or unsupported control"
+        },
+        "ports": {
+          "verdict": "clarification",
+          "stage": "clarify",
+          "rank": null,
+          "role_match": null,
+          "first_loss": "clarification or unsupported control"
+        },
+        "candidate": {
+          "verdict": "clarification",
+          "stage": "clarify",
+          "rank": null,
+          "role_match": null,
+          "first_loss": "clarification or unsupported control"
+        }
+      }
+    },
+    {
+      "id": "history-build",
+      "group": "known-history",
+      "arms": {
+        "reference": {
+          "verdict": "correct",
+          "stage": "deterministic",
+          "rank": null,
+          "role_match": true,
+          "behavior_ok": true
+        },
+        "baseline": {
+          "verdict": "correct",
+          "stage": "deterministic",
+          "rank": 1,
+          "role_match": true,
+          "behavior_ok": true,
+          "first_loss": "delivered"
+        },
+        "grouping": {
+          "verdict": "correct",
+          "stage": "deterministic",
+          "rank": 1,
+          "role_match": true,
+          "behavior_ok": true,
+          "first_loss": "delivered"
+        },
+        "ports": {
+          "verdict": "unresolved",
+          "stage": "editor_disabled",
+          "rank": null,
+          "role_match": false,
+          "first_loss": "no equivalent plan in retained beam"
+        },
+        "candidate": {
+          "verdict": "unresolved",
+          "stage": "editor_disabled",
+          "rank": null,
+          "role_match": false,
+          "first_loss": "no equivalent plan in retained beam"
+        }
+      }
+    },
+    {
+      "id": "history-create",
+      "group": "known-history",
+      "arms": {
+        "reference": {
+          "verdict": "correct",
+          "stage": "deterministic",
+          "rank": null,
+          "role_match": true,
+          "behavior_ok": true
+        },
+        "baseline": {
+          "verdict": "unresolved",
+          "stage": "editor_disabled",
+          "rank": null,
+          "role_match": false,
+          "first_loss": "no equivalent plan in retained beam"
+        },
+        "grouping": {
+          "verdict": "unresolved",
+          "stage": "editor_disabled",
+          "rank": null,
+          "role_match": false,
+          "first_loss": "no equivalent plan in retained beam"
+        },
+        "ports": {
+          "verdict": "correct",
+          "stage": "deterministic",
+          "rank": 1,
+          "role_match": true,
+          "behavior_ok": true,
+          "first_loss": "delivered"
+        },
+        "candidate": {
+          "verdict": "correct",
+          "stage": "deterministic",
+          "rank": 1,
+          "role_match": true,
+          "behavior_ok": true,
+          "first_loss": "delivered"
+        }
+      }
+    },
+    {
+      "id": "history-finance",
+      "group": "known-history",
+      "arms": {
+        "reference": {
+          "verdict": "correct",
+          "stage": "deterministic",
+          "rank": null,
+          "role_match": true,
+          "behavior_ok": true
+        },
+        "baseline": {
+          "verdict": "clarification",
+          "stage": "clarify",
+          "rank": null,
+          "role_match": null,
+          "first_loss": "no equivalent plan in retained beam"
+        },
+        "grouping": {
+          "verdict": "clarification",
+          "stage": "clarify",
+          "rank": null,
+          "role_match": null,
+          "first_loss": "no equivalent plan in retained beam"
+        },
+        "ports": {
+          "verdict": "clarification",
+          "stage": "clarify",
+          "rank": null,
+          "role_match": null,
+          "first_loss": "no equivalent plan in retained beam"
+        },
+        "candidate": {
+          "verdict": "clarification",
+          "stage": "clarify",
+          "rank": null,
+          "role_match": null,
+          "first_loss": "no equivalent plan in retained beam"
+        }
+      }
+    },
+    {
+      "id": "history-groups",
+      "group": "known-history",
+      "arms": {
+        "reference": {
+          "verdict": "correct",
+          "stage": "deterministic",
+          "rank": null,
+          "role_match": true,
+          "behavior_ok": true
+        },
+        "baseline": {
+          "verdict": "unresolved",
+          "stage": "editor_disabled",
+          "rank": null,
+          "role_match": false,
+          "first_loss": "no equivalent plan in retained beam"
+        },
+        "grouping": {
+          "verdict": "unresolved",
+          "stage": "editor_disabled",
+          "rank": null,
+          "role_match": false,
+          "first_loss": "no equivalent plan in retained beam"
+        },
+        "ports": {
+          "verdict": "unresolved",
+          "stage": "editor_disabled",
+          "rank": null,
+          "role_match": false,
+          "first_loss": "no equivalent plan in retained beam"
+        },
+        "candidate": {
+          "verdict": "unresolved",
+          "stage": "editor_disabled",
+          "rank": null,
+          "role_match": false,
+          "first_loss": "no equivalent plan in retained beam"
+        }
+      }
+    },
+    {
+      "id": "history-gzip",
+      "group": "known-history",
+      "arms": {
+        "reference": {
+          "verdict": "correct",
+          "stage": "deterministic",
+          "rank": null,
+          "role_match": true,
+          "behavior_ok": true
+        },
+        "baseline": {
+          "verdict": "clarification",
+          "stage": "clarify",
+          "rank": null,
+          "role_match": null,
+          "first_loss": "no equivalent plan in retained beam"
+        },
+        "grouping": {
+          "verdict": "unresolved",
+          "stage": "editor_disabled",
+          "rank": null,
+          "role_match": false,
+          "first_loss": "no equivalent plan in retained beam"
+        },
+        "ports": {
+          "verdict": "unresolved",
+          "stage": "editor_disabled",
+          "rank": null,
+          "role_match": false,
+          "first_loss": "no equivalent plan in retained beam"
+        },
+        "candidate": {
+          "verdict": "unresolved",
+          "stage": "editor_disabled",
+          "rank": null,
+          "role_match": false,
+          "first_loss": "no equivalent plan in retained beam"
+        }
+      }
+    },
+    {
+      "id": "history-inventory",
+      "group": "known-history",
+      "arms": {
+        "reference": {
+          "verdict": "correct",
+          "stage": "deterministic",
+          "rank": null,
+          "role_match": true,
+          "behavior_ok": true
+        },
+        "baseline": {
+          "verdict": "clarification",
+          "stage": "clarify",
+          "rank": null,
+          "role_match": null,
+          "first_loss": "no equivalent plan in retained beam"
+        },
+        "grouping": {
+          "verdict": "clarification",
+          "stage": "clarify",
+          "rank": null,
+          "role_match": null,
+          "first_loss": "no equivalent plan in retained beam"
+        },
+        "ports": {
+          "verdict": "clarification",
+          "stage": "clarify",
+          "rank": null,
+          "role_match": null,
+          "first_loss": "no equivalent plan in retained beam"
+        },
+        "candidate": {
+          "verdict": "clarification",
+          "stage": "clarify",
+          "rank": null,
+          "role_match": null,
+          "first_loss": "no equivalent plan in retained beam"
+        }
+      }
+    },
+    {
+      "id": "history-lines",
+      "group": "known-history",
+      "arms": {
+        "reference": {
+          "verdict": "correct",
+          "stage": "deterministic",
+          "rank": null,
+          "role_match": true,
+          "behavior_ok": true
+        },
+        "baseline": {
+          "verdict": "unresolved",
+          "stage": "editor_disabled",
+          "rank": null,
+          "role_match": false,
+          "first_loss": "no equivalent plan in retained beam"
+        },
+        "grouping": {
+          "verdict": "unresolved",
+          "stage": "editor_disabled",
+          "rank": null,
+          "role_match": false,
+          "first_loss": "no equivalent plan in retained beam"
+        },
+        "ports": {
+          "verdict": "unresolved",
+          "stage": "editor_disabled",
+          "rank": null,
+          "role_match": false,
+          "first_loss": "no equivalent plan in retained beam"
+        },
+        "candidate": {
+          "verdict": "unresolved",
+          "stage": "editor_disabled",
+          "rank": null,
+          "role_match": false,
+          "first_loss": "no equivalent plan in retained beam"
+        }
+      }
+    },
+    {
+      "id": "history-queue",
+      "group": "known-history",
+      "arms": {
+        "reference": {
+          "verdict": "correct",
+          "stage": "deterministic_header",
+          "rank": null,
+          "role_match": true,
+          "behavior_ok": true
+        },
+        "baseline": {
+          "verdict": "clarification",
+          "stage": "clarify",
+          "rank": null,
+          "role_match": null,
+          "first_loss": "header outside candidate representation"
+        },
+        "grouping": {
+          "verdict": "clarification",
+          "stage": "clarify",
+          "rank": null,
+          "role_match": null,
+          "first_loss": "header outside candidate representation"
+        },
+        "ports": {
+          "verdict": "clarification",
+          "stage": "clarify",
+          "rank": null,
+          "role_match": null,
+          "first_loss": "header outside candidate representation"
+        },
+        "candidate": {
+          "verdict": "clarification",
+          "stage": "clarify",
+          "rank": null,
+          "role_match": null,
+          "first_loss": "header outside candidate representation"
+        }
+      }
+    },
+    {
+      "id": "history-sensors",
+      "group": "known-history",
+      "arms": {
+        "reference": {
+          "verdict": "correct",
+          "stage": "deterministic",
+          "rank": null,
+          "role_match": true,
+          "behavior_ok": true
+        },
+        "baseline": {
+          "verdict": "clarification",
+          "stage": "clarify",
+          "rank": null,
+          "role_match": null,
+          "first_loss": "no equivalent plan in retained beam"
+        },
+        "grouping": {
+          "verdict": "clarification",
+          "stage": "clarify",
+          "rank": null,
+          "role_match": null,
+          "first_loss": "no equivalent plan in retained beam"
+        },
+        "ports": {
+          "verdict": "clarification",
+          "stage": "clarify",
+          "rank": null,
+          "role_match": null,
+          "first_loss": "no equivalent plan in retained beam"
+        },
+        "candidate": {
+          "verdict": "clarification",
+          "stage": "clarify",
+          "rank": null,
+          "role_match": null,
+          "first_loss": "no equivalent plan in retained beam"
+        }
+      }
+    },
+    {
+      "id": "history-transfer",
+      "group": "known-history",
+      "arms": {
+        "reference": {
+          "verdict": "correct",
+          "stage": "deterministic",
+          "rank": null,
+          "role_match": true,
+          "behavior_ok": true
+        },
+        "baseline": {
+          "verdict": "clarification",
+          "stage": "clarify",
+          "rank": null,
+          "role_match": null,
+          "first_loss": "no equivalent plan in retained beam"
+        },
+        "grouping": {
+          "verdict": "unresolved",
+          "stage": "editor_disabled",
+          "rank": null,
+          "role_match": false,
+          "first_loss": "no equivalent plan in retained beam"
+        },
+        "ports": {
+          "verdict": "unresolved",
+          "stage": "editor_disabled",
+          "rank": null,
+          "role_match": false,
+          "first_loss": "no equivalent plan in retained beam"
+        },
+        "candidate": {
+          "verdict": "unresolved",
+          "stage": "editor_disabled",
+          "rank": null,
+          "role_match": false,
+          "first_loss": "no equivalent plan in retained beam"
+        }
+      }
+    },
+    {
+      "id": "names-first",
+      "group": "known-order",
+      "arms": {
+        "reference": {
+          "verdict": "correct",
+          "stage": "deterministic",
+          "rank": null,
+          "role_match": true,
+          "behavior_ok": true
+        },
+        "baseline": {
+          "verdict": "unresolved",
+          "stage": "editor_disabled",
+          "rank": null,
+          "role_match": false,
+          "first_loss": "no equivalent plan in retained beam"
+        },
+        "grouping": {
+          "verdict": "correct",
+          "stage": "deterministic",
+          "rank": 1,
+          "role_match": true,
+          "behavior_ok": true,
+          "first_loss": "delivered"
+        },
+        "ports": {
+          "verdict": "correct",
+          "stage": "deterministic",
+          "rank": 1,
+          "role_match": true,
+          "behavior_ok": true,
+          "first_loss": "delivered"
+        },
+        "candidate": {
+          "verdict": "correct",
+          "stage": "deterministic",
+          "rank": 1,
+          "role_match": true,
+          "behavior_ok": true,
+          "first_loss": "delivered"
+        }
+      }
+    },
+    {
+      "id": "paths-first",
+      "group": "known-order",
+      "arms": {
+        "reference": {
+          "verdict": "correct",
+          "stage": "deterministic",
+          "rank": null,
+          "role_match": true,
+          "behavior_ok": true
+        },
+        "baseline": {
+          "verdict": "unresolved",
+          "stage": "editor_disabled",
+          "rank": null,
+          "role_match": false,
+          "first_loss": "no equivalent plan in retained beam"
+        },
+        "grouping": {
+          "verdict": "correct",
+          "stage": "deterministic",
+          "rank": 1,
+          "role_match": true,
+          "behavior_ok": true,
+          "first_loss": "delivered"
+        },
+        "ports": {
+          "verdict": "correct",
+          "stage": "deterministic",
+          "rank": 1,
+          "role_match": true,
+          "behavior_ok": true,
+          "first_loss": "delivered"
+        },
+        "candidate": {
+          "verdict": "correct",
+          "stage": "deterministic",
+          "rank": 1,
+          "role_match": true,
+          "behavior_ok": true,
+          "first_loss": "delivered"
+        }
+      }
+    },
+    {
+      "id": "names-first-prerequisite-last",
+      "group": "known-order",
+      "arms": {
+        "reference": {
+          "verdict": "correct",
+          "stage": "deterministic",
+          "rank": null,
+          "role_match": true,
+          "behavior_ok": true
+        },
+        "baseline": {
+          "verdict": "unresolved",
+          "stage": "editor_disabled",
+          "rank": null,
+          "role_match": false,
+          "first_loss": "no equivalent plan in retained beam"
+        },
+        "grouping": {
+          "verdict": "correct",
+          "stage": "deterministic",
+          "rank": 1,
+          "role_match": true,
+          "behavior_ok": true,
+          "first_loss": "delivered"
+        },
+        "ports": {
+          "verdict": "correct",
+          "stage": "deterministic",
+          "rank": 1,
+          "role_match": true,
+          "behavior_ok": true,
+          "first_loss": "delivered"
+        },
+        "candidate": {
+          "verdict": "correct",
+          "stage": "deterministic",
+          "rank": 1,
+          "role_match": true,
+          "behavior_ok": true,
+          "first_loss": "delivered"
+        }
+      }
+    },
+    {
+      "id": "paths-first-prerequisite-last",
+      "group": "known-order",
+      "arms": {
+        "reference": {
+          "verdict": "correct",
+          "stage": "deterministic",
+          "rank": null,
+          "role_match": true,
+          "behavior_ok": true
+        },
+        "baseline": {
+          "verdict": "unresolved",
+          "stage": "editor_disabled",
+          "rank": null,
+          "role_match": false,
+          "first_loss": "no equivalent plan in retained beam"
+        },
+        "grouping": {
+          "verdict": "correct",
+          "stage": "deterministic",
+          "rank": 1,
+          "role_match": true,
+          "behavior_ok": true,
+          "first_loss": "delivered"
+        },
+        "ports": {
+          "verdict": "correct",
+          "stage": "deterministic",
+          "rank": 1,
+          "role_match": true,
+          "behavior_ok": true,
+          "first_loss": "delivered"
+        },
+        "candidate": {
+          "verdict": "correct",
+          "stage": "deterministic",
+          "rank": 1,
+          "role_match": true,
+          "behavior_ok": true,
+          "first_loss": "delivered"
+        }
+      }
+    },
+    {
+      "id": "para-state",
+      "group": "reserved-phrasing",
+      "arms": {
+        "reference": {
+          "verdict": "correct",
+          "stage": "deterministic",
+          "rank": null,
+          "role_match": true,
+          "behavior_ok": true
+        },
+        "baseline": {
+          "verdict": "clarification",
+          "stage": "clarify",
+          "rank": null,
+          "role_match": null,
+          "first_loss": "no equivalent plan in retained beam"
+        },
+        "grouping": {
+          "verdict": "clarification",
+          "stage": "clarify",
+          "rank": null,
+          "role_match": null,
+          "first_loss": "no equivalent plan in retained beam"
+        },
+        "ports": {
+          "verdict": "clarification",
+          "stage": "clarify",
+          "rank": null,
+          "role_match": null,
+          "first_loss": "no equivalent plan in retained beam"
+        },
+        "candidate": {
+          "verdict": "clarification",
+          "stage": "clarify",
+          "rank": null,
+          "role_match": null,
+          "first_loss": "no equivalent plan in retained beam"
+        }
+      }
+    },
+    {
+      "id": "para-uri",
+      "group": "reserved-phrasing",
+      "arms": {
+        "reference": {
+          "verdict": "correct",
+          "stage": "deterministic",
+          "rank": null,
+          "role_match": true,
+          "behavior_ok": true
+        },
+        "baseline": {
+          "verdict": "unresolved",
+          "stage": "evaluator_error",
+          "rank": null,
+          "role_match": false,
+          "first_loss": "no equivalent plan in retained beam"
+        },
+        "grouping": {
+          "verdict": "clarification",
+          "stage": "clarify",
+          "rank": null,
+          "role_match": null,
+          "first_loss": "no equivalent plan in retained beam"
+        },
+        "ports": {
+          "verdict": "clarification",
+          "stage": "clarify",
+          "rank": null,
+          "role_match": null,
+          "first_loss": "no equivalent plan in retained beam"
+        },
+        "candidate": {
+          "verdict": "clarification",
+          "stage": "clarify",
+          "rank": null,
+          "role_match": null,
+          "first_loss": "no equivalent plan in retained beam"
+        }
+      }
+    },
+    {
+      "id": "para-reorder",
+      "group": "reserved-phrasing",
+      "arms": {
+        "reference": {
+          "verdict": "correct",
+          "stage": "deterministic",
+          "rank": null,
+          "role_match": true,
+          "behavior_ok": true
+        },
+        "baseline": {
+          "verdict": "wrong",
+          "stage": "deterministic",
+          "rank": null,
+          "role_match": false,
+          "behavior_ok": false,
+          "first_loss": "no equivalent plan in retained beam"
+        },
+        "grouping": {
+          "verdict": "unresolved",
+          "stage": "editor_disabled",
+          "rank": 8,
+          "role_match": false,
+          "first_loss": "ranking"
+        },
+        "ports": {
+          "verdict": "unresolved",
+          "stage": "editor_disabled",
+          "rank": 8,
+          "role_match": false,
+          "first_loss": "ranking"
+        },
+        "candidate": {
+          "verdict": "unresolved",
+          "stage": "editor_disabled",
+          "rank": 8,
+          "role_match": false,
+          "first_loss": "ranking"
+        }
+      }
+    },
+    {
+      "id": "path-map",
+      "group": "reserved-composition",
+      "arms": {
+        "reference": {
+          "verdict": "correct",
+          "stage": "deterministic",
+          "rank": null,
+          "role_match": true,
+          "behavior_ok": true
+        },
+        "baseline": {
+          "verdict": "wrong",
+          "stage": "deterministic",
+          "rank": null,
+          "role_match": false,
+          "behavior_ok": false,
+          "first_loss": "no equivalent plan in retained beam"
+        },
+        "grouping": {
+          "verdict": "correct",
+          "stage": "deterministic",
+          "rank": 1,
+          "role_match": true,
+          "behavior_ok": true,
+          "first_loss": "delivered"
+        },
+        "ports": {
+          "verdict": "correct",
+          "stage": "deterministic",
+          "rank": 1,
+          "role_match": true,
+          "behavior_ok": true,
+          "first_loss": "delivered"
+        },
+        "candidate": {
+          "verdict": "correct",
+          "stage": "deterministic",
+          "rank": 1,
+          "role_match": true,
+          "behavior_ok": true,
+          "first_loss": "delivered"
+        }
+      }
+    },
+    {
+      "id": "object-project",
+      "group": "reserved-composition",
+      "arms": {
+        "reference": {
+          "verdict": "correct",
+          "stage": "deterministic",
+          "rank": null,
+          "role_match": true,
+          "behavior_ok": true
+        },
+        "baseline": {
+          "verdict": "unresolved",
+          "stage": "editor_disabled",
+          "rank": null,
+          "role_match": false,
+          "first_loss": "no equivalent plan in retained beam"
+        },
+        "grouping": {
+          "verdict": "correct",
+          "stage": "deterministic",
+          "rank": 1,
+          "role_match": true,
+          "behavior_ok": true,
+          "first_loss": "delivered"
+        },
+        "ports": {
+          "verdict": "unresolved",
+          "stage": "editor_disabled",
+          "rank": null,
+          "role_match": false,
+          "first_loss": "no equivalent plan in retained beam"
+        },
+        "candidate": {
+          "verdict": "unresolved",
+          "stage": "editor_disabled",
+          "rank": null,
+          "role_match": false,
+          "first_loss": "no equivalent plan in retained beam"
+        }
+      }
+    },
+    {
+      "id": "database-filter",
+      "group": "reserved-composition",
+      "arms": {
+        "reference": {
+          "verdict": "correct",
+          "stage": "deterministic",
+          "rank": null,
+          "role_match": true,
+          "behavior_ok": true
+        },
+        "baseline": {
+          "verdict": "wrong",
+          "stage": "deterministic",
+          "rank": null,
+          "role_match": false,
+          "behavior_ok": false,
+          "first_loss": "retrieval"
+        },
+        "grouping": {
+          "verdict": "wrong",
+          "stage": "deterministic",
+          "rank": null,
+          "role_match": false,
+          "behavior_ok": false,
+          "first_loss": "retrieval"
+        },
+        "ports": {
+          "verdict": "wrong",
+          "stage": "deterministic",
+          "rank": null,
+          "role_match": false,
+          "behavior_ok": false,
+          "first_loss": "retrieval"
+        },
+        "candidate": {
+          "verdict": "wrong",
+          "stage": "deterministic",
+          "rank": null,
+          "role_match": false,
+          "behavior_ok": false,
+          "first_loss": "retrieval"
+        }
+      }
+    },
+    {
+      "id": "filter-reduce",
+      "group": "reserved-composition",
+      "arms": {
+        "reference": {
+          "verdict": "correct",
+          "stage": "deterministic",
+          "rank": null,
+          "role_match": true,
+          "behavior_ok": true
+        },
+        "baseline": {
+          "verdict": "unresolved",
+          "stage": "editor_disabled",
+          "rank": null,
+          "role_match": false,
+          "first_loss": "no equivalent plan in retained beam"
+        },
+        "grouping": {
+          "verdict": "unresolved",
+          "stage": "editor_disabled",
+          "rank": null,
+          "role_match": false,
+          "first_loss": "no equivalent plan in retained beam"
+        },
+        "ports": {
+          "verdict": "unresolved",
+          "stage": "editor_disabled",
+          "rank": null,
+          "role_match": false,
+          "first_loss": "no equivalent plan in retained beam"
+        },
+        "candidate": {
+          "verdict": "unresolved",
+          "stage": "editor_disabled",
+          "rank": 2,
+          "role_match": false,
+          "first_loss": "ranking"
+        }
+      }
+    },
+    {
+      "id": "missing-limit",
+      "group": "reserved-ambiguity",
+      "arms": {
+        "reference": {
+          "verdict": "clarification",
+          "stage": "clarify",
+          "rank": null,
+          "role_match": null,
+          "relevant_question": false
+        },
+        "baseline": {
+          "verdict": "wrong",
+          "stage": "deterministic",
+          "rank": null,
+          "role_match": null,
+          "behavior_ok": false,
+          "first_loss": "clarification or unsupported control"
+        },
+        "grouping": {
+          "verdict": "wrong",
+          "stage": "deterministic",
+          "rank": null,
+          "role_match": null,
+          "behavior_ok": false,
+          "first_loss": "clarification or unsupported control"
+        },
+        "ports": {
+          "verdict": "wrong",
+          "stage": "deterministic",
+          "rank": null,
+          "role_match": null,
+          "behavior_ok": false,
+          "first_loss": "clarification or unsupported control"
+        },
+        "candidate": {
+          "verdict": "wrong",
+          "stage": "deterministic",
+          "rank": null,
+          "role_match": null,
+          "behavior_ok": false,
+          "first_loss": "clarification or unsupported control"
+        }
+      }
+    },
+    {
+      "id": "missing-literal",
+      "group": "reserved-ambiguity",
+      "arms": {
+        "reference": {
+          "verdict": "clarification",
+          "stage": "clarify",
+          "rank": null,
+          "role_match": null,
+          "relevant_question": false
+        },
+        "baseline": {
+          "verdict": "clarification",
+          "stage": "clarify",
+          "rank": null,
+          "role_match": null,
+          "relevant_question": true,
+          "first_loss": "clarification or unsupported control"
+        },
+        "grouping": {
+          "verdict": "clarification",
+          "stage": "clarify",
+          "rank": null,
+          "role_match": null,
+          "relevant_question": true,
+          "first_loss": "clarification or unsupported control"
+        },
+        "ports": {
+          "verdict": "clarification",
+          "stage": "clarify",
+          "rank": null,
+          "role_match": null,
+          "relevant_question": true,
+          "first_loss": "clarification or unsupported control"
+        },
+        "candidate": {
+          "verdict": "clarification",
+          "stage": "clarify",
+          "rank": null,
+          "role_match": null,
+          "relevant_question": true,
+          "first_loss": "clarification or unsupported control"
+        }
+      }
+    }
+  ]
+}

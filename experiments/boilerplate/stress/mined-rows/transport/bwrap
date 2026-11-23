@@ -1,0 +1,11 @@
+#!/bin/bash
+# Make only the approved bundle's runtime libraries visible to the frozen executable checker.
+set -eu
+if [[ ${1-} == --die-with-parent && ${2-} == --unshare-all && -n ${B42_RUNTIME:-} ]]; then
+    control=()
+    if [[ -n ${B42_ABLATION:-} ]]; then
+        control=(--ro-bind "$B42_ABLATION" /b42-no-kernels.so --setenv LD_PRELOAD /b42-no-kernels.so)
+    fi
+    exec /usr/bin/bwrap --ro-bind "$B42_RUNTIME" "$B42_RUNTIME" "${control[@]}" "$@"
+fi
+exec /usr/bin/bwrap "$@"

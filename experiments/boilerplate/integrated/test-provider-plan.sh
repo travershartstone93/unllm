@@ -1,6 +1,7 @@
 #!/bin/bash
 # Change the catalog while keeping the executable, requirement and source files fixed.
 set -euo pipefail
+here=$(cd "$(dirname "$0")" && pwd)
 bin=$(realpath "$1") root=$(realpath "$2") worker=$(realpath "$3")
 work=$(mktemp -d)
 trap 'rm -rf -- "$work"' EXIT
@@ -84,3 +85,41 @@ c++ -std=c++17 main.cpp -o demo
 diff -u <(printf '0\n4\n8\n') lengths
 jq '.r.operations[1].outcome="absent"' goal > bad-goal
 "$bin" "$root" "$worker" multi available picks spec route bad-goal | jq -e '.providers==[] and (.gaps.r|contains("absent"))' >/dev/null
+
+# A mined string enum is a quoted value in C++, unlike the legacy dispatcher tags.
+# Exercise the same public metadata through vocabulary generation and native planning.
+mkdir -p bundle/{providers,headers} components bricks
+jq '.providers[1] += {effect:"select_group_row",call:"brick_miner::records::select_group_row",
+                       args:["which","order_by","result_order"],header:"select.hpp"} |
+    .outcomes={select_group_row:{meaning:"Choose one member",parameters:{which:"text",order_by:"text",result_order:"text"}}} |
+    .base_outcomes=[] | .entry_outcomes={"text/plain":[]} | .format_terms={"fixture":"text/plain"}' catalog > bundle/providers/contracts.json
+echo fixture > request.txt
+"$here/vocabulary.sh" bundle/providers/contracts.json request.txt > vocabulary
+jq -e '.profile=="sequence" and .outcomes.select_group_row.parameters.which.enum==["first","last"]
+       and (.outcomes|has("group_rows")|not)' vocabulary >/dev/null
+jq --slurpfile row_contracts "$here/row-outcomes.json" -f "$here/public-contracts.jq" bundle/providers/contracts.json > constrained
+echo '{"r":{"outcome":"select_group_row","parameters":{"which":"first","order_by":"+02:num:desc,1:text:asc","result_order":"group"},"uncovered":[]}}' > goal
+plan constrained available > components/emission.json
+jq -e '.providers[0].source|contains("std::string(\"first\", 5)")' components/emission.json >/dev/null
+for term in 'wrong' '1:num:ascending' '1:text:asc,' '-1:num:asc' '18446744073709551616:num:asc'; do
+    jq --arg term "$term" '.r.parameters.order_by=$term' goal > invalid
+    "$bin" "$root" "$worker" constrained available picks spec route invalid |
+        jq -e '.providers==[] and (.interpretation_errors.r|contains("select_group_row.order_by"))' >/dev/null
+done
+jq '.r.parameters.which="max"' goal > invalid
+"$bin" "$root" "$worker" constrained available picks spec route invalid |
+    jq -e '.providers==[] and (.interpretation_errors.r|contains("select_group_row.which"))' >/dev/null
+
+# The selected provider includes a shared header that was never picked.
+# Have the preprocessor follow a macro include and a second hop across roots.
+echo '[]' > components/helpers.json
+cp provider_types.hpp bundle/providers/
+cp demo.hpp bundle/providers/
+printf '#define DETAIL "shared.hpp"\n#include DETAIL\n' > bundle/headers/select.hpp
+mkdir -p bundle/providers/detail
+echo '#include "detail/leaf.h"' > bundle/headers/shared.hpp
+echo 'struct Dependency {};' > bundle/providers/detail/leaf.h
+echo '#error unrelated header' > bundle/headers/unrelated.hpp
+"$here/stage-headers.sh" "$work/bundle"
+echo '#include "select.hpp"' | c++ -std=c++17 -Ibricks -x c++ -fsyntax-only -
+[[ ! -e bricks/unrelated.hpp ]]

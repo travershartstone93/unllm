@@ -11,6 +11,9 @@ Include an operation for a requested change or independently requested outcome. 
 FIELDS
 jq -c '{runtime:.}' "$here/cli-guarantees.json"
 jq -c 'del(.profile)' vocabulary.json
+if jq -e 'any(.outcomes[].parameters[]; type=="object" and has("format"))' vocabulary.json >/dev/null; then
+    echo 'Check the output fields and ordering guarantees after each operation. A constraint satisfied by the composition is covered. Keep every remaining obligation in uncovered.'
+fi
 # Present literal media identifiers separately from catalog examples. The interpreter still assigns their roles.
 explicit=$(jq -Rrs '[scan("\\b(?:application|audio|font|image|message|model|multipart|text|video)/[A-Za-z0-9.+_-]*[A-Za-z0-9_-]")]|unique|join(" ")' request.txt)
 if [[ -n $explicit ]]; then

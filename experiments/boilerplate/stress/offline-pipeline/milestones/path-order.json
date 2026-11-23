@@ -1,0 +1,70 @@
+{
+  "cases": [
+    {
+      "id": "names-first",
+      "request": "The input is a text file with one path per line. Extract the filename from each path. Remove repeated names from that result, keeping the first occurrence. Write one name per line to a text file.",
+      "operations": [
+        "basenames",
+        "unique_lines"
+      ]
+    },
+    {
+      "id": "paths-first",
+      "request": "The input is a text file with one path per line. Remove repeated paths, keeping the first occurrence. Extract the filename from each surviving path. Write one name per line to a text file.",
+      "operations": [
+        "unique_lines",
+        "basenames"
+      ]
+    }
+  ],
+  "fixtures": [
+    {
+      "id": "different-directories",
+      "input": [
+        "north/a.txt",
+        "south/a.txt",
+        "north/a.txt"
+      ],
+      "expected": {
+        "names-first": [
+          "a.txt"
+        ],
+        "paths-first": [
+          "a.txt",
+          "a.txt"
+        ]
+      }
+    },
+    {
+      "id": "preserve-order",
+      "input": [
+        "sub/z.md",
+        "sub/a.md",
+        "dir/z.md",
+        "sub/a.md",
+        "dir/b.md"
+      ],
+      "expected": {
+        "names-first": [
+          "z.md",
+          "a.md",
+          "b.md"
+        ],
+        "paths-first": [
+          "z.md",
+          "a.md",
+          "z.md",
+          "b.md"
+        ]
+      }
+    },
+    {
+      "id": "empty",
+      "input": [],
+      "expected": {
+        "names-first": [],
+        "paths-first": []
+      }
+    }
+  ]
+}

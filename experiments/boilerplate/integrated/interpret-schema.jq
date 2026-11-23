@@ -4,7 +4,11 @@ def ar($items): {type:"array",items:$items};
 def en($items): {type:"string",enum:$items};
 def obj($props): {type:"object",properties:$props,required:($props|keys_unsorted),additionalProperties:false};
 def parameter:
- if type=="array" then en(.) elif .=="column" then {type:"integer",minimum:0}
+ if type=="object" then
+    (if .format=="column-list" then .pattern="^[+]?[0-9]+(,[+]?[0-9]+)*$"
+     elif .format=="column-order" then .pattern="^([+]?[0-9]+:(num|text):(asc|desc)(,[+]?[0-9]+:(num|text):(asc|desc))*)?$"
+     else . end) | del(.format)
+ elif type=="array" then en(.) elif .=="column" then {type:"integer",minimum:0}
  elif .=="integer" then {type:"integer"}
  elif .=="comparison" then en(["lt","le","eq","ge","gt"]) else str end;
 def requirements($ops; $common; $profile):

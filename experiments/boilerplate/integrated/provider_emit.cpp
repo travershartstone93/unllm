@@ -6,6 +6,7 @@
 #include <iomanip>
 #include <iostream>
 #include <sstream>
+#include <string_view>
 
 using namespace unllm::native;
 
@@ -28,7 +29,47 @@ std::string quoted(const std::string &value) {
   out << "\", " << std::dec << value.size() << ")";
   return out.str();
 }
+// Validate the compact, string-valued column selectors before quoting the C++ argument.
+bool valid_column_terms(std::string_view terms, bool ordered) {
+  if (terms.empty())
+    return ordered;
+  while (true) {
+    auto comma = terms.find(',');
+    auto term = terms.substr(0, comma);
+    if (term.starts_with('+'))
+      term.remove_prefix(1);
+    std::size_t column{};
+    if (term.empty())
+      return false;
+    auto [end, error] = std::from_chars(term.data(), term.data() + term.size(), column);
+    if (error != std::errc{})
+      return false;
+    auto suffix = term.substr(static_cast<std::size_t>(end - term.data()));
+    if (ordered ? (suffix != ":num:asc" && suffix != ":num:desc" &&
+                   suffix != ":text:asc" && suffix != ":text:desc") : !suffix.empty())
+      return false;
+    if (comma == terms.npos)
+      return true;
+    terms.remove_prefix(comma + 1);
+  }
+}
+
 std::string argument(const Json &type, Json value) {
+  if (type.is_object() && type["type"].text() == "string" && value.is_string()) {
+    const auto text = value.text();
+    if (type.contains("enum")) {
+      const auto options = type["enum"].items();
+      if (std::none_of(options.begin(), options.end(), [&](const Json &v) {
+            return v.is_string() && v.text() == text;
+          }))
+        throw Unsupported("Value outside the provider's string domain");
+    }
+    auto format = type["format"].text();
+    if (!format.empty() && ((format != "column-list" && format != "column-order") ||
+                            !valid_column_terms(text, format == "column-order")))
+      throw Unsupported("Invalid structured string argument");
+    return quoted(text);
+  }
   if (type.is_array()) {
     if (value.is_array() && value.size() == 1)
       value = value.at(0);

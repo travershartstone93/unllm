@@ -94,3 +94,19 @@ with tempfile.TemporaryDirectory() as tmp:
     with_intermediate[with_intermediate.index(str(providers / "contracts.json"))] = str(extended)
     schema = json.loads(subprocess.check_output(with_intermediate, input=json.dumps(vocabulary), text=True))
     Draft202012Validator(schema).validate(role_with_output("application/json", ordered_writer))
+
+# Public mined contracts carry literal string enums and compound column specifications.
+row_contracts = json.loads((pilot / "row-outcomes.json").read_text())
+row_vocabulary = {"profile": "sequence", "outcomes": row_contracts}
+row_schema = json.loads(subprocess.check_output(command, input=json.dumps(row_vocabulary), text=True))
+row_validator = Draft202012Validator(row_schema)
+for name, parameters, expected in (
+    ("group_rows", {"keys": "0,2", "group_order": "asc"}, True),
+    ("group_rows", {"keys": "0,", "group_order": "asc"}, False),
+    ("group_rows", {"keys": "0", "group_order": "first"}, False),
+    ("select_group_row", {"order_by": "", "which": "last", "result_order": "source_asc"}, True),
+    ("select_group_row", {"order_by": "2:num:desc,0:text:asc", "which": "first", "result_order": "group"}, True),
+    ("select_group_row", {"order_by": "2:numeric:desc", "which": "first", "result_order": "group"}, False),
+):
+    req = {"outcome": name, "parameters": parameters, "runtime": [], "uncovered": []}
+    assert row_validator.is_valid(role_with_output("text/plain", req)) == expected, (name, parameters)

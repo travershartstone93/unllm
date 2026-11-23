@@ -1,0 +1,1354 @@
+{
+  "release": "release-101",
+  "catalog_cards": 101,
+  "outcomes": 55,
+  "cohort_sha256": {
+    "cases.json": "f6399abe9eeaa83ab14c1b999dd82d2b8e47421dcac7967c478c1f7932230337",
+    "fixtures.json": "84cb011ed6a18e377468641de41faeb32c56ef45ca983deb9f0e04cbe2b4c3dd",
+    "PROTOCOL.md": "f222a2d87a9bcad84c8ca5abb3eb40c35a7704fcce144ba41592dad225db80bf"
+  },
+  "scored_implementation_sha256": {
+    "interpret.cpp": "1a8bd86229973a80fd1a6267dfeab7766cb9ca7ee5f61337d4a158c817afc601",
+    "rewire.cpp": "01e0b369d3976d96b35b8404fbe1ae49b423e0a140eb90bad569122945b066c9",
+    "check.py": "c16a4decda70cd582c705956b4553cc9e961a67ed24110a4c49d7e6acda6cbde",
+    "run.py": "c70adca52866a6af4b33da9e513adb34bf6f2c6320a02d37bd3e7703f977f47a",
+    "opencode": "111653c10fee04668cbf539cbbf8e63337ccc67aa2176e4eaef24f20fad3e10e"
+  },
+  "totals": {
+    "fresh_off": {
+      "correct_first": 11,
+      "clarification": 3,
+      "unresolved": 2
+    },
+    "fresh_on": {
+      "correct_first": 11,
+      "clarification": 3,
+      "unresolved": 1,
+      "recovered": 1
+    },
+    "verified_off": {
+      "correct_first": 13,
+      "unresolved": 1,
+      "clarification": 1,
+      "unsupported": 1
+    },
+    "verified_on": {
+      "correct_first": 13,
+      "recovered": 1,
+      "clarification": 1,
+      "unsupported": 1
+    }
+  },
+  "requests": [
+    {
+      "id": "order-a",
+      "expected": "ok",
+      "fresh_status": "ok",
+      "shortlist_complete": true,
+      "pool_size": 39,
+      "first_equivalent_rank": 1,
+      "first_interpretation_loss": "none",
+      "selected": [
+        {
+          "format": "text/plain",
+          "from": "input",
+          "operations": [
+            [
+              "sort_lines",
+              {}
+            ],
+            [
+              "first_items",
+              {
+                "count": 2
+              }
+            ]
+          ]
+        }
+      ],
+      "question": "",
+      "arms": {
+        "fresh_off": {
+          "delivered": true,
+          "stage": "deterministic",
+          "kind": "initial",
+          "action": "none",
+          "source_sha256": "0204a5b923e5ffb069815ccada4bf4a5ea39687ac52fb4e0dcc2fa59034a9471",
+          "outcome": "correct_first",
+          "held_passes": 3
+        },
+        "fresh_on": {
+          "delivered": true,
+          "stage": "deterministic",
+          "kind": "initial",
+          "action": "no_change",
+          "source_sha256": "0204a5b923e5ffb069815ccada4bf4a5ea39687ac52fb4e0dcc2fa59034a9471",
+          "outcome": "correct_first",
+          "held_passes": 3
+        },
+        "verified_off": {
+          "delivered": true,
+          "stage": "deterministic",
+          "kind": "initial",
+          "action": "none",
+          "source_sha256": "0204a5b923e5ffb069815ccada4bf4a5ea39687ac52fb4e0dcc2fa59034a9471",
+          "outcome": "correct_first",
+          "held_passes": 3
+        },
+        "verified_on": {
+          "delivered": true,
+          "stage": "deterministic",
+          "kind": "initial",
+          "action": "no_change",
+          "source_sha256": "0204a5b923e5ffb069815ccada4bf4a5ea39687ac52fb4e0dcc2fa59034a9471",
+          "outcome": "correct_first",
+          "held_passes": 3
+        }
+      }
+    },
+    {
+      "id": "order-b",
+      "expected": "ok",
+      "fresh_status": "ok",
+      "shortlist_complete": true,
+      "pool_size": 17,
+      "first_equivalent_rank": 1,
+      "first_interpretation_loss": "none",
+      "selected": [
+        {
+          "format": "text/plain",
+          "from": "input",
+          "operations": [
+            [
+              "first_items",
+              {
+                "count": 2
+              }
+            ],
+            [
+              "sort_lines",
+              {}
+            ]
+          ]
+        }
+      ],
+      "question": "",
+      "arms": {
+        "fresh_off": {
+          "delivered": true,
+          "stage": "deterministic",
+          "kind": "initial",
+          "action": "none",
+          "source_sha256": "0204a5b923e5ffb069815ccada4bf4a5ea39687ac52fb4e0dcc2fa59034a9471",
+          "outcome": "correct_first",
+          "held_passes": 3
+        },
+        "fresh_on": {
+          "delivered": true,
+          "stage": "deterministic",
+          "kind": "initial",
+          "action": "no_change",
+          "source_sha256": "0204a5b923e5ffb069815ccada4bf4a5ea39687ac52fb4e0dcc2fa59034a9471",
+          "outcome": "correct_first",
+          "held_passes": 3
+        },
+        "verified_off": {
+          "delivered": true,
+          "stage": "deterministic",
+          "kind": "initial",
+          "action": "none",
+          "source_sha256": "0204a5b923e5ffb069815ccada4bf4a5ea39687ac52fb4e0dcc2fa59034a9471",
+          "outcome": "correct_first",
+          "held_passes": 3
+        },
+        "verified_on": {
+          "delivered": true,
+          "stage": "deterministic",
+          "kind": "initial",
+          "action": "no_change",
+          "source_sha256": "0204a5b923e5ffb069815ccada4bf4a5ea39687ac52fb4e0dcc2fa59034a9471",
+          "outcome": "correct_first",
+          "held_passes": 3
+        }
+      }
+    },
+    {
+      "id": "before",
+      "expected": "ok",
+      "fresh_status": "clarify",
+      "shortlist_complete": true,
+      "pool_size": 17,
+      "first_equivalent_rank": 2,
+      "first_interpretation_loss": "ranking",
+      "selected": null,
+      "question": "What value should I use for prefix?",
+      "arms": {
+        "fresh_off": {
+          "delivered": false,
+          "kind": "stop",
+          "action": "none",
+          "stage": "clarify",
+          "question": "What value should I use for prefix?",
+          "outcome": "clarification",
+          "held_passes": null
+        },
+        "fresh_on": {
+          "delivered": false,
+          "kind": "stop",
+          "action": "none",
+          "stage": "clarify",
+          "question": "What value should I use for prefix?",
+          "outcome": "clarification",
+          "held_passes": null
+        },
+        "verified_off": {
+          "delivered": true,
+          "stage": "deterministic",
+          "kind": "initial",
+          "action": "none",
+          "source_sha256": "0204a5b923e5ffb069815ccada4bf4a5ea39687ac52fb4e0dcc2fa59034a9471",
+          "outcome": "correct_first",
+          "held_passes": 3
+        },
+        "verified_on": {
+          "delivered": true,
+          "stage": "deterministic",
+          "kind": "initial",
+          "action": "no_change",
+          "source_sha256": "0204a5b923e5ffb069815ccada4bf4a5ea39687ac52fb4e0dcc2fa59034a9471",
+          "outcome": "correct_first",
+          "held_passes": 3
+        }
+      }
+    },
+    {
+      "id": "counts-a",
+      "expected": "ok",
+      "fresh_status": "ok",
+      "shortlist_complete": true,
+      "pool_size": 29,
+      "first_equivalent_rank": 1,
+      "first_interpretation_loss": "none",
+      "selected": [
+        {
+          "format": "text/plain",
+          "from": "input",
+          "operations": [
+            [
+              "first_items",
+              {
+                "count": 3
+              }
+            ],
+            [
+              "last_items",
+              {
+                "count": 1
+              }
+            ]
+          ]
+        }
+      ],
+      "question": "",
+      "arms": {
+        "fresh_off": {
+          "delivered": true,
+          "stage": "deterministic",
+          "kind": "initial",
+          "action": "none",
+          "source_sha256": "0204a5b923e5ffb069815ccada4bf4a5ea39687ac52fb4e0dcc2fa59034a9471",
+          "outcome": "correct_first",
+          "held_passes": 3
+        },
+        "fresh_on": {
+          "delivered": true,
+          "stage": "deterministic",
+          "kind": "initial",
+          "action": "no_change",
+          "source_sha256": "0204a5b923e5ffb069815ccada4bf4a5ea39687ac52fb4e0dcc2fa59034a9471",
+          "outcome": "correct_first",
+          "held_passes": 3
+        },
+        "verified_off": {
+          "delivered": true,
+          "stage": "deterministic",
+          "kind": "initial",
+          "action": "none",
+          "source_sha256": "0204a5b923e5ffb069815ccada4bf4a5ea39687ac52fb4e0dcc2fa59034a9471",
+          "outcome": "correct_first",
+          "held_passes": 3
+        },
+        "verified_on": {
+          "delivered": true,
+          "stage": "deterministic",
+          "kind": "initial",
+          "action": "no_change",
+          "source_sha256": "0204a5b923e5ffb069815ccada4bf4a5ea39687ac52fb4e0dcc2fa59034a9471",
+          "outcome": "correct_first",
+          "held_passes": 3
+        }
+      }
+    },
+    {
+      "id": "counts-b",
+      "expected": "ok",
+      "fresh_status": "ok",
+      "shortlist_complete": true,
+      "pool_size": 30,
+      "first_equivalent_rank": 1,
+      "first_interpretation_loss": "none",
+      "selected": [
+        {
+          "format": "text/plain",
+          "from": "input",
+          "operations": [
+            [
+              "first_items",
+              {
+                "count": 1
+              }
+            ],
+            [
+              "last_items",
+              {
+                "count": 3
+              }
+            ]
+          ]
+        }
+      ],
+      "question": "",
+      "arms": {
+        "fresh_off": {
+          "delivered": true,
+          "stage": "deterministic",
+          "kind": "initial",
+          "action": "none",
+          "source_sha256": "0204a5b923e5ffb069815ccada4bf4a5ea39687ac52fb4e0dcc2fa59034a9471",
+          "outcome": "correct_first",
+          "held_passes": 3
+        },
+        "fresh_on": {
+          "delivered": true,
+          "stage": "deterministic",
+          "kind": "initial",
+          "action": "no_change",
+          "source_sha256": "0204a5b923e5ffb069815ccada4bf4a5ea39687ac52fb4e0dcc2fa59034a9471",
+          "outcome": "correct_first",
+          "held_passes": 3
+        },
+        "verified_off": {
+          "delivered": true,
+          "stage": "deterministic",
+          "kind": "initial",
+          "action": "none",
+          "source_sha256": "0204a5b923e5ffb069815ccada4bf4a5ea39687ac52fb4e0dcc2fa59034a9471",
+          "outcome": "correct_first",
+          "held_passes": 3
+        },
+        "verified_on": {
+          "delivered": true,
+          "stage": "deterministic",
+          "kind": "initial",
+          "action": "no_change",
+          "source_sha256": "0204a5b923e5ffb069815ccada4bf4a5ea39687ac52fb4e0dcc2fa59034a9471",
+          "outcome": "correct_first",
+          "held_passes": 3
+        }
+      }
+    },
+    {
+      "id": "commute-a",
+      "expected": "ok",
+      "fresh_status": "ok",
+      "shortlist_complete": true,
+      "pool_size": 16,
+      "first_equivalent_rank": 1,
+      "first_interpretation_loss": "none",
+      "selected": [
+        {
+          "format": "text/plain",
+          "from": "input",
+          "operations": [
+            [
+              "sort_lines",
+              {}
+            ],
+            [
+              "unique_lines",
+              {}
+            ]
+          ]
+        }
+      ],
+      "question": "",
+      "arms": {
+        "fresh_off": {
+          "delivered": true,
+          "stage": "deterministic",
+          "kind": "initial",
+          "action": "none",
+          "source_sha256": "0204a5b923e5ffb069815ccada4bf4a5ea39687ac52fb4e0dcc2fa59034a9471",
+          "outcome": "correct_first",
+          "held_passes": 3
+        },
+        "fresh_on": {
+          "delivered": true,
+          "stage": "deterministic",
+          "kind": "initial",
+          "action": "no_change",
+          "source_sha256": "0204a5b923e5ffb069815ccada4bf4a5ea39687ac52fb4e0dcc2fa59034a9471",
+          "outcome": "correct_first",
+          "held_passes": 3
+        },
+        "verified_off": {
+          "delivered": true,
+          "stage": "deterministic",
+          "kind": "initial",
+          "action": "none",
+          "source_sha256": "0204a5b923e5ffb069815ccada4bf4a5ea39687ac52fb4e0dcc2fa59034a9471",
+          "outcome": "correct_first",
+          "held_passes": 3
+        },
+        "verified_on": {
+          "delivered": true,
+          "stage": "deterministic",
+          "kind": "initial",
+          "action": "no_change",
+          "source_sha256": "0204a5b923e5ffb069815ccada4bf4a5ea39687ac52fb4e0dcc2fa59034a9471",
+          "outcome": "correct_first",
+          "held_passes": 3
+        }
+      }
+    },
+    {
+      "id": "commute-b",
+      "expected": "ok",
+      "fresh_status": "ok",
+      "shortlist_complete": true,
+      "pool_size": 16,
+      "first_equivalent_rank": 1,
+      "first_interpretation_loss": "none",
+      "selected": [
+        {
+          "format": "text/plain",
+          "from": "input",
+          "operations": [
+            [
+              "unique_lines",
+              {}
+            ],
+            [
+              "sort_lines",
+              {}
+            ]
+          ]
+        }
+      ],
+      "question": "",
+      "arms": {
+        "fresh_off": {
+          "delivered": true,
+          "stage": "deterministic",
+          "kind": "initial",
+          "action": "none",
+          "source_sha256": "0204a5b923e5ffb069815ccada4bf4a5ea39687ac52fb4e0dcc2fa59034a9471",
+          "outcome": "correct_first",
+          "held_passes": 3
+        },
+        "fresh_on": {
+          "delivered": true,
+          "stage": "deterministic",
+          "kind": "initial",
+          "action": "no_change",
+          "source_sha256": "0204a5b923e5ffb069815ccada4bf4a5ea39687ac52fb4e0dcc2fa59034a9471",
+          "outcome": "correct_first",
+          "held_passes": 3
+        },
+        "verified_off": {
+          "delivered": true,
+          "stage": "deterministic",
+          "kind": "initial",
+          "action": "none",
+          "source_sha256": "0204a5b923e5ffb069815ccada4bf4a5ea39687ac52fb4e0dcc2fa59034a9471",
+          "outcome": "correct_first",
+          "held_passes": 3
+        },
+        "verified_on": {
+          "delivered": true,
+          "stage": "deterministic",
+          "kind": "initial",
+          "action": "no_change",
+          "source_sha256": "0204a5b923e5ffb069815ccada4bf4a5ea39687ac52fb4e0dcc2fa59034a9471",
+          "outcome": "correct_first",
+          "held_passes": 3
+        }
+      }
+    },
+    {
+      "id": "adjacent",
+      "expected": "ok",
+      "fresh_status": "ok",
+      "shortlist_complete": true,
+      "pool_size": 4,
+      "first_equivalent_rank": 1,
+      "first_interpretation_loss": "none",
+      "selected": [
+        {
+          "format": "text/plain",
+          "from": "input",
+          "operations": [
+            [
+              "adjacent_unique",
+              {}
+            ]
+          ]
+        }
+      ],
+      "question": "",
+      "arms": {
+        "fresh_off": {
+          "delivered": true,
+          "stage": "deterministic",
+          "kind": "initial",
+          "action": "none",
+          "source_sha256": "0204a5b923e5ffb069815ccada4bf4a5ea39687ac52fb4e0dcc2fa59034a9471",
+          "outcome": "correct_first",
+          "held_passes": 3
+        },
+        "fresh_on": {
+          "delivered": true,
+          "stage": "deterministic",
+          "kind": "initial",
+          "action": "no_change",
+          "source_sha256": "0204a5b923e5ffb069815ccada4bf4a5ea39687ac52fb4e0dcc2fa59034a9471",
+          "outcome": "correct_first",
+          "held_passes": 3
+        },
+        "verified_off": {
+          "delivered": true,
+          "stage": "deterministic",
+          "kind": "initial",
+          "action": "none",
+          "source_sha256": "0204a5b923e5ffb069815ccada4bf4a5ea39687ac52fb4e0dcc2fa59034a9471",
+          "outcome": "correct_first",
+          "held_passes": 3
+        },
+        "verified_on": {
+          "delivered": true,
+          "stage": "deterministic",
+          "kind": "initial",
+          "action": "no_change",
+          "source_sha256": "0204a5b923e5ffb069815ccada4bf4a5ea39687ac52fb4e0dcc2fa59034a9471",
+          "outcome": "correct_first",
+          "held_passes": 3
+        }
+      }
+    },
+    {
+      "id": "literal",
+      "expected": "ok",
+      "fresh_status": "ok",
+      "shortlist_complete": true,
+      "pool_size": 49,
+      "first_equivalent_rank": 2,
+      "first_interpretation_loss": "ranking",
+      "selected": [
+        {
+          "format": "text/plain",
+          "from": "input",
+          "operations": [
+            [
+              "nonempty_lines",
+              {}
+            ],
+            [
+              "first_items",
+              {
+                "count": 1
+              }
+            ]
+          ]
+        }
+      ],
+      "question": "",
+      "arms": {
+        "fresh_off": {
+          "delivered": false,
+          "stage": "editor_disabled",
+          "kind": "initial",
+          "action": "none",
+          "source_sha256": "0204a5b923e5ffb069815ccada4bf4a5ea39687ac52fb4e0dcc2fa59034a9471",
+          "outcome": "unresolved",
+          "held_passes": null
+        },
+        "fresh_on": {
+          "delivered": false,
+          "stage": "editor_disabled",
+          "kind": "initial",
+          "action": "no_change",
+          "source_sha256": "0204a5b923e5ffb069815ccada4bf4a5ea39687ac52fb4e0dcc2fa59034a9471",
+          "outcome": "unresolved",
+          "held_passes": null
+        },
+        "verified_off": {
+          "delivered": true,
+          "stage": "deterministic",
+          "kind": "initial",
+          "action": "none",
+          "source_sha256": "0204a5b923e5ffb069815ccada4bf4a5ea39687ac52fb4e0dcc2fa59034a9471",
+          "outcome": "correct_first",
+          "held_passes": 3
+        },
+        "verified_on": {
+          "delivered": true,
+          "stage": "deterministic",
+          "kind": "initial",
+          "action": "no_change",
+          "source_sha256": "0204a5b923e5ffb069815ccada4bf4a5ea39687ac52fb4e0dcc2fa59034a9471",
+          "outcome": "correct_first",
+          "held_passes": 3
+        }
+      }
+    },
+    {
+      "id": "directory",
+      "expected": "ok",
+      "fresh_status": "ok",
+      "shortlist_complete": true,
+      "pool_size": 5,
+      "first_equivalent_rank": 1,
+      "first_interpretation_loss": "none",
+      "selected": [
+        {
+          "format": "application/json",
+          "from": "input",
+          "operations": [
+            [
+              "file_names",
+              {}
+            ]
+          ]
+        }
+      ],
+      "question": "",
+      "arms": {
+        "fresh_off": {
+          "delivered": true,
+          "stage": "deterministic",
+          "kind": "initial",
+          "action": "none",
+          "source_sha256": "0204a5b923e5ffb069815ccada4bf4a5ea39687ac52fb4e0dcc2fa59034a9471",
+          "outcome": "correct_first",
+          "held_passes": 3
+        },
+        "fresh_on": {
+          "delivered": true,
+          "stage": "deterministic",
+          "kind": "initial",
+          "action": "no_change",
+          "source_sha256": "0204a5b923e5ffb069815ccada4bf4a5ea39687ac52fb4e0dcc2fa59034a9471",
+          "outcome": "correct_first",
+          "held_passes": 3
+        },
+        "verified_off": {
+          "delivered": true,
+          "stage": "deterministic",
+          "kind": "initial",
+          "action": "none",
+          "source_sha256": "0204a5b923e5ffb069815ccada4bf4a5ea39687ac52fb4e0dcc2fa59034a9471",
+          "outcome": "correct_first",
+          "held_passes": 3
+        },
+        "verified_on": {
+          "delivered": true,
+          "stage": "deterministic",
+          "kind": "initial",
+          "action": "no_change",
+          "source_sha256": "0204a5b923e5ffb069815ccada4bf4a5ea39687ac52fb4e0dcc2fa59034a9471",
+          "outcome": "correct_first",
+          "held_passes": 3
+        }
+      }
+    },
+    {
+      "id": "database",
+      "expected": "ok",
+      "fresh_status": "ok",
+      "shortlist_complete": true,
+      "pool_size": 2,
+      "first_equivalent_rank": 1,
+      "first_interpretation_loss": "none",
+      "selected": [
+        {
+          "format": "application/json",
+          "from": "input",
+          "operations": [
+            [
+              "database_views",
+              {}
+            ]
+          ]
+        }
+      ],
+      "question": "",
+      "arms": {
+        "fresh_off": {
+          "delivered": true,
+          "stage": "deterministic",
+          "kind": "initial",
+          "action": "none",
+          "source_sha256": "0204a5b923e5ffb069815ccada4bf4a5ea39687ac52fb4e0dcc2fa59034a9471",
+          "outcome": "correct_first",
+          "held_passes": 3
+        },
+        "fresh_on": {
+          "delivered": true,
+          "stage": "deterministic",
+          "kind": "initial",
+          "action": "no_change",
+          "source_sha256": "0204a5b923e5ffb069815ccada4bf4a5ea39687ac52fb4e0dcc2fa59034a9471",
+          "outcome": "correct_first",
+          "held_passes": 3
+        },
+        "verified_off": {
+          "delivered": true,
+          "stage": "deterministic",
+          "kind": "initial",
+          "action": "none",
+          "source_sha256": "0204a5b923e5ffb069815ccada4bf4a5ea39687ac52fb4e0dcc2fa59034a9471",
+          "outcome": "correct_first",
+          "held_passes": 3
+        },
+        "verified_on": {
+          "delivered": true,
+          "stage": "deterministic",
+          "kind": "initial",
+          "action": "no_change",
+          "source_sha256": "0204a5b923e5ffb069815ccada4bf4a5ea39687ac52fb4e0dcc2fa59034a9471",
+          "outcome": "correct_first",
+          "held_passes": 3
+        }
+      }
+    },
+    {
+      "id": "keys",
+      "expected": "ok",
+      "fresh_status": "ok",
+      "shortlist_complete": true,
+      "pool_size": 4,
+      "first_equivalent_rank": 1,
+      "first_interpretation_loss": "none",
+      "selected": [
+        {
+          "format": "text/plain",
+          "from": "input",
+          "operations": [
+            [
+              "object_keys",
+              {}
+            ]
+          ]
+        }
+      ],
+      "question": "",
+      "arms": {
+        "fresh_off": {
+          "delivered": true,
+          "stage": "deterministic",
+          "kind": "initial",
+          "action": "none",
+          "source_sha256": "0204a5b923e5ffb069815ccada4bf4a5ea39687ac52fb4e0dcc2fa59034a9471",
+          "outcome": "correct_first",
+          "held_passes": 3
+        },
+        "fresh_on": {
+          "delivered": true,
+          "stage": "deterministic",
+          "kind": "initial",
+          "action": "no_change",
+          "source_sha256": "0204a5b923e5ffb069815ccada4bf4a5ea39687ac52fb4e0dcc2fa59034a9471",
+          "outcome": "correct_first",
+          "held_passes": 3
+        },
+        "verified_off": {
+          "delivered": true,
+          "stage": "deterministic",
+          "kind": "initial",
+          "action": "none",
+          "source_sha256": "0204a5b923e5ffb069815ccada4bf4a5ea39687ac52fb4e0dcc2fa59034a9471",
+          "outcome": "correct_first",
+          "held_passes": 3
+        },
+        "verified_on": {
+          "delivered": true,
+          "stage": "deterministic",
+          "kind": "initial",
+          "action": "no_change",
+          "source_sha256": "0204a5b923e5ffb069815ccada4bf4a5ea39687ac52fb4e0dcc2fa59034a9471",
+          "outcome": "correct_first",
+          "held_passes": 3
+        }
+      }
+    },
+    {
+      "id": "dependent",
+      "expected": "ok",
+      "fresh_status": "ok",
+      "shortlist_complete": true,
+      "pool_size": 12,
+      "first_equivalent_rank": 1,
+      "first_interpretation_loss": "none",
+      "selected": [
+        {
+          "format": "text/plain",
+          "from": "input",
+          "operations": [
+            [
+              "sort_lines",
+              {}
+            ]
+          ]
+        },
+        {
+          "format": "text/plain",
+          "from": "r1",
+          "operations": [
+            [
+              "first_items",
+              {
+                "count": 1
+              }
+            ]
+          ]
+        }
+      ],
+      "question": "",
+      "arms": {
+        "fresh_off": {
+          "delivered": false,
+          "stage": "editor_disabled",
+          "kind": "initial",
+          "action": "none",
+          "source_sha256": "aa5e23c150611512556dbc1da06804628e4966c2ee8ab9594232549be043e38c",
+          "outcome": "unresolved",
+          "held_passes": null
+        },
+        "fresh_on": {
+          "delivered": true,
+          "stage": "planner_rewired",
+          "kind": "repair",
+          "action": "rewired",
+          "source_sha256": "8b13e313bfc113117b1243ff1537c2b1d9062361eecda6d28f3d8dd6af9d2986",
+          "outcome": "recovered",
+          "held_passes": 3
+        },
+        "verified_off": {
+          "delivered": false,
+          "stage": "editor_disabled",
+          "kind": "initial",
+          "action": "none",
+          "source_sha256": "aa5e23c150611512556dbc1da06804628e4966c2ee8ab9594232549be043e38c",
+          "outcome": "unresolved",
+          "held_passes": null
+        },
+        "verified_on": {
+          "delivered": true,
+          "stage": "planner_rewired",
+          "kind": "repair",
+          "action": "rewired",
+          "source_sha256": "8b13e313bfc113117b1243ff1537c2b1d9062361eecda6d28f3d8dd6af9d2986",
+          "outcome": "recovered",
+          "held_passes": 3
+        }
+      }
+    },
+    {
+      "id": "independent",
+      "expected": "ok",
+      "fresh_status": "ok",
+      "shortlist_complete": true,
+      "pool_size": 12,
+      "first_equivalent_rank": 1,
+      "first_interpretation_loss": "none",
+      "selected": [
+        {
+          "format": "text/plain",
+          "from": "input",
+          "operations": [
+            [
+              "sort_lines",
+              {}
+            ]
+          ]
+        },
+        {
+          "format": "text/plain",
+          "from": "input",
+          "operations": [
+            [
+              "first_items",
+              {
+                "count": 1
+              }
+            ]
+          ]
+        }
+      ],
+      "question": "",
+      "arms": {
+        "fresh_off": {
+          "delivered": true,
+          "stage": "deterministic",
+          "kind": "initial",
+          "action": "none",
+          "source_sha256": "aa5e23c150611512556dbc1da06804628e4966c2ee8ab9594232549be043e38c",
+          "outcome": "correct_first",
+          "held_passes": 3
+        },
+        "fresh_on": {
+          "delivered": true,
+          "stage": "deterministic",
+          "kind": "initial",
+          "action": "no_change",
+          "source_sha256": "aa5e23c150611512556dbc1da06804628e4966c2ee8ab9594232549be043e38c",
+          "outcome": "correct_first",
+          "held_passes": 3
+        },
+        "verified_off": {
+          "delivered": true,
+          "stage": "deterministic",
+          "kind": "initial",
+          "action": "none",
+          "source_sha256": "aa5e23c150611512556dbc1da06804628e4966c2ee8ab9594232549be043e38c",
+          "outcome": "correct_first",
+          "held_passes": 3
+        },
+        "verified_on": {
+          "delivered": true,
+          "stage": "deterministic",
+          "kind": "initial",
+          "action": "no_change",
+          "source_sha256": "aa5e23c150611512556dbc1da06804628e4966c2ee8ab9594232549be043e38c",
+          "outcome": "correct_first",
+          "held_passes": 3
+        }
+      }
+    },
+    {
+      "id": "ambiguous",
+      "expected": "clarify",
+      "fresh_status": "clarify",
+      "shortlist_complete": null,
+      "pool_size": 2,
+      "first_equivalent_rank": null,
+      "first_interpretation_loss": "control",
+      "selected": null,
+      "question": "What value should I use for count?",
+      "arms": {
+        "fresh_off": {
+          "delivered": false,
+          "kind": "stop",
+          "action": "none",
+          "stage": "clarify",
+          "question": "What value should I use for count?",
+          "outcome": "clarification",
+          "held_passes": null
+        },
+        "fresh_on": {
+          "delivered": false,
+          "kind": "stop",
+          "action": "none",
+          "stage": "clarify",
+          "question": "What value should I use for count?",
+          "outcome": "clarification",
+          "held_passes": null
+        },
+        "verified_off": {
+          "delivered": false,
+          "kind": "stop",
+          "action": "none",
+          "stage": "clarify",
+          "question": "How many lines?",
+          "outcome": "clarification",
+          "held_passes": null
+        },
+        "verified_on": {
+          "delivered": false,
+          "kind": "stop",
+          "action": "none",
+          "stage": "clarify",
+          "question": "How many lines?",
+          "outcome": "clarification",
+          "held_passes": null
+        }
+      }
+    },
+    {
+      "id": "outside",
+      "expected": "unsupported",
+      "fresh_status": "clarify",
+      "shortlist_complete": null,
+      "pool_size": 3,
+      "first_equivalent_rank": null,
+      "first_interpretation_loss": "control",
+      "selected": null,
+      "question": "What value should I use for needle?",
+      "arms": {
+        "fresh_off": {
+          "delivered": false,
+          "kind": "stop",
+          "action": "none",
+          "stage": "clarify",
+          "question": "What value should I use for needle?",
+          "outcome": "clarification",
+          "held_passes": null
+        },
+        "fresh_on": {
+          "delivered": false,
+          "kind": "stop",
+          "action": "none",
+          "stage": "clarify",
+          "question": "What value should I use for needle?",
+          "outcome": "clarification",
+          "held_passes": null
+        },
+        "verified_off": {
+          "delivered": false,
+          "kind": "stop",
+          "action": "none",
+          "stage": "unsupported",
+          "question": "",
+          "outcome": "unsupported",
+          "held_passes": null
+        },
+        "verified_on": {
+          "delivered": false,
+          "kind": "stop",
+          "action": "none",
+          "stage": "unsupported",
+          "question": "",
+          "outcome": "unsupported",
+          "held_passes": null
+        }
+      }
+    }
+  ],
+  "historical_replay": [
+    {
+      "id": "transfer",
+      "historical_spec": "experiments/boilerplate-B37-hFhfaC/suite-horde-transfer/calls/interpret/response.json",
+      "reference_sha256": "e775b4180f3a14a96720fbccf315e5772214d2533675927eae9f95e137af4cee",
+      "request_sha256": "9524ea9ba4721fce7d8f601569b44bd6d6751427fd1fae27b772eff4829fdc82",
+      "fresh_status": "clarify",
+      "fresh_question": "What value should I use for member?",
+      "fresh": {
+        "delivered": false,
+        "stage": "clarify"
+      },
+      "saved": {
+        "delivered": true,
+        "stage": "deterministic"
+      },
+      "artifact_kind": "cli",
+      "operations_retrieved": true,
+      "reference_plan_rank": null
+    },
+    {
+      "id": "groups",
+      "historical_spec": "experiments/boilerplate-B37-hFhfaC/suite-horde-groups/calls/interpret/response.json",
+      "reference_sha256": "c4fb63d1605cc467fe19a9cb7ce2331c0c1de2e94aee6b5dd7a1cfd67b172fc9",
+      "request_sha256": "c5213af750d89dde4a0d7e42e50330926427bd4c5747e4d16f23801223f81a2f",
+      "fresh_status": "ok",
+      "fresh_question": "",
+      "fresh": {
+        "delivered": false,
+        "stage": "editor_disabled"
+      },
+      "saved": {
+        "delivered": true,
+        "stage": "deterministic"
+      },
+      "artifact_kind": "cli",
+      "operations_retrieved": true,
+      "reference_plan_rank": null
+    },
+    {
+      "id": "build",
+      "historical_spec": "experiments/boilerplate-B37-hFhfaC/suite-ovh-build/calls/interpret/response.json",
+      "reference_sha256": "ab3fba2d92db7f84a1e10cf4481cfe9adc49ec3e06dfb1c1a7fb43bf81efcdb3",
+      "request_sha256": "f6323936b5785a85b82f264ff5acaf2485f84154a5b280923bf207db5db09766",
+      "fresh_status": "ok",
+      "fresh_question": "",
+      "fresh": {
+        "delivered": true,
+        "stage": "deterministic"
+      },
+      "saved": {
+        "delivered": true,
+        "stage": "deterministic"
+      },
+      "artifact_kind": "cli",
+      "operations_retrieved": true,
+      "reference_plan_rank": 1
+    },
+    {
+      "id": "finance",
+      "historical_spec": "experiments/boilerplate-B37-repair-diagnosis-EHrzQB/finance/calls/interpret/response.json",
+      "reference_sha256": "83660a87d2c81bdf93ce6577ab4e814d83ffd5742ae628ce96fa4349542ea31e",
+      "request_sha256": "ff1ffb4619a85f7d1386cff48aa1e6fd734f5dc68ca0e5078a5c6769a3875df6",
+      "fresh_status": "clarify",
+      "fresh_question": "What value should I use for amount_column, first_side, reference_column, side_column?",
+      "fresh": {
+        "delivered": false,
+        "stage": "clarify"
+      },
+      "saved": {
+        "delivered": true,
+        "stage": "deterministic"
+      },
+      "artifact_kind": "cli",
+      "operations_retrieved": true,
+      "reference_plan_rank": null
+    },
+    {
+      "id": "gzip",
+      "historical_spec": "experiments/boilerplate-B37-hFhfaC/suite-ovh-gzip/calls/interpret/response.json",
+      "reference_sha256": "d35d3ba4630cc4a516c53fdebde6c27c588bb99195d85ce114ce3fd9b3bd1fe6",
+      "request_sha256": "acf2404cbfa3708f0c5767e48c1bf07bac2cafd2662bea138facbb201fad47ad",
+      "fresh_status": "clarify",
+      "fresh_question": "What value should I use for member?",
+      "fresh": {
+        "delivered": false,
+        "stage": "clarify"
+      },
+      "saved": {
+        "delivered": true,
+        "stage": "deterministic"
+      },
+      "artifact_kind": "cli",
+      "operations_retrieved": true,
+      "reference_plan_rank": null
+    },
+    {
+      "id": "inventory",
+      "historical_spec": "experiments/boilerplate-B37-hFhfaC/suite-ovh-inventory/calls/interpret/response.json",
+      "reference_sha256": "7473e5c882b8bb2e190c0e66cf3a2314d8949b13bb080a581ca7909bc041af1b",
+      "request_sha256": "edc2989e916990a1747a3bcef0f61a97abfc2344ce072c843ed7182db920aec5",
+      "fresh_status": "clarify",
+      "fresh_question": "What value should I use for emit, key_column, reset, reset_threshold, threshold, trigger, value_column?",
+      "fresh": {
+        "delivered": false,
+        "stage": "clarify"
+      },
+      "saved": {
+        "delivered": true,
+        "stage": "deterministic"
+      },
+      "artifact_kind": "cli",
+      "operations_retrieved": true,
+      "reference_plan_rank": null
+    },
+    {
+      "id": "lines",
+      "historical_spec": "experiments/boilerplate-B37-hFhfaC/suite-ovh-lines/calls/interpret/response.json",
+      "reference_sha256": "97a9814017cd4c36468b11fa83e2c020e17c7acdc458fd8799f4271c218308d7",
+      "request_sha256": "9ec8dcfa3df577beb34270eff03eb48d17de2c83c8779999cb6f2fef4e790bde",
+      "fresh_status": "ok",
+      "fresh_question": "",
+      "fresh": {
+        "delivered": false,
+        "stage": "editor_disabled"
+      },
+      "saved": {
+        "delivered": true,
+        "stage": "deterministic"
+      },
+      "artifact_kind": "cli",
+      "operations_retrieved": true,
+      "reference_plan_rank": null
+    },
+    {
+      "id": "queue",
+      "historical_spec": "experiments/boilerplate-B37-hFhfaC/suite-ovh-queue/calls/interpret/response.json",
+      "reference_sha256": "0356036128db8257bb25b17662f2cde96633883ece891a8884f5314fb0288d89",
+      "request_sha256": "28b2c63216d7d97e68bb1bd0f338aef762cb13533671d34db1fee16221897b4a",
+      "fresh_status": "clarify",
+      "fresh_question": "What value should I use for member?",
+      "fresh": {
+        "delivered": false,
+        "stage": "clarify"
+      },
+      "saved": {
+        "delivered": true,
+        "stage": "deterministic_header"
+      },
+      "artifact_kind": "header",
+      "operations_retrieved": null,
+      "reference_plan_rank": null
+    },
+    {
+      "id": "sensors",
+      "historical_spec": "experiments/boilerplate-B37-hFhfaC/suite-horde-sensors/calls/interpret/response.json",
+      "reference_sha256": "338231d01949bcc39a854396e8509dde5e1512a76d42d82906ce9229d1c18988",
+      "request_sha256": "ef8fd80050efb94d13e1185765ed7435901037e8bade920c51e28c5536aae9d6",
+      "fresh_status": "clarify",
+      "fresh_question": "What value should I use for emit, key_column, reset, reset_threshold, threshold, trigger, value_column?",
+      "fresh": {
+        "delivered": false,
+        "stage": "clarify"
+      },
+      "saved": {
+        "delivered": true,
+        "stage": "deterministic"
+      },
+      "artifact_kind": "cli",
+      "operations_retrieved": true,
+      "reference_plan_rank": null
+    },
+    {
+      "id": "create",
+      "historical_spec": "experiments/boilerplate-B37-hFhfaC/suite-horde-create/calls/interpret/response.json",
+      "reference_sha256": "c57a5d9a6c8cee31d9cec30f46d9dc553f62e10afa75380b1478d1836085c908",
+      "request_sha256": "abbf5e359136523f30a29164041ae40874f2c904b7b6389d177204e7845c6692",
+      "fresh_status": "ok",
+      "fresh_question": "",
+      "fresh": {
+        "delivered": false,
+        "stage": "editor_disabled"
+      },
+      "saved": {
+        "delivered": true,
+        "stage": "deterministic"
+      },
+      "artifact_kind": "cli",
+      "operations_retrieved": true,
+      "reference_plan_rank": null
+    }
+  ],
+  "pdf": {
+    "reference": {
+      "repeated words.pdf": true,
+      "image-only.pdf": true,
+      "mixed pages.pdf": true,
+      "missing input": true
+    },
+    "broken": {
+      "repeated words.pdf": false,
+      "image-only.pdf": false,
+      "mixed pages.pdf": false,
+      "missing input": true
+    },
+    "counter_header_sha256": "4c5341820ac0ba9f922710e2a33df44463bae4a3c3756a0a3849cc2cd40cb655",
+    "seed_source_sha256": "a26373aa6c33a7555a2d1d35833cd04d26dc5024048ca184b3f3dfefd3ac6ac8",
+    "controls": {
+      "typed_edge": {
+        "status": "rewired",
+        "reason": "",
+        "source_sha256": "71a32f47d1d23ed550a184d116694cbd102536f8cef0fa7fcc7cd551674142c8",
+        "checks": {
+          "repeated words.pdf": true,
+          "image-only.pdf": true,
+          "mixed pages.pdf": true,
+          "missing input": true
+        }
+      },
+      "already_correct": {
+        "status": "unchanged",
+        "reason": "",
+        "source_sha256": "71a32f47d1d23ed550a184d116694cbd102536f8cef0fa7fcc7cd551674142c8",
+        "checks": {
+          "repeated words.pdf": true,
+          "image-only.pdf": true,
+          "mixed pages.pdf": true,
+          "missing input": true
+        }
+      },
+      "independent": {
+        "status": "unchanged",
+        "reason": "",
+        "source_sha256": "a26373aa6c33a7555a2d1d35833cd04d26dc5024048ca184b3f3dfefd3ac6ac8",
+        "checks": {
+          "repeated words.pdf": false,
+          "image-only.pdf": false,
+          "mixed pages.pdf": false,
+          "missing input": true
+        }
+      },
+      "missing": {
+        "status": "rejected",
+        "reason": "missing or duplicate port"
+      },
+      "ambiguous": {
+        "status": "rejected",
+        "reason": "ambiguous or nonpreceding producer"
+      },
+      "incompatible": {
+        "status": "rejected",
+        "reason": "incompatible port types"
+      }
+    }
+  },
+  "postscore_sensitivity": {
+    "counts-a": {
+      "pass_": true,
+      "exit": 0,
+      "observed": [
+        [
+          "b"
+        ]
+      ],
+      "expected": [
+        [
+          "b"
+        ]
+      ]
+    },
+    "counts-b": {
+      "pass_": true,
+      "exit": 0,
+      "observed": [
+        [
+          "z"
+        ]
+      ],
+      "expected": [
+        [
+          "z"
+        ]
+      ]
+    },
+    "wrong_sibling_dev": {
+      "pass_": true,
+      "exit": 0,
+      "observed": [
+        [
+          "a",
+          "b"
+        ]
+      ],
+      "expected": [
+        [
+          "a",
+          "b"
+        ]
+      ]
+    },
+    "wrong_sibling_held": {
+      "pass_": false,
+      "exit": 0,
+      "observed": [
+        [
+          "a",
+          "z"
+        ]
+      ],
+      "expected": [
+        [
+          "a",
+          "a"
+        ]
+      ]
+    }
+  }
+}

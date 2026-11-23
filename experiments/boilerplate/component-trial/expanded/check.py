@@ -42,6 +42,27 @@ binary=b'a\0\n\xff'
 named={'é':['x','x','z'],'empty':[]}
 groups=[['four','Å','four'],[],['one']]
 xml=b'<root><a x="1" y="2">first</a><a x="3">next</a></root>'
+# Seed-zero known answers obtained with xxhsum -H0 on the individual byte strings.
+# Exercise both sides of the 16-byte stripe boundary, including multiple stripes.
+xxh32_vectors = [
+    (b'abc', 0x32D153FF), (b'', 0x02CC5D05), (b'\xff\x00\x80', 0x8F883D94),
+    (b'foo\r', 0xEC45AE0D), ('café'.encode(), 0x3FDD39C1),
+    *[(bytes(range(65, 65 + size)), digest) for size, digest in [
+        (15, 0xC1E5DDD4), (16, 0xBF8BA6E1), (17, 0x6B0827D1),
+        (31, 0xF9A717A4), (32, 0x24995731), (33, 0xE5F1E940)]],
+    (b'abc', 0x32D153FF),
+]
+xml_lines = ['<&>"\'', '', '&lt;&#38;&unknown;', '  雪 café\t\r', '<&>"\'']
+xml_escaped = ['&lt;&amp;&gt;&quot;&apos;', '', '&amp;lt;&amp;#38;&amp;unknown;',
+               '  雪 café\t\r', '&lt;&amp;&gt;&quot;&apos;']
+
+def xxh32_matches(path):
+    values = json.loads(path.read_bytes())
+    return (values == [digest for _, digest in xxh32_vectors]
+            and all(type(value) is int for value in values))
+
+case('line_xxh32', 'xxh32-lines', xxh32_matches)
+case('line_xml_escape', 'xml-lines', xml_escaped)
 for name,value in [('named_lists',named),('named_sets',{'é':['x','z'],'empty':[]}),('object_keys',['empty','é'])]: case(name,'object',value)
 case('nested_lists','nested',groups)
 for name,expected in [('xml_names',['a','a']),('xml_text',['first','next']),('xml_paths',['/root/a','/root/a']),('xml_attributes',['x','y','x'])]: case(name,'xml',expected,{'xpath':'/root/a'})
@@ -65,6 +86,7 @@ case('pack_tar','binary',tarbytes,output='application/x-tar')
 case('pack_zip','binary',zipbytes,output='application/zip')
 case('gzip_compress','binary',lambda p:gzip.decompress(p.read_bytes())==binary,output='application/gzip')
 mime={'object':'application/json','nested':'application/json','xml':'application/xml','lines':'text/plain','paths':'text/plain',
+      'xxh32-lines':'text/plain','xml-lines':'text/plain',
       'directory':'inode/directory','database':'application/vnd.sqlite3','archive':'application/x-tar','binary':'application/octet-stream'}
 
 def write(path, value): path.write_text(json.dumps(value,ensure_ascii=True))
@@ -107,6 +129,8 @@ def fixtures(w):
     (w/'object').write_text(r'{"\u00e9":["x","x","z"],"empty":[]}')
     write(w/'nested',groups)
     (w/'xml').write_bytes(xml)
+    (w/'xxh32-lines').write_bytes(b'\n'.join(line for line, _ in xxh32_vectors))
+    (w/'xml-lines').write_bytes('\n'.join(xml_lines).encode('utf-8'))
     (w/'lines').write_text('\n'.join(words)+'\n')
     (w/'paths').write_text('\n'.join(paths)+'\n')
     (w/'binary').write_bytes(binary)
@@ -135,6 +159,23 @@ with tempfile.TemporaryDirectory() as directory:
         assert execute(name,source,dest.name)==0,(name,'failed execution')
         assert expected(dest) if callable(expected) else json.loads(dest.read_text())==expected,(name,dest.read_bytes()[:160])
         assert execute(name,'absent','failure')==1,(name,'missing input accepted')
+    for name, blank in [('line_xxh32', 0x02CC5D05), ('line_xml_escape', '')]:
+        if name not in enabled:
+            continue
+        dest = work / ('edge-' + name)
+        for payload, expected in [(b'', []), (b'\n', [blank])]:
+            (work/'edge-input').write_bytes(payload)
+            assert execute(name, 'edge-input', dest.name) == 0, (name, payload)
+            assert json.loads(dest.read_bytes()) == expected, (name, payload, dest.read_bytes())
+        assert execute(name, 'edge-input', 'directory') == 1, (name, 'directory destination accepted')
+        print(f'{name}: byte fixtures, empty file, blank line and destination failure passed.')
+    if 'line_xml_escape' in enabled:
+        (work/'xml-nul').write_bytes(b'valid prefix\nabc\0def\n')
+        dest = work/'xml-preserved'
+        dest.write_bytes(b'keep existing output')
+        assert execute('line_xml_escape', 'xml-nul', dest.name) == 1, 'embedded XML NUL accepted'
+        assert dest.read_bytes() == b'keep existing output', 'XML failure replaced the destination'
+        print('line_xml_escape: embedded NUL rejected and existing output preserved.')
     if 'named_sets' in enabled:
         for bad in [b'{"x":"scalar"}', b'{"x":[1]}', b'{"x":[]} trailing', b'[]']:
             (work/'bad').write_bytes(bad)

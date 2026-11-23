@@ -1,0 +1,432 @@
+arm	request	verdict	stage	editor	whole_function	advertised	requested	emitted	native_executed	missing_header	patch_lines	editor_input_tokens	editor_output_tokens	editor_reasoning_tokens	attempts_without_usage	interpreter	editor_model
+archived-active	H001	editor_disabled	editor_disabled	False	False					False							
+archived-active	H002	editor_disabled	editor_disabled	False	False					False							
+archived-active	H003	invalid_interpretation	invalid_interpretation	False	False					False							
+archived-active	H004	editor_disabled	editor_disabled	False	False					False							
+archived-active	H005	editor_disabled	editor_disabled	False	False					False							
+archived-active	H006	editor_disabled	editor_disabled	False	False					False							
+archived-active	H007	invalid_interpretation	invalid_interpretation	False	False					False							
+archived-active	H008	invalid_interpretation	invalid_interpretation	False	False					False							
+archived-active	H009	invalid_interpretation	invalid_interpretation	False	False					False							
+archived-active	H010	editor_disabled	editor_disabled	False	False					False							
+archived-active	H011	editor_disabled	editor_disabled	False	False					False							
+archived-active	H012	editor_disabled	editor_disabled	False	False					False							
+archived-active	H013	editor_disabled	editor_disabled	False	False					False							
+archived-active	H014	editor_disabled	editor_disabled	False	False					False							
+archived-active	H015	editor_disabled	editor_disabled	False	False					False							
+archived-active	H016	editor_disabled	editor_disabled	False	False					False							
+archived-active	H017	editor_disabled	editor_disabled	False	False					False							
+archived-active	H018	editor_disabled	editor_disabled	False	False					False							
+archived-active	H019	editor_disabled	editor_disabled	False	False					False							
+archived-active	H020	editor_disabled	editor_disabled	False	False					False							
+archived-active	H021	invalid_interpretation	invalid_interpretation	False	False					False							
+archived-active	H022	editor_disabled	editor_disabled	False	False					False							
+archived-active	H023	editor_disabled	editor_disabled	False	False					False							
+archived-active	H024	editor_disabled	editor_disabled	False	False					False							
+archived-active	H025	editor_disabled	editor_disabled	False	False					False							
+archived-active	H026	editor_disabled	editor_disabled	False	False					False							
+archived-active	H027	editor_disabled	editor_disabled	False	False					False							
+archived-active	H028	editor_disabled	editor_disabled	False	False					False							
+archived-active	H029	editor_disabled	editor_disabled	False	False					False							
+archived-active	H030	editor_disabled	editor_disabled	False	False					False							
+archived-active	H031	editor_disabled	editor_disabled	False	False					False							
+archived-active	H032	editor_disabled	editor_disabled	False	False					False							
+archived-active	H033	editor_disabled	editor_disabled	False	False					False							
+archived-active	H034	editor_disabled	editor_disabled	False	False					False							
+archived-active	H035	editor_disabled	editor_disabled	False	False					False							
+archived-active	H036	editor_disabled	editor_disabled	False	False					False							
+archived-active	H037	editor_disabled	editor_disabled	False	False					False							
+archived-active	H038	editor_disabled	editor_disabled	False	False					False							
+archived-active	H039	editor_disabled	editor_disabled	False	False					False							
+archived-active	H040	editor_disabled	editor_disabled	False	False					False							
+archived-active	H041	editor_disabled	editor_disabled	False	False					False							
+archived-active	H042	editor_disabled	editor_disabled	False	False					False							
+archived-active	H043	editor_disabled	editor_disabled	False	False					False							
+archived-active	H044	editor_disabled	editor_disabled	False	False					False							
+archived-active	H045	editor_disabled	editor_disabled	False	False					False							
+archived-active	H046	editor_disabled	editor_disabled	False	False					False							
+archived-active	H047	editor_disabled	editor_disabled	False	False					False							
+archived-active	H048	editor_disabled	editor_disabled	False	False					False							
+archived-active	H049	editor_disabled	editor_disabled	False	False					False							
+archived-active	H050	editor_disabled	editor_disabled	False	False					False							
+archived-active	H051	editor_disabled	editor_disabled	False	False					False							
+archived-active	H052	no_saved_interpretation	no_saved_interpretation							False							
+archived-active	H053	invalid_interpretation	invalid_interpretation	False	False					False							
+archived-active	H054	editor_disabled	editor_disabled	False	False					False							
+archived-active	H055	editor_disabled	editor_disabled	False	False					False							
+archived-active	H056	editor_disabled	editor_disabled	False	False					False							
+archived-active	H057	editor_disabled	editor_disabled	False	False					False							
+archived-active	H058	editor_disabled	editor_disabled	False	False					False							
+archived-active	H059	editor_disabled	editor_disabled	False	False					False							
+archived-active	H060	editor_disabled	editor_disabled	False	False					False							
+archived-active	H061	editor_disabled	editor_disabled	False	False					False							
+archived-active	H062	no_saved_interpretation	no_saved_interpretation							False							
+archived-active	H063	editor_disabled	editor_disabled	False	False					False							
+archived-active	H064	editor_disabled	editor_disabled	False	False					False							
+archived-active	H065	editor_disabled	editor_disabled	False	False					False							
+archived-active	H066	editor_disabled	editor_disabled	False	False					False							
+archived-active	H067	editor_disabled	editor_disabled	False	False					False							
+archived-active	H068	editor_disabled	editor_disabled	False	False					False							
+archived-active	H069	editor_disabled	editor_disabled	False	False					False							
+archived-active	H070	editor_disabled	editor_disabled	False	False					False							
+archived-active	H071	passed_withheld	requires_verification	False	False					False							
+archived-active	H072	editor_disabled	editor_disabled	False	False					False							
+archived-active	H073	editor_disabled	editor_disabled	False	False					False							
+archived-active	H074	editor_disabled	editor_disabled	False	False					False							
+archived-active	H075	editor_disabled	editor_disabled	False	False					False							
+archived-active	H076	editor_disabled	editor_disabled	False	False					False							
+archived-active	H077	editor_disabled	editor_disabled	False	False					False							
+archived-active	H078	editor_disabled	editor_disabled	False	False					False							
+archived-active	H079	editor_disabled	editor_disabled	False	False					False							
+archived-active	H080	editor_disabled	editor_disabled	False	False					False							
+archived-active	H081	editor_disabled	editor_disabled	False	False					False							
+archived-active	H082	editor_disabled	editor_disabled	False	False					False							
+archived-active	H083	invalid_interpretation	invalid_interpretation	False	False					False							
+archived-active	H084	editor_disabled	editor_disabled	False	False					False							
+archived-active	H085	editor_disabled	editor_disabled	False	False					False							
+archived-active	H086	editor_disabled	editor_disabled	False	False					False							
+archived-active	H087	editor_disabled	editor_disabled	False	False					False							
+archived-active	H088	editor_disabled	editor_disabled	False	False					False							
+archived-active	H089	editor_disabled	editor_disabled	False	False					False							
+archived-active	H090	editor_disabled	editor_disabled	False	False					False							
+archived-active	H091	editor_disabled	editor_disabled	False	False					False							
+archived-active	H092	editor_disabled	editor_disabled	False	False					False							
+archived-active	H093	editor_disabled	editor_disabled	False	False					False							
+archived-active	H094	editor_disabled	editor_disabled	False	False					False							
+archived-active	H095	editor_disabled	editor_disabled	False	False					False							
+archived-active	H096	editor_disabled	editor_disabled	False	False					False							
+archived-active	H097	editor_disabled	editor_disabled	False	False					False							
+archived-active	H098	editor_disabled	editor_disabled	False	False					False							
+archived-active	H099	editor_disabled	editor_disabled	False	False					False							
+archived-active	H100	editor_disabled	editor_disabled	False	False					False							
+archived-staged	H001	editor_disabled	editor_disabled	False	False	group_rows,select_group_row				False							
+archived-staged	H002	editor_disabled	editor_disabled	False	False	group_rows,select_group_row				False							
+archived-staged	H003	invalid_interpretation	invalid_interpretation	False	False	group_rows,select_group_row				False							
+archived-staged	H004	editor_disabled	editor_disabled	False	False	group_rows,select_group_row				False							
+archived-staged	H005	editor_disabled	editor_disabled	False	False	group_rows,select_group_row				False							
+archived-staged	H006	editor_disabled	editor_disabled	False	False	group_rows,select_group_row				False							
+archived-staged	H007	invalid_interpretation	invalid_interpretation	False	False	group_rows				False							
+archived-staged	H008	invalid_interpretation	invalid_interpretation	False	False	group_rows,select_group_row				False							
+archived-staged	H009	invalid_interpretation	invalid_interpretation	False	False	group_rows,select_group_row				False							
+archived-staged	H010	editor_disabled	editor_disabled	False	False	group_rows,select_group_row				False							
+archived-staged	H011	editor_disabled	editor_disabled	False	False	select_group_row				False							
+archived-staged	H012	editor_disabled	editor_disabled	False	False					False							
+archived-staged	H013	editor_disabled	editor_disabled	False	False	select_group_row				False							
+archived-staged	H014	editor_disabled	editor_disabled	False	False					False							
+archived-staged	H015	editor_disabled	editor_disabled	False	False					False							
+archived-staged	H016	editor_disabled	editor_disabled	False	False					False							
+archived-staged	H017	editor_disabled	editor_disabled	False	False	select_group_row				False							
+archived-staged	H018	editor_disabled	editor_disabled	False	False	select_group_row				False							
+archived-staged	H019	editor_disabled	editor_disabled	False	False	select_group_row				False							
+archived-staged	H020	editor_disabled	editor_disabled	False	False					False							
+archived-staged	H021	invalid_interpretation	invalid_interpretation	False	False	select_group_row				False							
+archived-staged	H022	editor_disabled	editor_disabled	False	False	select_group_row				False							
+archived-staged	H023	editor_disabled	editor_disabled	False	False	select_group_row				False							
+archived-staged	H024	editor_disabled	editor_disabled	False	False	select_group_row				False							
+archived-staged	H025	editor_disabled	editor_disabled	False	False	select_group_row				False							
+archived-staged	H026	editor_disabled	editor_disabled	False	False	select_group_row				False							
+archived-staged	H027	editor_disabled	editor_disabled	False	False	select_group_row				False							
+archived-staged	H028	editor_disabled	editor_disabled	False	False	select_group_row				False							
+archived-staged	H029	editor_disabled	editor_disabled	False	False	select_group_row				False							
+archived-staged	H030	editor_disabled	editor_disabled	False	False					False							
+archived-staged	H031	editor_disabled	editor_disabled	False	False	select_group_row				False							
+archived-staged	H032	editor_disabled	editor_disabled	False	False	select_group_row				False							
+archived-staged	H033	editor_disabled	editor_disabled	False	False	select_group_row				False							
+archived-staged	H034	editor_disabled	editor_disabled	False	False	select_group_row				False							
+archived-staged	H035	editor_disabled	editor_disabled	False	False	select_group_row				False							
+archived-staged	H036	editor_disabled	editor_disabled	False	False	select_group_row				False							
+archived-staged	H037	editor_disabled	editor_disabled	False	False	select_group_row				False							
+archived-staged	H038	editor_disabled	editor_disabled	False	False	select_group_row				False							
+archived-staged	H039	editor_disabled	editor_disabled	False	False	aggregate_groups,select_group_row				False							
+archived-staged	H040	editor_disabled	editor_disabled	False	False					False							
+archived-staged	H041	editor_disabled	editor_disabled	False	False					False							
+archived-staged	H042	editor_disabled	editor_disabled	False	False					False							
+archived-staged	H043	editor_disabled	editor_disabled	False	False	select_group_row				False							
+archived-staged	H044	editor_disabled	editor_disabled	False	False					False							
+archived-staged	H045	editor_disabled	editor_disabled	False	False					False							
+archived-staged	H046	editor_disabled	editor_disabled	False	False	select_group_row				False							
+archived-staged	H047	editor_disabled	editor_disabled	False	False	select_group_row				False							
+archived-staged	H048	editor_disabled	editor_disabled	False	False					False							
+archived-staged	H049	editor_disabled	editor_disabled	False	False	select_group_row				False							
+archived-staged	H050	editor_disabled	editor_disabled	False	False					False							
+archived-staged	H051	editor_disabled	editor_disabled	False	False					False							
+archived-staged	H052	no_saved_interpretation	no_saved_interpretation							False							
+archived-staged	H053	invalid_interpretation	invalid_interpretation	False	False	select_group_row				False							
+archived-staged	H054	editor_disabled	editor_disabled	False	False					False							
+archived-staged	H055	editor_disabled	editor_disabled	False	False					False							
+archived-staged	H056	editor_disabled	editor_disabled	False	False	group_rows,select_group_row				False							
+archived-staged	H057	editor_disabled	editor_disabled	False	False					False							
+archived-staged	H058	editor_disabled	editor_disabled	False	False					False							
+archived-staged	H059	editor_disabled	editor_disabled	False	False					False							
+archived-staged	H060	editor_disabled	editor_disabled	False	False					False							
+archived-staged	H061	editor_disabled	editor_disabled	False	False					False							
+archived-staged	H062	no_saved_interpretation	no_saved_interpretation							False							
+archived-staged	H063	editor_disabled	editor_disabled	False	False					False							
+archived-staged	H064	editor_disabled	editor_disabled	False	False	group_rows,select_group_row				False							
+archived-staged	H065	editor_disabled	editor_disabled	False	False					False							
+archived-staged	H066	editor_disabled	editor_disabled	False	False	select_group_row				False							
+archived-staged	H067	editor_disabled	editor_disabled	False	False					False							
+archived-staged	H068	editor_disabled	editor_disabled	False	False					False							
+archived-staged	H069	editor_disabled	editor_disabled	False	False					False							
+archived-staged	H070	editor_disabled	editor_disabled	False	False					False							
+archived-staged	H071	passed_withheld	requires_verification	False	False					False							
+archived-staged	H072	editor_disabled	editor_disabled	False	False					False							
+archived-staged	H073	editor_disabled	editor_disabled	False	False	select_group_row				False							
+archived-staged	H074	editor_disabled	editor_disabled	False	False	select_group_row				False							
+archived-staged	H075	editor_disabled	editor_disabled	False	False	select_group_row				False							
+archived-staged	H076	editor_disabled	editor_disabled	False	False	group_rows,select_group_row				False							
+archived-staged	H077	editor_disabled	editor_disabled	False	False	select_group_row				False							
+archived-staged	H078	editor_disabled	editor_disabled	False	False					False							
+archived-staged	H079	editor_disabled	editor_disabled	False	False	select_group_row				False							
+archived-staged	H080	editor_disabled	editor_disabled	False	False					False							
+archived-staged	H081	editor_disabled	editor_disabled	False	False	group_rows,select_group_row				False							
+archived-staged	H082	editor_disabled	editor_disabled	False	False	group_rows,select_group_row				False							
+archived-staged	H083	invalid_interpretation	invalid_interpretation	False	False	group_rows,select_group_row				False							
+archived-staged	H084	editor_disabled	editor_disabled	False	False	group_rows,select_group_row				False							
+archived-staged	H085	editor_disabled	editor_disabled	False	False					False							
+archived-staged	H086	editor_disabled	editor_disabled	False	False	group_rows,select_group_row				False							
+archived-staged	H087	editor_disabled	editor_disabled	False	False	group_rows,select_group_row				False							
+archived-staged	H088	editor_disabled	editor_disabled	False	False	group_rows,select_group_row				False							
+archived-staged	H089	editor_disabled	editor_disabled	False	False	group_rows,select_group_row				False							
+archived-staged	H090	editor_disabled	editor_disabled	False	False	group_rows,select_group_row				False							
+archived-staged	H091	editor_disabled	editor_disabled	False	False	select_group_row				False							
+archived-staged	H092	editor_disabled	editor_disabled	False	False	select_group_row				False							
+archived-staged	H093	editor_disabled	editor_disabled	False	False					False							
+archived-staged	H094	editor_disabled	editor_disabled	False	False	select_group_row				False							
+archived-staged	H095	editor_disabled	editor_disabled	False	False	select_group_row				False							
+archived-staged	H096	editor_disabled	editor_disabled	False	False	select_group_row				False							
+archived-staged	H097	editor_disabled	editor_disabled	False	False	select_group_row				False							
+archived-staged	H098	editor_disabled	editor_disabled	False	False					False							
+archived-staged	H099	editor_disabled	editor_disabled	False	False	select_group_row				False							
+archived-staged	H100	editor_disabled	editor_disabled	False	False					False							
+fresh-staged	H001	invalid_interpretation	invalid_interpretation	False	False	group_rows,select_group_row	group_rows,select_group_row			False						aihorde/Qwen/Qwen3.8-Flash-Next	
+fresh-staged	H002	invalid_interpretation	invalid_interpretation	False	False	group_rows,select_group_row				False						aihorde/Qwen/Qwen3.8-Flash-Next	
+fresh-staged	H003	after_edit	after_edit	True	False	group_rows,select_group_row	group_rows,select_group_row	miner_group_rows,miner_select_group_row		False	38	4738	615	0	1	aihorde/Qwen/Qwen3.8-Flash-Next	aihorde/Qwen/Qwen3.8-Flash-Next
+fresh-staged	H004	after_edit	after_edit	True	False	group_rows,select_group_row	group_rows,select_group_row	miner_group_rows,miner_select_group_row		False	31	4471	463	0	1	aihorde/Qwen/Qwen3.8-Flash-Next	aihorde/Qwen/Qwen3.8-Flash-Next
+fresh-staged	H005	after_edit	after_edit	True	False	group_rows,select_group_row	group_rows,select_group_row	miner_group_rows,miner_select_group_row		False	13	4826	222	0	1	aihorde/Qwen/Qwen3.8-Flash-Next	aihorde/Qwen/Qwen3.8-Flash-Next
+fresh-staged	H006	invalid_interpretation	invalid_interpretation	False	False	group_rows,select_group_row	select_group_row			False						aihorde/Qwen/Qwen3.8-Flash-Next	
+fresh-staged	H007	invalid_interpretation	invalid_interpretation	False	False	group_rows				False						aihorde/Qwen/Qwen3.8-Flash-Next	
+fresh-staged	H008	after_edit	after_edit	True	False	group_rows,select_group_row	group_rows,select_group_row	miner_group_rows,miner_select_group_row		False	30	4494	462	0	1	aihorde/Qwen/Qwen3.8-Flash-Next	aihorde/Qwen/Qwen3.8-Flash-Next
+fresh-staged	H009	edit_response_failed	edit_response_failed	True	False	group_rows,select_group_row				False					2	aihorde/Qwen/Qwen3.8-Flash-Next	
+fresh-staged	H010	passed_withheld	requires_verification	True	False	group_rows,select_group_row			False	False	7	2783	126	0	1	aihorde/Qwen/Qwen3.8-Flash-Next	aihorde/Qwen/Qwen3.8-Flash-Next
+fresh-staged	H011	verified_edit	model_edit	True	True	select_group_row			False	False	64	1132	816	0	1	aihorde/Qwen/Qwen3.8-Flash-Next	aihorde/Qwen/Qwen3.8-Flash-Next
+fresh-staged	H012	after_edit	after_edit	True	True					False	58	1119	744	0	1	aihorde/Qwen/Qwen3.8-Flash-Next	aihorde/Qwen/Qwen3.8-Flash-Next
+fresh-staged	H013	verified_edit	model_edit	True	True	select_group_row			False	False	46	1083	568	0	1	aihorde/Qwen/Qwen3.8-Flash-Next	aihorde/Qwen/Qwen3.8-Flash-Next
+fresh-staged	H014	after_edit	after_edit	True	True					False	46	1042	601	0	1	aihorde/Qwen/Qwen3.8-Flash-Next	aihorde/Qwen/Qwen3.8-Flash-Next
+fresh-staged	H015	wrong_delivery	model_edit	True	True					False	30	1089	392	0	1	aihorde/Qwen/Qwen3.8-Flash-Next	aihorde/Qwen/Qwen3.8-Flash-Next
+fresh-staged	H016	after_edit	after_edit	True	False					False	4	5650	139	0	1	aihorde/Qwen/Qwen3.8-Flash-Next	aihorde/Qwen/Qwen3.8-Flash-Next
+fresh-staged	H017	wrong_delivery	model_edit	True	True	select_group_row				False	41	1068	570	0	1	aihorde/Qwen/Qwen3.8-Flash-Next	aihorde/Qwen/Qwen3.8-Flash-Next
+fresh-staged	H018	after_edit	after_edit	True	True	select_group_row				False	34	1043	430	0	1	aihorde/Qwen/Qwen3.8-Flash-Next	aihorde/Qwen/Qwen3.8-Flash-Next
+fresh-staged	H019	verified_edit	model_edit	True	True	select_group_row			False	False	86	1469	958	0	1	aihorde/Qwen/Qwen3.8-Flash-Next	aihorde/Qwen/Qwen3.8-Flash-Next
+fresh-staged	H020	wrong_delivery	model_edit	True	True					False	50	1085	712	0	1	aihorde/Qwen/Qwen3.8-Flash-Next	aihorde/Qwen/Qwen3.8-Flash-Next
+fresh-staged	H021	after_edit	after_edit	True	False	select_group_row	select_group_row	miner_select_group_row		True	69	2032	1014	0	1	aihorde/Qwen/Qwen3.8-Flash-Next	aihorde/Qwen/Qwen3.8-Flash-Next
+fresh-staged	H022	verified_edit	model_edit	True	True	select_group_row			False	False	43	1067	657	0	1	aihorde/Qwen/Qwen3.8-Flash-Next	aihorde/Qwen/Qwen3.8-Flash-Next
+fresh-staged	H023	after_edit	after_edit	True	True	select_group_row				False	68	1329	950	0	1	aihorde/Qwen/Qwen3.8-Flash-Next	aihorde/Qwen/Qwen3.8-Flash-Next
+fresh-staged	H024	edit_response_failed	edit_response_failed	True	False	select_group_row	select_group_row	miner_select_group_row		True					2	aihorde/Qwen/Qwen3.8-Flash-Next	
+fresh-staged	H025	verified_edit	model_edit	True	True	select_group_row			False	False	48	1044	529	0	1	aihorde/Qwen/Qwen3.8-Flash-Next	aihorde/Qwen/Qwen3.8-Flash-Next
+fresh-staged	H026	verified_edit	model_edit	True	True	select_group_row			False	False	35	1020	420	0	1	aihorde/Qwen/Qwen3.8-Flash-Next	aihorde/Qwen/Qwen3.8-Flash-Next
+fresh-staged	H027	after_edit	after_edit	True	False	select_group_row	select_group_row	miner_select_group_row		True	90	2763	1406	0	1	aihorde/Qwen/Qwen3.8-Flash-Next	aihorde/Qwen/Qwen3.8-Flash-Next
+fresh-staged	H028	verified_edit	model_edit	True	True	select_group_row			False	False	72	1056	960	0	1	aihorde/Qwen/Qwen3.8-Flash-Next	aihorde/Qwen/Qwen3.8-Flash-Next
+fresh-staged	H029	after_edit	after_edit	True	False	select_group_row				False	2	3796	83	0	1	aihorde/Qwen/Qwen3.8-Flash-Next	aihorde/Qwen/Qwen3.8-Flash-Next
+fresh-staged	H030	verified_edit	model_edit	True	True				False	False	46	1155	729	0	1	aihorde/Qwen/Qwen3.8-Flash-Next	aihorde/Qwen/Qwen3.8-Flash-Next
+fresh-staged	H031	after_edit	after_edit	True	True	select_group_row				False	39	1585	615	0	1	aihorde/Qwen/Qwen3.8-Flash-Next	aihorde/Qwen/Qwen3.8-Flash-Next
+fresh-staged	H032	after_edit	after_edit	True	False	select_group_row	select_group_row	miner_select_group_row		True	75	4257	898	0	1	aihorde/Qwen/Qwen3.8-Flash-Next	aihorde/Qwen/Qwen3.8-Flash-Next
+fresh-staged	H033	invalid_edit	invalid_edit	True	False	select_group_row				False	29	3134	484	0	1	aihorde/Qwen/Qwen3.8-Flash-Next	aihorde/Qwen/Qwen3.8-Flash-Next
+fresh-staged	H034	after_edit	after_edit	True	True	select_group_row				False	50	1436	779	0	1	aihorde/Qwen/Qwen3.8-Flash-Next	aihorde/Qwen/Qwen3.8-Flash-Next
+fresh-staged	H035	invalid_edit	invalid_edit	True	False	select_group_row				False	10	3397	691	0	1	aihorde/Qwen/Qwen3.8-Flash-Next	aihorde/Qwen/Qwen3.8-Flash-Next
+fresh-staged	H036	verified_edit	model_edit	True	True	select_group_row			False	False	123	1057	1667	0	1	aihorde/Qwen/Qwen3.8-Flash-Next	aihorde/Qwen/Qwen3.8-Flash-Next
+fresh-staged	H037	after_edit	after_edit	True	False	select_group_row				False	32	3123	411	0	1	aihorde/Qwen/Qwen3.8-Flash-Next	aihorde/Qwen/Qwen3.8-Flash-Next
+fresh-staged	H038	invalid_edit	invalid_edit	True	False	select_group_row				False	49	3322	678	0	1	aihorde/Qwen/Qwen3.8-Flash-Next	aihorde/Qwen/Qwen3.8-Flash-Next
+fresh-staged	H039	invalid_interpretation	invalid_interpretation	False	False	aggregate_groups,select_group_row	aggregate_groups			False						aihorde/Qwen/Qwen3.8-Flash-Next	
+fresh-staged	H040	verified_edit	model_edit	True	True				False	False	190	1066	2241	0	1	aihorde/Qwen/Qwen3.8-Flash-Next	aihorde/Qwen/Qwen3.8-Flash-Next
+fresh-staged	H041	passed_withheld	requires_verification	True	False				False	False	11	2847	159	0	1	aihorde/Qwen/Qwen3.8-Flash-Next	aihorde/Qwen/Qwen3.8-Flash-Next
+fresh-staged	H042	verified_edit	model_edit	True	True				False	False	49	1157	704	0	1	aihorde/Qwen/Qwen3.8-Flash-Next	aihorde/Qwen/Qwen3.8-Flash-Next
+fresh-staged	H043	edit_response_failed	edit_response_failed	True	False	select_group_row				False					2	aihorde/Qwen/Qwen3.8-Flash-Next	
+fresh-staged	H044	verified_edit	model_edit	True	True				False	False	52	1133	766	0	1	aihorde/Qwen/Qwen3.8-Flash-Next	aihorde/Qwen/Qwen3.8-Flash-Next
+fresh-staged	H045	after_edit	after_edit	True	True					False	60	1555	625	0	1	aihorde/Qwen/Qwen3.8-Flash-Next	aihorde/Qwen/Qwen3.8-Flash-Next
+fresh-staged	H046	after_edit	after_edit	True	True	select_group_row				False	111	1229	1445	0	1	aihorde/Qwen/Qwen3.8-Flash-Next	aihorde/Qwen/Qwen3.8-Flash-Next
+fresh-staged	H047	passed_withheld	requires_verification	True	False	select_group_row			False	False	58	4546	819	0	1	aihorde/Qwen/Qwen3.8-Flash-Next	aihorde/Qwen/Qwen3.8-Flash-Next
+fresh-staged	H048	edit_response_failed	edit_response_failed	True	False					False					2	aihorde/Qwen/Qwen3.8-Flash-Next	
+fresh-staged	H049	after_edit	after_edit	True	True	select_group_row				False	142	1188	1813	0	1	aihorde/Qwen/Qwen3.8-Flash-Next	aihorde/Qwen/Qwen3.8-Flash-Next
+fresh-staged	H050	after_edit	after_edit	True	True					False	24	1548	371	0	1	aihorde/Qwen/Qwen3.8-Flash-Next	aihorde/Qwen/Qwen3.8-Flash-Next
+fresh-staged	H051	passed_withheld	requires_verification	True	False				False	False	16	2970	200	0	1	aihorde/Qwen/Qwen3.8-Flash-Next	aihorde/Qwen/Qwen3.8-Flash-Next
+fresh-staged	H052	passed_withheld	requires_verification	True	False				False	False	24	4182	283	0	1	aihorde/Qwen/Qwen3.8-Flash-Next	aihorde/Qwen/Qwen3.8-Flash-Next
+fresh-staged	H053	verified_edit	model_edit	True	True	select_group_row	select_group_row		False	False	78	1245	1496	0	1	aihorde/Qwen/Qwen3.8-Flash-Next	aihorde/Qwen/Qwen3.8-Flash-Next
+fresh-staged	H054	after_edit	after_edit	True	True					False	113	1211	1343	0	1	aihorde/Qwen/Qwen3.8-Flash-Next	aihorde/Qwen/Qwen3.8-Flash-Next
+fresh-staged	H055	passed_withheld	requires_verification	True	False				False	False	15	2875	201	0	1	aihorde/Qwen/Qwen3.8-Flash-Next	aihorde/Qwen/Qwen3.8-Flash-Next
+fresh-staged	H056	edit_response_failed	edit_response_failed	True	False	group_rows,select_group_row	group_rows,select_group_row			False					2	aihorde/Qwen/Qwen3.8-Flash-Next	
+fresh-staged	H057	after_edit	after_edit	True	False					False	5	4239	102	0	1	aihorde/Qwen/Qwen3.8-Flash-Next	aihorde/Qwen/Qwen3.8-Flash-Next
+fresh-staged	H058	passed_withheld	requires_verification	True	False				False	False	26	4073	292	0	1	aihorde/Qwen/Qwen3.8-Flash-Next	aihorde/Qwen/Qwen3.8-Flash-Next
+fresh-staged	H059	after_edit	after_edit	True	True					False	111	1776	1851	0	1	aihorde/Qwen/Qwen3.8-Flash-Next	aihorde/Qwen/Qwen3.8-Flash-Next
+fresh-staged	H060	verified_edit	model_edit	True	True				False	False	101	1261	1618	0	1	aihorde/Qwen/Qwen3.8-Flash-Next	aihorde/Qwen/Qwen3.8-Flash-Next
+fresh-staged	H061	after_edit	after_edit	True	False					False	17	2856	223	0	1	aihorde/Qwen/Qwen3.8-Flash-Next	aihorde/Qwen/Qwen3.8-Flash-Next
+fresh-staged	H062	passed_withheld	requires_verification	True	False				False	False	16	2195	210	0	1	aihorde/Qwen/Qwen3.8-Flash-Next	aihorde/Qwen/Qwen3.8-Flash-Next
+fresh-staged	H063	verified_edit	model_edit	True	True				False	False	35	1180	456	0	1	aihorde/Qwen/Qwen3.8-Flash-Next	aihorde/Qwen/Qwen3.8-Flash-Next
+fresh-staged	H064	edit_response_failed	edit_response_failed	True	False	group_rows,select_group_row				False		2903	397	0	1	aihorde/Qwen/Qwen3.8-Flash-Next	
+fresh-staged	H065	invalid_edit	invalid_edit	True	False					False	35	1873	481	0	1	aihorde/Qwen/Qwen3.8-Flash-Next	aihorde/Qwen/Qwen3.8-Flash-Next
+fresh-staged	H066	after_edit	after_edit	True	False	select_group_row	select_group_row	miner_select_group_row		True	51	2765	684	0	1	aihorde/Qwen/Qwen3.8-Flash-Next	aihorde/Qwen/Qwen3.8-Flash-Next
+fresh-staged	H067	after_edit	after_edit	True	False					False	34	3621	393	0	1	aihorde/Qwen/Qwen3.8-Flash-Next	aihorde/Qwen/Qwen3.8-Flash-Next
+fresh-staged	H068	edit_response_failed	edit_response_failed	True	False					False		2888	311	0	1	aihorde/Qwen/Qwen3.8-Flash-Next	
+fresh-staged	H069	edit_response_failed	edit_response_failed	True	False					False		3155	310	0	1	aihorde/Qwen/Qwen3.8-Flash-Next	
+fresh-staged	H070	edit_response_failed	edit_response_failed	True	False					False		4418	370	0	1	aihorde/Qwen/Qwen3.8-Flash-Next	
+fresh-staged	H071	passed_withheld	requires_verification	True	False				False	False	6	4960	119	0	1	aihorde/Qwen/Qwen3.8-Flash-Next	aihorde/Qwen/Qwen3.8-Flash-Next
+fresh-staged	H072	passed_withheld	requires_verification	True	False				False	False	25	5853	319	0	1	aihorde/Qwen/Qwen3.8-Flash-Next	aihorde/Qwen/Qwen3.8-Flash-Next
+fresh-staged	H073	after_edit	after_edit	True	False	select_group_row				False	2	5920	83	0	1	aihorde/Qwen/Qwen3.8-Flash-Next	aihorde/Qwen/Qwen3.8-Flash-Next
+fresh-staged	H074	passed_withheld	requires_verification	True	False	select_group_row			False	False	27	6574	402	0	1	aihorde/Qwen/Qwen3.8-Flash-Next	aihorde/Qwen/Qwen3.8-Flash-Next
+fresh-staged	H075	after_edit	after_edit	True	False	select_group_row				False	20	4275	335	0	1	aihorde/Qwen/Qwen3.8-Flash-Next	aihorde/Qwen/Qwen3.8-Flash-Next
+fresh-staged	H076	after_edit	after_edit	True	False	group_rows,select_group_row	group_rows	miner_group_rows		False	27	9567	452	0	1	aihorde/Qwen/Qwen3.8-Flash-Next	aihorde/Qwen/Qwen3.8-Flash-Next
+fresh-staged	H077	after_edit	after_edit	True	False	select_group_row				False	2	5884	83	0	1	aihorde/Qwen/Qwen3.8-Flash-Next	aihorde/Qwen/Qwen3.8-Flash-Next
+fresh-staged	H078	passed_withheld	requires_verification	True	False				False	False	15	5030	225	0	1	aihorde/Qwen/Qwen3.8-Flash-Next	aihorde/Qwen/Qwen3.8-Flash-Next
+fresh-staged	H079	after_edit	after_edit	True	False	select_group_row				False	22	5705	361	0	1	aihorde/Qwen/Qwen3.8-Flash-Next	aihorde/Qwen/Qwen3.8-Flash-Next
+fresh-staged	H080	after_edit	after_edit	True	True					False	36	1554	503	0	1	aihorde/Qwen/Qwen3.8-Flash-Next	aihorde/Qwen/Qwen3.8-Flash-Next
+fresh-staged	H081	verified_edit	model_edit	True	True	group_rows,select_group_row			False	False	34	1391	457	0	1	aihorde/Qwen/Qwen3.8-Flash-Next	aihorde/Qwen/Qwen3.8-Flash-Next
+fresh-staged	H082	verified_edit	model_edit	True	True	group_rows,select_group_row			False	False	39	1438	506	0	1	aihorde/Qwen/Qwen3.8-Flash-Next	aihorde/Qwen/Qwen3.8-Flash-Next
+fresh-staged	H083	invalid_interpretation	invalid_interpretation	False	False	group_rows,select_group_row	group_rows			False						aihorde/Qwen/Qwen3.8-Flash-Next	
+fresh-staged	H084	after_edit	after_edit	True	False	group_rows,select_group_row	group_rows,select_group_row	miner_group_rows,miner_select_group_row		False	25	4866	404	0	1	aihorde/Qwen/Qwen3.8-Flash-Next	aihorde/Qwen/Qwen3.8-Flash-Next
+fresh-staged	H085	invalid_edit	invalid_edit	True	False					False	70	1949	903	0	1	aihorde/Qwen/Qwen3.8-Flash-Next	aihorde/Qwen/Qwen3.8-Flash-Next
+fresh-staged	H086	verified_edit	model_edit	True	True	group_rows,select_group_row			False	False	54	1498	659	0	1	aihorde/Qwen/Qwen3.8-Flash-Next	aihorde/Qwen/Qwen3.8-Flash-Next
+fresh-staged	H087	after_edit	after_edit	True	True	group_rows,select_group_row				False	87	1483	1271	0	1	aihorde/Qwen/Qwen3.8-Flash-Next	aihorde/Qwen/Qwen3.8-Flash-Next
+fresh-staged	H088	invalid_edit	invalid_edit	True	False	group_rows,select_group_row				False	35	3760	587	0	1	aihorde/Qwen/Qwen3.8-Flash-Next	aihorde/Qwen/Qwen3.8-Flash-Next
+fresh-staged	H089	after_edit	after_edit	True	True	group_rows,select_group_row				False	39	1498	503	0	1	aihorde/Qwen/Qwen3.8-Flash-Next	aihorde/Qwen/Qwen3.8-Flash-Next
+fresh-staged	H090	after_edit	after_edit	True	False	group_rows,select_group_row	group_rows,select_group_row	miner_group_rows,miner_select_group_row		False	23	5588	405	0	1	aihorde/Qwen/Qwen3.8-Flash-Next	aihorde/Qwen/Qwen3.8-Flash-Next
+fresh-staged	H091	verified_edit	model_edit	True	True	select_group_row			False	False	74	1783	1143	0	1	aihorde/Qwen/Qwen3.8-Flash-Next	aihorde/Qwen/Qwen3.8-Flash-Next
+fresh-staged	H092	after_edit	after_edit	True	False	select_group_row	select_group_row	miner_select_group_row		True	64	2854	1008	0	1	aihorde/Qwen/Qwen3.8-Flash-Next	aihorde/Qwen/Qwen3.8-Flash-Next
+fresh-staged	H093	verified_edit	model_edit	True	True				False	False	44	1488	690	0	1	aihorde/Qwen/Qwen3.8-Flash-Next	aihorde/Qwen/Qwen3.8-Flash-Next
+fresh-staged	H094	verified_edit	model_edit	True	True	select_group_row			False	False	95	1542	1238	0	1	aihorde/Qwen/Qwen3.8-Flash-Next	aihorde/Qwen/Qwen3.8-Flash-Next
+fresh-staged	H095	after_edit	after_edit	True	False	select_group_row	select_group_row	miner_select_group_row		True	65	2820	1043	0	1	aihorde/Qwen/Qwen3.8-Flash-Next	aihorde/Qwen/Qwen3.8-Flash-Next
+fresh-staged	H096	after_edit	after_edit	True	False	select_group_row				False	84	3597	1113	0	1	aihorde/Qwen/Qwen3.8-Flash-Next	aihorde/Qwen/Qwen3.8-Flash-Next
+fresh-staged	H097	verified_edit	model_edit	True	True	select_group_row			False	False	73	2297	1035	0	1	aihorde/Qwen/Qwen3.8-Flash-Next	aihorde/Qwen/Qwen3.8-Flash-Next
+fresh-staged	H098	verified_edit	model_edit	True	True				False	False	87	2145	1178	0	1	aihorde/Qwen/Qwen3.8-Flash-Next	aihorde/Qwen/Qwen3.8-Flash-Next
+fresh-staged	H099	interpret_response_failed	interpret_response_failed	False	False	select_group_row				False							
+fresh-staged	H100	verified_edit	model_edit	True	True				False	False	65	1903	1023	0	1	aihorde/Qwen/Qwen3.8-Flash-Next	aihorde/Qwen/Qwen3.8-Flash-Next
+fresh-staged	T01	verified_edit	model_edit	True	True				False	False	16	1259	260	0	1	aihorde/Qwen/Qwen3.8-Flash-Next	aihorde/Qwen/Qwen3.8-Flash-Next
+fresh-staged	T02	after_edit	after_edit	True	False	aggregate_groups,group_rows	aggregate_groups	miner_aggregate_groups		True	43	2280	624	0	1	aihorde/Qwen/Qwen3.8-Flash-Next	aihorde/Qwen/Qwen3.8-Flash-Next
+fresh-staged	T03	after_edit	after_edit	True	False	group_rows	group_rows	miner_group_rows		False	37	3503	512	0	1	aihorde/Qwen/Qwen3.8-Flash-Next	aihorde/Qwen/Qwen3.8-Flash-Next
+matched-active	H001	editor_disabled	editor_disabled	False	False		group_rows,select_group_row			False							
+matched-active	H002	invalid_interpretation	invalid_interpretation	False	False					False							
+matched-active	H003	editor_disabled	editor_disabled	False	False		group_rows,select_group_row			False							
+matched-active	H004	editor_disabled	editor_disabled	False	False		group_rows,select_group_row			False							
+matched-active	H005	editor_disabled	editor_disabled	False	False		group_rows,select_group_row			False							
+matched-active	H006	editor_disabled	editor_disabled	False	False		select_group_row			False							
+matched-active	H007	invalid_interpretation	invalid_interpretation	False	False					False							
+matched-active	H008	editor_disabled	editor_disabled	False	False		group_rows,select_group_row			False							
+matched-active	H009	editor_disabled	editor_disabled	False	False					False							
+matched-active	H010	editor_disabled	editor_disabled	False	False					False							
+matched-active	H011	editor_disabled	editor_disabled	False	False					False							
+matched-active	H012	editor_disabled	editor_disabled	False	False					False							
+matched-active	H013	editor_disabled	editor_disabled	False	False					False							
+matched-active	H014	editor_disabled	editor_disabled	False	False					False							
+matched-active	H015	editor_disabled	editor_disabled	False	False					False							
+matched-active	H016	editor_disabled	editor_disabled	False	False					False							
+matched-active	H017	editor_disabled	editor_disabled	False	False					False							
+matched-active	H018	editor_disabled	editor_disabled	False	False					False							
+matched-active	H019	editor_disabled	editor_disabled	False	False					False							
+matched-active	H020	editor_disabled	editor_disabled	False	False					False							
+matched-active	H021	editor_disabled	editor_disabled	False	False		select_group_row			False							
+matched-active	H022	editor_disabled	editor_disabled	False	False					False							
+matched-active	H023	editor_disabled	editor_disabled	False	False					False							
+matched-active	H024	editor_disabled	editor_disabled	False	False		select_group_row			False							
+matched-active	H025	editor_disabled	editor_disabled	False	False					False							
+matched-active	H026	editor_disabled	editor_disabled	False	False					False							
+matched-active	H027	editor_disabled	editor_disabled	False	False		select_group_row			False							
+matched-active	H028	editor_disabled	editor_disabled	False	False					False							
+matched-active	H029	editor_disabled	editor_disabled	False	False					False							
+matched-active	H030	editor_disabled	editor_disabled	False	False					False							
+matched-active	H031	editor_disabled	editor_disabled	False	False					False							
+matched-active	H032	editor_disabled	editor_disabled	False	False		select_group_row			False							
+matched-active	H033	editor_disabled	editor_disabled	False	False					False							
+matched-active	H034	editor_disabled	editor_disabled	False	False					False							
+matched-active	H035	editor_disabled	editor_disabled	False	False					False							
+matched-active	H036	editor_disabled	editor_disabled	False	False					False							
+matched-active	H037	editor_disabled	editor_disabled	False	False					False							
+matched-active	H038	editor_disabled	editor_disabled	False	False					False							
+matched-active	H039	editor_disabled	editor_disabled	False	False		aggregate_groups			False							
+matched-active	H040	editor_disabled	editor_disabled	False	False					False							
+matched-active	H041	editor_disabled	editor_disabled	False	False					False							
+matched-active	H042	editor_disabled	editor_disabled	False	False					False							
+matched-active	H043	editor_disabled	editor_disabled	False	False					False							
+matched-active	H044	editor_disabled	editor_disabled	False	False					False							
+matched-active	H045	editor_disabled	editor_disabled	False	False					False							
+matched-active	H046	editor_disabled	editor_disabled	False	False					False							
+matched-active	H047	editor_disabled	editor_disabled	False	False					False							
+matched-active	H048	editor_disabled	editor_disabled	False	False					False							
+matched-active	H049	editor_disabled	editor_disabled	False	False					False							
+matched-active	H050	editor_disabled	editor_disabled	False	False					False							
+matched-active	H051	editor_disabled	editor_disabled	False	False					False							
+matched-active	H052	editor_disabled	editor_disabled	False	False					False							
+matched-active	H053	editor_disabled	editor_disabled	False	False		select_group_row			False							
+matched-active	H054	editor_disabled	editor_disabled	False	False					False							
+matched-active	H055	editor_disabled	editor_disabled	False	False					False							
+matched-active	H056	editor_disabled	editor_disabled	False	False		group_rows,select_group_row			False							
+matched-active	H057	editor_disabled	editor_disabled	False	False					False							
+matched-active	H058	editor_disabled	editor_disabled	False	False					False							
+matched-active	H059	editor_disabled	editor_disabled	False	False					False							
+matched-active	H060	editor_disabled	editor_disabled	False	False					False							
+matched-active	H061	editor_disabled	editor_disabled	False	False					False							
+matched-active	H062	editor_disabled	editor_disabled	False	False					False							
+matched-active	H063	editor_disabled	editor_disabled	False	False					False							
+matched-active	H064	editor_disabled	editor_disabled	False	False					False							
+matched-active	H065	editor_disabled	editor_disabled	False	False					False							
+matched-active	H066	editor_disabled	editor_disabled	False	False		select_group_row			False							
+matched-active	H067	editor_disabled	editor_disabled	False	False					False							
+matched-active	H068	editor_disabled	editor_disabled	False	False					False							
+matched-active	H069	editor_disabled	editor_disabled	False	False					False							
+matched-active	H070	editor_disabled	editor_disabled	False	False					False							
+matched-active	H071	editor_disabled	editor_disabled	False	False					False							
+matched-active	H072	editor_disabled	editor_disabled	False	False					False							
+matched-active	H073	editor_disabled	editor_disabled	False	False					False							
+matched-active	H074	editor_disabled	editor_disabled	False	False					False							
+matched-active	H075	editor_disabled	editor_disabled	False	False					False							
+matched-active	H076	editor_disabled	editor_disabled	False	False		group_rows			False							
+matched-active	H077	editor_disabled	editor_disabled	False	False					False							
+matched-active	H078	editor_disabled	editor_disabled	False	False					False							
+matched-active	H079	editor_disabled	editor_disabled	False	False					False							
+matched-active	H080	editor_disabled	editor_disabled	False	False					False							
+matched-active	H081	editor_disabled	editor_disabled	False	False					False							
+matched-active	H082	editor_disabled	editor_disabled	False	False					False							
+matched-active	H083	editor_disabled	editor_disabled	False	False		group_rows			False							
+matched-active	H084	editor_disabled	editor_disabled	False	False		group_rows,select_group_row			False							
+matched-active	H085	editor_disabled	editor_disabled	False	False					False							
+matched-active	H086	editor_disabled	editor_disabled	False	False					False							
+matched-active	H087	editor_disabled	editor_disabled	False	False					False							
+matched-active	H088	editor_disabled	editor_disabled	False	False					False							
+matched-active	H089	editor_disabled	editor_disabled	False	False					False							
+matched-active	H090	editor_disabled	editor_disabled	False	False		group_rows,select_group_row			False							
+matched-active	H091	editor_disabled	editor_disabled	False	False					False							
+matched-active	H092	editor_disabled	editor_disabled	False	False		select_group_row			False							
+matched-active	H093	editor_disabled	editor_disabled	False	False					False							
+matched-active	H094	editor_disabled	editor_disabled	False	False					False							
+matched-active	H095	editor_disabled	editor_disabled	False	False		select_group_row			False							
+matched-active	H096	editor_disabled	editor_disabled	False	False					False							
+matched-active	H097	editor_disabled	editor_disabled	False	False					False							
+matched-active	H098	editor_disabled	editor_disabled	False	False					False							
+matched-active	H099	no_saved_interpretation	no_saved_interpretation							False							
+matched-active	H100	editor_disabled	editor_disabled	False	False					False							
+matched-active	T01	editor_disabled	editor_disabled	False	False					False							
+matched-active	T02	editor_disabled	editor_disabled	False	False		aggregate_groups			False							
+matched-active	T03	editor_disabled	editor_disabled	False	False		group_rows			False							
+fresh-active	T01	interpret_response_failed	interpret_response_failed	False	False					False							
+fresh-active	T02	invalid_interpretation	invalid_interpretation	False	False					False						aihorde/Qwen/Qwen3.8-Flash-Next	
+fresh-active	T03	verified_edit	model_edit	True	True				False	False	27	1319	421	0	1	aihorde/Qwen/Qwen3.8-Flash-Next	aihorde/Qwen/Qwen3.8-Flash-Next
+matched-edit-active	H003	verified_edit	model_edit	True	True		group_rows,select_group_row			False	47	1823	630	0	1		aihorde/Qwen/Qwen3.8-Flash-Next
+matched-edit-active	H004	verified_edit	model_edit	True	True		group_rows,select_group_row			False	40	1528	518	0	1		aihorde/Qwen/Qwen3.8-Flash-Next
+matched-edit-active	H005	verified_edit	model_edit	True	True		group_rows,select_group_row			False	19	1873	304	0	1		aihorde/Qwen/Qwen3.8-Flash-Next
+matched-edit-active	H008	after_edit	after_edit	True	True		group_rows,select_group_row			False	32	1583	321	0	1		aihorde/Qwen/Qwen3.8-Flash-Next
+matched-edit-active	H021	verified_edit	model_edit	True	True		select_group_row			False	41	1028	442	0	1		aihorde/Qwen/Qwen3.8-Flash-Next
+matched-edit-active	H024	verified_edit	model_edit	True	True		select_group_row			False	45	1364	692	0	1		aihorde/Qwen/Qwen3.8-Flash-Next
+matched-edit-active	H027	after_edit	after_edit	True	True		select_group_row			False	66	1707	966	0	1		aihorde/Qwen/Qwen3.8-Flash-Next
+matched-edit-active	H032	verified_edit	model_edit	True	True		select_group_row			False	82	1810	1079	0	1		aihorde/Qwen/Qwen3.8-Flash-Next
+matched-edit-active	H066	verified_edit	model_edit	True	True		select_group_row			False	32	1281	451	0	1		aihorde/Qwen/Qwen3.8-Flash-Next
+matched-edit-active	H076	after_edit	after_edit	True	True		group_rows			False	33	1625	444	0	1		aihorde/Qwen/Qwen3.8-Flash-Next
+matched-edit-active	H084	verified_edit	model_edit	True	True		group_rows,select_group_row			False	26	1916	404	0	1		aihorde/Qwen/Qwen3.8-Flash-Next
+matched-edit-active	H090	verified_edit	model_edit	True	True		group_rows,select_group_row			False	32	1656	464	0	1		aihorde/Qwen/Qwen3.8-Flash-Next
+matched-edit-active	H092	verified_edit	model_edit	True	True		select_group_row			False	71	1839	973	0	1		aihorde/Qwen/Qwen3.8-Flash-Next
+matched-edit-active	H095	verified_edit	model_edit	True	True		select_group_row			False	68	1865	1019	0	1		aihorde/Qwen/Qwen3.8-Flash-Next
+matched-edit-active	T02	verified_edit	model_edit	True	True		aggregate_groups			False	20	1385	328	0	1		aihorde/Qwen/Qwen3.8-Flash-Next
+matched-edit-active	T03	verified_edit	model_edit	True	True		group_rows			False	25	1379	385	0	1		aihorde/Qwen/Qwen3.8-Flash-Next
+reference-active	T01	editor_disabled	editor_disabled	False	False		aggregate_groups,group_rows			False							
+reference-active	T02	editor_disabled	editor_disabled	False	False		group_rows,select_group_row			False							
+reference-active	T03	editor_disabled	editor_disabled	False	False		aggregate_groups,group_rows			False							
+reference-staged	T01	verified_no_edit	deterministic	False	False		aggregate_groups,group_rows	miner_aggregate_groups,miner_group_rows	True	False							
+reference-staged	T02	verified_no_edit	deterministic	False	False	aggregate_groups,group_rows	group_rows,select_group_row	miner_group_rows,miner_select_group_row	True	False							
+reference-staged	T03	verified_no_edit	deterministic	False	False	group_rows	aggregate_groups,group_rows	miner_aggregate_groups,miner_group_rows	True	False							

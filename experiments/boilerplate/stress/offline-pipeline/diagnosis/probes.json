@@ -1,0 +1,248 @@
+[
+  {
+    "id": "count-a",
+    "axis": "binding",
+    "request": "The input is a text file. Take the last 4 lines. Save the result as plain text.",
+    "operations": [
+      [
+        "last_items",
+        {
+          "count": 4
+        }
+      ]
+    ]
+  },
+  {
+    "id": "count-b",
+    "axis": "binding",
+    "request": "The input is a text file. Take the last 7 lines. Save the result as plain text.",
+    "operations": [
+      [
+        "last_items",
+        {
+          "count": 7
+        }
+      ]
+    ]
+  },
+  {
+    "id": "substring-a",
+    "axis": "binding",
+    "request": "The input is a text file. Keep lines containing 'ivy'. Save the result as plain text.",
+    "operations": [
+      [
+        "matching_lines",
+        {
+          "needle": "ivy"
+        }
+      ]
+    ]
+  },
+  {
+    "id": "substring-b",
+    "axis": "binding",
+    "request": "The input is a text file. Keep lines containing 'ash'. Save the result as plain text.",
+    "operations": [
+      [
+        "matching_lines",
+        {
+          "needle": "ash"
+        }
+      ]
+    ]
+  },
+  {
+    "id": "alert-a",
+    "axis": "binding",
+    "request": "A TSV has a key in column 0 and a reading in column 1. Emit the key when the reading is at most 8. Suppress further entries until it is at least 12. Return a JSON array.",
+    "operations": [
+      [
+        "threshold_entries",
+        {
+          "key_column": 0,
+          "value_column": 1,
+          "trigger": "le",
+          "threshold": 8,
+          "reset": "ge",
+          "reset_threshold": 12,
+          "emit": [
+            "key"
+          ]
+        }
+      ]
+    ]
+  },
+  {
+    "id": "alert-b",
+    "axis": "binding",
+    "request": "A TSV has a key in column 0 and a reading in column 1. Emit the key when the reading is at least 12. Suppress further entries until it is at most 8. Return a JSON array.",
+    "operations": [
+      [
+        "threshold_entries",
+        {
+          "key_column": 0,
+          "value_column": 1,
+          "trigger": "ge",
+          "threshold": 12,
+          "reset": "le",
+          "reset_threshold": 8,
+          "emit": [
+            "key"
+          ]
+        }
+      ]
+    ]
+  },
+  {
+    "id": "reconcile-a",
+    "axis": "binding",
+    "request": "A TSV supplies the side in column 0, reference in column 1, and amount in column 2. Use 'debit' as the first side. Pair the earliest unmatched opposite entry with the same reference and amount. Return outstanding row numbers in JSON.",
+    "operations": [
+      [
+        "unmatched_opposites",
+        {
+          "reference_column": 1,
+          "amount_column": 2,
+          "side_column": 0,
+          "first_side": "debit"
+        }
+      ]
+    ]
+  },
+  {
+    "id": "reconcile-b",
+    "axis": "binding",
+    "request": "A TSV supplies the side in column 2, reference in column 0, and amount in column 1. Use 'credit' as the first side. Pair the earliest unmatched opposite entry with the same reference and amount. Return outstanding row numbers in JSON.",
+    "operations": [
+      [
+        "unmatched_opposites",
+        {
+          "reference_column": 0,
+          "amount_column": 1,
+          "side_column": 2,
+          "first_side": "credit"
+        }
+      ]
+    ]
+  },
+  {
+    "id": "order-then-a",
+    "axis": "order",
+    "request": "From a text file, trim the lines, then discard empty lines. Save the result as plain text.",
+    "operations": [
+      [
+        "trim_lines",
+        {}
+      ],
+      [
+        "nonempty_lines",
+        {}
+      ]
+    ]
+  },
+  {
+    "id": "order-then-b",
+    "axis": "order",
+    "request": "From a text file, discard empty lines, then trim the lines. Save the result as plain text.",
+    "operations": [
+      [
+        "nonempty_lines",
+        {}
+      ],
+      [
+        "trim_lines",
+        {}
+      ]
+    ]
+  },
+  {
+    "id": "order-before-a",
+    "axis": "order",
+    "request": "From a text file, before collapsing adjacent equal lines, trim the lines. Save the result as plain text.",
+    "operations": [
+      [
+        "trim_lines",
+        {}
+      ],
+      [
+        "adjacent_unique",
+        {}
+      ]
+    ]
+  },
+  {
+    "id": "order-before-b",
+    "axis": "order",
+    "request": "From a text file, before trimming the lines, collapse adjacent equal lines. Save the result as plain text.",
+    "operations": [
+      [
+        "adjacent_unique",
+        {}
+      ],
+      [
+        "trim_lines",
+        {}
+      ]
+    ]
+  },
+  {
+    "id": "order-sentence-a",
+    "axis": "order",
+    "request": "The input is a text file. Reverse the lines. Remove duplicates from that result, keeping first occurrences. Save the result as plain text.",
+    "operations": [
+      [
+        "reverse_order",
+        {}
+      ],
+      [
+        "unique_lines",
+        {}
+      ]
+    ]
+  },
+  {
+    "id": "order-sentence-b",
+    "axis": "order",
+    "request": "The input is a text file. Remove duplicates, keeping first occurrences. Reverse the lines in that result. Save the result as plain text.",
+    "operations": [
+      [
+        "unique_lines",
+        {}
+      ],
+      [
+        "reverse_order",
+        {}
+      ]
+    ]
+  },
+  {
+    "id": "order-precedence-a",
+    "axis": "order",
+    "request": "The input is a text file. Sorting the lines must precede collapsing adjacent equal lines. Save the result as plain text.",
+    "operations": [
+      [
+        "sort_lines",
+        {}
+      ],
+      [
+        "adjacent_unique",
+        {}
+      ]
+    ]
+  },
+  {
+    "id": "order-precedence-b",
+    "axis": "order",
+    "request": "The input is a text file. Collapsing adjacent equal lines must precede sorting the lines. Save the result as plain text.",
+    "operations": [
+      [
+        "adjacent_unique",
+        {}
+      ],
+      [
+        "sort_lines",
+        {}
+      ]
+    ]
+  }
+]

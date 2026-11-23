@@ -1,0 +1,1072 @@
+{
+  "off": [
+    {
+      "id": "order-a",
+      "delivered": true,
+      "outcome": "correct_first",
+      "role_verdict": "exact",
+      "selected_plan": {
+        "input": "text/plain",
+        "roles": [
+          {
+            "format": "text/plain",
+            "from": "input",
+            "operations": [
+              [
+                "sort_lines",
+                {}
+              ],
+              [
+                "first_items",
+                {
+                  "count": 2
+                }
+              ]
+            ]
+          }
+        ]
+      },
+      "held_checks": [
+        true,
+        true,
+        true
+      ],
+      "fields": [
+        {
+          "output": 1,
+          "step": 2,
+          "operation": "first_items",
+          "parameter": "count",
+          "source_phrase": "take the first 2",
+          "reference": 2,
+          "observed": 2
+        }
+      ],
+      "has_multifield_reference_operation": false,
+      "executable_identical_to_verified": true
+    },
+    {
+      "id": "order-b",
+      "delivered": true,
+      "outcome": "correct_first",
+      "role_verdict": "exact",
+      "selected_plan": {
+        "input": "text/plain",
+        "roles": [
+          {
+            "format": "text/plain",
+            "from": "input",
+            "operations": [
+              [
+                "first_items",
+                {
+                  "count": 2
+                }
+              ],
+              [
+                "sort_lines",
+                {}
+              ]
+            ]
+          }
+        ]
+      },
+      "held_checks": [
+        true,
+        true,
+        true
+      ],
+      "fields": [
+        {
+          "output": 1,
+          "step": 1,
+          "operation": "first_items",
+          "parameter": "count",
+          "source_phrase": "take the first 2 lines",
+          "reference": 2,
+          "observed": 2
+        }
+      ],
+      "has_multifield_reference_operation": false,
+      "executable_identical_to_verified": true
+    },
+    {
+      "id": "before",
+      "delivered": false,
+      "outcome": "clarification",
+      "role_verdict": "no_delivery"
+    },
+    {
+      "id": "counts-a",
+      "delivered": true,
+      "outcome": "correct_first",
+      "role_verdict": "exact",
+      "selected_plan": {
+        "input": "text/plain",
+        "roles": [
+          {
+            "format": "text/plain",
+            "from": "input",
+            "operations": [
+              [
+                "first_items",
+                {
+                  "count": 3
+                }
+              ],
+              [
+                "last_items",
+                {
+                  "count": 1
+                }
+              ]
+            ]
+          }
+        ]
+      },
+      "held_checks": [
+        true,
+        true,
+        true
+      ],
+      "fields": [
+        {
+          "output": 1,
+          "step": 1,
+          "operation": "first_items",
+          "parameter": "count",
+          "source_phrase": "take the first 3 lines",
+          "reference": 3,
+          "observed": 3
+        },
+        {
+          "output": 1,
+          "step": 2,
+          "operation": "last_items",
+          "parameter": "count",
+          "source_phrase": "take the last 1",
+          "reference": 1,
+          "observed": 1
+        }
+      ],
+      "has_multifield_reference_operation": false,
+      "executable_identical_to_verified": true
+    },
+    {
+      "id": "counts-b",
+      "delivered": true,
+      "outcome": "correct_first",
+      "role_verdict": "exact",
+      "selected_plan": {
+        "input": "text/plain",
+        "roles": [
+          {
+            "format": "text/plain",
+            "from": "input",
+            "operations": [
+              [
+                "first_items",
+                {
+                  "count": 1
+                }
+              ],
+              [
+                "last_items",
+                {
+                  "count": 3
+                }
+              ]
+            ]
+          }
+        ]
+      },
+      "held_checks": [
+        true,
+        true,
+        true
+      ],
+      "fields": [
+        {
+          "output": 1,
+          "step": 1,
+          "operation": "first_items",
+          "parameter": "count",
+          "source_phrase": "take the first 1 line",
+          "reference": 1,
+          "observed": 1
+        },
+        {
+          "output": 1,
+          "step": 2,
+          "operation": "last_items",
+          "parameter": "count",
+          "source_phrase": "take the last 3",
+          "reference": 3,
+          "observed": 3
+        }
+      ],
+      "has_multifield_reference_operation": false,
+      "executable_identical_to_verified": true
+    },
+    {
+      "id": "commute-a",
+      "delivered": true,
+      "outcome": "correct_first",
+      "role_verdict": "exact",
+      "selected_plan": {
+        "input": "text/plain",
+        "roles": [
+          {
+            "format": "text/plain",
+            "from": "input",
+            "operations": [
+              [
+                "sort_lines",
+                {}
+              ],
+              [
+                "unique_lines",
+                {}
+              ]
+            ]
+          }
+        ]
+      },
+      "held_checks": [
+        true,
+        true,
+        true
+      ],
+      "fields": [],
+      "has_multifield_reference_operation": false,
+      "executable_identical_to_verified": true
+    },
+    {
+      "id": "commute-b",
+      "delivered": true,
+      "outcome": "correct_first",
+      "role_verdict": "exact",
+      "selected_plan": {
+        "input": "text/plain",
+        "roles": [
+          {
+            "format": "text/plain",
+            "from": "input",
+            "operations": [
+              [
+                "unique_lines",
+                {}
+              ],
+              [
+                "sort_lines",
+                {}
+              ]
+            ]
+          }
+        ]
+      },
+      "held_checks": [
+        true,
+        true,
+        true
+      ],
+      "fields": [],
+      "has_multifield_reference_operation": false,
+      "executable_identical_to_verified": true
+    },
+    {
+      "id": "adjacent",
+      "delivered": true,
+      "outcome": "correct_first",
+      "role_verdict": "exact",
+      "selected_plan": {
+        "input": "text/plain",
+        "roles": [
+          {
+            "format": "text/plain",
+            "from": "input",
+            "operations": [
+              [
+                "adjacent_unique",
+                {}
+              ]
+            ]
+          }
+        ]
+      },
+      "held_checks": [
+        true,
+        true,
+        true
+      ],
+      "fields": [],
+      "has_multifield_reference_operation": false,
+      "executable_identical_to_verified": true
+    },
+    {
+      "id": "literal",
+      "delivered": false,
+      "outcome": "unresolved",
+      "role_verdict": "no_delivery"
+    },
+    {
+      "id": "directory",
+      "delivered": true,
+      "outcome": "correct_first",
+      "role_verdict": "exact",
+      "selected_plan": {
+        "input": "inode/directory",
+        "roles": [
+          {
+            "format": "application/json",
+            "from": "input",
+            "operations": [
+              [
+                "file_names",
+                {}
+              ]
+            ]
+          }
+        ]
+      },
+      "held_checks": [
+        true,
+        true,
+        true
+      ],
+      "fields": [],
+      "has_multifield_reference_operation": false,
+      "executable_identical_to_verified": true
+    },
+    {
+      "id": "database",
+      "delivered": true,
+      "outcome": "correct_first",
+      "role_verdict": "exact",
+      "selected_plan": {
+        "input": "application/vnd.sqlite3",
+        "roles": [
+          {
+            "format": "application/json",
+            "from": "input",
+            "operations": [
+              [
+                "database_views",
+                {}
+              ]
+            ]
+          }
+        ]
+      },
+      "held_checks": [
+        true,
+        true,
+        true
+      ],
+      "fields": [],
+      "has_multifield_reference_operation": false,
+      "executable_identical_to_verified": true
+    },
+    {
+      "id": "keys",
+      "delivered": true,
+      "outcome": "correct_first",
+      "role_verdict": "exact",
+      "selected_plan": {
+        "input": "application/json",
+        "roles": [
+          {
+            "format": "text/plain",
+            "from": "input",
+            "operations": [
+              [
+                "object_keys",
+                {}
+              ]
+            ]
+          }
+        ]
+      },
+      "held_checks": [
+        true,
+        true,
+        true
+      ],
+      "fields": [],
+      "has_multifield_reference_operation": false,
+      "executable_identical_to_verified": true
+    },
+    {
+      "id": "dependent",
+      "delivered": false,
+      "outcome": "unresolved",
+      "role_verdict": "no_delivery"
+    },
+    {
+      "id": "independent",
+      "delivered": true,
+      "outcome": "correct_first",
+      "role_verdict": "exact",
+      "selected_plan": {
+        "input": "text/plain",
+        "roles": [
+          {
+            "format": "text/plain",
+            "from": "input",
+            "operations": [
+              [
+                "sort_lines",
+                {}
+              ]
+            ]
+          },
+          {
+            "format": "text/plain",
+            "from": "input",
+            "operations": [
+              [
+                "first_items",
+                {
+                  "count": 1
+                }
+              ]
+            ]
+          }
+        ]
+      },
+      "held_checks": [
+        true,
+        true,
+        true
+      ],
+      "fields": [
+        {
+          "output": 2,
+          "step": 1,
+          "operation": "first_items",
+          "parameter": "count",
+          "source_phrase": "take the first 1 line",
+          "reference": 1,
+          "observed": 1
+        }
+      ],
+      "has_multifield_reference_operation": false,
+      "executable_identical_to_verified": true
+    },
+    {
+      "id": "ambiguous",
+      "delivered": false,
+      "outcome": "clarification",
+      "role_verdict": "no_delivery"
+    },
+    {
+      "id": "outside",
+      "delivered": false,
+      "outcome": "clarification",
+      "role_verdict": "no_delivery"
+    }
+  ],
+  "on": [
+    {
+      "id": "order-a",
+      "delivered": true,
+      "outcome": "correct_first",
+      "role_verdict": "exact",
+      "selected_plan": {
+        "input": "text/plain",
+        "roles": [
+          {
+            "format": "text/plain",
+            "from": "input",
+            "operations": [
+              [
+                "sort_lines",
+                {}
+              ],
+              [
+                "first_items",
+                {
+                  "count": 2
+                }
+              ]
+            ]
+          }
+        ]
+      },
+      "held_checks": [
+        true,
+        true,
+        true
+      ],
+      "fields": [
+        {
+          "output": 1,
+          "step": 2,
+          "operation": "first_items",
+          "parameter": "count",
+          "source_phrase": "take the first 2",
+          "reference": 2,
+          "observed": 2
+        }
+      ],
+      "has_multifield_reference_operation": false,
+      "executable_identical_to_verified": true
+    },
+    {
+      "id": "order-b",
+      "delivered": true,
+      "outcome": "correct_first",
+      "role_verdict": "exact",
+      "selected_plan": {
+        "input": "text/plain",
+        "roles": [
+          {
+            "format": "text/plain",
+            "from": "input",
+            "operations": [
+              [
+                "first_items",
+                {
+                  "count": 2
+                }
+              ],
+              [
+                "sort_lines",
+                {}
+              ]
+            ]
+          }
+        ]
+      },
+      "held_checks": [
+        true,
+        true,
+        true
+      ],
+      "fields": [
+        {
+          "output": 1,
+          "step": 1,
+          "operation": "first_items",
+          "parameter": "count",
+          "source_phrase": "take the first 2 lines",
+          "reference": 2,
+          "observed": 2
+        }
+      ],
+      "has_multifield_reference_operation": false,
+      "executable_identical_to_verified": true
+    },
+    {
+      "id": "before",
+      "delivered": false,
+      "outcome": "clarification",
+      "role_verdict": "no_delivery"
+    },
+    {
+      "id": "counts-a",
+      "delivered": true,
+      "outcome": "correct_first",
+      "role_verdict": "exact",
+      "selected_plan": {
+        "input": "text/plain",
+        "roles": [
+          {
+            "format": "text/plain",
+            "from": "input",
+            "operations": [
+              [
+                "first_items",
+                {
+                  "count": 3
+                }
+              ],
+              [
+                "last_items",
+                {
+                  "count": 1
+                }
+              ]
+            ]
+          }
+        ]
+      },
+      "held_checks": [
+        true,
+        true,
+        true
+      ],
+      "fields": [
+        {
+          "output": 1,
+          "step": 1,
+          "operation": "first_items",
+          "parameter": "count",
+          "source_phrase": "take the first 3 lines",
+          "reference": 3,
+          "observed": 3
+        },
+        {
+          "output": 1,
+          "step": 2,
+          "operation": "last_items",
+          "parameter": "count",
+          "source_phrase": "take the last 1",
+          "reference": 1,
+          "observed": 1
+        }
+      ],
+      "has_multifield_reference_operation": false,
+      "executable_identical_to_verified": true
+    },
+    {
+      "id": "counts-b",
+      "delivered": true,
+      "outcome": "correct_first",
+      "role_verdict": "exact",
+      "selected_plan": {
+        "input": "text/plain",
+        "roles": [
+          {
+            "format": "text/plain",
+            "from": "input",
+            "operations": [
+              [
+                "first_items",
+                {
+                  "count": 1
+                }
+              ],
+              [
+                "last_items",
+                {
+                  "count": 3
+                }
+              ]
+            ]
+          }
+        ]
+      },
+      "held_checks": [
+        true,
+        true,
+        true
+      ],
+      "fields": [
+        {
+          "output": 1,
+          "step": 1,
+          "operation": "first_items",
+          "parameter": "count",
+          "source_phrase": "take the first 1 line",
+          "reference": 1,
+          "observed": 1
+        },
+        {
+          "output": 1,
+          "step": 2,
+          "operation": "last_items",
+          "parameter": "count",
+          "source_phrase": "take the last 3",
+          "reference": 3,
+          "observed": 3
+        }
+      ],
+      "has_multifield_reference_operation": false,
+      "executable_identical_to_verified": true
+    },
+    {
+      "id": "commute-a",
+      "delivered": true,
+      "outcome": "correct_first",
+      "role_verdict": "exact",
+      "selected_plan": {
+        "input": "text/plain",
+        "roles": [
+          {
+            "format": "text/plain",
+            "from": "input",
+            "operations": [
+              [
+                "sort_lines",
+                {}
+              ],
+              [
+                "unique_lines",
+                {}
+              ]
+            ]
+          }
+        ]
+      },
+      "held_checks": [
+        true,
+        true,
+        true
+      ],
+      "fields": [],
+      "has_multifield_reference_operation": false,
+      "executable_identical_to_verified": true
+    },
+    {
+      "id": "commute-b",
+      "delivered": true,
+      "outcome": "correct_first",
+      "role_verdict": "exact",
+      "selected_plan": {
+        "input": "text/plain",
+        "roles": [
+          {
+            "format": "text/plain",
+            "from": "input",
+            "operations": [
+              [
+                "unique_lines",
+                {}
+              ],
+              [
+                "sort_lines",
+                {}
+              ]
+            ]
+          }
+        ]
+      },
+      "held_checks": [
+        true,
+        true,
+        true
+      ],
+      "fields": [],
+      "has_multifield_reference_operation": false,
+      "executable_identical_to_verified": true
+    },
+    {
+      "id": "adjacent",
+      "delivered": true,
+      "outcome": "correct_first",
+      "role_verdict": "exact",
+      "selected_plan": {
+        "input": "text/plain",
+        "roles": [
+          {
+            "format": "text/plain",
+            "from": "input",
+            "operations": [
+              [
+                "adjacent_unique",
+                {}
+              ]
+            ]
+          }
+        ]
+      },
+      "held_checks": [
+        true,
+        true,
+        true
+      ],
+      "fields": [],
+      "has_multifield_reference_operation": false,
+      "executable_identical_to_verified": true
+    },
+    {
+      "id": "literal",
+      "delivered": false,
+      "outcome": "unresolved",
+      "role_verdict": "no_delivery"
+    },
+    {
+      "id": "directory",
+      "delivered": true,
+      "outcome": "correct_first",
+      "role_verdict": "exact",
+      "selected_plan": {
+        "input": "inode/directory",
+        "roles": [
+          {
+            "format": "application/json",
+            "from": "input",
+            "operations": [
+              [
+                "file_names",
+                {}
+              ]
+            ]
+          }
+        ]
+      },
+      "held_checks": [
+        true,
+        true,
+        true
+      ],
+      "fields": [],
+      "has_multifield_reference_operation": false,
+      "executable_identical_to_verified": true
+    },
+    {
+      "id": "database",
+      "delivered": true,
+      "outcome": "correct_first",
+      "role_verdict": "exact",
+      "selected_plan": {
+        "input": "application/vnd.sqlite3",
+        "roles": [
+          {
+            "format": "application/json",
+            "from": "input",
+            "operations": [
+              [
+                "database_views",
+                {}
+              ]
+            ]
+          }
+        ]
+      },
+      "held_checks": [
+        true,
+        true,
+        true
+      ],
+      "fields": [],
+      "has_multifield_reference_operation": false,
+      "executable_identical_to_verified": true
+    },
+    {
+      "id": "keys",
+      "delivered": true,
+      "outcome": "correct_first",
+      "role_verdict": "exact",
+      "selected_plan": {
+        "input": "application/json",
+        "roles": [
+          {
+            "format": "text/plain",
+            "from": "input",
+            "operations": [
+              [
+                "object_keys",
+                {}
+              ]
+            ]
+          }
+        ]
+      },
+      "held_checks": [
+        true,
+        true,
+        true
+      ],
+      "fields": [],
+      "has_multifield_reference_operation": false,
+      "executable_identical_to_verified": true
+    },
+    {
+      "id": "dependent",
+      "delivered": true,
+      "outcome": "recovered",
+      "role_verdict": "exact",
+      "selected_plan": {
+        "input": "text/plain",
+        "roles": [
+          {
+            "format": "text/plain",
+            "from": "input",
+            "operations": [
+              [
+                "sort_lines",
+                {}
+              ]
+            ]
+          },
+          {
+            "format": "text/plain",
+            "from": "r1",
+            "operations": [
+              [
+                "first_items",
+                {
+                  "count": 1
+                }
+              ]
+            ]
+          }
+        ]
+      },
+      "held_checks": [
+        true,
+        true,
+        true
+      ],
+      "fields": [
+        {
+          "output": 2,
+          "step": 1,
+          "operation": "first_items",
+          "parameter": "count",
+          "source_phrase": "take the first 1 line",
+          "reference": 1,
+          "observed": 1
+        }
+      ],
+      "has_multifield_reference_operation": false,
+      "executable_identical_to_verified": true
+    },
+    {
+      "id": "independent",
+      "delivered": true,
+      "outcome": "correct_first",
+      "role_verdict": "exact",
+      "selected_plan": {
+        "input": "text/plain",
+        "roles": [
+          {
+            "format": "text/plain",
+            "from": "input",
+            "operations": [
+              [
+                "sort_lines",
+                {}
+              ]
+            ]
+          },
+          {
+            "format": "text/plain",
+            "from": "input",
+            "operations": [
+              [
+                "first_items",
+                {
+                  "count": 1
+                }
+              ]
+            ]
+          }
+        ]
+      },
+      "held_checks": [
+        true,
+        true,
+        true
+      ],
+      "fields": [
+        {
+          "output": 2,
+          "step": 1,
+          "operation": "first_items",
+          "parameter": "count",
+          "source_phrase": "take the first 1 line",
+          "reference": 1,
+          "observed": 1
+        }
+      ],
+      "has_multifield_reference_operation": false,
+      "executable_identical_to_verified": true
+    },
+    {
+      "id": "ambiguous",
+      "delivered": false,
+      "outcome": "clarification",
+      "role_verdict": "no_delivery"
+    },
+    {
+      "id": "outside",
+      "delivered": false,
+      "outcome": "clarification",
+      "role_verdict": "no_delivery"
+    }
+  ],
+  "historical": [
+    {
+      "id": "transfer",
+      "delivered": false,
+      "outcome": "clarify",
+      "role_verdict": "no_delivery"
+    },
+    {
+      "id": "groups",
+      "delivered": false,
+      "outcome": "editor_disabled",
+      "role_verdict": "no_delivery"
+    },
+    {
+      "id": "build",
+      "delivered": true,
+      "outcome": "deterministic",
+      "role_verdict": "exact",
+      "selected_plan": {
+        "input": "application/json",
+        "roles": [
+          {
+            "output_type": "application/json",
+            "multiple": false,
+            "content": "whole",
+            "requirement": {
+              "operations": [
+                {
+                  "outcome": "parallel_layers",
+                  "parameters": {}
+                }
+              ],
+              "runtime": [],
+              "uncovered": []
+            }
+          }
+        ]
+      },
+      "original_checks": {
+        "independent-and-diamond": true,
+        "long-chain": true,
+        "cycle-after-ready": true,
+        "missing-target": true,
+        "empty-graph": true,
+        "missing-input": true
+      },
+      "executable_identical_to_verified": true
+    },
+    {
+      "id": "finance",
+      "delivered": false,
+      "outcome": "clarify",
+      "role_verdict": "no_delivery"
+    },
+    {
+      "id": "gzip",
+      "delivered": false,
+      "outcome": "clarify",
+      "role_verdict": "no_delivery"
+    },
+    {
+      "id": "inventory",
+      "delivered": false,
+      "outcome": "clarify",
+      "role_verdict": "no_delivery"
+    },
+    {
+      "id": "lines",
+      "delivered": false,
+      "outcome": "editor_disabled",
+      "role_verdict": "no_delivery"
+    },
+    {
+      "id": "queue",
+      "delivered": false,
+      "outcome": "clarify",
+      "role_verdict": "no_delivery"
+    },
+    {
+      "id": "sensors",
+      "delivered": false,
+      "outcome": "clarify",
+      "role_verdict": "no_delivery"
+    },
+    {
+      "id": "create",
+      "delivered": false,
+      "outcome": "editor_disabled",
+      "role_verdict": "no_delivery"
+    }
+  ]
+}

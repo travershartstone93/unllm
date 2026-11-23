@@ -1,0 +1,6 @@
+#!/bin/bash
+# In the network-isolated experiment, replace only the interpreter transport.
+set -eu
+[[ $1 == run && $PWD == */calls/interpret/empty ]]
+printf 'offline-spec-replay\n' >> "$PWD/../transport.log"
+jq -cn --rawfile response "$OFFLINE_SPEC" '{type:"text",part:{text:$response}}'

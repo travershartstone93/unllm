@@ -1,0 +1,125 @@
+[
+  {
+    "task": "inventory",
+    "arm": "reference",
+    "changed": {},
+    "checks": {
+      "thresholds": true,
+      "interleaved": true,
+      "no-alert": true,
+      "empty": true,
+      "missing-input": true
+    },
+    "accepted": true
+  },
+  {
+    "task": "inventory",
+    "arm": "swap",
+    "changed": {
+      "threshold": [
+        2,
+        5
+      ],
+      "reset_threshold": [
+        5,
+        2
+      ]
+    },
+    "checks": {
+      "thresholds": false,
+      "interleaved": false,
+      "no-alert": false,
+      "empty": true,
+      "missing-input": true
+    },
+    "accepted": false
+  },
+  {
+    "task": "sensors",
+    "arm": "reference",
+    "changed": {},
+    "checks": {
+      "thresholds": true,
+      "interleaved": true,
+      "no-warning": true,
+      "empty": true,
+      "missing-input": true
+    },
+    "accepted": true
+  },
+  {
+    "task": "sensors",
+    "arm": "swap",
+    "changed": {
+      "threshold": [
+        30,
+        25
+      ],
+      "reset_threshold": [
+        25,
+        30
+      ]
+    },
+    "checks": {
+      "thresholds": false,
+      "interleaved": false,
+      "no-warning": false,
+      "empty": true,
+      "missing-input": true
+    },
+    "accepted": false
+  },
+  {
+    "task": "finance",
+    "arm": "reference",
+    "changed": {},
+    "checks": {
+      "fifo": true,
+      "opposite-first": true,
+      "zero-pair": true,
+      "empty": true,
+      "missing-input": true
+    },
+    "accepted": true
+  },
+  {
+    "task": "finance",
+    "arm": "swap",
+    "changed": {
+      "reference_column": [
+        1,
+        0
+      ],
+      "side_column": [
+        0,
+        1
+      ]
+    },
+    "checks": {
+      "fifo": false,
+      "opposite-first": false,
+      "zero-pair": false,
+      "empty": true,
+      "missing-input": true
+    },
+    "accepted": false
+  },
+  {
+    "task": "finance",
+    "arm": "bank",
+    "changed": {
+      "first_side": [
+        "book",
+        "bank"
+      ]
+    },
+    "checks": {
+      "fifo": true,
+      "opposite-first": true,
+      "zero-pair": true,
+      "empty": true,
+      "missing-input": true
+    },
+    "accepted": true
+  }
+]

@@ -1,0 +1,1348 @@
+{
+  "history-create": {
+    "expected": {
+      "format": "application/json",
+      "from": "input",
+      "operations": [
+        [
+          "reverse_order",
+          {}
+        ]
+      ]
+    },
+    "arms": {
+      "baseline": {
+        "decision": "ok",
+        "clauses": [
+          "Build a reusable C++ CLI. Read a URI-list file (text/uri-list)"
+        ],
+        "top_operation_hypothesis": [
+          {
+            "operation": "sort_lines",
+            "phrase": "Build a reusable C++ CLI. Read a URI-list file (text/uri-list)",
+            "values": {}
+          }
+        ],
+        "submitted": {
+          "format": "text/uri-list",
+          "from": "input",
+          "operations": [
+            [
+              "sort_lines",
+              {}
+            ]
+          ]
+        },
+        "candidate_output_span": null,
+        "correct_plan_rank": null,
+        "stage": "editor_disabled"
+      },
+      "grouping": {
+        "decision": "ok",
+        "clauses": [
+          "in reverse order"
+        ],
+        "top_operation_hypothesis": [
+          {
+            "bindings": {},
+            "consumes": "input",
+            "link_phrase": "",
+            "missing": [],
+            "operation": "reverse_order",
+            "phrase": "in reverse order"
+          }
+        ],
+        "submitted": {
+          "format": "text/uri-list",
+          "from": "input",
+          "operations": [
+            [
+              "reverse_order",
+              {}
+            ]
+          ]
+        },
+        "candidate_output_span": "as a JSON array of strings.",
+        "correct_plan_rank": null,
+        "stage": "editor_disabled"
+      },
+      "ports": {
+        "decision": "ok",
+        "clauses": [
+          "in reverse order"
+        ],
+        "top_operation_hypothesis": [
+          {
+            "bindings": {},
+            "consumes": "input",
+            "link_phrase": "",
+            "missing": [],
+            "operation": "reverse_order",
+            "phrase": "in reverse order"
+          }
+        ],
+        "submitted": {
+          "format": "application/json",
+          "from": "input",
+          "operations": [
+            [
+              "reverse_order",
+              {}
+            ]
+          ]
+        },
+        "candidate_output_span": "as a JSON array of strings.",
+        "correct_plan_rank": 1,
+        "stage": "deterministic"
+      },
+      "candidate": {
+        "decision": "ok",
+        "clauses": [
+          "in reverse order"
+        ],
+        "top_operation_hypothesis": [
+          {
+            "bindings": {},
+            "consumes": "input",
+            "link_phrase": "",
+            "missing": [],
+            "operation": "reverse_order",
+            "phrase": "in reverse order"
+          }
+        ],
+        "submitted": {
+          "format": "application/json",
+          "from": "input",
+          "operations": [
+            [
+              "reverse_order",
+              {}
+            ]
+          ]
+        },
+        "candidate_output_span": "as a JSON array of strings.",
+        "correct_plan_rank": 1,
+        "stage": "deterministic"
+      }
+    }
+  },
+  "history-finance": {
+    "expected": {
+      "format": "application/json",
+      "from": "input",
+      "operations": [
+        [
+          "unmatched_opposites",
+          {
+            "reference_column": 1,
+            "amount_column": 2,
+            "side_column": 0,
+            "first_side": "book"
+          }
+        ]
+      ]
+    },
+    "arms": {
+      "baseline": {
+        "decision": "clarify",
+        "clauses": [
+          "Write a reusable C++ payment reconciliation CLI. Read a TSV with no header containing ledger side (book or bank), reference",
+          "signed amount in integer cents. Match equal reference",
+          "amount across opposite sides one-to-one, consuming the earliest unmatched opposite row first. Return the one-based row numbers still unmatched, in original order, as a JSON array. Arguments: source TSV, destination JSON. Reject missing input."
+        ],
+        "top_operation_hypothesis": [
+          {
+            "operation": "original_bytes",
+            "phrase": "Write a reusable C++ payment reconciliation CLI. Read a TSV with no header containing ledger side (book or bank), reference",
+            "values": {}
+          },
+          {
+            "operation": "unmatched_opposites",
+            "phrase": "signed amount in integer cents. Match equal reference",
+            "values": {}
+          },
+          {
+            "operation": "unmatched_opposites",
+            "phrase": "amount across opposite sides one-to-one, consuming the earliest unmatched opposite row first. Return the one-based row numbers still unmatched, in original order, as a JSON array. Arguments: source TSV, destination JSON. Reject missing input.",
+            "values": {}
+          }
+        ],
+        "submitted": null,
+        "candidate_output_span": null,
+        "correct_plan_rank": null,
+        "stage": "clarify"
+      },
+      "grouping": {
+        "decision": "clarify",
+        "clauses": [
+          "signed amount in integer cents",
+          "Match equal reference",
+          "amount across opposite sides one-to-one, consuming the earliest unmatched opposite row first",
+          "in original order"
+        ],
+        "top_operation_hypothesis": [
+          {
+            "bindings": {},
+            "consumes": "input",
+            "link_phrase": "",
+            "missing": [
+              "amount_column",
+              "first_side",
+              "reference_column",
+              "side_column"
+            ],
+            "operation": "unmatched_opposites",
+            "phrase": "signed amount in integer cents Match equal reference amount across opposite sides one-to-one, consuming the earliest unmatched opposite row first in original order"
+          }
+        ],
+        "submitted": null,
+        "candidate_output_span": "as a JSON array.",
+        "correct_plan_rank": null,
+        "stage": "clarify"
+      },
+      "ports": {
+        "decision": "clarify",
+        "clauses": [
+          "signed amount in integer cents",
+          "Match equal reference",
+          "amount across opposite sides one-to-one, consuming the earliest unmatched opposite row first",
+          "in original order"
+        ],
+        "top_operation_hypothesis": [
+          {
+            "bindings": {},
+            "consumes": "input",
+            "link_phrase": "",
+            "missing": [
+              "amount_column",
+              "first_side",
+              "reference_column",
+              "side_column"
+            ],
+            "operation": "unmatched_opposites",
+            "phrase": "signed amount in integer cents Match equal reference amount across opposite sides one-to-one, consuming the earliest unmatched opposite row first in original order"
+          }
+        ],
+        "submitted": null,
+        "candidate_output_span": "as a JSON array.",
+        "correct_plan_rank": null,
+        "stage": "clarify"
+      },
+      "candidate": {
+        "decision": "clarify",
+        "clauses": [
+          "signed amount in integer cents",
+          "Match equal reference",
+          "amount across opposite sides one-to-one, consuming the earliest unmatched opposite row first",
+          "in original order"
+        ],
+        "top_operation_hypothesis": [
+          {
+            "bindings": {
+              "amount_column": {
+                "phrase": "signed amount in integer cents",
+                "predicate": "signed amount in integer cents",
+                "value": 2
+              },
+              "reference_column": {
+                "phrase": "reference",
+                "predicate": "reference",
+                "value": 1
+              },
+              "side_column": {
+                "phrase": "ledger side (book or bank)",
+                "predicate": "ledger side (book or bank)",
+                "value": 0
+              }
+            },
+            "consumes": "input",
+            "link_phrase": "",
+            "missing": [
+              "first_side"
+            ],
+            "operation": "unmatched_opposites",
+            "phrase": "signed amount in integer cents Match equal reference amount across opposite sides one-to-one, consuming the earliest unmatched opposite row first in original order"
+          }
+        ],
+        "submitted": null,
+        "candidate_output_span": "as a JSON array.",
+        "correct_plan_rank": null,
+        "stage": "clarify"
+      }
+    }
+  },
+  "history-inventory": {
+    "expected": {
+      "format": "application/json",
+      "from": "input",
+      "operations": [
+        [
+          "threshold_entries",
+          {
+            "key_column": 0,
+            "value_column": 1,
+            "trigger": "le",
+            "threshold": 2,
+            "reset": "ge",
+            "reset_threshold": 5,
+            "emit": [
+              "key"
+            ]
+          }
+        ]
+      ]
+    },
+    "arms": {
+      "baseline": {
+        "decision": "clarify",
+        "clauses": [
+          "Write a reusable C++ replenishment-alert CLI. A TSV file contains SKU",
+          "on-hand integer quantity per observation, in order, without a header. Each SKU begins armed. Emit the SKU in an alert list on its first observation at or below 2",
+          "suppress repeats until that SKU reaches at least 5. Report only entries into low stock"
+        ],
+        "top_operation_hypothesis": [
+          {
+            "operation": "original_bytes",
+            "phrase": "Write a reusable C++ replenishment-alert CLI. A TSV file contains SKU",
+            "values": {}
+          },
+          {
+            "operation": "threshold_entries",
+            "phrase": "on-hand integer quantity per observation, in order, without a header. Each SKU begins armed. Emit the SKU in an alert list on its first observation at or below 2",
+            "values": {}
+          },
+          {
+            "operation": "threshold_entries",
+            "phrase": "suppress repeats until that SKU reaches at least 5. Report only entries into low stock",
+            "values": {}
+          }
+        ],
+        "submitted": null,
+        "candidate_output_span": null,
+        "correct_plan_rank": null,
+        "stage": "clarify"
+      },
+      "grouping": {
+        "decision": "clarify",
+        "clauses": [
+          "Each SKU begins armed",
+          "Emit the SKU in an alert list on its first observation at or below 2",
+          "suppress repeats until that SKU reaches at least 5",
+          "Report only entries into low stock"
+        ],
+        "top_operation_hypothesis": [
+          {
+            "bindings": {},
+            "consumes": "input",
+            "link_phrase": "",
+            "missing": [],
+            "operation": "parallel_layers",
+            "phrase": "Each SKU begins armed"
+          },
+          {
+            "bindings": {},
+            "consumes": "previous operation",
+            "link_phrase": "Emit the SKU in an alert list on its first observation at or below 2, then suppress repeats until that SKU reaches at least 5",
+            "missing": [
+              "emit",
+              "key_column",
+              "reset",
+              "reset_threshold",
+              "threshold",
+              "trigger",
+              "value_column"
+            ],
+            "operation": "threshold_entries",
+            "phrase": "Emit the SKU in an alert list on its first observation at or below 2 suppress repeats until that SKU reaches at least 5 Report only entries into low stock"
+          }
+        ],
+        "submitted": null,
+        "candidate_output_span": "as a JSON array of SKU strings in observation order.",
+        "correct_plan_rank": null,
+        "stage": "clarify"
+      },
+      "ports": {
+        "decision": "clarify",
+        "clauses": [
+          "Each SKU begins armed",
+          "Emit the SKU in an alert list on its first observation at or below 2",
+          "suppress repeats until that SKU reaches at least 5",
+          "Report only entries into low stock"
+        ],
+        "top_operation_hypothesis": [
+          {
+            "bindings": {},
+            "consumes": "input",
+            "link_phrase": "",
+            "missing": [],
+            "operation": "parallel_layers",
+            "phrase": "Each SKU begins armed"
+          },
+          {
+            "bindings": {},
+            "consumes": "previous operation",
+            "link_phrase": "Emit the SKU in an alert list on its first observation at or below 2, then suppress repeats until that SKU reaches at least 5",
+            "missing": [
+              "emit",
+              "key_column",
+              "reset",
+              "reset_threshold",
+              "threshold",
+              "trigger",
+              "value_column"
+            ],
+            "operation": "threshold_entries",
+            "phrase": "Emit the SKU in an alert list on its first observation at or below 2 suppress repeats until that SKU reaches at least 5 Report only entries into low stock"
+          }
+        ],
+        "submitted": null,
+        "candidate_output_span": "as a JSON array of SKU strings in observation order.",
+        "correct_plan_rank": null,
+        "stage": "clarify"
+      },
+      "candidate": {
+        "decision": "clarify",
+        "clauses": [
+          "Each SKU begins armed",
+          "Emit the SKU in an alert list on its first observation at or below 2",
+          "suppress repeats until that SKU reaches at least 5",
+          "Report only entries into low stock"
+        ],
+        "top_operation_hypothesis": [
+          {
+            "bindings": {},
+            "consumes": "input",
+            "link_phrase": "",
+            "missing": [],
+            "operation": "parallel_layers",
+            "phrase": "Each SKU begins armed"
+          },
+          {
+            "bindings": {
+              "reset": {
+                "phrase": "at least",
+                "predicate": "until that SKU reaches at least 5.",
+                "value": "ge"
+              },
+              "reset_threshold": {
+                "phrase": "5",
+                "predicate": "until that SKU reaches at least 5.",
+                "value": 5
+              },
+              "threshold": {
+                "phrase": "2",
+                "predicate": "its first observation at or below 2",
+                "value": 2
+              },
+              "trigger": {
+                "phrase": "at or below",
+                "predicate": "its first observation at or below 2",
+                "value": "le"
+              }
+            },
+            "consumes": "previous operation",
+            "link_phrase": "Emit the SKU in an alert list on its first observation at or below 2, then suppress repeats until that SKU reaches at least 5",
+            "missing": [
+              "emit",
+              "key_column",
+              "value_column"
+            ],
+            "operation": "threshold_entries",
+            "phrase": "Emit the SKU in an alert list on its first observation at or below 2 suppress repeats until that SKU reaches at least 5 Report only entries into low stock"
+          }
+        ],
+        "submitted": null,
+        "candidate_output_span": "as a JSON array of SKU strings in observation order.",
+        "correct_plan_rank": null,
+        "stage": "clarify"
+      }
+    }
+  },
+  "history-sensors": {
+    "expected": {
+      "format": "application/json",
+      "from": "input",
+      "operations": [
+        [
+          "threshold_entries",
+          {
+            "key_column": 0,
+            "value_column": 1,
+            "trigger": "ge",
+            "threshold": 30,
+            "reset": "le",
+            "reset_threshold": 25,
+            "emit": [
+              "row_number"
+            ]
+          }
+        ]
+      ]
+    },
+    "arms": {
+      "baseline": {
+        "decision": "clarify",
+        "clauses": [
+          "Write a reusable C++ tool for greenhouse operators. Read a TSV log with no header: sensor ID",
+          "temperature in whole degrees per observation. Each sensor starts normal. On reaching 30 or higher, append a warning for that sensor exactly once. Re-arm it only when it cools to 25 or below"
+        ],
+        "top_operation_hypothesis": [
+          {
+            "operation": "parallel_layers",
+            "phrase": "Write a reusable C++ tool for greenhouse operators. Read a TSV log with no header: sensor ID",
+            "values": {}
+          },
+          {
+            "operation": "threshold_entries",
+            "phrase": "temperature in whole degrees per observation. Each sensor starts normal. On reaching 30 or higher, append a warning for that sensor exactly once. Re-arm it only when it cools to 25 or below",
+            "values": {}
+          }
+        ],
+        "submitted": null,
+        "candidate_output_span": null,
+        "correct_plan_rank": null,
+        "stage": "clarify"
+      },
+      "grouping": {
+        "decision": "clarify",
+        "clauses": [
+          "Each sensor starts normal",
+          "On reaching 30 or higher, append a warning for that sensor exactly once",
+          "Re-arm it only when it cools to 25 or below"
+        ],
+        "top_operation_hypothesis": [
+          {
+            "bindings": {},
+            "consumes": "input",
+            "link_phrase": "",
+            "missing": [
+              "emit",
+              "key_column",
+              "reset",
+              "reset_threshold",
+              "threshold",
+              "trigger",
+              "value_column"
+            ],
+            "operation": "threshold_entries",
+            "phrase": "Each sensor starts normal On reaching 30 or higher, append a warning for that sensor exactly once"
+          },
+          {
+            "bindings": {},
+            "consumes": "previous operation",
+            "link_phrase": "Re-arm it only when it cools to 25 or below",
+            "missing": [
+              "emit",
+              "key_column",
+              "reset",
+              "reset_threshold",
+              "threshold",
+              "trigger",
+              "value_column"
+            ],
+            "operation": "threshold_entries",
+            "phrase": "Re-arm it only when it cools to 25 or below"
+          }
+        ],
+        "submitted": null,
+        "candidate_output_span": "Write a JSON array of one-based input row numbers at which warnings started, in order.",
+        "correct_plan_rank": null,
+        "stage": "clarify"
+      },
+      "ports": {
+        "decision": "clarify",
+        "clauses": [
+          "Each sensor starts normal",
+          "On reaching 30 or higher, append a warning for that sensor exactly once",
+          "Re-arm it only when it cools to 25 or below"
+        ],
+        "top_operation_hypothesis": [
+          {
+            "bindings": {},
+            "consumes": "input",
+            "link_phrase": "",
+            "missing": [
+              "emit",
+              "key_column",
+              "reset",
+              "reset_threshold",
+              "threshold",
+              "trigger",
+              "value_column"
+            ],
+            "operation": "threshold_entries",
+            "phrase": "Each sensor starts normal On reaching 30 or higher, append a warning for that sensor exactly once"
+          },
+          {
+            "bindings": {},
+            "consumes": "previous operation",
+            "link_phrase": "Re-arm it only when it cools to 25 or below",
+            "missing": [
+              "emit",
+              "key_column",
+              "reset",
+              "reset_threshold",
+              "threshold",
+              "trigger",
+              "value_column"
+            ],
+            "operation": "threshold_entries",
+            "phrase": "Re-arm it only when it cools to 25 or below"
+          }
+        ],
+        "submitted": null,
+        "candidate_output_span": "Write a JSON array of one-based input row numbers at which warnings started, in order.",
+        "correct_plan_rank": null,
+        "stage": "clarify"
+      },
+      "candidate": {
+        "decision": "clarify",
+        "clauses": [
+          "Each sensor starts normal",
+          "On reaching 30 or higher, append a warning for that sensor exactly once",
+          "Re-arm it only when it cools to 25 or below"
+        ],
+        "top_operation_hypothesis": [
+          {
+            "bindings": {
+              "key_column": {
+                "phrase": "sensor ID",
+                "predicate": "sensor ID",
+                "value": 0
+              },
+              "threshold": {
+                "phrase": "30",
+                "predicate": "On reaching 30 or higher",
+                "value": 30
+              },
+              "value_column": {
+                "phrase": "temperature in whole degrees per observation",
+                "predicate": "temperature in whole degrees per observation",
+                "value": 1
+              }
+            },
+            "consumes": "input",
+            "link_phrase": "",
+            "missing": [
+              "emit",
+              "reset",
+              "reset_threshold",
+              "trigger"
+            ],
+            "operation": "threshold_entries",
+            "phrase": "Each sensor starts normal On reaching 30 or higher, append a warning for that sensor exactly once"
+          },
+          {
+            "bindings": {
+              "key_column": {
+                "phrase": "sensor ID",
+                "predicate": "sensor ID",
+                "value": 0
+              },
+              "value_column": {
+                "phrase": "temperature in whole degrees per observation",
+                "predicate": "temperature in whole degrees per observation",
+                "value": 1
+              }
+            },
+            "consumes": "previous operation",
+            "link_phrase": "Re-arm it only when it cools to 25 or below",
+            "missing": [
+              "emit",
+              "reset",
+              "reset_threshold",
+              "threshold",
+              "trigger"
+            ],
+            "operation": "threshold_entries",
+            "phrase": "Re-arm it only when it cools to 25 or below"
+          }
+        ],
+        "submitted": null,
+        "candidate_output_span": "Write a JSON array of one-based input row numbers at which warnings started, in order.",
+        "correct_plan_rank": null,
+        "stage": "clarify"
+      }
+    }
+  },
+  "names-first": {
+    "expected": {
+      "format": "text/plain",
+      "from": "input",
+      "operations": [
+        [
+          "basenames",
+          {}
+        ],
+        [
+          "unique_lines",
+          {}
+        ]
+      ]
+    },
+    "arms": {
+      "baseline": {
+        "decision": "ok",
+        "clauses": [
+          "The input is a text file with one path per line. Extract the filename from each path. Remove repeated names from that result, keeping the first occurrence"
+        ],
+        "top_operation_hypothesis": [
+          {
+            "operation": "unique_lines",
+            "phrase": "The input is a text file with one path per line. Extract the filename from each path. Remove repeated names from that result, keeping the first occurrence",
+            "values": {}
+          }
+        ],
+        "submitted": {
+          "format": "text/plain",
+          "from": "input",
+          "operations": [
+            [
+              "unique_lines",
+              {}
+            ]
+          ]
+        },
+        "candidate_output_span": null,
+        "correct_plan_rank": null,
+        "stage": "editor_disabled"
+      },
+      "grouping": {
+        "decision": "ok",
+        "clauses": [
+          "Extract the filename from each path",
+          "Remove repeated names from that result, keeping the first occurrence"
+        ],
+        "top_operation_hypothesis": [
+          {
+            "bindings": {},
+            "consumes": "input",
+            "link_phrase": "",
+            "missing": [],
+            "operation": "basenames",
+            "phrase": "Extract the filename from each path"
+          },
+          {
+            "bindings": {},
+            "consumes": "previous operation",
+            "link_phrase": "Remove repeated names from that result, keeping the first occurrence",
+            "missing": [],
+            "operation": "unique_lines",
+            "phrase": "Remove repeated names from that result, keeping the first occurrence"
+          }
+        ],
+        "submitted": {
+          "format": "text/plain",
+          "from": "input",
+          "operations": [
+            [
+              "basenames",
+              {}
+            ],
+            [
+              "unique_lines",
+              {}
+            ]
+          ]
+        },
+        "candidate_output_span": "to a text file.",
+        "correct_plan_rank": 1,
+        "stage": "deterministic"
+      },
+      "ports": {
+        "decision": "ok",
+        "clauses": [
+          "Extract the filename from each path",
+          "Remove repeated names from that result, keeping the first occurrence"
+        ],
+        "top_operation_hypothesis": [
+          {
+            "bindings": {},
+            "consumes": "input",
+            "link_phrase": "",
+            "missing": [],
+            "operation": "basenames",
+            "phrase": "Extract the filename from each path"
+          },
+          {
+            "bindings": {},
+            "consumes": "previous operation",
+            "link_phrase": "Remove repeated names from that result, keeping the first occurrence",
+            "missing": [],
+            "operation": "unique_lines",
+            "phrase": "Remove repeated names from that result, keeping the first occurrence"
+          }
+        ],
+        "submitted": {
+          "format": "text/plain",
+          "from": "input",
+          "operations": [
+            [
+              "basenames",
+              {}
+            ],
+            [
+              "unique_lines",
+              {}
+            ]
+          ]
+        },
+        "candidate_output_span": "to a text file.",
+        "correct_plan_rank": 1,
+        "stage": "deterministic"
+      },
+      "candidate": {
+        "decision": "ok",
+        "clauses": [
+          "Extract the filename from each path",
+          "Remove repeated names from that result, keeping the first occurrence"
+        ],
+        "top_operation_hypothesis": [
+          {
+            "bindings": {},
+            "consumes": "input",
+            "link_phrase": "",
+            "missing": [],
+            "operation": "basenames",
+            "phrase": "Extract the filename from each path"
+          },
+          {
+            "bindings": {},
+            "consumes": "previous operation",
+            "link_phrase": "Remove repeated names from that result, keeping the first occurrence",
+            "missing": [],
+            "operation": "unique_lines",
+            "phrase": "Remove repeated names from that result, keeping the first occurrence"
+          }
+        ],
+        "submitted": {
+          "format": "text/plain",
+          "from": "input",
+          "operations": [
+            [
+              "basenames",
+              {}
+            ],
+            [
+              "unique_lines",
+              {}
+            ]
+          ]
+        },
+        "candidate_output_span": "to a text file.",
+        "correct_plan_rank": 1,
+        "stage": "deterministic"
+      }
+    }
+  },
+  "paths-first": {
+    "expected": {
+      "format": "text/plain",
+      "from": "input",
+      "operations": [
+        [
+          "unique_lines",
+          {}
+        ],
+        [
+          "basenames",
+          {}
+        ]
+      ]
+    },
+    "arms": {
+      "baseline": {
+        "decision": "ok",
+        "clauses": [
+          "The input is a text file with one path per line. Remove repeated paths, keeping the first occurrence. Extract the filename from each surviving path"
+        ],
+        "top_operation_hypothesis": [
+          {
+            "operation": "unique_lines",
+            "phrase": "The input is a text file with one path per line. Remove repeated paths, keeping the first occurrence. Extract the filename from each surviving path",
+            "values": {}
+          }
+        ],
+        "submitted": {
+          "format": "text/plain",
+          "from": "input",
+          "operations": [
+            [
+              "unique_lines",
+              {}
+            ]
+          ]
+        },
+        "candidate_output_span": null,
+        "correct_plan_rank": null,
+        "stage": "editor_disabled"
+      },
+      "grouping": {
+        "decision": "ok",
+        "clauses": [
+          "Remove repeated paths, keeping the first occurrence",
+          "Extract the filename from each surviving path"
+        ],
+        "top_operation_hypothesis": [
+          {
+            "bindings": {},
+            "consumes": "input",
+            "link_phrase": "",
+            "missing": [],
+            "operation": "unique_lines",
+            "phrase": "Remove repeated paths, keeping the first occurrence"
+          },
+          {
+            "bindings": {},
+            "consumes": "previous operation",
+            "link_phrase": "Extract the filename from each surviving path",
+            "missing": [],
+            "operation": "basenames",
+            "phrase": "Extract the filename from each surviving path"
+          }
+        ],
+        "submitted": {
+          "format": "text/plain",
+          "from": "input",
+          "operations": [
+            [
+              "unique_lines",
+              {}
+            ],
+            [
+              "basenames",
+              {}
+            ]
+          ]
+        },
+        "candidate_output_span": "to a text file.",
+        "correct_plan_rank": 1,
+        "stage": "deterministic"
+      },
+      "ports": {
+        "decision": "ok",
+        "clauses": [
+          "Remove repeated paths, keeping the first occurrence",
+          "Extract the filename from each surviving path"
+        ],
+        "top_operation_hypothesis": [
+          {
+            "bindings": {},
+            "consumes": "input",
+            "link_phrase": "",
+            "missing": [],
+            "operation": "unique_lines",
+            "phrase": "Remove repeated paths, keeping the first occurrence"
+          },
+          {
+            "bindings": {},
+            "consumes": "previous operation",
+            "link_phrase": "Extract the filename from each surviving path",
+            "missing": [],
+            "operation": "basenames",
+            "phrase": "Extract the filename from each surviving path"
+          }
+        ],
+        "submitted": {
+          "format": "text/plain",
+          "from": "input",
+          "operations": [
+            [
+              "unique_lines",
+              {}
+            ],
+            [
+              "basenames",
+              {}
+            ]
+          ]
+        },
+        "candidate_output_span": "to a text file.",
+        "correct_plan_rank": 1,
+        "stage": "deterministic"
+      },
+      "candidate": {
+        "decision": "ok",
+        "clauses": [
+          "Remove repeated paths, keeping the first occurrence",
+          "Extract the filename from each surviving path"
+        ],
+        "top_operation_hypothesis": [
+          {
+            "bindings": {},
+            "consumes": "input",
+            "link_phrase": "",
+            "missing": [],
+            "operation": "unique_lines",
+            "phrase": "Remove repeated paths, keeping the first occurrence"
+          },
+          {
+            "bindings": {},
+            "consumes": "previous operation",
+            "link_phrase": "Extract the filename from each surviving path",
+            "missing": [],
+            "operation": "basenames",
+            "phrase": "Extract the filename from each surviving path"
+          }
+        ],
+        "submitted": {
+          "format": "text/plain",
+          "from": "input",
+          "operations": [
+            [
+              "unique_lines",
+              {}
+            ],
+            [
+              "basenames",
+              {}
+            ]
+          ]
+        },
+        "candidate_output_span": "to a text file.",
+        "correct_plan_rank": 1,
+        "stage": "deterministic"
+      }
+    }
+  },
+  "names-first-prerequisite-last": {
+    "expected": {
+      "format": "text/plain",
+      "from": "input",
+      "operations": [
+        [
+          "basenames",
+          {}
+        ],
+        [
+          "unique_lines",
+          {}
+        ]
+      ]
+    },
+    "arms": {
+      "baseline": {
+        "decision": "ok",
+        "clauses": [
+          "The input is a text file with one path per line. Remove repeated filenames, keeping the first occurrence. To obtain those filenames, first extract the filename from each input path"
+        ],
+        "top_operation_hypothesis": [
+          {
+            "operation": "unique_lines",
+            "phrase": "The input is a text file with one path per line. Remove repeated filenames, keeping the first occurrence. To obtain those filenames, first extract the filename from each input path",
+            "values": {}
+          }
+        ],
+        "submitted": {
+          "format": "text/plain",
+          "from": "input",
+          "operations": [
+            [
+              "unique_lines",
+              {}
+            ]
+          ]
+        },
+        "candidate_output_span": null,
+        "correct_plan_rank": null,
+        "stage": "editor_disabled"
+      },
+      "grouping": {
+        "decision": "ok",
+        "clauses": [
+          "extract the filename from each input path",
+          "Remove repeated filenames, keeping the first occurrence"
+        ],
+        "top_operation_hypothesis": [
+          {
+            "bindings": {},
+            "consumes": "input",
+            "link_phrase": "To obtain those filenames, first",
+            "missing": [],
+            "operation": "basenames",
+            "phrase": "extract the filename from each input path"
+          },
+          {
+            "bindings": {},
+            "consumes": "previous operation",
+            "link_phrase": "To obtain those filenames, first",
+            "missing": [],
+            "operation": "unique_lines",
+            "phrase": "Remove repeated filenames, keeping the first occurrence"
+          }
+        ],
+        "submitted": {
+          "format": "text/plain",
+          "from": "input",
+          "operations": [
+            [
+              "basenames",
+              {}
+            ],
+            [
+              "unique_lines",
+              {}
+            ]
+          ]
+        },
+        "candidate_output_span": "to a text file.",
+        "correct_plan_rank": 1,
+        "stage": "deterministic"
+      },
+      "ports": {
+        "decision": "ok",
+        "clauses": [
+          "extract the filename from each input path",
+          "Remove repeated filenames, keeping the first occurrence"
+        ],
+        "top_operation_hypothesis": [
+          {
+            "bindings": {},
+            "consumes": "input",
+            "link_phrase": "To obtain those filenames, first",
+            "missing": [],
+            "operation": "basenames",
+            "phrase": "extract the filename from each input path"
+          },
+          {
+            "bindings": {},
+            "consumes": "previous operation",
+            "link_phrase": "To obtain those filenames, first",
+            "missing": [],
+            "operation": "unique_lines",
+            "phrase": "Remove repeated filenames, keeping the first occurrence"
+          }
+        ],
+        "submitted": {
+          "format": "text/plain",
+          "from": "input",
+          "operations": [
+            [
+              "basenames",
+              {}
+            ],
+            [
+              "unique_lines",
+              {}
+            ]
+          ]
+        },
+        "candidate_output_span": "to a text file.",
+        "correct_plan_rank": 1,
+        "stage": "deterministic"
+      },
+      "candidate": {
+        "decision": "ok",
+        "clauses": [
+          "extract the filename from each input path",
+          "Remove repeated filenames, keeping the first occurrence"
+        ],
+        "top_operation_hypothesis": [
+          {
+            "bindings": {},
+            "consumes": "input",
+            "link_phrase": "To obtain those filenames, first",
+            "missing": [],
+            "operation": "basenames",
+            "phrase": "extract the filename from each input path"
+          },
+          {
+            "bindings": {},
+            "consumes": "previous operation",
+            "link_phrase": "To obtain those filenames, first",
+            "missing": [],
+            "operation": "unique_lines",
+            "phrase": "Remove repeated filenames, keeping the first occurrence"
+          }
+        ],
+        "submitted": {
+          "format": "text/plain",
+          "from": "input",
+          "operations": [
+            [
+              "basenames",
+              {}
+            ],
+            [
+              "unique_lines",
+              {}
+            ]
+          ]
+        },
+        "candidate_output_span": "to a text file.",
+        "correct_plan_rank": 1,
+        "stage": "deterministic"
+      }
+    }
+  },
+  "paths-first-prerequisite-last": {
+    "expected": {
+      "format": "text/plain",
+      "from": "input",
+      "operations": [
+        [
+          "unique_lines",
+          {}
+        ],
+        [
+          "basenames",
+          {}
+        ]
+      ]
+    },
+    "arms": {
+      "baseline": {
+        "decision": "ok",
+        "clauses": [
+          "The input is a text file with one path per line. Extract the filename from each surviving path. To obtain those paths, first remove repeated input paths, keeping the first occurrence"
+        ],
+        "top_operation_hypothesis": [
+          {
+            "operation": "unique_lines",
+            "phrase": "The input is a text file with one path per line. Extract the filename from each surviving path. To obtain those paths, first remove repeated input paths, keeping the first occurrence",
+            "values": {}
+          }
+        ],
+        "submitted": {
+          "format": "text/plain",
+          "from": "input",
+          "operations": [
+            [
+              "unique_lines",
+              {}
+            ]
+          ]
+        },
+        "candidate_output_span": null,
+        "correct_plan_rank": null,
+        "stage": "editor_disabled"
+      },
+      "grouping": {
+        "decision": "ok",
+        "clauses": [
+          "remove repeated input paths, keeping the first occurrence",
+          "Extract the filename from each surviving path"
+        ],
+        "top_operation_hypothesis": [
+          {
+            "bindings": {},
+            "consumes": "input",
+            "link_phrase": "To obtain those paths, first",
+            "missing": [],
+            "operation": "unique_lines",
+            "phrase": "remove repeated input paths, keeping the first occurrence"
+          },
+          {
+            "bindings": {},
+            "consumes": "previous operation",
+            "link_phrase": "To obtain those paths, first",
+            "missing": [],
+            "operation": "basenames",
+            "phrase": "Extract the filename from each surviving path"
+          }
+        ],
+        "submitted": {
+          "format": "text/plain",
+          "from": "input",
+          "operations": [
+            [
+              "unique_lines",
+              {}
+            ],
+            [
+              "basenames",
+              {}
+            ]
+          ]
+        },
+        "candidate_output_span": "to a text file.",
+        "correct_plan_rank": 1,
+        "stage": "deterministic"
+      },
+      "ports": {
+        "decision": "ok",
+        "clauses": [
+          "remove repeated input paths, keeping the first occurrence",
+          "Extract the filename from each surviving path"
+        ],
+        "top_operation_hypothesis": [
+          {
+            "bindings": {},
+            "consumes": "input",
+            "link_phrase": "To obtain those paths, first",
+            "missing": [],
+            "operation": "unique_lines",
+            "phrase": "remove repeated input paths, keeping the first occurrence"
+          },
+          {
+            "bindings": {},
+            "consumes": "previous operation",
+            "link_phrase": "To obtain those paths, first",
+            "missing": [],
+            "operation": "basenames",
+            "phrase": "Extract the filename from each surviving path"
+          }
+        ],
+        "submitted": {
+          "format": "text/plain",
+          "from": "input",
+          "operations": [
+            [
+              "unique_lines",
+              {}
+            ],
+            [
+              "basenames",
+              {}
+            ]
+          ]
+        },
+        "candidate_output_span": "to a text file.",
+        "correct_plan_rank": 1,
+        "stage": "deterministic"
+      },
+      "candidate": {
+        "decision": "ok",
+        "clauses": [
+          "remove repeated input paths, keeping the first occurrence",
+          "Extract the filename from each surviving path"
+        ],
+        "top_operation_hypothesis": [
+          {
+            "bindings": {},
+            "consumes": "input",
+            "link_phrase": "To obtain those paths, first",
+            "missing": [],
+            "operation": "unique_lines",
+            "phrase": "remove repeated input paths, keeping the first occurrence"
+          },
+          {
+            "bindings": {},
+            "consumes": "previous operation",
+            "link_phrase": "To obtain those paths, first",
+            "missing": [],
+            "operation": "basenames",
+            "phrase": "Extract the filename from each surviving path"
+          }
+        ],
+        "submitted": {
+          "format": "text/plain",
+          "from": "input",
+          "operations": [
+            [
+              "unique_lines",
+              {}
+            ],
+            [
+              "basenames",
+              {}
+            ]
+          ]
+        },
+        "candidate_output_span": "to a text file.",
+        "correct_plan_rank": 1,
+        "stage": "deterministic"
+      }
+    }
+  }
+}

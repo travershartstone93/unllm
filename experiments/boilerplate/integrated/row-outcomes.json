@@ -1,0 +1,29 @@
+{
+  "group_rows": {
+    "call": "brick_miner::records::group_rows",
+    "meaning": "rows -> row_groups. Group input records by the exact fields in keys. group_order orders the groups by first appearance (encounter) or by their key tuple (asc/desc). Members retain source order.",
+    "parameters": {
+      "keys": {"type":"string","format":"column-list","description":"Comma-separated zero-based column numbers as one string, e.g. \"0\" or \"0,2\"."},
+      "group_order": {"type":"string","enum":["encounter","asc","desc"]}
+    }
+  },
+  "aggregate_groups": {
+    "call": "brick_miner::records::aggregate_groups",
+    "companions": ["ordered_column"],
+    "meaning": "row_groups -> rows. Requires grouping first. Each result row contains only the key fields, then one numeric result. count counts rows, distinct counts different text values, sum totals signed integers. value_column refers to an original input column (use 0 for count). Ordering by value preserves group order for ties.",
+    "parameters": {
+      "measure": {"type":"string","enum":["count","distinct","sum"]},
+      "result_order": {"type":"string","enum":["group","value_asc","value_desc"],"description":"group preserves group_order. value_asc and value_desc sort numerically and use the preceding group_rows.group_order to break ties. For either value order, group_order=asc breaks ties by ascending key."}
+    }
+  },
+  "select_group_row": {
+    "call": "brick_miner::records::select_group_row",
+    "companions": ["ordered_column"],
+    "meaning": "row_groups -> rows. Requires grouping first. Keep one complete original row per group. Sort the members stably by order_by, then select first or last. To select a maximum with earliest tie, use descending numeric order and first. result_order orders the winners by group or original source position.",
+    "parameters": {
+      "which": {"type":"string","enum":["first","last"]},
+      "order_by": {"type":"string","format":"column-order","description":"Empty string for encounter order, otherwise comma-separated column:num|text:asc|desc terms, e.g. \"2:num:desc,0:text:asc\"."},
+      "result_order": {"type":"string","enum":["group","source_asc","source_desc"]}
+    }
+  }
+}

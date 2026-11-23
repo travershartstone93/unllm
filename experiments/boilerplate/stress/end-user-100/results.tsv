@@ -1,0 +1,101 @@
+id	family	result	pipeline_stage	diagnosis	interpreter	editor_model	initial	component_picks	edit_requested	edited	held	seconds	hosted_attempts	cooldown_skips	attempts_with_token_data	input	output	reasoning	cache_read	cache_write
+H001	Inventory desk	passed_after_edit	model_edit	model_edit	opencode/big-pickle	opencode/big-pickle	0/3	1	yes	3/3	2/2	71.1	2	0	2	15253	680	6176	7936	0
+H002	Inventory desk	passed_after_edit	model_edit	model_edit	opencode/big-pickle	opencode/big-pickle	0/3	2	yes	3/3	2/2	61.7	2	0	2	15258	359	7571	7936	0
+H003	Inventory desk	unsolved	invalid_interpretation	invalid_interpretation	aihorde/Qwen/Qwen3.8-Flash-Next		0/3	1	no	—	0/2	64.5	13	0	1	894	525	0		
+H004	Inventory desk	passed_after_edit	model_edit	model_edit	aihorde/Qwen/Qwen3.8-Flash-Next	aihorde/Qwen/Qwen3.8-Flash-Next	0/3	1	yes	3/3	2/2	45.8	4	22	2	2413	916	0		
+H005	Inventory desk	passed_after_edit	model_edit	model_edit	aihorde/Qwen/Qwen3.8-Flash-Next	aihorde/Qwen/Qwen3.8-Flash-Next	0/3	2	yes	3/3	2/2	65.9	4	22	2	2600	894	0		
+H006	Inventory desk	unsolved	invalid_edit	invalid_edit	aihorde/Qwen/Qwen3.8-Flash-Next	aihorde/Qwen/Qwen3.8-Flash-Next	0/3	3	yes	—	0/2	131.2	4	22	2	4670	1151	0		
+H007	Inventory desk	unsolved	invalid_interpretation	invalid_interpretation	aihorde/Qwen/Qwen3.8-Flash-Next		0/3	1	no	—	0/2	25.5	2	11	1	896	467	0		
+H008	Inventory desk	unsolved	invalid_interpretation	invalid_interpretation	aihorde/Qwen/Qwen3.8-Flash-Next		0/3	1	no	—	0/2	37.4	2	11	1	889	442	0		
+H009	Inventory desk	unsolved	invalid_interpretation	invalid_interpretation	aihorde/Qwen/Qwen3.8-Flash-Next		0/3	2	no	—	0/2	36.0	2	11	1	891	393	0		
+H010	Inventory desk	withheld	requires_verification	unverified_requirements	aihorde/Qwen/Qwen3.8-Flash-Next	aihorde/Qwen/Qwen3.8-Flash-Next	1/3	3	yes	3/3	2/2	74.1	4	22	2	4059	579	0		
+H011	Finance reconciliation	passed_after_edit	model_edit	model_edit	opencode/big-pickle	opencode/big-pickle	0/3	2	yes	3/3	2/2	95.0	2	0	2	18602	1198	14469	6400	0
+H012	Finance reconciliation	passed_after_edit	model_edit	model_edit	opencode/big-pickle	opencode/big-pickle	0/3	1	yes	3/3	2/2	91.1	2	0	2	10686	1498	10260	12800	0
+H013	Finance reconciliation	passed_after_edit	model_edit	model_edit	aihorde/Qwen/Qwen3.8-Flash-Next	aihorde/Qwen/Qwen3.8-Flash-Next	0/3	1	yes	3/3	2/2	94.5	26	0	2	2761	953	0		
+H014	Finance reconciliation	passed_after_edit	model_edit	model_edit	aihorde/Qwen/Qwen3.8-Flash-Next	aihorde/Qwen/Qwen3.8-Flash-Next	0/3	2	yes	3/3	2/2	55.7	4	22	2	3079	1146	0		
+H015	Finance reconciliation	wrong_delivery	model_edit	withheld_fixture_failed	aihorde/Qwen/Qwen3.8-Flash-Next	aihorde/Qwen/Qwen3.8-Flash-Next	0/3	0	yes	3/3	1/2	59.6	4	22	2	2553	718	0		
+H016	Finance reconciliation	unsolved	after_edit	edited_source_failed_to_build	aihorde/Qwen/Qwen3.8-Flash-Next	aihorde/Qwen/Qwen3.8-Flash-Next	0/3	3	yes	—	—	189.0	4	22	2	6058	2124	0		
+H017	Finance reconciliation	wrong_delivery	model_edit	withheld_fixture_failed	aihorde/Qwen/Qwen3.8-Flash-Next	aihorde/Qwen/Qwen3.8-Flash-Next	0/3	0	yes	3/3	0/2	53.7	4	22	2	2472	924	0		
+H018	Finance reconciliation	unsolved	after_edit	edited_program_failed_development_checks	aihorde/Qwen/Qwen3.8-Flash-Next	aihorde/Qwen/Qwen3.8-Flash-Next	0/3	0	yes	1/3	0/2	108.5	4	22	2	2510	886	0		
+H019	Finance reconciliation	wrong_delivery	model_edit	withheld_fixture_failed	aihorde/Qwen/Qwen3.8-Flash-Next	aihorde/Qwen/Qwen3.8-Flash-Next	0/3	1	yes	3/3	1/2	76.5	4	22	2	2791	1279	0		
+H020	Finance reconciliation	wrong_delivery	model_edit	withheld_fixture_failed	aihorde/Qwen/Qwen3.8-Flash-Next	aihorde/Qwen/Qwen3.8-Flash-Next	0/3	0	yes	3/3	1/2	79.7	4	22	2	2462	948	0		
+H021	Parcel dispatch	unsolved	invalid_interpretation	invalid_interpretation	opencode/big-pickle		0/3	2	no	—	0/2	58.4	1	0	1	9854	252	8341	2304	0
+H022	Parcel dispatch	passed_after_edit	model_edit	model_edit	opencode/big-pickle	opencode/big-pickle	0/3	1	yes	3/3	2/2	63.0	2	0	2	13618	881	8157	10752	0
+H023	Parcel dispatch	unsolved	after_edit	edited_program_failed_development_checks	aihorde/Qwen/Qwen3.8-Flash-Next	aihorde/Qwen/Qwen3.8-Flash-Next	0/3	0	yes	1/3	1/2	177.4	27	0	2	2467	1705	0		
+H024	Parcel dispatch	passed_after_edit	model_edit	model_edit	aihorde/Qwen/Qwen3.8-Flash-Next	aihorde/Qwen/Qwen3.8-Flash-Next	0/3	1	yes	3/3	2/2	100.3	4	22	2	2596	1124	0		
+H025	Parcel dispatch	passed_after_edit	model_edit	model_edit	aihorde/Qwen/Qwen3.8-Flash-Next	aihorde/Qwen/Qwen3.8-Flash-Next	0/3	0	yes	3/3	2/2	68.9	4	22	2	2237	1045	0		
+H026	Parcel dispatch	passed_after_edit	model_edit	model_edit	aihorde/Qwen/Qwen3.8-Flash-Next	aihorde/Qwen/Qwen3.8-Flash-Next	0/3	0	yes	3/3	2/2	56.0	4	22	2	2206	741	0		
+H027	Parcel dispatch	passed_after_edit	model_edit	model_edit	aihorde/Qwen/Qwen3.8-Flash-Next	aihorde/Qwen/Qwen3.8-Flash-Next	0/3	1	yes	3/3	2/2	160.5	4	22	2	3335	2097	0		
+H028	Parcel dispatch	passed_after_edit	model_edit	model_edit	aihorde/Qwen/Qwen3.8-Flash-Next	aihorde/Qwen/Qwen3.8-Flash-Next	0/3	0	yes	3/3	2/2	99.9	4	22	2	2251	1242	0		
+H029	Parcel dispatch	unsolved	invalid_edit	invalid_edit	aihorde/Qwen/Qwen3.8-Flash-Next	aihorde/Qwen/Qwen3.8-Flash-Next	0/3	3	yes	—	0/2	47.7	4	22	2	5303	560	0		
+H030	Parcel dispatch	passed_after_edit	model_edit	model_edit	aihorde/Qwen/Qwen3.8-Flash-Next	aihorde/Qwen/Qwen3.8-Flash-Next	0/3	1	yes	3/3	2/2	92.1	4	22	2	2530	1152	0		
+H031	Cold-room telemetry	passed_after_edit	model_edit	model_edit	opencode/big-pickle	opencode/big-pickle	0/3	1	yes	3/3	2/2	77.1	2	0	2	10596	3169	1640	11264	0
+H032	Cold-room telemetry	passed_after_edit	model_edit	model_edit	opencode/big-pickle	opencode/big-pickle	0/3	3	yes	3/3	2/2	69.4	2	0	2	18107	1189	9986	6912	0
+H033	Cold-room telemetry	passed_after_edit	model_edit	model_edit	aihorde/Qwen/Qwen3.8-Flash-Next	aihorde/Qwen/Qwen3.8-Flash-Next	0/3	1	yes	3/3	2/2	115.9	27	0	2	2621	1334	0		
+H034	Cold-room telemetry	unsolved	after_edit	edited_program_failed_development_checks	aihorde/Qwen/Qwen3.8-Flash-Next	aihorde/Qwen/Qwen3.8-Flash-Next	0/3	1	yes	2/3	1/2	166.5	4	22	2	2633	1545	0		
+H035	Cold-room telemetry	unsolved	invalid_edit	invalid_edit	aihorde/Qwen/Qwen3.8-Flash-Next	aihorde/Qwen/Qwen3.8-Flash-Next	0/3	2	yes	—	0/2	72.0	4	22	2	4249	1244	0		
+H036	Cold-room telemetry	unsolved	after_edit	edited_source_failed_to_build	aihorde/Qwen/Qwen3.8-Flash-Next	aihorde/Qwen/Qwen3.8-Flash-Next	0/3	0	yes	—	—	176.6	4	22	2	2162	2873	0		
+H037	Cold-room telemetry	unsolved	after_edit	edited_source_failed_to_build	aihorde/Qwen/Qwen3.8-Flash-Next	aihorde/Qwen/Qwen3.8-Flash-Next	0/3	1	yes	—	—	172.1	4	22	2	4402	1899	0		
+H038	Cold-room telemetry	unsolved	invalid_edit	invalid_edit	aihorde/Qwen/Qwen3.8-Flash-Next	aihorde/Qwen/Qwen3.8-Flash-Next	0/3	2	yes	—	0/2	72.3	4	22	2	4347	1097	0		
+H039	Cold-room telemetry	passed_after_edit	model_edit	model_edit	aihorde/Qwen/Qwen3.8-Flash-Next	aihorde/Qwen/Qwen3.8-Flash-Next	0/3	1	yes	3/3	2/2	106.5	4	22	2	2664	1362	0		
+H040	Cold-room telemetry	passed_after_edit	model_edit	model_edit	aihorde/Qwen/Qwen3.8-Flash-Next	aihorde/Qwen/Qwen3.8-Flash-Next	0/3	1	yes	3/3	2/2	74.4	4	22	2	2650	1060	0		
+H041	Publishing desk	withheld	requires_verification	unverified_requirements	opencode/big-pickle	opencode/big-pickle	2/3	2	yes	3/3	2/2	67.4	2	0	2	12575	476	8787	13312	0
+H042	Publishing desk	passed_after_edit	model_edit	model_edit	opencode/big-pickle	opencode/big-pickle	0/3	2	yes	3/3	2/2	62.3	2	0	2	21049	1531	8395	3840	0
+H043	Publishing desk	unsolved	after_edit	edited_program_failed_development_checks	aihorde/Qwen/Qwen3.8-Flash-Next	aihorde/Qwen/Qwen3.8-Flash-Next	0/3	0	yes	1/3	1/2	167.8	27	0	2	2269	2008	0		
+H044	Publishing desk	passed_after_edit	model_edit	model_edit	aihorde/Qwen/Qwen3.8-Flash-Next	aihorde/Qwen/Qwen3.8-Flash-Next	0/3	1	yes	3/3	2/2	125.7	4	22	2	2842	903	0		
+H045	Publishing desk	unsolved	after_edit	edited_program_failed_development_checks	aihorde/Qwen/Qwen3.8-Flash-Next	aihorde/Qwen/Qwen3.8-Flash-Next	0/3	0	yes	1/3	1/2	82.9	4	22	2	2322	1388	0		
+H046	Publishing desk	unsolved	after_edit	edited_program_failed_development_checks	aihorde/Qwen/Qwen3.8-Flash-Next	aihorde/Qwen/Qwen3.8-Flash-Next	0/3	1	yes	1/3	1/2	136.5	4	22	2	2681	2065	0		
+H047	Publishing desk	withheld	requires_verification	unverified_requirements	aihorde/Qwen/Qwen3.8-Flash-Next	aihorde/Qwen/Qwen3.8-Flash-Next	1/3	2	yes	3/3	2/2	147.8	4	22	2	5711	1498	0		
+H048	Publishing desk	no_usable_hosted_response	edit_response_failed	no_usable_response_after_quota	aihorde/Qwen/Qwen3.8-Flash-Next		0/3	2	yes	—	0/2	405.0	4	22	1	1118	450	0		
+H049	Publishing desk	passed_after_edit	model_edit	model_edit	aihorde/Qwen/Qwen3.8-Flash-Next	aihorde/Qwen/Qwen3.8-Flash-Next	0/3	0	yes	3/3	2/2	176.5	4	22	2	2232	2091	0		
+H050	Publishing desk	passed_after_edit	model_edit	model_edit	aihorde/Qwen/Qwen3.8-Flash-Next	aihorde/Qwen/Qwen3.8-Flash-Next	0/3	2	yes	3/3	2/2	69.9	4	22	2	3095	809	0		
+H051	Archive inspection	withheld	requires_verification	unverified_requirements	opencode/big-pickle	opencode/big-pickle	1/3	3	yes	3/3	2/2	58.6	2	0	2	12722	578	4444	12288	0
+H052	Archive inspection	no_usable_hosted_response	interpret_response_failed	hosted_tool_action_rejected			—		no	—	—	25.4	1	0	1	2964	996	930	23808	0
+H053	Archive inspection	unsolved	invalid_interpretation	invalid_interpretation	aihorde/Qwen/Qwen3.8-Flash-Next		0/3	0	no	—	0/2	42.5	14	0	1	1261	410	0		
+H054	Archive inspection	unsolved	after_edit	edited_source_failed_to_build	aihorde/Qwen/Qwen3.8-Flash-Next	aihorde/Qwen/Qwen3.8-Flash-Next	0/3	0	yes	—	—	284.9	4	22	2	2434	1158	0		
+H055	Archive inspection	withheld	requires_verification	unverified_requirements	aihorde/Qwen/Qwen3.8-Flash-Next	aihorde/Qwen/Qwen3.8-Flash-Next	1/3	2	yes	3/3	2/2	44.3	4	22	2	4171	422	0		
+H056	Archive inspection	passed_after_edit	model_edit	model_edit	aihorde/Qwen/Qwen3.8-Flash-Next	aihorde/Qwen/Qwen3.8-Flash-Next	0/3	0	yes	3/3	2/2	121.7	4	22	2	2454	1636	0		
+H057	Archive inspection	withheld	requires_verification	unverified_requirements	aihorde/Qwen/Qwen3.8-Flash-Next	aihorde/Qwen/Qwen3.8-Flash-Next	1/3	2	yes	3/3	2/2	104.7	4	22	2	5594	714	0		
+H058	Archive inspection	withheld	requires_verification	unverified_requirements	aihorde/Qwen/Qwen3.8-Flash-Next	aihorde/Qwen/Qwen3.8-Flash-Next	1/3	3	yes	3/3	2/2	68.0	4	22	2	5363	595	0		
+H059	Archive inspection	unsolved	after_edit	edited_program_failed_development_checks	aihorde/Qwen/Qwen3.8-Flash-Next	aihorde/Qwen/Qwen3.8-Flash-Next	0/3	0	yes	1/3	1/2	175.9	4	22	2	2446	2027	0		
+H060	Archive inspection	no_usable_hosted_response	edit_response_failed	no_usable_response_after_quota	aihorde/Qwen/Qwen3.8-Flash-Next		0/3	0	yes	—	0/2	396.7	4	22	1	1245	454	0		
+H061	Project file audit	withheld	requires_verification	unverified_requirements	opencode/big-pickle	opencode/big-pickle	1/3	2	yes	3/3	2/2	40.8	2	0	2	17500	597	3812	8192	0
+H062	Project file audit	no_usable_hosted_response	interpret_response_failed	hosted_tool_action_rejected			—		no	—	—	24.5	1	0	1	2944	850	1158	23808	0
+H063	Project file audit	passed_after_edit	model_edit	model_edit	aihorde/Qwen/Qwen3.8-Flash-Next	aihorde/Qwen/Qwen3.8-Flash-Next	0/3	0	yes	3/3	2/2	50.0	4	22	2	2276	793	0		
+H064	Project file audit	unsolved	after_edit	edited_source_failed_to_build	aihorde/Qwen/Qwen3.8-Flash-Next	aihorde/Qwen/Qwen3.8-Flash-Next	0/3	1	yes	—	—	90.1	4	22	2	3150	1056	0		
+H065	Project file audit	no_usable_hosted_response	edit_response_failed	no_usable_response_after_quota	aihorde/Qwen/Qwen3.8-Flash-Next		1/3	2	yes	—	0/2	80.3	4	22	2	3969	558	0		
+H066	Project file audit	unsolved	after_edit	edited_program_failed_development_checks	aihorde/Qwen/Qwen3.8-Flash-Next	aihorde/Qwen/Qwen3.8-Flash-Next	0/3	1	yes	1/3	0/2	44.4	4	22	2	3069	454	0		
+H067	Project file audit	withheld	requires_verification	unverified_requirements	aihorde/Qwen/Qwen3.8-Flash-Next	aihorde/Qwen/Qwen3.8-Flash-Next	1/3	3	yes	3/3	2/2	286.4	4	22	2	5415	1321	0		
+H068	Project file audit	withheld	requires_verification	unverified_requirements	aihorde/Qwen/Qwen3.8-Flash-Next	aihorde/Qwen/Qwen3.8-Flash-Next	0/3	1	yes	3/3	2/2	45.0	4	22	2	3112	690	0		
+H069	Project file audit	withheld	requires_verification	unverified_requirements	aihorde/Qwen/Qwen3.8-Flash-Next	aihorde/Qwen/Qwen3.8-Flash-Next	0/3	1	yes	3/3	2/2	66.9	4	22	2	3071	643	0		
+H070	Project file audit	no_usable_hosted_response	edit_response_failed	no_usable_response_after_quota	aihorde/Qwen/Qwen3.8-Flash-Next		1/3	5	yes	—	0/2	136.5	4	22	2	6396	1426	0		
+H071	Bookmark export	withheld	requires_verification	unverified_requirements	opencode/big-pickle		3/3	4	no	—	2/2	37.6	1	0	1	7276	334	4800	5120	0
+H072	Bookmark export	withheld	requires_verification	unverified_requirements	opencode/big-pickle	aihorde/Qwen/Qwen3.8-Flash-Next	1/3	6	yes	3/3	2/2	93.4	15	0	2	13726	870	7645	4096	0
+H073	Bookmark export	passed_after_edit	model_edit	model_edit	aihorde/Qwen/Qwen3.8-Flash-Next	aihorde/Qwen/Qwen3.8-Flash-Next	0/3	0	yes	3/3	2/2	50.3	4	22	2	2584	827	0		
+H074	Bookmark export	unsolved	after_edit	edited_source_failed_to_build	aihorde/Qwen/Qwen3.8-Flash-Next	aihorde/Qwen/Qwen3.8-Flash-Next	0/3	3	yes	—	—	60.5	4	22	2	5125	413	0		
+H075	Bookmark export	unsolved	after_edit	edited_source_failed_to_build	aihorde/Qwen/Qwen3.8-Flash-Next	aihorde/Qwen/Qwen3.8-Flash-Next	0/3	2	yes	—	—	109.6	4	22	2	4904	997	0		
+H076	Bookmark export	unsolved	after_edit	edited_source_failed_to_build	aihorde/Qwen/Qwen3.8-Flash-Next	aihorde/Qwen/Qwen3.8-Flash-Next	2/3	7	yes	—	—	80.6	4	22	2	8899	789	0		
+H077	Bookmark export	unsolved	after_edit	edited_source_failed_to_build	aihorde/Qwen/Qwen3.8-Flash-Next	aihorde/Qwen/Qwen3.8-Flash-Next	0/3	6	yes	—	—	88.1	4	22	2	7335	561	0		
+H078	Bookmark export	unsolved	after_edit	edited_source_failed_to_build	aihorde/Qwen/Qwen3.8-Flash-Next	aihorde/Qwen/Qwen3.8-Flash-Next	1/3	7	yes	—	—	45.2	4	22	2	7705	667	0		
+H079	Bookmark export	unsolved	invalid_edit	invalid_edit	aihorde/Qwen/Qwen3.8-Flash-Next	aihorde/Qwen/Qwen3.8-Flash-Next	0/3	7	yes	—	0/2	68.0	4	22	2	9010	916	0		
+H080	Bookmark export	passed_after_edit	model_edit	model_edit	aihorde/Qwen/Qwen3.8-Flash-Next	aihorde/Qwen/Qwen3.8-Flash-Next	0/3	1	yes	3/3	2/2	97.8	4	22	2	2786	1206	0		
+H081	Build scheduling	passed_after_edit	model_edit	model_edit	opencode/big-pickle	opencode/big-pickle	0/3	1	yes	3/3	2/2	73.8	2	0	2	18725	569	11348	5376	0
+H082	Build scheduling	passed_after_edit	model_edit	model_edit	opencode/big-pickle	ovhcloud/gpt-oss-120b	0/3	2	yes	3/3	2/2	48.4	13	0	2	11162	745	3663	2304	0
+H083	Build scheduling	unsolved	invalid_interpretation	invalid_interpretation	aihorde/Qwen/Qwen3.8-Flash-Next		0/3	1	no	—	0/2	23.3	2	11	1	892	393	0		
+H084	Build scheduling	passed_after_edit	model_edit	model_edit	aihorde/Qwen/Qwen3.8-Flash-Next	aihorde/Qwen/Qwen3.8-Flash-Next	0/3	1	yes	3/3	2/2	92.1	4	22	2	2602	800	0		
+H085	Build scheduling	unsolved	invalid_edit	invalid_edit	aihorde/Qwen/Qwen3.8-Flash-Next	aihorde/Qwen/Qwen3.8-Flash-Next	0/3	2	yes	—	0/2	76.7	4	22	2	3057	998	0		
+H086	Build scheduling	unsolved	after_edit	edited_program_failed_development_checks	aihorde/Qwen/Qwen3.8-Flash-Next	aihorde/Qwen/Qwen3.8-Flash-Next	0/3	1	yes	1/3	0/2	89.9	4	22	2	2746	884	0		
+H087	Build scheduling	unsolved	after_edit	edited_program_failed_development_checks	aihorde/Qwen/Qwen3.8-Flash-Next	aihorde/Qwen/Qwen3.8-Flash-Next	0/3	1	yes	1/3	0/2	65.8	4	22	2	2623	866	0		
+H088	Build scheduling	passed_after_edit	model_edit	model_edit	aihorde/Qwen/Qwen3.8-Flash-Next	aihorde/Qwen/Qwen3.8-Flash-Next	0/3	3	yes	3/3	2/2	87.6	4	22	2	3284	1222	0		
+H089	Build scheduling	unsolved	invalid_edit	invalid_edit	aihorde/Qwen/Qwen3.8-Flash-Next	aihorde/Qwen/Qwen3.8-Flash-Next	0/3	1	yes	—	0/2	149.3	4	22	2	2720	1631	0		
+H090	Build scheduling	passed_after_edit	model_edit	model_edit	aihorde/Qwen/Qwen3.8-Flash-Next	aihorde/Qwen/Qwen3.8-Flash-Next	0/3	1	yes	3/3	2/2	49.8	4	22	2	2448	832	0		
+H091	Room bookings	unsolved	after_edit	edited_source_failed_to_build	opencode/big-pickle	opencode/big-pickle	0/3	3	yes	—	—	114.5	2	0	2	19364	1181	11717	7168	0
+H092	Room bookings	unsolved	after_edit	edited_source_failed_to_build	opencode/big-pickle	opencode/big-pickle	0/3	3	yes	—	—	42.3	2	0	2	13906	1074	5422	11008	0
+H093	Room bookings	passed_after_edit	model_edit	model_edit	aihorde/Qwen/Qwen3.8-Flash-Next	aihorde/Qwen/Qwen3.8-Flash-Next	0/3	1	yes	3/3	2/2	57.1	4	22	2	2662	1064	0		
+H094	Room bookings	passed_after_edit	model_edit	model_edit	aihorde/Qwen/Qwen3.8-Flash-Next	aihorde/Qwen/Qwen3.8-Flash-Next	0/3	2	yes	3/3	2/2	106.3	4	22	2	2977	1439	0		
+H095	Room bookings	passed_after_edit	model_edit	model_edit	aihorde/Qwen/Qwen3.8-Flash-Next	aihorde/Qwen/Qwen3.8-Flash-Next	0/3	1	yes	3/3	2/2	161.6	4	22	2	2817	1701	0		
+H096	Room bookings	passed_after_edit	model_edit	model_edit	aihorde/Qwen/Qwen3.8-Flash-Next	aihorde/Qwen/Qwen3.8-Flash-Next	0/3	1	yes	3/3	2/2	146.3	4	22	2	3068	1976	0		
+H097	Room bookings	passed_after_edit	model_edit	model_edit	aihorde/Qwen/Qwen3.8-Flash-Next	aihorde/Qwen/Qwen3.8-Flash-Next	0/3	4	yes	3/3	2/2	87.7	4	22	2	3517	1490	0		
+H098	Room bookings	unsolved	after_edit	edited_program_failed_development_checks	aihorde/Qwen/Qwen3.8-Flash-Next	aihorde/Qwen/Qwen3.8-Flash-Next	0/3	4	yes	0/3	0/2	72.4	4	22	2	4859	694	0		
+H099	Room bookings	unsolved	after_edit	edited_program_failed_development_checks	aihorde/Qwen/Qwen3.8-Flash-Next	aihorde/Qwen/Qwen3.8-Flash-Next	0/3	1	yes	2/3	2/2	86.2	4	22	2	2734	1308	0		
+H100	Room bookings	passed_after_edit	model_edit	model_edit	aihorde/Qwen/Qwen3.8-Flash-Next	aihorde/Qwen/Qwen3.8-Flash-Next	0/3	2	yes	3/3	2/2	68.2	4	22	2	3103	1396	0		

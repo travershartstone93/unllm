@@ -1,0 +1,130 @@
+{
+  "fixtures_sha256": "b72f4a785c9bc4f8ab192f782d02b90b82fd5b405fd8d8e2852972cc4655f651",
+  "additional_requests_sha256": "efcc86e32b0f9c11483f9b52c4c910202fccf9d226fe967fc41f203573a52c3b",
+  "cases": [
+    {
+      "id": "names-first",
+      "expected_operations": [
+        "basenames",
+        "unique_lines"
+      ],
+      "mentioned": [
+        "basenames",
+        "unique_lines"
+      ],
+      "fresh_status": "ok",
+      "action_slots": 1,
+      "has_required_pair_in_pool": false,
+      "selected_operations": [
+        "unique_lines"
+      ],
+      "ordering_decision_reached": false,
+      "selected_order_correct": null,
+      "behavior": {
+        "reference": [
+          true,
+          true,
+          true
+        ],
+        "mention_order": [
+          true,
+          true,
+          true
+        ]
+      }
+    },
+    {
+      "id": "paths-first",
+      "expected_operations": [
+        "unique_lines",
+        "basenames"
+      ],
+      "mentioned": [
+        "unique_lines",
+        "basenames"
+      ],
+      "fresh_status": "ok",
+      "action_slots": 1,
+      "has_required_pair_in_pool": false,
+      "selected_operations": [
+        "unique_lines"
+      ],
+      "ordering_decision_reached": false,
+      "selected_order_correct": null,
+      "behavior": {
+        "reference": [
+          true,
+          true,
+          true
+        ],
+        "mention_order": [
+          true,
+          true,
+          true
+        ]
+      }
+    },
+    {
+      "id": "names-first-prerequisite-last",
+      "expected_operations": [
+        "basenames",
+        "unique_lines"
+      ],
+      "mentioned": [
+        "unique_lines",
+        "basenames"
+      ],
+      "fresh_status": "ok",
+      "action_slots": 1,
+      "has_required_pair_in_pool": false,
+      "selected_operations": [
+        "unique_lines"
+      ],
+      "ordering_decision_reached": false,
+      "selected_order_correct": null,
+      "behavior": {
+        "reference": [
+          true,
+          true,
+          true
+        ],
+        "mention_order": [
+          false,
+          false,
+          true
+        ]
+      }
+    },
+    {
+      "id": "paths-first-prerequisite-last",
+      "expected_operations": [
+        "unique_lines",
+        "basenames"
+      ],
+      "mentioned": [
+        "basenames",
+        "unique_lines"
+      ],
+      "fresh_status": "ok",
+      "action_slots": 1,
+      "has_required_pair_in_pool": false,
+      "selected_operations": [
+        "unique_lines"
+      ],
+      "ordering_decision_reached": false,
+      "selected_order_correct": null,
+      "behavior": {
+        "reference": [
+          true,
+          true,
+          true
+        ],
+        "mention_order": [
+          false,
+          false,
+          true
+        ]
+      }
+    }
+  ]
+}

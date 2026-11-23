@@ -1,0 +1,6 @@
+#!/bin/bash
+set -eu
+if [[ $PWD == */calls/interpret/empty ]]; then
+    exec "$B42_REPLAY_TRANSPORT" "$@"
+fi
+exec "$B42_LIVE_TRANSPORT" "$@"

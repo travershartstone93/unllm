@@ -1,0 +1,92 @@
+{
+  "request": "Build a reusable C++ CLI. Read a URI-list file (text/uri-list). Write the URIs in reverse order as a JSON array of strings. Arguments are source and destination.",
+  "supplied_action_span": "Write the URIs in reverse order",
+  "supplied_format_span": "a JSON array of strings",
+  "previous_retention_trace_reproduced": true,
+  "arms": [
+    {
+      "action_input": "original",
+      "format_input": "original",
+      "decision": "unsupported",
+      "operation_slots": 2,
+      "top_candidate": [
+        {
+          "format": "text/uri-list",
+          "from": "input",
+          "operations": [
+            [
+              "sort_lines",
+              {}
+            ],
+            [
+              "extensions",
+              {}
+            ]
+          ]
+        }
+      ],
+      "reference_rank": null
+    },
+    {
+      "action_input": "original",
+      "format_input": "supplied",
+      "decision": "unsupported",
+      "operation_slots": 2,
+      "top_candidate": [
+        {
+          "format": "application/json",
+          "from": "input",
+          "operations": [
+            [
+              "sort_lines",
+              {}
+            ],
+            [
+              "extensions",
+              {}
+            ]
+          ]
+        }
+      ],
+      "reference_rank": null
+    },
+    {
+      "action_input": "supplied",
+      "format_input": "original",
+      "decision": "ok",
+      "operation_slots": 1,
+      "top_candidate": [
+        {
+          "format": "text/uri-list",
+          "from": "input",
+          "operations": [
+            [
+              "reverse_order",
+              {}
+            ]
+          ]
+        }
+      ],
+      "reference_rank": null
+    },
+    {
+      "action_input": "supplied",
+      "format_input": "supplied",
+      "decision": "ok",
+      "operation_slots": 1,
+      "top_candidate": [
+        {
+          "format": "application/json",
+          "from": "input",
+          "operations": [
+            [
+              "reverse_order",
+              {}
+            ]
+          ]
+        }
+      ],
+      "reference_rank": 1
+    }
+  ]
+}

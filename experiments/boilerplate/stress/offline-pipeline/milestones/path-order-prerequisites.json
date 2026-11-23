@@ -1,0 +1,23 @@
+{
+  "fixture": "path-order.json",
+  "cases": [
+    {
+      "id": "names-first-prerequisite-last",
+      "expected_case": "names-first",
+      "mentioned": [
+        "unique_lines",
+        "basenames"
+      ],
+      "request": "The input is a text file with one path per line. Remove repeated filenames, keeping the first occurrence. To obtain those filenames, first extract the filename from each input path. Write one name per line to a text file."
+    },
+    {
+      "id": "paths-first-prerequisite-last",
+      "expected_case": "paths-first",
+      "mentioned": [
+        "basenames",
+        "unique_lines"
+      ],
+      "request": "The input is a text file with one path per line. Extract the filename from each surviving path. To obtain those paths, first remove repeated input paths, keeping the first occurrence. Write one name per line to a text file."
+    }
+  ]
+}

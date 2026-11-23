@@ -1,0 +1,224 @@
+{
+  "names-first": {
+    "reference_first_build": {
+      "delivered": true,
+      "stage": "deterministic",
+      "kind": "initial",
+      "action": "none",
+      "source_sha256": "0204a5b923e5ffb069815ccada4bf4a5ea39687ac52fb4e0dcc2fa59034a9471"
+    },
+    "raw_english_status": "ok",
+    "question": "",
+    "clauses": [
+      "The input is a text file with one path per line. Extract the filename from each path. Remove repeated names from that result, keeping the first occurrence"
+    ],
+    "correct_rank": null,
+    "checks_against_both_requests": {
+      "different-directories": {
+        "names-first": {
+          "pass_": true,
+          "exit": 0,
+          "observed": [
+            [
+              "a.txt"
+            ]
+          ],
+          "expected": [
+            [
+              "a.txt"
+            ]
+          ]
+        },
+        "paths-first": {
+          "pass_": false,
+          "exit": 0,
+          "observed": [
+            [
+              "a.txt"
+            ]
+          ],
+          "expected": [
+            [
+              "a.txt",
+              "a.txt"
+            ]
+          ]
+        }
+      },
+      "preserve-order": {
+        "names-first": {
+          "pass_": true,
+          "exit": 0,
+          "observed": [
+            [
+              "z.md",
+              "a.md",
+              "b.md"
+            ]
+          ],
+          "expected": [
+            [
+              "z.md",
+              "a.md",
+              "b.md"
+            ]
+          ]
+        },
+        "paths-first": {
+          "pass_": false,
+          "exit": 0,
+          "observed": [
+            [
+              "z.md",
+              "a.md",
+              "b.md"
+            ]
+          ],
+          "expected": [
+            [
+              "z.md",
+              "a.md",
+              "z.md",
+              "b.md"
+            ]
+          ]
+        }
+      },
+      "empty": {
+        "names-first": {
+          "pass_": true,
+          "exit": 0,
+          "observed": [
+            []
+          ],
+          "expected": [
+            []
+          ]
+        },
+        "paths-first": {
+          "pass_": true,
+          "exit": 0,
+          "observed": [
+            []
+          ],
+          "expected": [
+            []
+          ]
+        }
+      }
+    }
+  },
+  "paths-first": {
+    "reference_first_build": {
+      "delivered": true,
+      "stage": "deterministic",
+      "kind": "initial",
+      "action": "none",
+      "source_sha256": "0204a5b923e5ffb069815ccada4bf4a5ea39687ac52fb4e0dcc2fa59034a9471"
+    },
+    "raw_english_status": "ok",
+    "question": "",
+    "clauses": [
+      "The input is a text file with one path per line. Remove repeated paths, keeping the first occurrence. Extract the filename from each surviving path"
+    ],
+    "correct_rank": null,
+    "checks_against_both_requests": {
+      "different-directories": {
+        "names-first": {
+          "pass_": false,
+          "exit": 0,
+          "observed": [
+            [
+              "a.txt",
+              "a.txt"
+            ]
+          ],
+          "expected": [
+            [
+              "a.txt"
+            ]
+          ]
+        },
+        "paths-first": {
+          "pass_": true,
+          "exit": 0,
+          "observed": [
+            [
+              "a.txt",
+              "a.txt"
+            ]
+          ],
+          "expected": [
+            [
+              "a.txt",
+              "a.txt"
+            ]
+          ]
+        }
+      },
+      "preserve-order": {
+        "names-first": {
+          "pass_": false,
+          "exit": 0,
+          "observed": [
+            [
+              "z.md",
+              "a.md",
+              "z.md",
+              "b.md"
+            ]
+          ],
+          "expected": [
+            [
+              "z.md",
+              "a.md",
+              "b.md"
+            ]
+          ]
+        },
+        "paths-first": {
+          "pass_": true,
+          "exit": 0,
+          "observed": [
+            [
+              "z.md",
+              "a.md",
+              "z.md",
+              "b.md"
+            ]
+          ],
+          "expected": [
+            [
+              "z.md",
+              "a.md",
+              "z.md",
+              "b.md"
+            ]
+          ]
+        }
+      },
+      "empty": {
+        "names-first": {
+          "pass_": true,
+          "exit": 0,
+          "observed": [
+            []
+          ],
+          "expected": [
+            []
+          ]
+        },
+        "paths-first": {
+          "pass_": true,
+          "exit": 0,
+          "observed": [
+            []
+          ],
+          "expected": [
+            []
+          ]
+        }
+      }
+    }
+  }
+}
