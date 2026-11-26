@@ -1,0 +1,137 @@
+{
+  "milestone": "V5 H4a counterexample-guided refinement",
+  "slice": "Frozen study and public C++ preflight",
+  "freeze": "98d192136911eeb38bc2d4cf46a927ba5ed0fd0f",
+  "implementation": "6761f7889369ee0637e01342f97926e7f5e54139",
+  "run_relative_to_corpus": "experiments/v5-h4a-refinement-freeze-PjMbOCF3",
+  "task": {
+    "input": "ints",
+    "output": "int",
+    "aggregate": "count",
+    "predicate": "gt",
+    "threshold": "1",
+    "max_input_items": 64
+  },
+  "future_shared_budget": {
+    "candidate_visits_total": 16384,
+    "public_case_evaluations_total": 512,
+    "maximum_candidate_builds": 6,
+    "wall_ms_total": 120000
+  },
+  "public_inputs": {
+    "oracle_cases": 85,
+    "frozen_seed_examples": 5,
+    "combined_batch_examples": 89
+  },
+  "stock_preflights": {
+    "seed": {
+      "status": "candidate",
+      "candidate_visits": 770,
+      "ir_sha256": "49c004be13011c521a2d29376cbcbe3e68d12bf10d37711e1712d2c586d698e1",
+      "compiled_grade": {
+        "checks": 5,
+        "passed": 5
+      }
+    },
+    "supplied_witness": {
+      "status": "candidate",
+      "candidate_visits": 890,
+      "ir_sha256": "bd11154f958c5ddf97a7f648a335bb02bf8ff7b39ad27e7391fbf64d0b1a3d8b",
+      "compiled_grade": {
+        "checks": 89,
+        "passed": 89
+      }
+    },
+    "batch": {
+      "status": "candidate",
+      "candidate_visits": 890,
+      "ir_sha256": "bd11154f958c5ddf97a7f648a335bb02bf8ff7b39ad27e7391fbf64d0b1a3d8b",
+      "compiled_grade": {
+        "checks": 89,
+        "passed": 89
+      }
+    }
+  },
+  "witness": {
+    "input": [
+      "1"
+    ],
+    "output": "0",
+    "observed": "1",
+    "candidate_ir_sha256": "49c004be13011c521a2d29376cbcbe3e68d12bf10d37711e1712d2c586d698e1",
+    "interpreter_observation_reproduced": true,
+    "sandboxed_executable_confirmations": 2
+  },
+  "same_typed_ir_and_cpp_for_witness_and_batch": true,
+  "independent_freeze": {
+    "suite_sha256": "fadcaf04eeffb50cd19ccd2a025d24d77dffb355f9c9934d73aa3cb7f40b4de0",
+    "cases": 61,
+    "qualification": {
+      "correct_controls_accepted": 1,
+      "correct_controls_tested": 1,
+      "incorrect_controls_rejected": 2,
+      "incorrect_controls_tested": 2,
+      "planner_candidates_seen_or_scored_before_freeze": 0
+    },
+    "grades": [
+      {
+        "control": "independent_correct_reference",
+        "grade": {
+          "passed": 61,
+          "total": 61
+        },
+        "accepted": true
+      },
+      {
+        "control": "incorrect_threshold",
+        "grade": {
+          "passed": 17,
+          "total": 61
+        },
+        "accepted": false
+      },
+      {
+        "control": "incorrect_multiplicity",
+        "grade": {
+          "passed": 21,
+          "total": 61
+        },
+        "accepted": false
+      }
+    ]
+  },
+  "additional_controls": {
+    "contradictory_seed_rejected": true,
+    "out_of_range_wire_input_refused_before_output": true,
+    "targeted_regressions_passed": 3
+  },
+  "scope": "Native feasibility runs use public cases only. Each stock search had its ordinary per-invocation bound. The matched automatic loop and final independent scoring are pending.",
+  "evidence_sha256": {
+    "evidence.sha256": "8e3ee3fa659ba0ce4c99929aa78a18c3a5bb5d6595216bbfe5b7fed810613959",
+    "inputs.sha256": "f18b81aefe7cc79909be448a4e401dc9e1846b060d5bac2dfb7feeee1fa1be5a",
+    "implementation.sha256": "e36584e5219c72b81d2f1ba6d0c71f1548cf86c20e2599057d9b5fafb0af1193",
+    "command-protocol.txt": "1bed3a49e724a67cda800d2629dac7480a84c1b33cb2443e07f98a7079d429c8",
+    "public-suite.json": "41ab090835216043b8ffab16c0f03db845965773092ac0f09061e7201bff05dd",
+    "first-witness.json": "980e3512418cc2812fc5a94aa0bb33351865a876e5cfc3dd4379552a7063e85c",
+    "seed-search.json": "97e86c7c604a4f929b44fc94fa2145c3ca8ff3a8a7294900634a171a101821af",
+    "witness-search.json": "5c2b62d58135deb0c329184288e83aa011f2081a1819723668dfb4994d01977c",
+    "batch-search.json": "d859fbe986bf4e8ed51933a7cfb3e5bedbaf39703d978d4d14260f207477a7ad",
+    "witness-contract.json": "c728c2ad3a706ad1e37fcd5969a142a99eb687e048bb35bee1e9ef5a8adb1d6d",
+    "batch-contract.json": "27c1420ff9f0bdf109b0ffdddd299480fe92c17d075d74ffc7dea2fc726d2cba",
+    "evaluator-freeze.json": "2b634e1d5e7ddf34fd32487507769d90e40501a9b7485e1ea4b886b62b12ba94",
+    "tampered.stderr": "20fd04c52a254b1fd0914ae09d4ee7cd756c152cd3f0e72a805d19e61e92de4d",
+    "seed/overflow/stderr.log": "21fffc51f6e9947f4d34796894c72f6e5a44ba6967c907c0140c95c4045ead0d",
+    "seed/witness-1/output.json": "ee0ce7db9ce2f1d4d2e01f0e96d73fa2399a99d825d8a9898947539a8d8e1742",
+    "seed/witness-2/output.json": "ee0ce7db9ce2f1d4d2e01f0e96d73fa2399a99d825d8a9898947539a8d8e1742",
+    "seed/score.json": "5f647a5d2a341a0d67b62aaff54c04925482dcfead2c3bd5dc6218dd2cf08796",
+    "witness/score.json": "f724a38f188a183ac771a9df06ac1329711784039b7d10d217ebdb529c75d662",
+    "batch/score.json": "f724a38f188a183ac771a9df06ac1329711784039b7d10d217ebdb529c75d662",
+    "seed/program": "97347fe8f0f587bb1a51e5576ac866da9c27cf0d235e4e4bd0a25ba4df934bbd",
+    "witness/program": "a7f8cfd316916766d30589a8d025351feef44f4f85665043bc196a845526fb27",
+    "batch/program": "34d4df5ee5a96d9085a11c1e6b3e71b8f6b14da04244c3ac9d1365297b9e21a7",
+    "seed/algorithm.cpp": "9e84fc6c3ac8eae03924137b4641f1af8330bde7ef846da56d2b5478b64c8a60",
+    "witness/algorithm.cpp": "c5a5d4b21d248601fd0065803dcddc42539ef63d0e7a61746d6e34d38e955f74",
+    "batch/algorithm.cpp": "c5a5d4b21d248601fd0065803dcddc42539ef63d0e7a61746d6e34d38e955f74",
+    "ctest.log": "186a3cee6c8fa04574a17663bff69d09d18baab4a6adf74eb0edcefa19f9bf1d"
+  }
+}
