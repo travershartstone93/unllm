@@ -1,0 +1,67 @@
+{
+  "schema": "unllm.typed-state-development/1",
+  "tree": {
+    "header": "tree",
+    "owner": "Tree",
+    "events": [
+      {"event": "insert", "mode": "edit", "member": "insert", "request": "Insert", "response": "Ack", "obligation": "B1"},
+      {"event": "split", "mode": "edit", "member": "split", "request": "Split", "response": "Ack", "obligation": "B2"},
+      {"event": "layout", "mode": "observe", "member": "layout", "request": "Bounds", "response": "Layout", "obligation": "B8"}
+    ]
+  },
+  "credits": {
+    "header": "credits",
+    "owner": "Ledger",
+    "events": [
+      {"event": "allocate", "mode": "edit", "member": "credit", "request": "Credit", "response": "Balance", "obligation": "allocate"},
+      {"event": "balance", "mode": "observe", "member": "inspect", "request": "Account", "response": "Balance", "obligation": "balance"}
+    ]
+  },
+  "tree_wire_control": {
+    "input": [
+      {"event": "insert", "args": {"window": 1}},
+      {"event": "split", "args": {"target": 1, "added": 2, "axis": "x", "ratio": "5000"}},
+      {"event": "split", "args": {"target": 1, "added": 2, "axis": "x", "ratio": 5000, "extra": 0}},
+      {"event": "split", "args": {"target": 1, "added": 2, "axis": "x"}},
+      {"event": "split", "args": {"target": 1, "added": 2147483648, "axis": "x", "ratio": 5000}},
+      {"event": "split", "args": {"target": 1, "added": 2, "axis": "x", "ratio": 0}},
+      {"event": "split", "args": {"target": 1, "added": 2, "axis": "x", "ratio": 5000}},
+      {"event": "split", "args": {"target": 1, "added": 2, "axis": "x", "ratio": 5000}},
+      {"event": "remove", "args": {"window": 2}},
+      {"event": "layout", "args": {"x": 0, "y": 0, "w": 7, "h": 3}}
+    ],
+    "expected": [
+      {"ok": true, "value": {}},
+      {"ok": false, "error": "invalid_request"},
+      {"ok": false, "error": "invalid_request"},
+      {"ok": false, "error": "invalid_request"},
+      {"ok": false, "error": "invalid_request"},
+      {"ok": false, "error": "invalid_ratio"},
+      {"ok": true, "value": {}},
+      {"ok": false, "error": "duplicate_id"},
+      {"ok": false, "error": "unknown_event"},
+      {"ok": true, "value": {"tiles": [
+        {"window": 1, "x": 0, "y": 0, "w": 3, "h": 3},
+        {"window": 2, "x": 3, "y": 0, "w": 4, "h": 3}
+      ]}}
+    ]
+  },
+  "credit_control": {
+    "input": [
+      {"event": "allocate", "args": {"account": "east", "amount": 7}},
+      {"event": "balance", "args": {"account": "west"}},
+      {"event": "allocate", "args": {"account": "west", "amount": 4}},
+      {"event": "allocate", "args": {"account": "east", "amount": -3}},
+      {"event": "balance", "args": {"account": "east"}},
+      {"event": "balance", "args": {"account": "west"}}
+    ],
+    "expected": [
+      {"ok": true, "value": {"balance": 7}},
+      {"ok": true, "value": {"balance": 0}},
+      {"ok": true, "value": {"balance": 4}},
+      {"ok": false, "error": "invalid_amount"},
+      {"ok": true, "value": {"balance": 7}},
+      {"ok": true, "value": {"balance": 4}}
+    ]
+  }
+}
