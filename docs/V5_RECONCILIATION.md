@@ -91,8 +91,10 @@ The miner subsequently staged the versioned class interface. The package identif
 
 ```sh
 cmake --build build --target v5-fifo-transfer
-pkg="$CORPUS_ROOT/experiments/brick-miner/v5-queue-XXJ4LrOM/stage/package"
-pin=bcc2114ef5eb108ef5ec1e7a9d91699d10305c96da1ba1ed6d7318d5a2862b83
+pkg="$CORPUS_ROOT/experiments/brick-miner/v5-queue-XX9hlImk/stage/package"
+pin=b26709e391a033fe4a472b6aa94d37177848f73cc210fce73e258f54c08fe960
 run=$(mktemp -d "$CORPUS_ROOT/experiments/h1-object-replay-XXXXXXXX")
 build/native/v5-fifo-transfer "$pkg" "$pin" experiments/boilerplate/stress/v5/fifo_transfer.json "$run/projected" projected
 ```
+
+The final staged generation `b26709e391a033fe4a472b6aa94d37177848f73cc210fce73e258f54c08fe960` declares the class vocabulary and records the operations tested per value type. Main verified all 1,208 file pins and reran both projected controls. The integer queue matched 26 observations twice and the keyed latch matched 13 prefixes twice per process. The two executables, queue header and observed outputs matched the preceding generation byte for byte. Requiring concurrency or thread-affinity evidence excluded both candidates. This qualified existing implementation behavior and added zero published capabilities. [Final replay receipt](evidence/v5-h1/object.json)

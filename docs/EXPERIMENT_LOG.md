@@ -984,3 +984,5 @@ A separate keyed lifecycle reference passed all thirteen input prefixes on two s
 The retained unique FIFO passed 26 observations on two live queues, twice, through its emitted C++ header. The oracle rejected shared receiver state, ineffective cancellation and LIFO order. Class eligibility now constrains the header emitter at materialization. The three-provider package still has no class-interface qualification. [Protocol and results](V5_RECONCILIATION.md#h1-object-lifetime-and-class-admission)
 
 The four-provider successor qualified the same class through its distinct header interface. Main selected it using the pinned class/method projection and saw the identical header, executable and 26/26 observations twice. All three row controls remained reproducible. [Pinned object results](evidence/v5-h1/object.json)
+
+The final class-vocabulary package passed both projected lifecycle controls with identical artifacts and traces. These main-project checks exercise the integer queue and the per-call keyed latch. The miner separately qualified the string specialization. [Final package pin and replay](evidence/v5-h1/object.json)

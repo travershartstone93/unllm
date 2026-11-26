@@ -43,5 +43,24 @@
     "latch_prefixes": 13,
     "latch_invocations_per_prefix": 2,
     "other_row_transfers_preserved": 2
+  },
+  "final_replay": {
+    "package": "b26709e391a033fe4a472b6aa94d37177848f73cc210fce73e258f54c08fe960",
+    "raw": "v5-h1-object-final-mO62mRGy",
+    "checks_sha256": "cbf5a430a752cdebb5e66819eb782cbe47a681bc82934eb6f1f6299f868c4f9d",
+    "file_pins": 1208,
+    "fifo": {
+      "value_type": "integer",
+      "observations_per_run": 26,
+      "runs": 2,
+      "binary": "fdf15aa378607d200343c6d286770cebe93174dd9ea050b778609ea95c834859"
+    },
+    "latch": {
+      "prefixes": 13,
+      "calls_per_process": 2,
+      "binary": "4ce3072ee4200135e84c32d25689dc51bf2175a0724de29842624cd2bcd1c090"
+    },
+    "candidate_count_requiring_concurrency_or_thread_affinity": 0,
+    "newly_published_capabilities": 0
   }
 }
