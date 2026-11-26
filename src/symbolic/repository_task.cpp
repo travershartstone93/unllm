@@ -1,4 +1,5 @@
 #include "repository_task.h"
+#include "search_refinement.h"
 
 #include <algorithm>
 #include <cstdlib>
@@ -206,12 +207,20 @@ Json build_repository_task(const Json &spec, const fs::path &artifacts,
               required_text(deliverable, "path_under_artifacts") == "change.diff",
           "Use change.diff as the unified Git diff deliverable");
   required_text(deliverable, "verification");
-  const bool syntax_probe = issue.contains("probe");
+  std::string probe_kind;
+  Json composition_goal;
   auto anchor = schema_anchor(observed);
-  if (syntax_probe) {
+  if (issue.contains("probe")) {
     const auto probe = issue["probe"];
-    fields_only(probe, {"kind", "source_anchor"});
-    require(required_text(probe, "kind") == "cpp_syntax", "Unsupported maintenance probe");
+    probe_kind = required_text(probe, "kind");
+    if (probe_kind == "algorithm_composition") {
+      fields_only(probe, {"kind", "source_anchor", "contract"});
+      composition_goal = probe["contract"];
+      require(composition_goal.is_object(), "Algorithm composition requires a typed witness contract");
+    } else {
+      fields_only(probe, {"kind", "source_anchor"});
+      require(probe_kind == "cpp_syntax", "Unsupported maintenance probe");
+    }
     anchor = required_text(probe, "source_anchor");
     require(anchor.size() <= 200 && anchor.find('\n') == std::string::npos &&
                 anchor.find('\r') == std::string::npos,
@@ -255,7 +264,7 @@ Json build_repository_task(const Json &spec, const fs::path &artifacts,
     out.set("text", Json::string(diagnostic));
     return out;
   };
-  if (!syntax_probe)
+  if (probe_kind.empty())
     return status("unsupported", "missing_semantic_patch_constructor",
                   "Native maintenance can apply a bounded compiler insertion but cannot construct this behavioral change");
   if (paths.size() != 1)
@@ -267,13 +276,27 @@ Json build_repository_task(const Json &spec, const fs::path &artifacts,
               (source.extension() == ".cpp" || source.extension() == ".cc") &&
               fs::canonical(source) == source && fs::is_regular_file(source),
           "Compiler maintenance requires a regular tracked C++ translation unit");
-  require(read_file(source, 512 * 1024) == original, "Working translation unit differs from its pinned blob");
-  const auto initial = syntax(repo, source, source, deadline);
-  out.set("compiler_initial_exit", Json::number(initial.exit_code));
-  const auto fixed = repair(original, initial, source);
-  if (!fixed)
-    return status("unsupported", "no_single_safe_compiler_insertion",
-                  "Compiler provided no unambiguous supported insertion");
+  require(read_file(source, 512 * 1024) == original,
+          "Working translation unit differs from its pinned blob");
+  std::optional<std::string> fixed;
+  if (probe_kind == "algorithm_composition") {
+    require(path == "experiments/algorithm_ir/search.cpp",
+            "Algorithm composition requires the native search translation unit");
+    auto evidence = Json::object();
+    fixed = refine_search_composition(composition_goal, repo, source, original,
+                                      deadline, evidence);
+    out.set("repair_evidence", evidence);
+    if (!fixed)
+      return status("unsupported", "no_supported_composition",
+                    "The search trace did not justify an admissible composition edit");
+  } else {
+    const auto initial = syntax(repo, source, source, deadline);
+    out.set("compiler_initial_exit", Json::number(initial.exit_code));
+    fixed = repair(original, initial, source);
+    if (!fixed)
+      return status("unsupported", "no_single_safe_compiler_insertion",
+                    "Compiler provided no unambiguous supported insertion");
+  }
 
   const auto job = create_job(artifacts, repo);
   write_file(job / "before.cpp", original);
@@ -295,6 +318,9 @@ Json build_repository_task(const Json &spec, const fs::path &artifacts,
   out.set("patch_sha256", Json::string(sha256(patch)));
   out.set("patch_path", Json::string(target.string()));
   out.set("normal_build_verified", Json::boolean(false));
+  if (probe_kind == "algorithm_composition")
+    return status("candidate", "search_composition_emitted",
+                  "Search candidate emitted for normal build and independent review");
   return status("candidate", "compiler_insertion_emitted",
                 "Compiler candidate emitted for normal build and independent review");
 }
