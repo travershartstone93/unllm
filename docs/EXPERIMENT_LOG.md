@@ -1156,3 +1156,7 @@ The emitted dashboard rendered CPU, memory and GPU temperature with seven live G
 ### V5 H4 Stage 4 portable tiling-tree oracle
 
 Five transcripts were frozen before the reference was written. The C++20 reference passed all 63 commands with GCC and Clang. The checker found all nine buildable defects, including uncovered area and overlapping rectangles. The binary and receipt reproduced, and all seven targeted regressions passed. These development checks are ready for the construction transfer trial. [Results and replay](V5_RECONCILIATION.md#h4-stage-4-portable-tiling-tree-oracle)
+
+### V5 H4 Stage 4 tiling-tree construction baseline
+
+The ordinary CLI rejected the application goal at decoder admission. Its behavior decoder also refused recursive state and the split effect on a flat topology. The H2 search rejected the event count and separately refused the split and layout signatures. Both positive controls built. The tiling goal reached no provider search or executable check. Eight regressions passed. [Results](V5_RECONCILIATION.md#h4-stage-4-tiling-tree-construction-baseline)

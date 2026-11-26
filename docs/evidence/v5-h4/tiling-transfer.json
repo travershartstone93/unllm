@@ -1,0 +1,99 @@
+{
+  "milestone": "V5 H4 Stage 4",
+  "slice": "Tiling-tree construction baseline",
+  "inputs_and_construction_revision": "a918ee0cc04213d60a7b77f71b968fdf641cf24a",
+  "roadmap": {
+    "revision": "e9a324a3418dd7f4cc7f5addc2935fa1c31c18c6",
+    "sha256": "81dbee3420108858d05ffbb4996b3a1b465501c1e2b0f5dc6371fb5468332e34"
+  },
+  "run_relative_to_corpus": "experiments/v5-h4-tiling-intake-BhrwPOa4",
+  "application_goal_sha256": "15c5d09684036cb73d7f9fb95d43389d5b2b83d0a69bf15314a633bda906456b",
+  "staged_state_catalog_sha256": "d352c5d8330ba8db3a4331093009fb0225880921444f100d40620e71773e7d8e",
+  "state_runtime_sha256": "f5778b4c466f94027166e79792cc0ff7de4bf8398e38aee98a3d9aa6a98a1c0d",
+  "results": {
+    "source_citations_located": 10,
+    "source_check_admitted": false,
+    "ordinary_status": "unsupported",
+    "ordinary_cli_exit": 0,
+    "ordinary_diagnostic": "Unknown field: artifact",
+    "behaviour_recursive_state": "Invalid initial state: topology",
+    "behaviour_flattened_state_split": "Unknown effect or incompatible state",
+    "h2_full_event_list": "Expected five typed events",
+    "h2_compatible_count_and_signature_controls": "Unknown signature or duplicate event ID",
+    "tiling_sources_emitted": 0,
+    "tiling_executables_emitted": 0,
+    "tiling_checks_reached": 0,
+    "runtime_model_calls_observed": 0,
+    "stream_control_executable_sha256": "fbaff9cc8e8a5c62fc02721c1ea0f46b4f79e89af8e8cbcd8d34d06293683846",
+    "stream_control_expected_and_actual_sum": 5,
+    "queue_control_visited": 3888,
+    "queue_control_surviving_policies": 1,
+    "queue_control_public_traces_passed": 5,
+    "queue_control_matches_prior_executable": true,
+    "repeated_incumbent_probes_match": true,
+    "targeted_regressions_passed": 8
+  },
+  "evidence_indexes": {
+    "files": {
+      "name": "evidence.sha256",
+      "sha256": "d7262b496380e47aaffde87f808500d999e29011adebaaba56b5c1859d640b7b"
+    },
+    "inputs": {
+      "name": "inputs.sha256",
+      "sha256": "d39ea78597dc62b56595b1285c582894c4a62d14c2d4dde1b3069a58f7d57834"
+    },
+    "entrypoints": {
+      "name": "entrypoints.sha256",
+      "sha256": "550228fc9f600ad80e4410df83999ad1d3883eb619a91ed1928b2c3ec537e2f3"
+    },
+    "entrypoint_sources": {
+      "name": "entrypoint-sources.sha256",
+      "sha256": "83a6e2b10e4b2bb642ec090421b149e9a2603317123055cbd5ae88ba127963a9"
+    },
+    "protocol": {
+      "name": "protocol.txt",
+      "sha256": "8fa28569d3b1accc7f73fdebf5a8b3788161cfe2d60b2f2bd4b493664ee014e1"
+    },
+    "citations": {
+      "name": "citation-check.json",
+      "sha256": "6fd79c8b205f64d0d0281abedfb3462e1e6bfc9310ed4c0419c7a0cc3ca12fb7"
+    },
+    "ordinary_cli": {
+      "name": "cli-application-goal/reply.json",
+      "sha256": "6a31d0a3275cdd9feff80b4e7745ccd4dc7a22f52775949d45412863112fd5a9"
+    },
+    "recursive_state": {
+      "name": "cli-recursive_state/reply.json",
+      "sha256": "81045037cd15169482190ff3fcf9b8c79d4ceb8b7a9ad925b6785ea8b673e734"
+    },
+    "flat_state_effect": {
+      "name": "cli-flat_state_split/reply.json",
+      "sha256": "b06481644c4d3e4a62f4372c669fc8be5774a2205bfcc68fb5c0de8dab6a23b1"
+    },
+    "stream_control": {
+      "name": "cli-stream-control/reply.json",
+      "sha256": "ca98a8e1e8158c738ff04b77972cf287a824df16bb08b6b2630e233967441be3"
+    },
+    "state_event_count": {
+      "name": "state-full_event_shape/decision.json",
+      "sha256": "241001695eb07d63acc7faecf673c3ea08d74a5a8bd7dfcb9960988b97d4620c"
+    },
+    "state_split_signature": {
+      "name": "state-tuple-signature-probe/decision.json",
+      "sha256": "11ec84583d2da23a5eb31f1ceace3eb284a82bd280966933a71cc52e6a00410e"
+    },
+    "state_layout_signature": {
+      "name": "state-rectangle-signature-probe/decision.json",
+      "sha256": "7b986527a90f0092b83fcda4f1db173625c7c8e0e396c9f843a4d3b674af3683"
+    },
+    "queue_control": {
+      "name": "state-queue-control/decision.json",
+      "sha256": "231f9fdccf04093a36c125197f8f49a8bb1a618f623d63ba8c2534731af2193d"
+    },
+    "regressions": {
+      "name": "ctest.log",
+      "sha256": "d4a9e1aed1bb8ec01c2fd7eed128ba5b73d29eebfe0498238fc0155e6ff1b904"
+    }
+  },
+  "scope": "Fixed development goal through the ordinary native CLI and the H2 state-search pilot. The transfer stops at goal admission before goal-specific provider resolution. Diagnostic shapes probe individual boundaries."
+}
