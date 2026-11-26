@@ -1241,6 +1241,10 @@ On six independently written creation intents, the guided arm confirmed four and
 
 Four correct supplied drafts passed 26/26 independent checks after explicit approval and ordinary CLI construction. Both drafts with unresolved or unsupported requirements blocked export, and all four stale approvals were rejected. Two deliberately wrong mappings passed review and built. Neither passed independent behavioral acceptance. The next pilot applies a typed guided answer to an open field and checks it through the same review. [Results and controls](V5_RECONCILIATION.md#h5b-typed-draft-review-and-approval)
 
+### V5 H5b typed guided answer
+
+All three independently authored drafts matched their clean controls after one typed answer. Each arm delivered two approved C++ programs and passed 13/13 independent behavior checks. The third case retained an unrelated unresolved obligation and stayed blocked under affirmative approval. Seventeen public controls passed, including stale answers and preservation of a requested cadence beyond the backend limit. Next, test one conditional follow-up and the effect of changing its parent decision. [Results and controls](V5_RECONCILIATION.md#h5b-typed-guided-answer)
+
 ### V5 H5 P7 maintenance routing and old-catalog rerun
 
 The ordinary CLI found the public seeded source fault, searched the pinned 84-component view and emitted the same native compiler repair twice. The first diff passed the normal build, both protected CTests, six independent runtime probes and GPT review. The buildable faulty control failed three probes. The separate rerun of the original dashboard issue reached source inspection and lookup but could not construct a behavioral patch. Both the original and the rerun scored 0/1. The active catalog still has the old pin, so H6 has no promoted pair. [Evidence and replay](V5_RECONCILIATION.md#h5-p7-maintenance-routing-and-old-catalog-rerun)

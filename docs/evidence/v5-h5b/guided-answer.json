@@ -1,0 +1,126 @@
+{
+  "schema": "unllm.v5.h5b.guided-answer/1",
+  "implementation_revision": "3164d179b5fbc3162655c3015ccdbf1ab5f9561f",
+  "run_relative_to_corpus": "experiments/v5-h5b-guidance-Kcb5Lb84",
+  "public_evidence_manifest_sha256": "7fe10f9bdfa12810833508233556d2f1552e66d9780eb9989898551ab901e812",
+  "command_protocol_sha256": "aa8b031208d562a02a8e871c57f3fdf7b39daf16de92a9a836ace9657e3642e2",
+  "question_registry_sha256": "d040abff73262778813436cf52a21aac30d258610afb96a3e3c43a9aa523cb03",
+  "design": {
+    "open_fields": [
+      "cadence_ms",
+      "reduce"
+    ],
+    "inputs": "supplied partial draft and one explicit answer",
+    "scope": "one applicable question",
+    "answer_pin": "current canonical review, descriptor and obligation",
+    "validation": "apply typed update to a copy and run the same full draft review",
+    "approval": "separate explicit approval required",
+    "production_enabled": false
+  },
+  "public": {
+    "controls": [
+      "skipped skipped",
+      "custom unresolved_custom",
+      "bad-enum invalid_answer",
+      "bad-unit invalid_answer",
+      "fractional invalid_answer",
+      "zero invalid_answer",
+      "injected invalid_answer",
+      "stale-draft invalid_answer",
+      "stale-descriptor invalid_answer",
+      "above-provider answered",
+      "residual answered",
+      "occupied question_inapplicable",
+      "complete no_question",
+      "answered-replay unexpected_answer",
+      "duplicate invalid_draft",
+      "profile-write invalid_draft",
+      "multiple multiple_questions"
+    ],
+    "delta_clean_review_and_approval_matches": 2,
+    "guided_answer_repeat_byte_identical": 2,
+    "approved_and_clean_ordinary_builds": 4,
+    "runtime_witnesses_passed": 4,
+    "approved_and_clean_source_match_for_both_profiles": true,
+    "preserved_out_of_backend_range_without_approval": true,
+    "retained_unrelated_blocker_refused_approval": true,
+    "frozen_goals": {
+      "interval": "5b696b28496ec03ffdd8c70da42a0be2bbe1330d91865f247c0a7054f5f61bc4",
+      "dashboard": "d78902970e7196ebd6bb2e1c83cf492c5e36a14ce83d3242b6d387dbea67b661"
+    },
+    "traced_inet_calls": 0,
+    "traced_ace_execs": 0,
+    "runtime_generative_model_calls": 0
+  },
+  "independent": {
+    "receipt_relative_to_corpus": "experiments/v5-h5b-guided-independent-score-SVCEkXuqRK9R.json",
+    "receipt_sha256": "bf10eacacbed183388fdf5f2d6106c0e3ac90fcd7a83cf163717bc54388fde98",
+    "suite_sha256": "6ce20a5e478ff71ad98b77c3e6e27de7f728a4138e8a635f77cc00e34a4956a4",
+    "runner_sha256": "83a8f64b6dc56013b7ad5bc4de97adb5cbd8d4eb1cf86b4a290c9ba7bc7f598b",
+    "coverage": {
+      "partial_drafts": 3,
+      "independently_constructed_clean_drafts": 3,
+      "positive_pairs": 2,
+      "pairs_with_independent_remaining_blocker": 1,
+      "issued_single_questions": 3,
+      "submitted_answers": 3,
+      "answered_decisions": 3
+    },
+    "integrity": {
+      "question_answer_and_descriptor_digest_checks_passed": 3,
+      "prior_review_digest_binding_verified": 3,
+      "expected_origin_attached": 3,
+      "unchanged_fields_preserved": 3,
+      "canonical_answered_draft_equals_independent_clean_draft": 3,
+      "full_answered_and_clean_review_object_and_sha256_matches": 3,
+      "ordinary_review_of_revised_draft_also_matches": 3,
+      "canonical_frozen_goal_and_digest_verified_for_all_four_approvals": true,
+      "source_or_goal_mutations_for_scoring": 0
+    },
+    "transfer": {
+      "clean": {
+        "review_ready": 2,
+        "approved": 2,
+        "ordinary_builds": 2,
+        "behaviors_accepted": 2,
+        "cases_passed": 13,
+        "cases_run": 13
+      },
+      "guided": {
+        "review_ready": 2,
+        "approved": 2,
+        "ordinary_builds": 2,
+        "behaviors_accepted": 2,
+        "cases_passed": 13,
+        "cases_run": 13
+      },
+      "positive_native_frozen_goals_byte_identical_by_pair": 2,
+      "positive_emitted_sources_byte_identical_by_pair": 2,
+      "dashboard_delivered_executables_byte_identical": true,
+      "interval_evaluator_adapted_executables_byte_identical": true
+    },
+    "blocker_control": {
+      "answers_applied": 1,
+      "unrelated_unresolved_obligations_preserved": 1,
+      "clean_approval_status": "blocked",
+      "guided_approval_status": "blocked",
+      "frozen_goals": 0,
+      "ordinary_builds": 0,
+      "execution_checks": 0
+    },
+    "independent_behavior_controls": {
+      "dashboard_private_scripts": 12,
+      "alternative_cadence_detected": true,
+      "interval_private_expected_return_values": 1,
+      "alternative_result_shape_detected": true
+    },
+    "expected_status_discrepancies": 0,
+    "unaided_english_credit": 0
+  },
+  "regressions": {
+    "executed": 9,
+    "passed": 9,
+    "prior_draft_receipts_byte_identical": 5
+  },
+  "next": "Exercise a conditional follow-up and verify answer inactivity when its parent decision changes."
+}
