@@ -29,7 +29,7 @@ V5 governs both checkouts. The old grounded plan supplies regressions, discovere
 1. **H0/H1.** Keep the report baseline isolated. The first transfer below exercises staged compact lookup from the main project with typed ports, a required evidence-backed property, a missing-property control and a mismatched generation. Reuse the miner's schemas and existing planner/emitters.
 2. **H1, Track A.** The miner owns the approved registry-to-job pilot, scheduler recovery, broader qualification, and the H1a/H1b enrichment ledger. Main verifies the contract-to-provider join and independent transfer. Production activation needs its own review.
 3. **H5a/H5b foundation, Track B.** Freeze the general goal validator and guided decision interface on development families. Compare formal input, assisted interpretation and unaided fresh English separately. Track D shares the goal interface for future project revisions. Track E owns held-out scoring and oracle negatives.
-4. H3 verified the multi-file gzip application and the scoped PCRE2 build conflict. The next H3a slice uses compiler dependency files to rebuild only the translation units affected by a transitive header edit. Compare the incremental manifest, executable and behavior with a clean rebuild. [H3 assembly](#h3-multi-file-assembly-and-resource-ownership) · [Scoped settings](#h3-translation-unit-settings-and-link-audits) · [V5 exit gates](UNLLM_MASTER_PLAN_V5.md#8-implementation-milestones-and-exit-criteria)
+4. H3a verified incremental compilation when a transitive header changes, including recovery from missing or damaged objects. Next, persist the staging ledger across a forced process interruption. Resume only against the matching inputs and rules, preserve the last accepted generation, and compare the resumed build with a clean one. [Incremental build result](#h3a-incremental-compilation-and-object-recovery) · [V5 exit gates](UNLLM_MASTER_PLAN_V5.md#8-implementation-milestones-and-exit-criteria)
 
 ### H1 consumer result
 
@@ -526,4 +526,31 @@ pin=162704a6d532a566f4c9bef717a1700399bb25ec2db86b4e83f2cb4c05999cdf
 cmake --build build --target v5-settings-trial
 run=$(mktemp -d "$exp/h3-settings-replay-XXXXXXXX")
 build/native/v5-settings-trial "$pkg" "$pin" "$run/trial"
+```
+
+### H3a incremental compilation and object recovery
+
+The experiment starts from the verified five-unit H3 PCRE2 application and checks the frozen receipt and source pins. GCC discovers the transitive include paths under each unit's actual compile settings. The ledger keys each object on the digests of those files, the compiler command and the recorded toolchain and package context. It also verifies the object bytes before reusing them. The build rescans dependencies and relinks in each generation.
+
+The revision adds a capacity trim to the shared PCRE2 helper in a private source generation. It preserves the public declarations, expected behavior and source file timestamps. Two translation units include that helper indirectly.
+
+| Build | Recompiled units | Result |
+|---|---:|---|
+| Original, cold | 5 | Reproduced the archived H3 executable |
+| Original, unchanged rebuild | 0 | Reused all five objects and reproduced the original manifest and executable |
+| Revised transitive header | 2 | Recompiled the two PCRE2 consumers and reused the other three objects |
+| Revised, clean | 5 | Matched the incremental manifest, object digests, executable and behavior |
+| Revised, damaged cache | 2 | Rebuilt one corrupted object and one missing object and reproduced the revised build |
+
+The revised executable differs from the original. All six file checks with 799 records passed in each generation. A deliberately invalid header failed at the expected compiler assertion. The failed generation published no executable or manifest, and the previous verified manifest and executable kept their exact bytes. Independent repetition reproduced the normalized manifests, executables and action receipt. Seven targeted regressions and the archived H3 settings receipt passed. This slice uses one local GCC fixture and exercises reuse within a single experiment. Resuming an interrupted build across processes is the next control. [Results and evidence pins](evidence/v5-h3/incremental-objects.json)
+
+Replay from the main checkout with the source tree retained by the prior H3 settings trial.
+
+```sh
+exp="$CORPUS_ROOT/experiments"
+origin="$exp/v5-h3-settings-p5RjAMRo/first"
+pin=54511af20200c16eb37fa1d748d5b597d1c57223fa47a4d31208142b8a525a38
+cmake --build build --target v5-incremental-trial
+run=$(mktemp -d "$exp/h3a-incremental-replay-XXXXXXXX")
+build/native/v5-incremental-trial "$origin" "$pin" "$run/trial"
 ```

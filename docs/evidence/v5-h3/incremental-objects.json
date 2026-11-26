@@ -1,0 +1,165 @@
+{
+  "milestone": "V5 H3a",
+  "slice": "Content-based reuse after a transitive C++ header edit",
+  "implementation": "4299b3a0046627e7cc7c36aa2db6238a18832265",
+  "trial_executable_sha256": "55ecf00eb560b526092337f60344e66e5d68742b1c65da6edbfaba8e2b6d5557",
+  "run_relative_to_corpus": "experiments/v5-h3a-incremental-5wZmZJD2",
+  "admitted_h3_receipt_sha256": "54511af20200c16eb37fa1d748d5b597d1c57223fa47a4d31208142b8a525a38",
+  "evidence_indexes": {
+    "files": {
+      "name": "evidence.sha256",
+      "sha256": "9e12197b7b6b863be13270a6d9d602732a46d6d6f56ae77da77d99b04bd9cc5b"
+    },
+    "binaries": {
+      "name": "binaries.sha256",
+      "sha256": "cfba2eb35fd7e00017c542d34c9f772e23f1a57484ac09b7984eb82ff37af5ab"
+    }
+  },
+  "results": {
+    "original_compiles": 5,
+    "unchanged_compiles": 0,
+    "edited_compiles": 2,
+    "clean_compiles": 5,
+    "damaged_cache_compiles": 2,
+    "dependency_scans_per_successful_build": 5,
+    "file_checks_per_build": 6,
+    "records_per_build": 799,
+    "compile_failure_preserved_generation": true,
+    "revised_incremental_matches_clean": true,
+    "normalized_results_match_three_runs": true,
+    "protected_ctest_passed": 7,
+    "h3_settings_receipt_identical": true
+  },
+  "depfile_inputs_per_unit": {
+    "app.o": 442,
+    "step_0.o": 258,
+    "step_1.o": 242,
+    "step_2.o": 242,
+    "step_3.o": 258
+  },
+  "observations": {
+    "actions": {
+      "base": {
+        "app.cpp": {
+          "action": "compiled",
+          "reason": "cold"
+        },
+        "step_0.cpp": {
+          "action": "compiled",
+          "reason": "cold"
+        },
+        "step_1.cpp": {
+          "action": "compiled",
+          "reason": "cold"
+        },
+        "step_2.cpp": {
+          "action": "compiled",
+          "reason": "cold"
+        },
+        "step_3.cpp": {
+          "action": "compiled",
+          "reason": "cold"
+        }
+      },
+      "clean": {
+        "app.cpp": {
+          "action": "compiled",
+          "reason": "cold"
+        },
+        "step_0.cpp": {
+          "action": "compiled",
+          "reason": "cold"
+        },
+        "step_1.cpp": {
+          "action": "compiled",
+          "reason": "cold"
+        },
+        "step_2.cpp": {
+          "action": "compiled",
+          "reason": "cold"
+        },
+        "step_3.cpp": {
+          "action": "compiled",
+          "reason": "cold"
+        }
+      },
+      "incremental": {
+        "app.cpp": {
+          "action": "reused",
+          "reason": "verified_inputs_and_object"
+        },
+        "step_0.cpp": {
+          "action": "reused",
+          "reason": "verified_inputs_and_object"
+        },
+        "step_1.cpp": {
+          "action": "compiled",
+          "reason": "inputs_changed"
+        },
+        "step_2.cpp": {
+          "action": "compiled",
+          "reason": "inputs_changed"
+        },
+        "step_3.cpp": {
+          "action": "reused",
+          "reason": "verified_inputs_and_object"
+        }
+      },
+      "recovered": {
+        "app.cpp": {
+          "action": "reused",
+          "reason": "verified_inputs_and_object"
+        },
+        "step_0.cpp": {
+          "action": "reused",
+          "reason": "verified_inputs_and_object"
+        },
+        "step_1.cpp": {
+          "action": "compiled",
+          "reason": "object_digest_mismatch"
+        },
+        "step_2.cpp": {
+          "action": "compiled",
+          "reason": "object_missing"
+        },
+        "step_3.cpp": {
+          "action": "reused",
+          "reason": "verified_inputs_and_object"
+        }
+      },
+      "unchanged": {
+        "app.cpp": {
+          "action": "reused",
+          "reason": "verified_inputs_and_object"
+        },
+        "step_0.cpp": {
+          "action": "reused",
+          "reason": "verified_inputs_and_object"
+        },
+        "step_1.cpp": {
+          "action": "reused",
+          "reason": "verified_inputs_and_object"
+        },
+        "step_2.cpp": {
+          "action": "reused",
+          "reason": "verified_inputs_and_object"
+        },
+        "step_3.cpp": {
+          "action": "reused",
+          "reason": "verified_inputs_and_object"
+        }
+      }
+    },
+    "base_binary_sha256": "d78f1da6f1ddf7a52b1d69bfd33c067f5f7f207a876fa5b7c5c3618dedd3d03c",
+    "failed_compile_preserved_accepted_generation": true,
+    "independent_file_checks_per_build": 6,
+    "mtime_preserved": true,
+    "reference_sha256": "54511af20200c16eb37fa1d748d5b597d1c57223fa47a4d31208142b8a525a38",
+    "revised_binary_sha256": "e1eab957975ed08f04467424edd85be8298ba44f44611c686718be37650d83bc",
+    "unchanged_manifest_sha256": "213c2eec81903bfb805dd377599a59b486869a3475cfc4c9e6f0463d1d8db9b5",
+    "updated_manifest_sha256": "a4da40fc556a91d94144b1efb81e60bc4a679ed847a41a639f3664d4be9621dc"
+  },
+  "revision": "Add shrink_to_fit to the transitive helper in a private source tree. Preserve timestamps, public declarations and frozen behavior.",
+  "evidence_authorship": "Public development fixture and separate ASCII scanner from the H2b/H3 PCRE2 trial.",
+  "scope": "One local Linux GCC fixture. The ledger rescans includes and always relinks. Reuse is tested within one experiment process. Persistent interrupted-job recovery is the next slice."
+}
