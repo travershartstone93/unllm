@@ -1,6 +1,7 @@
 // Controlled retrieval arms for fixed behavioral goals. Natural-language
 // phrases affect retrieval only; emitted programs still face the same checks.
 #include "package_record.h"
+#include "port_reachability.h"
 #include "pinned_database.h"
 #include "sequence_domain.h"
 #include "transfer_support.h"
@@ -25,24 +26,9 @@ Json array(const Names &names) {
     result.push(Json::string(id));
   return result;
 }
-struct Edge {
-  std::string id, from, to;
-};
-Names reachable(const std::vector<Edge> &edges, std::string seed,
-                bool backward) {
-  Names ports{seed};
-  size_t before;
-  do {
-    before = ports.size();
-    for (const auto &edge : edges)
-      if (ports.contains(backward ? edge.to : edge.from))
-        ports.insert(backward ? edge.from : edge.to);
-  } while (ports.size() != before);
-  return ports;
-}
-Names route_check(const fs::path &dir, const std::vector<Edge> &edges) {
-  auto forward = reachable(edges, "in:text/plain", false),
-       backward = reachable(edges, "out:text/plain", true);
+Names route_check(const fs::path &dir, const std::vector<PortEdge> &edges) {
+  auto forward = reachable_ports(edges, "in:text/plain", false),
+       backward = reachable_ports(edges, "out:text/plain", true);
   Names native;
   std::ostringstream facts;
   for (const auto &e : edges) {
@@ -160,9 +146,9 @@ int main(int argc, char **argv) try {
       if (row["effect"].text() == title && eligible.contains(row["id"].text()))
         r1.insert(row["id"].text());
   }
-  std::vector<Edge> edges;
+  std::vector<PortEdge> edges;
   for (auto row : catalog["providers"].items()) {
-    Edge e{required_text(row, "id"), required_text(row, "from"),
+    PortEdge e{required_text(row, "id"), required_text(row, "from"),
            required_text(row, "to")};
     if (e.id == excluded)
       continue;

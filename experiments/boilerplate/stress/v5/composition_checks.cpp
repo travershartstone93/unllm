@@ -73,6 +73,92 @@ void check_writer_choices() {
   }
   check(rejected, "Accepted a complete plan terminating at another writer");
 }
+void check_backward_writer_choices() {
+  const auto providers = Json::parse(R"([
+    {"id":"numeric","from":"numbers","to":"out:format"},
+    {"id":"save","from":"bytes","to":"out:format"},
+    {"id":"finish","from":"chunks","to":"bytes"},
+    {"id":"cycle","from":"bytes","to":"chunks"},
+    {"id":"start","from":"records","to":"chunks"},
+    {"id":"count","from":"records","to":"numbers","effect":"count"}])");
+  const auto full = Json::parse(R"({"status":"complete","typed_gaps":[],
+    "plan":{"steps":[{"provider":"save","from":"bytes","to":"out:format"}]}})");
+  auto test = [&](size_t budget, const std::string &exclude, bool allow_build,
+                  std::string expected_status, size_t expected_calls) {
+    auto report = Json::object();
+    size_t calls = 0;
+    auto plan = plan_writers(
+        providers, "format", "numeric", exclude, budget, report,
+        [&](size_t, const std::string &id) {
+          ++calls;
+          check(id == "save", "Unrequested effect treated as an adapter");
+          if (allow_build)
+            return full;
+          return Json::parse(R"({"status":"partial","typed_gaps":[{}]})");
+        },
+        "records");
+    check(calls == expected_calls &&
+              report["writer_attempts"].at(0)["status"].text() ==
+                  "unreachable_writer_input" &&
+              (plan.null() ? report["status"].text() : plan["status"].text()) ==
+                  expected_status,
+          "Unexpected backward writer decision");
+  };
+  test(1, "", true, "writer_budget_exhausted", 0);
+  test(2, "", true, "complete", 1);
+  test(2, "start", true, "wiring_incomplete", 0);
+  test(2, "", false, "wiring_incomplete", 1);
+  auto alternatives = providers.clone();
+  alternatives.push(
+      Json::parse(R"({"id":"other_save","from":"bytes","to":"out:format"})"));
+  auto report = Json::object();
+  auto plan = plan_writers(
+      alternatives, "format", "numeric", "", 3, report,
+      [&](size_t, const std::string &id) {
+        if (id == "save")
+          return Json::parse(R"({"status":"partial","typed_gaps":[{}]})");
+        check(id == "other_save", "Wrong alternative writer");
+        auto result = full.clone();
+        result["plan"]["steps"].at(0).set("provider", Json::string(id));
+        return result;
+      },
+      "records");
+  check(plan["status"].text() == "complete" &&
+            report["writer_attempts"].size() == 3,
+        "A failed concrete writer excluded its same-port alternative");
+}
+void check_small_port_graphs() {
+  constexpr int n = 4;
+  const std::string ports[n]{"a", "b", "c", "d"};
+  // Every directed graph on four ports without self-loops. The separate
+  // all-pairs reference includes the zero-hop route at every port.
+  for (unsigned mask = 0; mask < (1u << (n * (n - 1))); ++mask) {
+    std::vector<PortEdge> edges;
+    bool path[n][n]{};
+    unsigned bit = 1;
+    for (int from = 0; from < n; ++from) {
+      path[from][from] = true;
+      for (int to = 0; to < n; ++to) {
+        if (from == to) continue;
+        if (mask & bit) {
+          edges.push_back({"", ports[from], ports[to]});
+          path[from][to] = true;
+        }
+        bit <<= 1;
+      }
+    }
+    for (int via = 0; via < n; ++via)
+      for (int from = 0; from < n; ++from)
+        for (int to = 0; to < n; ++to)
+          path[from][to] |= path[from][via] && path[via][to];
+    for (int to = 0; to < n; ++to) {
+      const auto predecessors = reachable_ports(edges, ports[to], true);
+      for (int from = 0; from < n; ++from)
+        check(predecessors.contains(ports[from]) == path[from][to],
+              "Backward port search disagrees with all-pairs reference");
+    }
+  }
+}
 void check_evidence_scope() {
   auto input = Json::parse(R"([["x","x"]])");
   auto expected = Json::parse(R"([["x"]])");
@@ -116,6 +202,8 @@ int main(int argc, char **argv) try {
   if (argc == 2 && std::string_view(argv[1]) == "--probe")
     return serve_operations({reverse_records, unique_records});
   check_writer_choices();
+  check_backward_writer_choices();
+  check_small_port_graphs();
   check_evidence_scope();
   check(default_sequence_budget(5, 3) == 256 &&
             default_sequence_budget(6, 2) == 256 &&

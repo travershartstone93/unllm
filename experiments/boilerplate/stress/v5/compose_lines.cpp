@@ -142,7 +142,8 @@ Json operations(const Json &path, const Json &pool, Json &selected) {
 }
 int build(const fs::path &bin, const fs::path &pkg, const fs::path &dir,
           const Json &pool, const Examples &examples,
-          const SearchOptions &options, const Json &delivery, Json &report) {
+          const SearchOptions &options, const Json &delivery,
+          bool backward_writers, Json &report) {
   const auto emitted = dir / "physical";
   check(fs::create_directory(emitted), "Existing physical build");
   auto selected = Json::array();
@@ -164,6 +165,13 @@ int build(const fs::path &bin, const fs::path &pkg, const fs::path &dir,
     const auto budget = delivery["max_writer_attempts"].integer();
     auto catalog =
         Json::parse(read_file(pkg / "bundle/providers/contracts.json"));
+    std::string last_output;
+    if (backward_writers) {
+      for (auto row : selected.items())
+        if (row["id"].text() == path.at(path.size() - 1).text())
+          last_output = required_text(row, "to");
+      check(!last_output.empty(), "Missing final operation port");
+    }
     plan = plan_writers(
         catalog["providers"], output, preferred, options.exclude,
         static_cast<size_t>(budget), report,
@@ -171,7 +179,8 @@ int build(const fs::path &bin, const fs::path &pkg, const fs::path &dir,
           auto work = emitted / ("writer-" + std::to_string(index));
           check(fs::create_directory(work), "Existing writer attempt");
           return plan_for(work, id);
-        });
+        },
+        last_output);
     if (plan.null())
       return 2;
   }
@@ -239,7 +248,7 @@ int main(int argc, char **argv) try {
   check(argc >= 6,
         "Usage: v5-compose-lines search|physical PACKAGE MANIFEST_SHA GOAL "
         "NEW_DIR [--depth N] [--budget N] [--exclude ID] [--pool FILE] [--plan "
-        "FILE] [--delivery FILE] [--reuse-mode "
+        "FILE] [--delivery FILE] [--writer-search backward] [--reuse-mode "
         "reference|fingerprint|property|ledger|combined] "
         "[--evidence FILE --evidence-sha SHA256]");
   const std::string mode = argv[1], pin = argv[3];
@@ -248,6 +257,7 @@ int main(int argc, char **argv) try {
                  bin = fs::canonical("/proc/self/exe").parent_path();
   SearchOptions options;
   bool explicit_budget = false;
+  bool backward_writers = false;
   std::string supplied, shortlist;
   std::string reuse, prior, prior_sha;
   Json delivery;
@@ -265,6 +275,8 @@ int main(int argc, char **argv) try {
       supplied = value;
     else if (key == "--pool" && mode == "search")
       shortlist = value;
+    else if (key == "--writer-search" && value == "backward")
+      backward_writers = true;
     else if (key == "--reuse-mode" && mode == "search")
       reuse = value;
     else if (key == "--evidence" && mode == "search")
@@ -293,6 +305,8 @@ int main(int argc, char **argv) try {
   }
   check(mode != "physical" || !supplied.empty(),
         "Physical handoff requires --plan");
+  check(!backward_writers || delivery.contains("preferred_writer"),
+        "Backward writer search needs ranked delivery");
   check(prior.empty() == prior_sha.empty() &&
             (prior.empty() || (!reuse.empty() && reuse != "reference")),
         "Evidence reuse needs a snapshot, matching digest and an enabled arm");
@@ -302,6 +316,8 @@ int main(int argc, char **argv) try {
   report.set("goal_sha256", Json::string(digest(goal)));
   report.set("catalog", Json::string(pin));
   report.set("arm", Json::string(mode));
+  if (backward_writers)
+    report.set("writer_search", Json::string("backward"));
   if (!delivery.null()) {
     report.set("delivery", delivery);
     report.set("delivery_sha256", Json::string(digest(delivery)));
@@ -395,7 +411,8 @@ int main(int argc, char **argv) try {
   }
   int code = 2;
   if (report["status"].text() == "selected")
-    code = build(bin, pkg, dir, pool, examples, options, delivery, report);
+    code = build(bin, pkg, dir, pool, examples, options, delivery,
+                 backward_writers, report);
   if (!code)
     report.set("status", Json::string("built"));
   const auto status = report["status"].text();
