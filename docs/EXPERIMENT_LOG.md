@@ -1184,3 +1184,7 @@ The 200 ms to 300 ms dashboard revision reused five of six objects and matched t
 ### V5 P7 pre-expansion self-maintenance
 
 The ordinary native CLI refused the one structured maintenance issue before workspace inspection or catalog lookup. It routed the request to the application decoder and emitted no patch. Mergeable submissions were 0/1. GPT review and private candidate scoring had no patch to evaluate. The evaluator's references passed eight private scripts and both seeded defects were caught. The protected stream route and both targeted regressions passed. [Results and replay](V5_RECONCILIATION.md#p7-pre-expansion-self-maintenance-baseline)
+
+### V5 H4a persistence comparison freeze
+
+The native C++ behavior builder reproduced both fixed action recipes with 36 development checks across normal and sanitizer executables. The independent editor and inspection register controls passed all 15 private interactions and rejected all four compiled faults. The frozen comparison includes both recipes, primitive-only search and a typed sketch with one state owner and success-gated bookkeeping. The three-arm run and its transfer scores are pending. [Protocol and evidence](V5_RECONCILIATION.md#h4a-persistence-sketch-comparison-freeze)

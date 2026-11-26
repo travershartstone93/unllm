@@ -1,0 +1,154 @@
+{
+  "milestone": "V5 H4a",
+  "slice": "Frozen typed persistence sketch, matched recipes and independent goals",
+  "source_commit": "908aa74e514f98680e000462e6dc2bba3f2b751a",
+  "candidate_freeze": "0745d7c58a61bee33fb9b242a384ec6e91aeff67",
+  "candidate_definition_sha256": "23effb0d893266ec315af8cc66ab63cfedea58fb01a027dafdf1aefee1493bad",
+  "run_relative_to_corpus": "experiments/v5-h4a-sketch-freeze-Lc2g1Qnl",
+  "training": [
+    {
+      "effect": "save",
+      "status": "validated",
+      "action_plan": {
+        "steps": [
+          "encode_state",
+          "choose_existing_or_save",
+          "write_atomic_utf8",
+          "remember_path",
+          "mark_saved"
+        ],
+        "goal": "saved_clean",
+        "achieved": [
+          "encoded",
+          "save_path",
+          "saved_clean",
+          "saved_path",
+          "state",
+          "written"
+        ]
+      },
+      "proof_passed": true,
+      "wire_proof_passed": true,
+      "development_executions": 24,
+      "distinct_development_scenarios": 12
+    },
+    {
+      "effect": "save_as",
+      "status": "validated",
+      "action_plan": {
+        "steps": [
+          "encode_state",
+          "choose_save",
+          "write_atomic_utf8",
+          "remember_path",
+          "mark_saved"
+        ],
+        "goal": "saved_as_clean",
+        "achieved": [
+          "encoded",
+          "new_path",
+          "saved_as_clean",
+          "saved_as_path",
+          "state",
+          "written_as"
+        ]
+      },
+      "proof_passed": true,
+      "wire_proof_passed": true,
+      "development_executions": 12,
+      "distinct_development_scenarios": 6
+    }
+  ],
+  "independent": {
+    "clean_control_cli_sha256": "462e0c62fe6efe1bd79a6042656e6470f7e148aa15e63b434da7ba92d38d92bb",
+    "private_suite_sha256": "291b06ad6d2e81cfdb4f3c5bcd639bc7529c399137f557107987744ad79c9210",
+    "goals": [
+      {
+        "id": "editor",
+        "file": "editor.json",
+        "sha256": "109f42a00e8361963e167c66cb02240638d7b357fe089c8974d79c8bc3ff3c8a",
+        "private_interactions": 7,
+        "ordinary_native_control_passed": 7
+      },
+      {
+        "id": "records",
+        "file": "records.json",
+        "sha256": "9664c7bef2fab3cf0842a4092b6969ef958219cdeefe4e838763a11f9199fd43",
+        "private_interactions": 8,
+        "ordinary_native_control_passed": 8
+      }
+    ],
+    "qualification": {
+      "correct_controls_accepted": 2,
+      "correct_controls_tested": 2,
+      "correct_interactions_passed": 15,
+      "correct_interactions_executed": 15,
+      "wrong_controls_rejected": 4,
+      "wrong_controls_tested": 4,
+      "standalone_wrong_applications_compiled": 4,
+      "experimental_arms_scored": 0
+    },
+    "mutation_verdicts": [
+      {
+        "goal": "editor",
+        "fault": "commit_before_success",
+        "grade": {
+          "passed": 4,
+          "executed": 7
+        }
+      },
+      {
+        "goal": "editor",
+        "fault": "save_all_snapshots",
+        "grade": {
+          "passed": 5,
+          "executed": 7
+        }
+      },
+      {
+        "goal": "records",
+        "fault": "commit_before_success",
+        "grade": {
+          "passed": 5,
+          "executed": 8
+        }
+      },
+      {
+        "goal": "records",
+        "fault": "save_all_snapshots",
+        "grade": {
+          "passed": 6,
+          "executed": 8
+        }
+      }
+    ]
+  },
+  "study": {
+    "arms": [
+      "primitive",
+      "recipe",
+      "sketch"
+    ],
+    "measured_subgoal": "First eligible save action in goal order",
+    "budgeted_expansions_per_application": 64,
+    "checked_construction_attempts_per_application": 4,
+    "build_attempts_per_application": 1,
+    "deadline_ms_per_application": 180000,
+    "experimental_arms_scored": 0,
+    "transfer_result": "pending"
+  },
+  "targeted_regressions_passed": 2,
+  "evidence_sha256": {
+    "training-inputs.sha256": "ed36c2d57a437dac2a2fc88f84c9106e5cfcda50d087737149535da45b1e3965",
+    "goal-inputs.sha256": "a991bd67669cb533f7ca2eafbe9ec7e75cf9925fa4319cd127952235f3233c84",
+    "command-protocol.txt": "8df30916941d5136c32c9e90f34cdf0ef23706955679276e849823439f2aea1e",
+    "training-receipt.json": "2e62ad012769553fb8d206eeefdf1732df6f4a5daa5cc471fb16229c78f7b4ba",
+    "toolchain.txt": "ad97a658aa5fde11b77bb7729740be366352d85ed7f6e2c4efa8e98e1163138e",
+    "goals/editor.json": "109f42a00e8361963e167c66cb02240638d7b357fe089c8974d79c8bc3ff3c8a",
+    "goals/records.json": "9664c7bef2fab3cf0842a4092b6969ef958219cdeefe4e838763a11f9199fd43",
+    "goals/freeze.json": "d2bdae75c53e2450c8baca60ed1d780f01e79c3946c249c3535157a1a777e80c",
+    "goals/qualification.json": "966d905834bb06d5dedc816775fef1a69a045cbecd646f922ee47df5f610727f",
+    "ctest/output.log": "5ad464b3ddd381b815f246a4a835c4162fccbe39b1d414aeed93232545ebd753",
+    "evidence.sha256": "1e2327620fbcb72a5fa542a47d9708ae984f175a59d612bcbb4ead60b684e0b3"
+  }
+}
