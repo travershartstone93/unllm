@@ -2,6 +2,7 @@
 #include "../../experiments/algorithm_ir/search.h"
 
 #include <map>
+#include <set>
 
 namespace unllm::native {
 namespace {
@@ -13,17 +14,22 @@ bool element_atom(const Json &expr) {
           (expr.at(0).text() == "var" && expr.at(1).text() == "element"));
 }
 
+bool arithmetic(const std::string &op) {
+  return op == "add" || op == "mul" || op == "sub";
+}
+
+bool element_fragment(const Json &expr) {
+  return expr.is_array() && expr.size() == 3 && arithmetic(expr.at(0).text()) &&
+         element_atom(expr.at(1)) && element_atom(expr.at(2));
+}
+
 void collect_fragments(const Json &expr, Fragments &fragments) {
   if (!expr.is_array())
     return;
   if (expr.size() == 3 && expr.at(0).text() == "append") {
     const auto result = expr.at(2);
-    if (result.is_array() && result.size() == 3 &&
-        element_atom(result.at(1)) && element_atom(result.at(2))) {
-      const auto op = result.at(0).text();
-      if (op == "add" || op == "mul" || op == "sub")
-        fragments.emplace(canonical(result), result);
-    }
+    if (element_fragment(result))
+      fragments.emplace(canonical(result), result);
   }
   for (const auto &child : expr.items())
     collect_fragments(child, fragments);
@@ -83,6 +89,75 @@ std::optional<std::size_t> insertion_point(const std::filesystem::path &repo,
   }
   return {};
 }
+
+std::optional<std::string>
+emit_fallback(const std::filesystem::path &repo, const std::filesystem::path &source,
+              const std::string &original, Deadline deadline, const std::string &root,
+              const std::string &fold_arguments, Json &evidence) {
+  const auto insert = insertion_point(repo, source, original, deadline);
+  if (!insert) {
+    evidence.set("outcome", Json::string("unsupported_enumerator_source_layout"));
+    return {};
+  }
+  std::string edited = original;
+  // The target's existing state-independent expressions supply all operands.
+  edited.insert(*insert,
+      "    for (const auto &expression : expressions)\n"
+      "      if (expression.is_array() && expression.size() == 3 &&\n"
+      "          expression.at(0).text() == \"" + root + "\" &&\n"
+      "          !refers_to_state(expression) && try_fragments({expression}" +
+      fold_arguments + "))\n"
+      "        return;\n");
+  evidence.set("byte_insertion", Json::number(*insert));
+  evidence.set("outcome", Json::string("source_candidate"));
+  return edited;
+}
+
+Json donor_element_term(const Json &ir) {
+  const auto functions = ir["functions"];
+  if (functions.size() != 1)
+    return {};
+  const auto body = functions.at(0)["body"];
+  if (body.size() != 1)
+    return {};
+  const auto loop = body.at(0);
+  if (loop.size() != 4 || loop.at(0).text() != "each" ||
+      loop.at(1).text() != "element")
+    return {};
+  Json term;
+  for (const auto &statement : loop.at(3).items()) {
+    if (statement.size() != 3 || statement.at(0).text() != "set" ||
+        statement.at(1).text() != "state")
+      continue;
+    const auto update = statement.at(2);
+    if (!term.null() || update.size() != 3 || update.at(0).text() != "add" ||
+        canonical(update.at(1)) != R"(["var","state"])" ||
+        !element_fragment(update.at(2)))
+      return {};
+    term = update.at(2);
+  }
+  return term;
+}
+
+bool donor_checks_pass(const Json &ir, const Json &donor, const Json &checks,
+                       Deadline deadline) {
+  using namespace algorithm;
+  const auto program = decode(ir);
+  std::set<Sequence> seen;
+  for (const auto &example : donor["examples"].items())
+    seen.insert(std::get<Sequence>(argument(example["input"], Type::sequence)));
+  for (const auto &check : checks.items()) {
+    fields_only(check, {"input", "output"});
+    if (std::chrono::steady_clock::now() >= deadline)
+      return false;
+    const auto input = argument(check["input"], Type::sequence);
+    if (!seen.insert(std::get<Sequence>(input)).second ||
+        interpret(program, {input}) !=
+            argument(check["output"], program.functions.back().result))
+      return false;
+  }
+  return true;
+}
 } // namespace
 
 std::optional<std::string>
@@ -135,20 +210,63 @@ refine_search_composition(const Json &goal, const std::filesystem::path &repo,
   evidence.set("selected_fragment", fragment);
   evidence.set("selected_root", Json::string(root));
   evidence.set("matched_ir_sha256", proposal["ir_sha256"]);
-  const auto insert = insertion_point(repo, source, original, deadline);
-  if (!insert)
-    return stop("unsupported_enumerator_source_layout");
-  std::string edited = original;
-  // Lower the inferred grammar root into a fallback over the target's own
-  // expressions. The existing candidate tester still owns the budget.
-  edited.insert(*insert,
-      "    for (const auto &expression : expressions)\n"
-      "      if (expression.is_array() && expression.size() == 3 &&\n"
-      "          expression.at(0).text() == \"" + root + "\" &&\n"
-      "          !refers_to_state(expression) && try_fragments({expression}))\n"
-      "        return;\n");
-  evidence.set("byte_insertion", Json::number(*insert));
-  evidence.set("outcome", Json::string("source_candidate"));
-  return edited;
+  return emit_fallback(repo, source, original, deadline, root, "", evidence);
+}
+
+std::optional<std::string>
+refine_search_recurrence(const Json &probe, const std::filesystem::path &repo,
+                         const std::filesystem::path &source,
+                         const std::string &original, Deadline deadline,
+                         Json &evidence) {
+  auto stop = [&](const char *why) -> std::optional<std::string> {
+    evidence.set("outcome", Json::string(why));
+    return {};
+  };
+  auto remaining = std::size_t{100000};
+  const auto goal = probe["contract"], donor = probe["donor"], checks = probe["donor_checks"];
+  if (!goal.is_object() || !donor.is_object() || !checks.is_array() ||
+      checks.size() < 2 || checks.size() > 32)
+    return stop("invalid_recurrence_evidence");
+
+  const auto baseline = algorithm::synthesize_bounded(goal, remaining, deadline);
+  evidence.set("baseline_status", baseline["status"]);
+  evidence.set("baseline_visits", baseline["candidates"]);
+  if (baseline["status"].text() != "exhausted" ||
+      baseline["reason"].text() != "bounded grammar exhausted")
+    return stop("no_demonstrated_grammar_gap");
+  remaining -= static_cast<std::size_t>(baseline["candidates"].integer());
+
+  const auto learned = algorithm::synthesize_bounded(donor, remaining, deadline);
+  evidence.set("donor_status", learned["status"]);
+  evidence.set("donor_visits", learned["candidates"]);
+  if (learned["status"].text() != "candidate")
+    return stop("installed_search_did_not_solve_donor");
+  remaining -= static_cast<std::size_t>(learned["candidates"].integer());
+  evidence.set("donor_ir_sha256", learned["ir_sha256"]);
+  if (!donor_checks_pass(learned["ir"], donor, checks, deadline))
+    return stop("donor_validation_failed");
+  evidence.set("donor_held_checks_passed", Json::number(checks.size()));
+  const auto fragment = donor_element_term(learned["ir"]);
+  if (fragment.null())
+    return stop("donor_has_no_supported_term");
+  evidence.set("donor_element_term", fragment);
+
+  const auto proposal = algorithm::synthesize_recurrence_bounded(
+      goal, remaining, deadline, fragment);
+  evidence.set("proposal_visits", proposal["candidates"]);
+  if (proposal["status"].text() != "candidate" ||
+      proposal["method"].text() != "recurrence_search")
+    return stop("donor_term_did_not_compose");
+  const auto recurrence = proposal["recurrence"];
+  const auto op = recurrence["operation"].text();
+  const auto initial = recurrence["initial"].integer();
+  if (!arithmetic(op) || !recurrence["initial"].is_integer() ||
+      (initial != 0 && initial != 1))
+    return stop("invalid_recurrence_proposal");
+  evidence.set("selected_recurrence", recurrence);
+  evidence.set("matched_ir_sha256", proposal["ir_sha256"]);
+  return emit_fallback(repo, source, original, deadline, fragment.at(0).text(),
+                       ", \"" + op + "\", " + std::to_string(initial) + ", true",
+                       evidence);
 }
 } // namespace unllm::native

@@ -34,6 +34,22 @@ int main() {
     if (fragment_result["status"].text() != "candidate" ||
         fragment_result["method"].text() != "fragment_search")
       throw std::runtime_error("Bounded fragment search did not admit the recurrence");
+    const auto recurrence_goal = Json::parse(
+        R"({"input":"ints","output":"ints","examples":[{"input":[],"output":[]},{"input":["2","-3","4"],"output":["4","-24","-192"]},{"input":["3"],"output":["6"]},{"input":["1","1","1"],"output":["2","4","8"]}]})");
+    const auto doubled = Json::parse(
+        R"(["add",["var","element"],["var","element"]])");
+    if (synthesize(recurrence_goal)["status"].text() != "exhausted")
+      throw std::runtime_error("Repair-only recurrence leaked into the stock search");
+    const auto recurrence = synthesize_recurrence_bounded(
+        recurrence_goal, 100, std::chrono::steady_clock::now() + std::chrono::seconds(5),
+        doubled);
+    if (recurrence["status"].text() != "candidate" ||
+        recurrence["method"].text() != "recurrence_search" ||
+        recurrence["recurrence"]["operation"].text() != "mul" ||
+        recurrence["recurrence"]["initial"].integer() != 1 ||
+        interpret(decode(recurrence["ir"]), {Sequence{-3, 0, 2}}) !=
+            Value(Sequence{-6, 0, 0}))
+      throw std::runtime_error("Typed recurrence search selected an incorrect fold");
   } catch (const std::exception &e) {
     std::cerr << e.what() << "\n";
     return 1;

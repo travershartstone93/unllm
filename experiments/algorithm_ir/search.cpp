@@ -60,6 +60,7 @@ struct Search {
   std::vector<size_t> active;
   std::set<std::string> tested;
   Json refinements = Json::array(), winner;
+  Json recurrence;
   bool limited = false;
   bool test(const Json &ir) {
     if (limit && (candidates >= limit->visits ||
@@ -120,11 +121,13 @@ struct Search {
     p.set("functions", array({f}));
     return p;
   }
-  bool try_fragments(const std::vector<Json> &fragments) {
+  bool try_fragments(const std::vector<Json> &fragments,
+                     const std::string &op = "add", int initial = 0,
+                     bool fold_only = false) {
     if (fragments.size() > 32)
       throw native::Unsupported("32 fragment shortlist limit");
     auto x = var("element"), state = var("state"), out = var("out");
-    auto local_state = array({word("state"), word("int"), number(0)});
+    auto local_state = array({word("state"), word("int"), number(initial)});
     auto local_out = array({word("out"), word("ints"), node("empty")});
     auto append = [&](Json value) {
       return assign("out", node("append", {out, value}));
@@ -133,7 +136,7 @@ struct Search {
       return array({node("each", {word("element"), var("values"), body})});
     };
     for (auto &expr : fragments) {
-      auto update = assign("state", node("add", {state, expr}));
+      auto update = assign("state", node(op, {state, expr}));
       for (Json guard :
            {Json{}, node("lt", {number(0), x}), node("lt", {x, number(0)})}) {
         auto step = guarded(guard, array({update}));
@@ -142,7 +145,7 @@ struct Search {
             return true;
           continue;
         }
-        if (test(program(array({local_out}),
+        if (!fold_only && test(program(array({local_out}),
                          loop(guarded(guard, array({append(expr)}))), out)))
           return true;
         auto exclusive = array({append(state)});
@@ -154,6 +157,20 @@ struct Search {
             return true;
       }
     }
+    return false;
+  }
+  bool try_recurrences(const Json &fragment) {
+    for (const char *op : {"add", "sub", "mul"})
+      for (const int initial : {0, 1}) {
+        if (!try_fragments({fragment}, op, initial, true))
+          continue;
+        if (!winner.null()) {
+          recurrence = Json::object();
+          recurrence.set("operation", word(op));
+          recurrence.set("initial", Json::number(initial));
+        }
+        return true;
+      }
     return false;
   }
   bool try_transitions(const std::vector<std::string> &operations) {
@@ -292,7 +309,8 @@ struct Search {
 static Json search_contract(const Json &contract, const Json &previous,
                             const FragmentSource &source,
                             const std::vector<std::string> &operations,
-                            const SearchLimit *limit = nullptr) {
+                            const SearchLimit *limit = nullptr,
+                            const Json &recurrence_fragment = {}) {
   try {
     native::fields_only(contract, {"input", "output", "examples"});
     if (!contract.contains("input") || !contract.contains("output"))
@@ -348,6 +366,9 @@ static Json search_contract(const Json &contract, const Json &previous,
     if (source && search.winner.null() && !search.limited &&
         search.try_fragments(source(contract)))
       method = "fragment_search";
+    if (!recurrence_fragment.null() && search.winner.null() && !search.limited &&
+        search.try_recurrences(recurrence_fragment))
+      method = "recurrence_search";
     if (search.winner.null() && !search.limited &&
         search.try_transitions(operations))
       method = "state_composition";
@@ -372,6 +393,8 @@ static Json search_contract(const Json &contract, const Json &previous,
     if (!search.winner.null()) {
       r.set("ir", search.winner);
       r.set("ir_sha256", word(native::digest(search.winner)));
+      if (!search.recurrence.null())
+        r.set("recurrence", search.recurrence);
     }
     return r;
   } catch (const std::exception &e) {
@@ -391,6 +414,12 @@ Json synthesize_fragments_bounded(const Json &contract, std::size_t visits,
                                   const FragmentSource &source) {
   const SearchLimit limit{visits, deadline};
   return search_contract(contract, {}, source, {}, &limit);
+}
+Json synthesize_recurrence_bounded(const Json &contract, std::size_t visits,
+                                   std::chrono::steady_clock::time_point deadline,
+                                   const Json &element_fragment) {
+  const SearchLimit limit{visits, deadline};
+  return search_contract(contract, {}, {}, {}, &limit, element_fragment);
 }
 Json synthesize_with_fragments(const Json &contract,
                                const FragmentSource &source,

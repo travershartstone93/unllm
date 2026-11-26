@@ -208,15 +208,18 @@ Json build_repository_task(const Json &spec, const fs::path &artifacts,
           "Use change.diff as the unified Git diff deliverable");
   required_text(deliverable, "verification");
   std::string probe_kind;
-  Json composition_goal;
+  Json algorithm_probe;
   auto anchor = schema_anchor(observed);
   if (issue.contains("probe")) {
     const auto probe = issue["probe"];
     probe_kind = required_text(probe, "kind");
     if (probe_kind == "algorithm_composition") {
       fields_only(probe, {"kind", "source_anchor", "contract"});
-      composition_goal = probe["contract"];
-      require(composition_goal.is_object(), "Algorithm composition requires a typed witness contract");
+      require(probe["contract"].is_object(), "Algorithm composition requires a typed witness contract");
+      algorithm_probe = probe;
+    } else if (probe_kind == "algorithm_recurrence") {
+      fields_only(probe, {"kind", "source_anchor", "contract", "donor", "donor_checks"});
+      algorithm_probe = probe;
     } else {
       fields_only(probe, {"kind", "source_anchor"});
       require(probe_kind == "cpp_syntax", "Unsupported maintenance probe");
@@ -279,16 +282,20 @@ Json build_repository_task(const Json &spec, const fs::path &artifacts,
   require(read_file(source, 512 * 1024) == original,
           "Working translation unit differs from its pinned blob");
   std::optional<std::string> fixed;
-  if (probe_kind == "algorithm_composition") {
+  if (!algorithm_probe.null()) {
     require(path == "experiments/algorithm_ir/search.cpp",
             "Algorithm composition requires the native search translation unit");
     auto evidence = Json::object();
-    fixed = refine_search_composition(composition_goal, repo, source, original,
-                                      deadline, evidence);
+    if (probe_kind == "algorithm_recurrence")
+      fixed = refine_search_recurrence(algorithm_probe, repo, source, original,
+                                       deadline, evidence);
+    else
+      fixed = refine_search_composition(algorithm_probe["contract"], repo, source,
+                                        original, deadline, evidence);
     out.set("repair_evidence", evidence);
     if (!fixed)
       return status("unsupported", "no_supported_composition",
-                    "The search trace did not justify an admissible composition edit");
+                    "The search evidence did not justify an admissible composition edit");
   } else {
     const auto initial = syntax(repo, source, source, deadline);
     out.set("compiler_initial_exit", Json::number(initial.exit_code));
@@ -318,6 +325,9 @@ Json build_repository_task(const Json &spec, const fs::path &artifacts,
   out.set("patch_sha256", Json::string(sha256(patch)));
   out.set("patch_path", Json::string(target.string()));
   out.set("normal_build_verified", Json::boolean(false));
+  if (probe_kind == "algorithm_recurrence")
+    return status("candidate", "search_recurrence_emitted",
+                  "Recurrence candidate emitted for normal build and independent review");
   if (probe_kind == "algorithm_composition")
     return status("candidate", "search_composition_emitted",
                   "Search candidate emitted for normal build and independent review");
