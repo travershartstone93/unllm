@@ -1,5 +1,7 @@
 # Roadmap: broader symbolic coding capability
 
+Historical development plan. The [V5 Master Plan](UNLLM_MASTER_PLAN_V5.md) governs new work. The protocols and protected cases below retain their original scope.
+
 Proposed 2026-11-13. Progress updated 2026-11-18. This connects the C++ migration, interpretation
 work and symbolic distillation to the user's objective: construct useful unfamiliar
 programs without implementing each requested application's solution ourselves.

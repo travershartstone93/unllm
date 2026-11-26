@@ -173,9 +173,7 @@ takes the old path, for measuring.
 Reranker files, under `~/.local/share/unllm/models/reranker/`: `rerank.json`
 (names the files and the token ids), the half-precision ONNX export of
 BAAI/bge-reranker-v2-m3 (`model-fp16.onnx` plus its `.data`), and its
-`sentencepiece.bpe.model`. `bench/export_reranker.py` lays them out and
-writes the reference `unllm_rerank check` compares the C++ tokenizer and
-scores against. The reranker runs on the GPU when ONNX Runtime's CUDA
+`sentencepiece.bpe.model`. Use `unllm_rerank prepare ONNX_DIR SENTENCEPIECE_MODEL NEW_DIR` to stage and load-check an existing model. Use `unllm_rerank check REFERENCE.jsonl NEW_DIR` for comparison against the independent tokenizer IDs and scores. The reranker runs on the GPU when ONNX Runtime's CUDA
 provider loads (`UNLLM_RERANK_CPU=1` keeps it on the CPU, where it takes
 about 15 s a question).
 
@@ -275,3 +273,7 @@ shard by shard), `encode` (a shard embedded and encoded with the index's own
 centres and codebooks; measured 2026-10-26 to reproduce faiss's codes for a
 shard already in the index, 99.9% the same list and 99.7% the same bytes) and
 `patch` (the index rewritten with shards dropped or added).
+
+### Building a fresh compressed index
+
+Use `unllm_meaning --embed MODEL_DIR` on one passage per line to produce JSON-lines vectors. The native OpenCV tool `build/native/unllm_pack_codebooks VECTORS.jsonl EMPTY.unlpq COARSE_LISTS PQ_SUBVECTORS` fits the coarse centers and residual codebooks. Supply at least 256 representative passages and enough samples for the requested coarse lists. Select a subvector count that divides the embedding dimension. Use `unllm_embed encode`, `patch` and `audit` to add and check individual pack shards. Existing indexes can use their original trained codebooks directly. The FAISS training and export that produced the historic indexes are preserved at the pre-conversion revision.

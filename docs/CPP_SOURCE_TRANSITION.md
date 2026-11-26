@@ -1,6 +1,6 @@
 # C++ source transition
 
-The November runtime migration covered the installed product. Experimental runners, benchmarks, test drivers and archived implementations still contained first-party Python. The source-language requirement now applies to both checkouts. V5 feature development is paused during the conversion.
+The November runtime migration covered the installed product. Experimental runners, benchmarks, test drivers and archived implementations still contained first-party Python. The source-language requirement now applies to both checkouts. Both checkouts now enforce the source-language gate. The miner resumed Track A after both scans passed.
 
 The pre-conversion Git checkpoint is `22ea5a8f49b156ceb63847afe7265d070e94b5aa`. The full verified Git bundle, the uncommitted H0 script, baseline hashes, comparison inputs and test receipts are in `$CORPUS_ROOT/experiments/cpp-source-transition-7wNcuKt1`. Historical protocols can be reproduced in a separate checkout at their recorded revision. Retired code stays accessible through Git history. Existing corpus generations and experiment receipts retain their original hashes.
 
@@ -19,8 +19,26 @@ The pre-conversion Git checkpoint is `22ea5a8f49b156ceb63847afe7265d070e94b5aa`.
 | `v5-baseline` | The no-network rerun reproduced every non-timing field of the H0 reference, including both 108-query ranking digests, SQLite outcomes and Soufflé closure. |
 | Optional generated Python targets | The C++ emitter writes target sources only when this language is requested. The Qt verification harness is C++ and runs inside the selected target interpreter. The pinned ANTLR grammar produces parser resources at build time. The installed CLI emits a target without invoking Java or Python. |
 
-## Enforcement and remaining work
+## Completion and scope
 
-Run `build/native/unllm-language-check source "$PWD"` for tracked and pending source and `build/native/unllm-language-check install PREFIX` for a staged package. The scanner detected all three negative controls: a Python filename, an extensionless interpreter entry point and a shell script containing embedded Python. A scan of ignored SDKs, saved development artifacts and virtual environments is a separate physical inventory.
+The main checkout started with 253 tracked Python paths and one uncommitted H0 driver. The runtime migration had covered the installed engine while leaving research drivers, generated examples and development tools in the checkout. Main and miner now each scan clean for Python source, bytecode, interpreter entry points and embedded shell helpers. The physical scan includes ignored files and prepared SDKs. Native CTest registers separate tracked/pending and physical checkout gates when run in a Git checkout. The miner checkpoint is `40c0993`.
 
-At the first checkpoint, the source scan still reports 123 Python files in the main checkout. Remaining work includes reconciling the retained benchmark launchers, protecting historical experiment replay, handling ignored machine-local artifacts, and passing the source gate in both repositories. The runtime test count above excludes the intentionally failing source gate. No V5 milestone advancement follows from those test passes.
+Current code and retained artifacts have different dispositions.
+
+- The default generated language is C++. An explicit Python target remains available and generates outside the checkout. The native worker refused both a direct in-checkout output directory and a symlink resolving into it before writing anything. The on-disk C++ host, renderer and verifiers need no Python interpreter. Running a requested PySide target needs its own target environment.
+- The hard benchmark, transfer evaluator, grounded replay, catalog registration, training and release checks have native entry points. The cross-domain oracle reproduced all 27 fixture verdicts and the file-processing oracle reproduced all 25. The three transfer programs matched all 15 check results. A grounded H054 resume reproduced the historical decision and all 13 call records without resubmitting. A change to its mode was refused.
+- The optional decoder has a C++ test driver and 24 frozen fixtures checked with Ajv. On the existing 24 reranker pairs, the native importer and CPU reranker reproduced every reference token sequence and every score within 0.05. The largest observed difference was 0.0104. On 270 real BGE embeddings the native pack builder produced two byte-identical empty indexes. A 12-passage shard then passed encode, patch, audit and search. This pilot does not measure full-corpus training quality.
+- Retired one-off scripts remain executable from the pre-conversion revision in a separate research checkout. These include the old QA scoring and ablations, chat-corpus phrase mining, experimental reader fine-tuning, the FAISS-specific fit/export and parked interpreter studies. Their frozen protocols, metrics, inputs and source hashes are preserved. Their obsolete training interfaces have no current C++ equivalent. The native TSV evaluator, pack tools, algorithm tests and public application paths remain in the working tree.
+- The C++ ranker implements the deployed search ABI. The Java SEMPRE probes and original Rust/Tantivy indexer sources are likewise archived at the pinned Git revision. H0/H1 can still call the real compiled Tantivy reference through its C ABI. Build metadata, shell launchers and declarative jq, Soufflé and Prolog rules remain. [Local reference setup](local-setup.md#pinned-tantivy-comparator-for-research)
+
+Run the three language checks below. The first two cover the checkout. The third checks a staged installation.
+
+```sh
+build/native/unllm-language-check source "$PWD"
+build/native/unllm-language-check physical "$PWD"
+build/native/unllm-language-check install /path/to/prefix
+```
+
+The USB transition directory contains `before.bundle` (SHA-256 `e68a3ad62ddd23cc2a4498e4403bd533b88c8f5da8a84725ae1b56ca9a463330`), the original uncommitted baseline, `source-disposition.tsv` with all 253 original blob IDs, and the per-test logs. Ignored files were compared before removal from the checkout. Bulky local environments were moved intact to the external user-state path recorded in `local-history-root`. Historical outputs on the corpus drive were left in place.
+
+The clean build initially exposed three test failures caused by a missing `jq` in the build sandbox. After restoring the native test tools to its allowlist, all 40 isolated checks passed. The execution trace recorded zero Python, Cargo or rustc invocations. Independent checks also covered the installed prefix and the conditional target-language path. [V5 reconciliation and subsequent work](V5_RECONCILIATION.md)

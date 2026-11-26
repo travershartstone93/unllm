@@ -20,7 +20,7 @@ Set the picker and UDPipe environment described in the [integrated runner guide]
 ```sh
 export STRESS_CASE=ledger ARCH_INSTALL_TERMINAL=alacritty
 jq -r --arg c "$STRESS_CASE" '.[$c]' experiments/boilerplate/stress/requests.json > /tmp/unllm-stress-request.txt
-experiments/boilerplate/integrated/run.sh /tmp/unllm-stress-request.txt /tmp/unllm-ledger-run experiments/boilerplate/stress/check.py
+experiments/boilerplate/integrated/run.sh /tmp/unllm-stress-request.txt /tmp/unllm-ledger-run "$PWD/build/native/brick-stress-check"
 ```
 
 For clarification, inspect the question and stop stage. An executable or an unrelated clarification fails that case. Score an unexpected early exit without a result file as a failure. The external harness uses system Python with Pillow and Pycairo, pdftoppm, the B16 fixture directory and Bubblewrap. [Frozen run and outcomes](../../../docs/EXPERIMENT_LOG.md#b23-complex-requests-and-routing-boundaries)

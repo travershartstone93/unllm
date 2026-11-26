@@ -132,7 +132,10 @@ Json collect(const fs::path &repo, const fs::path &corpus, const fs::path &pack,
   auto runner = repo / "experiments/boilerplate/integrated";
   auto schema = bundle / "providers/contracts.json";
   auto contracts = Json::parse(read_file(schema));
-  auto ref = repo / "search/target/release/libunllm_search.a";
+  const char *override_dir = std::getenv("UNLLM_TANTIVY_REFERENCE_DIR");
+  auto ref =
+      (override_dir ? fs::path(override_dir) : repo / "search/target/release") /
+      "libunllm_search.a";
   auto probe_source = repo / "tests/cpp_migration/ranked_probe.cpp";
   auto probe = work / "reference";
   run({"c++", probe_source, ref, "-lsqlite3", "-ldl", "-lpthread", "-lm", "-o",

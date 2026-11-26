@@ -2,7 +2,9 @@
 // checks.
 #include "benchmark.h"
 #include <QDateTime>
+#include <QFileInfo>
 #include <QSaveFile>
+#include <QTemporaryDir>
 #include <algorithm>
 #include <chrono>
 #include <fcntl.h>
@@ -58,7 +60,7 @@ Json delivered_checks(const Json &checks, const Json &verdict) {
 }
 Json observed_calls(const fs::path &run) {
   auto out = Json::array();
-  std::map<std::pair<std::string, int>, fs::path> attempts;
+  std::map<std::pair<std::string, std::string>, fs::path> attempts;
   if (!fs::is_directory(run / "calls"))
     return out;
   for (auto &stage : fs::directory_iterator(run / "calls")) {
@@ -67,8 +69,8 @@ Json observed_calls(const fs::path &run) {
       continue;
     for (auto &attempt : fs::directory_iterator(dir))
       if (fs::is_regular_file(attempt.path() / "model.txt"))
-        attempts[{stage.path().filename(),
-                  std::stoi(attempt.path().filename())}] = attempt.path();
+        attempts[{stage.path().filename(), attempt.path().filename()}] =
+            attempt.path();
   }
   for (auto &[key, p] : attempts) {
     auto c = Json::object(), tokens = Json::array(), errors = Json::array();
@@ -87,7 +89,7 @@ Json observed_calls(const fs::path &run) {
         tokens.push(e["part"]["tokens"]);
     }
     c.set("stage", Json::string(key.first));
-    c.set("attempt", Json::number(key.second));
+    c.set("attempt", Json::number(std::stoi(key.second)));
     c.set("model", Json::string(trim(read_file(p / "model.txt"))));
     c.set("response", Json::boolean(fs::is_regular_file(p / "response.json") &&
                                     fs::file_size(p / "response.json")));
@@ -124,30 +126,65 @@ int execute(const Json &task, const fs::path &out, const fs::path &evaluator) {
       throw std::runtime_error("Existing request has different text");
     return 0;
   }
-  // Refuse to resubmit an unfinished hosted request. An operator can inspect
-  // its existing model log, or choose a new output root for a deliberate retry.
-  if (!fs::create_directory(dest))
-    throw std::runtime_error("Existing attempt has no receipt: " +
-                             dest.string());
-  save(dest / "english.txt", task["prompt"].text() + "\n");
-  auto start = std::chrono::steady_clock::now();
+  bool fresh = fs::create_directory(dest);
+  auto request = dest / "english.txt";
   auto begin = stamp();
   bool timed = false;
-  int exit_code = 1;
-  // Redirect before starting the process so its transcript survives an
-  // interrupted supervisor.
-  std::vector<std::string> cmd = {
-      "bash",      "-c",      R"(exec "$1" "$2" "$3" "$4" >"$5" 2>&1)",
-      "benchmark", runner,    dest / "english.txt",
-      run,         evaluator, dest / "runner.log"};
-  try {
-    exit_code = Process(cmd).finish(after_ms(420000)).exit_code;
-  } catch (const ResourceLimit &) {
-    timed = true;
+  Json exit_code;
+  double seconds = 0;
+  if (fresh) {
+    save(request, task["prompt"].text() + "\n");
+    const auto start = std::chrono::steady_clock::now();
+    std::vector<std::string> cmd = {"flock",
+                                    "-n",
+                                    "-F",
+                                    dest / ".runner.lock",
+                                    "bash",
+                                    "-c",
+                                    R"(exec "$1" "$2" "$3" "$4" >"$5" 2>&1)",
+                                    "benchmark",
+                                    runner,
+                                    request,
+                                    run,
+                                    evaluator,
+                                    dest / "runner.log"};
+    try {
+      exit_code = Json::number(Process(cmd).finish(after_ms(420000)).exit_code);
+    } catch (const ResourceLimit &) {
+      timed = true;
+    }
+    seconds =
+        std::chrono::duration<double>(std::chrono::steady_clock::now() - start)
+            .count();
+  } else {
+    if (read_file(request) != task["prompt"].text() + "\n")
+      throw std::runtime_error("Cannot adopt a different request");
+    // Never resubmit on resume. A native runner holds the lock through exec.
+    // Older runners have no lock, so also check the exact process arguments.
+    int fd = open((dest / ".runner.lock").c_str(), O_CREAT | O_RDWR | O_CLOEXEC,
+                  0600);
+    if (fd < 0 || flock(fd, LOCK_EX | LOCK_NB) < 0)
+      throw std::runtime_error("Existing runner is still working on " + id);
+    for (const auto &proc : fs::directory_iterator("/proc")) {
+      std::ifstream in(proc.path() / "cmdline", std::ios::binary);
+      std::string shell, script, input, folder;
+      if (std::getline(in, shell, '\0') && std::getline(in, script, '\0') &&
+          std::getline(in, input, '\0') && std::getline(in, folder, '\0') &&
+          script == runner && input == request && folder == run)
+        throw std::runtime_error("Historical runner is still working on " + id);
+    }
+    const auto start =
+        QFileInfo(QString::fromStdString(request)).lastModified().toUTC();
+    auto end = start;
+    for (auto name : {"result.json", "steps.jsonl"})
+      if (fs::is_regular_file(run / name))
+        end = std::max(end, QFileInfo(QString::fromStdString(run / name))
+                                .lastModified()
+                                .toUTC());
+    begin = start.toString(Qt::ISODate).replace("Z", "+00:00").toStdString();
+    seconds = start.msecsTo(end) / 1000.0;
+    // The worker releases fd on exit, after the atomic receipt write.
   }
-  auto seconds =
-      std::chrono::duration<double>(std::chrono::steady_clock::now() - start)
-          .count();
   auto result = read(run / "result.json");
   auto stage = result["completed_at"].text();
   if (stage.empty()) {
@@ -167,9 +204,23 @@ int execute(const Json &task, const fs::path &out, const fs::path &evaluator) {
   auto candidate = run / "project/converter";
   if (fs::is_regular_file(candidate) && access(candidate.c_str(), X_OK) == 0) {
     auto h = dest / "held";
-    fs::create_directory(h);
+    if (!fs::create_directory(h)) {
+      QTemporaryDir unique(QString::fromStdString(dest / "held-replay-XXXXXX"));
+      if (!unique.isValid())
+        throw std::runtime_error("Cannot preserve held replay");
+      unique.setAutoRemove(false);
+      h = unique.path().toStdString();
+    }
     auto data = Json::parse(checked({evaluator, candidate, h, "held"}));
-    save(dest / "held-checks.json", data.dump() + "\n");
+    if (!fs::exists(dest / "held-checks.json"))
+      save(dest / "held-checks.json", data.dump() + "\n");
+    else {
+      save(h / "replay-checks.json", data.dump() + "\n");
+      if (canonical(scores(read(dest / "held-checks.json"))) !=
+          canonical(scores(data)))
+        throw std::runtime_error(
+            "Held replay disagrees with the saved verdicts");
+    }
     held = scores(data);
   }
   bool edited = fs::exists(run / "calls/edit/prompt.txt");
@@ -205,7 +256,7 @@ int execute(const Json &task, const fs::path &out, const fs::path &evaluator) {
   row.set("family", task["family"]);
   row.set("start", Json::string(begin));
   row.set("seconds", Json::real(std::round(seconds * 10) / 10));
-  row.set("exit_code", timed ? Json() : Json::number(exit_code));
+  row.set("exit_code", exit_code);
   row.set("result", Json::string(category));
   row.set("pipeline_stage", Json::string(stage));
   row.set("editor", Json::boolean(edited));
@@ -232,14 +283,31 @@ int batch(int argc, char **argv) {
       !out.string().starts_with((corpus / "experiments").string() + "/"))
     throw std::runtime_error(
         "Choose an experiment directory on the configured corpus volume");
-  int jobs = 3;
+  bool grounded = std::string_view(argv[1]) == "grounded";
+  int jobs = grounded ? 1 : 3;
   std::string pin, editor;
+  std::string mode;
+  const std::map<std::string, std::string> features{
+      {"row_choice", "BRICK_ROW_CHOICE"},
+      {"predicate_scope", "BRICK_PREDICATE_SCOPE"},
+      {"source_words", "BRICK_SOURCE_WORDS"},
+      {"report_values", "BRICK_REPORT_VALUES"},
+      {"rank_ties", "BRICK_RANK_TIES"}};
+  std::set<std::string> enabled;
+  std::vector<std::string> ordered;
   bool custom = false;
   std::set<std::string> requested;
-  for (int i = 3; i < argc; i += 2) {
-    if (i + 1 >= argc)
+  for (int i = 3; i < argc;) {
+    std::string opt = argv[i++];
+    auto feature = opt.starts_with("--") ? opt.substr(2) : "";
+    std::replace(feature.begin(), feature.end(), '-', '_');
+    if (grounded && features.contains(feature)) {
+      enabled.insert(feature);
+      continue;
+    }
+    if (i >= argc)
       throw std::runtime_error("Missing option value");
-    std::string opt = argv[i], v = argv[i + 1];
+    std::string v = argv[i++];
     if (opt == "--jobs")
       jobs = std::stoi(v);
     else if (opt == "--catalog") {
@@ -247,11 +315,14 @@ int batch(int argc, char **argv) {
       custom = true;
     } else if (opt == "--digest")
       pin = v;
+    else if (opt == "--mode" && grounded)
+      mode = v;
     else if (opt == "--editor" && v == "off")
       editor = v;
     else if (opt == "--case") {
       if (!requested.insert(v).second)
         throw std::runtime_error("Duplicate case");
+      ordered.push_back(v);
     } else
       throw std::runtime_error("Unknown option " + opt);
   }
@@ -275,6 +346,36 @@ int batch(int argc, char **argv) {
     unsetenv(k.c_str());
   env("CORPUS_ROOT", corpus);
   env("BRICK_COMPONENT_CATALOG", cat);
+  auto effective = Json::object();
+  if (grounded) {
+    if (!custom || requested.empty())
+      throw std::runtime_error(
+          "Grounded replay requires a catalog, digest and cases");
+    if (enabled.contains("report_values") || enabled.contains("source_words"))
+      enabled.insert("predicate_scope");
+    if (enabled.contains("predicate_scope") || enabled.contains("rank_ties"))
+      enabled.insert("row_choice");
+    if (mode.empty())
+      mode = enabled.empty() ? "production" : "grounded";
+    if (mode != "grounded" && mode != "production" && mode != "legacy")
+      throw std::runtime_error("Unknown grounded replay mode");
+    if (!enabled.empty() && mode != "grounded")
+      throw std::runtime_error("Feature switches require grounded mode");
+    editor = "off";
+    auto toggle = mode == "legacy" ? "0" : "1";
+    if (mode != "production")
+      env("BRICK_GROUNDED_REPORT", toggle);
+    effective.set("grounded_reports", Json::string(toggle));
+    effective.set("catalog", Json::string(cat));
+    effective.set("manifest", Json::string(digest));
+    effective.set("editor", Json::string(editor));
+    for (auto &[name, variable] : features) {
+      if (mode != "production")
+        env(variable, enabled.contains(name) ? "1" : "0");
+      if (mode == "production" || enabled.contains(name))
+        effective.set(name, Json::boolean(true));
+    }
+  }
   if (!editor.empty())
     env("BRICK_EDITOR", editor);
   env("PICKER",
@@ -304,11 +405,25 @@ int batch(int argc, char **argv) {
   if (lock < 0 || flock(lock, LOCK_EX | LOCK_NB) < 0)
     throw std::runtime_error("Benchmark already has a supervisor");
   auto freeze = sha256(read_file(suite / "freeze-native.sha256"));
+  auto hashes = Json::object();
+  for (const auto &f : fs::directory_iterator(runner.parent_path()))
+    if (f.is_regular_file())
+      hashes.set(f.path().filename(),
+                 Json::string(sha256(read_file(f.path()))));
+  const auto evaluator =
+      repo / "experiments/boilerplate/stress/grounded-reports/check.sh";
+  const auto evaluator_hash = sha256(read_file(evaluator));
+  const auto planner_hash = sha256(
+      read_file(repo / "build/native/brick-provider-plan", 128 * 1024 * 1024));
   auto config = read(out / "config.json");
   if (!config.null()) {
     if (config["manifest"].text() != digest ||
         config["freeze_sha256"].text() != freeze ||
-        config["editor"].text() != editor)
+        config["editor"].text() != editor ||
+        canonical(config["working_pipeline_sha256"]) != canonical(hashes) ||
+        config["planner_sha256"].text() != planner_hash ||
+        config["checker_sha256"].text() != evaluator_hash ||
+        canonical(config["effective"]) != canonical(effective))
       throw std::runtime_error("Cannot resume with different benchmark inputs");
   } else {
     config = Json::object();
@@ -322,21 +437,34 @@ int batch(int argc, char **argv) {
     config.set(
         "production_head",
         Json::string(trim(checked({"git", "-C", repo, "rev-parse", "HEAD"}))));
-    auto hashes = Json::object();
-    for (auto &f : fs::directory_iterator(runner.parent_path()))
-      if (f.is_regular_file())
-        hashes.set(f.path().filename(),
-                   Json::string(sha256(read_file(f.path()))));
     config.set("working_pipeline_sha256", hashes);
+    config.set("effective", effective);
+    config.set("planner_sha256", Json::string(planner_hash));
+    config.set("checker_sha256", Json::string(evaluator_hash));
     save(out / "config.json", config.dump() + "\n");
+  }
+  if (grounded) {
+    auto protocol = Json::object(), ids = Json::array();
+    for (auto &id : ordered)
+      ids.push(Json::string(id));
+    protocol.set("cases", ids);
+    protocol.set("effective", effective);
+    protocol.set("cohort", Json::string("historical development"));
+    protocol.set("planner_hash", Json::string(planner_hash));
+    protocol.set("pipeline_hashes", hashes);
+    protocol.set("test_hash", Json::string(evaluator_hash));
+    protocol.set("suite_hash", Json::string(freeze));
+    protocol.set("head", config["production_head"]);
+    if (fs::exists(out / "protocol.json") &&
+        canonical(read(out / "protocol.json")) != canonical(protocol))
+      throw std::runtime_error("Grounded replay protocol changed");
+    save(out / "protocol.json", protocol.dump() + "\n");
   }
   fs::create_directories(out / "cooldowns");
   env("HARD_QUOTA_CACHE", out / "cooldowns");
   env("HARD_OPENCODE_BIN", trim(checked({"sh", "-c", "command -v opencode"})));
   env("PATH", (suite / "transport").string() + ":" + getenv("PATH"));
   checked({suite / "transport/opencode", "--seed", out});
-  auto evaluator =
-      repo / "experiments/boilerplate/stress/grounded-reports/check.sh";
   size_t next = 0;
   int active = 0, failures = 0;
   while (next < selected.size() || active) {
@@ -363,13 +491,25 @@ int batch(int argc, char **argv) {
     if (!WIFEXITED(status) || WEXITSTATUS(status))
       ++failures;
   }
+  if (grounded && !failures) {
+    auto rows = Json::array();
+    for (auto &id : ordered) {
+      auto actual = read(out / id / "run/planning-config.json");
+      if (canonical(actual) != canonical(effective))
+        throw std::runtime_error(
+            id + ": effective pipeline configuration differs from protocol");
+      rows.push(read(out / id / "receipt.json"));
+    }
+    save(out / "results.json", rows.dump() + "\n");
+  }
   return failures ? 1 : 0;
 }
 } // namespace
 } // namespace hard_suite
 int main(int argc, char **argv) try {
   using namespace hard_suite;
-  if (argc >= 2 && std::string_view(argv[1]) == "run")
+  if (argc >= 2 && (std::string_view(argv[1]) == "run" ||
+                    std::string_view(argv[1]) == "grounded"))
     return batch(argc, argv);
   if (argc != 4)
     throw std::runtime_error(

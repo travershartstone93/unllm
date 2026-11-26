@@ -12,16 +12,7 @@ Run from the upgrade checkout with a desktop display:
     ./examples/upgrade/requests/run.sh stopwatch cpp
     ./examples/upgrade/requests/run.sh tip python
 
-Other example names are text_counter, decrement and temperature. Each folder
-contains both languages, its typed specification, Python requirements and a
-screenshot. The manifest records the original request, source hashes and checks.
-The launcher uses the checkout's pinned Python environment, or a local C++ cache.
-It rebuilds missing/outdated C++ executables using Clang and Qt6 Widgets.
-
-To regenerate a request and run the independent workflows:
-
-    .venv/bin/python tools/verify_requests.py
-    .venv/bin/python tools/export_request_examples.py
+Other example names are text_counter, decrement and temperature. Each folder contains the C++ export and its specification. The manifest preserves the original source hashes and checks. The launcher rebuilds C++ with Clang and Qt6 Widgets. Selecting Python generates that target in the external artifact directory and runs it with the selected PySide interpreter.
 
 Generated programs run without unllm, Prolog, cvc5 or a model. Python needs
 its listed packages; C++ needs Qt6 runtime libraries. See the

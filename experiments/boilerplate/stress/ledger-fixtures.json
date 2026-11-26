@@ -1,0 +1,43 @@
+{
+  "mixed": [
+    "BEGIN\nADD +10\nADD -13\nEND\nBEGIN\nADD 9\nVOID\nBEGIN\nEND\nBEGIN\nADD 91",
+    [
+      -3,
+      0
+    ]
+  ],
+  "empty": [
+    "",
+    []
+  ],
+  "unterminated-line": [
+    "BEGIN\nADD -4\nEND",
+    [
+      -4
+    ]
+  ],
+  "orphan-add": [
+    "ADD 7\n",
+    null
+  ],
+  "orphan-void": [
+    "VOID\n",
+    null
+  ],
+  "orphan-end": [
+    "END\n",
+    null
+  ],
+  "nested": [
+    "BEGIN\nBEGIN\n",
+    null
+  ],
+  "late-error": [
+    "BEGIN\nADD 7\nEND\nNOPE\n",
+    null
+  ],
+  "bad-integer": [
+    "BEGIN\nADD 2x\nEND\n",
+    null
+  ]
+}

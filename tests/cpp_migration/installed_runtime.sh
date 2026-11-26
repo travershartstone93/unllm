@@ -82,12 +82,14 @@ cat > "$out/requests.jsonl" <<'JSON'
 {"question":"Is Paris in France?"}
 {"question":"Make a standard calculator app.","language":"python"}
 {"question":"Make a standard calculator app.","language":"cpp"}
+{"question":"Make a standard calculator app.","emit_only":true}
 JSON
 strace -f -qq -e trace=execve,openat -o "$out/process.trace" \
     bwrap "${args[@]}" -- /opt/unllm/bin/unllm_symbolic_worker \
     < "$out/requests.jsonl" > "$out/replies.jsonl" 2>"$out/stderr"
-jq -es 'length==4 and .[0].truth=="asserted" and .[1].truth=="supported" and
-    .[2].status=="emitted" and .[3].status=="validated" and .[3].validation.sanitizers' \
+jq -es 'length==5 and .[0].truth=="asserted" and .[1].truth=="supported" and
+    .[2].status=="emitted" and .[3].status=="validated" and .[3].validation.sanitizers and
+    .[4].status=="emitted" and (.[4].source|endswith(".cpp"))' \
     "$out/replies.jsonl" >/dev/null
 traces=("$out/process.trace")
 cat > "$out/state/import.json" <<'JSON'

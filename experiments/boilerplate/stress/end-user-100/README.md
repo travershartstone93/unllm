@@ -11,9 +11,11 @@ A verified delivery requires explicit acceptance by the runner and passing both 
 To replay with the documented corpus setup, run from this directory:
 
 ```sh
-sha256sum --check freeze.sha256
-python -B run.py "$CORPUS_ROOT/experiments/end-user-100-replay"
-python -B report.py "$CORPUS_ROOT/experiments/end-user-100-replay"
+(cd experiments/boilerplate/stress/end-user-100 && sha256sum --check freeze-native.sha256)
+bundle="$CORPUS_ROOT/experiments/boilerplate-B32-FObAiR/release-101"
+pin=$(sha256sum "$bundle/SHA256SUMS" | cut -d" " -f1)
+build/native/brick-hard-benchmark run "$CORPUS_ROOT/experiments/end-user-100-replay" --catalog "$bundle" --digest "$pin"
+build/native/brick-hard-benchmark report "$CORPUS_ROOT/experiments/end-user-100-replay" "$CORPUS_ROOT/experiments/end-user-100-report"
 ```
 
 [Exact requests](REQUESTS.md) · [Frozen expected outputs](gold.json) · [Results](RESULTS.md)
@@ -22,4 +24,6 @@ All 100 ordinary fixtures require at least one nonempty output. On that fixture 
 
 During the first wave OpenCode began returning HTTP 429 with an explicit cooldown of about ten hours. Remaining jobs use a benchmark-local transport shim which remembers each model's expiry and proceeds to the next configured fallback. A cooldown skip sends no inference request and is counted separately from submitted attempts. The shim never reuses generated text. The three jobs in flight when the supervisor switched were adopted from their existing directories, without resubmission; a null process exit code on an adopted job means its original supervisor exited before recording that number. The pipeline verdict and behavioral checks are read from the same original run.
 
-The original raw run is in `$CORPUS_ROOT/experiments/end-user-100-20261123`. Each case contains the exact English, runner verdict, generated source, per-attempt provider logs and fixture results. After generating the ledger, `python -B audit.py "$CORPUS_ROOT/experiments/end-user-100-20261123"` executes every retained binary again against the frozen inputs and checks the new verdicts against the receipts. [Binary hashes and replay verdicts](replay.json)
+The original raw run is in `$CORPUS_ROOT/experiments/end-user-100-20261123`. Each case contains the exact English, runner verdict, generated source, per-attempt provider logs and fixture results. After generating the ledger, `build/native/brick-hard-benchmark audit "$CORPUS_ROOT/experiments/end-user-100-20261123" NEW_OUTPUT_DIR` executes every retained binary again against the frozen inputs and checks the new verdicts against the receipts. [Binary hashes and replay verdicts](replay.json)
+
+For a controlled grounded-report replay use `build/native/brick-hard-benchmark grounded NEW_DIR --catalog BUNDLE --digest EXPECTED_SHA256 --mode production --case H079`. The driver disables editing, records the effective flags and checks the runner's actual configuration. Historical `legacy` and `grounded` modes accept the recorded feature configuration. Use a fresh external directory. Reopening a pinned native run reuses completed receipts and adopts an interrupted job's saved files. A still-running job retains its lock. No prompt is submitted twice on resume.

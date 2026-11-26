@@ -207,6 +207,86 @@ Json assess(const Json &task, const Json &domain, const Json &expected,
   }
   return check;
 }
+Json transfer_checks(const std::string &id, const fs::path &program,
+                     const fs::path &root, bool held) {
+  auto cases =
+      Json::parse(read_file(suite.parent_path() / "mined-rows/transfer.json"));
+  for (auto &t : cases.items())
+    if (t["id"].text() == id) {
+      auto pairs = t["examples"];
+      require(pairs.size() == 5, "Invalid transfer fixture");
+      auto checks = Json::object();
+      for (int i = held ? 3 : 0; i < (held ? 5 : 3); ++i) {
+        auto pair = pairs.at(i), want = pair.at(1);
+        auto w = root / labels[i];
+        require(fs::create_directories(w), "Output directory already exists");
+        std::ofstream f(w / "source.tsv");
+        f.exceptions(std::ios::failbit | std::ios::badbit);
+        f << pair.at(0).text();
+        f.close();
+        auto result = Json::object();
+        result.set("pass_", Json::boolean(false));
+        try {
+          auto p = Process({"prlimit",
+                            "--cpu=6:6",
+                            "--fsize=4194304:4194304",
+                            "--as=805306368:805306368",
+                            "--core=0:0",
+                            "--",
+                            "bwrap",
+                            "--die-with-parent",
+                            "--unshare-all",
+                            "--new-session",
+                            "--ro-bind",
+                            "/usr",
+                            "/usr",
+                            "--symlink",
+                            "usr/lib",
+                            "/lib",
+                            "--symlink",
+                            "usr/lib",
+                            "/lib64",
+                            "--dev",
+                            "/dev",
+                            "--tmpfs",
+                            "/tmp",
+                            "--ro-bind",
+                            program,
+                            "/prog",
+                            "--bind",
+                            w,
+                            "/work",
+                            "--chdir",
+                            "/work",
+                            "/prog",
+                            "source.tsv",
+                            "result.txt"})
+                       .finish(after_ms(10000));
+          auto dest = w / "result.txt";
+          Json got;
+          if (fs::is_regular_file(fs::symlink_status(dest)) &&
+              fs::file_size(dest) < 65536)
+            got = Json::string(read_file(dest, 65536));
+          if (!p.exit_code && got.is_string() &&
+              canonical(text_lines(got.text())) ==
+                  canonical(text_lines(want.text())))
+            result.set("pass_", Json::boolean(true));
+          else {
+            result.set("expected", want);
+            result.set("observed", got);
+            result.set("exit", Json::number(p.exit_code));
+          }
+        } catch (const ResourceLimit &) {
+          result.set("error", Json::string("TimeoutExpired"));
+        }
+        checks.set(labels[i], result);
+      }
+      auto out = Json::object();
+      out.set("checks", checks);
+      return out;
+    }
+  throw std::runtime_error("Unknown transfer request");
+}
 } // namespace
 
 int main(int argc, char **argv) try {
@@ -222,12 +302,17 @@ int main(int argc, char **argv) try {
     return 0;
   }
   bool held = argc == 4 && std::string_view(argv[3]) == "held";
-  require(argc == 3 || held,
+  require(argc == 3 || held ||
+              (argc == 4 && std::string_view(argv[3]) == "development"),
           "Usage: brick-end-user-check PROGRAM OUTPUT_DIR [held] | --tasks");
   auto id = std::getenv("HARD_CASE");
   require(id, "Set HARD_CASE");
   auto domains = Json::parse(read_file(suite / "fixture-inputs.json"));
   auto program = fs::canonical(argv[1]), root = fs::absolute(argv[2]);
+  if (std::string_view(id).starts_with("T")) {
+    std::cout << transfer_checks(id, program, root, held).dump() << '\n';
+    return 0;
+  }
   for (std::size_t i = 0; i < list.size(); ++i) {
     auto t = list.at(i);
     if (t["id"].text() != id)

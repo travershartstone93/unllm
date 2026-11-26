@@ -90,8 +90,8 @@ int main(int argc, char **argv) {
           "Conflicting examples replaced the last successful program");
     auto first = submit(command("Make a standard calculator app."));
     check(first["status"].text() == "emitted" &&
-              first["language"].text() == "python",
-          "English calculator without a target");
+              first["language"].text() == "cpp" && first["source"].text().ends_with(".cpp"),
+          "Expected a C++ calculator when no target was specified");
     check(submit(command(":code cpp", "b"))["status"].text() == "unknown",
           "Context leaked");
     auto second = submit(command(":code cpp"));
@@ -109,7 +109,7 @@ int main(int argc, char **argv) {
     check(invalid["status"].text() == "unsupported",
           "Invalid revision accepted");
     auto replay = submit(command(":code python"));
-    check(canonical(replay["specification"]) ==
+    check(replay["status"].text()=="emitted" && replay["language"].text()=="python" && canonical(replay["specification"]) ==
               canonical(revised["specification"]),
           "Failed revision poisoned history");
     auto sequence = submit(command("Make an array from 1-10", "sequence"));

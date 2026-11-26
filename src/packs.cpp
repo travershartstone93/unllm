@@ -99,13 +99,13 @@ std::string title_key(const std::string& title) {
 }
 
 #ifdef UNLLM_HAVE_TANTIVY
-// The Rust helper (search/src/lib.rs).
+// The ranked-search C ABI is implemented by src/search/ranked.cpp.
 extern "C" {
 void* us_open(const char* path);
 int us_search(const void* s, const char* words, const char* role, uint32_t k, uint32_t* shards, int64_t* pids,
               float* scores);
 void us_close(void* s);
-// Interface version 2 (search/src/lib.rs us_version).
+// Interface version 2 also reads versioned historical comparison indexes.
 uint32_t us_version();
 uint32_t us_schema(const void* s);
 void us_set_boosts(void* s, float title, float section);

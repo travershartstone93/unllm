@@ -23,6 +23,20 @@ std::string violation(const fs::path &p) {
                  [](unsigned char c) { return std::tolower(c); });
   if (ext == ".py" || ext == ".pyw" || ext == ".pyi")
     return "Python source";
+  if (ext == ".pyc" || ext == ".pyo" || ext == ".pyz" || ext == ".pyzw")
+    return "Python bytecode or application archive";
+  if (fs::is_symlink(p)) {
+    auto target = fs::read_symlink(p);
+    static const std::regex interpreter("^(python|pypy)([0-9.]+)?$",
+                                        std::regex::icase);
+    if (std::regex_match(target.filename().string(), interpreter))
+      return "Python interpreter symlink";
+    static const std::regex target_source(R"(\.py(c|o|w|i|z|zw)?$)",
+                                          std::regex::icase);
+    if (std::regex_search(target.filename().string(), target_source))
+      return "Python source or bytecode symlink";
+    return {};
+  }
   if (!fs::is_regular_file(p))
     return {};
   std::ifstream f(p, std::ios::binary);
@@ -61,7 +75,7 @@ void inspect(const fs::path &base, const fs::path &p, unsigned &violations) {
 int main(int argc, char **argv) try {
   if (argc != 3)
     throw std::runtime_error(
-        "Usage: unllm-language-check {source|install} ROOT");
+        "Usage: unllm-language-check {source|install|physical} ROOT");
   fs::path base = fs::canonical(argv[2]);
   unsigned violations = 0;
   if (std::string_view(argv[1]) == "source") {
@@ -79,10 +93,16 @@ int main(int argc, char **argv) try {
     for (std::string p; std::getline(paths, p, '\0');)
       if (fs::exists(base / p) || fs::is_symlink(base / p))
         inspect(base, p, violations);
-  } else if (std::string_view(argv[1]) == "install") {
-    for (auto &entry : fs::recursive_directory_iterator(base))
-      if (!entry.is_directory())
-        inspect(base, entry.path().lexically_relative(base), violations);
+  } else if (std::string_view(argv[1]) == "install" ||
+             std::string_view(argv[1]) == "physical") {
+    for (fs::recursive_directory_iterator it(base), end; it != end; ++it) {
+      if (it->path() == base / ".git") {
+        it.disable_recursion_pending();
+        continue;
+      }
+      if (!it->is_directory() || it->is_symlink())
+        inspect(base, it->path().lexically_relative(base), violations);
+    }
   } else
     throw std::runtime_error("Unknown scan mode");
   std::cerr << violations << " language-policy violations\n";

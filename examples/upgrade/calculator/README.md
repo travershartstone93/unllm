@@ -12,8 +12,7 @@ From the upgrade checkout:
     ./examples/upgrade/calculator/run-cpp.sh
     ./examples/upgrade/calculator/run-cpp.sh memory
 
-A desktop display is required. The Python launcher uses the checkout's pinned
-virtual environment. The C++ launcher uses an ignored local executable cache and
+A desktop display is required. The Python launcher regenerates a target outside the checkout. Set UNLLM_PYTHON_TARGET to the interpreter with the target dependencies. The C++ launcher uses an ignored local executable cache and
 rebuilds it from these sources when needed, using Qt6 Widgets development files,
 Clang and the locally installed ANTLR 4.13.2 static runtime. No unllm worker,
 solver or model runs inside either generated application.
@@ -35,5 +34,3 @@ Fresh GUI actions were also checked after construction. These are finite
 development checks, not a general correctness proof or blind app-generation score.
 
 See [the implementation report](../../../docs/CALCULATOR_UPGRADE.md) for bounds.
-Regenerate these exports with .venv/bin/python tools/benchmark_apps.py followed by
-.venv/bin/python tools/export_app_examples.py.

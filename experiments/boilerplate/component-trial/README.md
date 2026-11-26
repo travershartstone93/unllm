@@ -29,6 +29,7 @@ For the current component-first emission pipeline, build the picker CMake projec
 The B27 driver calls the integrated runner from the working checkout, so reruns reflect its current architecture. The archived driver replays a B26 model answer only when its prompt matches byte for byte. Changed prompts get fresh answers. For example, this runs one case into a new output directory and rescans the complete archived trial.
 
 ```sh
+# Historical run layout and comparison scripts use the pre-conversion revision 22ea5a8.
 archive="$CORPUS_ROOT/experiments/boilerplate-B27"
 "$archive/run-one.sh" expanded trained inventory "$(mktemp -d)/inventory"
 python3 "$trial/summarize.py" "$archive"

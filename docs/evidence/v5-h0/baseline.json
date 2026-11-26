@@ -1,0 +1,49 @@
+{
+  "plan_sha256": "4104faf80f4b12f65b9f2167a3b2ed730d902ed987b07e10758c0c41db4fb595",
+  "last_grounded_revision": "22ea5a8f49b156ceb63847afe7265d070e94b5aa",
+  "active_catalog_sha256": "e4564e3079f0b32b3379a411b170ce9af61ec80ab7938b6a974e724abd538328",
+  "inventory": {
+    "cards": 127,
+    "components": 84,
+    "provider_entries": 105,
+    "outcome_entries": 81
+  },
+  "lookup": {
+    "queries_per_ranker": 108,
+    "tantivy_result_sha256": "a99f1aa49533865c8bba728ccba8ea2341746d837b0be4e902c2633bd783db1a",
+    "xapian_result_sha256": "a99f1aa49533865c8bba728ccba8ea2341746d837b0be4e902c2633bd783db1a",
+    "background_fact_counts": {
+      "arg_domain": 0,
+      "arg_range": 0,
+      "inverse": 0,
+      "source": 3,
+      "transitive": 0
+    }
+  },
+  "sealed_oracles": {
+    "reference_implementations": 2,
+    "references_passing_all_cases": 2,
+    "total_black_box_cases": 76,
+    "reference_cases_passed": 76,
+    "deliberately_incorrect_variants": 8,
+    "incorrect_variants_rejected": 8,
+    "full_native_validation_runs": 2,
+    "second_run_matched_first": true,
+    "tested_miners_or_generated_candidates": 0
+  },
+  "historical_report_policy": {
+    "default": "B63",
+    "isolated": "B64"
+  },
+  "staged_package_sha256": "337370db2fdc2635a11d7b0b1439e63c1031e4cd0a9c6e1e656fd1f9de03bf5c",
+  "staged_provider_ids": [
+    "number_option_prefix",
+    "reverse_record_bytes"
+  ],
+  "published_in_this_experiment": 0,
+  "artifacts": [
+    "v5-h0-FDEdu9ZH",
+    "cpp-source-transition-7wNcuKt1",
+    "brick-miner/v5-native-XXPmNh3A"
+  ]
+}

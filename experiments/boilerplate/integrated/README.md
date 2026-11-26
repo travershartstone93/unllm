@@ -6,7 +6,7 @@ For numeric selection the native goal accepts `ranking_field`, the ID of the dec
 
 The default English prompt stays compatible with the earlier interpreter. If the planner refuses a role carrying a cited condition and an explicit decision about a disqualified winner, it tries the population representation using that same answer. The original requirements and planner diagnosis remain under `components/`. For an implicit numeric rank the planner tests the declared fields against the ranking phrase and the reader's types. The trace records the field it binds. For native assembly, an explicit population requires the visible examples to distinguish the two interpretations. The runner builds and checks all placements of up to two distinct conditions, keeps a unique passing program and asks for clarification if the examples leave ambiguity. Repeating a condition on the same role counts once. When every placement fails, the run records a verification failure. Existing obligations remain attached, and a competing build failure cannot establish the correct population. Detection of other wrong choices depends on the examples. The candidate programs, checks and selection are retained under `population-checks/` and the run directory. [Measured behavior and controls](../../../docs/EXPERIMENT_LOG.md#b62--binding-ranking-fields-and-checking-predicate-populations)
 
-Run the pipeline with the active corpus and the usual interpreter. The hosted editor is available for remaining gaps. Set `BRICK_EDITOR=off` to measure first-build delivery. To reproduce older report interpreters, set `BRICK_GROUNDED_REPORT=0` for the legacy handoff, or disable individual features with `BRICK_ROW_CHOICE=0`, `BRICK_PREDICATE_SCOPE=0`, `BRICK_SOURCE_WORDS=0`, `BRICK_REPORT_VALUES=0` or `BRICK_RANK_TIES=0`. The grounded-report benchmark uses production interpretation by default, with editing disabled for measurement. Its explicit legacy and grounded modes reproduce historical feature combinations. [Benchmark driver](../stress/grounded-reports/run.py)
+Run the pipeline with the active corpus and the usual interpreter. The hosted editor is available for remaining gaps. Set `BRICK_EDITOR=off` to measure first-build delivery. To reproduce older report interpreters, set `BRICK_GROUNDED_REPORT=0` for the legacy handoff, or disable individual features with `BRICK_ROW_CHOICE=0`, `BRICK_PREDICATE_SCOPE=0`, `BRICK_SOURCE_WORDS=0`, `BRICK_REPORT_VALUES=0` or `BRICK_RANK_TIES=0`. The grounded-report benchmark uses production interpretation by default, with editing disabled for measurement. Its explicit legacy and grounded modes reproduce historical feature combinations. [Benchmark driver](../stress/end-user-100/benchmark.cpp)
 
 `run.sh REQUEST_FILE NEW_RUN_DIR ACCEPTANCE_RUNNER` takes an English request and writes its interpretation, selections, generated C++ and evaluator reports into a new directory. The hosted interpreter describes the deliverable, output roles and outstanding requirements. On the general path, local SQLite FTS5 retrieval and catalog types limit the observable operations shown to the interpreter. A clarification is saved in `calls/interpret/response.json`.
 
@@ -47,10 +47,10 @@ With the [native build and external assets configured](../../../docs/local-setup
 ```sh
 cmake --build build --target brick-provider-plan brick-header-emit
 ctest --test-dir build -R '^brick_(provider|header)_composition$' --output-on-failure
-python3 experiments/boilerplate/integrated/test-interpret-schema.py
+build/native/brick-decoder-check "$AJV_2020_MODULE"
 ```
 
-The schema regression test uses Python and jsonschema. The B32 experiment log contains the earlier local interpreter measurements.
+The C++ regression driver runs the 24 frozen cases with Node and Ajv 8. Set AJV_2020_MODULE to the installed ajv/dist/2020.js. The B32 experiment log contains the earlier local interpreter measurements.
 
 ## Hosted providers and local assets
 

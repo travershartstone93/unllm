@@ -12,3 +12,5 @@ The [integrated C++ brick pipeline](../experiments/boilerplate/integrated/README
 | [algorithm_ir/paired_routes](algorithm_ir/paired_routes/README.md) and [requirements_replay](algorithm_ir/requirements_replay) | English-versus-contract comparisons and saved-requirements replay |
 
 Commit `597b1b0` is the complete pre-cleanup source checkpoint. Use that revision for frozen manifests that refer to the original paths or exact historical source hashes. The USB experiment records are stored separately. The native build can still compile its optional research probes from their archived locations.
+
+Historical commands and source hashes refer to their recorded revisions. The last complete pre-conversion tree is `22ea5a8f49b156ceb63847afe7265d070e94b5aa`. Use its separate research checkout for retired scripts and the Java SEMPRE probes. The active C++ entry points are listed in the [source transition](../docs/CPP_SOURCE_TRANSITION.md).

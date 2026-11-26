@@ -533,14 +533,18 @@ Json Engine::generate(Json request, Context &ctx, const std::string &question) {
     if (language.empty())
       for (auto e : m.semantics.items()) {
         auto w = key(e["carg"].text()), l = lemma(e["predicate"].text());
-        if (w == "cpp" || w == "c++" || l == "cpp" || l == "c++")
+        if (w == "cpp" || w == "c++" || l == "cpp" || l == "c++") {
           language = "cpp";
+          break;
+        }
+        if (w == "python" || l == "python")
+          language = "python";
       }
   }
   if (!spec.is_object())
     throw Unsupported("Expected a typed program specification");
   if (language.empty())
-    language = "python";
+    language = "cpp";
   language = key(language);
   if (language == "c++")
     language = "cpp";
@@ -549,7 +553,8 @@ Json Engine::generate(Json request, Context &ctx, const std::string &question) {
   if (language != "cpp" && language != "python")
     throw Unsupported("Code generation supports Python and C++");
   const char *output = std::getenv("UNLLM_ARTIFACTS");
-  auto artifacts = output && *output ? std::filesystem::path(output) : runtime_state() / "artifacts";
+  auto artifacts = output && *output ? std::filesystem::path(output)
+                                    : runtime_state() / "artifacts";
   std::string python;
   if (auto value = std::getenv("UNLLM_PYTHON_TARGET"))
     python = value;
@@ -570,6 +575,12 @@ Json Engine::generate(Json request, Context &ctx, const std::string &question) {
     if (status != "ok")
       throw Unsupported("Unknown interpretation status");
     spec = reduction_specification(spec);
+  }
+  if (language == "python" && std::filesystem::exists(resources_ / ".git")) {
+    auto destination = std::filesystem::weakly_canonical(std::filesystem::absolute(artifacts));
+    auto relative = destination.lexically_relative(std::filesystem::canonical(resources_));
+    if (!relative.empty() && *relative.begin() != "..")
+      throw Unsupported("Choose an artifact directory outside the source checkout for generated Python");
   }
   Json result;
   if (!spec.contains("program") && spec["input"].text() == "ints" &&

@@ -26,6 +26,8 @@ fetch() {
     printf '%s  %s\n' "$sha" "$cached" | sha256sum -c - >&2
     printf '%s\n' "$cached"
 }
+tar_filter=(--exclude='*.py' --exclude='*.py[co]' --exclude='*.py[izw]' --exclude=__pycache__)
+zip_filter=(-x '*.py' '*.py[co]' '*.py[izw]' '*/__pycache__/*')
 for name in souffle.deb libncurses6 swipl ace.tar.gz erg.dat.bz2; do
     archive=$(fetch dependencies-upgrade.lock.json ".downloads[\"$name\"]" "$name")
     case "$name" in
@@ -33,9 +35,9 @@ for name in souffle.deb libncurses6 swipl ace.tar.gz erg.dat.bz2; do
             mkdir -p "$deps/native"
             member=$(ar t "$archive" | awk '/^data[.]tar/{print;exit}')
             ar p "$archive" "$member" > "$scratch/$member"
-            tar -xf "$scratch/$member" -C "$deps/native" ;;
-        swipl) mkdir -p "$deps/native"; tar -xf "$archive" -C "$deps/native" ;;
-        ace.tar.gz) tar -xf "$archive" -C "$deps" ;;
+            tar "${tar_filter[@]}" -xf "$scratch/$member" -C "$deps/native" ;;
+        swipl) mkdir -p "$deps/native"; tar "${tar_filter[@]}" -xf "$archive" -C "$deps/native" ;;
+        ace.tar.gz) tar "${tar_filter[@]}" -xf "$archive" -C "$deps" ;;
         erg.dat.bz2) bzip2 -dc "$archive" > "$scratch/erg.dat"; mv "$scratch/erg.dat" "$deps/erg.dat" ;;
     esac
 done
@@ -49,7 +51,7 @@ SH
 chmod +x "$deps/bin/souffle"
 cvc=$(fetch dependencies-native.lock.json .cvc5 cvc5-1.3.1-native.zip)
 mkdir -p "$deps/cvc5-native"
-unzip -qo "$cvc" -d "$deps/cvc5-native"
+unzip -qo "$cvc" -d "$deps/cvc5-native" "${zip_filter[@]}"
 arrow=$(fetch dependencies-native.lock.json .arrow_cpp arrow-native-sdk.whl)
 mkdir -p "$deps/arrow-native"/{lib,include,licenses}
 unzip -q "$arrow" 'pyarrow/include/arrow/*' 'pyarrow/include/parquet/*' 'pyarrow/libarrow.so.2600' \
@@ -63,7 +65,7 @@ for name in antlr-4.13.2-complete.jar antlr4-cpp-runtime-4.13.2-source.zip; do
     archive=$(fetch dependencies-apps.lock.json ".downloads[\"$name\"]" "$name")
     if [[ "$archive" != "$apps/archives/$name" ]]; then cp "$archive" "$apps/archives/$name"; fi
 done
-unzip -qo "$apps/archives/antlr4-cpp-runtime-4.13.2-source.zip" -d "$apps/antlr-source"
+unzip -qo "$apps/archives/antlr4-cpp-runtime-4.13.2-source.zip" -d "$apps/antlr-source" "${zip_filter[@]}"
 cmake -S "$apps/antlr-source" -B "$apps/antlr-build" -DCMAKE_BUILD_TYPE=Release \
     -DANTLR_BUILD_CPP_TESTS=OFF -DANTLR_BUILD_SHARED=OFF -DANTLR_BUILD_STATIC=ON \
     -DDISABLE_WARNINGS=ON -DCMAKE_INSTALL_PREFIX="$apps/native"

@@ -50,7 +50,7 @@ API. The original sibling's carried diff still hashes to
   contract interpreter, bounded sandbox execution and a development generation
   command. C++ outputs compile in normal and ASan/UBSan configurations. Bounded
   scalar repair restores specified evaluation order if executable checks fail.
-- `resources/targets/streams/common.py` is generated-program source data, read
+- The generated stream target prelude lives in `src/symbolic/python_target_text.cpp` and is read
   by the C++ emitter. It is never imported by the host. The optional target
   interpreter is used only to run generated Python programs.
 - The native facts command imports JSON, reference packs and cached Wikidata

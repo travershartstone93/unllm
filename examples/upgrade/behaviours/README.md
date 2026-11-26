@@ -13,14 +13,13 @@ Run from the upgrade checkout:
     ./examples/upgrade/behaviours/run.sh paired_state cpp
     ./examples/upgrade/behaviours/run.sh new_requirements python
 
-Each folder has both source languages, its specification and a screenshot.
+Each folder contains its C++ source and specification. The launcher can regenerate the Python target outside the checkout.
 The mixed workspace combines editing, derived word counts, a numeric transition,
 Boolean state, a text transformation and saving. Conversion and paired state
 require relational scalar synthesis, including simultaneous updates.
 The final composition's label and coefficients were chosen when the benchmark ran.
 
-The launcher needs a desktop display and the checkout's pinned Python environment
-or host Qt6 runtime. C++ can rebuild from the exported source using Clang and Qt6
+The launcher needs a desktop display and either host Qt6 or an external PySide target environment. C++ can rebuild from the exported source using Clang and Qt6
 Widgets development files. Python can run separately with its requirements.txt.
 Neither generated language needs unllm, Prolog, cvc5 or a model at application runtime.
 
@@ -33,6 +32,3 @@ checks. All outputs passed the ordinary validation and additional fresh inputs;
 C++ passed normal and sanitizer executions. This is development evidence of
 bounded composition, not unrestricted programming ability or a blind evaluation.
 See [the architecture report](../../../docs/BEHAVIOUR_CONSTRUCTION.md).
-
-Reproduce with .venv/bin/python tools/benchmark_behaviours.py followed by
-.venv/bin/python tools/export_behaviour_examples.py.

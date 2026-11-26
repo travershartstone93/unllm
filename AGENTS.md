@@ -1,6 +1,6 @@
 # unllm-upgrade
 
-The [V5 Master Plan](docs/UNLLM_MASTER_PLAN_V5.md) governs construction and research. Earlier plans supply historical evidence and protected regression cases.
+The [V5 Master Plan](docs/UNLLM_MASTER_PLAN_V5.md) governs construction and research. Earlier plans supply historical evidence and protected regression cases. Current implementation and exit gates are recorded in [the V5 reconciliation](docs/V5_RECONCILIATION.md).
 
 Implement first-party code in C++. This applies to the engine, miner integration, tools, experiments, verifiers and tests. Keep Python files out of the project. Do not use Python interpreters, extensionless Python scripts or embedded Python for host work. Use existing C++ libraries and launch third-party tools through their documented interfaces. CMake build definitions, declarative grammars, rules, fixtures and documentation belong with the code they describe.
 

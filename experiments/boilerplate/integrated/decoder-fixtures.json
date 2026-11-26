@@ -1,0 +1,743 @@
+{
+ "base": [
+  [
+   true,
+   {
+    "input_type": "text/tab-separated-values",
+    "roles": [
+     {
+      "id": "r1",
+      "text": "write the selected column as JSON",
+      "multiple": false,
+      "content": "whole",
+      "output_type": "application/json",
+      "requirement": {
+       "operations": [
+        {
+         "outcome": "ordered_column",
+         "parameters": {
+          "column": 0
+         }
+        }
+       ],
+       "runtime": [
+        "arguments"
+       ],
+       "uncovered": []
+      }
+     }
+    ],
+    "responsibilities": [
+     {
+      "id": "a",
+      "text": "select one column"
+     }
+    ]
+   }
+  ],
+  [
+   true,
+   {
+    "input_type": "text/tab-separated-values",
+    "roles": [
+     {
+      "id": "r1",
+      "text": "write the selected column as JSON",
+      "multiple": false,
+      "content": "whole",
+      "output_type": "application/json",
+      "requirement": {
+       "operations": [
+        {
+         "outcome": "ordered_column",
+         "parameters": {
+          "column": 0
+         }
+        }
+       ],
+       "runtime": [
+        "arguments"
+       ],
+       "uncovered": []
+      }
+     }
+    ],
+    "responsibilities": [
+     {
+      "id": "a",
+      "text": "select one column"
+     }
+    ],
+    "artifact": {
+     "kind": "cli"
+    }
+   }
+  ],
+  [
+   true,
+   {
+    "artifact": {
+     "kind": "header",
+     "filename": "queue.hpp",
+     "class_name": "Queue",
+     "value_type": "string",
+     "methods": {
+      "add": "insert_unique"
+     },
+     "uncovered": []
+    },
+    "responsibilities": [
+     {
+      "id": "a",
+      "text": "select one column"
+     }
+    ]
+   }
+  ],
+  [
+   true,
+   {
+    "clarify": "Which output format?"
+   }
+  ],
+  [
+   true,
+   {
+    "input_type": "text/tab-separated-values",
+    "roles": [
+     {
+      "id": "r1",
+      "text": "write the selected column as JSON",
+      "multiple": false,
+      "content": "whole",
+      "output_type": "application/json",
+      "requirement": {
+       "outcome": "threshold_entries",
+       "parameters": {
+        "key_column": 0,
+        "value_column": 1,
+        "trigger": "le",
+        "threshold": 2,
+        "reset": "ge",
+        "reset_threshold": 5,
+        "emit": "key"
+       },
+       "runtime": [],
+       "uncovered": []
+      }
+     }
+    ],
+    "responsibilities": [
+     {
+      "id": "a",
+      "text": "select one column"
+     }
+    ]
+   }
+  ],
+  [
+   true,
+   {
+    "input_type": "text/tab-separated-values",
+    "roles": [
+     {
+      "id": "r1",
+      "text": "write the selected column as JSON",
+      "multiple": false,
+      "content": "whole",
+      "output_type": "text/plain",
+      "requirement": {
+       "operations": [
+        {
+         "outcome": "ordered_column",
+         "parameters": {
+          "column": 0
+         }
+        }
+       ],
+       "runtime": [
+        "arguments"
+       ],
+       "uncovered": []
+      }
+     }
+    ],
+    "responsibilities": [
+     {
+      "id": "a",
+      "text": "select one column"
+     }
+    ]
+   }
+  ],
+  [
+   true,
+   {
+    "input_type": "text/tab-separated-values",
+    "roles": [
+     {
+      "id": "r1",
+      "text": "write the selected column as JSON",
+      "multiple": false,
+      "content": "whole",
+      "output_type": "other",
+      "requirement": {
+       "operations": [
+        {
+         "outcome": "ordered_column",
+         "parameters": {
+          "column": 0
+         }
+        }
+       ],
+       "runtime": [
+        "arguments"
+       ],
+       "uncovered": []
+      },
+      "requested_output_type": "text/csv"
+     }
+    ],
+    "responsibilities": [
+     {
+      "id": "a",
+      "text": "select one column"
+     }
+    ]
+   }
+  ],
+  [
+   false,
+   {
+    "input_type": "text/tab-separated-values",
+    "roles": [
+     {
+      "id": "r1",
+      "text": "write the selected column as JSON",
+      "multiple": false,
+      "content": "whole",
+      "output_type": "application/json",
+      "requirement": {
+       "operations": [
+        {
+         "outcome": "ordered_column",
+         "parameters": {
+          "column": 0
+         }
+        }
+       ],
+       "runtime": [
+        "arguments"
+       ],
+       "uncovered": []
+      }
+     }
+    ],
+    "responsibilities": [
+     {
+      "id": "a",
+      "text": "select one column"
+     }
+    ],
+    "artifact": {
+     "kind": "header"
+    }
+   }
+  ],
+  [
+   false,
+   {
+    "input_type": "text/tab-separated-values",
+    "roles": [
+     {
+      "id": "r1",
+      "text": "write the selected column as JSON",
+      "multiple": false,
+      "content": "whole",
+      "output_type": "text/tab-separated-values",
+      "requirement": {
+       "operations": [
+        {
+         "outcome": "ordered_column",
+         "parameters": {
+          "column": 0
+         }
+        }
+       ],
+       "runtime": [
+        "arguments"
+       ],
+       "uncovered": []
+      }
+     }
+    ],
+    "responsibilities": [
+     {
+      "id": "a",
+      "text": "select one column"
+     }
+    ]
+   }
+  ],
+  [
+   false,
+   {
+    "input_type": "text/tab-separated-values",
+    "roles": [
+     {
+      "id": "r1",
+      "text": "write the selected column as JSON",
+      "multiple": false,
+      "content": "whole",
+      "output_type": "other",
+      "requirement": {
+       "operations": [
+        {
+         "outcome": "ordered_column",
+         "parameters": {
+          "column": 0
+         }
+        }
+       ],
+       "runtime": [
+        "arguments"
+       ],
+       "uncovered": []
+      }
+     }
+    ],
+    "responsibilities": [
+     {
+      "id": "a",
+      "text": "select one column"
+     }
+    ]
+   }
+  ],
+  [
+   false,
+   {
+    "input_type": "text/tab-separated-values",
+    "roles": [
+     {
+      "id": "r1",
+      "text": "write the selected column as JSON",
+      "multiple": false,
+      "content": "whole",
+      "output_type": "application/json",
+      "requirement": {
+       "operations": [
+        {
+         "outcome": "ordered_column",
+         "parameters": {
+          "column": "0 or 1"
+         }
+        }
+       ],
+       "runtime": [
+        "arguments"
+       ],
+       "uncovered": []
+      }
+     }
+    ],
+    "responsibilities": [
+     {
+      "id": "a",
+      "text": "select one column"
+     }
+    ]
+   }
+  ],
+  [
+   false,
+   {
+    "artifact": {
+     "kind": "header",
+     "filename": "queue.hpp",
+     "class_name": "Queue",
+     "value_type": "string",
+     "methods": {
+      "add": "sort_queue"
+     },
+     "uncovered": []
+    },
+    "responsibilities": [
+     {
+      "id": "a",
+      "text": "select one column"
+     }
+    ]
+   }
+  ],
+  [
+   false,
+   {
+    "input_type": "text/tab-separated-values",
+    "roles": [
+     {
+      "id": "r1",
+      "text": "write the selected column as JSON",
+      "multiple": false,
+      "content": "whole",
+      "output_type": "application/json",
+      "requirement": {
+       "outcome": "threshold_entries",
+       "parameters": {
+        "key_column": 0,
+        "value_column": 1,
+        "trigger": "le",
+        "threshold": 2,
+        "reset": "ge",
+        "reset_threshold": 5,
+        "emit": "key or row_number"
+       },
+       "runtime": [],
+       "uncovered": []
+      }
+     }
+    ],
+    "responsibilities": [
+     {
+      "id": "a",
+      "text": "select one column"
+     }
+    ]
+   }
+  ],
+  [
+   true,
+   {
+    "input_type": "text/tab-separated-values",
+    "roles": [
+     {
+      "id": "r1",
+      "text": "write the selected column as JSON",
+      "multiple": false,
+      "content": "whole",
+      "output_type": "application/octet-stream",
+      "requirement": {
+       "outcome": "original_bytes",
+       "parameters": {},
+       "runtime": [],
+       "uncovered": []
+      }
+     }
+    ],
+    "responsibilities": [
+     {
+      "id": "a",
+      "text": "select one column"
+     }
+    ]
+   }
+  ],
+  [
+   false,
+   {
+    "input_type": "text/tab-separated-values",
+    "roles": [
+     {
+      "id": "r1",
+      "text": "write the selected column as JSON",
+      "multiple": false,
+      "content": "whole",
+      "output_type": "application/json",
+      "requirement": {
+       "outcome": "original_bytes",
+       "parameters": {},
+       "runtime": [],
+       "uncovered": []
+      }
+     }
+    ],
+    "responsibilities": [
+     {
+      "id": "a",
+      "text": "select one column"
+     }
+    ]
+   }
+  ],
+  [
+   true,
+   {
+    "input_type": "text/tab-separated-values",
+    "roles": [
+     {
+      "id": "r1",
+      "text": "write the selected column as JSON",
+      "multiple": false,
+      "content": "whole",
+      "output_type": "application/octet-stream",
+      "requirement": {
+       "operations": [
+        {
+         "outcome": "original_bytes",
+         "parameters": {}
+        }
+       ],
+       "runtime": [],
+       "uncovered": []
+      }
+     }
+    ],
+    "responsibilities": [
+     {
+      "id": "a",
+      "text": "select one column"
+     }
+    ]
+   }
+  ],
+  [
+   false,
+   {
+    "input_type": "text/tab-separated-values",
+    "roles": [
+     {
+      "id": "r1",
+      "text": "write the selected column as JSON",
+      "multiple": false,
+      "content": "whole",
+      "output_type": "application/json",
+      "requirement": {
+       "operations": [
+        {
+         "outcome": "original_bytes",
+         "parameters": {}
+        }
+       ],
+       "runtime": [],
+       "uncovered": []
+      }
+     }
+    ],
+    "responsibilities": [
+     {
+      "id": "a",
+      "text": "select one column"
+     }
+    ]
+   }
+  ]
+ ],
+ "extended": [
+  [
+   true,
+   {
+    "input_type": "text/tab-separated-values",
+    "roles": [
+     {
+      "id": "r1",
+      "text": "write the selected column as JSON",
+      "multiple": false,
+      "content": "whole",
+      "output_type": "application/json",
+      "requirement": {
+       "operations": [
+        {
+         "outcome": "original_bytes",
+         "parameters": {}
+        }
+       ],
+       "runtime": [],
+       "uncovered": []
+      }
+     }
+    ],
+    "responsibilities": [
+     {
+      "id": "a",
+      "text": "select one column"
+     }
+    ]
+   }
+  ]
+ ],
+ "rows": [
+  [
+   true,
+   {
+    "input_type": "text/tab-separated-values",
+    "roles": [
+     {
+      "id": "r1",
+      "text": "write the selected column as JSON",
+      "multiple": false,
+      "content": "whole",
+      "output_type": "text/plain",
+      "requirement": {
+       "outcome": "group_rows",
+       "parameters": {
+        "keys": "0,2",
+        "group_order": "asc"
+       },
+       "runtime": [],
+       "uncovered": []
+      }
+     }
+    ],
+    "responsibilities": [
+     {
+      "id": "a",
+      "text": "select one column"
+     }
+    ]
+   }
+  ],
+  [
+   false,
+   {
+    "input_type": "text/tab-separated-values",
+    "roles": [
+     {
+      "id": "r1",
+      "text": "write the selected column as JSON",
+      "multiple": false,
+      "content": "whole",
+      "output_type": "text/plain",
+      "requirement": {
+       "outcome": "group_rows",
+       "parameters": {
+        "keys": "0,",
+        "group_order": "asc"
+       },
+       "runtime": [],
+       "uncovered": []
+      }
+     }
+    ],
+    "responsibilities": [
+     {
+      "id": "a",
+      "text": "select one column"
+     }
+    ]
+   }
+  ],
+  [
+   false,
+   {
+    "input_type": "text/tab-separated-values",
+    "roles": [
+     {
+      "id": "r1",
+      "text": "write the selected column as JSON",
+      "multiple": false,
+      "content": "whole",
+      "output_type": "text/plain",
+      "requirement": {
+       "outcome": "group_rows",
+       "parameters": {
+        "keys": "0",
+        "group_order": "first"
+       },
+       "runtime": [],
+       "uncovered": []
+      }
+     }
+    ],
+    "responsibilities": [
+     {
+      "id": "a",
+      "text": "select one column"
+     }
+    ]
+   }
+  ],
+  [
+   true,
+   {
+    "input_type": "text/tab-separated-values",
+    "roles": [
+     {
+      "id": "r1",
+      "text": "write the selected column as JSON",
+      "multiple": false,
+      "content": "whole",
+      "output_type": "text/plain",
+      "requirement": {
+       "outcome": "select_group_row",
+       "parameters": {
+        "order_by": "",
+        "which": "last",
+        "result_order": "source_asc"
+       },
+       "runtime": [],
+       "uncovered": []
+      }
+     }
+    ],
+    "responsibilities": [
+     {
+      "id": "a",
+      "text": "select one column"
+     }
+    ]
+   }
+  ],
+  [
+   true,
+   {
+    "input_type": "text/tab-separated-values",
+    "roles": [
+     {
+      "id": "r1",
+      "text": "write the selected column as JSON",
+      "multiple": false,
+      "content": "whole",
+      "output_type": "text/plain",
+      "requirement": {
+       "outcome": "select_group_row",
+       "parameters": {
+        "order_by": "2:num:desc,0:text:asc",
+        "which": "first",
+        "result_order": "group"
+       },
+       "runtime": [],
+       "uncovered": []
+      }
+     }
+    ],
+    "responsibilities": [
+     {
+      "id": "a",
+      "text": "select one column"
+     }
+    ]
+   }
+  ],
+  [
+   false,
+   {
+    "input_type": "text/tab-separated-values",
+    "roles": [
+     {
+      "id": "r1",
+      "text": "write the selected column as JSON",
+      "multiple": false,
+      "content": "whole",
+      "output_type": "text/plain",
+      "requirement": {
+       "outcome": "select_group_row",
+       "parameters": {
+        "order_by": "2:numeric:desc",
+        "which": "first",
+        "result_order": "group"
+       },
+       "runtime": [],
+       "uncovered": []
+      }
+     }
+    ],
+    "responsibilities": [
+     {
+      "id": "a",
+      "text": "select one column"
+     }
+    ]
+   }
+  ]
+ ]
+}

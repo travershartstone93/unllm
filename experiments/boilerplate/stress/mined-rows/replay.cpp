@@ -85,6 +85,10 @@ void fresh_environment(const fs::path &repo, const fs::path &corpus,
   env("OMP_NUM_THREADS", "1");
   env("OPENBLAS_NUM_THREADS", "1");
   auto lib = bundle / "runtime/duckdb/lib";
+  if (auto override_dir = getenv("B42_RUNTIME"); override_dir && *override_dir)
+    lib = fs::canonical(override_dir);
+  else if (!fs::is_directory(lib))
+    lib = corpus / "boilerplate/active/runtime/duckdb/lib";
   auto existing = getenv("PKG_CONFIG_PATH");
   env("PKG_CONFIG_PATH", (lib / "pkgconfig").string() +
                              (existing ? ":" + std::string(existing) : ""));
@@ -114,11 +118,13 @@ int replay(const fs::path &work, const std::string &arm, const std::string &req,
           .exit_code)
     throw std::runtime_error("Corpus volume is offline");
   Json task;
-  for (auto t : read(stress / "end-user-100/gold.json").items())
+  for (auto t : read(stress / (req.starts_with("T") ? "mined-rows/transfer.json"
+                                                    : "end-user-100/gold.json"))
+                    .items())
     if (t["id"].text() == req)
       task = t;
   if (!task.is_object())
-    throw std::runtime_error("Unknown historical H request");
+    throw std::runtime_error("Unknown historical request");
   auto interpretation = read(spec);
   if (!interpretation.is_object())
     throw std::runtime_error("No saved interpretation");
@@ -267,7 +273,7 @@ int replay(const fs::path &work, const std::string &arm, const std::string &req,
 int main(int argc, char **argv) try {
   if (argc != 6)
     throw std::runtime_error(
-        "Usage: brick-row-replay WORK ARM H_REQUEST_ID BUNDLE SUPPLIED_JSON");
+        "Usage: brick-row-replay WORK ARM REQUEST_ID BUNDLE SUPPLIED_JSON");
   return replay(fs::absolute(argv[1]), argv[2], argv[3], fs::canonical(argv[4]),
                 fs::canonical(argv[5]));
 } catch (const std::exception &e) {

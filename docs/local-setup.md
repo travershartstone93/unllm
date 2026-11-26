@@ -95,3 +95,16 @@ if [ -x "$work/run/project/converter" ]; then
     "$PWD/build/native/brick-report-check" "$work/run/project/converter" "$work/held" held
 fi
 ```
+
+### Pinned Tantivy comparator for research
+
+The installed package builds its search implementation from `src/search/ranked.cpp`. H0 and the miner H1 comparison also use the original Tantivy indexer and static library. Existing developer builds still resolve them under `search/target/release`. To recreate the reference with an existing Cargo dependency cache, from the main checkout run the following in a shell. The scratch path must be outside both source trees.
+
+```sh
+ref=$(mktemp -d "${TMPDIR:-/tmp}/unllm-tantivy-ref-XXXXXXXX")
+git archive 22ea5a8f49b156ceb63847afe7265d070e94b5aa search | tar -x -C "$ref"
+cargo build --release --locked --offline --manifest-path "$ref/search/Cargo.toml" --target-dir "$ref/target"
+export UNLLM_TANTIVY_REFERENCE_DIR="$ref/target/release"
+```
+
+The reference uses Tantivy 0.26.2. Preserve the library and indexer hashes with any replay. A checkout with incomplete Git history needs the pinned revision from the verified history bundle described in the [source transition](CPP_SOURCE_TRANSITION.md).

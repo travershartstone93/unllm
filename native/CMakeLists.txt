@@ -449,6 +449,7 @@ add_executable(unllm-language-check "${UNLLM_ROOT}/tests/cpp_migration/source_la
 target_link_libraries(unllm-language-check PRIVATE unllm_native_core)
 if(EXISTS "${UNLLM_ROOT}/.git")
   add_test(NAME first_party_source_language COMMAND unllm-language-check source "${UNLLM_ROOT}")
+  add_test(NAME checkout_source_language COMMAND unllm-language-check physical "${UNLLM_ROOT}")
 endif()
 
 # The classifier fitter is an offline development tool. Inference consumes model.json.
@@ -490,3 +491,24 @@ add_executable(brick-hard-benchmark "${END_USER_SUITE}/benchmark.cpp" "${END_USE
 target_compile_definitions(brick-hard-benchmark PRIVATE UNLLM_SOURCE_DIR="${UNLLM_ROOT}")
 target_link_libraries(brick-hard-benchmark PRIVATE unllm_native_core Qt6::Core)
 add_dependencies(brick-hard-benchmark brick-end-user-check brick-quota-transport)
+
+set(CROSS_DOMAIN_DIR "${UNLLM_ROOT}/experiments/boilerplate/stress/cross-domain")
+add_executable(brick-cross-domain-check "${CROSS_DOMAIN_DIR}/check.cpp")
+target_compile_definitions(brick-cross-domain-check PRIVATE CROSS_DOMAIN_DIR="${CROSS_DOMAIN_DIR}")
+target_link_libraries(brick-cross-domain-check PRIVATE unllm_native_core Qt6::Core)
+
+pkg_check_modules(CAIRO QUIET IMPORTED_TARGET cairo)
+if(CAIRO_FOUND)
+  add_executable(brick-stress-check "${UNLLM_ROOT}/experiments/boilerplate/stress/check.cpp")
+  target_compile_definitions(brick-stress-check PRIVATE STRESS_DIR="${UNLLM_ROOT}/experiments/boilerplate/stress")
+  target_link_libraries(brick-stress-check PRIVATE unllm_native_core Qt6::Gui PkgConfig::CAIRO)
+endif()
+
+add_executable(brick-decoder-check "${UNLLM_ROOT}/experiments/boilerplate/integrated/decoder_check.cpp")
+target_compile_definitions(brick-decoder-check PRIVATE DECODER_SOURCE_DIR="${UNLLM_ROOT}/experiments/boilerplate/integrated")
+target_link_libraries(brick-decoder-check PRIVATE unllm_native_core Qt6::Core)
+
+if(OpenCV_FOUND)
+  add_executable(unllm_pack_codebooks pack_codebooks.cpp)
+  target_link_libraries(unllm_pack_codebooks PRIVATE unllm_native_core opencv_core Qt6::Core)
+endif()

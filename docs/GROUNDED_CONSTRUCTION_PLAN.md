@@ -1,5 +1,7 @@
 # Development plan for reliable C++ construction from English
 
+Historical development plan. The [V5 Master Plan](UNLLM_MASTER_PLAN_V5.md) governs new work. The protocols and protected cases below retain their original scope.
+
 **Status — phase 2, grounding English report requirements.** The native planner now distinguishes a repeated ranking rule from a reference to it in a tie sentence. On the same 58 B62 interpreter answers, verified deliveries went from 43 to 46. All 43 previous successes produced identical executables. On four new requests, fresh submissions delivered 2/4 with the hosted chain and 2/4 with Luna at medium effort. On seven further refusals, supplying either ranking occurrence yielded the same verified executable. The next experiment will compare what each occurrence means for the plan and source obligations before asking for clarification. [B63 results](EXPERIMENT_LOG.md#b63--resolving-repeated-ranking-citations) · [B62 baseline](EXPERIMENT_LOG.md#b62--binding-ranking-fields-and-checking-predicate-populations)
 
 The target is a correct, reusable C++ program on the user's first submission. Start with row-based command-line programs that read, group, select, count, filter and order records. Keep the hosted interpreter and optional editor in the integrated pilot. The implementation work belongs in the existing C++ provider planner. The miner can continue supplying bricks independently.

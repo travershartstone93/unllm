@@ -8,6 +8,8 @@
 #include <cstdio>
 #include <cstdlib>
 #include <fstream>
+#include <filesystem>
+#include <unistd.h>
 #include <string>
 #include <vector>
 
@@ -68,9 +70,36 @@ std::vector<std::string> json_strings(const std::string& text, const std::string
 
 }  // namespace
 
+// Stage all model files together. A failed import leaves the destination absent.
+int prepare(const std::filesystem::path& onnx, const std::filesystem::path& tokenizer,
+            const std::filesystem::path& destination) {
+    namespace fs = std::filesystem;
+    auto name = fs::absolute(destination).string() + ".stage-XXXXXX";
+    if (!mkdtemp(name.data())) throw std::runtime_error("Cannot create staging directory");
+    const fs::path stage(name);
+    try {
+        if (fs::exists(destination)) throw std::runtime_error("Choose a fresh reranker directory");
+        for (auto file : {"model-fp16.onnx", "model-fp16.onnx.data"})
+            fs::copy_file(onnx / file, stage / file);
+        fs::copy_file(tokenizer, stage / "sentencepiece.bpe.model");
+        std::ofstream config(stage / "rerank.json");
+        config.exceptions(std::ios::failbit | std::ios::badbit);
+        config << R"({"model":"BAAI/bge-reranker-v2-m3","file":"model-fp16.onnx","tokenizer":"sentencepiece.bpe.model","max_len":512,"batch":8,"cls":0,"pad":1,"sep":2,"unk":3,"offset":1,"pair":"<s> question </s></s> passage </s>","document":"title: text"})" << '\n';
+        config.close();
+        Reranker reader;
+        if (!reader.load(stage.string())) throw std::runtime_error("Staged model failed to load");
+        fs::rename(stage, destination);
+    } catch (...) { fs::remove_all(stage); throw; }
+    return 0;
+}
+
 int main(int argc, char** argv) {
+    if (argc==5 && std::string_view(argv[1])=="prepare") {
+        try { return prepare(argv[2],argv[3],argv[4]); }
+        catch(const std::exception &e) { std::fprintf(stderr,"%s\n",e.what());return 1; }
+    }
     if (argc < 3) {
-        std::puts("usage: unllm_rerank check REF.jsonl [DIR] | time POOLS.jsonl [DIR]");
+        std::puts("usage: unllm_rerank check REF.jsonl [DIR] | time POOLS.jsonl [DIR] | prepare ONNX_DIR SENTENCEPIECE_MODEL NEW_DIR");
         return 2;
     }
     const std::string mode = argv[1], file = argv[2], dir = argc > 3 ? argv[3] : default_dir();
@@ -111,7 +140,7 @@ int main(int argc, char** argv) {
         }
         std::printf("check: %d pairs, token ids same on %d, scores within 0.05 on %d, largest score gap %.4f\n", n, ids_ok,
                     score_ok, worst);
-        return (ids_ok == n && score_ok == n) ? 0 : 1;
+        return (n > 0 && ids_ok == n && score_ok == n) ? 0 : 1;
     }
     if (mode == "time") {
         int n = 0;

@@ -13,7 +13,7 @@ args=(--unshare-all --die-with-parent --clearenv --proc /proc --dev /dev --tmpfs
       --symlink lib /usr/lib64 --dir /usr/bin --dir /usr/lib --dir /usr/include
       --bind "$out/test-state" "$root/.state" --ro-bind /usr/share /usr/share --ro-bind /etc /etc --bind "$out" /output
       --setenv PATH /usr/bin --setenv HOME /tmp --setenv LANG C.UTF-8)
-for name in cmake ninja sh bash c++ cc g++ gcc as ld ar ranlib strip nm pkg-config pkgconf rm ls readlink dirname sed grep cat ctest clang clang++ clang-format ld.lld bwrap prlimit sqlite3 7z awk mktemp mkdir head sleep touch chmod cp mv env sha256sum realpath true false tail tr timeout
+for name in cmake ninja sh bash c++ cc g++ gcc as ld ar ranlib strip nm pkg-config pkgconf rm ls readlink dirname sed grep cat ctest clang clang++ clang-format ld.lld bwrap prlimit sqlite3 7z awk mktemp mkdir head sleep touch chmod cp mv env sha256sum realpath jq cmp diff sort cut wc basename find flock true false tail tr timeout
 do
     args+=(--ro-bind "$(realpath "/usr/bin/$name")" "/usr/bin/$name")
 done
@@ -34,7 +34,7 @@ for tree in lib include; do
         args+=(--ro-bind "$path" "$path")
     done
 done
-for name in CMakeLists.txt native tools src include experiments data grammars reasoning tests resources LICENSE dependencies-{upgrade,apps,native}.lock.json; do
+for name in CMakeLists.txt native tools src include experiments archive examples data grammars reasoning tests resources LICENSE dependencies-{upgrade,apps,native}.lock.json; do
     args+=(--ro-bind "$root/$name" "$root/$name")
 done
 sdk=${UNLLM_SDK_DIR:-$root/.deps}

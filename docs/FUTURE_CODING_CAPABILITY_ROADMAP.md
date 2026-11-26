@@ -1,5 +1,7 @@
 # unllm — Future Coding Capability Roadmap
 
+Historical development plan. The [V5 Master Plan](UNLLM_MASTER_PLAN_V5.md) governs new work. The protocols and protected cases below retain their original scope.
+
 **Status:** Proposed post-foundation research and implementation plan  
 **Prepared:** November 17, 2026  
 **Primary implementation:** C++20  
