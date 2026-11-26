@@ -34,11 +34,18 @@ Json emit(const fs::path &bundle, const fs::path &bin, const fs::path &dir,
           const std::string &input, const std::string &output,
           const std::string &effect, const Json &params,
           const Json &candidates) {
-  const fs::path repo = UNLLM_SOURCE_DIR;
   auto goal = Json::object();
   goal.set("outcome", Json::string(effect));
   goal.set("parameters", params);
   goal.set("uncovered", Json::array());
+  return emit_requirements(bundle, bin, dir, input, output, goal, candidates);
+}
+Json emit_requirements(const fs::path &bundle, const fs::path &bin,
+                       const fs::path &dir, const std::string &input,
+                       const std::string &output, const Json &goal,
+                       const Json &candidates,
+                       const std::string &excluded_binding) {
+  const fs::path repo = UNLLM_SOURCE_DIR;
   auto goals = Json::object();
   goals.set("r", goal);
   auto role = Json::parse(R"({"id":"r","content":"whole","multiple":false})");
@@ -54,7 +61,8 @@ Json emit(const fs::path &bundle, const fs::path &bin, const fs::path &dir,
   auto catalog = Json::parse(read_file(bundle / "providers/contracts.json"));
   auto providers = Json::array();
   for (auto &row : catalog["providers"].items())
-    if (row["effect"].null())
+    if (row["effect"].null() &&
+        (excluded_binding.empty() || row["id"].text() != excluded_binding))
       providers.push(row);
   for (auto &row : candidates.items())
     providers.push(row);

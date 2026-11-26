@@ -1,0 +1,17 @@
+// Potential unary routes between the admitted external ports. A value-level
+// match still requires executing the operators against the behavioral goal.
+.decl Edge(id:symbol, src:symbol, dst:symbol)
+.input Edge
+.decl Source(t:symbol)
+.input Source
+.decl Sink(t:symbol)
+.input Sink
+.decl Forward(t:symbol)
+.decl Backward(t:symbol)
+Forward(t) :- Source(t).
+Forward(y) :- Forward(x), Edge(_,x,y).
+Backward(t) :- Sink(t).
+Backward(x) :- Backward(y), Edge(_,x,y).
+.decl OnRoute(id:symbol)
+OnRoute(i) :- Edge(i,x,y), Forward(x), Backward(y).
+.output OnRoute

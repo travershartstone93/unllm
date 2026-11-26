@@ -1,0 +1,306 @@
+// H2: compile a fixed behavioral goal against an isolated, reviewed catalog.
+#include "composition_search.h"
+#include "package_record.h"
+#include <algorithm>
+#include <charconv>
+#include <iostream>
+#include <set>
+#include <sstream>
+using namespace v5;
+namespace {
+const fs::path sources =
+    fs::path(UNLLM_SOURCE_DIR) / "experiments/boilerplate/stress/v5";
+const std::string reviewed_bundle =
+    "436db92629463daee559de2cbbc1c81519e12306d5bf01cc6d2883f3140e779c";
+
+size_t bound(std::string_view value, size_t max) {
+  size_t n = 0;
+  auto [end, error] =
+      std::from_chars(value.data(), value.data() + value.size(), n);
+  check(error == std::errc{} && end == value.data() + value.size() && n &&
+            n <= max,
+        "Invalid positive search bound");
+  return n;
+}
+Json eligible(const fs::path &bin, const fs::path &pkg, const std::string &pin,
+              const Json &manifest, const std::string &exclude) {
+  const auto contracts =
+      pinned_json(pkg / "contracts.json",
+                  required_text(manifest["files"], "contracts.json"));
+  const auto retrieved =
+      Json::parse(run({bin / "v5-contract-lookup", pkg, pin, "strings",
+                       "strings", "postconditions", "invariants"}));
+  auto pool = Json::array();
+  std::set<std::string> seen, returned, expected;
+  for (const auto &c : contracts.items()) {
+    const auto iface = c["interface"];
+    if (c["qualification"]["level"].text() == "ordinary-emission-tested" &&
+        iface["structural_input"].text() == "strings" &&
+        iface["structural_output"].text() == "strings" &&
+        c["claims"]["invariants"]["status"].text() == "observed" &&
+        c["claims"]["postconditions"]["status"].text() == "observed")
+      expected.insert(required_text(c, "capability_id"));
+  }
+  for (const auto &row : retrieved.items()) {
+    returned.insert(required_text(row, "effect"));
+    auto id = required_text(row, "id");
+    if (id == exclude || !sequence_candidate(row) || !row["when"].null())
+      continue;
+    size_t joined = 0;
+    bool stateless = false;
+    for (const auto &c : contracts.items())
+      if (c["provider_id"].text() == row["brick"].text() &&
+          c["capability_id"].text() == row["effect"].text()) {
+        ++joined;
+        const auto iface = c["interface"];
+        check(iface["structural_input"].text() == "strings" &&
+                  iface["structural_output"].text() == "strings" &&
+                  iface["callable"].text() == row["call"].text() &&
+                  c["source"]["header"].text() ==
+                      "headers/" + row["header"].text() &&
+                  required_text(c["source"], "implementation_sha256") ==
+                      required_text(manifest["files"],
+                                    "bundle/headers/" + row["header"].text()) &&
+                  c["qualification"]["level"].text() ==
+                      "ordinary-emission-tested" &&
+                  c["claims"]["invariants"]["status"].text() == "observed" &&
+                  c["claims"]["postconditions"]["status"].text() == "observed",
+              "Disagreement between canonical contract and projected binding");
+        if (c["claims"]["state_protocol"]["status"].text() == "not-applicable")
+          stateless = true;
+      }
+    check(joined == 1, "Missing or ambiguous canonical binding");
+    if (!stateless)
+      continue;
+    check(seen.insert(id).second, "Duplicate eligible binding");
+    pool.push(row);
+  }
+  check(returned == expected,
+        "Qualified candidate projection is incomplete or stale");
+  return pool;
+}
+Args make_probe(const fs::path &bundle, const fs::path &dir, const Json &pool) {
+  check(fs::create_directory(dir), "Existing probe directory");
+  std::set<std::string> headers, owners;
+  std::ostringstream functions;
+  for (auto row : pool.items()) {
+    headers.insert(required_text(row, "header"));
+    owners.insert(required_text(row, "brick"));
+    functions << "[](const Records &r)->Records{return "
+              << required_text(row, "call") << "(r);},\n";
+  }
+  std::ostringstream header;
+  for (const auto &h : headers)
+    header << "#include \"" << h << "\"\n";
+  auto bricks = Json::array();
+  for (const auto &owner : owners)
+    bricks.push(Json::string(owner));
+  auto plan = Json::object();
+  plan.set("source", Json::string(header.str()));
+  plan.set("bricks", bricks);
+  std::ostringstream driver;
+  driver << "#include \"component.hpp\"\n#include \""
+         << (fs::path(UNLLM_SOURCE_DIR) / "include/unllm/json.h").string()
+         << "\"\n#include \"" << (sources / "composition_probe.h").string()
+         << "\"\nint main(){return serve_operations({\n"
+         << functions.str() << "});}\n";
+  compile(bundle, dir, plan, driver.str());
+  return {"bwrap",         "--unshare-all", "--die-with-parent",
+          "--clearenv",    "--ro-bind",     "/usr",
+          "/usr",          "--symlink",     "usr/lib",
+          "/lib",          "--symlink",     "usr/lib",
+          "/lib64",        "--dev",         "/dev",
+          "--tmpfs",       "/tmp",          "--ro-bind",
+          dir / "program", "/probe",        "--chdir",
+          "/tmp",          "/probe"};
+}
+Json operations(const Json &path, const Json &pool, Json &selected) {
+  auto ops = Json::array();
+  std::set<std::string> included;
+  check(path.is_array() && path.size() && path.size() <= 3,
+        "Expected one to three bound operations");
+  for (auto name : path.items()) {
+    bool found = false;
+    for (auto row : pool.items())
+      if (row["id"].text() == name.text() && name.is_string()) {
+        if (included.insert(name.text()).second)
+          selected.push(row);
+        auto op = Json::object();
+        op.set("outcome", row["effect"]);
+        op.set("parameters", Json::object());
+        ops.push(op);
+        found = true;
+        break;
+      }
+    check(found, "Supplied operation unavailable");
+  }
+  auto goal = Json::object();
+  goal.set("operations", ops);
+  goal.set("uncovered", Json::array());
+  return goal;
+}
+int build(const fs::path &bin, const fs::path &pkg, const fs::path &dir,
+          const Json &pool, const Examples &examples,
+          const SearchOptions &options, Json &report) {
+  const auto emitted = dir / "physical";
+  check(fs::create_directory(emitted), "Existing physical build");
+  auto selected = Json::array();
+  const auto path = report["selected"];
+  const auto req = operations(path, pool, selected);
+  const auto plans =
+      emit_requirements(pkg / "bundle", bin, emitted, "text/plain",
+                        "text/plain", req, selected, options.exclude);
+  const auto plan = plans["providers"].at(0);
+  if (plan["status"].text() != "complete") {
+    report.set("status", Json::string("wiring_incomplete"));
+    report.set("gaps", plan["typed_gaps"]);
+    return 2;
+  }
+  std::vector<std::string> actual;
+  std::set<std::string> binding_ids;
+  for (auto row : selected.items())
+    binding_ids.insert(row["id"].text());
+  for (auto step : plan["plan"]["steps"].items()) {
+    auto id = required_text(step, "provider");
+    if (path.size() > 1 && id.starts_with("op_")) {
+      const auto prefix = "op_" + std::to_string(actual.size()) + "_";
+      check(id.starts_with(prefix), "Incorrect operation occurrence");
+      id = id.substr(prefix.size());
+    }
+    if (binding_ids.contains(id))
+      actual.push_back(id);
+  }
+  check(actual.size() == path.size(),
+        "Physical planner changed operation count");
+  for (size_t i = 0; i < actual.size(); ++i)
+    check(actual[i] == path.at(i).text(),
+          "Physical planner changed operation order");
+  compile(pkg / "bundle", emitted, plan);
+  auto passes = Json::array();
+  for (size_t i = 0; i < examples.outputs.size(); ++i) {
+    auto cd = emitted / std::to_string(i);
+    check(fs::create_directory(cd), "Existing execution directory");
+    auto output =
+        decode(execute(emitted / "program", cd, encode(examples.inputs.at(i))));
+    if (canonical(output) != canonical(examples.outputs.at(i))) {
+      report.set("status", Json::string("public_example_mismatch"));
+      report.set("failed_example", Json::number(i));
+      report.set("observed_output_sha256", Json::string(digest(output)));
+      return 2;
+    }
+    passes.push(Json::string(digest(output)));
+  }
+  report.set("public_output_digests", passes);
+  report.set("source_sha256",
+             Json::string(sha256(read_file(emitted / "component.hpp"))));
+  report.set("executable_sha256",
+             Json::string(sha256(read_file(emitted / "program"))));
+  return 0;
+}
+} // namespace
+int main(int argc, char **argv) try {
+  check(argc >= 6,
+        "Usage: v5-compose-lines search|physical PACKAGE MANIFEST_SHA GOAL "
+        "NEW_DIR [--depth N] [--budget N] [--exclude ID] [--pool FILE] [--plan "
+        "FILE]");
+  const std::string mode = argv[1], pin = argv[3];
+  check(mode == "search" || mode == "physical", "Unknown planner arm");
+  const fs::path pkg = fs::canonical(argv[2]), dir = fs::absolute(argv[5]),
+                 bin = fs::canonical("/proc/self/exe").parent_path();
+  SearchOptions options;
+  std::string supplied, shortlist;
+  for (int i = 6; i < argc; i += 2) {
+    check(i + 1 < argc, "Missing option value");
+    const std::string key = argv[i], value = argv[i + 1];
+    if (key == "--depth")
+      options.depth = bound(value, 3);
+    else if (key == "--budget")
+      options.budget = bound(value, 256);
+    else if (key == "--exclude")
+      options.exclude = value;
+    else if (key == "--plan" && mode == "physical")
+      supplied = value;
+    else if (key == "--pool" && mode == "search")
+      shortlist = value;
+    else
+      throw Unsupported("Unknown option for " + mode);
+  }
+  check(mode != "physical" || !supplied.empty(),
+        "Physical handoff requires --plan");
+  check(fs::create_directory(dir), "Use a fresh build directory");
+  const auto goal = Json::parse(read_file(argv[4], 1024 * 1024));
+  auto report = Json::object();
+  report.set("goal_sha256", Json::string(digest(goal)));
+  report.set("catalog", Json::string(pin));
+  report.set("arm", Json::string(mode));
+  save(dir / "goal.json", canonical(goal));
+  Examples examples;
+  try {
+    examples = read_examples(goal);
+  } catch (const Unsupported &e) {
+    report.set("status", Json::string("unsupported_goal"));
+    report.set("reason", Json::string(e.what()));
+    save(dir / "decision.json", canonical(report));
+    return 2;
+  }
+  const auto manifest = pinned_json(pkg / "manifest.json", pin);
+  check(required_text(manifest, "bundle_sha256") == reviewed_bundle,
+        "Unreviewed implementation bundle");
+  verify_bundle_files(pkg / "bundle", reviewed_bundle);
+  auto pool = eligible(bin, pkg, pin, manifest, options.exclude);
+  if (!shortlist.empty()) {
+    auto ids = Json::parse(read_file(shortlist, 32768));
+    check(ids.is_array() && ids.size() <= 8, "Invalid retrieval shortlist");
+    std::set<std::string> allowed;
+    for (auto id : ids.items())
+      check(id.is_string() && allowed.insert(id.text()).second,
+            "Invalid or duplicate shortlist entry");
+    auto retained = Json::array();
+    for (auto row : pool.items())
+      if (allowed.erase(row["id"].text()))
+        retained.push(row);
+    check(allowed.empty(), "Shortlist includes an unqualified binding");
+    pool = retained;
+    report.set("retrieval_pool_sha256", Json::string(digest(ids)));
+  }
+  save(dir / "candidates.json", canonical(pool));
+  report.set("candidates_sha256", Json::string(digest(pool)));
+  report.set("excluded_binding", Json::string(options.exclude));
+  report.set("max_depth", Json::number(options.depth));
+  report.set("expansion_budget", Json::number(options.budget));
+  if (mode == "physical") {
+    report.set("selected", Json::parse(read_file(supplied, 32768)));
+    report.set("status", Json::string("selected"));
+  } else if (!pool.size()) {
+    report.set("status", Json::string("no_eligible_candidates"));
+    report.set("attempts", Json::array());
+  } else {
+    auto witnesses =
+        Json::parse(read_file(sources / "composition_witnesses.json"));
+    auto runner = dir / "probe";
+    Process probe(make_probe(pkg / "bundle", runner, pool));
+    auto result = discover(probe, pool, examples, witnesses, options);
+    check(probe.finish(after_ms(5000)).exit_code == 0,
+          "Evaluation subprocess failed");
+    for (auto [key, value] : result.members())
+      report.set(key, value);
+    report.set("ambiguity_bank_sha256", Json::string(digest(witnesses)));
+    report.set("probe_sha256",
+               Json::string(sha256(read_file(runner / "program"))));
+    save(dir / "decision.json", canonical(report));
+    fs::remove(runner / "program");
+  }
+  int code = 2;
+  if (report["status"].text() == "selected")
+    code = build(bin, pkg, dir, pool, examples, options, report);
+  if (!code)
+    report.set("status", Json::string("built"));
+  save(dir / "decision.json", canonical(report));
+  if (!code)
+    fs::rename(dir / "physical/program", dir / "program");
+  std::cout << report["status"].text() << '\n';
+  return code;
+} catch (const std::exception &e) {
+  std::cerr << e.what() << '\n';
+  return 1;
+}
