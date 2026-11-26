@@ -1200,3 +1200,7 @@ The stock C++ planner's first candidate matched all five seed examples but retur
 ### V5 H4a bounded refinement comparison
 
 The guided C++ runner automatically confirmed a public counterexample and improved from 17/61 to 61/61 private checks. The batch arm reached the same accepted binary on its first build. It used 890 candidate visits and one build, compared with 1,660 visits and two builds for guided search. Both repeated arms reproduced their outputs. Invalid witness, incomplete verification and budget controls held. All five regressions passed. [Results and replay](V5_RECONCILIATION.md#h4a-bounded-refinement-comparison)
+
+### V5 H4c cumulative-square synthesis freeze
+
+The pinned file providers passed three byte-length control checks. Among 108 registered bindings, the integer sequence has only an exit to the JSON writer. The row running total is unreachable from the pinned text input. Stock arithmetic search exhausted 2,020 visits on eight cumulative-square examples and found the existing plain prefix-sum control in 129 visits. All four regressions passed. The independent reference passed all 47 private checks, and the suite rejected all seven faulty controls. [Results and replay](V5_RECONCILIATION.md#h4c-missing-computation-freeze)

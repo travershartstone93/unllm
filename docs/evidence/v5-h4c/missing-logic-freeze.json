@@ -1,0 +1,68 @@
+{
+  "milestone": "V5 H4c",
+  "slice": "Frozen missing computation, provider audit and stock synthesis control",
+  "freeze_revision": "9545a2db5ae2aaf175ac72116c3a3f9dcd4cb300",
+  "study_sha256": "7dae7c14bcc84b080f3a650050b913edbfc5f2124704e442061a08446260fcf7",
+  "examples_sha256": "bdf738ec65113a65d8251efdf89f8967059835db9d897051c3282deba0b30d3d",
+  "run_relative_to_corpus": "experiments/v5-h4c-missing-logic-freeze-OsNZ6iKw",
+  "evidence_manifest_sha256": "21a5040ddc00ed905954ce52b66e074e5cf50d7b68df1a427a3f909b34bfd9bb",
+  "catalog": {
+    "manifest_sha256": "d15aee96917ff440f58f76270e3ca48575268dcfcf2bce951805c865aae3af63",
+    "verified_manifest_files": 1225,
+    "verified_bundle_files": 1152,
+    "registered_provider_rows": 108,
+    "reachable_ports_from_plain_text": [
+      "in:text/plain",
+      "integers",
+      "out:application/json",
+      "out:application/vnd.sqlite3",
+      "out:text/plain",
+      "strings"
+    ],
+    "integer_sequence_transforms": 0,
+    "integer_sequence_exits": ["write_numbers"],
+    "reachability_report_sha256": "c0c8b7ad78d7f61faed70ec46b1a83670c90d887e202981a19c0ecb94a0c0638"
+  },
+  "provider_control": {
+    "plan": ["read_lines", "byte_lengths", "write_numbers"],
+    "file_checks": 3,
+    "passed": 3,
+    "source_sha256": "24a54b5327e07ace80307a1c315402df0eace1d0a1c78610678c8b621e789a6e",
+    "executable_sha256": "48f536f50cbf8b1875c001e4cc28ebe5466fef99408d148c527982d048937fe3",
+    "repeat_source_and_executable_equal": true
+  },
+  "stock_search": {
+    "executable_sha256": "da0eb7102c2e687e293ce2065871676fb18025a99267748f01bbe1bc1b312d13",
+    "frozen_task": {"examples": 8, "status": "exhausted", "candidate_visits": 2020},
+    "plain_prefix_control": {
+      "status": "candidate",
+      "candidate_visits": 129,
+      "ir_sha256": "29c5d32330f375b79f192797d984924a2ef6744e88f8e968b3662b3dc95c8a0a"
+    },
+    "normalized_repeats_equal": true
+  },
+  "runtime_model_calls_in_traced_preflight": 0,
+  "targeted_regressions": {
+    "passed": 4,
+    "tests": ["native_semantics", "algorithm_ir_cpp", "algorithm_search", "brick_row_semantics"]
+  },
+  "independent_freeze": {
+    "receipt_relative_to_corpus": "experiments/v5-h4c-holdout-freeze-EQCLCe8eg78Z.json",
+    "receipt_sha256": "1c86856247a9877e3ad31f3b144ff3caaac71d190c2375a14d7bb4ecd43e2bb5",
+    "private_suite_sha256": "30b31fb05c0a6567110a0cc909145331de2423b61d4b221472a066757b43997c",
+    "valid_inputs": 39,
+    "input_error_and_destination_preservation_checks": 8,
+    "independent_reference_passed": 47,
+    "incorrect_controls_rejected": 7,
+    "incorrect_controls_tested": 7,
+    "construction_candidates_seen_or_scored": 0
+  },
+  "replay": [
+    "Build unllm_algorithm and v5-semantic-build from the pinned main checkout.",
+    "Verify the staged manifest files and executable bundle before reading the inventory.",
+    "Apply the retained reachability.jq to bundle/providers/contracts.json.",
+    "Run unllm_algorithm synthesize on the frozen examples.json and on experiments/algorithm_ir/evaluation/prefix-example.json.",
+    "Run v5-semantic-build build PACKAGE PIN experiments/boilerplate/stress/v5/admitted_measurement.json NEW_DIR. Run its program on the three inputs under length-control and compare JSON to the corresponding expected files.",
+    "Compare the second provider build to the recorded source and executable SHA-256 values. Compare repeated stock search reports with search_ms removed."
+  ]
+}
