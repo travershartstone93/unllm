@@ -1,0 +1,86 @@
+{
+  "schema": "unllm.linux-metrics-oracle/1",
+  "cpu": [
+    {
+      "name": "guest-irq-and-steal",
+      "snapshots": [
+        "cpu 100 50 20 1000 30 5 7 1 12 2\ncpu0 0 0 0 0 0 0 0 0 0 0\n",
+        "cpu 107 52 23 1030 40 6 8 6 19 4\ncpu0 0 0 0 0 0 0 0 0 0 0\n"
+      ],
+      "expected": [null, "2372"]
+    },
+    {
+      "name": "boundaries-and-floor",
+      "snapshots": [
+        "cpu 0 0 0 0 0 0 0 0\n",
+        "cpu 1 0 0 2 0 0 0 0\n",
+        "cpu 1 0 0 2 0 0 0 0\n",
+        "cpu 9 0 0 2 0 0 0 0\n",
+        "cpu 9 0 0 2 2 0 0 5\n"
+      ],
+      "expected": [null, "3333", null, "10000", "0"]
+    },
+    {
+      "name": "reset-and-iowait-regression",
+      "snapshots": [
+        "cpu 100 0 0 200 9 0 0 0\n",
+        "cpu 101 0 0 300 8 0 0 0\n",
+        "cpu 103 0 0 302 9 0 0 0\n",
+        "cpu 1 0 0 10 0 0 0 0\n",
+        "cpu 4 0 0 11 0 0 0 0\n"
+      ],
+      "expected": [null, null, "4000", null, "7500"]
+    },
+    {
+      "name": "missing-and-malformed-reset-baseline",
+      "snapshots": [
+        "cpu 10 0 0 10 0 0 0 0\n",
+        null,
+        "cpu 15 0 0 15 0 0 0 0\n",
+        "cpu 17 x 0 17 0 0 0 0\n",
+        "cpu 20 0 0 20 0 0 0 0\n",
+        "cpu 21 0 0 23 0 0 0 0\n"
+      ],
+      "expected": [null, null, null, null, null, "2500"]
+    },
+    {
+      "name": "aggregate-shape",
+      "snapshots": [
+        "cpu0 0 0 0 0 0 0 0 0\n",
+        "cpu 1 0 0 1 0 0 0 0\n",
+        "cpu 2 0 0 2 0 0 0\n",
+        "cpu 3 0 0 3 0 0 0 -1\n",
+        "cpu 18446744073709551616 0 0 4 0 0 0 0\n",
+        "cpu 5 0 0 5 0 0 0 0 0 0 0\n",
+        "cpu 6 0 0 6 0 0 0 0 0\n",
+        "cpu 7 0 0 7 0 0 0 0 0\n"
+      ],
+      "expected": [null, null, null, null, null, null, null, "5000"]
+    },
+    {
+      "name": "full-width-tick-deltas",
+      "snapshots": [
+        "cpu 0 0 0 0 0 0 0 0\n",
+        "cpu 18446744073709551615 0 0 18446744073709551615 0 0 0 0\n"
+      ],
+      "expected": [null, "5000"]
+    }
+  ],
+  "memory": [
+    {"name": "available-instead-of-free", "snapshot": "MemTotal: 8192 kB\nMemFree: 512 kB\nMemAvailable: 2048 kB\nBuffers: 64 kB\n", "expected": "6291456"},
+    {"name": "reverse-order", "snapshot": "MemAvailable:\t1 kB\nVmallocTotal: 42 kB\nMemTotal: 3 kB\n", "expected": "2048"},
+    {"name": "all-available", "snapshot": "MemTotal: 8 kB\nMemAvailable: 8 kB\n", "expected": "0"},
+    {"name": "none-available", "snapshot": "MemTotal: 1048576 kB\nMemAvailable: 0 kB\n", "expected": "1073741824"},
+    {"name": "missing-file", "snapshot": null, "expected": null},
+    {"name": "missing-available", "snapshot": "MemTotal: 8 kB\nMemFree: 4 kB\n", "expected": null},
+    {"name": "missing-total", "snapshot": "MemAvailable: 4 kB\n", "expected": null},
+    {"name": "wrong-unit", "snapshot": "MemTotal: 8 MB\nMemAvailable: 4 kB\n", "expected": null},
+    {"name": "duplicate-field", "snapshot": "MemTotal: 8 kB\nMemAvailable: 4 kB\nMemAvailable: 3 kB\n", "expected": null},
+    {"name": "above-total", "snapshot": "MemTotal: 8 kB\nMemAvailable: 9 kB\n", "expected": null},
+    {"name": "negative", "snapshot": "MemTotal: 8 kB\nMemAvailable: -1 kB\n", "expected": null},
+    {"name": "empty-machine", "snapshot": "MemTotal: 0 kB\nMemAvailable: 0 kB\n", "expected": null},
+    {"name": "largest-representable-kib", "snapshot": "MemTotal: 9007199254740991 kB\nMemAvailable: 0 kB\n", "expected": "9223372036854774784"},
+    {"name": "bytes-overflow", "snapshot": "MemTotal: 9007199254740992 kB\nMemAvailable: 0 kB\n", "expected": null},
+    {"name": "trailing-junk", "snapshot": "MemTotal: 8 kB other\nMemAvailable: 3 kB\n", "expected": null}
+  ]
+}
