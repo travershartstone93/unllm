@@ -1,0 +1,178 @@
+{
+  "schema": "unllm.v5.h5b.category-view/1",
+  "implementation_revision": "b9090be64f258dbbb9e09ea0424e4542bcb1703d",
+  "run_relative_to_corpus": "experiments/v5-h5b-category-view-1SU7fCy5",
+  "staged_generation_sha256": "d15aee96917ff440f58f76270e3ca48575268dcfcf2bce951805c865aae3af63",
+  "public_evidence_manifest_sha256": "473f59f42871b651a44a9d1f21dfe801ab61d161a04b6a71fbbb8d23fa8e6af0",
+  "command_protocol_sha256": "56fbc5571ed487eaa28892a443f6152bd0da619c17478121f80af0a0576e6b1c",
+  "scope": {
+    "query": "explicit lexical browse text",
+    "derivation": "pinned application and technical hierarchy facets agreed between canonical records and immutable SQLite",
+    "guidance": "ordinary guide on the original supplied draft",
+    "application_feasibility": "unassessed",
+    "catalog_question_links": "unassessed"
+  },
+  "public": {
+    "cards": [
+      {
+        "id": "application/command-line tools",
+        "row_capabilities": 1,
+        "class_types": 0
+      },
+      {
+        "id": "application/data processing",
+        "row_capabilities": 1,
+        "class_types": 0
+      },
+      {
+        "id": "application/desktop applications",
+        "row_capabilities": 0,
+        "class_types": 1
+      },
+      {
+        "id": "application/file comparison",
+        "row_capabilities": 1,
+        "class_types": 0
+      },
+      {
+        "id": "application/file filtering",
+        "row_capabilities": 1,
+        "class_types": 0
+      },
+      {
+        "id": "application/inventory",
+        "row_capabilities": 1,
+        "class_types": 0
+      },
+      {
+        "id": "application/monitoring",
+        "row_capabilities": 1,
+        "class_types": 0
+      },
+      {
+        "id": "application/report generation",
+        "row_capabilities": 5,
+        "class_types": 0
+      },
+      {
+        "id": "application/reporting",
+        "row_capabilities": 2,
+        "class_types": 0
+      },
+      {
+        "id": "application/scheduling",
+        "row_capabilities": 0,
+        "class_types": 1
+      },
+      {
+        "id": "application/text processing",
+        "row_capabilities": 2,
+        "class_types": 0
+      },
+      {
+        "id": "application/text utilities",
+        "row_capabilities": 7,
+        "class_types": 0
+      }
+    ],
+    "older_classless_generation": {
+      "pin": "f63448e9085e98a6aaf5a076a97e44a69b2bad41fa791e0b28b11816b4d49f22",
+      "providers": 3,
+      "categories": 4
+    },
+    "controls": [
+      "catalog coverage and many-to-many counts",
+      "normalized exact label",
+      "reviewed class membership",
+      "one feature in two application categories",
+      "narrow hash feature search",
+      "unrelated preserves draft with no category match",
+      "punctuation preserves draft with no category match",
+      "scattered preserves draft with no category match",
+      "wrong_scope preserves draft with no category match",
+      "unknown category leaves an open custom route",
+      "category paging has no overlaps or omissions",
+      "byte-identical repeat",
+      "explicit unsupported requirement retained and approval withheld",
+      "manifest-pin-mismatch",
+      "sqlite-pin-mismatch",
+      "repinned-inconsistent-facets",
+      "synthetic duplicate provider does not double count a capability",
+      "synthetic distractor preserves targeted discovery and question"
+    ],
+    "readonly_replay_byte_identical": true,
+    "ordinary_no_match_dashboard_built": true,
+    "no_match_dashboard_executable_sha256": "ac70a5efe9f3146a1f5aaa670dacb2afccaf83305900d194885ee2e63e91e23c",
+    "dashboard_witness_matched": true,
+    "unsupported_requirement_retained_and_approval_blocked": true,
+    "traced_inet_calls": 0,
+    "traced_ace_execs": 0,
+    "runtime_generative_model_calls": 0
+  },
+  "independent": {
+    "receipt_relative_to_corpus": "experiments/v5-h5b-discovery-independent-score-wK2k6LdADcKl.json",
+    "receipt_sha256": "a31692264c908aafcd097ebf51dd34fc767eb027a7b84bb10ffdbb2d32a6f7b4",
+    "runner_sha256": "c6c3980304c2624619fe80b50cdbaac5e4cad7337ac858bf65ca6dd96371c2ed",
+    "suite_sha256": "64c268a9e7ac1b58c05e94a01602c7cd4d5aaddd02d46a10155392b4031e04f7",
+    "census": {
+      "source": "manifest-pinned contracts.json and class-contracts.json; facet membership from facets.application",
+      "categories": 12,
+      "distinct_row_capability_identifiers": 12,
+      "distinct_class_interface_types": 1,
+      "distinct_subjects": 13,
+      "provider_records": 13,
+      "verified_unique_provider_source_digest_and_provenance_records": 13,
+      "unclassified_providers": 0,
+      "row_memberships": 22,
+      "class_memberships": 2,
+      "rows_in_multiple_application_categories": 10,
+      "classes_in_multiple_application_categories": 1
+    },
+    "frozen_browse": {
+      "selections": 15,
+      "passed": 15,
+      "repeated_byte_identically": 15,
+      "nonempty_category_results": 11,
+      "no_match": 4,
+      "custom_and_not_sure_retained_on_no_match": 4,
+      "category_selections": 4,
+      "pagination_correct": true,
+      "canonical_provider_record_membership_evidence_correct": true,
+      "query_echo_correct_on_all": true,
+      "exact_normalized_labels_label_terms_and_feature_terms_verified": true,
+      "all_terms_must_match_one_provider_tested": true,
+      "unassessed_feasibility_and_question_links_on_all": true,
+      "guidance_equal_to_direct_on_all": 15
+    },
+    "custom": {
+      "custom_drafts": 1,
+      "complete_source_roundtrip_byte_exact": true,
+      "application_requirements_retained": 4,
+      "material_unsupported_obligations_retained": 2,
+      "affirmative_approval_remained_blocked": true,
+      "frozen_goals": 0
+    },
+    "no_match_guided_transfer": {
+      "positive_drafts": 1,
+      "independent_direct_guide_and_discovered_question_digests_identical": true,
+      "answers_reviews_and_approvals_identical": true,
+      "approved_goals_identical": true,
+      "ordinary_cpp_validations": 2,
+      "independently_executed_zero_argument_functions": 2,
+      "behavior_passes": 2,
+      "evaluator_adapted_executable_bytes_identical": true
+    },
+    "supplementary_ordering": {
+      "after_suite_freeze": true,
+      "cases": 1,
+      "label_and_feature_matches_in_one_query": true,
+      "expected_order_observed": true
+    }
+  },
+  "regressions": {
+    "executed": 9,
+    "passed": 9,
+    "prior_conditional_approval_receipts_byte_identical": 3
+  },
+  "next": "Define a versioned feature-to-goal and question view and test an evidence-backed link alongside an unassessed feature."
+}

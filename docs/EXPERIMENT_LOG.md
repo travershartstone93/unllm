@@ -1249,6 +1249,10 @@ All three independently authored drafts matched their clean controls after one t
 
 On one independently frozen dialogue, all eight edits passed, all six stale-answer probes were rejected, and both reactivations required explicit reconfirmation. Three separately approved C++ behaviors passed independent execution. A counter-only replay rejected an old ticket. Initial source accepted a revision from a manually inconsistent draft. The guarded source refused all attempted tickets for that state without changing the normal dialogue. The next checkpoint begins a read-only category projection from the verified staged contract facets. [Results and controls](V5_RECONCILIATION.md#h5b-conditional-follow-up)
 
+### V5 H5b provisional category view
+
+The read-only staged projection yielded 12 category cards and 24 memberships across 12 distinct row capabilities and one class type. Eighteen public controls passed, including duplicate-provider counts, unrelated facets, paging and mismatched stage inputs. All 15 independent selections matched their expected results and the direct guidance receipt. Both ordinary builds of the valid no-match draft passed independent execution. The custom draft kept both unsupported obligations and withheld approval. The current stage carries application label hints, so the view reports catalog-to-question links as unassessed. [Results and controls](V5_RECONCILIATION.md#h5b-provisional-category-view)
+
 ### V5 H5 P7 maintenance routing and old-catalog rerun
 
 The ordinary CLI found the public seeded source fault, searched the pinned 84-component view and emitted the same native compiler repair twice. The first diff passed the normal build, both protected CTests, six independent runtime probes and GPT review. The buildable faulty control failed three probes. The separate rerun of the original dashboard issue reached source inspection and lookup but could not construct a behavioral patch. Both the original and the rerun scored 0/1. The active catalog still has the old pin, so H6 has no promoted pair. [Evidence and replay](V5_RECONCILIATION.md#h5-p7-maintenance-routing-and-old-catalog-rerun)
