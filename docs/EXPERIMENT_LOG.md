@@ -1080,3 +1080,7 @@ Reusing GLib for both operations removed one runtime library and produced identi
 ### V5 H3 multi-file assembly and resource ownership
 
 The pinned gzip-to-JSON hash application built from five generated C++ translation units and six unchanged catalog headers. It passed ten file checks and five integration controls, including premature release of the decoded file and substitution of a structurally compatible byte-count provider. A clean repeat reproduced the manifest, dependency lock, binary and receipt byte for byte. Seven targeted regressions passed. [Protocol and replay](V5_RECONCILIATION.md#h3-multi-file-assembly-and-resource-ownership)
+
+### V5 H3 scoped PCRE2 settings
+
+The generated project used both required PCRE2 widths in separate C++ files and matched six files with 799 records. Both shared width settings reproduced compiler errors at the conflicting provider. In a separate control, both wrappers called one coalesced inline helper and still produced all six expected files. The linked call audit caught the loss of the 16-bit implementation. Clean repetition, seven targeted regressions, all 24 H2b receipts and the H3 gzip manifest passed. [Protocol and replay](V5_RECONCILIATION.md#h3-translation-unit-settings-and-link-audits)

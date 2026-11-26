@@ -1,0 +1,413 @@
+{
+  "milestone": "V5 H3",
+  "slice": "Translation-unit-scoped library settings and inline symbol isolation",
+  "implementation": "37d2342ef23ce1fa71f06697f02e9f53d497a09e",
+  "catalog_manifest_sha256": "162704a6d532a566f4c9bef717a1700399bb25ec2db86b4e83f2cb4c05999cdf",
+  "trial_executable_sha256": "a26f7d42442b7343b650b0711d709d4307c7105f3e741bdc1c4335fdcfa1a522",
+  "run_relative_to_corpus": "experiments/v5-h3-settings-p5RjAMRo",
+  "evidence_indexes": {
+    "files": {
+      "name": "evidence.sha256",
+      "sha256": "81213a570bb39ec0c74c59c0c021cc0f8b45e2f3b0f0382acf9582e26f32bc5c"
+    },
+    "binaries": {
+      "name": "binaries.sha256",
+      "sha256": "41db0bf2aa3edee22daf1af83b0f395c09d707364d9fdb4002370a40eace346c"
+    }
+  },
+  "results": {
+    "translation_units": 5,
+    "correct_file_cases": 6,
+    "records_checked": 799,
+    "shared_widths_rejected": 2,
+    "coalesced_definition_rejected": 1,
+    "coalesced_behavior_cases_also_matched": 6,
+    "clean_repeat_identical": true,
+    "targeted_ctest_passed": 7,
+    "h2b_receipts_reproduced": 24,
+    "h3_assembly_manifest_reproduced": true
+  },
+  "invariants": "Both arms use the same typed native plan and byte-identical H2b fixture headers. The approved arm aliases only the reviewed inline helper, with a width-specific symbol identity. The generated carrier owns ASCII strings and does not depend on PCRE2 types.",
+  "independent_link_observations": {
+    "scoped": "Disassembly shows one wrapper call to each distinct helper and both PCRE2 compile/match API widths.",
+    "coalesced": "Both compiler objects contain one weak definition each using a different width. The linked binary has one helper and both wrappers call it. The emitted calls reach only the 8-bit PCRE2 API despite matching all record outputs."
+  },
+  "observations": {
+    "catalog_sha256": "162704a6d532a566f4c9bef717a1700399bb25ec2db86b4e83f2cb4c05999cdf",
+    "coalesced": {
+      "abi_audit": "rejected_coalesced_definition",
+      "binary_sha256": "ad0eee1fc3e8d52d49dcbd5bb344b0f093d2279b877a4c43decbafd269885b3a",
+      "checks": [
+        {
+          "input_sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+          "output_sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+          "records": 0
+        },
+        {
+          "input_sha256": "01ba4719c80b6fe911b091a7c05124b64eeece964e09c058ef8f9805daca546b",
+          "output_sha256": "01ba4719c80b6fe911b091a7c05124b64eeece964e09c058ef8f9805daca546b",
+          "records": 1
+        },
+        {
+          "input_sha256": "dd122104b4031bae01d7dc7efb04886272e05439a0939e53810a3ea7983760b2",
+          "output_sha256": "dfe2754e82d2dc86aad626adb94f4041d7955102d3ec48d460bcdf5ed765371f",
+          "records": 6
+        },
+        {
+          "input_sha256": "3d0fa5697a384a7f1f2bd65fa020e8555e043d29659c0d5ba610afd0ece3cb5d",
+          "output_sha256": "7c370d9536d7d0d6a0f7cd7f9826692acd93e4fb05ba46f7b630b879740343d3",
+          "records": 5
+        },
+        {
+          "input_sha256": "038de017fc5be6674afaeeb26ca629c65d2d55262dc8fe4a0fca345f4c02f062",
+          "output_sha256": "9bb9e6087ea59f7a37ab2047582a449978d5802cafd75f7b54fd5342a635ee16",
+          "records": 6
+        },
+        {
+          "input_sha256": "4223d287eb116e8c609a24c579d2a742fdf869a83639d95f88d7aba8d8e96444",
+          "output_sha256": "4c2d8b2534d9fe756eb66e09fb2872f4df48dc58c9dd65774debeae188248c5f",
+          "records": 781
+        }
+      ],
+      "emitted_provider_calls": [
+        {
+          "binding": "read_lines",
+          "component": "fixture_ascii_io",
+          "construct": "typed_provider_call",
+          "file": "step_0.cpp",
+          "from": "in:text/plain",
+          "sha256": "b9172bbbb162815f536934b730a483dcf18612d6f27bcd82de810ec050258103",
+          "to": "strings"
+        },
+        {
+          "binding": "digits8",
+          "component": "digits8",
+          "construct": "typed_provider_call",
+          "file": "step_1.cpp",
+          "from": "strings",
+          "sha256": "05309cc6a294c5f4c06f7d768145c191344c92c5df7615a2babcf32920e7572b",
+          "to": "strings"
+        },
+        {
+          "binding": "triple16",
+          "component": "triple16",
+          "construct": "typed_provider_call",
+          "file": "step_2.cpp",
+          "from": "strings",
+          "sha256": "dd30ecf7cf139c71d805f9b4819873f8c34a82b0efcecd6486eded6e000b0935",
+          "to": "strings"
+        },
+        {
+          "binding": "write_lines",
+          "component": "fixture_ascii_io",
+          "construct": "typed_provider_call",
+          "file": "step_3.cpp",
+          "from": "strings",
+          "sha256": "0c00dc0079aa16390c6799a3ac4d89688b4f0f063216d8848cb1231a5cede059",
+          "to": "out:text/plain"
+        }
+      ],
+      "files": [
+        {
+          "arguments": [
+            "-MMD",
+            "-MF",
+            "step_0.d"
+          ],
+          "binding": "read_lines",
+          "dependency_file_sha256": "dba5c356f6b737f5af20d558491047a655b200894f39cd1ef28f50aaa74d31bd",
+          "file": "step_0.cpp",
+          "header": "ascii_io.hpp",
+          "module": "",
+          "source_sha256": "b9172bbbb162815f536934b730a483dcf18612d6f27bcd82de810ec050258103"
+        },
+        {
+          "arguments": [
+            "-DPCRE2_CODE_UNIT_WIDTH=8",
+            "-MMD",
+            "-MF",
+            "step_1.d"
+          ],
+          "binding": "digits8",
+          "dependency_file_sha256": "0dd9a9d863b8d423f3526653e4ceaa1e1af3a9b3c0907a0792eeb0fcea27a1e0",
+          "file": "step_1.cpp",
+          "header": "pcre8.hpp",
+          "helper": "pcre_records",
+          "module": "libpcre2-8",
+          "source_sha256": "05309cc6a294c5f4c06f7d768145c191344c92c5df7615a2babcf32920e7572b"
+        },
+        {
+          "arguments": [
+            "-DPCRE2_CODE_UNIT_WIDTH=16",
+            "-MMD",
+            "-MF",
+            "step_2.d"
+          ],
+          "binding": "triple16",
+          "dependency_file_sha256": "c912c83f4e569367d326755f4d8a303afac4753cbce2de29df5a340766fb3df4",
+          "file": "step_2.cpp",
+          "header": "pcre16.hpp",
+          "helper": "pcre_records",
+          "module": "libpcre2-16",
+          "source_sha256": "dd30ecf7cf139c71d805f9b4819873f8c34a82b0efcecd6486eded6e000b0935"
+        },
+        {
+          "arguments": [
+            "-MMD",
+            "-MF",
+            "step_3.d"
+          ],
+          "binding": "write_lines",
+          "dependency_file_sha256": "35b3c1ab5b89915ede79b80feed7d0c8d0f4eb223fda56d5af38d6bdd567ffcc",
+          "file": "step_3.cpp",
+          "header": "ascii_io.hpp",
+          "module": "",
+          "source_sha256": "0c00dc0079aa16390c6799a3ac4d89688b4f0f063216d8848cb1231a5cede059"
+        },
+        {
+          "arguments": [
+            "-MMD",
+            "-MF",
+            "app.d"
+          ],
+          "binding": "application_entry",
+          "dependency_file_sha256": "de773684c04b50fa502ea71ac78dcbef484e544764a31938fc9f7a94ad8c5561",
+          "file": "app.cpp",
+          "header": "steps.hpp",
+          "module": "Qt6Core",
+          "source_sha256": "b61f1c0982a63d34fde63b053fd44a69c442f128122fa92cb1939afedbf11b28"
+        }
+      ],
+      "headers": {
+        "bricks/ascii_io.hpp": "e06117715cf413265674f53efae5697781e74271ff50c8545c10ff4397075ceb",
+        "bricks/pcre16.hpp": "be55d6c608696efa07a4e94ff06a9056e0a553d3c51a375e3b910437f8ef95d7",
+        "bricks/pcre8.hpp": "33c805c0cebf75ef9ad26de40cf248a7b0280dd2587eecad96178ebf4ba9734d",
+        "bricks/pcre_records.hpp": "8bf4b18147cfe4a9bb107da79df08647b2649460a505c666aa9e7ecba8e61e00",
+        "bricks/provider_types.hpp": "70f9703c46cfa989382bda5322ec4c0b92c27f701abcf7da1f06678eb93122b8"
+      },
+      "shared_declarations_sha256": "3ab981482c81e7ae98022ec744d518ffc7437acf144ddb7249f4e9d3531eb690"
+    },
+    "dependency_lock": {
+      "direct": [
+        "Qt6Core",
+        "libpcre2-16",
+        "libpcre2-8"
+      ],
+      "modules": {
+        "Qt6Core": {
+          "metadata": "/usr/lib/pkgconfig/Qt6Core.pc",
+          "metadata_sha256": "c0ec6230e8b9b12a9818f2dddbd9cf5e7962c3de1bbc93f106646545bea3143f",
+          "requires": [
+            {
+              "constraint": "Qt6Platform",
+              "name": "Qt6Platform"
+            }
+          ],
+          "requires-private": [],
+          "version": "6.12.0"
+        },
+        "Qt6Platform": {
+          "metadata": "/usr/lib/pkgconfig/Qt6Platform.pc",
+          "metadata_sha256": "565b874e8ac85fc873fa5dced0cd7b4181114df4dd8b6b4d7a467a1f2ae34002",
+          "requires": [],
+          "requires-private": [],
+          "version": "6.12.0"
+        },
+        "libpcre2-16": {
+          "metadata": "/usr/lib/pkgconfig/libpcre2-16.pc",
+          "metadata_sha256": "39c31cdce643bbf716c99e0cf1e9a2f5113308ea7762c43939b532b3a1193b00",
+          "requires": [],
+          "requires-private": [],
+          "version": "10.49"
+        },
+        "libpcre2-8": {
+          "metadata": "/usr/lib/pkgconfig/libpcre2-8.pc",
+          "metadata_sha256": "e7dce2ac16276425498023f441e95ec997fba60bbc37a8b424a115ac9f42571e",
+          "requires": [],
+          "requires-private": [],
+          "version": "10.49"
+        }
+      }
+    },
+    "goal_sha256": "f2b118df95092b3904497f1646c04a4c8e9bfdd104886daba0c8619bc8fa14ae",
+    "native_plan_sha256": "eb1dadcb400694486988afc9aac5600c6fca72f355fd2cbfa8589488faa9a839",
+    "separate": {
+      "abi_audit": "passed",
+      "binary_sha256": "d78f1da6f1ddf7a52b1d69bfd33c067f5f7f207a876fa5b7c5c3618dedd3d03c",
+      "checks": [
+        {
+          "input_sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+          "output_sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+          "records": 0
+        },
+        {
+          "input_sha256": "01ba4719c80b6fe911b091a7c05124b64eeece964e09c058ef8f9805daca546b",
+          "output_sha256": "01ba4719c80b6fe911b091a7c05124b64eeece964e09c058ef8f9805daca546b",
+          "records": 1
+        },
+        {
+          "input_sha256": "dd122104b4031bae01d7dc7efb04886272e05439a0939e53810a3ea7983760b2",
+          "output_sha256": "dfe2754e82d2dc86aad626adb94f4041d7955102d3ec48d460bcdf5ed765371f",
+          "records": 6
+        },
+        {
+          "input_sha256": "3d0fa5697a384a7f1f2bd65fa020e8555e043d29659c0d5ba610afd0ece3cb5d",
+          "output_sha256": "7c370d9536d7d0d6a0f7cd7f9826692acd93e4fb05ba46f7b630b879740343d3",
+          "records": 5
+        },
+        {
+          "input_sha256": "038de017fc5be6674afaeeb26ca629c65d2d55262dc8fe4a0fca345f4c02f062",
+          "output_sha256": "9bb9e6087ea59f7a37ab2047582a449978d5802cafd75f7b54fd5342a635ee16",
+          "records": 6
+        },
+        {
+          "input_sha256": "4223d287eb116e8c609a24c579d2a742fdf869a83639d95f88d7aba8d8e96444",
+          "output_sha256": "4c2d8b2534d9fe756eb66e09fb2872f4df48dc58c9dd65774debeae188248c5f",
+          "records": 781
+        }
+      ],
+      "emitted_provider_calls": [
+        {
+          "binding": "read_lines",
+          "component": "fixture_ascii_io",
+          "construct": "typed_provider_call",
+          "file": "step_0.cpp",
+          "from": "in:text/plain",
+          "sha256": "b9172bbbb162815f536934b730a483dcf18612d6f27bcd82de810ec050258103",
+          "to": "strings"
+        },
+        {
+          "binding": "digits8",
+          "component": "digits8",
+          "construct": "typed_provider_call",
+          "file": "step_1.cpp",
+          "from": "strings",
+          "sha256": "05309cc6a294c5f4c06f7d768145c191344c92c5df7615a2babcf32920e7572b",
+          "to": "strings"
+        },
+        {
+          "binding": "triple16",
+          "component": "triple16",
+          "construct": "typed_provider_call",
+          "file": "step_2.cpp",
+          "from": "strings",
+          "sha256": "dd30ecf7cf139c71d805f9b4819873f8c34a82b0efcecd6486eded6e000b0935",
+          "to": "strings"
+        },
+        {
+          "binding": "write_lines",
+          "component": "fixture_ascii_io",
+          "construct": "typed_provider_call",
+          "file": "step_3.cpp",
+          "from": "strings",
+          "sha256": "0c00dc0079aa16390c6799a3ac4d89688b4f0f063216d8848cb1231a5cede059",
+          "to": "out:text/plain"
+        }
+      ],
+      "files": [
+        {
+          "arguments": [
+            "-MMD",
+            "-MF",
+            "step_0.d"
+          ],
+          "binding": "read_lines",
+          "dependency_file_sha256": "dba5c356f6b737f5af20d558491047a655b200894f39cd1ef28f50aaa74d31bd",
+          "file": "step_0.cpp",
+          "header": "ascii_io.hpp",
+          "module": "",
+          "source_sha256": "b9172bbbb162815f536934b730a483dcf18612d6f27bcd82de810ec050258103"
+        },
+        {
+          "arguments": [
+            "-DPCRE2_CODE_UNIT_WIDTH=8",
+            "-Dpcre_records=pcre_records_width8",
+            "-MMD",
+            "-MF",
+            "step_1.d"
+          ],
+          "binding": "digits8",
+          "dependency_file_sha256": "0dd9a9d863b8d423f3526653e4ceaa1e1af3a9b3c0907a0792eeb0fcea27a1e0",
+          "file": "step_1.cpp",
+          "header": "pcre8.hpp",
+          "helper": "pcre_records_width8",
+          "module": "libpcre2-8",
+          "source_sha256": "05309cc6a294c5f4c06f7d768145c191344c92c5df7615a2babcf32920e7572b"
+        },
+        {
+          "arguments": [
+            "-DPCRE2_CODE_UNIT_WIDTH=16",
+            "-Dpcre_records=pcre_records_width16",
+            "-MMD",
+            "-MF",
+            "step_2.d"
+          ],
+          "binding": "triple16",
+          "dependency_file_sha256": "c912c83f4e569367d326755f4d8a303afac4753cbce2de29df5a340766fb3df4",
+          "file": "step_2.cpp",
+          "header": "pcre16.hpp",
+          "helper": "pcre_records_width16",
+          "module": "libpcre2-16",
+          "source_sha256": "dd30ecf7cf139c71d805f9b4819873f8c34a82b0efcecd6486eded6e000b0935"
+        },
+        {
+          "arguments": [
+            "-MMD",
+            "-MF",
+            "step_3.d"
+          ],
+          "binding": "write_lines",
+          "dependency_file_sha256": "35b3c1ab5b89915ede79b80feed7d0c8d0f4eb223fda56d5af38d6bdd567ffcc",
+          "file": "step_3.cpp",
+          "header": "ascii_io.hpp",
+          "module": "",
+          "source_sha256": "0c00dc0079aa16390c6799a3ac4d89688b4f0f063216d8848cb1231a5cede059"
+        },
+        {
+          "arguments": [
+            "-MMD",
+            "-MF",
+            "app.d"
+          ],
+          "binding": "application_entry",
+          "dependency_file_sha256": "de773684c04b50fa502ea71ac78dcbef484e544764a31938fc9f7a94ad8c5561",
+          "file": "app.cpp",
+          "header": "steps.hpp",
+          "module": "Qt6Core",
+          "source_sha256": "b61f1c0982a63d34fde63b053fd44a69c442f128122fa92cb1939afedbf11b28"
+        }
+      ],
+      "headers": {
+        "bricks/ascii_io.hpp": "e06117715cf413265674f53efae5697781e74271ff50c8545c10ff4397075ceb",
+        "bricks/pcre16.hpp": "be55d6c608696efa07a4e94ff06a9056e0a553d3c51a375e3b910437f8ef95d7",
+        "bricks/pcre8.hpp": "33c805c0cebf75ef9ad26de40cf248a7b0280dd2587eecad96178ebf4ba9734d",
+        "bricks/pcre_records.hpp": "8bf4b18147cfe4a9bb107da79df08647b2649460a505c666aa9e7ecba8e61e00",
+        "bricks/provider_types.hpp": "70f9703c46cfa989382bda5322ec4c0b92c27f701abcf7da1f06678eb93122b8"
+      },
+      "shared_declarations_sha256": "3ab981482c81e7ae98022ec744d518ffc7437acf144ddb7249f4e9d3531eb690"
+    },
+    "shared_setting_controls": [
+      {
+        "binding": "triple16",
+        "code": "compile_setting_conflict",
+        "compiler_exit": 1,
+        "origin": "bricks/pcre16.hpp",
+        "required": 16,
+        "setting": "PCRE2_CODE_UNIT_WIDTH",
+        "shared": 8,
+        "unit": "step_2.cpp"
+      },
+      {
+        "binding": "digits8",
+        "code": "compile_setting_conflict",
+        "compiler_exit": 1,
+        "origin": "bricks/pcre8.hpp",
+        "required": 8,
+        "setting": "PCRE2_CODE_UNIT_WIDTH",
+        "shared": 16,
+        "unit": "step_1.cpp"
+      }
+    ]
+  },
+  "scope": "Development Linux/GCC fixture on a reviewed PCRE2 adapter family. Settings apply to translation units. Macro-dependent helper aliasing is specific to the audited fixture. Fresh-English construction and a general C++ ODR checker remain outside this slice."
+}
