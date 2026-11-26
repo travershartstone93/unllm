@@ -29,7 +29,7 @@ V5 governs both checkouts. The old grounded plan supplies regressions, discovere
 1. **H0/H1.** Keep the report baseline isolated. The first transfer below exercises staged compact lookup from the main project with typed ports, a required evidence-backed property, a missing-property control and a mismatched generation. Reuse the miner's schemas and existing planner/emitters.
 2. **H1, Track A.** The miner owns the approved registry-to-job pilot, scheduler recovery, broader qualification, and the H1a/H1b enrichment ledger. Main verifies the contract-to-provider join and independent transfer. Production activation needs its own review.
 3. **H5a/H5b foundation, Track B.** Freeze the general goal validator and guided decision interface on development families. Compare formal input, assisted interpretation and unaided fresh English separately. Track D shares the goal interface for future project revisions. Track E owns held-out scoring and oracle negatives.
-4. H3a recovered publication of a verified revision after its publisher was killed. The next slice will pin the emitter rule version and test whether a rule change invalidates stale emission evidence while retaining eligible compiler objects when the emitted bytes agree. [Publication recovery result](#h3a-recovery-after-sealing-a-project-revision) · [V5 exit gates](UNLLM_MASTER_PLAN_V5.md#8-implementation-milestones-and-exit-criteria)
+4. H3a refreshed emission and verification after a lowering-rule change while reusing all four compiler objects. The next main-project slice begins H4 Stage 1 with a simulated metric, deterministic clock and independent bounded-history checks. Extraction and index invalidation remain separate work. [Emitter rule result](#h3a-emitter-rule-invalidation) · [V5 exit gates](UNLLM_MASTER_PLAN_V5.md#8-implementation-milestones-and-exit-criteria)
 
 ### H1 consumer result
 
@@ -731,4 +731,33 @@ cmake -S . -B build
 cmake --build build --target v5-publication-trial
 run=$(mktemp -d "$exp/h3a-publication-replay-XXXXXXXX")
 build/native/v5-publication-trial "$archive" "$receipt" "$run/trial"
+```
+
+### H3a emitter rule invalidation
+
+The emission ledger pins the lowering rules, emitter executable, catalog, goal, planned IR and provider contract. It also pins the emitted C++ and source map. Reuse checks the prior ledger and file bytes. Compiler reuse continues to depend on compiler inputs and object digests. The project verifier ties its receipt to the current emission ledger before publication.
+
+The rule update requires exact fields on bound parameters. The earlier rule admitted an extra annotation. The new rule refused it, and both versions emitted identical C++ and source-map bytes for the valid saved filter.
+
+| Trial | Emission | Compiled units |
+|---|---|---|
+| Original rules, cold | Rendered | 4 |
+| Same rules, warm | Reused checked artifacts | 0 |
+| Changed rules, warm | Rendered with a new ledger and verification receipt | 0 |
+| Changed rules, clean | Rendered and verified | 4 |
+| Same rules, altered cached C++ | Rendered and verified | 0 |
+
+The changed-rule revision matched its clean manifest and executable. A candidate carrying the old verification receipt was refused even though its program bytes matched. All 25 fixture checks passed across the five arms. Repetition reproduced the ledgers, revision IDs and receipts. The earlier configuration revision and publication recovery receipts reproduced, and all seven targeted regressions passed. This slice exercises the configured C++ filter and its local emission cache. [Results and evidence pins](evidence/v5-h3/emitter-rule-invalidation.json)
+
+Replay with the pinned catalog and previously verified filter.
+
+```sh
+exp="$CORPUS_ROOT/experiments"
+pkg="$exp/brick-miner/v5-queue-XXH5XMi9/stage/package"
+pin=d15aee96917ff440f58f76270e3ca48575268dcfcf2bce951805c865aae3af63
+origin="$exp/v5-h3a-configuration-yEqIRFcv/first"
+receipt=5c36aea8259719afe668e1f26c4e7382a692203d4dd87b024a95aa2a2ee3a232
+cmake --build build --target v5-assembly-trial
+run=$(mktemp -d "$exp/h3a-emission-replay-XXXXXXXX")
+build/native/v5-assembly-trial --emitter-rules-trial "$pkg" "$pin" "$origin" "$receipt" "$run/trial"
 ```

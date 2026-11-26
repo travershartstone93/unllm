@@ -1120,3 +1120,7 @@ A goal delta changed the prefix in the saved text filter. The incremental build 
 ### V5 H3a publication recovery
 
 SIGKILL stopped the publisher after it sealed a verified revision. The original program stayed active until a fresh worker applied the pinned intent. Recovery matched uninterrupted publication. Repeating activation left the same pointer, and replaying the old intent after rollback was refused. All nine file comparisons and five refusal controls passed. [Results and replay](V5_RECONCILIATION.md#h3a-recovery-after-sealing-a-project-revision)
+
+### V5 H3a emitter rule invalidation
+
+A stricter lowering rule regenerated source and verification evidence for the saved C++ filter. The C++ stayed byte-identical, so all four compiler objects were reused. The clean build matched, and publication refused the old verification receipt. A tampered cache file caused regeneration. All 25 fixture checks and seven targeted regressions passed. [Results and replay](V5_RECONCILIATION.md#h3a-emitter-rule-invalidation)

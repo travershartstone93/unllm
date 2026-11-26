@@ -1,0 +1,103 @@
+{
+  "milestone": "V5 H3a",
+  "slice": "Emitter rule invalidation and compiler object reuse",
+  "implementation": "4e57c5b45224bfabffd228080af07a81bb27dac7",
+  "run_relative_to_corpus": "experiments/v5-h3a-emission-rules-4ZIXOcuY",
+  "reference_sha256": "5c36aea8259719afe668e1f26c4e7382a692203d4dd87b024a95aa2a2ee3a232",
+  "catalog_sha256": "d15aee96917ff440f58f76270e3ca48575268dcfcf2bce951805c865aae3af63",
+  "emitter_sha256": "30be38202aa58b4035800a2a5ac5dc337a1d48429b3d44bbee5416d9b904c174",
+  "rule_profiles_sha256": "050afbc37e09c930b3f9fe2ead20316f2197486ec4b577eb752090ded6bea74a",
+  "rule_delta": {
+    "rule_from_sha256": "ef186cdbb74d4c12f19ea63c956dd781544cf811ef5c1eeab7f31691422fea37",
+    "rule_to_sha256": "502fb1752cf97a29f79b44f9848ccf111996266b2a22650c68b8dc4cc6c5ce72"
+  },
+  "revisions": {
+    "parent": "b18d59200541ea79f707b045051f7966fbd8ffda8e63bda2c6e34fc049704072",
+    "verified": "8cc8fde0da175ba798f067e0c81f05b2dd9cda0b88d74367b844d4c2a3ba5973"
+  },
+  "results": {
+    "arms": {
+      "baseline": {
+        "emission": {
+          "action": "emitted",
+          "reason": "cold"
+        },
+        "ledger_sha256": "b293d54a083a178dea44d53c097684f42d2db50d2eea62c0074dfeb547b8c4de",
+        "verification_sha256": "cdeb81066c844ba1c35f9b3408626688f015f925578c0948bd4859e51d9b9cde",
+        "compiled": 4,
+        "reused": 0
+      },
+      "changed_output": {
+        "emission": {
+          "action": "emitted",
+          "reason": "output_digest_mismatch"
+        },
+        "ledger_sha256": "b293d54a083a178dea44d53c097684f42d2db50d2eea62c0074dfeb547b8c4de",
+        "verification_sha256": "cdeb81066c844ba1c35f9b3408626688f015f925578c0948bd4859e51d9b9cde",
+        "compiled": 0,
+        "reused": 4
+      },
+      "clean": {
+        "emission": {
+          "action": "emitted",
+          "reason": "cold"
+        },
+        "ledger_sha256": "bf1e0693429289f808e8848507cce1acaeb83fa24ae7815e03c4fceb5cf9a309",
+        "verification_sha256": "aa031c2becffe0fc801341c2345cb8f351131253ac5e9a75b0ba8da73a8a9aac",
+        "compiled": 4,
+        "reused": 0
+      },
+      "rule_change": {
+        "emission": {
+          "action": "emitted",
+          "reason": "inputs_changed"
+        },
+        "ledger_sha256": "bf1e0693429289f808e8848507cce1acaeb83fa24ae7815e03c4fceb5cf9a309",
+        "verification_sha256": "aa031c2becffe0fc801341c2345cb8f351131253ac5e9a75b0ba8da73a8a9aac",
+        "compiled": 0,
+        "reused": 4
+      },
+      "same_rules": {
+        "emission": {
+          "action": "reused",
+          "reason": "verified_inputs_and_outputs"
+        },
+        "ledger_sha256": "b293d54a083a178dea44d53c097684f42d2db50d2eea62c0074dfeb547b8c4de",
+        "verification_sha256": "cdeb81066c844ba1c35f9b3408626688f015f925578c0948bd4859e51d9b9cde",
+        "compiled": 0,
+        "reused": 4
+      }
+    },
+    "checks_per_arm": 5,
+    "independent_file_and_error_checks": 25,
+    "strict_control": "Unknown field: unreviewed_annotation",
+    "stale_verification": "publication_refused",
+    "clean_record_match": true,
+    "generated_output_unchanged": true,
+    "repeated_ledgers_revision_ids_binaries_and_receipt_identical": true,
+    "protected_replays_identical": [
+      "H3a configuration revision",
+      "H3a publication recovery"
+    ],
+    "targeted_regressions_passed": 7
+  },
+  "evidence_indexes": {
+    "trial": {
+      "name": "final/receipt.json",
+      "sha256": "314e992bd75ae079d2bdf1e172b6398457a8f9a6c486db69c196d49ee90b8140"
+    },
+    "files": {
+      "name": "evidence.sha256",
+      "sha256": "77d281fc8951a32bd95b1b8311612c121d0a9c3c82633ffd4694cb5b29174130"
+    },
+    "binaries_before_disposable_build_cleanup": {
+      "name": "binaries.sha256",
+      "sha256": "3ea90e23dc42d5ee5c011152d5041fa88ef2ff10e497c0b12bd4466e4f9e7aea"
+    },
+    "regressions": {
+      "name": "ctest.log",
+      "sha256": "c9c9ff8c2604a069d2ecc19ce5f7a63781f64c2d53bc90f06345cc2c5c487240"
+    }
+  },
+  "scope": "A saved typed configuration using one qualified prefix provider. Full scoped emission ledger with object reuse on the pinned local Linux build."
+}
