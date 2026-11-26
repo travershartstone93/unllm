@@ -1,6 +1,7 @@
 // H2: compile a fixed behavioral goal against an isolated, reviewed catalog.
 #include "composition_search.h"
 #include "package_record.h"
+#include "sequence_prerequisites.h"
 #include "writer_routes.h"
 #include <algorithm>
 #include <charconv>
@@ -329,7 +330,8 @@ int main(int argc, char **argv) try {
         "Usage: v5-compose-lines search|physical PACKAGE MANIFEST_SHA GOAL "
         "NEW_DIR [--depth N] [--budget N] [--exclude ID] [--pool FILE] [--plan "
         "FILE] [--delivery FILE] [--writer-search backward] [--order-search "
-        "forward|backward] [--distinct-search forward|screened|deferred] "
+        "forward|backward] [--distinct-search "
+        "forward|screened|deferred|prerequisites] "
         "[--reuse-mode "
         "reference|fingerprint|property|ledger|combined] "
         "[--evidence FILE --evidence-sha SHA256]");
@@ -365,7 +367,8 @@ int main(int argc, char **argv) try {
              (value == "forward" || value == "backward"))
       order_search = value;
     else if (key == "--distinct-search" && mode == "search" &&
-             (value == "forward" || value == "screened" || value == "deferred"))
+             (value == "forward" || value == "screened" ||
+              value == "deferred" || value == "prerequisites"))
       distinct_search = value;
     else if (key == "--reuse-mode" && mode == "search")
       reuse = value;
@@ -455,6 +458,7 @@ int main(int argc, char **argv) try {
   }
   auto pool = eligible(bin, pkg, pin, manifest, options.exclude, order_review,
                        rules, key_review, key_rules);
+  const auto qualified = pool;
   if (!shortlist.empty()) {
     auto ids = Json::parse(read_file(shortlist, 32768));
     check(ids.is_array() && ids.size() <= shortlist_limit,
@@ -471,9 +475,29 @@ int main(int argc, char **argv) try {
     pool = retained;
     report.set("retrieval_pool_sha256", Json::string(digest(ids)));
   }
-  save(dir / "candidates.json", canonical(pool));
   if (!explicit_budget && mode == "search")
-    options.budget = default_sequence_budget(pool.size(), options.depth);
+    options.budget = default_sequence_budget(
+        distinct_search == "prerequisites" ? qualified.size() : pool.size(),
+        options.depth);
+  std::optional<PrerequisitePaths> prerequisites;
+  if (distinct_search == "prerequisites") {
+    check(qualified.size() <= shortlist_limit,
+          "Qualified pool exceeds the prerequisite pilot bound");
+    save(dir / "initial-candidates.json", canonical(pool));
+    report.set("initial_candidates_sha256", Json::string(digest(pool)));
+    report.set("qualified_candidates_sha256", Json::string(digest(qualified)));
+    prerequisites.emplace(find_prerequisites(qualified, pool, key_rules, rules,
+                                             *examples.distinct, options.depth,
+                                             options.budget));
+    report.set("prerequisite_trials", prerequisites->trials);
+    report.set("complete_proofs", Json::number(prerequisites->completed));
+    pool = Json::array();
+    if (!prerequisites->exhausted)
+      for (auto row : qualified.items())
+        if (prerequisites->bindings.contains(row["id"].text()))
+          pool.push(row);
+  }
+  save(dir / "candidates.json", canonical(pool));
   report.set("candidates_sha256", Json::string(digest(pool)));
   report.set("excluded_binding", Json::string(options.exclude));
   report.set("max_depth", Json::number(options.depth));
@@ -482,6 +506,13 @@ int main(int argc, char **argv) try {
   if (mode == "physical") {
     report.set("selected", Json::parse(read_file(supplied, 32768)));
     report.set("status", Json::string("selected"));
+  } else if (prerequisites && !pool.size()) {
+    report.set("status", Json::string(prerequisites->exhausted
+                                          ? "search_budget_exhausted"
+                                          : "no_certified_match_within_scope"));
+    report.set("attempts", Json::array());
+    report.set("matched_paths", Json::array());
+    report.set("distinct_probe_batches", Json::number(0));
   } else if (!pool.size()) {
     report.set("status", Json::string("no_eligible_candidates"));
     report.set("attempts", Json::array());
@@ -512,12 +543,13 @@ int main(int argc, char **argv) try {
     auto distinct_mode = DistinctSearch::forward;
     if (distinct_search == "screened")
       distinct_mode = DistinctSearch::screened;
-    else if (distinct_search == "deferred")
+    else if (distinct_search == "deferred" || prerequisites)
       distinct_mode = DistinctSearch::deferred;
     auto result =
         discover(probe, pool, examples, witnesses, options,
                  evidence ? &*evidence : nullptr, verifier.get(), rules,
-                 order_search == "backward", key_rules, distinct_mode);
+                 order_search == "backward", key_rules, distinct_mode,
+                 prerequisites ? &prerequisites->prefixes : nullptr);
     auto elapsed = std::chrono::duration_cast<std::chrono::microseconds>(
                        std::chrono::steady_clock::now() - started)
                        .count();

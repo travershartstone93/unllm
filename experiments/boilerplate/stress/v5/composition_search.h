@@ -100,7 +100,8 @@ inline Json discover(Process &probe, const Json &pool, const Examples &goal,
                      Process *verifier = nullptr, const OrderRules &rules = {},
                      bool backward_order = false,
                      const KeyRules &key_rules = {},
-                     DistinctSearch distinct_search = DistinctSearch::forward) {
+                     DistinctSearch distinct_search = DistinctSearch::forward,
+                     const std::set<std::string> *needed_prefixes = nullptr) {
   const bool deferred = distinct_search == DistinctSearch::deferred;
   auto samples = goal.inputs.clone();
   for (auto input : witnesses.items()) {
@@ -134,12 +135,14 @@ inline Json discover(Process &probe, const Json &pool, const Examples &goal,
         if ((evidence || goal.refined()) &&
             std::chrono::steady_clock::now() >= deadline)
           throw ResourceLimit("Sequence search deadline exceeded");
+        auto path = node.path.clone();
+        path.push(pool.at(i)["id"]);
+        if (needed_prefixes && !needed_prefixes->contains(canonical(path)))
+          continue;
         if (attempts.size() >= options.budget) {
           exhausted = true;
           break;
         }
-        auto path = node.path.clone();
-        path.push(pool.at(i)["id"]);
         bool discharged = true;
         KeyFacts next_keys;
         bool equivalent = false;

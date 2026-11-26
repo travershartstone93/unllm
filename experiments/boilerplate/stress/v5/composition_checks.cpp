@@ -3,6 +3,7 @@
 
 #include "composition_probe.h"
 #include "composition_search.h"
+#include "sequence_prerequisites.h"
 #include "writer_routes.h"
 #include <algorithm>
 #include <iostream>
@@ -285,6 +286,64 @@ void check_evidence_scope() {
             properties.evaluate("a", expected, expected, true, identity),
         "Observed size was generalized to an unseen input");
 }
+
+void check_prerequisites() {
+  const auto qualified = Json::parse(R"([
+    {"id":"a"},{"id":"b"},{"id":"c"},{"id":"d"},{"id":"e"},{"id":"f"}])");
+  const auto shortlist = Json::parse(R"([{"id":"a"}])");
+  const KeyRules keys{{"a", KeyEffect::stable_runs},
+                      {"b", KeyEffect::permutation},
+                      {"c", KeyEffect::permutation},
+                      {"d", KeyEffect::stable_global}};
+  const OrderRules order{{"a", OrderLaw::subsequence},
+                         {"b", OrderLaw::sort_ascending_bytes},
+                         {"c", OrderLaw::reverse},
+                         {"d", OrderLaw::subsequence},
+                         {"e", OrderLaw::subsequence}};
+  // Compare the prefix set and count against a forward reference over every
+  // ordered path. Include a same-port subsequence that may drop input keys.
+  for (auto policy :
+       {DistinctOrder::any, DistinctOrder::ascending, DistinctOrder::first}) {
+    for (size_t depth = 1; depth <= 3; ++depth) {
+      auto proof =
+          find_prerequisites(qualified, shortlist, keys, order, policy, depth,
+                             default_sequence_budget(qualified.size(), depth));
+      size_t count = 0;
+      std::set<std::string> prefixes;
+      std::vector<std::string> ancestors;
+      auto enumerate = [&](auto &&enumerate, const Json &path,
+                           const KeyFacts &input) -> void {
+        for (auto row : qualified.items()) {
+          auto next = path.clone(), id = row["id"];
+          auto law = order.find(id.text());
+          auto output =
+              after_keys(input,
+                         {path.size(), path.size() + 1,
+                          law == order.end() ? OrderLaw::unknown : law->second},
+                         key_effect(keys, id.text()));
+          next.push(id);
+          ancestors.push_back(canonical(next));
+          if (meets_distinct(output, policy)) {
+            ++count;
+            prefixes.insert(ancestors.begin(), ancestors.end());
+          }
+          if (next.size() < depth)
+            enumerate(enumerate, next, output);
+          ancestors.pop_back();
+        }
+      };
+      enumerate(enumerate, Json::array(), KeyFacts{});
+      check(!proof.exhausted && proof.completed == count &&
+                proof.prefixes == prefixes,
+            "Backward prerequisite search disagreed with forward proof paths");
+    }
+  }
+  auto limited = find_prerequisites(qualified, shortlist, keys, order,
+                                    DistinctOrder::any, 2, 3);
+  check(limited.exhausted && limited.trials.size() == 3 &&
+            limited.completed == 1,
+        "Budget was replenished after widening or partial completion was lost");
+}
 } // namespace
 int main(int argc, char **argv) try {
   if (argc == 2 && std::string_view(argv[1]) == "--probe")
@@ -295,6 +354,7 @@ int main(int argc, char **argv) try {
   check_order_obligations();
   check_distinct_obligations();
   check_evidence_scope();
+  check_prerequisites();
   check(default_sequence_budget(5, 3) == 256 &&
             default_sequence_budget(6, 2) == 256 &&
             default_sequence_budget(6, 3) == 258 &&
