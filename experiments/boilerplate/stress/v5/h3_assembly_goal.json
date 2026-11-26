@@ -1,0 +1,24 @@
+{
+  "version": 1,
+  "outcome_sequence": [
+    "original_bytes",
+    "line_xxh32"
+  ],
+  "input": "application/gzip",
+  "output": "application/json",
+  "semantic_output": {
+    "role": "record_xxh32_seed_zero",
+    "cardinality": "per_input_item",
+    "unit_status": "not-applicable"
+  },
+  "fixture_controls": [
+    "split gzip members across a record",
+    "corrupt later gzip member",
+    "missing input",
+    "failed atomic publish",
+    "early release",
+    "unhandled error",
+    "missing link dependency",
+    "duplicate emitted symbol"
+  ]
+}

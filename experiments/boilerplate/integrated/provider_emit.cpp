@@ -119,7 +119,8 @@ std::string value_type(const Json &schema, const std::string &port) {
 Json plan_role(const Json &schema, const std::set<std::string> &available,
                const std::set<std::string> &preferred, const Json &requirements,
                const Json &role, const std::string &mime, std::size_t slot,
-               NativeEngine &engine, const std::string &request) {
+               NativeEngine &engine, const std::string &request,
+               bool integration_ir) {
   auto residual = requirements["uncovered"].clone();
   if (!residual.is_array())
     throw Unsupported("Expected uncovered requirements");
@@ -229,6 +230,7 @@ Json plan_role(const Json &schema, const std::set<std::string> &available,
                       sequence.dump());
   const auto fn = "component_" + std::to_string(slot);
   auto holes = Json::array(), ids = Json::array(), includes = Json::array();
+  auto bound_steps = Json::array();
   std::set<std::string> bricks, headers;
   std::ostringstream body;
   std::string variable = "input_path";
@@ -240,6 +242,17 @@ Json plan_role(const Json &schema, const std::set<std::string> &available,
     if (step.contains("provider")) {
       const auto &binding = descriptors.at(step["provider"].text());
       const auto &p = binding.descriptor;
+      if (integration_ir) {
+        auto bound_step = p.clone(), arguments = Json::array();
+        bound_step.set("provider", step["provider"]);
+        bound_step.set("input_cpp", Json::string(value_type(schema, from)));
+        bound_step.set("result_cpp",
+                       Json::string(sink ? "void" : value_type(schema, to)));
+        for (auto name : p["args"].items())
+          arguments.push(Json::string(binding.arguments.at(name.text())));
+        bound_step.set("arguments_cpp", arguments);
+        bound_steps.push(bound_step);
+      }
       headers.insert(required_text(p, "header"));
       bricks.insert(required_text(p, "brick"));
       call = required_text(p, "call") + "(";
@@ -295,6 +308,14 @@ Json plan_role(const Json &schema, const std::set<std::string> &available,
       "status",
       Json::string(holes.size() || residual.size() ? "partial" : "complete"));
   result.set("plan", plan);
+  if (integration_ir && !holes.size() && !residual.size()) {
+    auto ir = Json::object();
+    ir.set("version", Json::number(1));
+    ir.set("input", Json::string(input));
+    ir.set("output", Json::string(output));
+    ir.set("steps", bound_steps);
+    result.set("integration_ir", ir);
+  }
   if (requirements.contains("goal"))
     result.set("grounding", bound.trace);
   if (!verified_rows.null())
@@ -305,6 +326,12 @@ Json plan_role(const Json &schema, const std::set<std::string> &available,
 }
 } // namespace
 int main(int argc, char **argv) try {
+  const bool integration_ir = argc > 1 &&
+                              std::string_view(argv[1]) == "--integration-ir";
+  if (integration_ir) {
+    ++argv;
+    --argc;
+  }
   if (argc == 3 && std::string_view(argv[1]) == "source-words") {
     const auto request = read_file(argv[2]);
     std::cout << SourceWords(request).table().dump() << '\n';
@@ -316,7 +343,7 @@ int main(int argc, char **argv) try {
   }
   if (argc < 9 || argc > 11)
     throw std::runtime_error(
-        "Usage: brick-provider-plan ROOT WORKER CONTRACTS COMPONENTS PICKS "
+        "Usage: brick-provider-plan [--integration-ir] ROOT WORKER CONTRACTS COMPONENTS PICKS "
         "SPEC ROUTE REQUIREMENTS [RUNTIME [ENGLISH_REQUEST]]");
   NativeEngine engine(argv[1], argv[2]);
   auto schema = load(argv[3]), components = load(argv[4]),
@@ -365,7 +392,8 @@ int main(int argc, char **argv) try {
       }
       requirement.set("uncovered", residual);
       auto provider = plan_role(schema, available, preferred, requirement, role,
-                                required_text(spec, "input_type"), i, engine, request);
+                                required_text(spec, "input_type"), i, engine, request,
+                                integration_ir);
       provider.set("runtime", recognized);
       providers.push(provider);
     } catch (const Ambiguous &e) {

@@ -45,7 +45,8 @@ Json emit_requirements(const fs::path &bundle, const fs::path &bin,
                        const std::string &output, const Json &goal,
                        const Json &candidates,
                        const std::string &excluded_binding,
-                       const std::string &required_writer) {
+                       const std::string &required_writer,
+                       bool integration_ir) {
   const fs::path repo = UNLLM_SOURCE_DIR;
   auto goals = Json::object();
   goals.set("r", goal);
@@ -73,11 +74,19 @@ Json emit_requirements(const fs::path &bundle, const fs::path &bin,
   save(dir / "response.json", spec.dump());
   save(dir / "route.json", R"({"rows":[{"role":"r","bound":false}]})");
   save(dir / "picks.json", "[]");
-  auto planned = Json::parse(run(
-      {bin / "brick-provider-plan", repo, bin / "unllm_logic_worker",
-       dir / "contracts.json", bundle / "components.json", dir / "picks.json",
-       dir / "response.json", dir / "route.json", dir / "requirements.json"},
-      dir));
+  Args invocation{bin / "brick-provider-plan"};
+  if (integration_ir)
+    invocation.push_back("--integration-ir");
+  Args arguments{repo,
+                 bin / "unllm_logic_worker",
+                 dir / "contracts.json",
+                 bundle / "components.json",
+                 dir / "picks.json",
+                 dir / "response.json",
+                 dir / "route.json",
+                 dir / "requirements.json"};
+  invocation.insert(invocation.end(), arguments.begin(), arguments.end());
+  auto planned = Json::parse(run(invocation, dir));
   save(dir / "emission.json", planned.dump());
   return planned;
 }

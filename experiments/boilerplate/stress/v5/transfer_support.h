@@ -20,7 +20,8 @@ Json emit_requirements(const fs::path &bundle, const fs::path &bin,
                        const std::string &output, const Json &goal,
                        const Json &candidates,
                        const std::string &excluded_binding = {},
-                       const std::string &required_writer = {});
+                       const std::string &required_writer = {},
+                       bool integration_ir = false);
 void compile(
     const fs::path &bundle, const fs::path &dir, const Json &plan,
     const std::string &driver =
