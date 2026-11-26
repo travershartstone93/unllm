@@ -1,0 +1,69 @@
+{
+  "trial": "Bounded native self-improvement, generation 2",
+  "general_v5_paused": true,
+  "generation_one": "search-composition.json",
+  "run_relative_to_corpus": "experiments/rsi-search-JvGifh2d",
+  "evidence_manifest": "generation-2-evidence.sha256",
+  "evidence_manifest_sha256": "dbb657872e0ce68f9ce492c699cd096b66f16699f9c91ffd47bfa582835ed699",
+  "generation_two_task_sha256": "a3c0374cccf4f518e190b285235d539a4030acee273bdbda358179296c31a48d",
+  "builder_that_authored_the_patch": {
+    "base_commit": "b67f8a21a223cb75b4f482360a7cfa269409ffc3",
+    "cli_sha256": "849a2f9494fcdb53aa2a0763e65b9990cb00ffab3f03deb92a3c4b96ee8b384d",
+    "worker_and_tool_manifest": "inheritance-builder.sha256",
+    "trace_sha256": "af075c4e5cdb664b85358d12130cfb6b88139bdcfcee4f8cacd7e030010379e8",
+    "reply_sha256": "52902678ae874d59a77360bc3acd6d8d3249c67e2a238557dad4af556288a950",
+    "first_generation_patch_inherited_byte_for_byte": true,
+    "unchanged_codex_edit_operator": true,
+    "runtime_model_calls": 0
+  },
+  "self_authored_diff": {
+    "sha256": "7fc1a59b6e05b1b4dd705386adb516894878d7d07ee1cf33b66861a9daf9d677",
+    "source": "experiments/algorithm_ir/search.cpp",
+    "only_new_lines": 5,
+    "selected_expression": ["add", ["var", "element"], ["var", "element"]],
+    "matched_ir_sha256": "3a332c00a59828a17d460fa8c63f6ca10800084ce3c706139ea0f2d5900e3f7a",
+    "candidate_commit": "493276673b4cb23d9762e72e6058469735de32d5",
+    "candidate_bundle_sha256": "3efe7a87e07ed31e31592c502e20d2dc17015c555575bb9858164039707af3d7",
+    "repeat_identical": true,
+    "normal_cmake_build": "passed",
+    "human_or_gpt_edits_to_diff": false
+  },
+  "matched_pair": {
+    "parent_search_sha256": "bbdafa80c1e569bc3b7eacc3d5b313f985142e65990348fcf70e2328181829e9",
+    "candidate_search_sha256": "440330aa1efc907b99982f86b103f69226d261aad2bd3d3d4d7aac0c2b05899a",
+    "same_release_ninja_tree_within_pair": true,
+    "same_search_limits_as_first_comparison": true,
+    "catalog_sha256": "e4564e3079f0b32b3379a411b170ce9af61ec80ab7938b6a974e724abd538328",
+    "public_before": {"status": "exhausted", "visits": 2047},
+    "public_after": {"status": "candidate", "visits": 2049},
+    "public_compiled_cpp_checks": {"passed": 9, "total": 9},
+    "visit_limit_controls": {"2047": "exhausted", "2048": "exhausted", "2049": "candidate"},
+    "protected_ctest_suites_passed_per_arm": 4,
+    "gpt_review_merge_blockers": 0
+  },
+  "scaffold_only_control": {
+    "same_public_contract_and_counterexample_trace": true,
+    "selected_same_fragment_and_emitted_same_added_lines": true,
+    "first_patch_required_to_generate_second_proposal": false
+  },
+  "independent_evaluation": {
+    "receipts_relative_to_corpus": "experiments/brick-miner/v5-eval-rsi-second-gen-W1DkStLA/evidence",
+    "public_manifest_sha256": "752a378c6736c34a6c191eba775603d00ce85de611b9b5182d6a069220101247",
+    "fresh_suite_commitment_sha256": "3d27356c572f6bb21c41908efed81193ce3c49127672202ed4074ef6f1f27264",
+    "fresh_tasks": {"assigned": 4, "parent_verified": 0, "candidate_verified": 4},
+    "fresh_held_checks_on_candidate_outputs": {"passed": 36, "total": 36},
+    "new_protected_tasks_each_arm": {"verified": 3, "assigned": 3, "held_passed": 27},
+    "generation_one_transfer_retest": {"assigned": 4, "parent_verified": 1, "candidate_verified": 3},
+    "generation_one_protected_verified_each_arm": 3,
+    "previously_verified_programs_preserved": 7,
+    "incorrect_returned_candidates": 0,
+    "seeded_defects_rejected_on_both_suites": true,
+    "repeat_identical": true
+  },
+  "later_codex_scaffold_fix": {
+    "revision": "b8568c9",
+    "scope": "Shared deadline and visit ceiling across baseline and composition proposal. Separate from both scored binaries.",
+    "zero_budget_and_expired_deadline_controls_passed": true,
+    "ordinary_cli_replayed_first_diff_identically": true
+  }
+}
