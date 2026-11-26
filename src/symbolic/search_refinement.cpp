@@ -231,6 +231,7 @@ refine_search_recurrence(const Json &probe, const std::filesystem::path &repo,
   const auto baseline = algorithm::synthesize_bounded(goal, remaining, deadline);
   evidence.set("baseline_status", baseline["status"]);
   evidence.set("baseline_visits", baseline["candidates"]);
+  evidence.set("baseline_reason", baseline["reason"]);
   if (baseline["status"].text() != "exhausted" ||
       baseline["reason"].text() != "bounded grammar exhausted")
     return stop("no_demonstrated_grammar_gap");
@@ -239,12 +240,20 @@ refine_search_recurrence(const Json &probe, const std::filesystem::path &repo,
   const auto learned = algorithm::synthesize_bounded(donor, remaining, deadline);
   evidence.set("donor_status", learned["status"]);
   evidence.set("donor_visits", learned["candidates"]);
+  evidence.set("donor_reason", learned["reason"]);
+  if (learned["reason"].text() == "search budget reached")
+    return stop("donor_search_budget_exhausted");
   if (learned["status"].text() != "candidate")
     return stop("installed_search_did_not_solve_donor");
   remaining -= static_cast<std::size_t>(learned["candidates"].integer());
   evidence.set("donor_ir_sha256", learned["ir_sha256"]);
-  if (!donor_checks_pass(learned["ir"], donor, checks, deadline))
+  try {
+    if (!donor_checks_pass(learned["ir"], donor, checks, deadline))
+      return stop("donor_validation_failed");
+  } catch (const Unsupported &error) {
+    evidence.set("donor_validation_reason", Json::string(error.what()));
     return stop("donor_validation_failed");
+  }
   evidence.set("donor_held_checks_passed", Json::number(checks.size()));
   const auto fragment = donor_element_term(learned["ir"]);
   if (fragment.null())
@@ -254,6 +263,9 @@ refine_search_recurrence(const Json &probe, const std::filesystem::path &repo,
   const auto proposal = algorithm::synthesize_recurrence_bounded(
       goal, remaining, deadline, fragment);
   evidence.set("proposal_visits", proposal["candidates"]);
+  evidence.set("proposal_reason", proposal["reason"]);
+  if (proposal["reason"].text() == "search budget reached")
+    return stop("proposal_search_budget_exhausted");
   if (proposal["status"].text() != "candidate" ||
       proposal["method"].text() != "recurrence_search")
     return stop("donor_term_did_not_compose");
