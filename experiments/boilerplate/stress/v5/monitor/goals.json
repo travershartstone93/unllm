@@ -1,0 +1,27 @@
+{
+  "schema": "unllm.sampled-history-goals/1",
+  "goals": {
+    "three_slots": {
+      "metric": "cpu_utilization",
+      "unit": "percent_basis_points",
+      "source": "simulated",
+      "clock": "monotonic_ms",
+      "cadence_ms": 10,
+      "history_capacity": 3,
+      "late_tick": "coalesce_keep_phase",
+      "invalid_sample": "skip",
+      "shutdown": "terminal"
+    },
+    "single_slot": {
+      "metric": "cpu_utilization",
+      "unit": "percent_basis_points",
+      "source": "simulated",
+      "clock": "monotonic_ms",
+      "cadence_ms": 7,
+      "history_capacity": 1,
+      "late_tick": "coalesce_keep_phase",
+      "invalid_sample": "skip",
+      "shutdown": "terminal"
+    }
+  }
+}

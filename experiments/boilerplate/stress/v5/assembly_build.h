@@ -10,7 +10,7 @@ struct Build {
     Args command{"c++", "-std=c++17", "-fPIC", "-Ibricks"};
     Args pkg{"pkg-config", "--cflags"};
     pkg.insert(pkg.end(), modules.begin(), modules.end());
-    std::istringstream flags(run(pkg));
+    std::istringstream flags(modules.empty() ? std::string{} : run(pkg));
     for (std::string flag; flags >> flag;)
       command.push_back(flag);
     command.insert(command.end(), unit_options.begin(), unit_options.end());
@@ -32,7 +32,7 @@ struct Build {
     for (const auto &module : modules)
       if (!omit_hash || module != "libxxhash")
         pkg.push_back(module);
-    std::istringstream flags(run(pkg));
+    std::istringstream flags(pkg.size() == 2 ? std::string{} : run(pkg));
     for (std::string flag; flags >> flag;)
       command.push_back(flag);
     return Process(command, dir).finish(after_ms(60000));

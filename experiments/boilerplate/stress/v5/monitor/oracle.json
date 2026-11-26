@@ -1,0 +1,41 @@
+{
+  "schema": "unllm.sampled-history-oracle/1",
+  "cases": [
+    {
+      "name": "cadence-and-coalescing",
+      "goal": "three_slots",
+      "input": "start 103\npoll 103 99\npoll 112 99\npoll 113 100\npoll 113 101\npoll 146 222\npoll 149 333\npoll 153 444\npoll 164 555\n",
+      "output": "waiting|0|\nwaiting|0|\nsampled|1|113:100\nwaiting|1|113:100\nsampled|2|113:100,146:222\nwaiting|2|113:100,146:222\nsampled|3|113:100,146:222,153:444\nsampled|4|146:222,153:444,164:555\n"
+    },
+    {
+      "name": "invalid-and-clock-regression",
+      "goal": "three_slots",
+      "input": "start 0\npoll 10 0\npoll 20 10001\npoll 25 220\npoll 24 221\npoll 30 unavailable\npoll 40 -1\npoll 50 10000\npoll 60 7\npoll 70 9\n",
+      "output": "sampled|1|10:0\ninvalid_sample|2|10:0\nwaiting|2|10:0\nclock_regressed|2|10:0\ninvalid_sample|3|10:0\ninvalid_sample|4|10:0\nsampled|5|10:0,50:10000\nsampled|6|10:0,50:10000,60:7\nsampled|7|50:10000,60:7,70:9\n"
+    },
+    {
+      "name": "terminal-shutdown",
+      "goal": "three_slots",
+      "input": "start 0\npoll 10 101\nstop\nstop\npoll 100 201\npoll 0 202\n",
+      "output": "sampled|1|10:101\nstopped|1|10:101\nstopped|1|10:101\nstopped|1|10:101\nstopped|1|10:101\n"
+    },
+    {
+      "name": "one-slot-history",
+      "goal": "single_slot",
+      "input": "start 2\npoll 8 111\npoll 9 11\npoll 16 22\npoll 23 unavailable\npoll 30 33\npoll 37 33\n",
+      "output": "waiting|0|\nsampled|1|9:11\nsampled|2|16:22\ninvalid_sample|3|16:22\nsampled|4|30:33\nsampled|5|37:33\n"
+    },
+    {
+      "name": "clock-at-int64-limit",
+      "goal": "single_slot",
+      "input": "start 9223372036854775790\npoll 9223372036854775796 9\npoll 9223372036854775807 12\nstop\npoll 9223372036854775807 15\n",
+      "output": "waiting|0|\nsampled|1|9223372036854775807:12\nstopped|1|9223372036854775807:12\nstopped|1|9223372036854775807:12\n"
+    },
+    {
+      "name": "stop-before-first-tick",
+      "goal": "single_slot",
+      "input": "start 0\nstop\npoll 7 9\n",
+      "output": "stopped|0|\nstopped|0|\n"
+    }
+  ]
+}
