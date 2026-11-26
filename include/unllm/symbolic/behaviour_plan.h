@@ -3,10 +3,15 @@
 #include "inference.h"
 #include <set>
 namespace unllm::native {
+struct BehaviourActionProposal {
+  std::string action;
+  std::vector<std::string> steps;
+};
 Json plan_behaviour(const BehaviourSpec &spec, const std::string &language,
                     const std::filesystem::path &root, NativeEngine &engine,
                     Deadline deadline,
-                    const std::set<std::string> &disabled = {});
+                    const std::set<std::string> &disabled = {},
+                    const BehaviourActionProposal *proposal = nullptr);
 struct BehaviourAction {
   std::string id, target;
   std::map<std::string, BehaviourValue> updates;

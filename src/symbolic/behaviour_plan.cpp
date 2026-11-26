@@ -27,10 +27,39 @@ void collect(const BehaviourValue &v, std::set<std::string> &out) {
   for (const auto &a : v.args)
     collect(a, out);
 }
+
+Json proposed_action(const Json &graph, const std::string &goal,
+                     const Names &steps) {
+  auto chosen = Json::object();
+  if (!graph.contains("state") || !graph["state"].null() || steps.empty())
+    throw Unsupported("Invalid effect proposal");
+  chosen.set("state", Json{});
+  for (const auto &step : steps) {
+    std::string match;
+    for (const auto &[condition, op] : graph.members()) {
+      if (chosen.contains(condition) || op.null() || op.at(0).text() != step)
+        continue;
+      const auto prerequisites = names(op.at(1));
+      if (!std::all_of(prerequisites.begin(), prerequisites.end(),
+                       [&](const auto &pre) { return chosen.contains(pre); }))
+        continue;
+      if (!match.empty())
+        throw Unsupported("Ambiguous effect proposal step: " + step);
+      match = condition;
+    }
+    if (match.empty())
+      throw Unsupported("Effect proposal violates a prerequisite: " + step);
+    chosen.set(match, graph[match]);
+  }
+  if (!chosen.contains(goal))
+    throw Unsupported("Effect proposal does not reach the requested goal");
+  return chosen;
+}
 } // namespace
 Json plan_behaviour(const BehaviourSpec &spec, const std::string &language,
                     const std::filesystem::path &root, NativeEngine &engine,
-                    Deadline deadline, const std::set<std::string> &disabled) {
+                    Deadline deadline, const std::set<std::string> &disabled,
+                    const BehaviourActionProposal *proposal) {
   if (language != "cpp" && language != "python")
     throw Unsupported("Unknown behaviour target");
   auto data = spec.data(), fields = data["state"], actions = data["actions"],
@@ -103,6 +132,8 @@ Json plan_behaviour(const BehaviourSpec &spec, const std::string &language,
     if (!def.is_object() || !graph.is_object())
       throw Unsupported("Missing effect contract: " + effect);
     auto goal = required_text(def, "goal");
+    if (proposal && id == proposal->action)
+      graph = proposed_action(graph, goal, proposal->steps);
     contracts[id] = {graph, goal};
     add("effect." + effect, {"state"});
     for (auto &[condition, op] : graph.members()) {
@@ -122,6 +153,8 @@ Json plan_behaviour(const BehaviourSpec &spec, const std::string &language,
     add(tag + "goal", {tag + goal, "effect." + effect});
     needed.push_back(tag + "goal");
   }
+  if (proposal && !contracts.contains(proposal->action))
+    throw Unsupported("Effect proposal requires an existing effect action");
   if (data["events"].size())
     needed.push_back("event.periodic");
   for (auto &p : primitives) {
@@ -155,6 +188,8 @@ Json plan_behaviour(const BehaviourSpec &spec, const std::string &language,
   for (auto &[id, def] : contracts) {
     if (!achieved.at(id).contains(def.second))
       throw Unsupported("Requested effect was not achieved");
+    if (proposal && id == proposal->action && execution[id] != proposal->steps)
+      throw Unsupported("Effect proposal differs from the checked expansion");
     auto p = Json::object();
     p.set("steps", strings(execution[id]));
     p.set("goal", Json::string(def.second));

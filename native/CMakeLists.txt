@@ -617,6 +617,10 @@ add_executable(v5-dashboard-trial EXCLUDE_FROM_ALL "${V5_DIR}/dashboard_trial.cp
 target_compile_definitions(v5-dashboard-trial PRIVATE UNLLM_SOURCE_DIR="${UNLLM_ROOT}")
 target_link_libraries(v5-dashboard-trial PRIVATE v5-transfer-support)
 add_dependencies(v5-dashboard-trial v5-publication-trial)
+add_executable(v5-persistence-sketch-trial EXCLUDE_FROM_ALL "${V5_DIR}/persistence_sketch_trial.cpp")
+target_compile_definitions(v5-persistence-sketch-trial PRIVATE UNLLM_SOURCE_DIR="${UNLLM_ROOT}")
+target_link_libraries(v5-persistence-sketch-trial PRIVATE v5-transfer-support)
+add_dependencies(v5-persistence-sketch-trial unllm_logic_worker)
 add_executable(v5-linux-metrics-trial EXCLUDE_FROM_ALL
   "${V5_DIR}/linux_metrics_trial.cpp" "${V5_DIR}/monitor/linux_metrics.cpp")
 target_compile_definitions(v5-linux-metrics-trial PRIVATE UNLLM_SOURCE_DIR="${UNLLM_ROOT}")
