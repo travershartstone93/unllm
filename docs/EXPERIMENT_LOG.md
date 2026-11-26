@@ -1144,3 +1144,7 @@ The Linux CPU and memory adapters passed 43 fixed fixture observations plus a se
 ### V5 H4 Stage 3 live Linux dashboard
 
 The generated Qt dashboard picked up live CPU and memory readings after CPU warm-up. Offscreen probes also checked the exact frozen memory value, zero CPU deltas and a missing memory file. All three controls stopped callbacks and device reads on close. The Linux build reproduced, the simulated receipt matched, and all seven targeted regressions passed. [Results and replay](V5_RECONCILIATION.md#h4-stage-3-live-linux-dashboard)
+
+### V5 H4 Stage 3 NVIDIA temperature source
+
+The asynchronous C++ reader passed 19 decoding cases, nine process observations and a separately scored pre-implementation capture. It returned three live readings on the local NVIDIA GPU. The offline receipt matched on repeat, the existing Linux dashboard receipt reproduced and all seven targeted regressions passed. The next slice connects the source to the dashboard. [Results and replay](V5_RECONCILIATION.md#h4-stage-3-nvidia-temperature-qualification)

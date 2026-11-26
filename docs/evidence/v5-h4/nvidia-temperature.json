@@ -1,0 +1,70 @@
+{
+  "milestone": "V5 H4 Stage 3",
+  "slice": "NVIDIA GPU temperature source qualification",
+  "implementation": "4e0c3ebd4463a4543f2fe5ffe446b840c263ed75",
+  "run_relative_to_corpus": "experiments/v5-h4-nvidia-temperature-Audxe94T",
+  "oracle_sha256": "bdc854650388faa9680996c2790050f3d16176b6b16b559fd983016b38e584b0",
+  "host": {
+    "gpu": "NVIDIA GeForce RTX 2070 with Max-Q Design",
+    "nvidia_smi": "620.73.04",
+    "qt_core": "6.12.0"
+  },
+  "results": {
+    "decoder_observations_passed": 19,
+    "host_capture_millicelsius": 47840,
+    "process_observations_passed": 9,
+    "live_millicelsius": [
+      49380,
+      49500,
+      49440
+    ],
+    "same_offline_receipt_on_repeat": true,
+    "dashboard_cxx17_compile_passed": true,
+    "protected_linux_dashboard_receipt_identical": true,
+    "targeted_regressions_passed": 7,
+    "runtime_model_calls": 0
+  },
+  "evidence_indexes": {
+    "trial": {
+      "name": "final/receipt.json",
+      "sha256": "66af08ad49effea2a46356fc833c53b35cf7ce3d47b94f77903e4d4ab3a050de"
+    },
+    "repeat": {
+      "name": "repeat/receipt.json",
+      "sha256": "66af08ad49effea2a46356fc833c53b35cf7ce3d47b94f77903e4d4ab3a050de"
+    },
+    "capture": {
+      "name": "capture/SHA256SUMS",
+      "sha256": "8956e0b4b25b82d4db36ae5a251704eb244253210f77c92164c722664a1fa3eb"
+    },
+    "capture_method": {
+      "name": "capture-method.txt",
+      "sha256": "ce47829d7f6ab798cbcab3dbe455e54335fb2c4976f561f53472eae8d91bb80e"
+    },
+    "sources_and_executable": {
+      "name": "implementation.sha256",
+      "sha256": "1cb9ff154c0d74b2a320235658c3655e50801300b35716388a167801ee04f826"
+    },
+    "live_probe": {
+      "name": "live.json",
+      "sha256": "e0a63a6b0e1961ad7bb7ac0d065abf9efe942e62451c9725e7aa57645191ebe1"
+    },
+    "cxx17_compile": {
+      "name": "cpp17.log",
+      "sha256": "6bc64a175b580f8bee60c9ff91c6ccceeed8bf39e43c9bd1a74a5b570ce40dca"
+    },
+    "regressions": {
+      "name": "ctest.log",
+      "sha256": "f7f3b169aeed9957de16a678e20a169f42884e3db1197190a642b7c021d3366c"
+    },
+    "protected_dashboard": {
+      "name": "protected-linux/receipt.json",
+      "sha256": "64d83eaffda22f30535500d0d15a402df5dc87821567456479bd998331b75a84"
+    },
+    "files": {
+      "name": "evidence.sha256",
+      "sha256": "d71104d4a57f21f6e872617003c6f6bc1794811de45c4d6513fb1dc379c8ad37"
+    }
+  },
+  "scope": "One NVIDIA device selected by full GPU UUID through the installed nvidia-smi. The fixed fixtures exercise decode and asynchronous process handling. UI integration remains open."
+}
