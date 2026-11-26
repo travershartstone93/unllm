@@ -6,9 +6,7 @@ struct Build {
   fs::path dir;
   Args modules, objects;
 
-  ProcessResult compile_unit(const std::string &source,
-                             const std::string &object,
-                             const Args &unit_options = {}) const {
+  Args compiler_command(const Args &unit_options = {}) const {
     Args command{"c++", "-std=c++17", "-fPIC", "-Ibricks"};
     Args pkg{"pkg-config", "--cflags"};
     pkg.insert(pkg.end(), modules.begin(), modules.end());
@@ -16,6 +14,13 @@ struct Build {
     for (std::string flag; flags >> flag;)
       command.push_back(flag);
     command.insert(command.end(), unit_options.begin(), unit_options.end());
+    return command;
+  }
+
+  ProcessResult compile_unit(const std::string &source,
+                             const std::string &object,
+                             const Args &unit_options = {}) const {
+    auto command = compiler_command(unit_options);
     command.insert(command.end(), {"-c", source, "-o", object});
     return Process(command, dir).finish(after_ms(60000));
   }

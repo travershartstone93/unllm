@@ -603,6 +603,8 @@ add_dependencies(v5-assembly-trial brick-provider-plan)
 add_executable(v5-settings-trial EXCLUDE_FROM_ALL "${V5_DIR}/settings_trial.cpp")
 target_link_libraries(v5-settings-trial PRIVATE v5-transfer-support)
 add_dependencies(v5-settings-trial brick-provider-plan)
+add_executable(v5-incremental-trial EXCLUDE_FROM_ALL "${V5_DIR}/incremental_trial.cpp")
+target_link_libraries(v5-incremental-trial PRIVATE v5-transfer-support)
 
 add_executable(v5-compose-state EXCLUDE_FROM_ALL "${V5_DIR}/compose_state.cpp")
 target_link_libraries(v5-compose-state PRIVATE v5-transfer-support)
