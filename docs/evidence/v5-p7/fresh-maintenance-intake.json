@@ -1,0 +1,30 @@
+{
+  "milestone": "V5 H5 fresh-English P7 maintenance",
+  "amendment_revision": "f96d8647695d8e880ae24eedb0ec38a965dd1db9",
+  "reused_builder_and_toolchain": "maintenance-routing.json",
+  "base_commit": "003d16f0378ced1e850ee48650d3ecdd66f122d5",
+  "old_catalog_manifest_sha256": "e4564e3079f0b32b3379a411b170ce9af61ec80ab7938b6a974e724abd538328",
+  "run_relative_to_corpus": "experiments/v5-p7-routing-80hwlNBS/fresh-english-first",
+  "evidence_manifest_sha256": "70ee014fa386c3250cefb3804fa182e895654e7188a0ce7def0675d60f0b396b",
+  "task": "Distinguish extra indexed passages in unllm_embed audit per-shard reporting.",
+  "request_sha256": "8eff16607b1ae131275c0363adc8711f87b6aeea58ffbe76f3225af81f7ad19c",
+  "evaluator_freeze_sha256": "f7d65924eac698d5a24c9eaa6a92df2435d0cbd4d9bb1d4ba2206942b4ccf431",
+  "private_acceptance_sha256": "7806ebbe1138b1eb2636173470464b21d8b9ab4464bbd519ee6435f638b99a37",
+  "first_submission": {
+    "request_mode": "One ordinary English positional argument to --engine symbolic --code cpp --json. No --spec input.",
+    "reply_sha256": "1638d6f94115a22b9a1fc87c372d33f3e2b46eed32c3fe573e67004b7b1a9267",
+    "trace_sha256": "1a96e3972291550372b3309556f5bebd287bdc3e162953273de497f7d5271cca",
+    "status": "resource_limit",
+    "diagnostic": "ACE could not complete program enumeration: timeout, ran out of time while unpacking",
+    "first_blocking_stage": "Fresh English entered the general program parser. No repository-maintenance goal was admitted.",
+    "source_inspection_reached": false,
+    "catalog_lookup_reached": false,
+    "clarifications": 0,
+    "runtime_model_calls": 0,
+    "patches": 0,
+    "patch_builds": 0,
+    "review_rounds": 0,
+    "mergeable": {"passed": 0, "assigned": 1}
+  },
+  "h6_comparison": "This is a pre-expansion H5 issue. H6 needs another independently selected unseen issue and a promoted expanded catalog."
+}

@@ -1208,3 +1208,5 @@ The pinned file providers passed three byte-length control checks. Among 108 reg
 ### V5 H5 P7 maintenance routing and old-catalog rerun
 
 The ordinary CLI found the public seeded source fault, searched the pinned 84-component view and emitted the same native compiler repair twice. The first diff passed the normal build, both protected CTests, six independent runtime probes and GPT review. The buildable faulty control failed three probes. The separate rerun of the original dashboard issue reached source inspection and lookup but could not construct a behavioral patch. Both the original and the rerun scored 0/1. The active catalog still has the old pin, so H6 has no promoted pair. [Evidence and replay](V5_RECONCILIATION.md#h5-p7-maintenance-routing-and-old-catalog-rerun)
+
+On the independently frozen fresh-English `unllm_embed audit` issue, the same pinned CLI timed out in general program parsing before maintenance dispatch. The first submission scored 0/1. No catalog lookup, patch or runtime model call occurred. [Fresh-English evidence](evidence/v5-p7/fresh-maintenance-intake.json)
