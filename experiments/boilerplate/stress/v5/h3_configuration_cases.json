@@ -1,0 +1,34 @@
+{
+  "input": "text/plain",
+  "output": "text/plain",
+  "outcome": "prefixed_lines",
+  "valid": {
+    "empty": {"prefix": ""},
+    "literal": {"prefix": "a\"\\\u00007é"}
+  },
+  "invalid": {
+    "missing": {},
+    "integer": {"prefix": 7},
+    "null": {"prefix": null}
+  },
+  "fixtures": [
+    {
+      "name": "mixed",
+      "input": "\nxa\"\\\u00007é later\na\"\\\u00007é first\nA\"\\\u00007é upper\na\"\\\u00007é\na\"\\\u00007é first\na\"\\\u00007e other\na\"\\\u00007é last",
+      "empty": "\nxa\"\\\u00007é later\na\"\\\u00007é first\nA\"\\\u00007é upper\na\"\\\u00007é\na\"\\\u00007é first\na\"\\\u00007e other\na\"\\\u00007é last\n",
+      "literal": "a\"\\\u00007é first\na\"\\\u00007é\na\"\\\u00007é first\na\"\\\u00007é last\n"
+    },
+    {
+      "name": "no-match",
+      "input": "a\"\\\u00007e\nnone\n",
+      "empty": "a\"\\\u00007e\nnone\n",
+      "literal": ""
+    },
+    {
+      "name": "empty-input",
+      "input": "",
+      "empty": "",
+      "literal": ""
+    }
+  ]
+}

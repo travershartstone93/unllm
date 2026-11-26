@@ -11,27 +11,35 @@ using namespace v5;
 const fs::path repo = UNLLM_SOURCE_DIR;
 const fs::path tests = repo / "experiments/boilerplate/stress/v5";
 
+Json plan_operations(const fs::path &bundle, const fs::path &bin,
+                     const fs::path &dir, const Json &goal,
+                     const Json &outcomes, bool handoff) {
+  auto required = Json::object();
+  required.set("operations", outcomes);
+  required.set("uncovered", Json::array());
+  std::set<std::string> effects;
+  for (auto op : outcomes.items())
+    effects.insert(required_text(op, "outcome"));
+  auto candidates = Json::array();
+  auto schema = Json::parse(read_file(bundle / "providers/contracts.json"));
+  for (auto row : schema["providers"].items())
+    if (effects.contains(row["effect"].text()))
+      candidates.push(row);
+  return emit_requirements(bundle, bin, dir, required_text(goal, "input"),
+                           required_text(goal, "output"), required, candidates,
+                           {}, {}, handoff);
+}
+
 Json plan_chain(const fs::path &bundle, const fs::path &bin,
                 const fs::path &dir, const Json &goal, bool handoff) {
-  auto required = Json::object(), outcomes = Json::array();
-  const auto effects = string_list(goal["outcome_sequence"]);
-  for (const auto &effect : effects) {
+  auto outcomes = Json::array();
+  for (const auto &effect : string_list(goal["outcome_sequence"])) {
     auto op = Json::object();
     op.set("outcome", Json::string(effect));
     op.set("parameters", Json::object());
     outcomes.push(op);
   }
-  required.set("operations", outcomes);
-  required.set("uncovered", Json::array());
-  auto candidates = Json::array();
-  auto schema = Json::parse(read_file(bundle / "providers/contracts.json"));
-  for (auto row : schema["providers"].items())
-    if (std::find(effects.begin(), effects.end(), row["effect"].text()) !=
-        effects.end())
-      candidates.push(row);
-  return emit_requirements(bundle, bin, dir, required_text(goal, "input"),
-                           required_text(goal, "output"), required, candidates,
-                           {}, {}, handoff);
+  return plan_operations(bundle, bin, dir, goal, outcomes, handoff);
 }
 
 struct MeasurementContract {
@@ -138,7 +146,9 @@ Json stage_source(const fs::path &pkg, const Json &manifest,
 }
 
 Json stage_notices(const fs::path &pkg, const Json &manifest,
-                   const fs::path &dir) {
+                   const fs::path &dir,
+                   std::initializer_list<std::string> upstream = {
+                       "text-measures-LICENSE", "xxhash-LICENSE"}) {
   auto hashes = Json::object();
   fs::create_directory(dir / "notices");
   auto put = [&](const std::string &name, const std::string &bytes) {
@@ -146,7 +156,7 @@ Json stage_notices(const fs::path &pkg, const Json &manifest,
     hashes.set(name, Json::string(sha256(bytes)));
   };
   put("project-LICENSE", read_file(repo / "LICENSE"));
-  for (const std::string name : {"text-measures-LICENSE", "xxhash-LICENSE"}) {
+  for (const auto &name : upstream) {
     const auto path = "notices/" + name;
     const auto bytes = read_file(pkg / path);
     check(sha256(bytes) == required_text(manifest["files"], path),
@@ -175,8 +185,9 @@ std::string gzip(const fs::path &dir, const std::string &text) {
 }
 
 ProcessResult execute_integration(const fs::path &exe, const fs::path &dir,
-                                  const std::string &compressed, bool missing,
-                                  bool blocked) {
+                                  const std::string &input, bool missing,
+                                  bool blocked,
+                                  const char *input_file = "input.gz") {
   fs::create_directories(dir / "tmp");
   fs::create_directory(dir / "output");
   if (blocked) {
@@ -216,8 +227,8 @@ ProcessResult execute_integration(const fs::path &exe, const fs::path &dir,
             dir / "output",
             "/out"};
   if (!missing) {
-    save(dir / "input.gz", compressed);
-    args.insert(args.end(), {"--ro-bind", dir / "input.gz", "/input"});
+    save(dir / input_file, input);
+    args.insert(args.end(), {"--ro-bind", dir / input_file, "/input"});
   }
   args.insert(args.end(),
               {"--chdir", "/out", "/program", "/input", "/out/result"});
@@ -228,11 +239,11 @@ ProcessResult execute_integration(const fs::path &exe, const fs::path &dir,
 }
 
 Json verify_case(const fs::path &exe, const fs::path &dir,
-                 const std::string &compressed, const Json &expected,
+                 const std::string &input, const Json &expected,
                  const std::string &error = {}, bool missing = false,
-                 bool blocked = false) {
-  const auto result =
-      execute_integration(exe, dir, compressed, missing, blocked);
+                 bool blocked = false, bool text_files = false) {
+  const auto result = execute_integration(
+      exe, dir, input, missing, blocked, text_files ? "input.txt" : "input.gz");
   check(fs::is_empty(dir / "tmp"),
         "Decoded input leaked after " + dir.string());
   const auto output = dir / "output";
@@ -243,8 +254,10 @@ Json verify_case(const fs::path &exe, const fs::path &dir,
       read_file(output / (blocked ? "result/sentinel" : "result"));
   if (error.empty())
     check(result.exit_code == 0 &&
-              canonical(Json::parse(actual)) == canonical(expected),
-          "Independent JSON oracle failed in " + dir.string());
+              (text_files
+                   ? actual == expected.text()
+                   : canonical(Json::parse(actual)) == canonical(expected)),
+          "Independent output oracle failed in " + dir.string());
   else
     check(
         result.exit_code == 1 && actual == "kept" &&
@@ -252,7 +265,7 @@ Json verify_case(const fs::path &exe, const fs::path &dir,
         "Failure did not preserve the destination or had the wrong diagnostic");
   auto record = Json::object();
   record.set("exit", Json::number(result.exit_code));
-  record.set("input_sha256", Json::string(sha256(compressed)));
+  record.set("input_sha256", Json::string(sha256(input)));
   record.set("output_sha256", Json::string(sha256(actual)));
   record.set("cleanup", Json::boolean(true));
   record.set("diagnostic_prefix", Json::string(error));
@@ -579,22 +592,226 @@ int typed_trial(const fs::path &pkg, const Json &manifest,
             << " behavioral checks passed; wrong edge rejected and mapped\n";
   return 0;
 }
+
+void compile_assembly(Build &build, std::size_t steps) {
+  for (std::size_t i = 0; i <= steps; ++i) {
+    const auto name = i == steps ? "app" : "step_" + std::to_string(i);
+    const auto object = name + ".o";
+    compiler_check(build.dir / (name + "-compile.log"),
+                   build.compile_unit(name + ".cpp", object));
+    build.objects.push_back(object);
+  }
+  compiler_check(build.dir / "link.log", build.link("program", build.objects));
+}
+
+Json qualified_configuration(const fs::path &pkg, const Json &manifest,
+                             const std::string &outcome) {
+  const auto files = manifest["files"];
+  const auto contracts = pinned_json(pkg / "contracts.json",
+                                     required_text(files, "contracts.json"));
+  Json selected;
+  for (auto contract : contracts.items()) {
+    if (contract["capability_id"].text() != outcome ||
+        contract["qualification"]["level"].text() != "ordinary-emission-tested")
+      continue;
+    check(selected.null(), "Ambiguous qualified configuration contract");
+    const auto source = contract["source"];
+    const auto header = required_text(source, "header");
+    check(header.starts_with("headers/") &&
+              required_text(source, "implementation_sha256") ==
+                  required_text(files, "bundle/" + header),
+          "Configuration source is outside the pinned catalog");
+    PinnedEvidence evidence(pkg, files);
+    const auto qualification = contract["qualification"];
+    evidence.check_reference(required_text(qualification, "independent"));
+    evidence.check_reference(required_text(qualification, "integration"));
+    selected = contract;
+  }
+  check(!selected.null(), "No qualified configuration contract for " + outcome);
+  return selected;
+}
+
+Json reject_configuration_ir(const Json &ir, const ConfigurationAdmission &goal,
+                             const std::string &field, const Json &replacement,
+                             const std::string &diagnostic) {
+  auto altered = ir.clone();
+  bool mutated = false;
+  for (auto step : altered["steps"].items())
+    if (step["id"].text() == goal.contract["capability_id"].text()) {
+      step.set(field, replacement);
+      mutated = true;
+    }
+  check(mutated, "Configuration control has no binding to alter");
+  try {
+    assembly_steps(altered, &goal);
+  } catch (const std::runtime_error &error) {
+    check(error.what() == diagnostic,
+          "Unexpected configuration lowering error");
+    return Json::string(diagnostic);
+  }
+  throw std::runtime_error("Altered configuration reached source emission");
+}
+
+Json build_configured(const fs::path &pkg, const Json &manifest,
+                      const fs::path &dir, const Json &plan,
+                      const ConfigurationAdmission &admitted) {
+  const auto provider = plan["providers"].at(0);
+  check(provider["status"].text() == "complete",
+        "Configuration plan was incomplete");
+  const auto ir = provider["integration_ir"];
+  const auto steps = assembly_steps(ir, &admitted);
+  const auto project = dir / "project";
+  fs::create_directory(project);
+  auto receipt = Json::object();
+  AppDependencies apps;
+  receipt.set("reused_headers",
+              stage_source(pkg, manifest, project, plan, apps));
+  receipt.set("source_notices",
+              stage_notices(pkg, manifest, project, {"text-measures-LICENSE"}));
+  const auto lock = canonical(dependency_lock(apps));
+  save(project / "dependency-lock.json", lock);
+  receipt.set("dependency_lock_sha256", Json::string(sha256(lock)));
+  receipt.set("integration_ir_sha256", Json::string(digest(ir)));
+  receipt.set("requirements_sha256",
+              Json::string(sha256(read_file(dir / "requirements.json"))));
+  const auto sources = emit_assembly(project, steps);
+  save(project / "source-map.json", canonical(sources));
+  receipt.set("emitted_units", sources);
+  const auto decls = sha256(read_file(project / "steps.hpp"));
+  receipt.set("declarations_sha256", Json::string(decls));
+  receipt.set("app_sha256",
+              Json::string(sha256(read_file(project / "app.cpp"))));
+  Build build{project, Args(apps.direct.begin(), apps.direct.end()), {}};
+  compile_assembly(build, steps.size());
+  receipt.set("binary_sha256",
+              Json::string(sha256(read_file(project / "program"))));
+  return receipt;
+}
+
+int configuration_trial(const fs::path &pkg, const Json &manifest,
+                        const std::string &pin, const fs::path &bin,
+                        const fs::path &work) {
+  const auto fixture_bytes = read_file(tests / "h3_configuration_cases.json");
+  const auto fixture = Json::parse(fixture_bytes);
+  const auto outcome = required_text(fixture, "outcome");
+  const auto contract = qualified_configuration(pkg, manifest, outcome);
+  const auto contract_pin = record_hash(contract);
+  const auto plan = [&](const fs::path &path, const Json &values,
+                        bool handoff = true) {
+    check(fs::create_directory(path),
+          "Configuration trial path already exists");
+    auto op = Json::object(), operations = Json::array();
+    op.set("outcome", Json::string(outcome));
+    op.set("parameters", values);
+    operations.push(op);
+    return plan_operations(pkg / "bundle", bin, path, fixture, operations,
+                           handoff);
+  };
+  auto receipt = Json::object(), valid = Json::object(),
+       rejected = Json::object();
+  for (const auto &[name, values] : fixture["valid"].members()) {
+    const auto path = work / name;
+    const auto planned = plan(path, values);
+    const ConfigurationAdmission admitted{contract, values, contract_pin,
+                                          "/r/operations/0/parameters"};
+    const auto ordinary = plan(path / "ordinary", values, false);
+    const auto native = ordinary["providers"].at(0);
+    auto combined = planned["providers"].at(0).clone();
+    combined.erase("integration_ir");
+    check(canonical(combined) == canonical(native),
+          "Configured integration handoff changed ordinary planning");
+    auto result = build_configured(pkg, manifest, path, planned, admitted);
+    const auto exe = path / "project/program";
+    auto checks = Json::object();
+    for (auto file : fixture["fixtures"].items()) {
+      const auto case_name = required_text(file, "name");
+      check(file["input"].is_string() && file[name].is_string(),
+            "Configuration oracle is missing exact file bytes");
+      checks.set(case_name,
+                 verify_case(exe, path / case_name, file["input"].text(),
+                             file[name], {}, false, false, true));
+    }
+    checks.set("missing-input",
+               verify_case(exe, path / "missing-input", {}, {},
+                           "h3: read_lines:", true, false, true));
+    checks.set("failed-publish",
+               verify_case(exe, path / "failed-publish", "a\n", {},
+                           "h3: publish:", false, true, true));
+    result.set("checks", checks);
+    result.set("admitted_values", values);
+    if (name == "literal") {
+      const auto ir = planned["providers"].at(0)["integration_ir"];
+      auto controls = Json::object();
+      controls.set(
+          "changed_value",
+          reject_configuration_ir(
+              ir, admitted, "bound_parameters",
+              Json::parse(
+                  R"([{"name":"prefix","schema":"text","value":"changed"}])"),
+              "Configured argument disagrees with the admitted value or type: "
+              "prefix"));
+      controls.set(
+          "untrusted_expression",
+          reject_configuration_ir(
+              ir, admitted, "arguments_cpp",
+              Json::parse(R"json(["unreviewed_expression()"])json"),
+              "Legacy expression disagrees with typed configuration: prefix"));
+      controls.set(
+          "removed_argument",
+          reject_configuration_ir(
+              ir, admitted, "bound_parameters", Json::array(),
+              "Configured call has incomplete or extra parameter bindings"));
+      result.set("ir_controls", controls);
+    }
+    save(path / "project/manifest.json", canonical(result));
+    valid.set(name, result);
+  }
+  for (const auto &[name, values] : fixture["invalid"].members()) {
+    const auto path = work / name;
+    const auto planned = plan(path, values);
+    const auto diagnostic = outcome + ".prefix expects \"text\", received " +
+                            values["prefix"].dump();
+    check(planned["providers"].is_array() && !planned["providers"].size() &&
+              planned["interpretation_errors"]["r"].text() == diagnostic &&
+              planned["gaps"]["r"].text() == diagnostic &&
+              !fs::exists(path / "project"),
+          "Invalid configuration escaped native parameter validation");
+    rejected.set(name, planned["interpretation_errors"]["r"]);
+  }
+  receipt.set("schema", Json::string("unllm.typed-configuration-trial/1"));
+  receipt.set("catalog_sha256", Json::string(pin));
+  receipt.set("provider_contract_sha256", Json::string(contract_pin));
+  receipt.set("fixture_sha256", Json::string(sha256(fixture_bytes)));
+  receipt.set("compiler", Json::string(run({"c++", "--version"})));
+  receipt.set("target", Json::string(run({"c++", "-dumpmachine"})));
+  receipt.set("valid", valid);
+  receipt.set("rejected", rejected);
+  save(work / "receipt.json", canonical(receipt));
+  std::cout << valid.size() << " typed settings verified and "
+            << rejected.size() << " invalid settings refused before emission\n";
+  return 0;
+}
 } // namespace
 
 int main(int argc, char **argv) try {
   const bool typed = argc == 5 && std::string(argv[1]) == "--typed-trial";
-  if (typed) {
+  const bool configuration =
+      argc == 5 && std::string(argv[1]) == "--configuration-trial";
+  if (typed || configuration) {
     ++argv;
     --argc;
   }
   check(argc == 4,
-        "Usage: v5-assembly-trial [--typed-trial] PACKAGE PIN NEW_DIRECTORY");
+        "Usage: v5-assembly-trial [--typed-trial|--configuration-trial] "
+        "PACKAGE PIN NEW_DIRECTORY");
   const auto pkg = fs::canonical(argv[1]), work = fs::absolute(argv[3]);
   verify_bundle(pkg, argv[2]);
   check(fs::create_directory(work), "Use a fresh experiment directory");
   const auto manifest = pinned_json(pkg / "manifest.json", argv[2]);
   const auto bin = fs::canonical("/proc/self/exe").parent_path(),
              bundle = pkg / "bundle";
+  if (configuration)
+    return configuration_trial(pkg, manifest, argv[2], bin, work);
   const auto goal = Json::parse(read_file(tests / "h3_assembly_goal.json"));
   if (typed)
     return typed_trial(pkg, manifest, argv[2], bin, work, goal);
@@ -621,14 +838,7 @@ int main(int argc, char **argv) try {
   const auto units = emit_assembly(project, steps);
   Build build{project, Args(apps.direct.begin(), apps.direct.end()), {}};
   save(project / "dependency-lock.json", canonical(dependency_lock(apps)));
-  for (std::size_t i = 0; i < steps.size() + 1; ++i) {
-    const auto name = i == steps.size() ? "app" : "step_" + std::to_string(i);
-    const auto object = name + ".o";
-    compiler_check(project / (name + "-compile.log"),
-                   build.compile_unit(name + ".cpp", object));
-    build.objects.push_back(object);
-  }
-  compiler_check(project / "link.log", build.link("program", build.objects));
+  compile_assembly(build, steps.size());
   auto manifest_out = Json::object();
   manifest_out.set("schema", Json::string("unllm.multifile-trial/1"));
   manifest_out.set("catalog_sha256", Json::string(argv[2]));

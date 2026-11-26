@@ -3,9 +3,9 @@
 #include "report_goal.h"
 #include "source_words.h"
 #include "provider_plan.h"
+#include "provider_text_argument.h"
 #include <algorithm>
 #include <charconv>
-#include <iomanip>
 #include <iostream>
 #include <sstream>
 #include <string_view>
@@ -17,20 +17,6 @@ struct InvalidParameter : std::runtime_error {
   using std::runtime_error::runtime_error;
 };
 Json load(const char *path) { return Json::parse(read_file(path)); }
-std::string quoted(const std::string &value) {
-  std::ostringstream out;
-  out << "std::string(\"" << std::oct << std::setfill('0');
-  for (unsigned char c : value) {
-    if (c == '"' || c == '\\')
-      out << '\\' << char(c);
-    else if (c >= 32 && c <= 126)
-      out << char(c);
-    else
-      out << '\\' << std::setw(3) << unsigned(c);
-  }
-  out << "\", " << std::dec << value.size() << ")";
-  return out.str();
-}
 // Validate the compact, string-valued column selectors before quoting the C++ argument.
 bool valid_column_terms(std::string_view terms, bool ordered) {
   if (terms.empty())
@@ -70,7 +56,7 @@ std::string argument(const Json &type, Json value) {
     if (!format.empty() && ((format != "column-list" && format != "column-order") ||
                             !valid_column_terms(text, format == "column-order")))
       throw Unsupported("Invalid structured string argument");
-    return quoted(text);
+    return provider_text_argument(text);
   }
   if (type.is_array()) {
     if (value.is_array() && value.size() == 1)
@@ -80,7 +66,7 @@ std::string argument(const Json &type, Json value) {
         return value.text();
   }
   if (type.text() == "text" && value.is_string())
-    return quoted(value.text());
+    return provider_text_argument(value.text());
   if (type.text() == "integer" || type.text() == "column") {
     // A lossless decimal spelling is common in otherwise valid model JSON.
     if (value.is_string()) {
@@ -163,6 +149,7 @@ Json plan_role(const Json &schema, const std::set<std::string> &available,
   struct Binding {
     Json descriptor;
     std::map<std::string, std::string> arguments;
+    Json parameter_schema, parameter_values;
   };
   Names effects;
   std::map<std::string, Binding> descriptors;
@@ -218,7 +205,7 @@ Json plan_role(const Json &schema, const std::set<std::string> &available,
       if (sequence.size() > 1 && !behavior.empty())
         id = "op_" + std::to_string(i) + "_" + id;
       catalog.push_back({id, from, to, behavior, preferred.contains(owner), i});
-      descriptors.emplace(id, Binding{p, args});
+      descriptors.emplace(id, Binding{p, args, fields, params});
     }
     if (rejected_selector && !bound_implementation)
       throw InvalidParameter("Unsupported selector for " + effect + ": " + params["fields"].dump());
@@ -244,13 +231,23 @@ Json plan_role(const Json &schema, const std::set<std::string> &available,
       const auto &p = binding.descriptor;
       if (integration_ir) {
         auto bound_step = p.clone(), arguments = Json::array();
+        auto parameters = Json::array();
         bound_step.set("provider", step["provider"]);
         bound_step.set("input_cpp", Json::string(value_type(schema, from)));
         bound_step.set("result_cpp",
                        Json::string(sink ? "void" : value_type(schema, to)));
-        for (auto name : p["args"].items())
-          arguments.push(Json::string(binding.arguments.at(name.text())));
+        for (auto name : p["args"].items()) {
+          const auto key = name.text();
+          arguments.push(Json::string(binding.arguments.at(key)));
+          auto parameter = Json::object();
+          parameter.set("name", name);
+          parameter.set("schema", binding.parameter_schema[key]);
+          parameter.set("value", binding.parameter_values[key]);
+          parameters.push(parameter);
+        }
         bound_step.set("arguments_cpp", arguments);
+        if (parameters.size())
+          bound_step.set("bound_parameters", parameters);
         bound_steps.push(bound_step);
       }
       headers.insert(required_text(p, "header"));
