@@ -1,0 +1,34 @@
+{
+  "schema": "unllm.recipe-transfer-study/1",
+  "milestone": "V5 H4c",
+  "input": "V1 typed examples, at most 64 int64 inputs per invocation, with empty-input behavior specified",
+  "training": {
+    "primary_family": "ordered inclusive state scan",
+    "sources": "sources.json",
+    "public_input_only": true,
+    "count_exact_or_alpha_equivalent_program_once": true
+  },
+  "held_out_families": ["final scalar aggregate", "exclusive prefix scan"],
+  "build_arms": [
+    "stock native enumeration",
+    "native task-local composition using only the supplied examples",
+    "native shortlisted recipes proposed from the pinned training IR",
+    "Stitch proposals from the same training IR, subject to dependency approval and proposal validation"
+  ],
+  "budget_per_task_arm": {
+    "candidate_visits": 16384,
+    "example_evaluations": 32768,
+    "candidate_builds": 1,
+    "wall_ms": 120000
+  },
+  "evaluation": [
+    "Freeze whole held-out families and score controls before discovering proposals.",
+    "Pin each proposal package before a builder is given held task contracts.",
+    "Give all arms the same public examples for the held task, with private cases and expected results evaluator-side.",
+    "Expand proposals to ordinary typed IR with checked left-to-right arithmetic and local state; reject unsupported operators, invalid scope and recursive expansion before emission.",
+    "Require supplied-example agreement before building and held behavior before crediting a delivery.",
+    "Report first-build delivery, wrong delivery, refusal, search and compile work at the same budget, and count the offline cost separately.",
+    "Require family-held-out transfer, equal-or-better verified yield and regression protection before qualifying a recipe.",
+    "Keep recipes out of the active catalog until reviewed. Disabling a proposal package leaves the stock path available."
+  ]
+}

@@ -1,0 +1,57 @@
+{
+  "schema": "unllm.recipe-training-sources/1",
+  "sources": [
+    {
+      "id": "h4c-cumulative-square",
+      "program": {
+        "path": "experiments/v5-h4c-comparison-G76VFhcU/first/fragments/final-search.json",
+        "sha256": "211a91e4c0e346e85389d0cff8f9cb3e653ee9ff78ebfb30259cf853b0d062d7"
+      },
+      "selector": "ir",
+      "ir_sha256": "690dede3bddf14672763077511dd500a762e0b91c698f4e5356a17b76c426c5a",
+      "evidence": {
+        "path": "docs/evidence/v5-h4c/missing-logic-comparison.json",
+        "sha256": "9cba6102ab44c42182c7f9940fd1ce547e539408682151c725ff3425a3bd5c37"
+      }
+    },
+    {
+      "id": "rsi-public-cumulative-square",
+      "program": {
+        "path": "experiments/rsi-search-JvGifh2d/public-ir.json",
+        "sha256": "d3be5ea0dab5296f279f122389eace190867c591ea1e313d7f7b283ada6b9736"
+      },
+      "selector": "root",
+      "ir_sha256": "690dede3bddf14672763077511dd500a762e0b91c698f4e5356a17b76c426c5a",
+      "evidence": {
+        "path": "docs/evidence/rsi/search-composition.json",
+        "sha256": "5928a2f5d89556ff764bc3b4c3601a0173fc92d9eb1d93a1c361f23a0fbcd31d"
+      }
+    },
+    {
+      "id": "rsi-public-cumulative-double",
+      "program": {
+        "path": "experiments/rsi-search-JvGifh2d/gen2-public-ir.json",
+        "sha256": "2760c8a613ec455420c5221cd4c1baabeeb5ecfbac28b36aa124cd9010eba123"
+      },
+      "selector": "root",
+      "ir_sha256": "3a332c00a59828a17d460fa8c63f6ca10800084ce3c706139ea0f2d5900e3f7a",
+      "evidence": {
+        "path": "docs/evidence/rsi/search-composition-generation-2.json",
+        "sha256": "d5a91a047ef95c56494264362c32230ab6ec11bdde969747b18676bd94f7d9f3"
+      }
+    },
+    {
+      "id": "rsi-public-cumulative-product",
+      "program": {
+        "path": "experiments/rsi-causal-5yLpTyOi/public-ir.json",
+        "sha256": "ce6df88db09d1a3c768655ba55a33be5421c2f7dd6d2d823ebb5aa886fbc9966"
+      },
+      "selector": "root",
+      "ir_sha256": "2dd5f2539da7d1c0306fd715e8b15361f1f1aa7b70b70807b3782a4a1d85f4e9",
+      "evidence": {
+        "path": "docs/evidence/rsi/donor-recurrence-causal.json",
+        "sha256": "a6ae32a747ce19e501c330625f7fdfcc97c864e2e12aec4334b6e80fa313e7dd"
+      }
+    }
+  ]
+}
