@@ -1,0 +1,75 @@
+{
+  "milestone": "V5 H3a",
+  "slice": "C++ measurement wrappers and compiler source mapping",
+  "implementation": "9d37e8469ffa09bbe4291b906b9c513ea41e53cf",
+  "run_relative_to_corpus": "experiments/v5-h3a-typed-lowering-z0jrPAew",
+  "catalog_sha256": "d15aee96917ff440f58f76270e3ca48575268dcfcf2bce951805c865aae3af63",
+  "compiler": "c++ (GCC) 16.2.1 20260810\nCopyright (C) 2026 Free Software Foundation, Inc.\nThis is free software; see the source for copying conditions.  There is NO\nwarranty; not even for MERCHANTABILITY or FITNESS FOR A PARTICULAR PURPOSE.\n\n",
+  "target": "x86_64-pc-linux-gnu\n",
+  "results": {
+    "checksum_checks": 10,
+    "byte_count_checks": 6,
+    "targeted_regressions_passed": 7,
+    "mapped_compiler_errors": 1,
+    "stale_source_map": "rejected",
+    "wrong_edge_executable_produced": false,
+    "repeated_receipts_manifests_source_maps_and_binaries_identical": true,
+    "protected_multifile_manifest_and_receipt_identical": true,
+    "protected_pcre2_settings_receipt_identical": true
+  },
+  "oracle_fixtures": {
+    "checksum_sha256": "9eeb4de1af79f03f9580d83bdb57e047a3d6f14b3116375c5f8a28f1781e8223",
+    "byte_count_sha256": "d06bdf18a3f862ae9fd947fe441fec900da24073de6f3f95de7db4c326e89e3e"
+  },
+  "executable_digests": {
+    "checksum": "82002ea03fa53b346ae244d51f340872109d45b8a9f9f3763f1fb1d452556a1c",
+    "byte_count": "3a10e3b8c5a4e82435aeb222e76eeac6c79d97eaac4b9e2714af522c669ce5cf"
+  },
+  "wrong_connection": {
+    "mapping_file": "final/wrong-edge/project/source-map.json",
+    "diagnostic_file": "final/wrong-edge/project/diagnostics.sarif",
+    "generated_file": "app.cpp",
+    "line": 26,
+    "generated_file_sha256": "9b99fbbc0bb47fc67804d1b715498d8b8c6e39a374ec75092b0330dcfb0488ff",
+    "actual_port": {
+      "provider": "x19",
+      "binding": "byte_lengths",
+      "role": "record_byte_length",
+      "unit": "byte",
+      "unit_status": "observed",
+      "cardinality": "per_input_item",
+      "contract_hash": "e632d38fc295fc7643f794e30f724d1c30036d0977a9f99279798980a5032a9b"
+    },
+    "required_port": {
+      "provider": "miner_line_xxh32",
+      "binding": "line_xxh32",
+      "role": "record_xxh32_seed_zero",
+      "unit": null,
+      "unit_status": "not-applicable",
+      "cardinality": "per_input_item",
+      "contract_hash": "7c89d96a45964b8981314238bdd0e8596e49e453db03ea64f597442ff806713f"
+    },
+    "sink": "write_numbers",
+    "diagnostic": "invalid initialization of reference of type ‘const unllm::generated::Measurements<unllm::generated::MeasurementRole::record_xxh32_seed_zero, unllm::generated::MeasurementUnit::not_applicable>&’ from expression of type ‘const unllm::generated::Measurements<unllm::generated::MeasurementRole::record_byte_length, unllm::generated::MeasurementUnit::byte>’"
+  },
+  "evidence_indexes": {
+    "trial": {
+      "name": "final/receipt.json",
+      "sha256": "329607804d0f55e12825c127bdb7ba438ade7360824e8267d564f4506f5b066e"
+    },
+    "files": {
+      "name": "evidence.sha256",
+      "sha256": "ad607e80c2cd8437bf2035d0096c2f2169296f0014dd9a5bc14dc136a250b4dc"
+    },
+    "binaries_before_disposable_build_cleanup": {
+      "name": "binaries.sha256",
+      "sha256": "3a0a31a4537ebb34240b13a6189e6d9f026a534a703c953e9873730e4f40352e"
+    },
+    "regressions": {
+      "name": "final-ctest.log",
+      "sha256": "93f73b8b8b9d9302fef218987da4650703a8575ae666834edd1840db50ae3b16"
+    }
+  },
+  "protocol": "Plan both measurements structurally against the same pinned catalog. Admit the exact semantic facts and lower them to separate compile-time types at the numeric JSON sink. Verify both programs with fixed expected file behavior. Force the structurally legal but semantically wrong connection into the trial compiler and attribute the SARIF error to the providers using the generated source map.",
+  "scope": "Two supplied typed development goals using the pinned byte-count and XXH32 providers on local GCC with SARIF support."
+}

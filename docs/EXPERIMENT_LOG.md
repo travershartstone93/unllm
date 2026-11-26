@@ -1104,3 +1104,7 @@ Two workers encountered the same pinned compiler error. The second failure block
 ### V5 H3a compiler deadline
 
 Two five-second deadlines stopped a live GCC driver and frontend on the same translation unit. The repeated-diagnostic counter stayed empty and both attempts remained charged. Changing the deadline on resume was refused. The resumed job used seven attempts in total, matched the clean build and kept the accepted generation intact. [Results and replay](V5_RECONCILIATION.md#h3a-compiler-deadline-and-resume)
+
+### V5 H3a typed measurements
+
+Two generated gzip-to-JSON programs passed 16 integration checks with distinct byte-count and XXH32 C++ types. Forced substitution compiled the individual providers and failed at their generated connection. The source map identified the actual byte-count contract and the checksum contract required by the goal. A stale source map was refused. [Results and replay](V5_RECONCILIATION.md#h3a-typed-lowering-and-compiler-source-mapping)

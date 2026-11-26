@@ -29,7 +29,7 @@ V5 governs both checkouts. The old grounded plan supplies regressions, discovere
 1. **H0/H1.** Keep the report baseline isolated. The first transfer below exercises staged compact lookup from the main project with typed ports, a required evidence-backed property, a missing-property control and a mismatched generation. Reuse the miner's schemas and existing planner/emitters.
 2. **H1, Track A.** The miner owns the approved registry-to-job pilot, scheduler recovery, broader qualification, and the H1a/H1b enrichment ledger. Main verifies the contract-to-provider join and independent transfer. Production activation needs its own review.
 3. **H5a/H5b foundation, Track B.** Freeze the general goal validator and guided decision interface on development families. Compare formal input, assisted interpretation and unaided fresh English separately. Track D shares the goal interface for future project revisions. Track E owns held-out scoring and oracle negatives.
-4. H3a verified a live compiler deadline and resumed within the pinned budget after two timeouts. The next typed lowering slice will carry a measured role and unit into a distinct C++ wrapper type. Compile a compatible connection, exercise a wrong-unit rejection, and map its diagnostic to the source contract. [Deadline result](#h3a-compiler-deadline-and-resume) · [V5 exit gates](UNLLM_MASTER_PLAN_V5.md#8-implementation-milestones-and-exit-criteria)
+4. H3a lowered per-record byte counts and XXH32 into distinct C++ types and traced a rejected connection to the two pinned contracts. The next slice will carry typed configuration from an admitted goal through the native planner into an existing provider call, then verify two configurations and reject a missing or incompatible one. [Typed lowering result](#h3a-typed-lowering-and-compiler-source-mapping) · [V5 exit gates](UNLLM_MASTER_PLAN_V5.md#8-implementation-milestones-and-exit-criteria)
 
 ### H1 consumer result
 
@@ -637,4 +637,28 @@ pin=54511af20200c16eb37fa1d748d5b597d1c57223fa47a4d31208142b8a525a38
 cmake --build build --target v5-resume-trial
 run=$(mktemp -d "$exp/h3a-deadline-replay-XXXXXXXX")
 build/native/v5-resume-trial --deadline-trial "$origin" "$pin" "$run/trial"
+```
+
+### H3a typed lowering and compiler source mapping
+
+The native planner selected two gzip-to-JSON routes using the same structural `strings → integers` port pair. The lowering verified each provider binding, callable, header digest and semantic evidence before wrapping its result. The two wrappers encode the output role and unit as part of the C++ type. The generated JSON adapter accepts the wrapper required by the goal and unwraps it at the existing numeric writer call.
+
+| Trial | Verified result |
+|---|---|
+| XXH32 wrapper → checksum adapter | Six result files and four failure-path checks passed |
+| Byte-count wrapper → byte-count adapter | Six result files passed, including multibyte UTF-8 and embedded NUL |
+| Byte-count wrapper → checksum adapter | Both providers compiled. GCC rejected the generated connection at `app.cpp:26` and produced neither an app object nor an executable |
+| Stale source-map digest | Diagnostic attribution refused |
+
+The rejected connection reached the compiler only through explicit fault injection in the trial. The GCC SARIF location joined to the exact generated file digest and to the actual producer and expected measurement contracts. The raw numeric writer's catalog signature stayed generic. The two valid runs used supplied typed goals, existing local providers and frozen behavior expectations. A clean repeat reproduced both binaries, all three manifests and source maps, and the normalized receipt. The earlier multi-file manifest and receipt and the PCRE2 settings receipt reproduced byte for byte. Seven targeted regressions passed. This exercises one pair of incompatible measurements and a numeric serialization boundary on local GCC. [Results and evidence pins](evidence/v5-h3/typed-measurement.json)
+
+Replay both typed programs and the wrong connection with the recorded catalog and local libraries.
+
+```sh
+exp="$CORPUS_ROOT/experiments"
+pkg="$exp/brick-miner/v5-queue-XXH5XMi9/stage/package"
+pin=d15aee96917ff440f58f76270e3ca48575268dcfcf2bce951805c865aae3af63
+cmake --build build --target v5-assembly-trial
+run=$(mktemp -d "$exp/h3a-typed-measurement-replay-XXXXXXXX")
+build/native/v5-assembly-trial --typed-trial "$pkg" "$pin" "$run/trial"
 ```
