@@ -626,6 +626,8 @@ target_compile_definitions(v5-nvidia-temperature-trial PRIVATE QT_NO_KEYWORDS)
 target_link_libraries(v5-nvidia-temperature-trial PRIVATE v5-transfer-support Qt6::Core)
 add_executable(v5-tiling-oracle EXCLUDE_FROM_ALL "${V5_DIR}/tiling_oracle.cpp")
 target_link_libraries(v5-tiling-oracle PRIVATE v5-transfer-support)
+add_executable(v5-typed-state-trial EXCLUDE_FROM_ALL "${V5_DIR}/typed_state_trial.cpp")
+target_link_libraries(v5-typed-state-trial PRIVATE v5-transfer-support)
 
 add_executable(v5-compose-state EXCLUDE_FROM_ALL "${V5_DIR}/compose_state.cpp")
 target_link_libraries(v5-compose-state PRIVATE v5-transfer-support)
