@@ -1,6 +1,7 @@
 // H5b draft admission pilot for two existing native goal profiles.
 #include "algorithm_goal.h"
 #include "goal_citation_validation.h"
+#include "goal_discovery.h"
 #include "goal_guidance.h"
 #include "unllm/symbolic/dashboard_project.h"
 
@@ -251,6 +252,20 @@ Json inspect(const Json &draft, const char *approval_path) {
 } // namespace
 
 int main(int argc, char **argv) try {
+  if (argc >= 2 && std::string_view(argv[1]) == "--discover") {
+    if (argc != 7)
+      throw Unsupported("usage: v5-goal-draft --discover PACKAGE PIN QUESTIONS.json DRAFT.json SELECTION.json");
+    auto selection = Json::parse(read_file(argv[6], 8192));
+    auto result = experiment::discover(argv[2], argv[3], selection);
+    const auto registry_bytes = read_file(argv[4], 65536);
+    const auto draft = Json::parse(read_file(argv[5], 512 * 1024));
+    // Discovery receives no control over question applicability or approval.
+    auto guidance = experiment::guide_draft(Json::parse(registry_bytes), draft, nullptr);
+    result.set("question_registry_sha256", Json::string(sha256(registry_bytes)));
+    result.set("guidance", guidance);
+    std::cout << canonical(result) << '\n';
+    return 0;
+  }
   if (argc >= 2 && std::string_view(argv[1]) == "--revise-answer") {
     if (argc != 5 && argc != 6)
       throw Unsupported("usage: v5-goal-draft --revise-answer QUESTIONS.json DRAFT.json QUESTION_ID [ANSWER.json]");
@@ -277,7 +292,8 @@ int main(int argc, char **argv) try {
   return 0;
 } catch (const std::exception &error) {
   auto out = Json::object();
-  out.set("status", Json::string("invalid_draft"));
+  out.set("status", Json::string(argc >= 2 && std::string_view(argv[1]) == "--discover"
+                                   ? "invalid_discovery" : "invalid_draft"));
   out.set("reason", Json::string(error.what()));
   std::cout << canonical(out) << '\n';
   return 2;
