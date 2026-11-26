@@ -185,3 +185,19 @@ build/native/v5-record-refinement '../brick miner/tests/v5/xml-domain.json' 0403
 ```
 
 The miner separately sealed a generation with revised temporary-build retention, `83f1bc1008b1883463749144fd3beabb4d3b1016d4575014a62febbf164a1aa3`. Main verified all 1,221 pins. The five canonical contract, projection and bundle-manifest files compared byte-identically to the first seven-provider generation. The independently selected hash program repeated its five fixtures with the same binary digest. Successful test harnesses keep source, input, verdicts and executable digests, then release disposable program binaries. Explicit build commands still deliver the executable.
+
+### H1b text sequence transfers and detached XML review
+
+The private stage contains ten qualified row providers and one class. Four existing text functions now have reviewed contracts for ascending sort, reversal, first-occurrence deduplication and adjacent-run collapse. The miner's ledger counts seven qualified rows among the 105 active rows, leaving 98 active rows awaiting qualification. The 11 staged entries and the active-row count use different populations. This qualification adds zero executable implementations to production.
+
+Main verified all 1,223 file hashes on both sequence generations and built 12 programs from input/output examples on each. The caller supplied examples without an operation or brick name. Each program passed a fresh file input, all 132 substitutions were distinguishable, and eight evidence controls passed. For the four newly qualified bindings we also compared binary, binding and six input/output observations each to the earlier independently collected profile. On an additional input of `z, b, z, z, a`, the global duplicate remover returned `z, b, a` and the adjacent-run remover returned `z, b, z, a`. Both protected historical typed transfers passed. The growing catalog exposed a test assumption that only one provider could meet the structural and property requirements. The regression now checks qualification of the requested operation and exercises the entire returned shortlist through the existing planner. [Main results and joins](evidence/v5-h1/sequence-intake.json)
+
+Replay the sequence commands above with package `brick-miner/v5-queue-XXtVEvtF/stage/package` under the corpus experiments directory and manifest SHA-256 `d352c5d8330ba8db3a4331093009fb0225880921444f100d40620e71773e7d8e`. The historical and reviewed XXH32 implementation bundles are explicitly accepted by the research profiler. Fresh outputs and negative controls are scored by the separate verifier. Actual run inputs, outputs, binary digests and the lineage join recipe are under `$CORPUS_ROOT/experiments/h1-sequence-transfer-VDvPoU0i`.
+
+The H1a XML review used a detached fixture whose declarations are invisible to ordinary construction. The experimental reader checked its interface version, historical binding, header and upstream archive identity, callable ABI and exact input predicates against previously pinned evidence. The historical header passed the C++17 ABI compilation check. The fact checker reproduced 12/12 decisions and the detached reader rejected all 12 altered descriptors, including a weakened bound, a requirement attached to the wrong argument, and a false CLI observation. The experiment does not admit a provider, validate incoming files or establish a production interchange format. [Detached XML results](evidence/v5-h1a/detached.json)
+
+```sh
+cmake --build build --target v5-restricted-fixture
+pkgs="$CORPUS_ROOT/experiments/brick-miner"
+build/native/v5-restricted-fixture "$pkgs/v5-xml-domain-XXBGX5Vr/restricted-fixture" ab949d77c1314ed8a8b4f43b571701d77a7303f948de814ea034a5732deb5c2a '../brick miner/tests/v5/xml-domain.json' "$pkgs/trial-6gdh6gpv/run-1/bundle" "$pkgs/v5-queue-XX0JbR2o/stage/package" 83f1bc1008b1883463749144fd3beabb4d3b1016d4575014a62febbf164a1aa3
+```

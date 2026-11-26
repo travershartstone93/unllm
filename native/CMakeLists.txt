@@ -565,6 +565,9 @@ add_executable(v5-semantic-parity EXCLUDE_FROM_ALL "${V5_DIR}/semantic_parity.cp
 target_link_libraries(v5-semantic-parity PRIVATE v5-transfer-support)
 add_executable(v5-record-refinement EXCLUDE_FROM_ALL "${V5_DIR}/record_refinement.cpp")
 target_link_libraries(v5-record-refinement PRIVATE unllm_native_core)
+add_executable(v5-restricted-fixture EXCLUDE_FROM_ALL "${V5_DIR}/restricted_fixture.cpp")
+target_link_libraries(v5-restricted-fixture PRIVATE v5-transfer-support)
+add_dependencies(v5-restricted-fixture v5-record-refinement)
 add_executable(v5-goal-citations "${V5_DIR}/goal_citations.cpp"
   "${UNLLM_ROOT}/experiments/boilerplate/integrated/source_words.cpp")
 target_include_directories(v5-goal-citations PRIVATE "${UNLLM_ROOT}/experiments/boilerplate/integrated")

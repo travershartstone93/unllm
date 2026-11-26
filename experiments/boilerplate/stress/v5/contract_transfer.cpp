@@ -17,8 +17,12 @@ void exercise(const Probe &p, const fs::path &pkg, const std::string &pin,
     auto candidates = Json::parse(
         run({bin / "v5-contract-lookup", pkg, pin, p.in_port, p.out_port,
              "invariants", negative ? "concurrency" : "postconditions"}));
-    check(candidates.size() == (negative ? 0u : 1u),
-          "Unexpected qualified shortlist");
+    size_t matching = 0;
+    for (const auto &row : candidates.items())
+      if (row["effect"].text() == p.goal)
+        ++matching;
+    check(matching == (negative ? 0u : 1u),
+          "Unexpected qualification for requested effect " + p.goal);
     save(dir / "candidates.json", candidates.dump());
     auto planned =
         emit(bundle, bin, dir, p.input, p.output, p.goal, p.params, candidates);

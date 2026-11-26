@@ -5,8 +5,10 @@
 #include <iostream>
 using namespace v5;
 namespace {
-constexpr char reviewed_bundle[] =
+constexpr char original_bundle[] =
     "d88d72aadba97c0ed0acd2775d6a1def3a7343abad945774ee8a9ff9620a7340";
+constexpr char reviewed_xxhash_bundle[] =
+    "436db92629463daee559de2cbbc1c81519e12306d5bf01cc6d2883f3140e779c";
 void project(const fs::path &dir) {
   // A failed run leaves its evidence directory, but never a finished
   // projection.
@@ -32,7 +34,9 @@ int main(int argc, char **argv) try {
         "Usage: v5-sequence-profile REVIEWED_PACKAGE PIN PROBES NEW_DIRECTORY");
   const auto pkg = fs::canonical(argv[1]), bundle = pkg / "bundle";
   verify_bundle(pkg, argv[2]);
-  check(sha256(read_file(bundle / "SHA256SUMS")) == reviewed_bundle,
+  const auto implementation = sha256(read_file(bundle / "SHA256SUMS"));
+  check(implementation == original_bundle ||
+            implementation == reviewed_xxhash_bundle,
         "Unreviewed implementation bundle");
   const auto probes = Json::parse(read_file(argv[3]));
   const auto inputs = probes["inputs"];

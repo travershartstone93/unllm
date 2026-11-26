@@ -1014,3 +1014,7 @@ A controlled timing probe repeated the exact failing `known_reordered_coordinati
 Binding the unchanged full grounding driver to one allowed logical CPU passed all 32 live interpretations in 26.23 seconds. With CTest assigning the CPU through PROCESSOR_AFFINITY, the same test passed in 25.47 seconds during a parallel suite run. This preserves the parser’s four-second internal budget and 128-candidate limit. Affinity affects the regression harness. Interactive requests on a busy machine can still hit the recorded timeout.
 
 The full parallel regression suite passed 43/43 in 314.54 seconds with that CTest setting. All four earlier 42/43 runs and the contention controls are recorded alongside the passing result. [Regression receipt](evidence/v5-h1/regression.json)
+
+### V5 H1b sequence qualification transfer
+
+Four retained sequence bricks entered the private qualification view. Both successive generations passed all 12 example-driven program transfers and all 132 wrong-program substitutions were detected. A historical control had assumed its qualifying shortlist was a singleton. The new stage returned five valid candidates, so the control now checks the target operation and tests the planner against the full list. Both historical programs passed. The separate XML test rejected 12 altered descriptors. [Full protocol, results and replay](V5_RECONCILIATION.md#h1b-text-sequence-transfers-and-detached-xml-review)

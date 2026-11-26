@@ -1,0 +1,83 @@
+{
+  "binding": "line_xml_escape",
+  "control_manifest": "83f1bc1008b1883463749144fd3beabb4d3b1016d4575014a62febbf164a1aa3",
+  "detached_manifest": "ab949d77c1314ed8a8b4f43b571701d77a7303f948de814ea034a5732deb5c2a",
+  "facts_discharge_domain": [
+    true,
+    true,
+    false,
+    false,
+    false,
+    false,
+    false,
+    true,
+    false,
+    false,
+    true,
+    false
+  ],
+  "fixture": "0403898b84e8872d21f32fb5ed4cab6eeb8bb2e18cda98da4ca67d4d97742f69",
+  "miner_cases": 7,
+  "program_admitted": false,
+  "schema": "unllm.record-refinement-experiment/1",
+  "target": {
+    "architecture": "x86_64",
+    "cxx_int_bits": 32,
+    "os": "Linux"
+  },
+  "transfer_cases": 5,
+  "run": "h1-sequence-transfer-VDvPoU0i",
+  "abi_witness_compiled": true,
+  "verified_package_identity": true,
+  "rejected_mutations": [
+    {
+      "case": "major",
+      "diagnostic": "Unsupported opt-in fixture or control generation"
+    },
+    {
+      "case": "vocabulary",
+      "diagnostic": "Unsupported opt-in fixture or control generation"
+    },
+    {
+      "case": "binding",
+      "diagnostic": "Historical binding differs"
+    },
+    {
+      "case": "header",
+      "diagnostic": "Unverified implementation or binding"
+    },
+    {
+      "case": "target-width",
+      "diagnostic": "Unsupported callable ABI"
+    },
+    {
+      "case": "slot",
+      "diagnostic": "Unsupported predicate scope"
+    },
+    {
+      "case": "quantifier",
+      "diagnostic": "Unsupported predicate scope"
+    },
+    {
+      "case": "missing-nul",
+      "diagnostic": "Input predicates differ from source evidence"
+    },
+    {
+      "case": "relaxed-bound",
+      "diagnostic": "Input predicates differ from source evidence"
+    },
+    {
+      "case": "unknown-predicate",
+      "diagnostic": "Input predicates differ from source evidence"
+    },
+    {
+      "case": "duplicate",
+      "diagnostic": "Duplicate or missing predicate value"
+    },
+    {
+      "case": "unsubstantiated-cli",
+      "diagnostic": "Mismatched schema or evidence identity"
+    }
+  ],
+  "scope": "Detached interchange fixture only. Checks identity, failure observations, ABI and evidence-backed predicate scope before replaying the independent implication controls."
+}

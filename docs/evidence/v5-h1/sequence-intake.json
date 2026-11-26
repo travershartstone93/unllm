@@ -1,0 +1,107 @@
+{
+  "scope": "Staging on fixed developer-authored sequence examples. No English interpretation or production activation.",
+  "run": "h1-sequence-transfer-VDvPoU0i",
+  "stage": "d352c5d8330ba8db3a4331093009fb0225880921444f100d40620e71773e7d8e",
+  "manifest_files_verified": 1223,
+  "qualified_row_providers": 10,
+  "qualified_classes": 1,
+  "executable_bundle_sha256": "436db92629463daee559de2cbbc1c81519e12306d5bf01cc6d2883f3140e779c",
+  "selection_index_sha256": "c2538eb79254fe0ab04ee54837685790d1d5cc500d558606b5ad1949b0714022",
+  "profile_sha256": "8009f868d206bd7e2b9c316f10af2e75c74c2e919acdd68197e940d8a0807326",
+  "prior_profile_sha256": "502a2131baf38808460599cb8a41d2e83bd67e9f150137847cb3625b5a6e8a08",
+  "joins": [
+    {
+      "provider": "x09",
+      "id": "sort_lines",
+      "binding_sha256": "2a58ba60791bd1c58c44066ec5ac05e1c8ea97075c61e31396dc7fe27f251984",
+      "program_sha256": "13ca4809912b7eb31d116e6a66c82714813f7fbbb894888e29830bc6e702ffac",
+      "prior_observations_matched": 6
+    },
+    {
+      "provider": "x10",
+      "id": "reverse_order",
+      "binding_sha256": "da37843c5e0bc317e3000637d5e6dbda956a2609389dc8e1759db582dcbfbf32",
+      "program_sha256": "9cbc46416e141e1b445eb244667fd0e0fffb3b3068f0c459192773ed758b0257",
+      "prior_observations_matched": 6
+    },
+    {
+      "provider": "x11",
+      "id": "unique_lines",
+      "binding_sha256": "7b80905a7fa42d17676797801e659565d893558eb29f6b7f7e45d7a1a39a903f",
+      "program_sha256": "57ed7beadfd067009f018feaa0111f80148e6ab0b0632316d7bc19d36661d4aa",
+      "prior_observations_matched": 6
+    },
+    {
+      "provider": "x12",
+      "id": "adjacent_unique",
+      "binding_sha256": "47dd74d0518cd200e9602ba000425335f2c44026cc72f0185d630beb77db4b9e",
+      "program_sha256": "f8ad798591feb0af3b462490c8d03fb79824fb02dbed112bb446cef385839081",
+      "prior_observations_matched": 6
+    }
+  ],
+  "example_input": [
+    "z",
+    "b",
+    "z",
+    "z",
+    "a"
+  ],
+  "observed_example_outputs": {
+    "sort_lines": [
+      "a",
+      "b",
+      "z",
+      "z",
+      "z"
+    ],
+    "reverse_order": [
+      "a",
+      "z",
+      "z",
+      "b",
+      "z"
+    ],
+    "unique_lines": [
+      "z",
+      "b",
+      "a"
+    ],
+    "adjacent_unique": [
+      "z",
+      "b",
+      "z",
+      "a"
+    ]
+  },
+  "verified_provider_transfers": [
+    "sort_lines",
+    "reverse_order",
+    "unique_lines",
+    "adjacent_unique",
+    "trim_lines",
+    "nonempty_lines",
+    "basenames",
+    "filename_stems",
+    "extensions",
+    "parent_paths",
+    "normalize_paths",
+    "reverse_record_bytes"
+  ],
+  "wrong_provider_substitutions_rejected": 132,
+  "evidence_controls": [
+    "collision",
+    "contradicted",
+    "inconsistent",
+    "joint",
+    "missing_known_rival",
+    "mixed",
+    "unseen",
+    "unsupported"
+  ],
+  "legacy_controls_passed": [
+    "reverse_record_bytes",
+    "number_option_prefix"
+  ],
+  "legacy_harness_failure": "Five qualifying strings-to-strings providers tripped an assumption of a singleton shortlist. Corrected the test to check the requested effect and exercised the full shortlist through the production planner.",
+  "signed_off_for_activation": false
+}
