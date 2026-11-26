@@ -1,6 +1,7 @@
 // H5b draft admission pilot for two existing native goal profiles.
 #include "algorithm_goal.h"
 #include "goal_citation_validation.h"
+#include "goal_guidance.h"
 #include "unllm/symbolic/dashboard_project.h"
 
 #include <iostream>
@@ -77,12 +78,27 @@ void inspect_decisions(const Json &draft, Json &blockers) {
     require(pending.erase(id) == 1, "Unknown or repeated obligation: " + id);
     auto status = required_text(entry, "status");
     if (status == "unresolved" || status == "unsupported") {
-      fields_only(entry, {"id", "status", "reason"});
+      if (status == "unresolved") {
+        fields_only(entry, {"id", "status", "reason", "question"});
+        if (entry.contains("question")) required_text(entry, "question");
+      } else {
+        fields_only(entry, {"id", "status", "reason"});
+      }
       blocker(blockers, status, id + ": " + required_text(entry, "reason"));
       continue;
     }
     require(status == "mapped", "Unknown obligation decision: " + status);
-    fields_only(entry, {"id", "status", "bindings"});
+    fields_only(entry, {"id", "status", "bindings", "origin"});
+    if (entry.contains("origin")) {
+      const auto origin = entry["origin"];
+      fields_only(origin, {"kind", "question_id", "descriptor_sha256"});
+      require(origin["kind"].text() == "explicit_answer",
+              "Unknown field evidence origin");
+      required_text(origin, "question_id");
+      const auto pin = required_text(origin, "descriptor_sha256");
+      require(pin.size() == 64 && pin.find_first_not_of("0123456789abcdef") == std::string::npos,
+              "Expected a question descriptor digest");
+    }
     const auto bindings = entry["bindings"];
     require(bindings.is_array() && bindings.size() && bindings.size() <= 32,
             "Mapped obligation needs at least one bounded field link");
@@ -104,7 +120,9 @@ void inspect_decisions(const Json &draft, Json &blockers) {
   if (goal.is_object()) check_coverage(goal, Json::array(), links, blockers);
 }
 
-Json review_draft(const Json &draft) {
+} // namespace
+
+Json unllm::native::experiment::review_draft(const Json &draft) {
   fields_only(draft, {"schema", "request", "goal", "native_goal",
                       "decisions", "assumptions"});
   require(draft["schema"].text() == "unllm.application-draft/1",
@@ -114,7 +132,7 @@ Json review_draft(const Json &draft) {
   auto input = Json::object();
   input.set("request", draft["request"]);
   input.set("goal", intent);
-  auto citations = experiment::check_citations(input);
+  auto citations = check_citations(input);
   auto blockers = Json::array();
   if (citations["status"].text() != "located")
     blocker(blockers, "source_coverage", citations["status"].text());
@@ -133,8 +151,9 @@ Json review_draft(const Json &draft) {
   return review;
 }
 
+namespace {
 Json inspect(const Json &draft, const char *approval_path) {
-  const auto review = review_draft(draft);
+  const auto review = experiment::review_draft(draft);
   auto pin = digest(review);
   auto out = Json::object();
   out.set("schema", Json::string("unllm.application-draft-decision/1"));
@@ -166,6 +185,15 @@ Json inspect(const Json &draft, const char *approval_path) {
 } // namespace
 
 int main(int argc, char **argv) try {
+  if (argc >= 2 && std::string_view(argv[1]) == "--guide") {
+    if (argc != 4 && argc != 5)
+      throw Unsupported("usage: v5-goal-draft --guide QUESTIONS.json DRAFT.json [ANSWER.json]");
+    const auto registry = Json::parse(read_file(argv[2], 65536));
+    const auto draft = Json::parse(read_file(argv[3], 512 * 1024));
+    std::cout << canonical(experiment::guide_draft(
+        registry, draft, argc == 5 ? argv[4] : nullptr)) << '\n';
+    return 0;
+  }
   if (argc != 2 && argc != 3)
     throw Unsupported("usage: v5-goal-draft DRAFT.json [APPROVAL.json]");
   const auto draft = Json::parse(read_file(argv[1], 512 * 1024));

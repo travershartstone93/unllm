@@ -1,0 +1,33 @@
+{
+  "schema": "unllm.goal-questions/1",
+  "questions": [
+    {
+      "id": "sampling.interval.v1",
+      "version": 1,
+      "profile": {"schema": "unllm.simulated-dashboard-goal/1"},
+      "path": ["cadence_ms"],
+      "prompt": "How often should the monitors sample the measurements?",
+      "help": "Enter the interval between measurements in milliseconds.",
+      "widget": "duration",
+      "required": true,
+      "answer": {"type": "integer", "unit": "ms", "minimum": 1}
+    },
+    {
+      "id": "integer_sequence.result.v1",
+      "version": 1,
+      "profile": {"program": "algorithm_goal"},
+      "path": ["reduce"],
+      "prompt": "What should the program return?",
+      "help": "Choose the transformed values in order or their total.",
+      "widget": "select",
+      "required": true,
+      "answer": {
+        "type": "enum",
+        "options": [
+          {"value": "collect", "label": "The resulting list"},
+          {"value": "sum", "label": "The sum of the results"}
+        ]
+      }
+    }
+  ]
+}
