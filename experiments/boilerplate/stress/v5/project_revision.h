@@ -242,6 +242,13 @@ private:
               verification["binary_sha256"].text() ==
                   artifacts["project/program"].text(),
           "Revision is not independently verified");
+    const auto emission_key = "project/emission-ledger.json";
+    check(artifacts.contains(emission_key) ==
+                  verification.contains("emission_ledger_sha256") &&
+              (!artifacts.contains(emission_key) ||
+               artifacts[emission_key].text() ==
+                   verification["emission_ledger_sha256"].text()),
+          "Revision verification refers to different emission evidence");
   }
 };
 } // namespace v5

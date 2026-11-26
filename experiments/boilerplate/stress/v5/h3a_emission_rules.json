@@ -1,0 +1,12 @@
+{
+  "legacy": {
+    "schema": "unllm.typed-emission-rules/1",
+    "revision": 1,
+    "bound_parameter_fields": "allow_annotations"
+  },
+  "strict": {
+    "schema": "unllm.typed-emission-rules/1",
+    "revision": 2,
+    "bound_parameter_fields": "exact_fields"
+  }
+}

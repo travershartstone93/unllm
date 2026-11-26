@@ -19,8 +19,11 @@ struct ConfigurationAdmission {
   std::string contract_sha256, goal_parameters;
 };
 
+enum class BoundParameterPolicy { allow_annotations, exact_fields };
+
 inline Json bind_configuration(const Json &row, const AssemblyStep &step,
-                               const ConfigurationAdmission &admitted) {
+                               const ConfigurationAdmission &admitted,
+                               BoundParameterPolicy fields) {
   const auto &contract = admitted.contract;
   const auto interface = contract["interface"];
   check(interface["callable"].text() == step.callable &&
@@ -42,6 +45,8 @@ inline Json bind_configuration(const Json &row, const AssemblyStep &step,
   std::vector<std::string> seen;
   for (std::size_t i = 0; i < args.size(); ++i) {
     const auto item = args.at(i);
+    if (fields == BoundParameterPolicy::exact_fields)
+      fields_only(item, {"name", "schema", "value"});
     const auto name = required_text(item, "name");
     const auto value = item["value"];
     check(names.at(i).text() == name &&
@@ -88,9 +93,9 @@ struct MeasurementEdge {
   MeasurementType produced, required;
 };
 
-inline std::vector<AssemblyStep>
-assembly_steps(const Json &ir,
-               const ConfigurationAdmission *admitted = nullptr) {
+inline std::vector<AssemblyStep> assembly_steps(
+    const Json &ir, const ConfigurationAdmission *admitted = nullptr,
+    BoundParameterPolicy fields = BoundParameterPolicy::allow_annotations) {
   check(ir["version"].integer() == 1 && ir["steps"].is_array() &&
             ir["steps"].size() >= 2 && ir["steps"].size() <= 8,
         "Unsupported multi-file integration IR");
@@ -110,7 +115,7 @@ assembly_steps(const Json &ir,
         admitted->contract["capability_id"].text() == step.binding &&
         admitted->contract["provider_id"].text() == step.owner) {
       check(!configured, "Configuration goal matched more than one call");
-      step.configuration = bind_configuration(row, step, *admitted);
+      step.configuration = bind_configuration(row, step, *admitted, fields);
       configured = true;
     } else {
       check(row["arguments_cpp"].is_array() && !row["arguments_cpp"].size() &&

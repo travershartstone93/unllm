@@ -1,6 +1,7 @@
 #include "assembly_build.h"
 #include "assembly_emit.h"
 #include "dependency_search.h"
+#include "emission_ledger.h"
 #include "package_record.h"
 #include "project_revision.h"
 #include <charconv>
@@ -656,12 +657,15 @@ Json reject_configuration_ir(const Json &ir, const ConfigurationAdmission &goal,
 Json stage_configured(const fs::path &pkg, const Json &manifest,
                       const fs::path &dir, const Json &plan,
                       const ConfigurationAdmission &admitted,
-                      AppDependencies &apps) {
+                      AppDependencies &apps,
+                      const EmissionRun *emission = nullptr) {
   const auto provider = plan["providers"].at(0);
   check(provider["status"].text() == "complete",
         "Configuration plan was incomplete");
   const auto ir = provider["integration_ir"];
-  const auto steps = assembly_steps(ir, &admitted);
+  const auto fields = emission ? bound_parameter_policy(emission->rules)
+                               : BoundParameterPolicy::allow_annotations;
+  const auto steps = assembly_steps(ir, &admitted, fields);
   const auto project = dir / "project";
   fs::create_directory(project);
   auto receipt = Json::object();
@@ -675,9 +679,25 @@ Json stage_configured(const fs::path &pkg, const Json &manifest,
   receipt.set("integration_ir_sha256", Json::string(digest(ir)));
   receipt.set("requirements_sha256",
               Json::string(sha256(read_file(dir / "requirements.json"))));
-  const auto sources = emit_assembly(project, steps);
-  save(project / "source-map.json", canonical(sources));
-  receipt.set("emitted_units", sources);
+  if (emission) {
+    auto inputs = Json::object();
+    inputs.set("rules", emission->rules);
+    inputs.set("rules_sha256", Json::string(digest(emission->rules)));
+    inputs.set("emitter_sha256", Json::string(emission->emitter_sha256));
+    inputs.set("catalog_manifest_sha256", Json::string(digest(manifest)));
+    inputs.set("integration_ir_sha256", receipt["integration_ir_sha256"]);
+    inputs.set("requirements_sha256", receipt["requirements_sha256"]);
+    inputs.set("parameter_contract_sha256",
+               Json::string(admitted.contract_sha256));
+    inputs.set("admitted_values_sha256", Json::string(digest(admitted.values)));
+    inputs.set("goal_parameters", Json::string(admitted.goal_parameters));
+    receipt.set("emitted_units",
+                materialize_emission(project, steps, inputs, emission->prior));
+  } else {
+    const auto sources = emit_assembly(project, steps);
+    save(project / "source-map.json", canonical(sources));
+    receipt.set("emitted_units", sources);
+  }
   const auto decls = sha256(read_file(project / "steps.hpp"));
   receipt.set("declarations_sha256", Json::string(decls));
   receipt.set("app_sha256",
@@ -819,14 +839,15 @@ struct ConfigurationRevision {
   }
 
   Json build(const fs::path &dir, const Json &goal, const std::string &setting,
-             const Json &reference, const PriorObjects &prior = {}) const {
+             const Json &reference, const PriorObjects &prior = {},
+             const EmissionRun *emission = nullptr) const {
     const auto planned = plan(dir, goal);
     const auto values = goal["r"]["operations"].at(0)["parameters"];
     const ConfigurationAdmission admitted{contract, values, contract_pin,
                                           "/r/operations/0/parameters"};
     AppDependencies apps;
     auto materialized =
-        stage_configured(pkg, catalog, dir, planned, admitted, apps);
+        stage_configured(pkg, catalog, dir, planned, admitted, apps, emission);
     const auto project = dir / "project";
     const Args modules(apps.direct.begin(), apps.direct.end());
     Build build{project, modules, {}};
@@ -869,6 +890,10 @@ struct ConfigurationRevision {
     verification.set("fixture_sha256", Json::string(fixture_pin));
     verification.set("binary_sha256", Json::string(binary));
     verification.set("checks", checks);
+    if (emission)
+      verification.set(
+          "emission_ledger_sha256",
+          Json::string(sha256(read_file(project / "emission-ledger.json"))));
     save(dir / "verification.json", canonical(verification));
     return actions;
   }
@@ -909,6 +934,8 @@ Json revision_record(const fs::path &dir, const std::string &project,
        {"materialization.json", "source-map.json", "dependency-lock.json",
         "objects.json", "program", "app.cpp", "steps.hpp"})
     pin(fs::path("project") / item);
+  if (fs::exists(project_dir / "emission-ledger.json"))
+    pin("project/emission-ledger.json");
   for (auto unit : emitted["emitted_units"].items())
     pin(fs::path("project") / required_text(unit, "file"));
   for (const auto &[name, header] : emitted["reused_headers"].members())
@@ -954,11 +981,11 @@ void verify_saved_configuration(const fs::path &source, const Json &reference) {
         "Saved configuration source map changed");
 }
 
-int configuration_revision(const fs::path &pkg, const Json &manifest,
-                           const std::string &pin, const fs::path &bin,
-                           const fs::path &work, const fs::path &origin,
-                           const std::string &receipt_pin) {
-  const auto reference = pinned_json(origin / "receipt.json", receipt_pin);
+ConfigurationRevision configuration_context(const fs::path &pkg,
+                                            const Json &manifest,
+                                            const std::string &pin,
+                                            const fs::path &bin,
+                                            const Json &reference) {
   const auto fixture_bytes = read_file(tests / "h3_configuration_cases.json");
   const auto fixture = Json::parse(fixture_bytes);
   const auto contract =
@@ -975,6 +1002,16 @@ int configuration_revision(const fs::path &pkg, const Json &manifest,
             reference["fixture_sha256"].text() == trial.fixture_pin &&
             reference["provider_contract_sha256"].text() == trial.contract_pin,
         "Saved configuration belongs to a different experiment");
+  return trial;
+}
+
+int configuration_revision(const fs::path &pkg, const Json &manifest,
+                           const std::string &pin, const fs::path &bin,
+                           const fs::path &work, const fs::path &origin,
+                           const std::string &receipt_pin) {
+  const auto reference = pinned_json(origin / "receipt.json", receipt_pin);
+  const auto trial = configuration_context(pkg, manifest, pin, bin, reference);
+  const auto &fixture = trial.fixture;
   const auto existing = reference["valid"]["empty"],
              revised = reference["valid"]["literal"];
   verify_saved_configuration(origin / "empty/project", existing);
@@ -1105,6 +1142,190 @@ int configuration_revision(const fs::path &pkg, const Json &manifest,
                "Verified revision matched clean build and rollback passed.\n";
   return 0;
 }
+
+void verify_emission_rule_change(const fs::path &baseline,
+                                 const ConfigurationAdmission &admitted,
+                                 const Json &legacy, const Json &strict) {
+  const auto plan = Json::parse(read_file(baseline / "emission.json"));
+  auto ir = plan["providers"].at(0)["integration_ir"].clone();
+  bool altered = false;
+  for (auto step : ir["steps"].items()) {
+    if (step["id"].text() != admitted.contract["capability_id"].text())
+      continue;
+    auto argument = step["bound_parameters"].at(0);
+    argument.set("unreviewed_annotation", Json::string("fixture"));
+    altered = true;
+  }
+  check(altered &&
+            !assembly_steps(ir, &admitted, bound_parameter_policy(legacy))
+                 .empty(),
+        "Legacy rule did not admit the annotated control");
+  require_revision_refusal(
+      [&] { assembly_steps(ir, &admitted, bound_parameter_policy(strict)); },
+      "Unknown field: unreviewed_annotation");
+}
+
+int emitter_rules_trial(const fs::path &pkg, const Json &manifest,
+                        const std::string &pin, const fs::path &bin,
+                        const fs::path &work, const fs::path &origin,
+                        const std::string &reference_pin) {
+  const auto reference = pinned_json(origin / "receipt.json", reference_pin);
+  const auto trial = configuration_context(pkg, manifest, pin, bin, reference);
+  const auto saved = reference["valid"]["literal"];
+  const auto goal = pinned_json(origin / "literal/requirements.json",
+                                required_text(saved, "requirements_sha256"));
+  verify_saved_configuration(origin / "literal/project", saved);
+  const auto rules_bytes = read_file(tests / "h3a_emission_rules.json");
+  const auto profiles = Json::parse(rules_bytes);
+  const auto emitter = sha256(read_file("/proc/self/exe"));
+  const auto root = fs::canonical(work) / "generated-project";
+  ProjectRevisionStore store(root);
+  const auto project = sha256(reference_pin + ":emitter-rules");
+  const auto baseline = root / "staged/legacy";
+  const EmissionRun first{profiles["legacy"], emitter, {}};
+  const auto baseline_actions =
+      trial.build(baseline, goal, "literal", saved, {}, &first);
+  const auto parent =
+      store.publish(baseline, revision_record(baseline, project, {}, {}), {});
+  const auto committed = store.open(parent)["artifacts"];
+  const auto base = store.directory(parent), previous = base / "project";
+  const PriorObjects prior{
+      previous, pinned_json(previous / "objects.json",
+                            required_text(committed, "project/objects.json"))};
+  const PriorEmission cached{
+      previous, required_text(committed, "project/emission-ledger.json")};
+  const EmissionRun legacy{profiles["legacy"], emitter, cached},
+      strict{profiles["strict"], emitter, cached},
+      cold{profiles["strict"], emitter, {}};
+  const ConfigurationAdmission admitted{
+      trial.contract, saved["admitted_values"], trial.contract_pin,
+      "/r/operations/0/parameters"};
+  verify_emission_rule_change(base, admitted, legacy.rules, strict.rules);
+
+  const auto record_arm = [&](const fs::path &path, const Json &actions,
+                              const std::string &step,
+                              const std::string &reason,
+                              const std::string &object_step) {
+    const auto dir = path / "project";
+    const auto emission = Json::parse(read_file(dir / "emission-action.json"));
+    check(emission["action"].text() == step &&
+              emission["reason"].text() == reason && actions.size() == 4,
+          "Unexpected lowering action for " + path.filename().string());
+    for (const auto &[file, action] : actions.members())
+      check(action["action"].text() == object_step,
+            "Unexpected compiler action for " + file);
+    auto arm = Json::object();
+    arm.set("emission", emission);
+    arm.set("objects", actions);
+    arm.set("ledger_sha256",
+            Json::string(sha256(read_file(dir / "emission-ledger.json"))));
+    arm.set("verification_sha256",
+            Json::string(sha256(read_file(path / "verification.json"))));
+    return arm;
+  };
+  auto arms = Json::object();
+  arms.set("baseline",
+           record_arm(base, baseline_actions, "emitted", "cold", "compiled"));
+  const auto held = work / "same-rules", refreshed = root / "staged/strict",
+             clean = work / "clean", recovered = work / "recovered";
+  const auto warm_actions =
+      trial.build(held, goal, "literal", saved, prior, &legacy);
+  arms.set("same_rules", record_arm(held, warm_actions, "reused",
+                                    "verified_inputs_and_outputs", "reused"));
+  const auto revised_actions =
+      trial.build(refreshed, goal, "literal", saved, prior, &strict);
+  arms.set("rule_change", record_arm(refreshed, revised_actions, "emitted",
+                                     "inputs_changed", "reused"));
+  const auto clean_actions =
+      trial.build(clean, goal, "literal", saved, {}, &cold);
+  arms.set("clean",
+           record_arm(clean, clean_actions, "emitted", "cold", "compiled"));
+
+  const auto dirty = work / "altered-emission";
+  fs::copy(previous, dirty, fs::copy_options::recursive);
+  const auto changed = dirty / "step_1.cpp";
+  const auto altered = read_file(changed) + "\n// Altered cache artifact.\n";
+  save(changed, altered);
+  const EmissionRun damaged{
+      legacy.rules, emitter, {dirty, cached.ledger_sha256}};
+  const auto repair_actions =
+      trial.build(recovered, goal, "literal", saved, prior, &damaged);
+  arms.set("changed_output", record_arm(recovered, repair_actions, "emitted",
+                                        "output_digest_mismatch", "reused"));
+  check(read_file(changed) == altered,
+        "Refreshing materialization altered the prior source");
+
+  for (const auto &path : {held, recovered})
+    check(read_file(path / "project/emission-ledger.json") ==
+                  read_file(previous / "emission-ledger.json") &&
+              read_file(path / "verification.json") ==
+                  read_file(base / "verification.json"),
+          "Same-rule render or evidence did not reproduce");
+  const auto new_ledger =
+      Json::parse(read_file(refreshed / "project/emission-ledger.json"));
+  const auto old_ledger =
+      pinned_json(previous / "emission-ledger.json", cached.ledger_sha256);
+  auto old_inputs = old_ledger["inputs"].clone(),
+       new_inputs = new_ledger["inputs"].clone();
+  old_inputs.erase("rules");
+  old_inputs.erase("rules_sha256");
+  new_inputs.erase("rules");
+  new_inputs.erase("rules_sha256");
+  check(canonical(old_inputs) == canonical(new_inputs) &&
+            old_ledger["inputs_sha256"].text() !=
+                new_ledger["inputs_sha256"].text() &&
+            canonical(old_ledger["outputs"]) ==
+                canonical(new_ledger["outputs"]) &&
+            arms["baseline"]["verification_sha256"].text() !=
+                arms["rule_change"]["verification_sha256"].text() &&
+            read_file(refreshed / "project/program") ==
+                read_file(previous / "program"),
+        "Rule change must refresh evidence and preserve generated bytes");
+
+  auto delta = Json::object();
+  delta.set("rule_from_sha256", Json::string(digest(legacy.rules)));
+  delta.set("rule_to_sha256", Json::string(digest(strict.rules)));
+  const auto next_record = revision_record(refreshed, project, parent, delta);
+  check(canonical(next_record) ==
+            canonical(revision_record(clean, project, parent, delta)),
+        "Rule revision differs from a clean build");
+  const auto stale = root / "staged/stale-verification";
+  fs::copy(clean, stale, fs::copy_options::recursive);
+  save(stale / "verification.json", read_file(base / "verification.json"));
+  const auto stale_record = revision_record(stale, project, parent, delta);
+  require_revision_refusal(
+      [&] { store.publish(stale, stale_record, parent); },
+      "Revision verification refers to different emission evidence");
+  check(store.current() == parent,
+        "Stale evidence changed the accepted project");
+  const auto next = store.publish(refreshed, next_record, parent);
+  check(store.current() == next && next != parent,
+        "Rule revision was not published");
+  store.open(next);
+
+  auto receipt = Json::object();
+  receipt.set("schema", Json::string("unllm.emitter-rules-trial/1"));
+  receipt.set("catalog_sha256", Json::string(pin));
+  receipt.set("reference_sha256", Json::string(reference_pin));
+  receipt.set("emitter_sha256", Json::string(emitter));
+  receipt.set("rule_profiles_sha256", Json::string(sha256(rules_bytes)));
+  receipt.set("rule_delta", delta);
+  receipt.set("parent", Json::string(parent));
+  receipt.set("verified", Json::string(next));
+  receipt.set("arms", arms);
+  receipt.set("strict_control",
+              Json::string("Unknown field: unreviewed_annotation"));
+  receipt.set("stale_verification", Json::string("publication_refused"));
+  receipt.set("clean_record_match", Json::boolean(true));
+  receipt.set("generated_output_unchanged", Json::boolean(true));
+  receipt.set("checks_per_arm", Json::number(saved["checks"].size()));
+  save(work / "receipt.json", canonical(receipt));
+  std::cout
+      << "Rule change regenerated emission evidence and reused four objects. "
+         "Clean build, strict validation and altered output controls "
+         "matched.\n";
+  return 0;
+}
 } // namespace
 
 int main(int argc, char **argv) try {
@@ -1113,21 +1334,27 @@ int main(int argc, char **argv) try {
       argc == 5 && std::string(argv[1]) == "--configuration-trial";
   const bool revision =
       argc == 7 && std::string(argv[1]) == "--configuration-revision";
-  if (typed || configuration || revision) {
+  const bool rules =
+      argc == 7 && std::string(argv[1]) == "--emitter-rules-trial";
+  if (typed || configuration || revision || rules) {
     ++argv;
     --argc;
   }
-  check(revision ? argc == 6 : argc == 4,
+  check(revision || rules ? argc == 6 : argc == 4,
         "Usage: v5-assembly-trial [--typed-trial|--configuration-trial] "
-        "PACKAGE PIN NEW_DIRECTORY or --configuration-revision "
+        "PACKAGE PIN NEW_DIRECTORY or "
+        "[--configuration-revision|--emitter-rules-trial] "
         "PACKAGE PIN SAVED_RUN RECEIPT_PIN NEW_DIRECTORY");
   const auto pkg = fs::canonical(argv[1]),
-             work = fs::absolute(argv[revision ? 5 : 3]);
+             work = fs::absolute(argv[revision || rules ? 5 : 3]);
   verify_bundle(pkg, argv[2]);
   check(fs::create_directory(work), "Use a fresh experiment directory");
   const auto manifest = pinned_json(pkg / "manifest.json", argv[2]);
   const auto bin = fs::canonical("/proc/self/exe").parent_path(),
              bundle = pkg / "bundle";
+  if (rules)
+    return emitter_rules_trial(pkg, manifest, argv[2], bin, work,
+                               fs::canonical(argv[3]), argv[4]);
   if (revision)
     return configuration_revision(pkg, manifest, argv[2], bin, work,
                                   fs::canonical(argv[3]), argv[4]);
