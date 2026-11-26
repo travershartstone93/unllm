@@ -4,10 +4,25 @@
 #include <map>
 
 namespace v5 {
+inline constexpr size_t shortlist_limit = 8;
+// One-, two- and three-operation paths in the supported small shortlist.
+inline constexpr size_t sequence_budget_limit =
+    shortlist_limit + shortlist_limit * shortlist_limit +
+    shortlist_limit * shortlist_limit * shortlist_limit;
 struct SearchOptions {
   size_t depth = 3, budget = 256;
   std::string exclude;
 };
+inline size_t default_sequence_budget(size_t fanout, size_t depth) {
+  size_t total = 0, width = 1;
+  for (size_t level = 0; level < depth && fanout; ++level) {
+    if (width > (sequence_budget_limit - total) / fanout)
+      return sequence_budget_limit;
+    width *= fanout;
+    total += width;
+  }
+  return std::max(SearchOptions{}.budget, total);
+}
 struct Examples {
   Json inputs, outputs;
 };

@@ -78,6 +78,13 @@ int main(int argc, char **argv) try {
   if (argc == 2 && std::string_view(argv[1]) == "--probe")
     return serve_operations({reverse_records, unique_records});
   check_writer_choices();
+  check(default_sequence_budget(5, 3) == 256 &&
+            default_sequence_budget(6, 2) == 256 &&
+            default_sequence_budget(6, 3) == 258 &&
+            default_sequence_budget(8, 3) == 584 &&
+            default_sequence_budget(10000, 3) == 584,
+        "Default search budget changed the old frontier or exceeded the pilot "
+        "cap");
   const auto first = Json::parse(
       R"([{"input":["a","b","c","a","b"],"output":["c","b","a"]}])");
   auto a = decide(first, 6);

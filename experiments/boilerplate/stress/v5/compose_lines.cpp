@@ -245,6 +245,7 @@ int main(int argc, char **argv) try {
   const fs::path pkg = fs::canonical(argv[2]), dir = fs::absolute(argv[5]),
                  bin = fs::canonical("/proc/self/exe").parent_path();
   SearchOptions options;
+  bool explicit_budget = false;
   std::string supplied, shortlist;
   Json delivery;
   for (int i = 6; i < argc; i += 2) {
@@ -252,9 +253,10 @@ int main(int argc, char **argv) try {
     const std::string key = argv[i], value = argv[i + 1];
     if (key == "--depth")
       options.depth = bound(value, 3);
-    else if (key == "--budget")
-      options.budget = bound(value, 256);
-    else if (key == "--exclude")
+    else if (key == "--budget") {
+      options.budget = bound(value, sequence_budget_limit);
+      explicit_budget = true;
+    } else if (key == "--exclude")
       options.exclude = value;
     else if (key == "--plan" && mode == "physical")
       supplied = value;
@@ -309,7 +311,8 @@ int main(int argc, char **argv) try {
   auto pool = eligible(bin, pkg, pin, manifest, options.exclude);
   if (!shortlist.empty()) {
     auto ids = Json::parse(read_file(shortlist, 32768));
-    check(ids.is_array() && ids.size() <= 8, "Invalid retrieval shortlist");
+    check(ids.is_array() && ids.size() <= shortlist_limit,
+          "Invalid retrieval shortlist");
     std::set<std::string> allowed;
     for (auto id : ids.items())
       check(id.is_string() && allowed.insert(id.text()).second,
@@ -323,6 +326,8 @@ int main(int argc, char **argv) try {
     report.set("retrieval_pool_sha256", Json::string(digest(ids)));
   }
   save(dir / "candidates.json", canonical(pool));
+  if (!explicit_budget && mode == "search")
+    options.budget = default_sequence_budget(pool.size(), options.depth);
   report.set("candidates_sha256", Json::string(digest(pool)));
   report.set("excluded_binding", Json::string(options.exclude));
   report.set("max_depth", Json::number(options.depth));
