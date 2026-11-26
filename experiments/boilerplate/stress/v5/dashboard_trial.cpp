@@ -1,7 +1,9 @@
 #include "assembly_build.h"
 #include "package_record.h"
+#include "project_revision.h"
 #include <algorithm>
 #include <array>
+#include <csignal>
 #include <iostream>
 #include <limits>
 #include <string_view>
@@ -89,8 +91,13 @@ void seed(std::string &text, const Defect &defect) {
   text.replace(at, std::string_view(defect.before).size(), defect.after);
 }
 
-Json build_dashboard(const fs::path &dir, const Json &goal,
-                     const Defect *defect, Target target = Target::simulated) {
+struct DashboardSources {
+  Json files, construction;
+  Args units;
+};
+
+DashboardSources materialize_dashboard(const fs::path &dir, const Json &goal,
+                                       const Defect *defect, Target target) {
   const auto config = admit(goal, target);
   const bool live = target != Target::simulated;
   const bool nvidia = target == Target::nvidia;
@@ -168,8 +175,6 @@ Json build_dashboard(const fs::path &dir, const Json &goal,
   }
   binding.set("goal", goal);
   save(dir / "construction.json", canonical(binding));
-  Build build{dir, {"Qt6Widgets"}, {}};
-  const Args flags{"-Wall", "-Wextra", "-Werror"};
   Args units{"core", "dashboard"};
   if (nvidia)
     units.insert(units.end(),
@@ -179,27 +184,44 @@ Json build_dashboard(const fs::path &dir, const Json &goal,
   else
     units.push_back("dashboard_simulation");
   units.push_back("main");
-  for (const auto &unit : units) {
-    const auto object = unit + ".o";
-    compiler_check(dir / (unit + ".log"),
-                   build.compile_unit(unit + ".cpp", object, flags));
-    build.objects.push_back(object);
-  }
-  compiler_check(dir / "link.log", build.link("program", build.objects));
+  return {sources, binding, units};
+}
+
+Json dashboard_manifest(const fs::path &dir, const Json &goal,
+                        const DashboardSources &source, const Defect *defect,
+                        Target target) {
   auto manifest = Json::object();
   manifest.set("schema",
-               Json::string(nvidia ? "unllm.nvidia-dashboard-build/1"
-                            : live ? "unllm.linux-dashboard-build/1"
-                                   : "unllm.simulated-dashboard-build/1"));
+               Json::string(target == Target::nvidia
+                                ? "unllm.nvidia-dashboard-build/1"
+                            : target == Target::procfs
+                                ? "unllm.linux-dashboard-build/1"
+                                : "unllm.simulated-dashboard-build/1"));
   manifest.set("goal_sha256", Json::string(digest(goal)));
-  manifest.set("construction_sha256", Json::string(digest(binding)));
-  manifest.set("sources", sources);
+  manifest.set("construction_sha256",
+               Json::string(digest(source.construction)));
+  manifest.set("sources", source.files);
   manifest.set("program_sha256",
                Json::string(sha256(read_file(dir / "program"))));
   if (defect)
     manifest.set("defect", Json::string(defect->name));
   save(dir / "manifest.json", canonical(manifest));
   return manifest;
+}
+
+Json build_dashboard(const fs::path &dir, const Json &goal,
+                     const Defect *defect, Target target = Target::simulated) {
+  const auto source = materialize_dashboard(dir, goal, defect, target);
+  Build build{dir, {"Qt6Widgets"}, {}};
+  const Args flags{"-Wall", "-Wextra", "-Werror"};
+  for (const auto &unit : source.units) {
+    const auto object = unit + ".o";
+    compiler_check(dir / (unit + ".log"),
+                   build.compile_unit(unit + ".cpp", object, flags));
+    build.objects.push_back(object);
+  }
+  compiler_check(dir / "link.log", build.link("program", build.objects));
+  return dashboard_manifest(dir, goal, source, defect, target);
 }
 
 Json observe(const fs::path &program, const fs::path &dir, const Json &script) {
@@ -701,9 +723,383 @@ void nvidia_trial(const fs::path &work, const Json &goal, const Json &oracle,
   std::cout << "Three offscreen GPU controls passed. Two buildable defects "
                "were detected.\n";
 }
+
+Json apply_cadence_delta(const Json &accepted, const Json &delta) {
+  fields_only(delta, {"cadence_ms"});
+  const auto change = delta["cadence_ms"];
+  fields_only(change, {"from", "to"});
+  check(change["from"].is_integer() &&
+            change["from"].integer() == accepted["cadence_ms"].integer(),
+        "Cadence delta contradicts accepted value");
+  const auto next = bounded(change["to"], "cadence", 60000);
+  check(next != change["from"].integer(),
+        "Cadence delta leaves goal unchanged");
+  auto goal = accepted.clone();
+  goal.set("cadence_ms", Json::number(next));
+  admit(goal, Target::nvidia);
+  return goal;
+}
+
+Json check_cadence(const Json &trace, const Json &timing) {
+  auto within = [](std::int64_t elapsed, const Json &limits,
+                   const char *diagnostic) {
+    check(limits.is_array() && limits.size() == 2 &&
+              limits.at(0).is_integer() && limits.at(1).is_integer(),
+          "Invalid frozen timing interval");
+    check(elapsed >= limits.at(0).integer() &&
+              elapsed <= limits.at(1).integer(),
+          diagnostic);
+  };
+  // A delayed first tick can coalesce startup slots. Measure settled
+  // sampling after that initial observation while keeping the same bands.
+  const auto indexes = timing["memory_sample_indexes"];
+  check(indexes.is_array() && indexes.size() == 2 &&
+            indexes.at(0).is_integer() && indexes.at(1).is_integer() &&
+            indexes.at(0).integer() == 1 && indexes.at(1).integer() == 4,
+        "Invalid memory cadence sample indexes");
+  Json memory;
+  for (const auto &tick : trace["ticks"].items()) {
+    const auto samples = tick.at(3);
+    if (samples.size() == 5) {
+      memory = samples;
+      break;
+    }
+  }
+  check(memory.size() == 5, "Timing oracle needs five memory samples");
+  const auto memory_span =
+      memory.at(4).at(0).integer() - memory.at(1).at(0).integer();
+  within(memory_span, timing["memory_span_ms"],
+         "Memory plot cadence differs from the revision oracle");
+  const auto gpu = trace["gpu"];
+  const auto early = gpu.at(1)["history"], later = gpu.at(5)["history"];
+  check(early.size() == 1 && later.size() > 0,
+        "Timing oracle needs the selected GPU readings");
+  const auto gpu_span =
+      later.at(later.size() - 1).at(0).integer() - early.at(0).at(0).integer();
+  within(gpu_span, timing["gpu_span_ms"],
+         "GPU plot cadence differs from the revision oracle");
+  auto measured = Json::object();
+  measured.set("memory_span_ms", Json::number(memory_span));
+  measured.set("gpu_span_ms", Json::number(gpu_span));
+  return measured;
+}
+
+struct RevisionOracle {
+  Json gpu;
+  std::string oracle_pin, fixture_pin;
+  fs::path capture, query;
+  Json expected_memory;
+
+  Json verify(const fs::path &program, const fs::path &observed,
+              const Json &goal, const Json &timing) const {
+    check(fs::create_directory(observed),
+          "Use a fresh dashboard evidence directory");
+    const auto config = admit(goal, Target::nvidia);
+    auto checks = Json::object();
+    for (const auto &[name, mode] :
+         {std::pair{"sequence", GpuProbe::sequence},
+          std::pair{"unselected", GpuProbe::unselected},
+          std::pair{"cancel", GpuProbe::cancel}})
+      checks.set(name, frozen_gpu_case(program, observed / name, capture, query,
+                                       gpu, config, expected_memory, mode));
+    const auto trace =
+        Json::parse(read_file(observed / "sequence/observed.json"));
+    save(observed / "timing.json", canonical(check_cadence(trace, timing)));
+    auto verdict = Json::object();
+    verdict.set("status", Json::string("passed"));
+    verdict.set("binary_sha256", Json::string(sha256(read_file(program))));
+    verdict.set("goal_sha256", Json::string(digest(goal)));
+    verdict.set("oracle_sha256", Json::string(oracle_pin));
+    verdict.set("timing_fixture_sha256", Json::string(fixture_pin));
+    verdict.set("checks", checks);
+    verdict.set("timing_bounds", timing);
+    return verdict;
+  }
+};
+
+struct RevisionBuild {
+  Json actions, artifacts, verification, sources;
+  std::int64_t build_ms;
+};
+
+RevisionBuild build_dashboard_revision(const fs::path &stage, const Json &goal,
+                                       const Json &environment,
+                                       const PriorObjects &prior,
+                                       const RevisionOracle &oracle,
+                                       const Json &timing,
+                                       const fs::path &evidence) {
+  using namespace std::chrono;
+  const auto start = steady_clock::now();
+  check(fs::create_directory(stage), "Use a fresh dashboard revision stage");
+  const auto project = stage / "project";
+  const auto source =
+      materialize_dashboard(project, goal, nullptr, Target::nvidia);
+  auto objects = Json::object(), actions = Json::object();
+  Build build{project, {"Qt6Widgets"}, {}};
+  for (const auto &stem : source.units) {
+    auto action = Json::object();
+    const ObjectUnit unit{
+        stem + ".cpp", stem + ".o", {"-Wall", "-Wextra", "-Werror"}};
+    objects.set(unit.object,
+                materialize_object(build, unit, environment, prior, action));
+    actions.set(unit.source, action);
+    build.objects.push_back(unit.object);
+  }
+  compiler_check(project / "link.log", build.link("program", build.objects));
+  auto ledger = Json::object();
+  ledger.set("schema", Json::string("unllm.incremental-objects/1"));
+  ledger.set("objects", objects);
+  ledger.set("link_order", strings_json(build.objects));
+  ledger.set("environment", environment);
+  save(project / "objects.json", canonical(ledger));
+  save(project / "source-map.json",
+       canonical(source.construction["configuration_source"]));
+  const auto emitted =
+      dashboard_manifest(project, goal, source, nullptr, Target::nvidia);
+  save(project / "materialization.json", canonical(emitted));
+  save(stage / "requirements.json", canonical(goal));
+  save(stage / "emission.json", canonical(source.construction));
+  const auto build_ms =
+      duration_cast<milliseconds>(steady_clock::now() - start).count();
+  const auto verification =
+      oracle.verify(project / "program", evidence, goal, timing);
+  save(stage / "verification.json", canonical(verification));
+  auto artifacts = Json::object();
+  auto pin = [&](const std::string &file) {
+    artifacts.set(file, Json::string(sha256(read_file(stage / file))));
+  };
+  for (const auto &[path, hash] : source.files.members())
+    pin("project/" + path);
+  for (const auto &object : build.objects)
+    pin("project/" + object);
+  for (const auto *path :
+       {"project/materialization.json", "project/source-map.json",
+        "project/objects.json", "project/program", "requirements.json",
+        "emission.json", "verification.json"})
+    pin(path);
+  save(evidence / "actions.json", canonical(actions));
+  return {actions, artifacts, verification, source.files, build_ms};
+}
+
+Json dashboard_revision_record(const std::string &project,
+                               const std::string &parent, const Json &delta,
+                               const Json &artifacts) {
+  auto record = Json::object();
+  record.set("schema", Json::string("unllm.project-revision/1"));
+  record.set("project_sha256", Json::string(project));
+  record.set("parent_revision_sha256",
+             parent.empty() ? Json{} : Json::string(parent));
+  record.set("goal_delta", delta);
+  record.set("artifacts", artifacts);
+  return record;
+}
+
+void refused(const std::function<void()> &attempt, const char *reason) {
+  try {
+    attempt();
+  } catch (const std::runtime_error &error) {
+    check(error.what() == std::string_view(reason),
+          "Unexpected dashboard refusal: " + std::string(error.what()));
+    return;
+  }
+  throw std::runtime_error("Dashboard revision control was admitted");
+}
+
+std::string publish_with_restart(const fs::path &root,
+                                 ProjectRevisionStore &store,
+                                 const std::string &parent,
+                                 const Json &record) {
+  const auto id = digest(record);
+  save(root / "staged/ready/revision.json", canonical(record));
+  const auto tool =
+      fs::canonical("/proc/self/exe").parent_path() / "v5-publication-trial";
+  Process publisher({tool, "--publish", root, parent, id, "hold"});
+  const auto intent = publisher.line(after_ms(10000));
+  check(intent.size() == 64 &&
+            intent.find_first_not_of("0123456789abcdef") == std::string::npos &&
+            store.current() == parent &&
+            fs::exists(store.directory(id) / "revision.json"),
+        "Dashboard publication did not stop at a sealed candidate");
+  check(::kill(-publisher.pid(), SIGKILL) == 0,
+        "Cannot stop owned dashboard publisher");
+  check(publisher.finish(after_ms(5000)).exit_code == 128 + SIGKILL &&
+            store.current() == parent,
+        "Interrupted publication changed the active dashboard");
+  check(run({tool, "--activate", root, intent}) == "activated\n" &&
+            store.current() == id,
+        "Dashboard recovery did not activate the sealed revision");
+  return intent;
+}
+
+void nvidia_revision(const fs::path &work, const fs::path &archive,
+                     const Json &fixture, const std::string &fixture_pin,
+                     const Json &oracle, const std::string &oracle_pin,
+                     const fs::path &capture, const std::string &capture_pin,
+                     const fs::path &live_capture = {},
+                     const std::string &live_pin = {}) {
+  check(fixture["schema"].text() == "unllm.dashboard-revision-development/1",
+        "Unsupported dashboard revision fixture");
+  const auto goal = pinned_json(domain / "nvidia-dashboard-goal.json",
+                                required_text(fixture, "parent_goal_sha256"));
+  const auto reference_pin = required_text(fixture, "parent_trial_sha256");
+  const auto reference = pinned_json(archive / "receipt.json", reference_pin);
+  const auto parent_manifest = reference["build"];
+  check(reference["schema"].text() == "unllm.nvidia-dashboard-trial/1" &&
+            reference["oracle_sha256"].text() == oracle_pin &&
+            reference["procfs_capture_sha256"].text() == capture_pin &&
+            parent_manifest["goal_sha256"].text() == digest(goal),
+        "Saved dashboard does not match the pinned parent goal and oracle");
+  check(sha256(read_file(capture / "SHA256SUMS")) == capture_pin,
+        "Frozen dashboard capture manifest changed");
+  run({"sha256sum", "--strict", "--quiet", "--check", "SHA256SUMS"}, capture);
+  for (const auto &[name, hash] : parent_manifest["sources"].members())
+    check(sha256(read_file(archive / "dashboard" / name)) == hash.text(),
+          "Saved dashboard source changed");
+  check(sha256(read_file(archive / "dashboard/program")) ==
+            required_text(parent_manifest, "program_sha256"),
+        "Saved dashboard binary changed");
+  const auto query = archive / "query-double/nvidia-smi";
+  check(sha256(read_file(query)) ==
+            required_text(reference, "query_program_sha256"),
+        "Saved GPU query fixture changed");
+  const RevisionOracle judge{
+      oracle,  oracle_pin, fixture_pin,
+      capture, query,      Json::parse(read_file(capture / "expected-memory"))};
+  const auto before = fixture["timing"]["parent"],
+             after = fixture["timing"]["revised"];
+  const auto delta = fixture["delta"];
+  const auto revised = apply_cadence_delta(goal, delta);
+  check(fs::create_directory(work), "Use a fresh dashboard revision run");
+  const auto root = fs::canonical(work) / "generated-project";
+  ProjectRevisionStore store(root);
+  const auto note = root / "user-notes.txt";
+  const std::string annotation = "Local dashboard settings notes.\n";
+  save(note, annotation);
+  const auto project = sha256(reference_pin + ":dashboard");
+  const auto environment = tool_environment({"Qt6Widgets"});
+  const auto initial = root / "staged/initial";
+  const auto original = build_dashboard_revision(
+      initial, goal, environment, {}, judge, before, work / "parent-checks");
+  check(read_file(initial / "project/materialization.json") ==
+            canonical(parent_manifest),
+        "Rebuilt baseline differs from the accepted dashboard build");
+  const auto parent_record =
+      dashboard_revision_record(project, {}, {}, original.artifacts);
+  const auto parent = store.publish(initial, parent_record, {});
+  const auto prev = store.directory(parent) / "project";
+  const PriorObjects prior{prev, Json::parse(read_file(prev / "objects.json"))};
+  refused([&] { apply_cadence_delta(goal, fixture["conflict"]); },
+          "Cadence delta contradicts accepted value");
+  const auto old_trace =
+      Json::parse(read_file(work / "parent-checks/sequence/observed.json"));
+  refused([&] { check_cadence(old_trace, after); },
+          "Memory plot cadence differs from the revision oracle");
+  check(store.current() == parent,
+        "A refused revision changed the active dashboard");
+
+  const auto ready = root / "staged/ready";
+  const auto warm =
+      build_dashboard_revision(ready, revised, environment, prior, judge, after,
+                               work / "incremental-checks");
+  const auto cold =
+      build_dashboard_revision(work / "clean", revised, environment, {}, judge,
+                               after, work / "clean-checks");
+  check(warm.actions.size() == 6 &&
+            warm.sources.size() == original.sources.size(),
+        "Dashboard source or unit count changed");
+  for (const auto &[file, action] : warm.actions.members())
+    check(action["action"].text() ==
+                  (file == "main.cpp" ? "compiled" : "reused") &&
+              cold.actions[file]["action"].text() == "compiled",
+          "Unexpected incremental or clean action: " + file);
+  for (const auto &[file, pin] : original.sources.members())
+    check((pin.text() == warm.sources[file].text()) == (file != "main.cpp"),
+          "Unexpected source change: " + file);
+  const auto record =
+      dashboard_revision_record(project, parent, delta, warm.artifacts);
+  check(canonical(record) == canonical(dashboard_revision_record(
+                                 project, parent, delta, cold.artifacts)),
+        "Clean and incremental dashboard revision records differ");
+  const auto intent = publish_with_restart(root, store, parent, record);
+  const auto child = store.current();
+  check((canonical(store.open(child)) == canonical(record)),
+        "Published revision differs");
+  if (!live_capture.empty())
+    live_gpu_case(store.directory(child) / "project/program",
+                  work / "live-revised", live_capture, live_pin, oracle,
+                  admit(revised, Target::nvidia));
+
+  const auto edited_root = fs::canonical(work) / "manual-edit-control";
+  ProjectRevisionStore edited(edited_root);
+  fs::copy_file(root / "current.json", edited_root / "current.json");
+  fs::copy(store.directory(child), edited.directory(child),
+           fs::copy_options::recursive);
+  const auto manual = edited.directory(child) / "project/main.cpp";
+  const auto bytes = read_file(manual) + "\n// Local edit.\n";
+  save(manual, bytes);
+  refused([&] { edited.rollback(child); },
+          "Revision artifact changed: project/main.cpp");
+  check(read_file(manual) == bytes && edited.current() == child,
+        "Refused rollback changed the manual edit");
+
+  check(store.rollback(child) == parent && store.current() == parent &&
+            read_file(note) == annotation &&
+            canonical(store.open(parent)) == canonical(parent_record) &&
+            canonical(store.open(child)) == canonical(record),
+        "Rollback did not preserve the saved dashboard revisions");
+  refused([&] { store.resume_publication(intent); },
+          "Publication intent is stale");
+  const auto restored_program =
+      store.directory(store.current()) / "project/program";
+  const auto restored =
+      judge.verify(restored_program, work / "restored-checks", goal, before);
+  check(canonical(restored) == canonical(original.verification),
+        "Restored dashboard differs from the parent");
+  if (!live_capture.empty())
+    live_gpu_case(restored_program, work / "live-restored", live_capture,
+                  live_pin, oracle, admit(goal, Target::nvidia));
+  auto receipt = Json::object();
+  receipt.set("schema", Json::string("unllm.dashboard-revision-trial/1"));
+  receipt.set("reference_sha256", Json::string(reference_pin));
+  receipt.set("delta", delta);
+  receipt.set("parent_revision", Json::string(parent));
+  receipt.set("revised_revision", Json::string(child));
+  receipt.set("restored_revision", Json::string(store.current()));
+  receipt.set("incremental_actions", warm.actions);
+  receipt.set("clean_actions", cold.actions);
+  receipt.set("parent_program_sha256", original.verification["binary_sha256"]);
+  receipt.set("revised_program_sha256", warm.verification["binary_sha256"]);
+  receipt.set("clean_match", Json::boolean(true));
+  receipt.set("recovered_after_seal", Json::boolean(true));
+  receipt.set(
+      "refusals",
+      Json::parse(
+          R"(["conflicting_delta","old_cadence","manual_edit","stale_intent"])"));
+  receipt.set("user_file_sha256", Json::string(sha256(read_file(note))));
+  save(work / "receipt.json", canonical(receipt));
+  auto timings = Json::object();
+  timings.set("parent_build_ms", Json::number(original.build_ms));
+  timings.set("incremental_build_ms", Json::number(warm.build_ms));
+  timings.set("clean_build_ms", Json::number(cold.build_ms));
+  save(work / "build-times.json", canonical(timings));
+  std::cout << "Rebuilt one dashboard unit, reused five, recovered publication "
+               "and verified rollback.\n";
+}
 } // namespace
 
 int main(int argc, char **argv) try {
+  if ((argc == 8 || argc == 10) &&
+      std::string_view(argv[1]) == "--nvidia-revision") {
+    const auto oracle =
+        pinned_json(domain / "nvidia-dashboard-oracle.json", argv[2]);
+    const auto fixture =
+        pinned_json(domain / "dashboard-revision.json", argv[3]);
+    nvidia_revision(fs::absolute(argv[7]), fs::canonical(argv[4]), fixture,
+                    argv[3], oracle, argv[2], fs::canonical(argv[5]), argv[6],
+                    argc == 10 ? fs::canonical(argv[8]) : fs::path{},
+                    argc == 10 ? argv[9] : "");
+    return 0;
+  }
   if ((argc == 7 || argc == 9) &&
       std::string_view(argv[1]) == "--nvidia-trial") {
     const auto goal =
@@ -731,6 +1127,9 @@ int main(int argc, char **argv) try {
         "Usage: v5-dashboard-trial ORACLE_SHA256 NEW_DIRECTORY or "
         "--linux-trial GOAL_SHA256 CAPTURE_DIR CAPTURE_SHA256 NEW_DIRECTORY or "
         "--nvidia-trial GOAL_SHA256 ORACLE_SHA256 PROCFS_CAPTURE PROCFS_SHA "
+        "NEW_DIRECTORY [NVIDIA_CAPTURE NVIDIA_SHA] or "
+        "--nvidia-revision ORACLE_SHA FIXTURE_SHA ARCHIVE PROCFS_CAPTURE "
+        "PROCFS_SHA "
         "NEW_DIRECTORY [NVIDIA_CAPTURE NVIDIA_SHA]");
   const auto oracle = pinned_json(domain / "dashboard-oracle.json", argv[1]);
   check(oracle["schema"].text() == "unllm.simulated-dashboard-oracle/1",
