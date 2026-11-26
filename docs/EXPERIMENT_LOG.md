@@ -1140,3 +1140,7 @@ The ordinary native CLI made zero first-build deliveries from one independently 
 ### V5 H4 Stage 3 Linux metric sources
 
 The Linux CPU and memory adapters passed 43 fixed fixture observations plus a separate baseline-independence check. Both matched frozen host readings. Three live probe pairs were valid, and seven targeted regressions passed. The next experiment connects the qualified sources to the timed Qt graphs. [Results and replay](V5_RECONCILIATION.md#h4-stage-3-linux-cpu-and-memory-qualification)
+
+### V5 H4 Stage 3 live Linux dashboard
+
+The generated Qt dashboard picked up live CPU and memory readings after CPU warm-up. Offscreen probes also checked the exact frozen memory value, zero CPU deltas and a missing memory file. All three controls stopped callbacks and device reads on close. The Linux build reproduced, the simulated receipt matched, and all seven targeted regressions passed. [Results and replay](V5_RECONCILIATION.md#h4-stage-3-live-linux-dashboard)

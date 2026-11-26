@@ -1,0 +1,101 @@
+{
+  "milestone": "V5 H4 Stage 3",
+  "slice": "Live Linux CPU and memory Qt dashboard",
+  "implementation": "ff7e71ba537c9d3126ae8dccebcf13d044e92bfd",
+  "run_relative_to_corpus": "experiments/v5-h4-live-dashboard-k1IqaYnT",
+  "goal_sha256": "8c7bef9e392bd9cdcff4d936cebcba006818f319bd30fd7a66bd7f609cc24d91",
+  "capture_sha256": "39352fbeb8f6319d3923c179b4a835c33311155e5038ab97214840d649f88b21",
+  "qt_widgets": "6.12.0\n",
+  "build": {
+    "construction_sha256": "e67a818940511e003e4431c0101b1ddf893623c6211ef07f18bba2e136fbeec3",
+    "goal_sha256": "69459006ddae3c6a1ec6a6860d0b5b772b3729a96b4ce6631dd687de732838ef",
+    "program_sha256": "5f4076b5c1e4dd6298cd7eace424f3cbd2c7a6064d11d708d01b4808f0307840",
+    "schema": "unllm.linux-dashboard-build/1",
+    "sources": {
+      "core.cpp": "e9795e4440e1cb0712e41e460e184093ec1c7604f49aef7fff2be09bee074016",
+      "core.h": "0daf87ab4c35f8e36178fd1829d72388bf12246f0ad00c3af62957465d7bc76f",
+      "dashboard.cpp": "936aea89c0ac7b40dd977704bc1c19bea6e7b4f78b636afc50d521f05fecc42b",
+      "dashboard.h": "38b1b18eceab10504ffe8626af93dcbae0a745224a0abe918f22de78019313a8",
+      "linux_dashboard.cpp": "3e475e26e36e0e541c3958cb2f960802bb38cdb5622a2ce2446836a5c9e5b79d",
+      "linux_dashboard.h": "8a99a8aa5ddbcafe50231319e76e4fb0aa92979edf4fd548887c0000036fc383",
+      "linux_metrics.cpp": "4c00d8c5973cf6ee3467244195d4b010847fb941d1a7507d93ae4aacc6b97e45",
+      "linux_metrics.h": "6a1d0a1b929dda3336464c9538bf706bb15cf6281b2a25de105f000fad84cb94",
+      "main.cpp": "5f4dd465f2626e7184fa3d5cf69352f667bc1c5a271e36e5fbc7106e61573127"
+    }
+  },
+  "results": {
+    "probes": {
+      "frozen": {
+        "closed_cleanly": true,
+        "cpu_plotted": 0,
+        "memory_plotted": 4,
+        "reads": [
+          4,
+          4
+        ],
+        "rendered": [
+          false,
+          true
+        ]
+      },
+      "live": {
+        "closed_cleanly": true,
+        "cpu_plotted": 3,
+        "memory_plotted": 4,
+        "reads": [
+          4,
+          4
+        ],
+        "rendered": [
+          true,
+          true
+        ]
+      },
+      "missing_memory": {
+        "closed_cleanly": true,
+        "cpu_plotted": 0,
+        "memory_plotted": 0,
+        "reads": [
+          4,
+          4
+        ],
+        "rendered": [
+          false,
+          false
+        ]
+      }
+    },
+    "independent_live_and_control_probes": 3,
+    "repeated_source_manifest_and_binary_identical": true,
+    "protected_simulated_dashboard_receipt_identical": true,
+    "targeted_regressions_passed": 7,
+    "nvidia_temperature_query_returned_a_reading": true
+  },
+  "evidence_indexes": {
+    "trial": {
+      "name": "first/receipt.json",
+      "sha256": "64d83eaffda22f30535500d0d15a402df5dc87821567456479bd998331b75a84"
+    },
+    "repeat": {
+      "name": "repeat/receipt.json",
+      "sha256": "64d83eaffda22f30535500d0d15a402df5dc87821567456479bd998331b75a84"
+    },
+    "files": {
+      "name": "evidence.sha256",
+      "sha256": "2ab8c7bdcb443fdcf408b7675998cc00c7d785ca37ee02c51b98701827075a04"
+    },
+    "protected_simulated_dashboard": {
+      "name": "protected-simulated/receipt.json",
+      "sha256": "8057b02ee6725650f035ec9634b570231b7b93e170f31054c4b5382c22b0f515"
+    },
+    "regressions": {
+      "name": "ctest.log",
+      "sha256": "c52e07e1b01d67ca5798431fd9cb8c1018707024e98dc2b7bd853bb8115f22f4"
+    },
+    "gpu_inventory": {
+      "name": "gpu-inventory.txt",
+      "sha256": "b386f3e13e23fcbbe32e1f65f67c465afb5cfc348e26f992adcee6d73b8e244c"
+    }
+  },
+  "scope": "Generated Linux dashboard for typed local CPU and memory sources. The Qt offscreen probe exercised live procfs and separately pinned or missing inputs. Both source read counters and the timer were checked across close."
+}
