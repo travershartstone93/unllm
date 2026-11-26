@@ -1,0 +1,81 @@
+{
+  "milestone": "V5 H4 Stage 4",
+  "slice": "Typed event bindings for invocation-owned state",
+  "implementation": "5cfceb44625daa1d204c0b5c45e13465e4838f5f",
+  "fixture_freeze": "f9086b18f8a755410da57dbbc1b4fd97de9f5820",
+  "run_relative_to_corpus": "experiments/v5-h4-typed-state-4xvAFNov",
+  "trial_sha256": "b822b00bceccb5d9a99f9bc6b1bd3b986bd391ae7a7105727834dae2f999f4a9",
+  "oracle_sha256": "e4c4e8d59c63ebb574735815cc2ed8fbf31137134fca440b4e7d8a30cbd28d77",
+  "parent_goal_sha256": "e6b9040ab171c65862449a70d4e81ba2cd9dc5dc0a3a2d361faf95e071db6f6e",
+  "results": {
+    "frozen_tiling_prefix_events_passed": 23,
+    "frozen_tiling_prefixes_passed": 5,
+    "typed_tree_wire_events_passed": 10,
+    "credit_ledger_events_passed": 6,
+    "compile_time_abi_defects_rejected": 2,
+    "reversed_children_prefixes_failed": 4,
+    "repeated_programs_and_receipt_identical": true,
+    "protected_queue_program_and_decision_identical": true,
+    "targeted_regressions_passed": 8,
+    "runtime_model_calls": 0,
+    "exercised_tree_behaviors": [
+      "B1",
+      "B2",
+      "B8"
+    ],
+    "uncovered_tree_behaviors": [
+      "B3",
+      "B4",
+      "B5",
+      "B6",
+      "B7"
+    ]
+  },
+  "evidence_indexes": {
+    "files": {
+      "name": "evidence.sha256",
+      "sha256": "535edd41f4502e3f59bc42845076dceb0ce4d11d7da1bc3e36ddfb6f9d8700ca"
+    },
+    "inputs": {
+      "name": "inputs.sha256",
+      "sha256": "25de1872aad27aaf34dd77f405824116316cc4ad069c08ba1f464f36b8b84a6a"
+    },
+    "implementation": {
+      "name": "implementation.sha256",
+      "sha256": "d4f7ededae93b87207ad564b452b4eecd9dadf2fdb92200568de221f5e179766"
+    },
+    "trial": {
+      "name": "first/receipt.json",
+      "sha256": "0b8cc0f15e2ce9663e0ea4c243a926b477c3fd8e039e1aec81e4a4016028a7a5"
+    },
+    "repeat": {
+      "name": "repeat/receipt.json",
+      "sha256": "0b8cc0f15e2ce9663e0ea4c243a926b477c3fd8e039e1aec81e4a4016028a7a5"
+    },
+    "tree": {
+      "name": "first/tree/manifest.json",
+      "sha256": "32a7cecf2000acc9dd6972a2187d9901bf5edb8512183a68f718a35cf686f89c"
+    },
+    "credits": {
+      "name": "first/credits/manifest.json",
+      "sha256": "b62a2ef7a9068b0ee0dfafe2f5f46bc499cbce55e8d91baadd026b669fdf1259"
+    },
+    "wrong_result": {
+      "name": "first/wrong-result/compile.log",
+      "sha256": "4d7191fce0033f45eebb527c3d8cfcdd3794be1bf53289853c1d91dc9bd48a29"
+    },
+    "wrong_constness": {
+      "name": "first/wrong-const/compile.log",
+      "sha256": "0050e459783b97b303a53faaace8d2d93ff41358438294ff2e8971abae422c2d"
+    },
+    "protected_queue": {
+      "name": "protected-queue/decision.json",
+      "sha256": "231f9fdccf04093a36c125197f8f49a8bb1a618f623d63ba8c2534731af2193d"
+    },
+    "regressions": {
+      "name": "ctest.log",
+      "sha256": "047ff9b82879a2e409c85af8178146d69134f8c7398bcb8a2ee13e20728fb3e5"
+    }
+  },
+  "scope": "C++20 adapters generated from supplied binding plans and compiled against hand-authored fixture providers. Typed JSON over the existing state file I/O layer. Development evidence for typed invocation, separate from provider selection, full CLI delivery and held-out acceptance."
+}

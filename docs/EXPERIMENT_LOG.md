@@ -1160,3 +1160,7 @@ Five transcripts were frozen before the reference was written. The C++20 referen
 ### V5 H4 Stage 4 tiling-tree construction baseline
 
 The ordinary CLI rejected the application goal at decoder admission. Its behavior decoder also refused recursive state and the split effect on a flat topology. The H2 search rejected the event count and separately refused the split and layout signatures. Both positive controls built. The tiling goal reached no provider search or executable check. Eight regressions passed. [Results](V5_RECONCILIATION.md#h4-stage-4-tiling-tree-construction-baseline)
+
+### V5 H4 Stage 4 typed state event bindings
+
+One adapter generator built the portable tree slice and credit ledger from supplied bindings. All 23 frozen prefix commands, ten wire-level events and six ledger events matched. The compiler rejected two incompatible bindings and the layout checker caught reversed children. The receipt retains five uncovered tree behaviors. Repeat builds and the prior queue reproduced, and all eight targeted regressions passed. [Results and replay](V5_RECONCILIATION.md#h4-stage-4-typed-state-event-bindings)
