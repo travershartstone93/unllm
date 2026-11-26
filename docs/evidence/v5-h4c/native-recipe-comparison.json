@@ -1,0 +1,303 @@
+{
+  "schema": "unllm.h4c-native-recipe-comparison/1",
+  "implementation_revision": "53715ae2d3e108eae11b57a4d14c57ea52a50773",
+  "run_relative_to_corpus": "experiments/v5-h4c-recipe-transfer-zdUNIfoA",
+  "evidence_manifest_sha256": "3e0fddd4f3c2e617cd544fea90e7ad7cc4fb7c3e22aa8aff07a47ecef454f842",
+  "independent_score_relative_to_corpus": "experiments/v5-h4c-transfer-eval-mzHGaDSPgz/score.json",
+  "independent_score_sha256": "3d9c64f11bcb0757693cc7c010f5f14c89e480b5c5265774a9354aa73ee91ea5",
+  "pins": {
+    "builder": "6cf3c6c23aa93183f11b7c9014aa7bc887663b90344774463d14a7b4d48bbd18",
+    "study": "4887499df7b815bbfc119ccac6df5a503b930629ac240a224b1f03cf211c2c20",
+    "proposals": "8fdc08dc282ab18dc48e8cf2131ec75611da9d5d42bd73d7b26e2f35fc76bd55",
+    "adapter": "4fa6ede24272c42bdf561b178e769eeb488a2a4ffd326be2bd41cd738154dce4",
+    "private_suite": "372b88aab02f51e593637059e07a2a3b7c88ee7444d3938e93b2abf5acd78987",
+    "freeze_receipt": "9bf12edaa7eb37b8dfe08cae12ffcd1ff837476c144bc7aaf8e23a9916e088c4"
+  },
+  "design": {
+    "positive_tasks": 4,
+    "consumer_families": 2,
+    "negative_controls": 1,
+    "visits_limit_per_task_arm": 16384,
+    "example_limit_per_task_arm": 32768,
+    "build_limit_per_task_arm": 1,
+    "deadline_ms_per_task_arm": 120000,
+    "cold_construction": "Each task-arm invocation starts a separate native process with a fresh writable job directory. The second round rotates arm order. Filesystem page cache was shared and wall times are host measurements."
+  },
+  "first": [
+    {
+      "arm": "recipes",
+      "positive_tasks": 4,
+      "accepted_tasks": 3,
+      "built_positives": 4,
+      "incorrect_programs": 1,
+      "unresolved_positive_tasks": 0,
+      "negative_controls": 1,
+      "correct_refusals": 1,
+      "valid_passed": 338,
+      "valid_executed": 339,
+      "overflow_passed": 88,
+      "overflow_executed": 88,
+      "examples_replayed": 32,
+      "examples_replay_passed": 32,
+      "visits": 11505,
+      "example_evaluations": 11635,
+      "build_attempts": 4,
+      "search_ms": 1009.8947519999999,
+      "compile_ms": 7857.177457000001,
+      "elapsed_ms": 8936.303381,
+      "runtime_model_calls": 0,
+      "grammar_terms": [
+        1204
+      ],
+      "promoted_terms": [
+        2
+      ],
+      "family_counts": {
+        "final_scalar": {
+          "accepted": 1,
+          "tasks": 2
+        },
+        "exclusive_prefix": {
+          "accepted": 2,
+          "tasks": 2
+        }
+      }
+    },
+    {
+      "arm": "stock",
+      "positive_tasks": 4,
+      "accepted_tasks": 0,
+      "built_positives": 0,
+      "incorrect_programs": 0,
+      "unresolved_positive_tasks": 4,
+      "negative_controls": 1,
+      "correct_refusals": 1,
+      "valid_passed": 0,
+      "valid_executed": 0,
+      "overflow_passed": 0,
+      "overflow_executed": 0,
+      "examples_replayed": 0,
+      "examples_replay_passed": 0,
+      "visits": 5966,
+      "example_evaluations": 6451,
+      "build_attempts": 0,
+      "search_ms": 598.147656,
+      "compile_ms": 0,
+      "elapsed_ms": 621.395953,
+      "runtime_model_calls": 0,
+      "grammar_terms": [
+        0
+      ],
+      "promoted_terms": [
+        0
+      ],
+      "family_counts": {
+        "final_scalar": {
+          "accepted": 0,
+          "tasks": 2
+        },
+        "exclusive_prefix": {
+          "accepted": 0,
+          "tasks": 2
+        }
+      }
+    },
+    {
+      "arm": "task-local",
+      "positive_tasks": 4,
+      "accepted_tasks": 3,
+      "built_positives": 4,
+      "incorrect_programs": 1,
+      "unresolved_positive_tasks": 0,
+      "negative_controls": 1,
+      "correct_refusals": 1,
+      "valid_passed": 338,
+      "valid_executed": 339,
+      "overflow_passed": 88,
+      "overflow_executed": 88,
+      "examples_replayed": 32,
+      "examples_replay_passed": 32,
+      "visits": 11451,
+      "example_evaluations": 11572,
+      "build_attempts": 4,
+      "search_ms": 1124.558398,
+      "compile_ms": 9007.750915,
+      "elapsed_ms": 10168.637821999999,
+      "runtime_model_calls": 0,
+      "grammar_terms": [
+        1204
+      ],
+      "promoted_terms": [
+        0
+      ],
+      "family_counts": {
+        "final_scalar": {
+          "accepted": 1,
+          "tasks": 2
+        },
+        "exclusive_prefix": {
+          "accepted": 2,
+          "tasks": 2
+        }
+      }
+    }
+  ],
+  "repeat": [
+    {
+      "arm": "recipes",
+      "positive_tasks": 4,
+      "accepted_tasks": 3,
+      "built_positives": 4,
+      "incorrect_programs": 1,
+      "unresolved_positive_tasks": 0,
+      "negative_controls": 1,
+      "correct_refusals": 1,
+      "valid_passed": 338,
+      "valid_executed": 339,
+      "overflow_passed": 88,
+      "overflow_executed": 88,
+      "examples_replayed": 32,
+      "examples_replay_passed": 32,
+      "visits": 11505,
+      "example_evaluations": 11635,
+      "build_attempts": 4,
+      "search_ms": 281.90451499999995,
+      "compile_ms": 2670.115208,
+      "elapsed_ms": 2975.807364,
+      "runtime_model_calls": 0,
+      "grammar_terms": [
+        1204
+      ],
+      "promoted_terms": [
+        2
+      ],
+      "family_counts": {
+        "final_scalar": {
+          "accepted": 1,
+          "tasks": 2
+        },
+        "exclusive_prefix": {
+          "accepted": 2,
+          "tasks": 2
+        }
+      }
+    },
+    {
+      "arm": "stock",
+      "positive_tasks": 4,
+      "accepted_tasks": 0,
+      "built_positives": 0,
+      "incorrect_programs": 0,
+      "unresolved_positive_tasks": 4,
+      "negative_controls": 1,
+      "correct_refusals": 1,
+      "valid_passed": 0,
+      "valid_executed": 0,
+      "overflow_passed": 0,
+      "overflow_executed": 0,
+      "examples_replayed": 0,
+      "examples_replay_passed": 0,
+      "visits": 5966,
+      "example_evaluations": 6451,
+      "build_attempts": 0,
+      "search_ms": 142.30516699999998,
+      "compile_ms": 0,
+      "elapsed_ms": 148.97979,
+      "runtime_model_calls": 0,
+      "grammar_terms": [
+        0
+      ],
+      "promoted_terms": [
+        0
+      ],
+      "family_counts": {
+        "final_scalar": {
+          "accepted": 0,
+          "tasks": 2
+        },
+        "exclusive_prefix": {
+          "accepted": 0,
+          "tasks": 2
+        }
+      }
+    },
+    {
+      "arm": "task-local",
+      "positive_tasks": 4,
+      "accepted_tasks": 3,
+      "built_positives": 4,
+      "incorrect_programs": 1,
+      "unresolved_positive_tasks": 0,
+      "negative_controls": 1,
+      "correct_refusals": 1,
+      "valid_passed": 338,
+      "valid_executed": 339,
+      "overflow_passed": 88,
+      "overflow_executed": 88,
+      "examples_replayed": 32,
+      "examples_replay_passed": 32,
+      "visits": 11451,
+      "example_evaluations": 11572,
+      "build_attempts": 4,
+      "search_ms": 309.13928500000003,
+      "compile_ms": 2635.766052,
+      "elapsed_ms": 2954.42964,
+      "runtime_model_calls": 0,
+      "grammar_terms": [
+        1204
+      ],
+      "promoted_terms": [
+        0
+      ],
+      "family_counts": {
+        "final_scalar": {
+          "accepted": 1,
+          "tasks": 2
+        },
+        "exclusive_prefix": {
+          "accepted": 2,
+          "tasks": 2
+        }
+      }
+    }
+  ],
+  "determinism": {
+    "task_arm_pairs": 15,
+    "all_matched_after_excluding_timing": true,
+    "search_and_run_reports_compared": true,
+    "ir_source_and_executable_artifacts_compared": true,
+    "every_built_binary_independently_rescored_both_rounds": true,
+    "per_task_contract_pin_matched_across_all_arms_and_repeats": true
+  },
+  "composition_arm_comparison": {
+    "first_built_tasks": 4,
+    "identical_first_ir_sha256": 4,
+    "identical_first_executable_bytes": 4,
+    "additional_recipe_accepted_tasks": 0,
+    "additional_recipe_visits": 54,
+    "additional_recipe_example_evaluations": 63
+  },
+  "missed_behavior": {
+    "affected_positive_tasks": 1,
+    "affected_first_arms": 2,
+    "observed": "The common binary signaled checked overflow on a valid in-range arithmetic case. This is a value-boundary mismatch.",
+    "full_shared_grammar_representability": "unknown",
+    "repairs_or_reselection": 0
+  },
+  "public_controls": {
+    "offline_discovery_wall_ms": 32,
+    "proposal_repeat_identical": true,
+    "training_projection_reproduced": true,
+    "wrong_proposal_packages_rejected": 5,
+    "empty_shortlist_matches_task_local": true,
+    "protected_ctests_passed": 4
+  },
+  "scope": "The matched native arms kept the same 1204 element terms. The proposal package only reordered two terms learned from the training projection. Stitch was not exercised.",
+  "outcome": "No increase in independently accepted tasks over task-local composition. Keep recipe ordering experimental.",
+  "replay": [
+    "Build v5-recipe-training and v5-recipe-transfer at implementation_revision, or check the retained pinned tools.",
+    "Reproduce proposals with v5-recipe-training propose, from the pinned public training sources and the training freeze receipt.",
+    "Stock and task-local syntax is BUILDER ARM ADAPTER ADAPTER_SHA256 CONTRACT NEW_DIR. Add PROPOSALS PROPOSALS_SHA256 after NEW_DIR for recipes.",
+    "Track E owns the frozen goals and private oracles. Omit timings when comparing repeat reports."
+  ]
+}
