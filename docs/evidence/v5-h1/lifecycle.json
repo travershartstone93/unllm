@@ -1,0 +1,36 @@
+{
+  "schema": "unllm.h1-lifecycle-transfer/1",
+  "scope": "Independent main-project development trace of a retained keyed latch, relative to the miner qualification. State is local to one adapter call.",
+  "raw": "v5-h1-fingerprints-4PgG6aKZ",
+  "raw_receipt_list_sha256": "db09a5db3e93069c8c15602b698bfec1c36bfb8cf45dc1992bd4ef8290353d9a",
+  "staged": "17bbe1a56752404741e4c7c079c87f1ab20b10fe2d97963d1e6f49c6b7e4642e",
+  "pinned_files": 1195,
+  "enriched_providers": 3,
+  "miner_evidence_sha256": "9a0b6fe45c4355307348e388360b51256150dfe2920b33a50a4cef212da0765d",
+  "development_fixture": "0c2e8c9eb0c58a0bf45e3430e98e06dd79d12c292e54e23069a76d5d07318452",
+  "selected": "threshold_keys",
+  "required_observed": [
+    "postconditions",
+    "invariants",
+    "state_protocol"
+  ],
+  "prefixes": 13,
+  "invocations_per_prefix": 2,
+  "all_traces_equal_to_reference": true,
+  "reference_and_projected_binary_equal": true,
+  "program": "4ce3072ee4200135e84c32d25689dc51bf2175a0724de29842624cd2bcd1c090",
+  "concurrency_candidates": 0,
+  "unknown_protocol_build_exit": 2,
+  "reference_mutant_first_failed_prefix": {
+    "shared_key": 3,
+    "sticky_receiver": 2
+  },
+  "protected_controls": {
+    "prior_transfers_with_identical_binary": 2,
+    "prerequisites": 10,
+    "example_to_program": 12,
+    "wrong_substitutions_rejected": 132,
+    "evidence_controls": 8,
+    "projection_pin": "682eb43655ddd5d81fc849abf5366f89392aed7c278133bbf6b6eb001774e913"
+  }
+}

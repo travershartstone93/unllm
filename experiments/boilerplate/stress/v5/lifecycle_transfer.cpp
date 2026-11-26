@@ -16,7 +16,8 @@ int main(int argc, char **argv) try {
   check(fs::create_directory(dir), "Use a fresh directory");
   auto pool = mode == "projected"
                   ? Json::parse(run({bin / "v5-contract-lookup", pkg, argv[2],
-                                     "rows", "strings", "postconditions"}))
+                                     "rows", "strings", "postconditions",
+                                     "invariants", "state_protocol"}))
                   : Json::parse(read_file(
                         bundle / "providers/contracts.json"))["providers"];
   auto candidates = Json::array();
