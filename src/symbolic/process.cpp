@@ -129,7 +129,7 @@ void Process::pump(Deadline deadline, bool writable, int poll_limit_ms) {
                     .count();
   if (remain <= 0) {
     stop();
-    throw ResourceLimit("Child process deadline exceeded");
+    throw ProcessDeadlineExceeded("Child process deadline exceeded");
   }
   pollfd fds[] = {{output_, POLLIN, 0},
                   {error_, POLLIN, 0},
@@ -164,7 +164,7 @@ void Process::write(const std::string &data, Deadline deadline) {
     }
     if (std::chrono::steady_clock::now() >= deadline) {
       stop();
-      throw ResourceLimit("Child input deadline exceeded");
+      throw ProcessDeadlineExceeded("Child input deadline exceeded");
     }
   }
 }
@@ -210,7 +210,7 @@ ProcessResult Process::finish(Deadline deadline, bool (*cancelled)()) {
     }
     if (std::chrono::steady_clock::now() >= deadline) {
       stop();
-      throw ResourceLimit("Child exit deadline exceeded");
+      throw ProcessDeadlineExceeded("Child exit deadline exceeded");
     }
     std::this_thread::sleep_for(std::chrono::milliseconds(2));
   }

@@ -18,6 +18,12 @@ struct ObjectBuildFailure : std::runtime_error {
       : std::runtime_error(diagnostic), exit_code(code),
         inputs_sha256(input_pin) {}
 };
+struct ObjectBuildDeadline : ProcessDeadlineExceeded {
+  const std::string inputs_sha256;
+  ObjectBuildDeadline(const std::string &diagnostic,
+                      const std::string &input_pin)
+      : ProcessDeadlineExceeded(diagnostic), inputs_sha256(input_pin) {}
+};
 using CompileRunner = std::function<ProcessResult(Args, const fs::path &)>;
 
 inline std::set<std::string> dependency_paths(const std::string &depfile,
@@ -142,6 +148,9 @@ inline Json materialize_object(const Build &build, const ObjectUnit &unit,
   try {
     result = run_compiler ? run_compiler(std::move(command), build.dir)
                           : Process(command, build.dir).finish(after_ms(60000));
+  } catch (const ProcessDeadlineExceeded &error) {
+    fs::remove(build.dir / pending);
+    throw ObjectBuildDeadline(error.what(), key);
   } catch (const ProcessCancelled &) {
     fs::remove(build.dir / pending);
     throw;

@@ -2,6 +2,7 @@
   "version": 1,
   "revision": "shared-header-capacity-trim",
   "compile_accounting": "reserve-before-compile",
+  "compile_timeout_ms": 60000,
   "max_verification_attempts": 2,
   "identical_compile_failure_limit": 2
 }

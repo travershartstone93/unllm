@@ -50,19 +50,20 @@ void reap_compiler_children() {
 
 constexpr char gate_name[] = "cancellation-gate.hpp";
 
-ProcessResult compile_with_cancellation(Args args, const fs::path &directory,
-                                        bool hold_frontend) {
+ProcessResult compile_with_limits(Args args, const fs::path &directory,
+                                  int timeout_ms, bool hold_frontend) {
   if (hold_frontend) {
     check(::mkfifo((directory / gate_name).c_str(), 0600) == 0,
           "Cannot create compiler fixture gate");
     args.insert(args.end(), {"-include", gate_name});
   }
   try {
+    const auto deadline = after_ms(timeout_ms);
     Process compiler(args, directory);
     if (hold_frontend)
       std::cout << "compiler " << compiler.pid() << '\n' << std::flush;
-    auto result = compiler.finish(after_ms(60000), cancelled);
-    check(!hold_frontend, "Compiler passed the cancellation fixture gate");
+    auto result = compiler.finish(deadline, cancelled);
+    check(!hold_frontend, "Compiler passed the interruption fixture gate");
     return result;
   } catch (...) {
     if (hold_frontend)
@@ -78,7 +79,7 @@ struct Launch {
 
 Json job_request(const Launch &launch, const Project &project,
                  const Build &build, const std::string &rule_bytes, int limit,
-                 int failure_limit) {
+                 int failure_limit, int timeout_ms) {
   auto request = Json::object(), sources = Json::object(),
        units = Json::array();
   for (auto [file, _] : project.file_pins.members())
@@ -99,6 +100,7 @@ Json job_request(const Launch &launch, const Project &project,
   request.set("environment_sha256", Json::string(digest(project.environment)));
   request.set("attempt_limit", Json::number(limit));
   request.set("identical_compile_failure_limit", Json::number(failure_limit));
+  request.set("compile_timeout_ms", Json::number(timeout_ms));
   request.set("sources", sources);
   request.set("units", units);
   return request;
@@ -122,6 +124,8 @@ void worker(const Launch &launch, const fs::path &job_dir, int limit,
   const auto failure_limit = rules["identical_compile_failure_limit"].integer();
   check(failure_limit >= 1 && failure_limit <= 8,
         "Invalid repeated compile failure limit");
+  const auto timeout_ms = rules["compile_timeout_ms"].integer();
+  check(timeout_ms >= 1 && timeout_ms <= 60000, "Invalid compiler deadline");
   if (checkpoint_pin.empty()) {
     const auto revision = rules["revision"].text();
     check(rules["version"].integer() == 1 &&
@@ -143,7 +147,8 @@ void worker(const Launch &launch, const fs::path &job_dir, int limit,
   }
   Build build{staged, project.modules, {}};
   auto request = job_request(launch, project, build, rule_bytes, limit,
-                             static_cast<int>(failure_limit));
+                             static_cast<int>(failure_limit),
+                             static_cast<int>(timeout_ms));
   ObjectJob job(job_dir, request, checkpoint_pin);
   auto actions = Json::object();
   try {
@@ -159,9 +164,9 @@ void worker(const Launch &launch, const fs::path &job_dir, int limit,
               pause_for_parent(pause);
           },
           [&](Args args, const fs::path &directory) {
-            return compile_with_cancellation(std::move(args), directory,
-                                             pause == "active-compile" &&
-                                                 unit.object == "step_1.o");
+            return compile_with_limits(
+                std::move(args), directory, static_cast<int>(timeout_ms),
+                pause == "active-compile" && unit.object == "step_1.o");
           });
       check(
           record["inputs_sha256"].text() ==
@@ -181,6 +186,14 @@ void worker(const Launch &launch, const fs::path &job_dir, int limit,
       pause_for_parent(pause);
     check_cancellation();
     job.verified(candidate);
+  } catch (const ObjectBuildDeadline &error) {
+    const auto unit = request["units"].at(build.objects.size());
+    check(error.inputs_sha256 == unit["inputs_sha256"].text(),
+          "Job inputs changed before the compile deadline");
+    reap_compiler_children();
+    flush_job_path(staged, true);
+    job.compile_timed_out(required_text(unit, "object"), error.inputs_sha256);
+    throw;
   } catch (const ProcessCancelled &) {
     reap_compiler_children();
     flush_job_path(staged, true);
@@ -423,14 +436,29 @@ void hold_active_frontend(const fs::path &gate_path, pid_t compiler,
 
 bool process_gone(pid_t pid) { return ::kill(pid, 0) == -1 && errno == ESRCH; }
 
-Json cancellation_trial(const Launch &launch, const fs::path &work) {
+Json interrupted_compile_trial(const Launch &launch, const fs::path &work,
+                               bool deadline_trial) {
   const auto project = admit(launch.origin, launch.pin);
-  check(fs::create_directory(work), "Use a fresh cancellation directory");
+  check(fs::create_directory(work),
+        "Use a fresh compiler interruption directory");
   const auto accepted = work / "accepted";
   build_generation(project, accepted, Revision::original);
   const auto previous = open_prior(accepted);
   const auto previous_binary = read_file(accepted / "program");
-  save(accepted / "user-notes.txt", "user-authored cancellation note\n");
+  const std::string user_note = deadline_trial
+                                    ? "user-authored deadline note\n"
+                                    : "user-authored cancellation note\n";
+  save(accepted / "user-notes.txt", user_note);
+
+  constexpr int timeout_ms = 5000;
+  const int limit = deadline_trial ? 7 : 6;
+  auto trial = launch;
+  if (deadline_trial) {
+    trial.rules = work / "deadline-rules.json";
+    auto rules = Json::parse(read_file(launch.rules));
+    rules.set("compile_timeout_ms", Json::number(timeout_ms));
+    save(trial.rules, canonical(rules));
+  }
 
   auto frontend_path = run({"c++", "-print-prog-name=cc1plus"});
   check(!frontend_path.empty() && frontend_path.back() == '\n',
@@ -438,45 +466,90 @@ Json cancellation_trial(const Launch &launch, const fs::path &work) {
   frontend_path.pop_back();
   const auto job = work / "job";
   const auto staged = job / "staged";
-  Process child(command(launch, job, 6, {}, "active-compile"));
-  const auto compiler = compiler_pid(child.line(after_ms(60000)));
-  check(compiler != child.pid(), "Worker and compiler groups coincide");
-  FrontendGate gate;
-  hold_active_frontend(staged / gate_name, compiler, frontend_path, gate);
-  const auto active = checkpoint(job);
-  check(active["status"].text() == "running" &&
-            active["attempts_spent"].integer() == 2 &&
-            active["objects"].size() == 1 &&
-            active["active_object"].text() == "step_1.o",
-        "Expected one completed object and one live compile reservation");
-  save(work / "active-checkpoint.json", canonical(active));
-  const auto unfinished = staged / "step_1.o.pending";
-  check(!fs::exists(unfinished), "Expected no object output at the input gate");
-  save(unfinished, "seeded incomplete object\n");
+  const std::string reason = deadline_trial ? "deadline" : "cancelled";
+  auto stop_compile = [&](const std::string &prefix, int spent,
+                          const std::string &pin = {}) {
+    Process child(command(trial, job, limit, pin, "active-compile"));
+    const auto compiler = compiler_pid(child.line(after_ms(60000)));
+    const auto observed = std::chrono::steady_clock::now();
+    check(compiler != child.pid(), "Worker and compiler groups coincide");
+    FrontendGate gate;
+    hold_active_frontend(staged / gate_name, compiler, frontend_path, gate);
+    const auto active = checkpoint(job);
+    check(active["status"].text() == "running" &&
+              active["attempts_spent"].integer() == spent &&
+              active["objects"].size() == 1 &&
+              active["active_object"].text() == "step_1.o",
+          "Expected one completed object and one live compile reservation");
+    save(work / (prefix + "active-checkpoint.json"), canonical(active));
+    const auto unfinished = staged / "step_1.o.pending";
+    check(!fs::exists(unfinished),
+          "Expected no object output at the input gate");
+    save(unfinished, "seeded incomplete object\n");
 
-  check(::kill(child.pid(), SIGTERM) == 0, "Cannot request cancellation");
-  const auto stopped = child.finish(after_ms(10000));
-  const auto saved = checkpoint(job);
-  check(stopped.exit_code == 4 && process_gone(compiler) &&
-            process_gone(gate.frontend) &&
-            saved["status"].text() == "cancelled" &&
-            saved["attempts_spent"].integer() == 2 &&
-            saved["cancelled_object"].text() == "step_1.o" &&
-            saved["active_object"].null() && saved["objects"].size() == 1 &&
-            !saved["objects"].contains("step_1.o") && !fs::exists(unfinished) &&
-            !fs::exists(staged / "step_1.o") &&
-            !fs::exists(staged / gate_name) && !fs::exists(job / "candidate-1"),
-        "Cancellation did not stop the compiler or seal the staged state: " +
-            stopped.err);
-  save(work / "cancelled-checkpoint.json", canonical(saved));
-  save(work / "worker-cancelled.stderr", stopped.err);
+    if (!deadline_trial)
+      check(::kill(child.pid(), SIGTERM) == 0, "Cannot request cancellation");
+    const auto stopped = child.finish(after_ms(10000));
+    const auto saved = checkpoint(job);
+    check(stopped.exit_code == (deadline_trial ? 6 : 4) &&
+              process_gone(compiler) && process_gone(gate.frontend) &&
+              saved["attempts_spent"].integer() == spent &&
+              saved["active_object"].null() && saved["objects"].size() == 1 &&
+              !saved["objects"].contains("step_1.o") &&
+              !fs::exists(unfinished) && !fs::exists(staged / "step_1.o") &&
+              !fs::exists(staged / gate_name) &&
+              !fs::exists(job / "candidate-1"),
+          "Compiler interruption did not stop the process or seal the staged "
+          "state: " +
+              stopped.err);
+    if (deadline_trial) {
+      const auto event = saved["last_compile_timeout"];
+      check(saved["status"].text() == "paused" &&
+                saved["stop_reason"].text() == "compile_deadline" &&
+                saved["compile_failure"].null() &&
+                event["object"].text() == "step_1.o" &&
+                event["inputs_sha256"].text() ==
+                    saved["request"]["units"].at(1)["inputs_sha256"].text() &&
+                event["attempt"].integer() == spent &&
+                event["timeout_ms"].integer() == timeout_ms,
+            "A compiler deadline was recorded as a compiler diagnostic");
+      const auto wall_ms =
+          std::chrono::duration_cast<std::chrono::milliseconds>(
+              std::chrono::steady_clock::now() - observed)
+              .count();
+      save(work / (prefix + "observed-ms.txt"), std::to_string(wall_ms) + "\n");
+    } else {
+      check(saved["status"].text() == "cancelled" &&
+                saved["cancelled_object"].text() == "step_1.o",
+            "Worker did not save a cancelled checkpoint");
+    }
+    save(work / (prefix + reason + "-checkpoint.json"), canonical(saved));
+    save(work / (prefix + "worker-" + reason + ".stderr"), stopped.err);
+    return saved;
+  };
+  const auto first = stop_compile("", 2);
+  if (deadline_trial) {
+    auto changed = trial;
+    changed.rules = work / "changed-deadline-rules.json";
+    auto rule = Json::parse(read_file(trial.rules));
+    rule.set("compile_timeout_ms", Json::number(timeout_ms + 1000));
+    save(changed.rules, canonical(rule));
+    expect_refusal(command(changed, job, limit, checkpoint_pin(job)), job,
+                   "Checkpoint inputs or rules are incompatible");
+    stop_compile("repeat-", 3, checkpoint_pin(job));
+  }
 
-  run(command(launch, job, 6, checkpoint_pin(job)));
+  run(command(trial, job, limit, checkpoint_pin(job)));
   const auto finished = checkpoint(job);
   check(finished["status"].text() == "verified" &&
-            finished["attempts_spent"].integer() == 6 &&
+            finished["attempts_spent"].integer() == limit &&
             finished["verification_attempts"].integer() == 1,
-        "Resume lost the cancelled attempt or failed to verify");
+        "Resume lost a charged attempt or failed to verify");
+  if (deadline_trial)
+    check(
+        finished["compile_failure"].null() && finished["stop_reason"].null() &&
+            finished["last_compile_timeout"]["attempt"].integer() == 3,
+        "Successful resume lost the timeout record or retained a stop reason");
   const auto publish = job / required_text(finished, "verified_candidate");
   const auto actions = Json::parse(read_file(publish / "actions.json"));
   check_compiled(actions,
@@ -487,16 +560,24 @@ Json cancellation_trial(const Launch &launch, const fs::path &work) {
   check(previous_binary == read_file(accepted / "program") &&
             canonical(previous.manifest) ==
                 read_file(accepted / "manifest.json") &&
-            read_file(accepted / "user-notes.txt") ==
-                "user-authored cancellation note\n",
-        "Cancellation or resume changed the accepted generation");
+            read_file(accepted / "user-notes.txt") == user_note,
+        "Compiler interruption or resume changed the accepted generation");
 
   auto receipt = Json::object();
-  receipt.set("signal", Json::number(SIGTERM));
-  receipt.set("worker_exit", Json::number(stopped.exit_code));
+  if (deadline_trial) {
+    receipt.set("compile_timeout_ms", Json::number(timeout_ms));
+    receipt.set("deadlines", Json::number(2));
+    receipt.set("attempts_at_first_deadline", first["attempts_spent"]);
+    receipt.set("last_compile_timeout", finished["last_compile_timeout"]);
+    receipt.set("changed_deadline_refused", Json::boolean(true));
+    receipt.set("compile_diagnostic_counter_untouched", Json::boolean(true));
+  } else {
+    receipt.set("signal", Json::number(SIGTERM));
+    receipt.set("attempts_at_cancel", first["attempts_spent"]);
+  }
+  receipt.set("worker_exit", Json::number(deadline_trial ? 6 : 4));
   receipt.set("owned_gcc_driver_and_frontend_reaped", Json::boolean(true));
   receipt.set("seeded_incomplete_object_discarded", Json::boolean(true));
-  receipt.set("attempts_at_cancel", saved["attempts_spent"]);
   receipt.set("total_attempts", finished["attempts_spent"]);
   receipt.set("resumed_actions", actions);
   receipt.set("manifest_sha256", finished["verified_manifest_sha256"]);
@@ -641,26 +722,35 @@ int main(int argc, char **argv) try {
       argc == 5 && std::string_view(argv[1]) == "--cancel-trial";
   const bool failure_trial =
       argc == 5 && std::string_view(argv[1]) == "--no-progress-trial";
-  if (cancel_trial || failure_trial) {
+  const bool deadline_trial =
+      argc == 5 && std::string_view(argv[1]) == "--deadline-trial";
+  if (cancel_trial || failure_trial || deadline_trial) {
     --argc;
     ++argv;
   }
-  check(argc == 4, "Usage: v5-resume-trial "
-                   "[--cancel-trial|--no-progress-trial] H3_INPUT_DIR "
-                   "RECEIPT_SHA NEW_DIRECTORY");
+  check(argc == 4,
+        "Usage: v5-resume-trial "
+        "[--cancel-trial|--deadline-trial|--no-progress-trial] H3_INPUT_DIR "
+        "RECEIPT_SHA NEW_DIRECTORY");
   const Launch launch{
       fs::canonical(argv[1]),
       fs::path(UNLLM_SOURCE_DIR) /
           "experiments/boilerplate/stress/v5/h3a_checkpoint_rules.json",
       fs::canonical("/proc/self/exe"), argv[2]};
   const auto work = fs::absolute(argv[3]);
-  const auto receipt = failure_trial  ? no_progress_trial(launch, work)
-                       : cancel_trial ? cancellation_trial(launch, work)
-                                      : run_trial(launch, work);
+  const auto receipt =
+      failure_trial ? no_progress_trial(launch, work)
+      : (cancel_trial || deadline_trial)
+          ? interrupted_compile_trial(launch, work, deadline_trial)
+          : run_trial(launch, work);
   save(work / "receipt.json", canonical(receipt));
   if (failure_trial)
     std::cout << "Blocked the job after two identical compiler diagnostics. "
                  "Accepted build and attempt accounting remained intact.\n";
+  else if (deadline_trial)
+    std::cout
+        << "Two compiler deadlines paused the job. Both charges survived, "
+           "and the resumed build matched clean output.\n";
   else if (cancel_trial)
     std::cout
         << "Cancelled a live GCC driver and frontend, retained the charge, "
@@ -672,6 +762,9 @@ int main(int argc, char **argv) try {
            "in-flight "
            "charge survived.\n";
   return 0;
+} catch (const ObjectBuildDeadline &error) {
+  std::cerr << error.what() << '\n';
+  return 6;
 } catch (const BuildNoProgress &error) {
   std::cerr << error.what() << '\n';
   return 5;

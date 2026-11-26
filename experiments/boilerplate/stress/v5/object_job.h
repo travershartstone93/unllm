@@ -48,7 +48,9 @@ inline Json resumable_checkpoint(const fs::path &directory,
   if (status == "blocked")
     throw BuildNoProgress(
         "Build checkpoint blocked by a repeated compiler diagnostic");
-  check(status == "running" || status == "cancelled",
+  check(status == "running" || status == "cancelled" ||
+            (status == "paused" &&
+             state["stop_reason"].text() == "compile_deadline"),
         "Job checkpoint is not resumable");
   return state;
 }
@@ -79,7 +81,9 @@ public:
                 state["objects"].size() <= static_cast<std::size_t>(spent) &&
                 verifies >= 0 && verifies <= 2,
             "Invalid checkpoint counters");
-      if (state["status"].text() == "cancelled") {
+      if (state["status"].text() != "running") {
+        if (state["status"].text() == "paused")
+          state.set("stop_reason", Json());
         state.set("status", Json::string("running"));
         persist();
       }
@@ -92,6 +96,22 @@ public:
     state.set("cancelled_object", state["active_object"]);
     state.set("active_object", Json());
     state.set("status", Json::string("cancelled"));
+    persist();
+  }
+
+  void compile_timed_out(const std::string &object,
+                         const std::string &inputs_pin) {
+    check(state["active_object"].text() == object,
+          "Compiler deadline has no reserved object");
+    auto event = Json::object();
+    event.set("object", Json::string(object));
+    event.set("inputs_sha256", Json::string(inputs_pin));
+    event.set("attempt", state["attempts_spent"]);
+    event.set("timeout_ms", state["request"]["compile_timeout_ms"]);
+    state.set("last_compile_timeout", event);
+    state.set("active_object", Json());
+    state.set("status", Json::string("paused"));
+    state.set("stop_reason", Json::string("compile_deadline"));
     persist();
   }
 
