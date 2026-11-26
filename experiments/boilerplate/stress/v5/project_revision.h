@@ -1,5 +1,6 @@
 #pragma once
 #include "object_job.h"
+#include <limits>
 
 namespace v5 {
 class ProjectRevisionStore {
@@ -10,20 +11,11 @@ public:
   }
 
   fs::path directory(const std::string &id) const {
-    check(id.size() == 64 &&
-              id.find_first_not_of("0123456789abcdef") == std::string::npos,
-          "Invalid project revision identifier");
+    require_digest(id, "Invalid project revision identifier");
     return root / "revisions" / id;
   }
 
-  std::string current() const {
-    if (!fs::exists(root / "current.json"))
-      return {};
-    const auto pointer = Json::parse(read_file(root / "current.json"));
-    check(pointer["schema"].text() == "unllm.project-current/1",
-          "Incompatible project pointer");
-    return required_text(pointer, "revision_sha256");
-  }
+  std::string current() const { return current_pointer().revision; }
 
   Json open(const std::string &id) const {
     const auto dir = directory(id);
@@ -32,22 +24,22 @@ public:
     return record;
   }
 
-  std::string publish(const fs::path &stage, const Json &record,
-                      const std::string &expected) {
+  std::string
+  publish(const fs::path &stage, const Json &record,
+          const std::string &expected,
+          const std::function<void(const std::string &)> &after_seal = {}) {
     JobLock lock(root);
-    require_current(expected);
+    const auto old = require_current(expected);
     check(record["parent_revision_sha256"].text() == expected &&
               stage.parent_path() == root / "staged" && fs::is_directory(stage),
           "Staged revision has incompatible provenance");
-    if (!expected.empty())
-      check(open(expected)["project_sha256"].text() ==
-                record["project_sha256"].text(),
-            "Staged revision belongs to a different project");
+    require_parent(record, expected);
     verify(stage, record);
     const auto bytes = canonical(record), id = sha256(bytes);
+    const auto intent = publication_intent(old, id);
+    const auto intent_pin = save_intent(intent);
     const auto final = directory(id);
     if (fs::exists(final)) {
-      // A verified generation may survive a stop before the pointer changes.
       open(id);
     } else {
       save(stage / "revision.json", bytes);
@@ -64,42 +56,164 @@ public:
         flush_job_path(*it, true);
       flush_job_path(stage, true);
       fs::rename(stage, final);
-      flush_job_path(final.parent_path(), true);
-      flush_job_path(stage.parent_path(), true);
     }
-    select(id);
+    sync_seal(final);
+    if (after_seal)
+      after_seal(intent_pin);
+    select(pointer_bytes(id, intent["generation"].integer()));
     return id;
+  }
+
+  bool resume_publication(const std::string &intent_pin) {
+    JobLock lock(root);
+    const auto intent = pinned_json(intent_path(intent_pin), intent_pin);
+    check(intent["schema"].text() == "unllm.project-publication/1" &&
+              intent["generation"].is_integer() &&
+              intent["generation"].integer() > 0 &&
+              intent["parent_revision_sha256"].is_string(),
+          "Incompatible publication intent");
+    const auto id = required_text(intent, "revision_sha256");
+    const auto parent = intent["parent_revision_sha256"].text();
+    const auto before = required_text(intent, "previous_pointer_sha256");
+    require_digest(before, "Invalid previous project pointer digest");
+    const auto generation = intent["generation"].integer();
+    const auto bytes = pointer_bytes(id, generation);
+    const auto old = current_pointer();
+    const bool already_active = old.sha256 == sha256(bytes);
+    check(already_active || (old.sha256 == before && old.revision == parent &&
+                             next_generation(old) == generation),
+          "Publication intent is stale");
+    const auto sealed = directory(id);
+    check(fs::is_directory(sealed),
+          "Verified publication candidate is not sealed");
+    const auto record = open(id);
+    check(record["parent_revision_sha256"].text() == parent,
+          "Publication intent refers to the wrong parent");
+    require_parent(record, parent);
+    if (already_active) {
+      flush_job_path(root, true);
+      return false;
+    }
+    sync_seal(sealed);
+    select(bytes);
+    return true;
   }
 
   std::string rollback(const std::string &expected) {
     JobLock lock(root);
-    require_current(expected);
+    const auto old = require_current(expected);
     const auto record = open(expected);
     const auto parent = required_text(record, "parent_revision_sha256");
     check(open(parent)["project_sha256"].text() ==
               record["project_sha256"].text(),
           "Rollback parent belongs to a different project");
-    select(parent);
+    select(pointer_bytes(parent, next_generation(old)));
     return parent;
   }
 
 private:
   fs::path root;
+  struct Pointer {
+    std::string revision, sha256;
+    std::int64_t generation = 0;
+  };
 
-  void require_current(const std::string &expected) const {
-    check(current() == expected,
-          "Current revision differs from the expected parent");
+  static void require_digest(const std::string &pin, const char *diagnostic) {
+    check(pin.size() == 64 &&
+              pin.find_first_not_of("0123456789abcdef") == std::string::npos,
+          diagnostic);
   }
 
-  void select(const std::string &id) {
+  Pointer current_pointer() const {
+    if (!fs::exists(root / "current.json"))
+      return {{}, sha256("")};
+    const auto bytes = read_file(root / "current.json");
+    const auto pointer = Json::parse(bytes);
+    check(pointer["schema"].text() == "unllm.project-current/1" &&
+              (!pointer.contains("generation") ||
+               (pointer["generation"].is_integer() &&
+                pointer["generation"].integer() > 0)),
+          "Incompatible project pointer");
+    auto id = required_text(pointer, "revision_sha256");
+    require_digest(id, "Invalid active project revision identifier");
+    return {std::move(id), sha256(bytes), pointer["generation"].integer()};
+  }
+
+  Pointer require_current(const std::string &expected) const {
+    const auto old = current_pointer();
+    check(old.revision == expected,
+          "Current revision differs from the expected parent");
+    return old;
+  }
+
+  static std::int64_t next_generation(const Pointer &old) {
+    check(old.generation < std::numeric_limits<std::int64_t>::max(),
+          "Project pointer generation is exhausted");
+    return old.generation + 1;
+  }
+
+  static std::string pointer_bytes(const std::string &id,
+                                   std::int64_t generation) {
     auto pointer = Json::object();
     pointer.set("schema", Json::string("unllm.project-current/1"));
     pointer.set("revision_sha256", Json::string(id));
-    const auto stage = root / "current.pending";
-    save(stage, canonical(pointer));
-    flush_job_path(stage);
-    fs::rename(stage, root / "current.json");
+    pointer.set("generation", Json::number(generation));
+    return canonical(pointer);
+  }
+
+  void require_parent(const Json &record, const std::string &parent) const {
+    const auto project = required_text(record, "project_sha256");
+    if (!parent.empty())
+      check(open(parent)["project_sha256"].text() == project,
+            "Staged revision belongs to a different project");
+  }
+
+  static Json publication_intent(const Pointer &old, const std::string &id) {
+    auto intent = Json::object();
+    intent.set("schema", Json::string("unllm.project-publication/1"));
+    intent.set("generation", Json::number(next_generation(old)));
+    intent.set("parent_revision_sha256", Json::string(old.revision));
+    intent.set("revision_sha256", Json::string(id));
+    intent.set("previous_pointer_sha256", Json::string(old.sha256));
+    return intent;
+  }
+
+  fs::path intent_path(const std::string &pin) const {
+    require_digest(pin, "Invalid publication intent digest");
+    return root / "publications" / (pin + ".json");
+  }
+
+  std::string save_intent(const Json &intent) const {
+    const auto bytes = canonical(intent), pin = sha256(bytes);
+    const auto target = intent_path(pin);
+    fs::create_directory(target.parent_path());
     flush_job_path(root, true);
+    if (fs::exists(target)) {
+      pinned_json(target, pin);
+      flush_job_path(target.parent_path(), true);
+    } else {
+      atomic_install(target, bytes);
+    }
+    return pin;
+  }
+
+  void sync_seal(const fs::path &sealed) const {
+    flush_job_path(sealed, true);
+    flush_job_path(sealed.parent_path(), true);
+    flush_job_path(root / "staged", true);
+  }
+
+  void select(const std::string &bytes) const {
+    atomic_install(root / "current.json", bytes);
+  }
+
+  static void atomic_install(const fs::path &target, const std::string &bytes) {
+    const auto stage =
+        target.parent_path() / (target.filename().string() + ".pending");
+    save(stage, bytes);
+    flush_job_path(stage);
+    fs::rename(stage, target);
+    flush_job_path(target.parent_path(), true);
   }
 
   static void verify(const fs::path &dir, const Json &record) {

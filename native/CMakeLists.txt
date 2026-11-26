@@ -607,6 +607,9 @@ add_executable(v5-incremental-trial EXCLUDE_FROM_ALL "${V5_DIR}/incremental_tria
 target_link_libraries(v5-incremental-trial PRIVATE v5-transfer-support)
 add_executable(v5-resume-trial EXCLUDE_FROM_ALL "${V5_DIR}/resume_trial.cpp")
 target_link_libraries(v5-resume-trial PRIVATE v5-transfer-support)
+add_executable(v5-publication-trial EXCLUDE_FROM_ALL "${V5_DIR}/publication_trial.cpp")
+target_compile_definitions(v5-publication-trial PRIVATE UNLLM_SOURCE_DIR="${UNLLM_ROOT}")
+target_link_libraries(v5-publication-trial PRIVATE v5-transfer-support)
 
 add_executable(v5-compose-state EXCLUDE_FROM_ALL "${V5_DIR}/compose_state.cpp")
 target_link_libraries(v5-compose-state PRIVATE v5-transfer-support)
