@@ -1,0 +1,57 @@
+{
+  "raw_run": "v5-h2-writers-7aAa58iF",
+  "followup_revision": "11aea4d3593cef3e2b6cd9442154b6e1ea2f3cf4",
+  "initial_ctest": {
+    "passed": 44,
+    "total": 45,
+    "log_sha256": "aeda3c29ffaf890dfaecda7a14c3632149a3ff7659e196238b4f32ebf3a4037c",
+    "exception": "native_grounding: known_reordered_coordination, ACE timeout while unpacking"
+  },
+  "unbound_isolated_retry": {
+    "passed": 0,
+    "total": 1,
+    "log_sha256": "d81f3a954a472786fddcaae2cabe9ba155cbc23b812f31a0655ddcfdc6579049"
+  },
+  "cpu_pinned_retry": {
+    "passed": 1,
+    "total": 1,
+    "logical_cpu": 2,
+    "log_sha256": "c3bc1c3cb75f7456362f97d8e50c91aae65718b082e41a2b726965d15e81275f"
+  },
+  "targeted_final_composition": {
+    "passed": 1,
+    "total": 1,
+    "log_sha256": "f20ba04986fcb9cb8a7edb9af8be6c816c0b7a4c53c323e919a0a4675a136583"
+  },
+  "catalog_growth": {
+    "prior_default": {
+      "status": "search_budget_exhausted",
+      "depth": 3,
+      "budget": 256,
+      "tried": 256,
+      "matches": 6,
+      "binary": null
+    },
+    "new_default": {
+      "status": "built",
+      "depth": 3,
+      "budget": 258,
+      "tried": 258,
+      "matches": 6,
+      "binary": "4d7b1dc4880d1c60dc6c7918b086a1ba1737087edee8ca7a0c5b7834bff3ec01"
+    },
+    "fixed_256": {
+      "status": "search_budget_exhausted",
+      "depth": 3,
+      "budget": 256,
+      "tried": 256,
+      "matches": 6,
+      "binary": null
+    },
+    "old_five_operator_depth_three_decision_identical": true,
+    "unchanged_depth_two_decisions_and_binaries": 2,
+    "small_pool_operators": 8,
+    "hard_cap": 584,
+    "independent_writer_experiment_depth": 2
+  }
+}

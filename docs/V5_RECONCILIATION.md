@@ -29,7 +29,7 @@ V5 governs both checkouts. The old grounded plan supplies regressions, discovere
 1. **H0/H1.** Keep the report baseline isolated. The first transfer below exercises staged compact lookup from the main project with typed ports, a required evidence-backed property, a missing-property control and a mismatched generation. Reuse the miner's schemas and existing planner/emitters.
 2. **H1, Track A.** The miner owns the approved registry-to-job pilot, scheduler recovery, broader qualification, and the H1a/H1b enrichment ledger. Main verifies the contract-to-provider join and independent transfer. Production activation needs its own review.
 3. **H5a/H5b foundation, Track B.** Freeze the general goal validator and guided decision interface on development families. Compare formal input, assisted interpretation and unaided fresh English separately. Track D shares the goal interface for future project revisions. Track E owns held-out scoring and oracle negatives.
-4. H2 has exercised programs that transform text and programs that maintain queue state across events. The next H2 construction case should require two cooperating components, with an initially plausible binding that cannot satisfy a prerequisite and a second binding that can. Keep the existing fixed-goal and physical-plan controls. H5a goal fidelity and H1b qualification continue in parallel. [Text program results](#h2-fixed-goal-composition-pilot) · [Stateful program results](#h2-conditional-calls-and-state-ownership) · [V5 exit gates](UNLLM_MASTER_PLAN_V5.md#8-implementation-milestones-and-exit-criteria)
+4. H2 now has fixed-goal evidence for text operations, guarded state with separate owners, and recovery from an incompatible file writer. The next Track C milestone is H2a. Compare fingerprint-assisted search and reuse of witnessed failures separately at equal search budgets. Use a fresh combination and retain exhaustive search as the reference. Include a changed goal or catalog where a previous rejection would be wrong. H5a goal fidelity and H1b qualification continue in parallel. [Text programs](#h2-fixed-goal-composition-pilot) · [Stateful programs](#h2-conditional-calls-and-state-ownership) · [Output prerequisites](#h2-output-prerequisites) · [V5 exit gates](UNLLM_MASTER_PLAN_V5.md#8-implementation-milestones-and-exit-criteria)
 
 ### H1 consumer result
 
@@ -270,3 +270,33 @@ build/native/v5-compose-state search "$run/runtime" "$runtime_pin" "$goal" "$run
 ```
 
 For an ambiguous goal the decision includes a question digest. To supply a clarification, run the same search in a new directory with `--answer reply.json`. The reply carries the exact `question_sha256` and one JSON `answer` for the final event. The original run, goal and examples remain independently replayable. Raw receipts live in `$CORPUS_ROOT/experiments/v5-h2-state-nAFpwSD7`.
+
+### H2 output prerequisites
+
+Two independently authored goals required a C++ file program to transform lines and save a JSON array of strings. The development goal kept the first occurrence of each line and reversed the result. The held-out goal dropped empty records and then collapsed consecutive repeats. The public examples supplied inputs and expected outputs. The builder searched 42 one- and two-operation sequences drawn from six qualified transformations and selected the correct order in both cases.
+
+Both programs passed 39/39 private file tests each. The independently supplied plans also passed 78/78. Eight intentionally incorrect programs failed private checks on operation order or file encoding. Six controls with correct behavior passed, including an alternative way of escaping JSON strings. Candidate binaries ran in isolated namespaces. The evaluator shared the host account with construction. [Independent scores and controls](evidence/v5-h2/writer-independent-score.json)
+
+| Output binding strategy | Programs delivered | Native file-planner calls per goal |
+|---|---:|---:|
+| Try only the intentionally preferred numeric writer | 0/2 | 1 |
+| Try the numeric writer, then the string writer | 2/2 | 2 |
+| Let the ordinary planner consider the available writers together | 2/2 | 1 |
+| Supply the independently chosen transform order and the compatible writer first | 2/2 | 1 |
+
+The numeric writer requires integers. Both programs produce strings and the admitted operations do not convert them to integers. A limited first attempt recorded the unresolved route and emitted no executable. The next attempt supplied the string writer to the same native planner, which found a complete route through the input reader and both transformations. All successful strategies produced identical binaries per goal. The default planner already solves this case in one call; the ranked mode remains experimental. Removing the input reader or the compatible writer prevented delivery. An independent Soufflé reachability check agreed with native planning on all 14 tested writer attempts. Repeating both searches reproduced the decision records and executables. A prior plain-text goal retained its historical executable digest. [Attempt records and comparisons](evidence/v5-h2/output-prerequisites.json)
+
+**Replay.** Build `v5-compose-lines` and `v5-composition-checks` and run the `v5_bounded_composition` CTest. The sixth qualifying transformation comes from catalog `brick-miner/v5-queue-XXAzBQty/stage/package` at `162704a6d532a566f4c9bef717a1700399bb25ec2db86b4e83f2cb4c05999cdf`. Set `pkg` to that package and `pin` to its digest. Use new output directories. The output preference and search settings were frozen before opening the held-out goal.
+
+```sh
+exp="$CORPUS_ROOT/experiments"
+trial="$exp/v5-h2-writers-7aAa58iF"
+public="$exp/v5-h2-format-public-s-eef3778f312a0547fc51d757"
+goal="$public/development/g-87ac4e8833aef08bf8.json"
+run=$(mktemp -d "$exp/h2-output-replay-XXXXXXXX")
+build/native/v5-compose-lines search "$pkg" "$pin" "$goal" "$run/ranked" --depth 2 --delivery "$trial/delivery.json"
+build/native/v5-compose-lines search "$pkg" "$pin" "$goal" "$run/joint" --depth 2 --delivery "$trial/unranked.json"
+cmp "$run/ranked/program" "$run/joint/program"
+```
+
+The follow-up catalog-growth control found that the default depth-three search had 258 sequences to check with six qualified operators. Its former 256-trial budget forced an abstention even after six candidate sequences matched. The pilot default now allows enough trials for the small frontier, from a minimum of 256 to the eight-operator, depth-three cap of 584. Explicit lower budgets still fail closed when exhausted. The two depth-two writer results and the old five-operator decision reproduced exactly. This change affected the pilot search budget after the independent transfer was scored. [Follow-up and regression receipts](evidence/v5-h2/writer-regression.json)

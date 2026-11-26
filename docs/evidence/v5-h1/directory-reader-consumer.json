@@ -1,0 +1,173 @@
+{
+  "milestone": "H1b detached recursive directory reader transfer",
+  "raw_run": "v5-directory-transfer-GcHwUSBp",
+  "parent": "162704a6d532a566f4c9bef717a1700399bb25ec2db86b4e83f2cb4c05999cdf",
+  "overlay": "76469d0a0b233b2f02ffb1923bc87b92b635e3d03e7083fe347d8cac14b2e680",
+  "overlay_files_checked": 15,
+  "raw_sql_contract_identity_checked": true,
+  "binding": {
+    "binding_sha256": "3410d998908644a4fb8c325105ed7ef8af8963bc160c545610e47b0015f81939",
+    "call": "bricks::tree",
+    "contract_sha256": "bc0472c75f207acb16ad1d98f0da2de2a4049f3972e41b290ec46ab2cd5e1907",
+    "effect": "recursive_files",
+    "header": "path_ops.hpp",
+    "header_sha256": "2e094684f4a73d1f97e8fe6f98ebe82037107ededc32bca91f17f6420cdffee6",
+    "key": {
+      "binding_id": "recursive_files",
+      "component_id": "x23",
+      "from": "in:inode/directory",
+      "to": "strings"
+    },
+    "logical_id": "506f0dd2b3caa0dbd445593974da8155670f843262d4af98d2dba12512b05ed2",
+    "qualification": "ordinary-emission-tested"
+  },
+  "goal": {
+    "input_type": "inode/directory",
+    "roles": [
+      {
+        "id": "r",
+        "content": "whole",
+        "multiple": false,
+        "output_type": "application/json",
+        "requirement": {
+          "operations": [
+            {
+              "outcome": "recursive_files",
+              "parameters": {}
+            },
+            {
+              "outcome": "extensions",
+              "parameters": {}
+            },
+            {
+              "outcome": "unique_lines",
+              "parameters": {}
+            },
+            {
+              "outcome": "sort_lines",
+              "parameters": {}
+            }
+          ],
+          "uncovered": []
+        }
+      }
+    ]
+  },
+  "fixture_commitment": "9e8772333cff2c66ba70e554fb8c9e24a10dea3b95cbaadec5201c31f993fdaf",
+  "cases": [
+    {
+      "id": "mixed",
+      "path": "root",
+      "expect": [
+        "",
+        ".CPP",
+        ".cpp",
+        ".gz",
+        ".txt"
+      ]
+    },
+    {
+      "id": "through-root-link",
+      "path": "alias",
+      "expect": [
+        "",
+        ".CPP",
+        ".cpp",
+        ".gz",
+        ".txt"
+      ]
+    },
+    {
+      "id": "nested-only",
+      "path": "only",
+      "expect": [
+        ".rs"
+      ]
+    },
+    {
+      "id": "empty-root",
+      "path": "empty",
+      "expect": []
+    },
+    {
+      "id": "regular-file-root",
+      "path": "root/NOTICE",
+      "exit": 1
+    },
+    {
+      "id": "broken-root-link",
+      "path": "dangling",
+      "exit": 1
+    }
+  ],
+  "source_tree": {
+    "directories": [
+      "root/sub/deep",
+      "only/sub",
+      "empty",
+      "outside"
+    ],
+    "regular_files": [
+      "root/NOTICE",
+      "root/a.txt",
+      "root/sub/repeat.txt",
+      "root/sub/deep/a.cpp",
+      "root/sub/deep/archive.tar.gz",
+      "root/sub/deep/.hidden",
+      "root/sub/deep/ß.CPP",
+      "only/sub/main.rs",
+      "outside/leak.zz"
+    ],
+    "links": {
+      "root/skip": "../outside",
+      "root/link.zz": "../outside/leak.zz",
+      "alias": "root",
+      "dangling": "missing"
+    },
+    "hard_link": {
+      "root/sub/hard.cpp": "root/a.txt"
+    },
+    "fifo": "root/sub/skipped.fifo"
+  },
+  "verified_plan": [
+    "op_0_recursive_files",
+    "op_1_extensions",
+    "op_2_unique_lines",
+    "op_3_sort_lines",
+    "write_texts"
+  ],
+  "selected_binary_sha256": "f606ac1bcb6d3a6b83d4d97effcdfe16b90490fd385530ef9ecf425d86365833",
+  "reader_removed": {
+    "gap": "No provider chain for requested outcomes: [{\"outcome\":\"recursive_files\",\"parameters\":{}},{\"outcome\":\"extensions\",\"parameters\":{}},{\"outcome\":\"unique_lines\",\"parameters\":{}},{\"outcome\":\"sort_lines\",\"parameters\":{}}]",
+    "providers": []
+  },
+  "shallow_control": {
+    "selected": [
+      "op_0_file_names",
+      "op_1_extensions",
+      "op_2_unique_lines",
+      "op_3_sort_lines",
+      "write_texts"
+    ],
+    "executable_sha256": "ca7f8bc6e020852936cca0c2ef22361c9de9d846fedb468adc7826377a9e2bde"
+  },
+  "results": [
+    {
+      "arm": "shallow",
+      "passed": 6,
+      "executions": 12,
+      "failed_cases": [
+        "mixed",
+        "nested-only",
+        "through-root-link"
+      ]
+    },
+    {
+      "arm": "staged",
+      "passed": 12,
+      "executions": 12,
+      "failed_cases": []
+    }
+  ],
+  "method": "Main-authored typed operation sequence, ordinary native planner/emitter, compiled file executable scored against fixed expected arrays or specified destination effects in an isolated local filesystem. Each case started with absent and with existing destination. Coverage is limited to these local fixtures and tested path text."
+}

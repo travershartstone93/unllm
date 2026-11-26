@@ -1,0 +1,102 @@
+{
+  "split_id": "s-eef3778f312a0547fc51d757",
+  "recorded_utc": "2026-11-26T04:34:51+00:00",
+  "pins": {
+    "main_commit_reported": "1819b54",
+    "construction_freeze_sha256": "28e7c08ee5118f0fccbece67a2e31c913cb229eac2ce016c92dba8ffffa29a33",
+    "search_submission_sha256": "a2013fa6b915f5b78316cdf73ee433a34784f31cd339f2b40b85a9d2196a39a7",
+    "provider_catalog": "162704a6d532a566f4c9bef717a1700399bb25ec2db86b4e83f2cb4c05999cdf",
+    "native_composer_sha256": "63692679d01d454d523817fd832c1548e96702f74315178beee20d534b7d86e6",
+    "compatible_first_policy_sha256": "2579efa2d09b7fb78639c7b2e6e424d480e21f34035fc43d24cbeab8e1e7ec21",
+    "public_goal_manifest_sha256": "b6d42ebea9ffd8a758f81b79a7c48654b399e0c18b0966fb04a986cba71ec352",
+    "private_archive_sha256": "861c7401c50851a22503b37e547dc066b9ca090b9bfc468c055928597ec78b72",
+    "physical_reference_commitment_sha256": "3b09b0866f38bef27d8b1b689de29dd69c1ef70deae4dff777871ce4cdd85526"
+  },
+  "goals": [
+    {
+      "id": "g-87ac4e8833aef08bf8",
+      "role": "development",
+      "hidden_cases": 39,
+      "search": {
+        "passed": 39,
+        "executed": 39,
+        "binary_sha256": "4d7b1dc4880d1c60dc6c7918b086a1ba1737087edee8ca7a0c5b7834bff3ec01",
+        "decision_sha256": "c7b794bd50dd3e9455175374d9c795e142e9dcf1999c51d2045acf273563a739",
+        "writer_attempt_statuses": [
+          "partial",
+          "complete"
+        ]
+      },
+      "supplied_physical": {
+        "passed": 39,
+        "executed": 39,
+        "binary_sha256": "4d7b1dc4880d1c60dc6c7918b086a1ba1737087edee8ca7a0c5b7834bff3ec01",
+        "decision_sha256": "e1b4b362f6924620600097ca361045cac6e848cc1da78a9de9ab638909adfab6",
+        "writer_attempt_statuses": [
+          "complete"
+        ]
+      },
+      "same_executable_sha256": true,
+      "control_audit": {
+        "correct_direct_reference_passed": 39,
+        "correct_physical_interpreter_passed": 39,
+        "equivalent_escaped_json_passed": 39,
+        "cases_rejecting_each_wrong_implementation": {
+          "opposite_transform_order": 35,
+          "plain_text_line_output": 39,
+          "json_object_instead_of_array": 39,
+          "trailing_second_json_value": 39
+        }
+      }
+    },
+    {
+      "id": "g-61202e35c030c2648f",
+      "role": "held-out",
+      "hidden_cases": 39,
+      "search": {
+        "passed": 39,
+        "executed": 39,
+        "binary_sha256": "33903044351e596dc4b30dfb6fe5ad0aee355840252984427e088393776a2994",
+        "decision_sha256": "53e18f17dc98e4de8c2093352eb61a4c686f43a37dce1a2c87414c2e3a840b75",
+        "writer_attempt_statuses": [
+          "partial",
+          "complete"
+        ]
+      },
+      "supplied_physical": {
+        "passed": 39,
+        "executed": 39,
+        "binary_sha256": "33903044351e596dc4b30dfb6fe5ad0aee355840252984427e088393776a2994",
+        "decision_sha256": "ce5c4bd7a4fe4ae0953e8a656d988b28383220ad8d221d176ca2d31f62c509c9",
+        "writer_attempt_statuses": [
+          "complete"
+        ]
+      },
+      "same_executable_sha256": true,
+      "control_audit": {
+        "correct_direct_reference_passed": 39,
+        "correct_physical_interpreter_passed": 39,
+        "equivalent_escaped_json_passed": 39,
+        "cases_rejecting_each_wrong_implementation": {
+          "opposite_transform_order": 34,
+          "plain_text_line_output": 39,
+          "json_object_instead_of_array": 39,
+          "trailing_second_json_value": 39
+        }
+      }
+    }
+  ],
+  "summary": {
+    "positive_goals": 2,
+    "search_solved": 2,
+    "supplied_physical_solved": 2,
+    "hidden_cases_per_arm": 78,
+    "search_cases_passed": 78,
+    "physical_cases_passed": 78,
+    "identical_executable_pairs": 2,
+    "accepted_native_reference_or_serialization_controls": 6,
+    "rejected_native_wrong_order_or_serialization_controls": 8
+  },
+  "interpretation": "The frozen development and held-out examples, and independently their private fixtures, each identify exactly one of 42 admissible one- or two-stage chains. Both opposite orders have observable disagreements. The file oracle checks strict JSON and exact typed array contents, including order, whitespace and duplicates. Planner decisions separately record the preferred writer attempt as partial, followed by a complete writer attempt; the compatible-first physical arm records one complete attempt. Behavioral scores cover this constrained format transfer.",
+  "custody": "A separate evaluator agent authored the goals, independent direct computations, physical plans and controls. Physical builds and all candidate scores used isolated namespaces; submitted programs received only library files and a fresh input/work directory for each case. The host account and session infrastructure are shared. External human authorship or separate administrative custody has not been established."
+}

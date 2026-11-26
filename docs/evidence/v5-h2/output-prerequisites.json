@@ -1,0 +1,202 @@
+{
+  "milestone": "H2 output prerequisites on independently fixed goals",
+  "raw_run": "v5-h2-writers-7aAa58iF",
+  "frozen": {
+    "revision": "1819b54a3415cef1b2c36d16dfb582c09bb1ee85",
+    "utc": "2026-11-26T04:33:15Z",
+    "file_pins": "06796512e3c6c6c663afacd78c5c0664f5842cd899bba09b83ed052453593dc7",
+    "catalog": "162704a6d532a566f4c9bef717a1700399bb25ec2db86b4e83f2cb4c05999cdf",
+    "depth": 2,
+    "expansion_budget": 256,
+    "writer_budget": 8,
+    "held_out_opened": false,
+    "evaluator_manifest": "b6d42ebea9ffd8a758f81b79a7c48654b399e0c18b0966fb04a986cba71ec352",
+    "goal_order_supplied": false,
+    "preferred_writer": "write_numbers"
+  },
+  "primary_submission_sha256": "a2013fa6b915f5b78316cdf73ee433a34784f31cd339f2b40b85a9d2196a39a7",
+  "goals": [
+    {
+      "status": "built",
+      "selected": [
+        "unique_lines",
+        "reverse_order"
+      ],
+      "goal_sha256": "1da84c0178c5076b5c8298150b09071aa8e81d9e3bef1e8087e18fe30a615134",
+      "executable_sha256": "4d7b1dc4880d1c60dc6c7918b086a1ba1737087edee8ca7a0c5b7834bff3ec01",
+      "behavioral_candidates": 42,
+      "public_examples": 6,
+      "writers": [
+        {
+          "binding": "write_numbers",
+          "required_input": "integers",
+          "status": "partial",
+          "typed_gaps": [
+            {
+              "from": "strings",
+              "name": "gap_0_3",
+              "signature": "inline void gap_0_3(const std::vector<std::string>& value, const char* output_path)",
+              "to": "out:application/json"
+            }
+          ]
+        },
+        {
+          "binding": "write_texts",
+          "required_input": "strings",
+          "status": "complete",
+          "typed_gaps": []
+        }
+      ]
+    },
+    {
+      "status": "built",
+      "selected": [
+        "nonempty_lines",
+        "adjacent_unique"
+      ],
+      "goal_sha256": "8035ef5a62cbc922b25a9906cd4359810781cc7322249f1ee58d5a32c44db15c",
+      "executable_sha256": "33903044351e596dc4b30dfb6fe5ad0aee355840252984427e088393776a2994",
+      "behavioral_candidates": 42,
+      "public_examples": 6,
+      "writers": [
+        {
+          "binding": "write_numbers",
+          "required_input": "integers",
+          "status": "partial",
+          "typed_gaps": [
+            {
+              "from": "strings",
+              "name": "gap_0_3",
+              "signature": "inline void gap_0_3(const std::vector<std::string>& value, const char* output_path)",
+              "to": "out:application/json"
+            }
+          ]
+        },
+        {
+          "binding": "write_texts",
+          "required_input": "strings",
+          "status": "complete",
+          "typed_gaps": []
+        }
+      ]
+    }
+  ],
+  "comparisons": {
+    "forced_bad_top_1": {
+      "delivered": 0,
+      "requested": 2,
+      "diagnostic": "writer_budget_exhausted"
+    },
+    "recovery_after_bad_first": {
+      "delivered": 2,
+      "writer_planner_calls_per_goal": 2
+    },
+    "ordinary_all_sinks_together": {
+      "delivered": 2,
+      "planner_calls_per_goal": 1,
+      "byte_identical_with_ranked": true
+    },
+    "supplied_order_and_compatible_writer": {
+      "delivered": 2,
+      "planner_calls_per_goal": 1,
+      "byte_identical_with_ranked": true
+    },
+    "identical_full_ranked_replays": 2
+  },
+  "controls": {
+    "required_reader_removed": "wiring_incomplete",
+    "compatible_writer_removed": "wiring_incomplete",
+    "wrong_order_supplied": "public_example_mismatch",
+    "plain_text_historical_binary_reproduced": "a78b40deeb204e2750d374b5beab6b23c4008cbba53b796694e765393e344fab"
+  },
+  "independent_relation_check": {
+    "source": "Existing compose_routes.dl on the pinned adapter graph, staged by required operation occurrence. Only unguarded zero-argument catalog edges in this test. Compared to native completion for each restricted writer attempt.",
+    "checks": [
+      {
+        "name": "g-61202e35c030c2648f",
+        "idx": 0,
+        "binding": "write_numbers",
+        "reachable": false
+      },
+      {
+        "name": "g-61202e35c030c2648f",
+        "idx": 1,
+        "binding": "write_texts",
+        "reachable": true
+      },
+      {
+        "name": "g-87ac4e8833aef08bf8",
+        "idx": 0,
+        "binding": "write_numbers",
+        "reachable": false
+      },
+      {
+        "name": "g-87ac4e8833aef08bf8",
+        "idx": 1,
+        "binding": "write_texts",
+        "reachable": true
+      },
+      {
+        "name": "read_lines",
+        "idx": 0,
+        "binding": "write_numbers",
+        "reachable": false
+      },
+      {
+        "name": "read_lines",
+        "idx": 1,
+        "binding": "write_texts",
+        "reachable": false
+      },
+      {
+        "name": "read_lines",
+        "idx": 2,
+        "binding": "write_named_lists",
+        "reachable": false
+      },
+      {
+        "name": "read_lines",
+        "idx": 3,
+        "binding": "write_named_sets",
+        "reachable": false
+      },
+      {
+        "name": "read_lines",
+        "idx": 4,
+        "binding": "write_nested_lists",
+        "reachable": false
+      },
+      {
+        "name": "write_texts",
+        "idx": 0,
+        "binding": "write_numbers",
+        "reachable": false
+      },
+      {
+        "name": "write_texts",
+        "idx": 1,
+        "binding": "write_named_lists",
+        "reachable": false
+      },
+      {
+        "name": "write_texts",
+        "idx": 2,
+        "binding": "write_named_sets",
+        "reachable": false
+      },
+      {
+        "name": "write_texts",
+        "idx": 3,
+        "binding": "write_nested_lists",
+        "reachable": false
+      },
+      {
+        "name": "first-only",
+        "idx": 0,
+        "binding": "write_numbers",
+        "reachable": false
+      }
+    ]
+  },
+  "notes": "Ranking preference is a seeded intervention. Writers are ordinary file adapters in the pinned catalog; behavioral transforms are restricted to the qualified lookup. Test covers fixed examples, one format change, a unary value path. No improvement over ordinary all-sinks planning was observed."
+}
