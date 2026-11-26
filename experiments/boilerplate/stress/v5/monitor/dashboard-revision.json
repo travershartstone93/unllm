@@ -1,0 +1,11 @@
+{
+  "schema": "unllm.dashboard-revision-development/1",
+  "parent_goal_sha256": "e728efc76f46049de5258b17aaf0113f5083dc7f50b2e060e45156f3fda2a737",
+  "parent_trial_sha256": "53c4eaa06d52016c394c21ce3a8cb2a7b154e2125aecbaa42aae53d792ae7383",
+  "delta": {"cadence_ms": {"from": 200, "to": 300}},
+  "conflict": {"cadence_ms": {"from": 150, "to": 300}},
+  "timing": {
+    "parent": {"memory_span_ms": [490, 710], "gpu_span_ms": [680, 920]},
+    "revised": {"memory_span_ms": [790, 1010], "gpu_span_ms": [1080, 1320]}
+  }
+}
