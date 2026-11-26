@@ -29,7 +29,7 @@ V5 governs both checkouts. The old grounded plan supplies regressions, discovere
 1. **H0/H1.** Keep the report baseline isolated. The first transfer below exercises staged compact lookup from the main project with typed ports, a required evidence-backed property, a missing-property control and a mismatched generation. Reuse the miner's schemas and existing planner/emitters.
 2. **H1, Track A.** The miner owns the approved registry-to-job pilot, scheduler recovery, broader qualification, and the H1a/H1b enrichment ledger. Main verifies the contract-to-provider join and independent transfer. Production activation needs its own review.
 3. **H5a/H5b foundation, Track B.** Freeze the general goal validator and guided decision interface on development families. Compare formal input, assisted interpretation and unaided fresh English separately. Track D shares the goal interface for future project revisions. Track E owns held-out scoring and oracle negatives.
-4. H4 Stage 2 verified separate simulated CPU and memory graphs and timer shutdown. Next, qualify Linux CPU and memory adapters against frozen system readings before connecting them to the dashboard. Extraction and index invalidation remain separate work. [Qt dashboard result](#h4-stage-2-timed-qt-metric-graphs) · [V5 exit gates](UNLLM_MASTER_PLAN_V5.md#8-implementation-milestones-and-exit-criteria)
+4. H4 Stage 3 qualified the Linux CPU and memory sources against frozen readings. Next, connect them to the Qt dashboard and verify live updates, CPU warm-up and shutdown. Extraction and index invalidation remain separate work. [Linux source result](#h4-stage-3-linux-cpu-and-memory-qualification) · [V5 exit gates](UNLLM_MASTER_PLAN_V5.md#8-implementation-milestones-and-exit-criteria)
 
 ### H1 consumer result
 
@@ -815,4 +815,25 @@ cmake -S . -B build
 cmake --build build --target v5-dashboard-trial
 run=$(mktemp -d "$exp/h4-dashboard-replay-XXXXXXXX")
 build/native/v5-dashboard-trial "$oracle" "$run/trial"
+```
+
+### H4 Stage 3 Linux CPU and memory qualification
+
+The CPU adapter interprets the aggregate `cpu` record as cumulative ticks. For each interval it divides executed time by the elapsed sum and floors to hundredths of a percent. The executed sum covers user, nice, system, IRQ and soft IRQ. Idle, I/O wait and steal contribute to elapsed time. Guest counters are already included in user and nice. Each instance owns its baseline. The first reading, a zero delta or a regressed counter yields an unavailable sample. An unreadable or malformed record clears the baseline. [Kernel procfs reference](https://docs.kernel.org/filesystems/proc.html) · [Kernel guest accounting](https://github.com/torvalds/linux/blob/master/kernel/sched/cputime.c)
+
+The memory adapter reports `(MemTotal − MemAvailable) × 1024` bytes. This definition uses the kernel's availability estimate. Missing or duplicate fields, inconsistent values, unexpected units and a byte result outside the signed 64-bit range yield an unavailable sample. The scope is the system visible through the Linux `/proc` mount. [Kernel meminfo reference](https://docs.kernel.org/filesystems/proc.html) · [Kernel unit conversion](https://github.com/torvalds/linux/blob/master/fs/proc/meminfo.c)
+
+All 28 CPU and 15 memory fixture observations passed. The separate two-instance test verified distinct baselines. The adapter matched a host capture frozen before implementation and scored by a separate arithmetic calculation. The live probe returned three valid CPU and memory pairs. The offline receipt reproduced byte for byte, the adapter compiled with the dashboard's C++17 warning flags, and seven targeted regressions passed. This qualifies local adapter behavior on the recorded Linux host. [Fixtures and results](evidence/v5-h4/linux-metrics.json)
+
+Replay with the original frozen capture.
+
+```sh
+exp="$CORPUS_ROOT/experiments"
+capture="$exp/v5-h4-linux-metrics-IrFhGeYJ/capture"
+capture_sha=39352fbeb8f6319d3923c179b4a835c33311155e5038ab97214840d649f88b21
+oracle=e4c154554f63628580b39d8d11481ee47ce77b6c949f621fc3b8c73ce5ee44ca
+cmake -S . -B build
+cmake --build build --target v5-linux-metrics-trial
+run=$(mktemp -d "$exp/h4-linux-metrics-replay-XXXXXXXX")
+build/native/v5-linux-metrics-trial "$oracle" "$capture" "$capture_sha" "$run/trial"
 ```

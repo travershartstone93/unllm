@@ -1,0 +1,71 @@
+{
+  "milestone": "V5 H4 Stage 3",
+  "slice": "Qualified Linux CPU and memory sources",
+  "implementation": "f9f4a69f91d7253e13791e7515e5d492e4f7f587",
+  "run_relative_to_corpus": "experiments/v5-h4-linux-metrics-IrFhGeYJ",
+  "oracle_sha256": "e4c154554f63628580b39d8d11481ee47ce77b6c949f621fc3b8c73ce5ee44ca",
+  "host_capture": {
+    "capture_sha256": "39352fbeb8f6319d3923c179b4a835c33311155e5038ab97214840d649f88b21",
+    "cpu_basis_points": "726",
+    "kernel": "Linux 7.3.5-2-cachyos",
+    "used_bytes": "4030357504"
+  },
+  "results": {
+    "cpu_observations": 28,
+    "memory_observations": 15,
+    "independent_baselines": true,
+    "live_probe_pairs": 3,
+    "live_probe_values": [
+      {
+        "cpu_basis_points": "3472",
+        "used_bytes": "4148310016"
+      },
+      {
+        "cpu_basis_points": "2957",
+        "used_bytes": "4199026688"
+      },
+      {
+        "cpu_basis_points": "2535",
+        "used_bytes": "4224192512"
+      }
+    ],
+    "same_offline_receipt_on_repeat": true,
+    "dashboard_cxx17_compile_passed": true,
+    "targeted_regressions_passed": 7
+  },
+  "evidence_indexes": {
+    "trial": {
+      "name": "final/receipt.json",
+      "sha256": "13055e31270a2a5ae0d66453d64fe54ebd09cf725a996d24c7353b59365faabf"
+    },
+    "capture": {
+      "name": "capture/SHA256SUMS",
+      "sha256": "39352fbeb8f6319d3923c179b4a835c33311155e5038ab97214840d649f88b21"
+    },
+    "capture_method": {
+      "name": "capture-method.txt",
+      "sha256": "b47fed3e6e24dbd1aac38665e5c678dab2b980deebf1e63ce63670e63cea4ee5"
+    },
+    "sources_and_executable": {
+      "name": "implementation.sha256",
+      "sha256": "33b70f6919149513123963e87ab6b35ea019bb0305ab2746ce7f64d03c59d957"
+    },
+    "live_probe": {
+      "name": "live.json",
+      "sha256": "60cf36dffe009335eadef24f4c2b3a8f0fb4d5b07fb0d0a1e62e6168d683bda8"
+    },
+    "cxx17_compile": {
+      "name": "cpp17.log",
+      "sha256": "336c16795e2df334b0707119d93dcc724445fc45492d2f4852981eb76aa2174f"
+    },
+    "regressions": {
+      "name": "ctest.log",
+      "sha256": "f7830e2289749977fc2b792cadc40706e028c7cedd20d6a742a564d0d8957d67"
+    },
+    "files": {
+      "name": "evidence.sha256",
+      "sha256": "afc9c2260def612d3f56f4fb6c6182b0a82894e22c598ade384671e0ac47d5e4"
+    }
+  },
+  "scope": "Aggregate counters and system memory from the local Linux procfs mount. Frozen test observations, a captured-input comparison, and a direct live adapter probe."
+}
