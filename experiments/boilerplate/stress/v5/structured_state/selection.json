@@ -1,0 +1,53 @@
+{
+  "schema": "unllm.typed-state-selection-development/1",
+  "tree": {
+    "state": "ordered_split_topology",
+    "lifetime": "invocation",
+    "events": [
+      {"event":"insert", "obligation":"B1", "signature":{"effect":"initialize_leaf", "mode":"edit", "request":{"window":"i32"}, "response":{}}},
+      {"event":"split", "obligation":"B2", "signature":{"effect":"split_leaf", "mode":"edit", "request":{"target":"i32","added":"i32","axis":"text","ratio":"i32"}, "response":{}}},
+      {"event":"remove", "obligation":"B3", "signature":{"effect":"promote_sibling", "mode":"edit", "request":{"window":"i32"}, "response":{}}},
+      {"event":"swap", "obligation":"B4", "signature":{"effect":"swap_leaf_ids", "mode":"edit", "request":{"first":"i32","second":"i32"}, "response":{}}},
+      {"event":"set_ratio", "obligation":"B5", "signature":{"effect":"change_branch_ratio", "mode":"edit", "request":{"path":"text","ratio":"i32"}, "response":{}}},
+      {"event":"flip", "obligation":"B6", "signature":{"effect":"flip_branch_axis", "mode":"edit", "request":{"path":"text"}, "response":{}}},
+      {"event":"equalize", "obligation":"B7", "signature":{"effect":"equalize_subtree", "mode":"edit", "request":{"path":"text"}, "response":{}}},
+      {"event":"layout", "obligation":"B8", "signature":{"effect":"ordered_partition_layout", "mode":"observe", "request":{"x":"i32","y":"i32","w":"i32","h":"i32"}, "response":{"tiles":[{"window":"i32","x":"i32","y":"i32","w":"i32","h":"i32"}]}}}
+    ]
+  },
+  "tree_slice": ["B1","B2","B8"],
+  "credits": {
+    "state": "account_balances",
+    "lifetime": "invocation",
+    "events": [
+      {"event":"allocate","obligation":"allocate","signature":{"effect":"credit_positive_amount","mode":"edit","request":{"account":"text","amount":"i32"},"response":{"balance":"i32"}}},
+      {"event":"balance","obligation":"balance","signature":{"effect":"read_balance","mode":"observe","request":{"account":"text"},"response":{"balance":"i32"}}}
+    ]
+  },
+  "providers": [
+    {
+      "id": "indexed_tree",
+      "state": "ordered_split_topology",
+      "lifetime": "invocation",
+      "owner": "Tree",
+      "header": "tree",
+      "header_sha256": "6639f601d53b556a3268bc2bdb01cbc4c1c22379061d123ad1fa0bb9ee3f7c84",
+      "methods": [
+        {"member":"insert","request":"Insert","response":"Ack","signature":{"effect":"initialize_leaf", "mode":"edit", "request":{"window":"i32"}, "response":{}}},
+        {"member":"split","request":"Split","response":"Ack","signature":{"effect":"split_leaf", "mode":"edit", "request":{"target":"i32","added":"i32","axis":"text","ratio":"i32"}, "response":{}}},
+        {"member":"layout","request":"Bounds","response":"Layout","signature":{"effect":"ordered_partition_layout", "mode":"observe", "request":{"x":"i32","y":"i32","w":"i32","h":"i32"}, "response":{"tiles":[{"window":"i32","x":"i32","y":"i32","w":"i32","h":"i32"}]}}}
+      ]
+    },
+    {
+      "id": "credits_by_account",
+      "state": "account_balances",
+      "lifetime": "invocation",
+      "owner": "Ledger",
+      "header": "credits",
+      "header_sha256": "1d98e4265432db23cbe861403112e7ed734b094cc7d4fdea8de96fe7892433d0",
+      "methods": [
+        {"member":"credit","request":"Credit","response":"Balance","signature":{"effect":"credit_positive_amount","mode":"edit","request":{"account":"text","amount":"i32"},"response":{"balance":"i32"}}},
+        {"member":"inspect","request":"Account","response":"Balance","signature":{"effect":"read_balance","mode":"observe","request":{"account":"text"},"response":{"balance":"i32"}}}
+      ]
+    }
+  ]
+}
