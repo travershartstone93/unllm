@@ -1,0 +1,15 @@
+{
+  "providers": ["tab_records","read_csv_records","group_rows","flatten_row_groups","number_option_prefix"],
+  "cases": [
+    ["complete",["in:text/tab-separated-values","group_rows/keys/text","group_rows/group_order/text","number_option_prefix/column_1/column"],["tab_records","group_rows","flatten_row_groups","number_option_prefix"]],
+    ["missing_keys",["in:text/tab-separated-values","group_rows/group_order/text"],["tab_records"]],
+    ["missing_order",["in:text/tab-separated-values","group_rows/keys/text"],["tab_records"]],
+    ["wrong_role",["in:text/tab-separated-values","group_rows/keys/text","group_rows/order/text"],["tab_records"]],
+    ["wrong_type",["in:text/tab-separated-values","group_rows/keys/text","group_rows/group_order/column"],["tab_records"]],
+    ["missing_column",["in:text/tab-separated-values"],["tab_records"]],
+    ["unseeded_cycle",["group_rows/keys/text","group_rows/group_order/text","number_option_prefix/column_1/column"],[]],
+    ["seeded_cycle",["row_groups","group_rows/keys/text","group_rows/group_order/text","number_option_prefix/column_1/column"],["flatten_row_groups","group_rows","number_option_prefix"]],
+    ["alternative_reader",["in:text/csv","read_csv_records/header/text","number_option_prefix/column_1/column"],["read_csv_records","number_option_prefix"]],
+    ["alternative_missing_header",["in:text/csv","number_option_prefix/column_1/column"],[]]
+  ]
+}

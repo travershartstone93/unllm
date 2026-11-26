@@ -1,0 +1,108 @@
+#include "transfer_support.h"
+#include <fstream>
+#include <sstream>
+namespace v5 {
+void check(bool ok, const std::string &why) {
+  if (!ok)
+    throw std::runtime_error(why);
+}
+void save(const fs::path &p, const std::string &s) {
+  std::ofstream f(p, std::ios::binary);
+  f.exceptions(std::ios::failbit | std::ios::badbit);
+  f << s;
+  f.close();
+}
+std::string run(const Args &args, const fs::path &dir) {
+  auto r = Process(args, dir).finish(after_ms(60000));
+  check(!r.exit_code, args.front() + ": " + r.err);
+  return r.out;
+}
+void verify_bundle(const fs::path &pkg, const std::string &pin) {
+  auto manifest_bytes = read_file(pkg / "manifest.json");
+  check(sha256(manifest_bytes) == pin, "Staged manifest hash mismatch");
+  auto manifest = Json::parse(manifest_bytes);
+  const auto bundle = pkg / "bundle";
+  check(sha256(read_file(bundle / "SHA256SUMS")) ==
+            required_text(manifest, "bundle_sha256"),
+        "Provider bundle generation differs from the staged manifest");
+  run({"sha256sum", "--strict", "--quiet", "--check", "SHA256SUMS"}, bundle);
+}
+Json emit(const fs::path &bundle, const fs::path &bin, const fs::path &dir,
+          const std::string &input, const std::string &output,
+          const std::string &effect, const Json &params,
+          const Json &candidates) {
+  const fs::path repo = UNLLM_SOURCE_DIR;
+  auto goal = Json::object();
+  goal.set("outcome", Json::string(effect));
+  goal.set("parameters", params);
+  goal.set("uncovered", Json::array());
+  auto goals = Json::object();
+  goals.set("r", goal);
+  auto role = Json::parse(R"({"id":"r","content":"whole","multiple":false})");
+  role.set("output_type", Json::string(output));
+  role.set("requirement", goal);
+  auto roles = Json::array();
+  roles.push(role);
+  auto spec = Json::object();
+  spec.set("input_type", Json::string(input));
+  spec.set("roles", roles);
+  // Retain all ordinary wires. Only transformation availability varies
+  // between the arms.
+  auto catalog = Json::parse(read_file(bundle / "providers/contracts.json"));
+  auto providers = Json::array();
+  for (auto &row : catalog["providers"].items())
+    if (row["effect"].null())
+      providers.push(row);
+  for (auto &row : candidates.items())
+    providers.push(row);
+  catalog.set("providers", providers);
+  save(dir / "contracts.json", catalog.dump());
+  save(dir / "requirements.json", goals.dump());
+  save(dir / "response.json", spec.dump());
+  save(dir / "route.json", R"({"rows":[{"role":"r","bound":false}]})");
+  save(dir / "picks.json", "[]");
+  auto planned = Json::parse(run(
+      {bin / "brick-provider-plan", repo, bin / "unllm_logic_worker",
+       dir / "contracts.json", bundle / "components.json", dir / "picks.json",
+       dir / "response.json", dir / "route.json", dir / "requirements.json"},
+      dir));
+  save(dir / "emission.json", planned.dump());
+  return planned;
+}
+void compile(const fs::path &bundle, const fs::path &dir, const Json &plan,
+             const std::string &driver) {
+  save(dir / "component.hpp", required_text(plan, "source"));
+  save(dir / "main.cpp", driver);
+  auto flags =
+      run({"pkg-config", "--cflags", "--libs", "Qt6Core", "json-c", "pugixml"});
+  Args compile = {"c++",
+                  "-std=c++17",
+                  "-fPIC",
+                  "-I" + (bundle / "providers").string(),
+                  "-I" + (bundle / "headers").string(),
+                  "main.cpp",
+                  "-o",
+                  "program"};
+  std::istringstream parts(flags);
+  for (std::string s; parts >> s;)
+    compile.push_back(s);
+  run(compile, dir);
+}
+std::string execute(const fs::path &program, const fs::path &dir,
+                    const std::string &data) {
+  save(dir / "input", data);
+  check(fs::create_directory(dir / "output"), "Use a fresh probe directory");
+  run({"bwrap",        "--unshare-all", "--die-with-parent",
+       "--clearenv",   "--ro-bind",     "/usr",
+       "/usr",         "--symlink",     "usr/lib",
+       "/lib",         "--symlink",     "usr/lib",
+       "/lib64",       "--dev",         "/dev",
+       "--tmpfs",      "/tmp",          "--ro-bind",
+       program,        "/program",      "--ro-bind",
+       dir / "input",  "/input",        "--bind",
+       dir / "output", "/out",          "--chdir",
+       "/out",         "/program",      "/input",
+       "/out/actual"});
+  return read_file(dir / "output/actual");
+}
+} // namespace v5

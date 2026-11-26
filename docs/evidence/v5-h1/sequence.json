@@ -1,0 +1,108 @@
+{
+  "schema": "unllm.h1-consumer-experiment/1",
+  "scope": "Author-designed development suite. Exact observed ASCII line-list examples; fresh program inputs. No held-out application evaluation.",
+  "raw": "v5-h1-fingerprints-4PgG6aKZ",
+  "raw_receipt_list_sha256": "a53a26546fc2133ad9916cfa6616f55837a841bb224c30cffb9bf4f8037f71b8",
+  "architecture": "x86_64",
+  "production": "e4564e3079f0b32b3379a411b170ce9af61ec80ab7938b6a974e724abd538328",
+  "staged": "0686b4ea27f35e5e74e4b95032bbd8f894f4bd9c261a789fe532403aa6b3d59e",
+  "verified_manifest_files": 1187,
+  "reviewed_implementation_bundle": "d88d72aadba97c0ed0acd2775d6a1def3a7343abad945774ee8a9ff9620a7340",
+  "selection": {
+    "family": "unllm.ascii-lines/1",
+    "context": "85ee0919c61d02fde0551f5a3d05e96b0d02734becfe5eab87a812c38c202853",
+    "port_only_pool": 12,
+    "probe_inputs_per_candidate": 6,
+    "distinct_observations": 72,
+    "samples_per_observation": 2,
+    "repeat_builds_with_identical_index": 2,
+    "sqlite_sha256": "da5ef03f5fb024b4a375c500035df822f08d8cf1c51edaa19da5c45cdb470a85",
+    "sqlite_bytes": 28672,
+    "fresh_transfers": [
+      "sort_lines",
+      "reverse_order",
+      "unique_lines",
+      "adjacent_unique",
+      "trim_lines",
+      "nonempty_lines",
+      "basenames",
+      "filename_stems",
+      "extensions",
+      "parent_paths",
+      "normalize_paths",
+      "reverse_record_bytes"
+    ],
+    "wrong_provider_substitutions_rejected": 132,
+    "evidence_controls": {
+      "collision": "ambiguous",
+      "contradicted": "no_observed_match",
+      "inconsistent": "inconsistent_examples",
+      "joint": "selected",
+      "missing_known_rival": "insufficient_evidence",
+      "mixed": "insufficient_evidence",
+      "unseen": "insufficient_evidence",
+      "unsupported": "unsupported_domain"
+    },
+    "rejected_integrity_controls": [
+      "stale_generation",
+      "wrong_projection_hash",
+      "missing_candidate",
+      "changed_binding"
+    ],
+    "warm_process_lookup_ns": [
+      10340324,
+      10962024,
+      11953812,
+      11876478,
+      11458919
+    ]
+  },
+  "prerequisites": {
+    "providers": 5,
+    "fixture": "95761cfa4dd053d38097bef2843460313f1fb6065ec583148d0fe27a26aea438",
+    "rules": "245ac8efc83caa9987479bcd9e602b06376628308855c277ec8864aae950f9b4",
+    "matched_cases": [
+      "alternative_missing_header",
+      "alternative_reader",
+      "complete",
+      "missing_column",
+      "missing_keys",
+      "missing_order",
+      "seeded_cycle",
+      "unseeded_cycle",
+      "wrong_role",
+      "wrong_type"
+    ]
+  },
+  "lifecycle": {
+    "arm": "reference",
+    "fixture": "0c2e8c9eb0c58a0bf45e3430e98e06dd79d12c292e54e23069a76d5d07318452",
+    "prefixes": 13,
+    "calls_per_process": 2,
+    "final_emissions": {
+      "first": [
+        "east",
+        "west",
+        "west",
+        "east"
+      ],
+      "repeat": [
+        "east",
+        "west",
+        "west",
+        "east"
+      ]
+    },
+    "program": "4ce3072ee4200135e84c32d25689dc51bf2175a0724de29842624cd2bcd1c090",
+    "seeded_fault_first_failed_prefix": {
+      "global_key": 3,
+      "retained_across_calls": 2
+    },
+    "qualified_candidate_in_this_generation": false
+  },
+  "regressions": {
+    "passed": 42,
+    "total": 42,
+    "final_language_gates": 2
+  }
+}

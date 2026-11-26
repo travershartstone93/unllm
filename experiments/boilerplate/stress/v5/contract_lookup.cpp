@@ -1,7 +1,6 @@
 // Consumer-side typed lookup experiment for the miner's existing staged format.
+#include "pinned_database.h"
 #include "unllm/symbolic/common.h"
-#include <QCryptographicHash>
-#include <QFile>
 #include <algorithm>
 #include <iostream>
 #include <memory>
@@ -21,7 +20,6 @@ std::string contents(const fs::path &path, const std::string &expected) {
           "Digest mismatch for " + path.filename().string());
   return bytes;
 }
-using Db = std::unique_ptr<sqlite3, decltype(&sqlite3_close)>;
 using Stmt = std::unique_ptr<sqlite3_stmt, decltype(&sqlite3_finalize)>;
 Json select(sqlite3 *db, const Json &bindings, const std::string &input,
             const std::string &output,
@@ -90,21 +88,8 @@ int main(int argc, char **argv) try {
   auto legacy = Json::parse(
       contents(package / "bundle/providers/contracts.json",
                required_text(files, "bundle/providers/contracts.json")));
-  QFile projection(QString::fromStdString(package / "contracts.sqlite"));
-  require(projection.open(QIODevice::ReadOnly),
-          "Cannot open contract projection");
-  QCryptographicHash hasher(QCryptographicHash::Sha256);
-  require(hasher.addData(&projection) &&
-              hasher.result().toHex().toStdString() ==
-                  required_text(files, "contracts.sqlite"),
-          "Contract projection hash mismatch");
-  const auto uri = "file:/proc/self/fd/" + std::to_string(projection.handle()) +
-                   "?immutable=1";
-  sqlite3 *handle = nullptr;
-  int rc = sqlite3_open_v2(uri.c_str(), &handle,
-                           SQLITE_OPEN_READONLY | SQLITE_OPEN_URI, nullptr);
-  Db db(handle, sqlite3_close);
-  require(rc == SQLITE_OK, "Cannot open immutable SQLite projection");
+  v5::PinnedDatabase db(package / "contracts.sqlite",
+                        required_text(files, "contracts.sqlite"));
   std::set<std::string> needed(argv + 5, argv + argc);
   std::cout << select(db.get(), legacy, argv[3], argv[4], needed).dump()
             << '\n';

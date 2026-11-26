@@ -1,0 +1,11 @@
+{
+  "parameters": {"emit":"key","key_column":2,"value_column":0,"trigger":"le","threshold":-2,"reset":"ge","reset_threshold":3},
+  "events": [
+    [4,"west"],[-2,"east"],[-3,"west"],[1,"east"],[-7,"east"],
+    [3,"west"],[-2,"west"],[2,"east"],[-3,"east"],[3,"east"],
+    [-2,"east"],[-3,"west"]
+  ],
+  "emit_at_event_indices":[1,2,6,10],
+  "expected_emissions":["east","west","west","east"],
+  "repeat_in_same_process":["east","west","west","east"]
+}

@@ -1,0 +1,11 @@
+{
+  "family": "unllm.ascii-lines/1",
+  "inputs": [
+    [],
+    ["solo"],
+    ["r","r","r"],
+    ["z","a","z"],
+    ["a","z","z"],
+    [" b ","p/x.txt","","p/../y.md","p/x.txt","a","a"]
+  ]
+}

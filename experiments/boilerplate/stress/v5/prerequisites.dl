@@ -1,0 +1,17 @@
+// H1 structural availability within one normalized, scoped graph.
+.decl Provider(p:symbol, result:symbol, arity:unsigned)
+.input Provider
+.decl Need(p:symbol, prior:unsigned, next:unsigned, resource:symbol)
+.input Need
+.decl Seed(resource:symbol)
+.input Seed
+
+.decl Available(resource:symbol)
+.decl SatisfiedPrefix(p:symbol, length:unsigned)
+.decl Enabled(p:symbol)
+Available(r) :- Seed(r).
+SatisfiedPrefix(p,0) :- Provider(p,_,_).
+SatisfiedPrefix(p,j) :- SatisfiedPrefix(p,i), Need(p,i,j,r), Available(r).
+Enabled(p) :- Provider(p,_,n), SatisfiedPrefix(p,n).
+Available(r) :- Enabled(p), Provider(p,r,_).
+.output Enabled

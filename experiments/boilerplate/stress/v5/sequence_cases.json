@@ -1,0 +1,18 @@
+{
+  "query_input": [" b ","p/x.txt","","p/../y.md","p/x.txt","a","a"],
+  "transfer_input": ["d/q.cc"," z ","d/q.cc","","a/../t.h","b","b"],
+  "cases": [
+    ["sort_lines",[""," b ","a","a","p/../y.md","p/x.txt","p/x.txt"],[""," z ","a/../t.h","b","b","d/q.cc","d/q.cc"]],
+    ["reverse_order",["a","a","p/x.txt","p/../y.md","","p/x.txt"," b "],["b","b","a/../t.h","","d/q.cc"," z ","d/q.cc"]],
+    ["unique_lines",[" b ","p/x.txt","","p/../y.md","a"],["d/q.cc"," z ","","a/../t.h","b"]],
+    ["adjacent_unique",[" b ","p/x.txt","","p/../y.md","p/x.txt","a"],["d/q.cc"," z ","d/q.cc","","a/../t.h","b"]],
+    ["trim_lines",["b","p/x.txt","","p/../y.md","p/x.txt","a","a"],["d/q.cc","z","d/q.cc","","a/../t.h","b","b"]],
+    ["nonempty_lines",[" b ","p/x.txt","p/../y.md","p/x.txt","a","a"],["d/q.cc"," z ","d/q.cc","a/../t.h","b","b"]],
+    ["basenames",[" b ","x.txt","","y.md","x.txt","a","a"],["q.cc"," z ","q.cc","","t.h","b","b"]],
+    ["filename_stems",[" b ","x","","y","x","a","a"],["q"," z ","q","","t","b","b"]],
+    ["extensions",["",".txt","",".md",".txt","",""],[".cc","",".cc","",".h","",""]],
+    ["parent_paths",["","p","","p/..","p","",""],["d","","d","","a/..","",""]],
+    ["normalize_paths",[" b ","p/x.txt","","y.md","p/x.txt","a","a"],["d/q.cc"," z ","d/q.cc","","t.h","b","b"]],
+    ["reverse_record_bytes",[" b ","txt.x/p","","dm.y/../p","txt.x/p","a","a"],["cc.q/d"," z ","cc.q/d","","h.t/../a","b","b"]]
+  ]
+}
