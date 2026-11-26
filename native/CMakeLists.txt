@@ -628,6 +628,8 @@ add_executable(v5-tiling-oracle EXCLUDE_FROM_ALL "${V5_DIR}/tiling_oracle.cpp")
 target_link_libraries(v5-tiling-oracle PRIVATE v5-transfer-support)
 add_executable(v5-typed-state-trial EXCLUDE_FROM_ALL "${V5_DIR}/typed_state_trial.cpp")
 target_link_libraries(v5-typed-state-trial PRIVATE v5-transfer-support)
+add_executable(v5-controller-trial EXCLUDE_FROM_ALL "${V5_DIR}/controller_trial.cpp")
+target_link_libraries(v5-controller-trial PRIVATE v5-transfer-support)
 
 add_executable(v5-compose-state EXCLUDE_FROM_ALL "${V5_DIR}/compose_state.cpp")
 target_link_libraries(v5-compose-state PRIVATE v5-transfer-support)
