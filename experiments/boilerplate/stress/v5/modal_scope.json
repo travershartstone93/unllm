@@ -1,0 +1,11 @@
+[
+  {"id":"imperative", "text":"Build a calculator application.", "expected":"request"},
+  {"id":"explicit-polite", "text":"Please build a calculator application.", "expected":"request"},
+  {"id":"modal-polite", "text":"Could you please build a calculator application?", "expected":"request"},
+  {"id":"third-person", "text":"Can a compiler build a calculator application?", "expected":"capability"},
+  {"id":"bare-addressed-modal", "text":"Can you build a calculator application?", "expected":"review"},
+  {"id":"negated-command", "text":"Do not build a calculator application.", "expected":"prohibition"},
+  {"id":"negated-feature", "text":"Please build a calculator application that does not save history.", "expected":"request"},
+  {"id":"embedded-capability", "text":"Do you know whether users can build a calculator application?", "expected":"capability"},
+  {"id":"never-command", "text":"Never build a calculator application.", "expected":"prohibition"}
+]
