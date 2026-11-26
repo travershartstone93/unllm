@@ -1100,3 +1100,7 @@ SIGTERM interrupted a live GCC driver and frontend. The worker reaped both, disc
 ### V5 H3a repeated compiler failure guard
 
 Two workers encountered the same pinned compiler error. The second failure blocked the job with three of eight attempts spent and the diagnostic intact. A third worker refused it with GCC absent from PATH. A separate two-attempt job reported exhaustion after one failure. The accepted executable, manifest and test note remained byte-identical. [Results and replay](V5_RECONCILIATION.md#h3a-repeated-compiler-failure-guard)
+
+### V5 H3a compiler deadline
+
+Two five-second deadlines stopped a live GCC driver and frontend on the same translation unit. The repeated-diagnostic counter stayed empty and both attempts remained charged. Changing the deadline on resume was refused. The resumed job used seven attempts in total, matched the clean build and kept the accepted generation intact. [Results and replay](V5_RECONCILIATION.md#h3a-compiler-deadline-and-resume)

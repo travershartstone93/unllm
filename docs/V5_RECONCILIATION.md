@@ -29,7 +29,7 @@ V5 governs both checkouts. The old grounded plan supplies regressions, discovere
 1. **H0/H1.** Keep the report baseline isolated. The first transfer below exercises staged compact lookup from the main project with typed ports, a required evidence-backed property, a missing-property control and a mismatched generation. Reuse the miner's schemas and existing planner/emitters.
 2. **H1, Track A.** The miner owns the approved registry-to-job pilot, scheduler recovery, broader qualification, and the H1a/H1b enrichment ledger. Main verifies the contract-to-provider join and independent transfer. Production activation needs its own review.
 3. **H5a/H5b foundation, Track B.** Freeze the general goal validator and guided decision interface on development families. Compare formal input, assisted interpretation and unaided fresh English separately. Track D shares the goal interface for future project revisions. Track E owns held-out scoring and oracle negatives.
-4. H3a now stops a job when the same pinned compiler failure recurs across resumes. Next, exercise an actual compiler deadline and verify the worker stops its owned compiler, retains the charged attempt, and reports a timeout separately from a repeated diagnostic. Then resume within the original budget and compare with a clean build. [No-progress result](#h3a-repeated-compiler-failure-guard) · [V5 exit gates](UNLLM_MASTER_PLAN_V5.md#8-implementation-milestones-and-exit-criteria)
+4. H3a verified a live compiler deadline and resumed within the pinned budget after two timeouts. The next typed lowering slice will carry a measured role and unit into a distinct C++ wrapper type. Compile a compatible connection, exercise a wrong-unit rejection, and map its diagnostic to the source contract. [Deadline result](#h3a-compiler-deadline-and-resume) · [V5 exit gates](UNLLM_MASTER_PLAN_V5.md#8-implementation-milestones-and-exit-criteria)
 
 ### H1 consumer result
 
@@ -616,4 +616,25 @@ pin=54511af20200c16eb37fa1d748d5b597d1c57223fa47a4d31208142b8a525a38
 cmake --build build --target v5-resume-trial
 run=$(mktemp -d "$exp/h3a-no-progress-replay-XXXXXXXX")
 build/native/v5-resume-trial --no-progress-trial "$origin" "$pin" "$run/trial"
+```
+
+### H3a compiler deadline and resume
+
+The compile deadline belongs to the pinned job rules. The worker distinguishes an elapsed deadline from a direct compiler diagnostic. It stops and reaps the compiler process group, removes the pending object, and saves a paused checkpoint with the attempt still charged. The checkpoint records the object, input digest, attempt number and deadline. Successful resume clears the pause reason and retains the last timeout record.
+
+The fixture held a live GCC driver and frontend on the same translation unit twice under a five-second deadline. The supervisor let each deadline fire. Both workers removed the seeded incomplete object and left the repeated-diagnostic counter empty. A resume that proposed a different deadline was refused and left the checkpoint byte-identical. Supervisor elapsed times are recorded separately from the reproducible checkpoints.
+
+A fresh worker reused the one completed object and compiled the other four. The final account showed seven attempts, including both timeouts. The manifest, executable and six-file oracle matched the clean revised build. The accepted executable, manifest and test note kept their original bytes.
+
+A repeat reproduced the checks, checkpoints and binary. Seven targeted regressions passed. The interruption, cancellation and incremental receipts reproduced. The repeated-error control reproduced its result and diagnostic under the new job key. This verifies the compiler deadline on the pinned local GCC fixture. [Results and evidence pins](evidence/v5-h3/compiler-deadline.json)
+
+Replay from the checkout using the frozen H3 settings input.
+
+```sh
+exp="$CORPUS_ROOT/experiments"
+origin="$exp/v5-h3-settings-p5RjAMRo/first"
+pin=54511af20200c16eb37fa1d748d5b597d1c57223fa47a4d31208142b8a525a38
+cmake --build build --target v5-resume-trial
+run=$(mktemp -d "$exp/h3a-deadline-replay-XXXXXXXX")
+build/native/v5-resume-trial --deadline-trial "$origin" "$pin" "$run/trial"
 ```

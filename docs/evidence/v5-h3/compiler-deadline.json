@@ -1,0 +1,90 @@
+{
+  "milestone": "V5 H3a",
+  "slice": "Active compiler deadline with pinned resume budget",
+  "implementation": "0b0ad1dcda8e4b95ad314854f9ba8930e8c46ae7",
+  "run_relative_to_corpus": "experiments/v5-h3a-deadline-0N1rTkg3",
+  "reference_h3_receipt_sha256": "54511af20200c16eb37fa1d748d5b597d1c57223fa47a4d31208142b8a525a38",
+  "trial_executable_sha256": "6bce6db750002c2bafa5b4e4c4867d0893cc11641b656214c0e81bd09cea0edd",
+  "evidence_indexes": {
+    "files": {
+      "name": "evidence.sha256",
+      "sha256": "d445dd7f9b626f2e8439b4609039641792867440bd143c35e02c92fe11d14b52"
+    },
+    "binaries": {
+      "name": "binaries.sha256",
+      "sha256": "3f377089b350de9491d4dde506def77097d26f175895fab1c9289d6974728ee7"
+    }
+  },
+  "results": {
+    "deadline_ms": 5000,
+    "timeouts_on_same_unit": 2,
+    "completed_objects_at_pause": 1,
+    "attempts_spent_at_second_timeout": 3,
+    "post_timeout_compiles": 4,
+    "final_attempts": 7,
+    "repeated_diagnostic_counter_untouched": true,
+    "changed_deadline_refused": true,
+    "clean_build_match": true,
+    "repeated_checkpoints_and_binary_identical": true,
+    "independent_file_checks": 6,
+    "targeted_regressions_passed": 7,
+    "protected_cancel_reproduced": true,
+    "protected_resume_reproduced": true,
+    "protected_incremental_reproduced": true,
+    "protected_no_progress_reproduced_with_new_pinned_job_key": true
+  },
+  "observed_elapsed_ms_from_compiler_notification": {
+    "first": [
+      5016,
+      5015
+    ],
+    "repeat": [
+      5017,
+      5021
+    ]
+  },
+  "observations": {
+    "accepted_and_user_notes_preserved": true,
+    "attempts_at_first_deadline": 2,
+    "changed_deadline_refused": true,
+    "compile_diagnostic_counter_untouched": true,
+    "compile_timeout_ms": 5000,
+    "deadlines": 2,
+    "executable_sha256": "e1eab957975ed08f04467424edd85be8298ba44f44611c686718be37650d83bc",
+    "last_compile_timeout": {
+      "attempt": 3,
+      "inputs_sha256": "8d1fb36baf104f007372b4b2455fe4e8168af58f8f53d26c763d687d3ea27e29",
+      "object": "step_1.o",
+      "timeout_ms": 5000
+    },
+    "manifest_sha256": "a4da40fc556a91d94144b1efb81e60bc4a679ed847a41a639f3664d4be9621dc",
+    "owned_gcc_driver_and_frontend_reaped": true,
+    "resumed_actions": {
+      "app.cpp": {
+        "action": "compiled",
+        "reason": "cold"
+      },
+      "step_0.cpp": {
+        "action": "reused",
+        "reason": "verified_inputs_and_object"
+      },
+      "step_1.cpp": {
+        "action": "compiled",
+        "reason": "cold"
+      },
+      "step_2.cpp": {
+        "action": "compiled",
+        "reason": "cold"
+      },
+      "step_3.cpp": {
+        "action": "compiled",
+        "reason": "cold"
+      }
+    },
+    "seeded_incomplete_object_discarded": true,
+    "total_attempts": 7,
+    "worker_exit": 6
+  },
+  "protocol": "Hold the owned GCC driver and cc1plus group on a fixture-only FIFO and let the five-second worker deadline expire without a supervisor signal. Check the paused checkpoint and child cleanup. Refuse a changed deadline and repeat the timeout on the same unit. Resume within the original seven-attempt cap and compare clean output.",
+  "scope": "Pinned local Linux GCC fixture with a per-compile deadline, a durable compile attempt count and separate repeated-diagnostic handling."
+}
