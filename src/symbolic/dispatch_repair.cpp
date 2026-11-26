@@ -1,5 +1,6 @@
 #include "dispatch_repair.h"
 #include <algorithm>
+#include <charconv>
 #include <memory>
 #include <sstream>
 
@@ -75,11 +76,38 @@ bool reads(const Json &expr, const Json &decl) {
 
 bool calls(const Json &tree, const std::string &callee) {
   const auto children = tree["inner"].items();
-  return !children.empty() && !find_node(children.front(), [&](const Json &item) {
-    return item["kind"].text() == "DeclRefExpr" &&
-           item["referencedDecl"]["kind"].text() == "FunctionDecl" &&
-           item["referencedDecl"]["name"].text() == callee;
-  }).null();
+  if (children.empty())
+    return false;
+  const auto reference = transparent(children.front());
+  const auto target = reference["referencedDecl"];
+  return reference["kind"].text() == "DeclRefExpr" &&
+         target["kind"].text() == "FunctionDecl" &&
+         target["name"].text() == callee;
+}
+
+int positional_index(Json expr, const Json &argv) {
+  expr = transparent(expr);
+  if (expr["kind"].text() == "CXXConstructExpr") {
+    const auto arguments = expr["inner"].items();
+    if (arguments.empty() ||
+        std::any_of(arguments.begin() + 1, arguments.end(), [](const Json &value) {
+          return value["kind"].text() != "CXXDefaultArgExpr";
+        }))
+      return -1;
+    expr = transparent(arguments.front());
+  }
+  const auto children = expr["inner"];
+  if (expr["kind"].text() != "ArraySubscriptExpr" || children.size() != 2 ||
+      !reads(children.at(0), argv))
+    return -1;
+  const auto index = transparent(children.at(1));
+  if (index["kind"].text() != "IntegerLiteral")
+    return -1;
+  const auto digits = index["value"].text();
+  int number = -1;
+  const auto end = digits.data() + digits.size();
+  const auto parsed = std::from_chars(digits.data(), end, number);
+  return parsed.ec == std::errc{} && parsed.ptr == end ? number : -1;
 }
 
 Json argument_one(const Json &statement, const Json &argv) {
@@ -88,24 +116,9 @@ Json argument_one(const Json &statement, const Json &argv) {
   const auto variable = statement["inner"].at(0);
   if (variable["kind"].text() != "VarDecl" || variable["inner"].size() != 1 ||
       !dispatch_identifier(variable["name"].text()) ||
-      (variable["type"]["qualType"].text() != "const std::string" &&
-       variable["type"]["qualType"].text() != "std::string"))
+      variable["type"]["qualType"].text() != "const std::string")
     return {};
-  const auto initializer = transparent(variable["inner"].at(0));
-  const auto arguments = initializer["inner"].items();
-  if (initializer["kind"].text() != "CXXConstructExpr" || arguments.empty() ||
-      std::any_of(arguments.begin() + 1, arguments.end(), [](const Json &value) {
-        return value["kind"].text() != "CXXDefaultArgExpr";
-      }))
-    return {};
-  const auto value = transparent(arguments.front());
-  const auto children = value["inner"];
-  if (value["kind"].text() != "ArraySubscriptExpr" || children.size() != 2 ||
-      !reads(children.at(0), argv) ||
-      transparent(children.at(1))["kind"].text() != "IntegerLiteral" ||
-      transparent(children.at(1))["value"].text() != "1")
-    return {};
-  return variable;
+  return positional_index(variable["inner"].at(0), argv) == 1 ? variable : Json{};
 }
 
 std::string compared_command(const Json &expr, const Json &selector) {
@@ -135,7 +148,7 @@ bool arity_test(const Json &condition, const Json &argc) {
 }
 
 std::string sibling_command(const Json &branch, const Json &selector,
-                            const Json &argc) {
+                            const Json &argc, const Json &argv) {
   const auto parts = branch["inner"];
   if (branch["kind"].text() != "IfStmt" || parts.size() != 2)
     return {};
@@ -148,13 +161,17 @@ std::string sibling_command(const Json &branch, const Json &selector,
     const auto command = compared_command(operands.at(i), selector);
     if (command.empty() || !arity_test(operands.at(1 - i), argc))
       continue;
-    const auto exit = find_node(parts.at(1), [&](const Json &node) {
-      if (node["kind"].text() != "ReturnStmt" || node["inner"].size() != 1)
-        return false;
-      const auto returned = transparent(node["inner"].at(0));
-      return returned["kind"].text() == "CallExpr" && calls(returned, command);
-    });
-    if (!exit.null())
+    auto exit = parts.at(1);
+    if (exit["kind"].text() == "CompoundStmt" && exit["inner"].size())
+      exit = exit["inner"].at(exit["inner"].size() - 1);
+    if (exit["kind"].text() != "ReturnStmt" || exit["inner"].size() != 1)
+      continue;
+    const auto returned = transparent(exit["inner"].at(0));
+    const auto invocation = returned["inner"].items();
+    if (returned["kind"].text() == "CallExpr" && calls(returned, command) &&
+        std::any_of(invocation.begin() + 1, invocation.end(), [&](const Json &arg) {
+          return positional_index(arg, argv) >= 2;
+        }))
       return command;
   }
   return {};
@@ -180,7 +197,8 @@ std::optional<int> fixed_arity(const Json &handler) {
 
 bool documented(const Json &usage, const std::string &tool, const std::string &command,
                 int arity) {
-  const auto match = find_node(usage, [&](const Json &node) {
+  int descriptions = 0;
+  const auto conflict = find_node(usage, [&](const Json &node) {
     if (node["kind"].text() != "StringLiteral")
       return false;
     const auto bytes = Json::parse(node["value"].text()).text();
@@ -190,17 +208,18 @@ bool documented(const Json &usage, const std::string &tool, const std::string &c
       std::string program, verb;
       if (!(words >> program >> verb) || program != tool || verb != command)
         continue;
+      ++descriptions;
       int fields = 0;
       for (std::string field; words >> field; ++fields)
         if (field.find_first_of("[]|") != field.npos || field.find("...") != field.npos ||
             field.starts_with("-"))
-          return false;
-      if (fields == arity)
+          return true;
+      if (fields != arity)
         return true;
     }
     return false;
   });
-  return !match.null();
+  return conflict.null() && descriptions == 1;
 }
 } // namespace
 
@@ -241,6 +260,10 @@ repair_missing_dispatch(const Json &probe, const fs::path &repo, const fs::path 
                node["value"].text() == "\"" + command + "\"";
       }).null())
     return stop("dispatch_key_present_in_main");
+  if (!find_node(body, [&](const Json &node) {
+        return node["kind"].text() == "CallExpr" && calls(node, command);
+      }).null())
+    return stop("handler_already_called_by_main");
 
   const auto arity = fixed_arity(declaration(repo, source, command, deadline));
   if (!arity)
@@ -258,11 +281,12 @@ repair_missing_dispatch(const Json &probe, const fs::path &repo, const fs::path 
     if (selected.null())
       selected = argument_one(statement, parameters[1]);
     else {
-      sibling = sibling_command(statement, selected, parameters[0]);
+      sibling = sibling_command(statement, selected, parameters[0], parameters[1]);
       if (!sibling.empty()) {
         insertion = statement["range"]["begin"];
         break;
       }
+      return stop("unexpected_dispatch_setup_after_selector");
     }
   }
   if (!insertion["offset"].is_integer())
@@ -294,5 +318,24 @@ repair_missing_dispatch(const Json &probe, const fs::path &repo, const fs::path 
   evidence.set("documented_positional_arguments", Json::number(*arity));
   evidence.set("source_insertion_byte", Json::number(begin));
   return edited;
+}
+
+bool binds_documented_dispatch(const std::string &command, const fs::path &repo,
+                               const fs::path &source, const fs::path &edited,
+                               Deadline deadline) {
+  if (!dispatch_identifier(command))
+    return false;
+  // Match the declaration at the call site rather than the spelling of the
+  // callee. A same-named local callable or external overload is ineligible.
+  const auto matcher =
+      "match callExpr(isExpansionInMainFile(),hasAncestor(functionDecl(hasName(\"main\"),"
+      "isExpansionInMainFile())),callee(functionDecl(hasName(\"" + command +
+      "\"),isDefinition(),isExpansionInMainFile()))).bind(\"handler\")";
+  const auto result = Process({"/usr/bin/clang-query", "-c=set bind-root false",
+                              "-c=" + matcher, edited.string(), "--", "-std=c++20",
+                              "-I" + (repo / "include").string(), "-iquote",
+                              source.parent_path().string()},
+                             repo.string(), 128 * 1024).finish(deadline);
+  return result.exit_code == 0 && result.out.ends_with("\n1 match.\n");
 }
 } // namespace unllm::native

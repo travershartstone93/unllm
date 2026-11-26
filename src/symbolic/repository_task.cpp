@@ -339,6 +339,14 @@ Json build_repository_task(const Json &spec, const fs::path &artifacts,
   out.set("compiler_candidate_exit", Json::number(checked.exit_code));
   if (checked.exit_code)
     return status("unsupported", "compiler_rejected_candidate", "The repaired translation unit did not compile");
+  if (!dispatch_probe.null()) {
+    const auto bound = binds_documented_dispatch(dispatch_probe["command"].text(),
+                                                 repo, source, job / "after.cpp", deadline);
+    out["repair_evidence"].set("handler_binding_verified", Json::boolean(bound));
+    if (!bound)
+      return status("unsupported", "unverified_dispatch_binding",
+                    "The new call did not bind to a local handler definition");
+  }
   const auto diff = git(job, {"diff", "--no-index", "--no-ext-diff", "--no-textconv",
                              "--color=never", "--", "before.cpp", "after.cpp"}, deadline);
   const auto hunk = diff.out.find("\n@@ ");
