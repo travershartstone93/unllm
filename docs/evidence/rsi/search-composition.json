@@ -1,0 +1,72 @@
+{
+  "trial": "Bounded native self-improvement, generation 1",
+  "scope": "Example-driven integer synthesis with a supplied source-edit operator and a typed public witness",
+  "general_v5_paused": true,
+  "run_relative_to_corpus": "experiments/rsi-search-JvGifh2d",
+  "evidence_manifest_sha256": "bf83ac81d8bb5c72a5f2ecb7814ff04aefec05721d4eced8b0eff558591f69ff",
+  "replay": "command-protocol.md",
+  "base_commit": "e4cf6eec36c497cefb1f3b9b611d83e20e038bcf",
+  "codex_scaffold_commit": "44bb7389694c5b7287041999791c6bd200018ac0",
+  "scaffold_pinned_builder_manifest_sha256": "bbe86116d9018ecca572539eade8781f14238e62e99b64f66457e579d340fc79",
+  "task_sha256": "df5ed7966e573d825245efcdd8fb101db4cbc5e24ed4234ed7394f95d7a5262a",
+  "before": {
+    "repository_task": "Unknown field: contract",
+    "search": {"status": "exhausted", "candidate_visits": 2020}
+  },
+  "first_self_authored_patch": {
+    "sha256": "6f425d2e0cb18a4961cf364b980ef90b39a8937285b7d07d9766108392511deb",
+    "source_file": "experiments/algorithm_ir/search.cpp",
+    "pinned_source_sha256": "f29b0d65a66686e3568eba5a87ea81c157e2b9b09b89c72e1de438fa91c2d2e5",
+    "added_lines": 5,
+    "parent_trace_fragments": 2,
+    "composition_probe_visits": 11,
+    "selected_expression": ["mul", ["var", "element"], ["var", "element"]],
+    "matched_ir_sha256": "690dede3bddf14672763077511dd500a762e0b91c698f4e5356a17b76c426c5a",
+    "repeated_diff_identical": true,
+    "normal_cmake_build": "passed",
+    "candidate_commit": "44a7fb00b9ea1b63b906091f7f1939f02442a3ea",
+    "candidate_bundle_sha256": "cce6d3e77fc280a55a62bab29e146177d1732e5780e45e8bf334f5e0beaa7948",
+    "runtime_model_calls": 0,
+    "attribution": "Codex added the typed probe, trace extraction and source-edit operator. The unllm executable chose the arithmetic production and instantiated the diff. The scored candidate contains only that diff. No human or GPT edits were applied to it."
+  },
+  "public_after": {
+    "candidate_visits": 2022,
+    "matches_proposed_ir": true,
+    "compiled_cpp_checks": {"passed": 9, "total": 9},
+    "visit_limit_controls": {"2020": "exhausted", "2021": "exhausted", "2022": "candidate"},
+    "already_supported_goal_produced_patch": false,
+    "alternate_development_goal_selected_root": "add"
+  },
+  "matched_configuration": {
+    "parent_builder_sha256": "181ca67e0701e1f6dffec04f679ef0ab2fd8823831e08f0ed619435454ccad67",
+    "self_patched_builder_sha256": "1f1c2f0f4a1f93052c9339140586485fb72f48707e99d6281130fe23a1feabfa",
+    "catalog_sha256": "e4564e3079f0b32b3379a411b170ce9af61ec80ab7938b6a974e724abd538328",
+    "catalog_use": "Maintenance recorded lookup. The scored native integer search did not consume catalog metadata.",
+    "same_release_ninja_tree": true,
+    "toolchain_compiler_sha256": "e43525244f7c819664fdbc75f7c48ac2ca61213a268f19f9b32d43da5a706073",
+    "default_candidate_visits_max": 100000,
+    "default_wall_limit_seconds": 120
+  },
+  "independent_scoring": {
+    "owner": "brick-miner",
+    "public_receipts_relative_to_corpus": "experiments/brick-miner/v5-eval-rsi-first-gen-sq6afKhx/evidence",
+    "public_manifest_sha256": "832024ac3ae6c2ac4961a3d1e08628db51b5fe1550f1a884ae482321eb03e6b0",
+    "suite_sha256": "7aac7fe8220a177ed6ed42f20f0ca15305f022a751047330f28212cfca8f006e",
+    "unseen_transfer": {"tasks": 4, "parent_verified": 0, "self_patched_verified": 1},
+    "checks_on_delivered_unseen_program": {"passed": 8, "total": 8},
+    "protected": {"tasks_per_arm": 3, "verified_per_arm": 3, "held_checks_passed_per_arm": 24},
+    "protected_ir_and_executables_identical": true,
+    "out_of_grammar": "exhausted in both arms",
+    "faulty_control": {"supplied_pass": 8, "supplied_total": 8, "held_pass": 7, "held_total": 8},
+    "targeted_ctest_suites_passed_per_arm": 4,
+    "gpt_review_merge_blockers": 0
+  },
+  "next_generation_prepared": {
+    "inherited_source_commit": "b67f8a21a223cb75b4f482360a7cfa269409ffc3",
+    "inheritance_bundle_sha256": "0c2f5bc7f9ef8a9abf6ca2984d1f22461139b2602aaa769b7501e3f87f14018c",
+    "inheritance_build_evidence_sha256": "64f80a72d034fa004451f6b995b9c77414d9b156d0b4fa0e998fd240d5e7e77a",
+    "inherited_search_reproduces_first_public_result": true,
+    "public_target_sha256": "a3c0374cccf4f518e190b285235d539a4030acee273bdbda358179296c31a48d",
+    "target": "Have the builder carrying its first generated patch produce a second additive-composition improvement using the same edit operator."
+  }
+}
