@@ -1,4 +1,5 @@
 #include "repository_task.h"
+#include "dispatch_repair.h"
 #include "search_refinement.h"
 
 #include <algorithm>
@@ -209,6 +210,7 @@ Json build_repository_task(const Json &spec, const fs::path &artifacts,
   required_text(deliverable, "verification");
   std::string probe_kind;
   Json algorithm_probe;
+  Json dispatch_probe;
   auto anchor = schema_anchor(observed);
   if (issue.contains("probe")) {
     const auto probe = issue["probe"];
@@ -220,11 +222,20 @@ Json build_repository_task(const Json &spec, const fs::path &artifacts,
     } else if (probe_kind == "algorithm_recurrence") {
       fields_only(probe, {"kind", "source_anchor", "contract", "donor", "donor_checks"});
       algorithm_probe = probe;
+    } else if (probe_kind == "missing_dispatch") {
+      fields_only(probe, {"kind", "tool", "command"});
+      const auto tool = required_text(probe, "tool");
+      require(dispatch_identifier(tool) &&
+                  dispatch_identifier(required_text(probe, "command")),
+              "Use an existing native executable name and one subcommand");
+      anchor = tool + " ";
+      dispatch_probe = probe;
     } else {
       fields_only(probe, {"kind", "source_anchor"});
       require(probe_kind == "cpp_syntax", "Unsupported maintenance probe");
     }
-    anchor = required_text(probe, "source_anchor");
+    if (dispatch_probe.null())
+      anchor = required_text(probe, "source_anchor");
     require(anchor.size() <= 200 && anchor.find('\n') == std::string::npos &&
                 anchor.find('\r') == std::string::npos,
             "Provide a single bounded source anchor");
@@ -245,7 +256,15 @@ Json build_repository_task(const Json &spec, const fs::path &artifacts,
   out.set("issue", Json::string(id));
   out.set("source_anchor", Json::string(anchor));
   out.set("source_search_method", Json::string("fixed_anchor_in_tracked_cpp_at_base_commit"));
-  const auto paths = source_matches(repo, base, anchor, deadline);
+  auto paths = source_matches(repo, base, anchor, deadline);
+  if (!dispatch_probe.null()) {
+    const auto tool = dispatch_probe["tool"].text();
+    std::erase_if(paths, [&](const std::string &path) {
+      const fs::path file(path);
+      return file.stem() != tool ||
+             (file.extension() != ".cpp" && file.extension() != ".cc");
+    });
+  }
   auto sources = Json::array();
   std::string original;
   for (const auto &path : paths) {
@@ -296,6 +315,14 @@ Json build_repository_task(const Json &spec, const fs::path &artifacts,
     if (!fixed)
       return status("unsupported", "no_supported_composition",
                     "The search evidence did not justify an admissible composition edit");
+  } else if (!dispatch_probe.null()) {
+    auto evidence = Json::object();
+    fixed = repair_missing_dispatch(dispatch_probe, repo, source, original,
+                                    deadline, evidence);
+    out.set("repair_evidence", evidence);
+    if (!fixed)
+      return status("unsupported", "no_supported_dispatch_edit",
+                    "Source evidence did not justify a bounded dispatch edit");
   } else {
     const auto initial = syntax(repo, source, source, deadline);
     out.set("compiler_initial_exit", Json::number(initial.exit_code));
@@ -331,6 +358,9 @@ Json build_repository_task(const Json &spec, const fs::path &artifacts,
   if (probe_kind == "algorithm_composition")
     return status("candidate", "search_composition_emitted",
                   "Search candidate emitted for normal build and independent review");
+  if (probe_kind == "missing_dispatch")
+    return status("candidate", "dispatch_candidate_emitted",
+                  "Dispatch candidate emitted for normal build and independent review");
   return status("candidate", "compiler_insertion_emitted",
                 "Compiler candidate emitted for normal build and independent review");
 }
