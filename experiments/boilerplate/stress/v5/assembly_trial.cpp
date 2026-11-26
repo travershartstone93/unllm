@@ -34,43 +34,64 @@ Json plan_chain(const fs::path &bundle, const fs::path &bin,
                            {}, {}, handoff);
 }
 
-Json check_hash_contract(const fs::path &pkg, const Json &manifest,
-                         const Json &goal,
-                         const std::vector<AssemblyStep> &steps) {
-  auto files = manifest["files"];
-  auto view = pinned_json(pkg / "semantic-ports.json",
-                          required_text(files, "semantic-ports.json"));
-  auto contracts = pinned_json(pkg / "contracts.json",
-                               required_text(files, "contracts.json"));
-  for (const auto &step : steps) {
-    if (step.to != "integers")
+struct MeasurementContract {
+  Json port, source;
+};
+
+MeasurementContract measurement_contract(const fs::path &pkg,
+                                         const Json &manifest, const Json &need,
+                                         const AssemblyStep &step) {
+  const auto files = manifest["files"];
+  const auto view = pinned_json(pkg / "semantic-ports.json",
+                                required_text(files, "semantic-ports.json"));
+  const auto contracts = pinned_json(pkg / "contracts.json",
+                                     required_text(files, "contracts.json"));
+  for (auto port : view.items()) {
+    if (port["binding"].text() != step.binding ||
+        port["provider"].text() != step.owner ||
+        port["direction"].text() != "output" ||
+        port["role_status"].text() != "observed" ||
+        port["cardinality_status"].text() != "observed" ||
+        port["role"].text() != need["role"].text() ||
+        port["unit_status"].text() != need["unit_status"].text() ||
+        port["cardinality"].text() != need["cardinality"].text() ||
+        !port.contains("unit") || port["unit"].dump() != need["unit"].dump())
       continue;
-    for (auto port : view.items()) {
-      const auto need = goal["semantic_output"];
-      if (port["binding"].text() != step.binding ||
-          port["provider"].text() != step.owner ||
-          port["direction"].text() != "output" ||
-          port["role_status"].text() != "observed" ||
-          port["cardinality_status"].text() != "observed" ||
-          port["role"].text() != need["role"].text() ||
-          port["unit_status"].text() != need["unit_status"].text() ||
-          port["cardinality"].text() != need["cardinality"].text())
+    for (auto contract : contracts.items()) {
+      const auto interface = contract["interface"];
+      const auto source = contract["source"];
+      if (contract["provider_id"].text() != step.owner ||
+          contract["capability_id"].text() != step.binding ||
+          interface["callable"].text() != step.callable ||
+          interface["structural_input"].text() != step.from ||
+          interface["structural_output"].text() != step.to ||
+          contract["qualification"]["level"].text() !=
+              "ordinary-emission-tested" ||
+          source["header"].text() != "headers/" + step.header ||
+          source["implementation_sha256"].text() !=
+              files["bundle/headers/" + step.header].text() ||
+          record_hash(contract) != port["contract_hash"].text())
         continue;
-      for (auto contract : contracts.items())
-        if (contract["provider_id"].text() == step.owner &&
-            contract["capability_id"].text() == step.binding &&
-            contract["interface"]["callable"].text() == step.callable &&
-            contract["qualification"]["level"].text() ==
-                "ordinary-emission-tested" &&
-            contract["source"]["header"].text() == "headers/" + step.header &&
-            contract["source"]["implementation_sha256"].text() ==
-                files["bundle/headers/" + step.header].text() &&
-            record_hash(contract) == port["contract_hash"].text())
-          return port;
+      PinnedEvidence evidence(pkg, files);
+      const auto refs = string_list(port["evidence"]);
+      check(!refs.empty(), "Measurement has no reviewed evidence");
+      for (const auto &ref : refs)
+        evidence.check_reference(ref);
+      return {port, source};
     }
   }
   throw std::runtime_error(
       "No reviewed measurement with the requested role, unit and cardinality");
+}
+
+Json check_hash_contract(const fs::path &pkg, const Json &manifest,
+                         const Json &goal,
+                         const std::vector<AssemblyStep> &steps) {
+  check(steps.size() >= 2 && steps[steps.size() - 2].to == "integers",
+        "Missing measurement producer");
+  return measurement_contract(pkg, manifest, goal["semantic_output"],
+                              steps[steps.size() - 2])
+      .port;
 }
 
 Json stage_source(const fs::path &pkg, const Json &manifest,
@@ -238,8 +259,17 @@ Json verify_case(const fs::path &exe, const fs::path &dir,
   return record;
 }
 
-Json verify_program(const fs::path &exe, const fs::path &work) {
-  const auto spec = Json::parse(read_file(tests / "hash_transfer.json"));
+Json measurement_fixtures(const fs::path &exe, const fs::path &work,
+                          const fs::path &fixture_file,
+                          const std::string &binding) {
+  const auto spec = Json::parse(read_file(fixture_file));
+  const auto goals = spec["goals"].items();
+  const auto goal =
+      std::find_if(goals.begin(), goals.end(), [&](const auto &row) {
+        return row["reference_binding"].text() == binding;
+      });
+  check(goal != goals.end(), "Missing independent measurement fixture");
+  const auto index = std::distance(goals.begin(), goal);
   Json checks = Json::object();
   for (auto fixture : spec["fixtures"].items()) {
     const auto name = required_text(fixture, "name");
@@ -247,8 +277,14 @@ Json verify_program(const fs::path &exe, const fs::path &work) {
                            ? unhex(fixture["file_hex"].text())
                            : fixture["file"].text();
     checks.set(name, verify_case(exe, work / name, gzip(work, bytes),
-                                 fixture["expected"].at(0)));
+                                 fixture["expected"].at(index)));
   }
+  return checks;
+}
+
+Json verify_program(const fs::path &exe, const fs::path &work) {
+  auto checks = measurement_fixtures(exe, work, tests / "hash_transfer.json",
+                                     "line_xxh32");
   const auto first = gzip(work, "a"), second = gzip(work, "bc\n");
   const auto abc = Json::parse("[852579327]");
   checks.set("concatenated",
@@ -340,10 +376,219 @@ void check_wrong_unit(const fs::path &pkg, const Json &manifest,
   }
   throw std::runtime_error("Structural match admitted the wrong measurement");
 }
+
+MeasurementType lower_type(const Json &port) {
+  using namespace generated;
+  if (port["role"].text() == "record_byte_length" &&
+      port["unit_status"].text() == "observed" && port["unit"].text() == "byte")
+    return {MeasurementRole::record_byte_length, MeasurementUnit::byte};
+  if (port["role"].text() == "record_xxh32_seed_zero" &&
+      port["unit_status"].text() == "not-applicable" &&
+      port["unit"].dump() == "null")
+    return {MeasurementRole::record_xxh32_seed_zero,
+            MeasurementUnit::not_applicable};
+  throw Unsupported("No C++ lowering for the admitted measurement");
+}
+
+Json mapped_error(const fs::path &dir, const Json &map, const Json &errors) {
+  const auto file = required_text(map, "file");
+  check(sha256(read_file(dir / file)) == required_text(map, "file_sha256"),
+        "Source map does not apply to the generated file");
+  check(errors["version"].text() == "2.1.0" && errors["runs"].is_array() &&
+            errors["runs"].size() == 1,
+        "Expected one GCC SARIF diagnostic run");
+  const auto results = errors["runs"].at(0)["results"];
+  check(results.is_array(), "Expected structured compiler results");
+  Json mapped = Json::array();
+  for (auto diagnostic : results.items()) {
+    if (diagnostic["level"].text() != "error")
+      continue;
+    const auto locations = diagnostic["locations"];
+    check(locations.size() && locations.is_array(),
+          "Compiler error has no source location");
+    const auto site = locations.at(0)["physicalLocation"];
+    const auto message = required_text(diagnostic["message"], "text");
+    check(site["artifactLocation"]["uri"].text() == file &&
+              site["region"]["startLine"].integer() == map["line"].integer() &&
+              message.find(map["producer"]["port"]["role"].text()) !=
+                  std::string::npos &&
+              message.find(map["consumer"]["required_port"]["role"].text()) !=
+                  std::string::npos,
+          "Unexpected compiler error at the typed measurement connection");
+    auto item = map.clone();
+    item.set("diagnostic", diagnostic);
+    mapped.push(item);
+  }
+  check(mapped.size() > 0,
+        "No compiler error at the typed measurement connection");
+  return mapped;
+}
+
+void check_stale_map(const fs::path &project, const Json &map,
+                     const Json &errors) {
+  auto stale = map.clone();
+  stale.set("file_sha256", Json::string(std::string(64, '0')));
+  try {
+    mapped_error(project, stale, errors);
+  } catch (const std::runtime_error &error) {
+    check(std::string(error.what()) ==
+              "Source map does not apply to the generated file",
+          "Unexpected failure in the stale source map control");
+    return;
+  }
+  throw std::runtime_error("A stale source map accepted a compiler diagnostic");
+}
+
+Json typed_build(const fs::path &pkg, const Json &manifest,
+                 const fs::path &work, const Json &plan,
+                 const MeasurementContract &actual,
+                 const MeasurementContract &required, bool inject_wrong_edge) {
+  const auto ir = plan["providers"].at(0)["integration_ir"];
+  const auto steps = assembly_steps(ir);
+  const auto &producer = steps[steps.size() - 2];
+  const auto &sink = steps.back();
+  check(actual.port["binding"].text() == producer.binding &&
+            actual.port["provider"].text() == producer.owner &&
+            actual.port["cardinality"].text() == "per_input_item" &&
+            required.port["cardinality"].text() == "per_input_item",
+        "Measurement contract does not match the lowered edge");
+  const MeasurementEdge edge{lower_type(actual.port),
+                             lower_type(required.port)};
+  check((edge.produced != edge.required) == inject_wrong_edge,
+        "Measurement contract mismatch at normal lowering");
+  const auto project = work / "project";
+  fs::create_directories(project);
+  AppDependencies apps;
+  auto record = Json::object();
+  record.set("reused_headers",
+             stage_source(pkg, manifest, project, plan, apps));
+  record.set("source_notices", stage_notices(pkg, manifest, project));
+  const auto lock = canonical(dependency_lock(apps));
+  save(project / "dependency-lock.json", lock);
+  record.set("dependency_lock_sha256", Json::string(sha256(lock)));
+  int site = 0;
+  const auto runtime = read_file(tests / "measurement_values.hpp");
+  save(project / "measurement_values.hpp", runtime);
+  record.set("runtime_header_sha256", Json::string(sha256(runtime)));
+  record.set("integration_ir_sha256", Json::string(digest(ir)));
+  record.set("emitted_units", emit_assembly(project, steps, &edge, &site));
+  record.set("declarations_sha256",
+             Json::string(sha256(read_file(project / "steps.hpp"))));
+  auto map = Json::object();
+  map.set("file", Json::string("app.cpp"));
+  map.set("file_sha256", Json::string(sha256(read_file(project / "app.cpp"))));
+  map.set("line", Json::number(site));
+  map.set("lowering", Json::string("measurement_to_json"));
+  auto origin = Json::object();
+  origin.set("port", actual.port);
+  origin.set("source", actual.source);
+  map.set("producer", origin);
+  auto destination = Json::object();
+  destination.set("binding", Json::string(sink.binding));
+  destination.set("component", Json::string(sink.owner));
+  destination.set("required_port", required.port);
+  destination.set("required_source", required.source);
+  map.set("consumer", destination);
+  save(project / "source-map.json", canonical(map));
+  record.set("source_map", map);
+
+  Build build{project, Args(apps.direct.begin(), apps.direct.end()), {}};
+  for (std::size_t i = 0; i < steps.size(); ++i) {
+    const auto name = "step_" + std::to_string(i);
+    compiler_check(project / (name + "-compile.log"),
+                   build.compile_unit(name + ".cpp", name + ".o"));
+    build.objects.push_back(name + ".o");
+  }
+  if (inject_wrong_edge) {
+    const auto result = build.compile_unit(
+        "app.cpp", "app.o",
+        {"-fdiagnostics-format=sarif-stderr", "-fdiagnostics-color=never"});
+    save(project / "diagnostics.sarif", result.err);
+    check(result.exit_code == 1 && !fs::exists(project / "app.o"),
+          "Compiler did not reject the invalid measurement connection");
+    const auto errors = Json::parse(result.err);
+    const auto mapped = mapped_error(project, map, errors);
+    check_stale_map(project, map, errors);
+    record.set("mapped_errors", mapped);
+    record.set("stale_source_map", Json::string("rejected"));
+  } else {
+    compiler_check(project / "app-compile.log",
+                   build.compile_unit("app.cpp", "app.o"));
+    build.objects.push_back("app.o");
+    compiler_check(project / "link.log", build.link("program", build.objects));
+    record.set("binary_sha256",
+               Json::string(sha256(read_file(project / "program"))));
+  }
+  save(project / "manifest.json", canonical(record));
+  return record;
+}
+
+int typed_trial(const fs::path &pkg, const Json &manifest,
+                const std::string &pin, const fs::path &bin,
+                const fs::path &work, const Json &hash_goal) {
+  auto byte_goal = hash_goal.clone();
+  byte_goal.set("outcome_sequence",
+                Json::parse(R"(["original_bytes","byte_lengths"])"));
+  byte_goal.set(
+      "semantic_output",
+      Json::parse(
+          R"({"role":"record_byte_length","unit":"byte","unit_status":"observed","cardinality":"per_input_item"})"));
+  const auto planned = [&](const std::string &name, const Json &goal) {
+    const auto path = work / name;
+    fs::create_directory(path);
+    const auto plan = plan_chain(pkg / "bundle", bin, path, goal, true);
+    check(plan["providers"].at(0)["status"].text() == "complete",
+          "Native structural planner failed on " + name);
+    return plan;
+  };
+  const auto hash_plan = planned("hash-plan", hash_goal);
+  const auto byte_plan = planned("byte-plan", byte_goal);
+  const auto contract = [&](const Json &plan, const Json &goal) {
+    const auto steps =
+        assembly_steps(plan["providers"].at(0)["integration_ir"]);
+    return measurement_contract(pkg, manifest, goal["semantic_output"],
+                                steps[steps.size() - 2]);
+  };
+  const auto hash = contract(hash_plan, hash_goal),
+             bytes = contract(byte_plan, byte_goal);
+  const auto hash_path = work / "checksum", byte_path = work / "bytes";
+  auto receipt = Json::object();
+  receipt.set("schema", Json::string("unllm.typed-measurement-trial/1"));
+  receipt.set("catalog_sha256", Json::string(pin));
+  receipt.set("compiler", Json::string(run({"c++", "--version"})));
+  receipt.set("target", Json::string(run({"c++", "-dumpmachine"})));
+  receipt.set("checksum", typed_build(pkg, manifest, hash_path, hash_plan, hash,
+                                      hash, false));
+  receipt.set("bytes", typed_build(pkg, manifest, byte_path, byte_plan, bytes,
+                                   bytes, false));
+  receipt.set("wrong_edge", typed_build(pkg, manifest, work / "wrong-edge",
+                                        byte_plan, bytes, hash, true));
+  const auto hash_checks =
+      verify_program(hash_path / "project/program", hash_path);
+  const auto byte_fixture = tests / "measurement_cases.json";
+  const auto byte_checks = measurement_fixtures(
+      byte_path / "project/program", byte_path, byte_fixture, "byte_lengths");
+  receipt.set("checksum_checks", hash_checks);
+  receipt.set("byte_checks", byte_checks);
+  receipt.set("checksum_fixture_sha256",
+              Json::string(sha256(read_file(tests / "hash_transfer.json"))));
+  receipt.set("byte_fixture_sha256",
+              Json::string(sha256(read_file(byte_fixture))));
+  save(work / "receipt.json", canonical(receipt));
+  std::cout << hash_checks.size() + byte_checks.size()
+            << " behavioral checks passed; wrong edge rejected and mapped\n";
+  return 0;
+}
 } // namespace
 
 int main(int argc, char **argv) try {
-  check(argc == 4, "Usage: v5-assembly-trial PACKAGE PIN NEW_DIRECTORY");
+  const bool typed = argc == 5 && std::string(argv[1]) == "--typed-trial";
+  if (typed) {
+    ++argv;
+    --argc;
+  }
+  check(argc == 4,
+        "Usage: v5-assembly-trial [--typed-trial] PACKAGE PIN NEW_DIRECTORY");
   const auto pkg = fs::canonical(argv[1]), work = fs::absolute(argv[3]);
   verify_bundle(pkg, argv[2]);
   check(fs::create_directory(work), "Use a fresh experiment directory");
@@ -351,6 +596,8 @@ int main(int argc, char **argv) try {
   const auto bin = fs::canonical("/proc/self/exe").parent_path(),
              bundle = pkg / "bundle";
   const auto goal = Json::parse(read_file(tests / "h3_assembly_goal.json"));
+  if (typed)
+    return typed_trial(pkg, manifest, argv[2], bin, work, goal);
   const auto bound = work / "bound", ref = work / "reference",
              project = work / "project";
   fs::create_directory(bound);

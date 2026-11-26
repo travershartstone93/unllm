@@ -1,11 +1,37 @@
 #pragma once
+#include "measurement_values.hpp"
 #include "transfer_support.h"
+#include <algorithm>
 #include <sstream>
 
 namespace v5 {
+namespace generated = unllm::generated;
+
 struct AssemblyStep {
   std::string binding, owner, header, callable, from, to, input, result;
   bool destination_first;
+};
+
+struct MeasurementType {
+  generated::MeasurementRole role;
+  generated::MeasurementUnit unit;
+  bool operator==(const MeasurementType &) const = default;
+
+  std::string cpp() const {
+    using namespace generated;
+    const auto role_name = role == MeasurementRole::record_byte_length
+                               ? "record_byte_length"
+                               : "record_xxh32_seed_zero";
+    const auto unit_name =
+        unit == MeasurementUnit::byte ? "byte" : "not_applicable";
+    return std::string("unllm::generated::Measurements<") +
+           "unllm::generated::MeasurementRole::" + role_name +
+           ", unllm::generated::MeasurementUnit::" + unit_name + ">";
+  }
+};
+
+struct MeasurementEdge {
+  MeasurementType produced, required;
 };
 
 inline std::vector<AssemblyStep> assembly_steps(const Json &ir) {
@@ -58,7 +84,8 @@ inline std::string step_signature(const AssemblyStep &step, std::size_t index,
 }
 
 inline std::string assembly_main(const std::vector<AssemblyStep> &steps,
-                                 bool drop_owner, bool unhandled) {
+                                 bool drop_owner, bool unhandled,
+                                 int *sink_call_line = nullptr) {
   std::ostringstream out;
   out << "#include \"steps.hpp\"\n"
          "#include <QTemporaryFile>\n#include <filesystem>\n"
@@ -101,8 +128,12 @@ inline std::string assembly_main(const std::vector<AssemblyStep> &steps,
          "    if (!staged.open()) throw std::runtime_error(\"Cannot stage "
          "output\");\n"
          "    const auto path = staged.fileName().toStdString();\n"
-         "    staged.close();\n"
-      << "    h3_step_" << steps.size() - 1 << "(value_" << steps.size() - 1
+         "    staged.close();\n";
+  if (sink_call_line) {
+    const auto prefix = out.str();
+    *sink_call_line = 1 + std::count(prefix.begin(), prefix.end(), '\n');
+  }
+  out << "    h3_step_" << steps.size() - 1 << "(value_" << steps.size() - 1
       << ", path.c_str());\n"
          "    operation = \"publish\";\n"
          "    std::filesystem::rename(path, destination);\n"
@@ -118,26 +149,44 @@ inline std::string assembly_main(const std::vector<AssemblyStep> &steps,
   return out.str();
 }
 
-inline Json emit_assembly(const fs::path &dir,
-                          const std::vector<AssemblyStep> &steps) {
+inline Json emit_assembly(const fs::path &dir, std::vector<AssemblyStep> steps,
+                          const MeasurementEdge *measurement = nullptr,
+                          int *sink_call_line = nullptr) {
   std::ostringstream header;
-  header << "#pragma once\n#include \"provider_types.hpp\"\n\n";
+  header << "#pragma once\n#include \"provider_types.hpp\"\n";
+  if (measurement) {
+    check(steps.size() >= 2,
+          "Measurement lowering requires a producer and sink");
+    auto &producer = steps[steps.size() - 2], &sink = steps.back();
+    check(producer.from == "strings" && producer.to == "integers" &&
+              producer.result == "std::vector<std::int64_t>" &&
+              sink.from == "integers" && sink.input == producer.result &&
+              sink.binding == "write_numbers" && sink.result == "void",
+          "No semantic adapter lowering for these structural ports");
+    producer.result = measurement->produced.cpp();
+    sink.input = measurement->required.cpp();
+    header << "#include \"measurement_values.hpp\"\n";
+  }
+  header << '\n';
   auto sources = Json::array();
   for (std::size_t i = 0; i < steps.size(); ++i) {
     const auto &step = steps[i];
     const bool sink = i + 1 == steps.size();
+    const bool wrap = measurement && i + 2 == steps.size();
     const auto signature = step_signature(step, i, !i, sink);
     header << signature << ";\n";
     std::ostringstream unit;
     unit << "#include \"steps.hpp\"\n#include \"" << step.header << "\"\n\n"
-         << signature << " {\n  " << (sink ? "" : "return ") << step.callable
-         << "(";
+         << signature << " {\n  " << (sink ? "" : "return ");
+    if (wrap)
+      unit << step.result << '{';
+    unit << step.callable << "(";
     if (sink && step.destination_first)
       unit << "output, ";
-    unit << "input";
+    unit << (measurement && sink ? "input.values()" : "input");
     if (sink && !step.destination_first)
       unit << ", output";
-    unit << ");\n}\n";
+    unit << (wrap ? ")};\n}\n" : ");\n}\n");
     const auto filename = "step_" + std::to_string(i) + ".cpp";
     save(dir / filename, unit.str());
     auto entry = Json::object();
@@ -147,11 +196,14 @@ inline Json emit_assembly(const fs::path &dir,
     entry.set("component", Json::string(step.owner));
     entry.set("from", Json::string(step.from));
     entry.set("to", Json::string(step.to));
-    entry.set("construct", Json::string("typed_provider_call"));
+    entry.set("construct",
+              Json::string(wrap                  ? "bind_measurement"
+                           : measurement && sink ? "serialize_measurement"
+                                                 : "typed_provider_call"));
     sources.push(entry);
   }
   save(dir / "steps.hpp", header.str());
-  save(dir / "app.cpp", assembly_main(steps, false, false));
+  save(dir / "app.cpp", assembly_main(steps, false, false, sink_call_line));
   return sources;
 }
 } // namespace v5
