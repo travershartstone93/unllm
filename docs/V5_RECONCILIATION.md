@@ -29,7 +29,7 @@ V5 governs both checkouts. The old grounded plan supplies regressions, discovere
 1. **H0/H1.** Keep the report baseline isolated. The first transfer below exercises staged compact lookup from the main project with typed ports, a required evidence-backed property, a missing-property control and a mismatched generation. Reuse the miner's schemas and existing planner/emitters.
 2. **H1, Track A.** The miner owns the approved registry-to-job pilot, scheduler recovery, broader qualification, and the H1a/H1b enrichment ledger. Main verifies the contract-to-provider join and independent transfer. Production activation needs its own review.
 3. **H5a/H5b foundation, Track B.** Freeze the general goal validator and guided decision interface on development families. Compare formal input, assisted interpretation and unaided fresh English separately. Track D shares the goal interface for future project revisions. Track E owns held-out scoring and oracle negatives.
-4. H2a passed its bounded comparison on the qualified sequence catalog. Evidence reuse remains experimental. The next Track C slice is H2b: compare backward reasoning from a required result with the current forward search under the same expansion budget. Include a cheaper-looking but incompatible provider and a valid alternative outside the first candidate batch. H5a goal fidelity and H1b qualification continue in parallel. [H2a results](#h2a-reusing-observed-brick-behavior) · [V5 exit gates](UNLLM_MASTER_PLAN_V5.md#8-implementation-milestones-and-exit-criteria)
+4. H2b is in progress. A backward port check reduced calls to the ordinary planner when an incompatible writer ranked first. The next comparison moves one operation upstream and tests whether a required intermediate effect and identity survive a choice between providers with the same ports. Keep exhaustive forward search and equal candidate budgets as controls. H5a goal fidelity and H1b qualification continue in parallel. [H2b writer comparison](#h2b-working-backward-from-the-output-writer) · [V5 exit gates](UNLLM_MASTER_PLAN_V5.md#8-implementation-milestones-and-exit-criteria)
 
 ### H1 consumer result
 
@@ -336,4 +336,31 @@ build/native/v5-compose-lines search "$pkg" "$pin" "$goal" "$run/cold" --depth 2
 evidence_pin=$(jq -r .evidence_sha256 "$run/cold/decision.json")
 build/native/v5-compose-lines search "$pkg" "$pin" "$goal" "$run/warm" --depth 2 --budget 42 --delivery "$delivery" --reuse-mode combined --evidence "$run/cold/evidence.sqlite" --evidence-sha "$evidence_pin"
 cmp "$run/cold/program" "$run/warm/program"
+```
+
+### H2b working backward from the output writer
+
+For the two fixed H2 sequence programs, the experimental planner takes the actual output port of the last selected operation and checks whether it can reach each candidate writer's input through the available effect-free adapters. A missing route rules the writer out within this catalog. A possible route still goes through ordinary planning, compilation and the public examples. Every examined writer spends one candidate slot. This reuses the port traversal previously compared against Soufflé.
+
+| Writer choices | Full planner calls per goal, forward | Full planner calls per goal, backward | Outcome on both goals |
+|---|---:|---:|---|
+| Numeric writer ranked first | 2 | 1 | Correct string writer selected second |
+| Correct writer ranked first | 1 | 1 | Built |
+| Numeric writer first, one slot allowed | 1 | 0 | Budget exhausted |
+| Correct writer removed, full ranking available | 4 | 0 | Missing route |
+
+All eight paired comparisons agreed on the search verdict and all 42 candidate transformation sequences. Delivered executables matched the two binaries that previously passed 39 private cases each. Each built run executed its six public examples. The unranked default reached the same executable in one planner call per goal. This experiment measures unnecessary planner calls under a restricted ranking. Delivery coverage stayed at two programs, and end-to-end speed remains unmeasured. The backward check stays experimental. [Protocol, per-run counters and checks](evidence/v5-h2b/writer-search.json) · [Original independent evaluation](evidence/v5-h2/writer-independent-score.json)
+
+Replay a pair using the mounted experiment volume and fresh output directories.
+
+```sh
+exp="$CORPUS_ROOT/experiments"
+pkg="$exp/brick-miner/v5-queue-XXAzBQty/stage/package"
+pin=162704a6d532a566f4c9bef717a1700399bb25ec2db86b4e83f2cb4c05999cdf
+goal="$exp/v5-h2-format-public-s-eef3778f312a0547fc51d757/development/g-87ac4e8833aef08bf8.json"
+delivery="$exp/v5-h2-writers-7aAa58iF/delivery.json"
+run=$(mktemp -d "$exp/h2b-replay-XXXXXXXX")
+build/native/v5-compose-lines search "$pkg" "$pin" "$goal" "$run/forward" --depth 2 --budget 42 --delivery "$delivery"
+build/native/v5-compose-lines search "$pkg" "$pin" "$goal" "$run/backward" --depth 2 --budget 42 --delivery "$delivery" --writer-search backward
+cmp "$run/forward/program" "$run/backward/program"
 ```

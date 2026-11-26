@@ -1,0 +1,416 @@
+{
+  "phase": "V5 H2b, terminal writer prerequisite comparison",
+  "implementation_commit": "68db472",
+  "run": "v5-h2b-writer-search-VNkXbqB4",
+  "protocol": {
+    "phase": "H2b first construction slice",
+    "control": "Existing exhaustive forward sequence search and ranked terminal writer trials",
+    "intervention": "Use the last bound transformation's result port and a backward reachability test through permitted effect-free adapters from the candidate writer's input. No semantic inference from raw structural equality. Retain the ordinary planner, compiler and checks when reachability is possible.",
+    "catalog": "162704a6d532a566f4c9bef717a1700399bb25ec2db86b4e83f2cb4c05999cdf",
+    "goals": "Re-use both fixed, previously independently scored H2 writer goals. Do not read any private examples. Use archived executable digests for corroboration only.",
+    "budgets": {
+      "depth": 2,
+      "sequence_attempts": 42,
+      "writer_candidates": "Same maximum with both arms. A rejected candidate still consumes one slot."
+    },
+    "arms": [
+      "wrong ranked first, budget 8",
+      "right ranked first, budget 1",
+      "wrong ranked first, budget 1",
+      "right writer removed, full ranked search"
+    ],
+    "checks": [
+      "paired decisions, candidate attempts, sources, executable and public outputs",
+      "actual physical planner calls",
+      "pure two-hop bridge and cycle, observed-effect bridge forbidden, multiple writers with same input, unreachable after bridge removal",
+      "complete plan still required even if ports connect",
+      "wrong last provider rejected",
+      "original unranked route and previous modes unchanged"
+    ],
+    "decision": "Preserve existing default; report coverage, construction calls, and matching previously scored executables. Do not claim end-user reliability, planner-wide H2b completion or wall-time speedup from call counts."
+  },
+  "protocol_sha256": "48358c896c3fade2de05cd8477861bd2f15f86139f6898b2233d30cf9a58e314",
+  "observations_sha256": "3d9d8e3df7e8a264697a419d366d977299fdd95739fcb9a225b2b2317b1e0d18",
+  "goals": {
+    "author": "Earlier independent H2 evaluator. Fixed public example sets reused unchanged. No fresh private scoring.",
+    "development_file_sha256": "6f226a8981ac9835e3bf0c481a5a3e59ff58683b7555272cd6c2eb4b4dcaccdf",
+    "held_out_public_file_sha256": "04341ddf1f86bf2ebe884fdc293dc46c5c1109c5c68e1a7d70fb6a777d04a338",
+    "prior_independent_score": "../v5-h2/writer-independent-score.json",
+    "score_file_sha256": "07a07dabaae4ee0f181ec3d55dfe8b4597dd3d3fbc84f70800709e65a60bf99a",
+    "prior_private_cases_passed_per_matching_binary": [
+      39,
+      39
+    ]
+  },
+  "paired_decisions_consistent": 8,
+  "unranked_control_runs": 2,
+  "source_and_binary_equal_on_all_deliveries": true,
+  "matrix": [
+    {
+      "goal": "g-61202e35c030c2648f",
+      "policy": "missing-writer",
+      "arm": "backward",
+      "sequence_trials": 42,
+      "status": "wiring_incomplete",
+      "examined": [
+        {
+          "binding": "write_numbers",
+          "status": "unreachable_writer_input"
+        },
+        {
+          "binding": "write_named_lists",
+          "status": "unreachable_writer_input"
+        },
+        {
+          "binding": "write_named_sets",
+          "status": "unreachable_writer_input"
+        },
+        {
+          "binding": "write_nested_lists",
+          "status": "unreachable_writer_input"
+        }
+      ],
+      "physical_calls": 0,
+      "binary_sha256": null,
+      "public_cases": 0
+    },
+    {
+      "goal": "g-61202e35c030c2648f",
+      "policy": "missing-writer",
+      "arm": "forward",
+      "sequence_trials": 42,
+      "status": "wiring_incomplete",
+      "examined": [
+        {
+          "binding": "write_numbers",
+          "status": "partial"
+        },
+        {
+          "binding": "write_named_lists",
+          "status": "partial"
+        },
+        {
+          "binding": "write_named_sets",
+          "status": "partial"
+        },
+        {
+          "binding": "write_nested_lists",
+          "status": "partial"
+        }
+      ],
+      "physical_calls": 4,
+      "binary_sha256": null,
+      "public_cases": 0
+    },
+    {
+      "goal": "g-61202e35c030c2648f",
+      "policy": "right-first",
+      "arm": "backward",
+      "sequence_trials": 42,
+      "status": "built",
+      "examined": [
+        {
+          "binding": "write_texts",
+          "status": "complete"
+        }
+      ],
+      "physical_calls": 1,
+      "binary_sha256": "33903044351e596dc4b30dfb6fe5ad0aee355840252984427e088393776a2994",
+      "public_cases": 6
+    },
+    {
+      "goal": "g-61202e35c030c2648f",
+      "policy": "right-first",
+      "arm": "forward",
+      "sequence_trials": 42,
+      "status": "built",
+      "examined": [
+        {
+          "binding": "write_texts",
+          "status": "complete"
+        }
+      ],
+      "physical_calls": 1,
+      "binary_sha256": "33903044351e596dc4b30dfb6fe5ad0aee355840252984427e088393776a2994",
+      "public_cases": 6
+    },
+    {
+      "goal": "g-61202e35c030c2648f",
+      "policy": "top-one",
+      "arm": "backward",
+      "sequence_trials": 42,
+      "status": "writer_budget_exhausted",
+      "examined": [
+        {
+          "binding": "write_numbers",
+          "status": "unreachable_writer_input"
+        }
+      ],
+      "physical_calls": 0,
+      "binary_sha256": null,
+      "public_cases": 0
+    },
+    {
+      "goal": "g-61202e35c030c2648f",
+      "policy": "top-one",
+      "arm": "forward",
+      "sequence_trials": 42,
+      "status": "writer_budget_exhausted",
+      "examined": [
+        {
+          "binding": "write_numbers",
+          "status": "partial"
+        }
+      ],
+      "physical_calls": 1,
+      "binary_sha256": null,
+      "public_cases": 0
+    },
+    {
+      "goal": "g-61202e35c030c2648f",
+      "policy": "unranked",
+      "arm": "forward",
+      "sequence_trials": 42,
+      "status": "built",
+      "examined": [],
+      "physical_calls": 1,
+      "binary_sha256": "33903044351e596dc4b30dfb6fe5ad0aee355840252984427e088393776a2994",
+      "public_cases": 6
+    },
+    {
+      "goal": "g-61202e35c030c2648f",
+      "policy": "wrong-first",
+      "arm": "backward",
+      "sequence_trials": 42,
+      "status": "built",
+      "examined": [
+        {
+          "binding": "write_numbers",
+          "status": "unreachable_writer_input"
+        },
+        {
+          "binding": "write_texts",
+          "status": "complete"
+        }
+      ],
+      "physical_calls": 1,
+      "binary_sha256": "33903044351e596dc4b30dfb6fe5ad0aee355840252984427e088393776a2994",
+      "public_cases": 6
+    },
+    {
+      "goal": "g-61202e35c030c2648f",
+      "policy": "wrong-first",
+      "arm": "forward",
+      "sequence_trials": 42,
+      "status": "built",
+      "examined": [
+        {
+          "binding": "write_numbers",
+          "status": "partial"
+        },
+        {
+          "binding": "write_texts",
+          "status": "complete"
+        }
+      ],
+      "physical_calls": 2,
+      "binary_sha256": "33903044351e596dc4b30dfb6fe5ad0aee355840252984427e088393776a2994",
+      "public_cases": 6
+    },
+    {
+      "goal": "g-87ac4e8833aef08bf8",
+      "policy": "missing-writer",
+      "arm": "backward",
+      "sequence_trials": 42,
+      "status": "wiring_incomplete",
+      "examined": [
+        {
+          "binding": "write_numbers",
+          "status": "unreachable_writer_input"
+        },
+        {
+          "binding": "write_named_lists",
+          "status": "unreachable_writer_input"
+        },
+        {
+          "binding": "write_named_sets",
+          "status": "unreachable_writer_input"
+        },
+        {
+          "binding": "write_nested_lists",
+          "status": "unreachable_writer_input"
+        }
+      ],
+      "physical_calls": 0,
+      "binary_sha256": null,
+      "public_cases": 0
+    },
+    {
+      "goal": "g-87ac4e8833aef08bf8",
+      "policy": "missing-writer",
+      "arm": "forward",
+      "sequence_trials": 42,
+      "status": "wiring_incomplete",
+      "examined": [
+        {
+          "binding": "write_numbers",
+          "status": "partial"
+        },
+        {
+          "binding": "write_named_lists",
+          "status": "partial"
+        },
+        {
+          "binding": "write_named_sets",
+          "status": "partial"
+        },
+        {
+          "binding": "write_nested_lists",
+          "status": "partial"
+        }
+      ],
+      "physical_calls": 4,
+      "binary_sha256": null,
+      "public_cases": 0
+    },
+    {
+      "goal": "g-87ac4e8833aef08bf8",
+      "policy": "right-first",
+      "arm": "backward",
+      "sequence_trials": 42,
+      "status": "built",
+      "examined": [
+        {
+          "binding": "write_texts",
+          "status": "complete"
+        }
+      ],
+      "physical_calls": 1,
+      "binary_sha256": "4d7b1dc4880d1c60dc6c7918b086a1ba1737087edee8ca7a0c5b7834bff3ec01",
+      "public_cases": 6
+    },
+    {
+      "goal": "g-87ac4e8833aef08bf8",
+      "policy": "right-first",
+      "arm": "forward",
+      "sequence_trials": 42,
+      "status": "built",
+      "examined": [
+        {
+          "binding": "write_texts",
+          "status": "complete"
+        }
+      ],
+      "physical_calls": 1,
+      "binary_sha256": "4d7b1dc4880d1c60dc6c7918b086a1ba1737087edee8ca7a0c5b7834bff3ec01",
+      "public_cases": 6
+    },
+    {
+      "goal": "g-87ac4e8833aef08bf8",
+      "policy": "top-one",
+      "arm": "backward",
+      "sequence_trials": 42,
+      "status": "writer_budget_exhausted",
+      "examined": [
+        {
+          "binding": "write_numbers",
+          "status": "unreachable_writer_input"
+        }
+      ],
+      "physical_calls": 0,
+      "binary_sha256": null,
+      "public_cases": 0
+    },
+    {
+      "goal": "g-87ac4e8833aef08bf8",
+      "policy": "top-one",
+      "arm": "forward",
+      "sequence_trials": 42,
+      "status": "writer_budget_exhausted",
+      "examined": [
+        {
+          "binding": "write_numbers",
+          "status": "partial"
+        }
+      ],
+      "physical_calls": 1,
+      "binary_sha256": null,
+      "public_cases": 0
+    },
+    {
+      "goal": "g-87ac4e8833aef08bf8",
+      "policy": "unranked",
+      "arm": "forward",
+      "sequence_trials": 42,
+      "status": "built",
+      "examined": [],
+      "physical_calls": 1,
+      "binary_sha256": "4d7b1dc4880d1c60dc6c7918b086a1ba1737087edee8ca7a0c5b7834bff3ec01",
+      "public_cases": 6
+    },
+    {
+      "goal": "g-87ac4e8833aef08bf8",
+      "policy": "wrong-first",
+      "arm": "backward",
+      "sequence_trials": 42,
+      "status": "built",
+      "examined": [
+        {
+          "binding": "write_numbers",
+          "status": "unreachable_writer_input"
+        },
+        {
+          "binding": "write_texts",
+          "status": "complete"
+        }
+      ],
+      "physical_calls": 1,
+      "binary_sha256": "4d7b1dc4880d1c60dc6c7918b086a1ba1737087edee8ca7a0c5b7834bff3ec01",
+      "public_cases": 6
+    },
+    {
+      "goal": "g-87ac4e8833aef08bf8",
+      "policy": "wrong-first",
+      "arm": "forward",
+      "sequence_trials": 42,
+      "status": "built",
+      "examined": [
+        {
+          "binding": "write_numbers",
+          "status": "partial"
+        },
+        {
+          "binding": "write_texts",
+          "status": "complete"
+        }
+      ],
+      "physical_calls": 2,
+      "binary_sha256": "4d7b1dc4880d1c60dc6c7918b086a1ba1737087edee8ca7a0c5b7834bff3ec01",
+      "public_cases": 6
+    }
+  ],
+  "physical_calls_definition": "Count actual ordinary planner emission files on disk for each trial. Structural rejection consumes one writer slot and creates no physical trial.",
+  "small_graph_control": {
+    "graphs": 4096,
+    "ordered_pairs_per_graph": 16,
+    "mismatches": 0,
+    "reference": "Four-port directed graphs, all-pairs transitive closure versus the reverse search."
+  },
+  "regressions": {
+    "targeted_ctests": 6,
+    "passed": 6,
+    "log_sha256": "66f4399702af47294ccc8e53150d299b3cd4c7ba015d607ff3624e1faa353b0f",
+    "bounded_composition_final_log_sha256": "90df2a150de45ad874bf6784bd538b843f7dab6cebf772e0142f7ee56aa1de6e",
+    "prior_retrieval_reproduced": [
+      "R0",
+      "R1",
+      "R2",
+      "R3",
+      "R3-native",
+      "Edge.facts",
+      "OnRoute.csv"
+    ]
+  },
+  "scope": "Closed unary structural ports, after the final effect. Forward transformation search still evaluated all 42 sequences. An available port route remains subject to the ordinary planner and program checks. The default planner already found both writers in one call when given the whole catalog. No elapsed-time or general reliability improvement established.",
+  "production_activated": false
+}

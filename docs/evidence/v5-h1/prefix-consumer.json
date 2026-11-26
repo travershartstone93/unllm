@@ -1,0 +1,203 @@
+{
+  "scope": "H1b transfer of an existing C++ function. Main-authored typed cases with valid UTF-8 records. Positive prefix filter followed by first-occurrence deduplication, reverse and JSON output.",
+  "run": "v5-prefix-transfer-BaG24LBV",
+  "baseline": "162704a6d532a566f4c9bef717a1700399bb25ec2db86b4e83f2cb4c05999cdf",
+  "stage": "d15aee96917ff440f58f76270e3ca48575268dcfcf2bce951805c865aae3af63",
+  "stage_pins_checked": 1225,
+  "contract_sha256": "6f05a44149b0aad859a4d066f1dcedae08861893fa558a223f3796580fa13333",
+  "join": "x16/prefixed_lines, strings to strings, required prefix:text, exact raw binding and header, C++17 function pointer signature checked at compile time.",
+  "fixture_sha256": "324042c989caad015996fa756930dcf97e8016a2f3b15a068599a92c74de009c",
+  "cases": [
+    {
+      "id": "plain",
+      "prefix": "ab",
+      "input": [
+        "cab",
+        "ab2",
+        "AB",
+        "ab",
+        "ab2",
+        "ba",
+        "ab1"
+      ],
+      "expected": [
+        "ab1",
+        "ab",
+        "ab2"
+      ],
+      "observed": [
+        "ab1",
+        "ab",
+        "ab2"
+      ],
+      "baseline_and_stage_binary_sha256": "bdfbb311b46143c48150f9a08c25b73c95a949fe255661787d0336463fa17b71"
+    },
+    {
+      "id": "empty",
+      "prefix": "",
+      "input": [
+        "",
+        "b",
+        "",
+        "z",
+        "a",
+        "b"
+      ],
+      "expected": [
+        "a",
+        "z",
+        "b",
+        ""
+      ],
+      "observed": [
+        "a",
+        "z",
+        "b",
+        ""
+      ],
+      "baseline_and_stage_binary_sha256": "d3b68b47ec88cf5dcf010eb04fc3a97524843f8a779ac90bbe739f2bccb7e79c"
+    },
+    {
+      "id": "zero",
+      "prefix": "\u0000",
+      "input": [
+        "",
+        "a\u0000x",
+        "\u0000z",
+        "\u0000",
+        "\u0000z",
+        "\u0000a",
+        "0"
+      ],
+      "expected": [
+        "\u0000a",
+        "\u0000",
+        "\u0000z"
+      ],
+      "observed": [
+        "\u0000a",
+        "\u0000",
+        "\u0000z"
+      ],
+      "baseline_and_stage_binary_sha256": "7d43497f2db0cedecb53893aaeccde7044066212f91907c774aae7cb7e09f021"
+    },
+    {
+      "id": "middle",
+      "prefix": "a\u0000F",
+      "input": [
+        "a",
+        "a\u0000e",
+        "xa\u0000F",
+        "a\u0000Fa",
+        "a\u0000F",
+        "a\u0000Fz",
+        "a\u0000Fa"
+      ],
+      "expected": [
+        "a\u0000Fz",
+        "a\u0000F",
+        "a\u0000Fa"
+      ],
+      "observed": [
+        "a\u0000Fz",
+        "a\u0000F",
+        "a\u0000Fa"
+      ],
+      "baseline_and_stage_binary_sha256": "b06b5a7a08e47d2dc8d64446c166676d2317a64d1e9f7a6a7aeb61a1d725e670"
+    },
+    {
+      "id": "escaped",
+      "prefix": "\"\\\t",
+      "input": [
+        "a\"\\\t",
+        "\"\\\tt",
+        "\"x",
+        "\"\\\t2",
+        "\"\\\tt"
+      ],
+      "expected": [
+        "\"\\\t2",
+        "\"\\\tt"
+      ],
+      "observed": [
+        "\"\\\t2",
+        "\"\\\tt"
+      ],
+      "baseline_and_stage_binary_sha256": "a46ee03b46957c32ba28cc254d899b8c0fe5013d21f5aca10dec1cd9812a4495"
+    },
+    {
+      "id": "utf8",
+      "prefix": "é",
+      "input": [
+        "É",
+        "é",
+        "éa",
+        "aé",
+        "é",
+        "éa"
+      ],
+      "expected": [
+        "é",
+        "éa"
+      ],
+      "observed": [
+        "é",
+        "éa"
+      ],
+      "baseline_and_stage_binary_sha256": "1716ca201922f38f554aee45c24b6cf64fde4ac4465b6d0a0f3dbeebab1ded89"
+    },
+    {
+      "id": "polarity",
+      "prefix": "#",
+      "input": [
+        "#hide",
+        "keep",
+        "x#tag",
+        "##h",
+        ""
+      ],
+      "expected": [
+        "##h",
+        "#hide"
+      ],
+      "observed": [
+        "##h",
+        "#hide"
+      ],
+      "baseline_and_stage_binary_sha256": "994c6a12065aa2a656637273b164ff2ebc5e7fb03b9850180991c651b761413a"
+    }
+  ],
+  "results": {
+    "baseline": 7,
+    "stage": 7,
+    "identical_source_and_binary_pairs": 7
+  },
+  "controls": {
+    "exact_removal": "No provider chain for requested outcomes: [{\"outcome\":\"prefixed_lines\",\"parameters\":{\"prefix\":\"ab\"}},{\"outcome\":\"unique_lines\",\"parameters\":{}},{\"outcome\":\"reverse_order\",\"parameters\":{}}]",
+    "retained_substring_sibling_produced": [
+      "ab1",
+      "ab",
+      "ab2",
+      "cab"
+    ],
+    "absent_integer_wrong_key": "All three blocked emission with a named prefix error on both arms.",
+    "explicit_uncovered_exclusion": "partial",
+    "with_same_downstream_transforms_exclusion_would_give": [
+      "",
+      "x#tag",
+      "keep"
+    ],
+    "positive_filter_gave": [
+      "##h",
+      "#hide"
+    ]
+  },
+  "archive": {
+    "request": "H071",
+    "arm": "english-audit-bcsgf8pi/replay-staged",
+    "requirements_sha256": "eccd15c1c40f06a808dc6238cea16efffb1dc8d27823bba61752eced98b4d098",
+    "use": "Plan requested the positive filter and explicitly listed excluding comment lines as uncovered; editor disabled, delivery refused."
+  },
+  "new_distinct_executable_capabilities": 0,
+  "production_activated": false
+}
