@@ -29,7 +29,7 @@ V5 governs both checkouts. The old grounded plan supplies regressions, discovere
 1. **H0/H1.** Keep the report baseline isolated. The first transfer below exercises staged compact lookup from the main project with typed ports, a required evidence-backed property, a missing-property control and a mismatched generation. Reuse the miner's schemas and existing planner/emitters.
 2. **H1, Track A.** The miner owns the approved registry-to-job pilot, scheduler recovery, broader qualification, and the H1a/H1b enrichment ledger. Main verifies the contract-to-provider join and independent transfer. Production activation needs its own review.
 3. **H5a/H5b foundation, Track B.** Freeze the general goal validator and guided decision interface on development families. Compare formal input, assisted interpretation and unaided fresh English separately. Track D shares the goal interface for future project revisions. Track E owns held-out scoring and oracle negatives.
-4. H2b is in progress. The bounded sequence builder has passed the writer, intermediate-order and duplicate-filter substitution comparisons. Next, test top-down prerequisite search with bounded widening. Start with a shortlist containing the adjacent-duplicate filter but missing a way to group equal records. Let the planner request that property and widen under one shared budget. Compare delivery and work against full concrete search, including cases where preserving encounter order rules out sorting. [Duplicate-filter results](#h2b-substituting-duplicate-filters) · [V5 exit gates](UNLLM_MASTER_PLAN_V5.md#8-implementation-milestones-and-exit-criteria)
+4. H2b is in progress. The bounded sequence pilot now finds prerequisites outside the initial shortlist and has measured the cost of irrelevant catalog growth in structural routing. Next, test whole-application dependency-aware selection under §5.10.1. Compare equivalent providers that share or add dependencies, require one additional dependency in a positive control, and force backtracking through a later conflict. Use fixed typed goals, pinned dependencies and the existing emitter. [Prerequisite and routing results](#h2b-discovering-a-prerequisite-outside-the-shortlist) · [V5 exit gates](UNLLM_MASTER_PLAN_V5.md#8-implementation-milestones-and-exit-criteria)
 
 ### H1 consumer result
 
@@ -424,3 +424,34 @@ done
 c++ -O2 -std=c++17 -fPIC -Iinclude -I"$pkg/bundle/providers" -I"$pkg/bundle/headers" experiments/boilerplate/stress/v5/order_verifier.cpp -o "$run/verifier" $(pkg-config --cflags --libs Qt6Core json-c)
 "$run/verifier" "$src/ascending.json" "$run/deferred/decision.json"
 ```
+
+### H2b discovering a prerequisite outside the shortlist
+
+The builder starts with the adjacent-duplicate filter visible. It works backward from the typed uniqueness requirement and determines that the filter needs equal records grouped on its input. It then considers providers outside the initial shortlist. The reviewed sorter establishes grouping and ascending byte order. The ordinary forward evaluator and emitter check the resulting plan before releasing an executable. The test used pinned metadata for at most eight qualified sequence providers. The planner examined that metadata within a single expansion budget and compiled bindings only from proved paths.
+
+| Required order, general filter excluded | Fixed shortlist | With widening | Brick evaluations, exhaustive / widening |
+|---|---|---|---:|
+| Any | No program | Sort, then collapse adjacent duplicates | 30 / 2 |
+| Ascending | No program | Sort, then collapse adjacent duplicates | 30 / 2 |
+| First occurrence | No program | Refused within the tested scope | 30 / 0 |
+
+The widening arm spent 20 provider trials per successful request and 10 on the first-occurrence request, within the shared cap of 42. At depth three it agreed with exhaustive search on the full sets of passing plans and retained the same selected executables. Excluding the sorter blocked the ascending request. Restoring the general filter outside the shortlist supplied the order-preserving implementation. A four-trial cap returned budget exhaustion even though one proof had already been found. A warm run reused both recorded probe batches and repeated the same provider trials.
+
+The separate C++ checker used 781 short sequences for each examined path. All 120 emitted-program file checks and seven targeted regressions passed. Six repeats and two older controls reproduced the complete decisions and executable hashes. These were development-authored typed requests over printable ASCII. Full-corpus retrieval and fresh English require separate evidence. [Matrix, controls and evidence pins](evidence/v5-h2b/prerequisite-widening.json)
+
+Run the widening comparison from the main checkout with a fresh output directory.
+
+```sh
+exp="$CORPUS_ROOT/experiments"
+pkg="$exp/brick-miner/v5-queue-XXAzBQty/stage/package"
+pin=162704a6d532a566f4c9bef717a1700399bb25ec2db86b4e83f2cb4c05999cdf
+fixtures="$exp/v5-h2b-prerequisite-xHJrqLpR"
+run=$(mktemp -d "$exp/h2b-widen-replay-XXXXXXXX")
+build/native/v5-compose-lines search "$pkg" "$pin" "$fixtures/ascending.json" "$run/reference" --depth 2 --budget 42 --exclude unique_lines
+build/native/v5-compose-lines search "$pkg" "$pin" "$fixtures/ascending.json" "$run/widened" --depth 2 --budget 42 --exclude unique_lines --pool "$fixtures/initial.json" --distinct-search prerequisites
+cmp "$run/reference/program" "$run/widened/program"
+```
+
+#### Structural route profiling
+
+A separate Soufflé 2.5 experiment used four existing provider edges and added up to 10,000 synthetic dead ends reachable from the input. All five variants returned the same four on-route edges in 105 runs. Restricting forward reachability to ports that could reach the sink reduced the number of forward ports from 10,003 to three at the largest size. The profiler's median internal runtime over seven runs at that size was 55.8 ms for the baseline interpreter, 54.9 ms with automatic magic sets, 43.6 ms for the sink-constrained interpreter, and 35.8 ms for the compiled sink-constrained variant. The compiled baseline took 43.7 ms. These timings exclude compilation and measure the structural check. All variants still loaded the input edge facts. The missing-writer control returned no route, and a disconnected sink feeder was excluded. The rule variants, facts and profiles are available under `route-cost/` in the run directory. [Profile summary and evidence pins](evidence/v5-h2b/prerequisite-widening.json)

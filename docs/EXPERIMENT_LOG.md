@@ -1068,3 +1068,7 @@ The miner corrected the ZIP contract to promise libarchive-reported names. Main 
 ### V5 H2b duplicate-filter substitution
 
 Removing the general duplicate filter still allowed the builder to deliver unordered and ascending results by sorting before collapsing adjacent repeats. It refused the first-occurrence goal, where sorting could change the answer. On the six typed development cases, all three search variants agreed on every candidate and their emitted programs passed 150/150 file executions. Proof-based screening cut real brick evaluations from 216 to 49. Sharing results between interchangeable filters saved four further calls. The next experiment concerns finding a required prerequisite outside the initial shortlist. [Protocol, controls and replay](V5_RECONCILIATION.md#h2b-substituting-duplicate-filters)
+
+### V5 H2b prerequisite discovery and structural route growth
+
+Starting with the adjacent-duplicate filter alone produced no program for any of the three fixed goals. Bounded widening recovered both possible programs, with 20 provider trials and two brick evaluations each. It agreed with exhaustive search on the impossible first-occurrence case with the general filter excluded. All 120 file checks and seven targeted regressions passed. A separate Soufflé profile held the forward relation at three ports in the presence of 10,000 synthetic dead ends, with the same returned routes as the existing rules. [Results and replay](V5_RECONCILIATION.md#h2b-discovering-a-prerequisite-outside-the-shortlist)

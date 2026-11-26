@@ -1,0 +1,362 @@
+{
+  "version": 1,
+  "milestone": "H2b",
+  "implementation": "606e0b047afab5593cba1991632c16ea051015a3",
+  "catalog_manifest_sha256": "162704a6d532a566f4c9bef717a1700399bb25ec2db86b4e83f2cb4c05999cdf",
+  "run_on_corpus": "experiments/v5-h2b-prerequisite-xHJrqLpR",
+  "file_index": {
+    "path": "evidence.sha256",
+    "sha256": "78b199a10ef24c6cd36d4fd5434e324b6b1c87c621e7faeb1c49029cc751ab07"
+  },
+  "binary_indexes": [
+    {
+      "path": "program-binaries.sha256",
+      "sha256": "40d23392525cb45660dcf51868d4ed9f3cc953763e8016e4611643083402545e"
+    },
+    {
+      "path": "experiment-binaries.sha256",
+      "sha256": "e3701f4748d0044dc0ed6412ed4d6645a5115e9631bb368807301290627163d7"
+    }
+  ],
+  "planner_executable_sha256": "56fedce9cb7f182aa538a0427240e24ecc4c5043665534cc08e418c6e70dcfbc",
+  "independent_oracle_executable_sha256": "11fd40e1742718331a2213685bd4318236989dca3c8d3993471e809b5f0de45f",
+  "protocol": {
+    "milestone": "V5 H2b top-down prerequisite discovery",
+    "fixed_manifest": "162704a6d532a566f4c9bef717a1700399bb25ec2db86b4e83f2cb4c05999cdf",
+    "goals": [
+      "any",
+      "ascending",
+      "first-occurrence"
+    ],
+    "primary": {
+      "depth": 2,
+      "expansion_budget": 42,
+      "exclude": "unique_lines",
+      "initial": [
+        "adjacent_unique"
+      ]
+    },
+    "arms": [
+      "fixed initial shortlist",
+      "qualified full-pool concrete reference",
+      "top-down prerequisite widening"
+    ],
+    "controls": [
+      "removed sorter on ascending goal",
+      "first-occurrence with general dedup absent",
+      "first-occurrence with general dedup available outside initial batch",
+      "close branch at depth one",
+      "resource limit after a path is already proved",
+      "unrelated visible candidates",
+      "depth three compared with exhaustive concrete search",
+      "repeat and warm snapshot on same catalog",
+      "legacy decisions and protected CTests"
+    ],
+    "checks": "Compare certified paths and emitted file behaviors. Count attempted provider edges and actual probe batches separately. No arbitrary input grouping assumption, prescribed provider, or model call."
+  },
+  "matrix": [
+    {
+      "order": "any",
+      "depth": 2,
+      "budget": 42,
+      "reference": {
+        "trials": 30,
+        "probes": 30
+      },
+      "widening": {
+        "trials": 20,
+        "probes": 2,
+        "noninitial_bound": 8
+      },
+      "matching_paths": 1,
+      "selected": [
+        "sort_lines",
+        "adjacent_unique"
+      ],
+      "status": "built",
+      "executable_sha256": "14d22fb322c7604148d420f4079054e3b264878b67ae65d8d61224ca71a1e311"
+    },
+    {
+      "order": "any",
+      "depth": 3,
+      "budget": 155,
+      "reference": {
+        "trials": 155,
+        "probes": 155
+      },
+      "widening": {
+        "trials": 65,
+        "probes": 15,
+        "noninitial_bound": 26
+      },
+      "matching_paths": 8,
+      "selected": [
+        "sort_lines",
+        "adjacent_unique"
+      ],
+      "status": "built",
+      "executable_sha256": "14d22fb322c7604148d420f4079054e3b264878b67ae65d8d61224ca71a1e311"
+    },
+    {
+      "order": "ascending",
+      "depth": 2,
+      "budget": 42,
+      "reference": {
+        "trials": 30,
+        "probes": 30
+      },
+      "widening": {
+        "trials": 20,
+        "probes": 2,
+        "noninitial_bound": 7
+      },
+      "matching_paths": 1,
+      "selected": [
+        "sort_lines",
+        "adjacent_unique"
+      ],
+      "status": "built",
+      "executable_sha256": "14d22fb322c7604148d420f4079054e3b264878b67ae65d8d61224ca71a1e311"
+    },
+    {
+      "order": "ascending",
+      "depth": 3,
+      "budget": 155,
+      "reference": {
+        "trials": 155,
+        "probes": 155
+      },
+      "widening": {
+        "trials": 60,
+        "probes": 12,
+        "noninitial_bound": 21
+      },
+      "matching_paths": 6,
+      "selected": [
+        "sort_lines",
+        "adjacent_unique"
+      ],
+      "status": "built",
+      "executable_sha256": "14d22fb322c7604148d420f4079054e3b264878b67ae65d8d61224ca71a1e311"
+    },
+    {
+      "order": "first-occurrence",
+      "depth": 2,
+      "budget": 42,
+      "reference": {
+        "trials": 30,
+        "probes": 30
+      },
+      "widening": {
+        "trials": 10,
+        "probes": 0,
+        "noninitial_bound": 0
+      },
+      "matching_paths": 0,
+      "selected": null,
+      "status": "no_certified_match_within_scope",
+      "executable_sha256": null
+    },
+    {
+      "order": "first-occurrence",
+      "depth": 3,
+      "budget": 155,
+      "reference": {
+        "trials": 155,
+        "probes": 155
+      },
+      "widening": {
+        "trials": 15,
+        "probes": 0,
+        "noninitial_bound": 0
+      },
+      "matching_paths": 0,
+      "selected": null,
+      "status": "no_certified_match_within_scope",
+      "executable_sha256": null
+    }
+  ],
+  "authorship": "Main developed the typed test cases and reference checker. No blind task score.",
+  "verification": {
+    "independent_inputs_per_checked_path": 781,
+    "file_checks": {
+      "passed": 120,
+      "total": 120
+    },
+    "targeted_ctest": {
+      "passed": 7,
+      "total": 7
+    },
+    "repeat_decisions_identical": 6,
+    "legacy_decisions_identical": 2
+  },
+  "controls": {
+    "initial_only": {
+      "successful_goals": 0,
+      "goals": 3
+    },
+    "no_sort": "Ascending goal could not be certified.",
+    "depth_one": "Neither available filter establishes global uniqueness at depth one with the general filter excluded.",
+    "partial_budget": "Found one proof but exhausted four trials, zero probe batches and no executable.",
+    "general_filter_outside_initial": "First-occurrence goal selected the general filter and passed all ten file checks.",
+    "distractors": "Initial same-port input-dropping and byte-rewrite candidates did not enter the emitted program.",
+    "cache": {
+      "cold": {
+        "work": {
+          "arm": "combined",
+          "confirmation_cases": 0,
+          "context_sha256": "9ed2f569073ea2fa2c737226b210549291e9db09dbdb3cc54ecaf95f34ad9dcf",
+          "exact_hits": 2,
+          "ledger_rejections": 0,
+          "prior": "cold",
+          "probe_batches": 2,
+          "property_rejections": 0,
+          "provider_cases": 14
+        },
+        "distinct_probe_batches": 2
+      },
+      "warm": {
+        "work": {
+          "arm": "combined",
+          "confirmation_cases": 0,
+          "context_sha256": "9ed2f569073ea2fa2c737226b210549291e9db09dbdb3cc54ecaf95f34ad9dcf",
+          "exact_hits": 16,
+          "ledger_rejections": 0,
+          "prior": "scope_match",
+          "probe_batches": 0,
+          "property_rejections": 0,
+          "provider_cases": 0
+        },
+        "distinct_probe_batches": 0
+      }
+    }
+  },
+  "structural_profile": {
+    "souffle_version": "2.5",
+    "threads": 1,
+    "development_synthetic_growth": [
+      0,
+      1000,
+      10000
+    ],
+    "raw_samples": {
+      "path": "route-cost/profile-runs.ndjson",
+      "sha256": "13da710672a864f4eedeb12f7cc58830b7cc3086dd152823a4a806614466b7e7"
+    },
+    "sample_count": 105,
+    "all_routes_matched": true,
+    "negative_controls": [
+      "missing sink writer produced no route",
+      "disconnected sink feeder was excluded"
+    ],
+    "summary": [
+      {
+        "n": 0,
+        "arm": "baseline",
+        "repeats": 7,
+        "forward_ports": 3,
+        "median_us": 1742
+      },
+      {
+        "n": 0,
+        "arm": "baseline-compiled",
+        "repeats": 7,
+        "forward_ports": 3,
+        "median_us": 1455
+      },
+      {
+        "n": 0,
+        "arm": "magic",
+        "repeats": 7,
+        "forward_ports": 3,
+        "median_us": 1741
+      },
+      {
+        "n": 0,
+        "arm": "restricted",
+        "repeats": 7,
+        "forward_ports": 3,
+        "median_us": 1948
+      },
+      {
+        "n": 0,
+        "arm": "restricted-compiled",
+        "repeats": 7,
+        "forward_ports": 3,
+        "median_us": 1517
+      },
+      {
+        "n": 1000,
+        "arm": "baseline",
+        "repeats": 7,
+        "forward_ports": 1003,
+        "median_us": 6867
+      },
+      {
+        "n": 1000,
+        "arm": "baseline-compiled",
+        "repeats": 7,
+        "forward_ports": 1003,
+        "median_us": 5147
+      },
+      {
+        "n": 1000,
+        "arm": "magic",
+        "repeats": 7,
+        "forward_ports": 1003,
+        "median_us": 6847
+      },
+      {
+        "n": 1000,
+        "arm": "restricted",
+        "repeats": 7,
+        "forward_ports": 3,
+        "median_us": 5659
+      },
+      {
+        "n": 1000,
+        "arm": "restricted-compiled",
+        "repeats": 7,
+        "forward_ports": 3,
+        "median_us": 4939
+      },
+      {
+        "n": 10000,
+        "arm": "baseline",
+        "repeats": 7,
+        "forward_ports": 10003,
+        "median_us": 55803
+      },
+      {
+        "n": 10000,
+        "arm": "baseline-compiled",
+        "repeats": 7,
+        "forward_ports": 10003,
+        "median_us": 43652
+      },
+      {
+        "n": 10000,
+        "arm": "magic",
+        "repeats": 7,
+        "forward_ports": 10003,
+        "median_us": 54854
+      },
+      {
+        "n": 10000,
+        "arm": "restricted",
+        "repeats": 7,
+        "forward_ports": 3,
+        "median_us": 43589
+      },
+      {
+        "n": 10000,
+        "arm": "restricted-compiled",
+        "repeats": 7,
+        "forward_ports": 3,
+        "median_us": 35800
+      }
+    ],
+    "notes": "Four catalog-derived structural edges and artificial forward-reachable dead ends. Medians are profiler runtime within a fresh process, excluding compile time. Compiled arms use generated C++ and installed headers without frequency instrumentation. This measures structural routing, not application delivery or asymptotic catalog lookup."
+  },
+  "scope": "Widening scans the qualified metadata for a pinned pool of at most eight providers and compiles only bindings on proved paths. Model calls, arbitrary applications and full-corpus provider retrieval were outside this test."
+}
