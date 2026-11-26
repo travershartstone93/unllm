@@ -1,0 +1,117 @@
+{
+  "schema": "unllm.v5.h5a.monitor-paragraph-intake/1",
+  "implementation_revision": "1ee7116c04b9c9884eaa2f6f1479c0f2ab164b58",
+  "run_relative_to_corpus": "experiments/v5-h5a-paragraph-intake-IK9JRgJi",
+  "evidence_manifest_sha256": "8f2e494c1eec85ef2b49f8f44e5b1fe26681f2c712bbe1f797210cc0c704548a",
+  "prior": {
+    "receipt": "monitor-onnx-disabled.json",
+    "english_first_builds_accepted": 0,
+    "english_diagnostic": "Expected one bounded input sentence"
+  },
+  "english": {
+    "request_sha256": "5bce538a8ffb8a10c608189e17f137cfb152a06eae7254f04467751238edbd46",
+    "reply_sha256": "5962935cfa1370d7c9e4c18be6c44c663bf184a7362db8afa6cab932625830e2",
+    "trace_sha256": "17350b5ed5be321a054f0a09b01c6260c1fe65374146ac54cde3daa4e4b65b3a",
+    "spans": {
+      "verifier_source_sha256": "70b97ea2b974bf0cb5162fac8527a97077aed87dd696b4acc9f4b1acd4b8abef",
+      "request_bytes": 841,
+      "ordered_sentence_spans_matching_text_and_exclusive_byte_offsets": 10,
+      "total_sentences": 10,
+      "bytes_in_spans": 830,
+      "remaining_whitespace_bytes": 11,
+      "all_visible_content_covered": true,
+      "agrees_with_icu_en_sentence_breaks": true
+    },
+    "parsing": {
+      "successful_ace_process_execs": 11,
+      "ace_processes_with_distinct_pids": 11,
+      "sum_reported_sentence_ace_attempts": 11,
+      "attempts_per_sentence_histogram": [
+        {
+          "attempts": 1,
+          "sentences": 9
+        },
+        {
+          "attempts": 2,
+          "sentences": 1
+        }
+      ],
+      "stage_counts": [
+        {
+          "stage": "grammar",
+          "sentences": 4
+        },
+        {
+          "stage": "requirement_grounding",
+          "sentences": 6
+        }
+      ],
+      "ace_executable_sha256": "4e3726a9e017d1e3eaa99fb89b873dfeaac3c0c0bd1989927cef6c42421f57ca"
+    },
+    "first_unresolved": {
+      "ordinal": 1,
+      "stage": "requirement_grounding",
+      "status": "resource_limit",
+      "grammar_readings_reported": 128,
+      "top_level_status": "resource_limit",
+      "diagnostic": "No complete program contract among the first 128 grammatical readings. Observed reasons: Unsupported programming concept: _can_v_modal | Unsupported programming concept: _could_v_modal"
+    },
+    "delivery": {
+      "requests": 1,
+      "source_deliveries": 0,
+      "executable_deliveries": 0,
+      "behavior_checks_reached": 0,
+      "first_build_accepts": 0,
+      "cross_sentence_construction_credit": 0
+    },
+    "grammar_timeouts": 3,
+    "repeated_source_spans_and_first_diagnosis_identical": true,
+    "independent_audit_relative_to_corpus": "experiments/v5-h5a-english-span-audit-0CBsvN55OcEv.json",
+    "independent_audit_sha256": "54bdec8a6baa37f767937db746cb0f6bc0ec3e8aabd0ff9394e9f9be7d88ded1"
+  },
+  "structured": {
+    "status": "built",
+    "manifest": {
+      "schema": "unllm.simulated-dashboard-build/1",
+      "goal_sha256": "d78902970e7196ebd6bb2e1c83cf492c5e36a14ce83d3242b6d387dbea67b661",
+      "construction_sha256": "7b0cfe9c8d1125b612a56437335976f94c83faad04f2247890fbcc137de796e5",
+      "sources": {
+        "core.h": "0daf87ab4c35f8e36178fd1829d72388bf12246f0ad00c3af62957465d7bc76f",
+        "core.cpp": "e9795e4440e1cb0712e41e460e184093ec1c7604f49aef7fff2be09bee074016",
+        "dashboard.h": "38b1b18eceab10504ffe8626af93dcbae0a745224a0abe918f22de78019313a8",
+        "dashboard.cpp": "936aea89c0ac7b40dd977704bc1c19bea6e7b4f78b636afc50d521f05fecc42b",
+        "dashboard_simulation.cpp": "e9cf24d66127eb02136ed8c1f4fd8b260b94988be9f43298d399457f782fd13f",
+        "main.cpp": "d4e01ba936f1e28ac0e20fa8fd1c6c7d0d997b852bfc2829d5341aed862a5f2b"
+      },
+      "program_sha256": "ac70a5efe9f3146a1f5aaa670dacb2afccaf83305900d194885ee2e63e91e23c"
+    },
+    "byte_identical_to_onnx_disabled_accepted_program": true,
+    "independent_behavior_recheck_for_this_copy": false
+  },
+  "runtime": {
+    "onnx_disabled_cli": true,
+    "network_calls_observed": 0,
+    "model_calls": 0
+  },
+  "tests": {
+    "passed": 10,
+    "suites": [
+      "native_mrs",
+      "native_semantics",
+      "native_conversation",
+      "native_program",
+      "native_grounding",
+      "native_symbolic_worker",
+      "brick_row_semantics",
+      "brick_provider_composition",
+      "first_party_source_language",
+      "v5_application_goal_citations"
+    ]
+  },
+  "scope": "Diagnostic intake for multiline programming requests. The byte-span audit verifies all visible source content reached the sentence path. Per-sentence interpretations do not constitute a combined program contract. The typed artifact comparison is separate.",
+  "replay": [
+    "Use the pinned source revision and command-protocol.txt. The previous ONNX-disabled CLI is reused with the new native worker.",
+    "Replay both pinned inputs in separate fresh state directories with the recorded isolation settings.",
+    "Compare sentence byte spans and the first unresolved diagnosis against english-final and english-repeat. Read later grammar counts with their timeout statuses."
+  ]
+}
