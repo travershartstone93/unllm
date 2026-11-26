@@ -1229,6 +1229,10 @@ The ordinary staged CLI configured with ONNX and reranking disabled reproduced t
 
 The ordinary English replay reached ACE for all ten sentences. The first unresolved sentence moved from the paragraph guard to requirement grounding. Its 128 readings yielded no complete contract, with unsupported modal predicates in the rejection trace. The English arm delivered 0/1. The typed goal rebuilt the same verified executable, and both paths recorded zero network calls. [Replay and controls](V5_RECONCILIATION.md#h5a-paragraph-intake-replay)
 
+### V5 H5a creation intent scope
+
+With the same ACE budget and inputs, the scoped diagnostic matched 6/9 public and 8/24 independent sentence labels. The leading-verb comparator matched 2/9 and 7/24. Both predicted zero creation requests on 18 independent non-request controls. Scoped sent 22/24 to review, including all six capability questions and all six prohibitions. It had no correct vote in 11 of its 16 misses. Keep it experimental and compare a targeted clarification separately from unaided interpretation. [Design, evidence and decision](V5_RECONCILIATION.md#h5a-creation-intent-scope-diagnostic)
+
 ### V5 H5 P7 maintenance routing and old-catalog rerun
 
 The ordinary CLI found the public seeded source fault, searched the pinned 84-component view and emitted the same native compiler repair twice. The first diff passed the normal build, both protected CTests, six independent runtime probes and GPT review. The buildable faulty control failed three probes. The separate rerun of the original dashboard issue reached source inspection and lookup but could not construct a behavioral patch. Both the original and the rerun scored 0/1. The active catalog still has the old pin, so H6 has no promoted pair. [Evidence and replay](V5_RECONCILIATION.md#h5-p7-maintenance-routing-and-old-catalog-rerun)

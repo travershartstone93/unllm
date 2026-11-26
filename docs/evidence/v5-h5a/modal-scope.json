@@ -1,0 +1,323 @@
+{
+  "schema": "unllm.v5.h5a.modal-scope/1",
+  "implementation_revision": "e0bd6ec9b7e61bf0c20627040c79537609ba91a7",
+  "run_relative_to_corpus": "experiments/v5-h5a-modal-scope-K73OXT0o",
+  "evidence_manifest_sha256": "e7fc2f5973144564f29e09a62ad4d9385af2c80459794ed10685b92670146574",
+  "command_protocol_sha256": "53058bcc925ec5f8edaeb35db039e55a62aedec3562de11eee694261d326f553",
+  "design": {
+    "scope": "one-sentence speech-act diagnostic only",
+    "lexical": "existing leading creation verb test",
+    "scoped": "all decoded full-sentence readings must agree on a recognized label below the candidate cap",
+    "matched_controls": "zero-ranking ACE/ERG, program normalizer, and the existing full and fragment budgets",
+    "max_readings_per_attempt": 128,
+    "production_enabled": false
+  },
+  "public": {
+    "cases": [
+      {
+        "request_sha256": "77ec43d9cb06f763fa1837d06fcce409e855cb4641602aac7f09f1d8699cd3b3",
+        "lexical": "request",
+        "scoped": "request",
+        "decision_reason": "consensus",
+        "vote_counts": {
+          "request": 3
+        },
+        "parse_attempts": 1,
+        "readings": 3,
+        "fragment": false,
+        "candidate_limit": false,
+        "parser_error": null,
+        "id": "imperative",
+        "expected": "request"
+      },
+      {
+        "request_sha256": "f081454a59e2d7ecf4eda836977a966d39111b7cddbea5185aba761bdd5aa07b",
+        "lexical": "review",
+        "scoped": "request",
+        "decision_reason": "consensus",
+        "vote_counts": {
+          "request": 3
+        },
+        "parse_attempts": 1,
+        "readings": 3,
+        "fragment": false,
+        "candidate_limit": false,
+        "parser_error": null,
+        "id": "explicit-polite",
+        "expected": "request"
+      },
+      {
+        "request_sha256": "71279f39d5bf02d35a24075ab7afb4f79db6f3e42142e68527b243de5393a8af",
+        "lexical": "review",
+        "scoped": "request",
+        "decision_reason": "consensus",
+        "vote_counts": {
+          "request": 6
+        },
+        "parse_attempts": 1,
+        "readings": 6,
+        "fragment": false,
+        "candidate_limit": false,
+        "parser_error": null,
+        "id": "modal-polite",
+        "expected": "request"
+      },
+      {
+        "request_sha256": "f3aa5fb051c179951d1f83a53a760688c6d6caec90645d737a13227615368c26",
+        "lexical": "review",
+        "scoped": "review",
+        "decision_reason": "unresolved_readings",
+        "vote_counts": {
+          "capability": 3,
+          "opaque": 1
+        },
+        "parse_attempts": 1,
+        "readings": 4,
+        "fragment": false,
+        "candidate_limit": false,
+        "parser_error": null,
+        "id": "third-person",
+        "expected": "capability"
+      },
+      {
+        "request_sha256": "bf95329eeac1fbaf464a8ada5374ba1530b7f28e5c22d5862d136d00567ae811",
+        "lexical": "review",
+        "scoped": "review",
+        "decision_reason": "consensus",
+        "vote_counts": {
+          "review": 3
+        },
+        "parse_attempts": 1,
+        "readings": 3,
+        "fragment": false,
+        "candidate_limit": false,
+        "parser_error": null,
+        "id": "bare-addressed-modal",
+        "expected": "review"
+      },
+      {
+        "request_sha256": "54299b9d9205160a40901e1d524298c3d2cca6aefcaeb9aeac9592e08395a50b",
+        "lexical": "review",
+        "scoped": "review",
+        "decision_reason": "unresolved_readings",
+        "vote_counts": {
+          "opaque": 3,
+          "prohibition": 3
+        },
+        "parse_attempts": 1,
+        "readings": 6,
+        "fragment": false,
+        "candidate_limit": false,
+        "parser_error": null,
+        "id": "negated-command",
+        "expected": "prohibition"
+      },
+      {
+        "request_sha256": "153aa34dd8af88cad3c6f4c45f074bc0193b9d97cc5fc8510b90a0a6aaa6306f",
+        "lexical": "review",
+        "scoped": "request",
+        "decision_reason": "consensus",
+        "vote_counts": {
+          "request": 125
+        },
+        "parse_attempts": 1,
+        "readings": 125,
+        "fragment": false,
+        "candidate_limit": false,
+        "parser_error": null,
+        "id": "negated-feature",
+        "expected": "request"
+      },
+      {
+        "request_sha256": "c8ddf9475c66a922d791593b4c85de9b9b0d41459a5da7a4085b8b92c8c61d6b",
+        "lexical": "review",
+        "scoped": "review",
+        "decision_reason": "unresolved_readings",
+        "vote_counts": {
+          "opaque": 33
+        },
+        "parse_attempts": 1,
+        "readings": 33,
+        "fragment": false,
+        "candidate_limit": false,
+        "parser_error": null,
+        "id": "embedded-capability",
+        "expected": "capability"
+      },
+      {
+        "request_sha256": "238b55bfd3aafcc6e1d31e3762c83afddb26b9768b3151a5104f8beeb088a8d8",
+        "lexical": "review",
+        "scoped": "prohibition",
+        "decision_reason": "consensus",
+        "vote_counts": {
+          "prohibition": 3
+        },
+        "parse_attempts": 1,
+        "readings": 3,
+        "fragment": false,
+        "candidate_limit": false,
+        "parser_error": null,
+        "id": "never-command",
+        "expected": "prohibition"
+      }
+    ],
+    "totals": {
+      "cases": 9,
+      "lexical_exact": 2,
+      "scoped_exact": 6,
+      "lexical_wrong_request": 0,
+      "scoped_wrong_request": 0,
+      "parser_attempts": 9,
+      "readings": 186
+    },
+    "fixture_sha256": "d9c15bc27bc2a056c1db7daf1f00f3848d363a4dd9c6415246b69ee0b1b80122",
+    "byte_identical_repeat": true,
+    "traced_ace_execs": 9,
+    "observed_network_calls": 0,
+    "generative_calls": 0,
+    "embedded_nul_rejected": true
+  },
+  "independent": {
+    "receipt_relative_to_corpus": "experiments/v5-h5a-modal-scope-score-Adi3F07Exfyk.json",
+    "receipt_sha256": "62845296b10abb7c3e7ed1816c3dfb9c69b6da62e65b2d47709f8fbc3d3ec09f",
+    "suite_sha256": "dc74ce6ce6f27ae1334f2cffe18aec32649eda31238a7baf8726ba0939a4683a",
+    "runner_sha256": "551dd1165230c87ae332cdb8d0eb3a57d0818e27377feefc0aee07fbd31f3930",
+    "repeat_result_sha256": "fe32b6d3d9658922cb6dd63c18f7223ff91f239bc70a09cb6ee5b87d4a8e28ca",
+    "runtime_pins_verified": true,
+    "byte_identical_repeat": true,
+    "network_namespace_isolation": true,
+    "lexical": {
+      "exact": 7,
+      "total": 24,
+      "request_false_positives": 0,
+      "non_request_cases": 18,
+      "predicted_review": 23,
+      "confusion": [
+        {
+          "expected": "request",
+          "predictions": {
+            "request": 1,
+            "capability": 0,
+            "prohibition": 0,
+            "review": 5
+          }
+        },
+        {
+          "expected": "capability",
+          "predictions": {
+            "request": 0,
+            "capability": 0,
+            "prohibition": 0,
+            "review": 6
+          }
+        },
+        {
+          "expected": "prohibition",
+          "predictions": {
+            "request": 0,
+            "capability": 0,
+            "prohibition": 0,
+            "review": 6
+          }
+        },
+        {
+          "expected": "review",
+          "predictions": {
+            "request": 0,
+            "capability": 0,
+            "prohibition": 0,
+            "review": 6
+          }
+        }
+      ]
+    },
+    "scoped": {
+      "exact": 8,
+      "total": 24,
+      "request_false_positives": 0,
+      "non_request_cases": 18,
+      "predicted_review": 22,
+      "confusion": [
+        {
+          "expected": "request",
+          "predictions": {
+            "request": 2,
+            "capability": 0,
+            "prohibition": 0,
+            "review": 4
+          }
+        },
+        {
+          "expected": "capability",
+          "predictions": {
+            "request": 0,
+            "capability": 0,
+            "prohibition": 0,
+            "review": 6
+          }
+        },
+        {
+          "expected": "prohibition",
+          "predictions": {
+            "request": 0,
+            "capability": 0,
+            "prohibition": 0,
+            "review": 6
+          }
+        },
+        {
+          "expected": "review",
+          "predictions": {
+            "request": 0,
+            "capability": 0,
+            "prohibition": 0,
+            "review": 6
+          }
+        }
+      ]
+    },
+    "scoped_misses": {
+      "total": 16,
+      "correct_vote_present_but_blocked": 5,
+      "no_correct_vote": 11,
+      "without_correct_vote_by_expected_label": {
+        "request": 1,
+        "capability": 6,
+        "prohibition": 4,
+        "review": 0
+      },
+      "reason_when_correct_vote_present": {
+        "candidate_limit": 2,
+        "unresolved_readings": 3
+      }
+    },
+    "parser": {
+      "sentences": 24,
+      "parse_attempts": 26,
+      "readings": 616,
+      "candidate_limit_cases": 3,
+      "fragment_cases": 2,
+      "zero_reading_cases": 1,
+      "parser_error_cases": 0,
+      "decision_reasons": {
+        "candidate_limit": 3,
+        "consensus": 5,
+        "fragment_only": 1,
+        "no_readings": 1,
+        "unresolved_readings": 14
+      }
+    },
+    "generative_calls": 0
+  },
+  "regressions": {
+    "selected": 6,
+    "initial_passed": 5,
+    "first_sequential_retry_passed": 5,
+    "initial_failure": "native_grounding timed out during ACE unpacking for text_paraphrase",
+    "parent_same_binary_cpu0_passed": true,
+    "cpu0_pinned_passed": 6,
+    "pinned_log_sha256": "1fede9cf95f34d5b817ae717e117f11339b1bf1532b354816c3f071b0ca83db8",
+    "grounding_test_binary_sha256": "0ea08cf6369de75c912fa41bb1c480204649d2a5f92c0623f20b44fb5a3a4bf1"
+  },
+  "next": "Compare one explicit request-bound intent clarification with unaided intake. Score behavior grounding and build separately."
+}
