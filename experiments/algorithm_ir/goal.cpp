@@ -123,6 +123,8 @@ Json build_example_function(const Json &spec, const std::string &language,
   result.set("validation_basis", str("supplied examples"));
   return result;
 }
+void admit_algorithm_goal(const Json &spec) { (void)expected(read_goal(spec)); }
+
 Json build_algorithm_goal(const Json &spec, const std::string &language,
                           const std::filesystem::path &artifacts,
                           const std::string &python, bool emit_only) {

@@ -12,6 +12,7 @@ Json reduction_specification(const Json &requirements);
 Json build_function_contract(const Json &goal, const std::string &language,
                           const std::filesystem::path &artifacts,
                           const std::string &python, bool emit_only);
+void admit_algorithm_goal(const Json &goal);
 Json build_algorithm_goal(const Json &goal, const std::string &language,
                           const std::filesystem::path &artifacts,
                           const std::string &python, bool emit_only);
