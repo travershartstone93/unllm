@@ -1,0 +1,156 @@
+{
+  "milestone": "V5 H4 Stage 5",
+  "slice": "Cadence-only typed revision of the saved NVIDIA dashboard",
+  "implementation": "146a7157887f5e9349130770a72c5aa619e795c6",
+  "initial_fixture_freeze": "f4fa182831183c1f4c1a656e572edf0e4df9b51e",
+  "settled_fixture_freeze": "62965173b5ab67ab10c1506b130afa58c2ad6ab5",
+  "run_relative_to_corpus": "experiments/v5-h4-dashboard-revision-PAahIq9B",
+  "input_sha256": {
+    "initial_timing_fixture": "793770960705222395f3ff8560509cc5bce1cb9780fe5b43b25e4be80cbfc205",
+    "settled_timing_fixture": "3fce26901423d3636a91085362198b51c988ffe8324d5c81d08003be1192433b",
+    "parent_goal": "e728efc76f46049de5258b17aaf0113f5083dc7e060e45156f3fda2a737",
+    "parent_trial": "53c4eaa06d52016c394c21ce3a8cb2a7b154e2125aecbaa42aae53d792ae7383",
+    "frozen_oracle": "f0ad468c25f2b0aeecbf2ec7057927b2c2c715da16da075e8f26ef6d6c2ccfc9",
+    "procfs_capture": "39352fbeb8f6319d3923c179b4a835c33311155e5038ab97214840d649f88b21",
+    "nvidia_capture": "8956e0b4b25b82d4db36ae5a251704eb244253210f77c92164c722664a1fa3eb"
+  },
+  "results": {
+    "goal_delta": {
+      "cadence_ms": {
+        "from": 200,
+        "to": 300
+      }
+    },
+    "recompiled_units": [
+      "main.cpp"
+    ],
+    "reused_units": 5,
+    "frozen_behavior_checks_per_arm": 3,
+    "cadence_checks_per_arm": 2,
+    "clean_artifacts_and_verification_match": true,
+    "recovered_after_seal": true,
+    "rollback_generation": 3,
+    "rollback_restored_parent": true,
+    "refusal_controls": [
+      "conflicting_delta",
+      "old_cadence",
+      "manual_edit",
+      "stale_intent"
+    ],
+    "user_note_sha256": "f0ec2de40e13045f3122780d90e9d0d3e259a8e882275679f0c21f66d142f967",
+    "repeat_receipts_binaries_and_revision_records_identical": true,
+    "frozen_stage_3_replay_identical": true,
+    "targeted_regressions_passed": 8,
+    "runtime_model_calls": 0
+  },
+  "revision_and_binary_sha256": {
+    "parent_revision": "f6c6420eca96c0395491d7d652cb56bb0e46c8cd9c3d51cc0d460c232a1d6c0b",
+    "revised_revision": "19c09245dd8bcd26c3eed5f73e2df5b07e54b9a5cf29f53b2a7b5bde1a39e90f",
+    "restored_revision": "f6c6420eca96c0395491d7d652cb56bb0e46c8cd9c3d51cc0d460c232a1d6c0b",
+    "parent_binary": "46bc836075a80b291403d2689a642578173799991400116292d6c6e85b410f87",
+    "revised_binary": "b1fde4b53d7a5ba797972393cdd89f412550836bab87d71dedcd4e22dbf32202"
+  },
+  "build_ms_before_verification": {
+    "final": {
+      "clean_build_ms": 11544,
+      "incremental_build_ms": 3126,
+      "parent_build_ms": 11198
+    },
+    "repeat": {
+      "clean_build_ms": 29800,
+      "incremental_build_ms": 8469,
+      "parent_build_ms": 28157
+    }
+  },
+  "observed_cadence_spans_ms": {
+    "final": {
+      "parent": {
+        "gpu_span_ms": 800,
+        "memory_span_ms": 599
+      },
+      "incremental": {
+        "gpu_span_ms": 1199,
+        "memory_span_ms": 899
+      },
+      "clean": {
+        "gpu_span_ms": 1199,
+        "memory_span_ms": 899
+      },
+      "restored": {
+        "gpu_span_ms": 800,
+        "memory_span_ms": 600
+      }
+    },
+    "repeat": {
+      "parent": {
+        "gpu_span_ms": 800,
+        "memory_span_ms": 600
+      },
+      "incremental": {
+        "gpu_span_ms": 1200,
+        "memory_span_ms": 900
+      },
+      "clean": {
+        "gpu_span_ms": 1201,
+        "memory_span_ms": 900
+      },
+      "restored": {
+        "gpu_span_ms": 800,
+        "memory_span_ms": 600
+      }
+    }
+  },
+  "live_control": {
+    "revised": {
+      "graph_ink": [
+        true,
+        true,
+        true
+      ],
+      "closed_cleanly": true,
+      "retained_gpu_samples": 3,
+      "sampled": 7
+    },
+    "restored": {
+      "graph_ink": [
+        true,
+        true,
+        true
+      ],
+      "closed_cleanly": true,
+      "retained_gpu_samples": 3,
+      "sampled": 7
+    }
+  },
+  "preflight": {
+    "diagnostic": "Memory plot cadence differs from the revision oracle",
+    "failed_window_span_ms": 750,
+    "settled_window_change": "Use memory samples 2 through 5 to exclude initial slot coalescing; retain the original bands.",
+    "accepted_parent_remained_active": true
+  },
+  "evidence_sha256": {
+    "inputs.sha256": "fb06828d45423e4bec165ad52186a65d4d2a4c8af1024fdb3bc8d7321c4f297c",
+    "settled-inputs.sha256": "f1107ed65a0c0a6e7c0ca6979882bcdd675b4281b2b25f04a1fea2f13791fcb3",
+    "implementation.sha256": "ea87fdfad772413425e3224f76bc006670f788c00f35508c18264a36fd0ea337",
+    "evidence.sha256": "f5684bd54213b38425004e3a83fcb89df069686e00868b03959afd691e9533dc",
+    "first.log": "f23e832977905e53f98c98aad45d1e5170d370e9f1a138d14b2249bb2a0b815b",
+    "ctest.log": "4bff1c4d1d167ad9eef7664645530e1261ecdedac80869ddcf3c73f6104cfb2f",
+    "final/receipt.json": "a4c9cc69529e2d6402ab8f3796863beb3da8ff024b3e19d8dbadaaa891368f87",
+    "repeat/receipt.json": "a4c9cc69529e2d6402ab8f3796863beb3da8ff024b3e19d8dbadaaa891368f87",
+    "protected-dashboard/receipt.json": "53c4eaa06d52016c394c21ce3a8cb2a7b154e2125aecbaa42aae53d792ae7383",
+    "final/build-times.json": "dabb9b6ad9442516ae8fdd750377ce934f86b30f075398a33366d93c797eacff",
+    "repeat/build-times.json": "7aff041e277ce2ce17d9fdba7ff616d3a3a86203c424d90ee81206544dde299d",
+    "final/generated-project/current.json": "6c3996d810cf8351fb4571202598d9eb675df523661d04612cf20c784575934c",
+    "final/parent-checks/timing.json": "d9ea79a955cfde44f060c369079d84ffdafa779cf5f4f9d2e8fe995376bff5e4",
+    "final/incremental-checks/timing.json": "ed012954ff670f64a99ac900846c2a0176a905657517f6ccf0a5bbe55992b417",
+    "final/clean-checks/timing.json": "ed012954ff670f64a99ac900846c2a0176a905657517f6ccf0a5bbe55992b417",
+    "final/restored-checks/timing.json": "6d3b5a43e5d1e34c552b5227cfc2d3cf694036dd621f8741140da7b65e6f288e",
+    "repeat/parent-checks/timing.json": "6d3b5a43e5d1e34c552b5227cfc2d3cf694036dd621f8741140da7b65e6f288e",
+    "repeat/incremental-checks/timing.json": "073086ba65b9c83c7334bc9a9c910106d3d7d12ebbaa0631c67d1eb1799db857",
+    "repeat/clean-checks/timing.json": "df41a0a4468c116a4f7c3bfb7ae410be0b24bf6794c0a01004a0120d09d7bbd4",
+    "repeat/restored-checks/timing.json": "6d3b5a43e5d1e34c552b5227cfc2d3cf694036dd621f8741140da7b65e6f288e",
+    "final/live-revised/receipt.json": "ff8f966e304c1146a6f3229005a29e9f44e4158d8e3fccc83efb7a72e1116229",
+    "final/live-restored/receipt.json": "eb498f3d57d2b5abc75714e6f3a598290dedfae8c04009220848a3cef7381ab5"
+  },
+  "scope": "Development runner with an admitted typed dashboard goal. Frozen GPU fixture and local Linux/NVIDIA live probes. Ordinary-English and independently held-out application acceptance remain separate."
+}

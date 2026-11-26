@@ -1176,3 +1176,7 @@ The same full goal reported five gaps without the successor provider and selecte
 ### V5 H4 Stage 4 portable mock controller
 
 The controller passed 32 events covering independent desktop/display trees, focus, moves, reserved work area, floating policy and geometry feedback. The scorer caught a desktop-only tree key and an unconsumed feedback token. The repeated build and protected tree reproduced, Clang returned the same observations, and all eight targeted regressions passed. [Results and replay](V5_RECONCILIATION.md#h4-stage-4-portable-controller-and-mock-platform)
+
+### V5 H4 Stage 5 dashboard cadence revision
+
+The 200 ms to 300 ms dashboard revision reused five of six objects and matched the clean build. The sealed revision recovered after publisher interruption, and rollback restored the archived executable and its verification. All four builds passed the three frozen probes and their cadence checks. Live checks rendered all three graphs before and after rollback. All eight targeted regressions passed. [Results and replay](V5_RECONCILIATION.md#h4-stage-5-dashboard-cadence-revision)
