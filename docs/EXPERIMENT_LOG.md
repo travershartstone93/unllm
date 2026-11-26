@@ -1116,3 +1116,7 @@ Two generated text filters passed ten checks using the same pinned provider with
 ### V5 H3a verified configuration revision
 
 A goal delta changed the prefix in the saved text filter. The incremental build reused three of four objects and matched the clean executable and revision record. Rollback restored the original executable and its five checks. The test refused an invalid delta, wrong behavior, stale rollback and edited generated source. The user-owned note was preserved. [Results and replay](V5_RECONCILIATION.md#h3a-verified-project-revision-and-rollback)
+
+### V5 H3a publication recovery
+
+SIGKILL stopped the publisher after it sealed a verified revision. The original program stayed active until a fresh worker applied the pinned intent. Recovery matched uninterrupted publication. Repeating activation left the same pointer, and replaying the old intent after rollback was refused. All nine file comparisons and five refusal controls passed. [Results and replay](V5_RECONCILIATION.md#h3a-recovery-after-sealing-a-project-revision)

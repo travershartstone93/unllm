@@ -29,7 +29,7 @@ V5 governs both checkouts. The old grounded plan supplies regressions, discovere
 1. **H0/H1.** Keep the report baseline isolated. The first transfer below exercises staged compact lookup from the main project with typed ports, a required evidence-backed property, a missing-property control and a mismatched generation. Reuse the miner's schemas and existing planner/emitters.
 2. **H1, Track A.** The miner owns the approved registry-to-job pilot, scheduler recovery, broader qualification, and the H1a/H1b enrichment ledger. Main verifies the contract-to-provider join and independent transfer. Production activation needs its own review.
 3. **H5a/H5b foundation, Track B.** Freeze the general goal validator and guided decision interface on development families. Compare formal input, assisted interpretation and unaided fresh English separately. Track D shares the goal interface for future project revisions. Track E owns held-out scoring and oracle negatives.
-4. H3a revised a saved project through a literal setting change. The incremental build matched the clean result, and rollback restored the original behavior. The next slice will test recovery from an interruption after a verified project revision has been sealed and before its active pointer is switched. [Project revision result](#h3a-verified-project-revision-and-rollback) · [V5 exit gates](UNLLM_MASTER_PLAN_V5.md#8-implementation-milestones-and-exit-criteria)
+4. H3a recovered publication of a verified revision after its publisher was killed. The next slice will pin the emitter rule version and test whether a rule change invalidates stale emission evidence while retaining eligible compiler objects when the emitted bytes agree. [Publication recovery result](#h3a-recovery-after-sealing-a-project-revision) · [V5 exit gates](UNLLM_MASTER_PLAN_V5.md#8-implementation-milestones-and-exit-criteria)
 
 ### H1 consumer result
 
@@ -711,4 +711,24 @@ receipt=5c36aea8259719afe668e1f26c4e7382a692203d4dd87b024a95aa2a2ee3a232
 cmake --build build --target v5-assembly-trial
 run=$(mktemp -d "$exp/h3a-revision-replay-XXXXXXXX")
 build/native/v5-assembly-trial --configuration-revision "$pkg" "$pin" "$origin" "$receipt" "$run/trial"
+```
+
+### H3a recovery after sealing a project revision
+
+Publication persists an intent with the exact parent pointer digest, candidate digest and next pointer generation. The publisher then seals the verified candidate before it switches the active pointer. Recovery holds the writer lock, checks the pinned intent and all revision artifacts, and only activates against the recorded parent state. Pointer generations increase on activation and rollback.
+
+The test killed the owned publisher with SIGKILL after sealing. The active pointer still selected the original program. A fresh worker with an empty executable search path activated the already saved candidate. The result matched uninterrupted publication, and retry reported that the candidate was already active. Rollback returned to the parent and advanced the pointer generation. The old intent was then refused even though the same parent revision was active again.
+
+Five controls refused a second writer, altered intent bytes, a missing executable, an unsealed candidate and the pre-rollback intent. Three exact file comparisons passed in each of the original, recovered and restored states. User notes, archived revisions and the earlier configuration revision receipt were preserved. This test covers a process interruption on the pinned local Linux project. [Results and evidence pins](evidence/v5-h3/publication-recovery.json)
+
+Replay against the saved configuration revision.
+
+```sh
+exp="$CORPUS_ROOT/experiments"
+archive="$exp/v5-h3a-revision-cJ7UQBdK/final"
+receipt=51fb84d106cad66b15bd0927c5be791f1cdadfea9162909e83fc87ae6c0cd80f
+cmake -S . -B build
+cmake --build build --target v5-publication-trial
+run=$(mktemp -d "$exp/h3a-publication-replay-XXXXXXXX")
+build/native/v5-publication-trial "$archive" "$receipt" "$run/trial"
 ```

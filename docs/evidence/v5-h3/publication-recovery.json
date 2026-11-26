@@ -1,0 +1,87 @@
+{
+  "milestone": "V5 H3a",
+  "slice": "Recovery after sealing a verified project revision",
+  "implementation": "eccb43213d33629dc501f41d76454808e5496d49",
+  "run_relative_to_corpus": "experiments/v5-h3a-publication-StWBpIHZ",
+  "reference_sha256": "51fb84d106cad66b15bd0927c5be791f1cdadfea9162909e83fc87ae6c0cd80f",
+  "fixture_sha256": "4f0c0f0afa0d7a019a13cb016a9c808675eaffba2243c560afe0c7e390df8963",
+  "intent_sha256": "892ffb54cc9eabb5a8663d286bbe98f6621983531158924a0f27b1ea8899a324",
+  "intent": {
+    "generation": 1,
+    "parent_revision_sha256": "c1b7685cfc68b35e7d5b81d9314db48153c9c2b4c28743c2582517f647262aa6",
+    "previous_pointer_sha256": "367ea5c35eb9deed398a0e311ac18eb4fadba47f2dfc81cfd483a56128a5b512",
+    "revision_sha256": "d2dc07a5aa2f1d817da4262265ff2f2cc3f2ee0adaa1e228df715ae6f4830771",
+    "schema": "unllm.project-publication/1"
+  },
+  "observation": {
+    "signal": 9,
+    "worker_exit": 137,
+    "recovered_pointer": {
+      "generation": 1,
+      "revision_sha256": "d2dc07a5aa2f1d817da4262265ff2f2cc3f2ee0adaa1e228df715ae6f4830771",
+      "schema": "unllm.project-current/1"
+    },
+    "rolled_back_pointer": {
+      "generation": 2,
+      "revision_sha256": "c1b7685cfc68b35e7d5b81d9314db48153c9c2b4c28743c2582517f647262aa6",
+      "schema": "unllm.project-current/1"
+    },
+    "clean_pointer_match": true,
+    "already_active_retry": "no_change",
+    "resume_without_compiler_on_path": true,
+    "refused": [
+      "concurrent_writer",
+      "changed_intent",
+      "missing_artifact",
+      "unsealed_candidate",
+      "intent_after_rollback"
+    ],
+    "parent_checks": {
+      "empty-input": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+      "mixed": "496313042ce58a099250a0b8a86d783963a4fa24bb96b9d6e826ad9c081f4000",
+      "no-match": "9151dc6fcd8b0d69c9f371113c526cab2927a4fa5f79411610c7f5dddbaad437"
+    },
+    "revised_checks": {
+      "empty-input": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+      "mixed": "5c8f2102fca125f70718f0b895ad36265e06ac0077faf0a997ea95d41e09434b",
+      "no-match": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+    },
+    "restored_checks": {
+      "empty-input": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+      "mixed": "496313042ce58a099250a0b8a86d783963a4fa24bb96b9d6e826ad9c081f4000",
+      "no-match": "9151dc6fcd8b0d69c9f371113c526cab2927a4fa5f79411610c7f5dddbaad437"
+    },
+    "user_file_sha256": "899b3e8f5e90ac7f2744c2c1babebd7173e730eadb721e374bed65871366a605",
+    "independent_file_checks": 9,
+    "protected_configuration_revision_receipt_identical": true,
+    "repeat_pointer_intent_and_receipt_identical": true,
+    "targeted_regressions_passed": 7
+  },
+  "evidence_indexes": {
+    "trial": {
+      "name": "final/receipt.json",
+      "sha256": "368e783b02b31a96c139632578308889ec14ee298938b5967065c5f43b5d944b"
+    },
+    "intent": {
+      "name": "final/interrupted/publications/892ffb54cc9eabb5a8663d286bbe98f6621983531158924a0f27b1ea8899a324.json",
+      "sha256": "892ffb54cc9eabb5a8663d286bbe98f6621983531158924a0f27b1ea8899a324"
+    },
+    "files": {
+      "name": "evidence.sha256",
+      "sha256": "c3f9571c788add50ed5b6cd4981d7e4bf8b6c96cb44cdbe9bea574744f456b53"
+    },
+    "binaries": {
+      "name": "binaries.sha256",
+      "sha256": "3d58c110909b3f17a269579b03bdb864e696edc18ee2161e51415f999ae8cfdf"
+    },
+    "regressions": {
+      "name": "ctest.log",
+      "sha256": "8fce0622d0aaa0445658db8d836b09f688e0fd8c5dced8ad24b9db3aaf567c5e"
+    },
+    "protected_revision": {
+      "name": "protected-revision/receipt.json",
+      "sha256": "51fb84d106cad66b15bd0927c5be791f1cdadfea9162909e83fc87ae6c0cd80f"
+    }
+  },
+  "scope": "SIGKILL of an owned publisher after the candidate directory and intent were synced, before changing the accepted pointer on the pinned local Linux project."
+}
