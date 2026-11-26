@@ -139,7 +139,8 @@ void check_small_port_graphs() {
     for (int from = 0; from < n; ++from) {
       path[from][from] = true;
       for (int to = 0; to < n; ++to) {
-        if (from == to) continue;
+        if (from == to)
+          continue;
         if (mask & bit) {
           edges.push_back({"", ports[from], ports[to]});
           path[from][to] = true;
@@ -158,6 +159,44 @@ void check_small_port_graphs() {
               "Backward port search disagrees with all-pairs reference");
     }
   }
+}
+void check_order_obligations() {
+  const Order desc = ascending_bytes.opposite();
+  const Order length{Comparator::length, false};
+  const OrderCall sorted{0, 1, OrderLaw::sort_ascending_bytes};
+  const OrderCall reversed{1, 2, OrderLaw::reverse};
+  const OrderCall changed{1, 2, OrderLaw::unknown};
+  const OrderCall kept{1, 2, OrderLaw::subsequence};
+  const OrderCall sibling{0, 2, OrderLaw::subsequence};
+  auto check_both = [&](const std::vector<OrderCall> &calls, OrderedValue want,
+                        bool yes) {
+    check((forward_order(calls) == want) == yes &&
+              proves_backward(calls, want) == yes,
+          "Intermediate fact crossed a wrong comparator, value or version");
+  };
+  check_both({sorted, reversed}, {2, desc}, true);
+  check_both({sorted, kept}, {2, ascending_bytes}, true);
+  check_both({sorted, changed}, {2, ascending_bytes}, false);
+  check_both({sorted, reversed}, {2, ascending_bytes}, false);
+  check_both({sorted, kept}, {2, length}, false);
+  check_both({sorted, sibling}, {2, ascending_bytes}, false);
+  check_both({sorted, kept}, {1, ascending_bytes}, false);
+  check_both({changed, {2, 3, OrderLaw::sort_ascending_bytes}},
+             {3, ascending_bytes}, true);
+
+  const auto binding = Json::parse(R"({"id":"example"})");
+  auto review = Json::parse(
+      R"({"law":"subsequence","contract_sha256":"c","implementation_sha256":"h"})");
+  review.set("binding_sha256", Json::string(digest(binding)));
+  check(reviewed_order_law(review, binding, "c", "h") ==
+                OrderLaw::subsequence &&
+            reviewed_order_law(review, binding, "other", "h") ==
+                OrderLaw::unknown &&
+            reviewed_order_law(review, binding, "c", "other") ==
+                OrderLaw::unknown &&
+            reviewed_order_law(review, Json::object(), "c", "h") ==
+                OrderLaw::unknown,
+        "Order review survived an identity change");
 }
 void check_evidence_scope() {
   auto input = Json::parse(R"([["x","x"]])");
@@ -204,6 +243,7 @@ int main(int argc, char **argv) try {
   check_writer_choices();
   check_backward_writer_choices();
   check_small_port_graphs();
+  check_order_obligations();
   check_evidence_scope();
   check(default_sequence_budget(5, 3) == 256 &&
             default_sequence_budget(6, 2) == 256 &&

@@ -24,7 +24,8 @@ size_t bound(std::string_view value, size_t max) {
   return n;
 }
 Json eligible(const fs::path &bin, const fs::path &pkg, const std::string &pin,
-              const Json &manifest, const std::string &exclude) {
+              const Json &manifest, const std::string &exclude,
+              const Json &order_review, OrderRules &rules) {
   const auto contracts =
       pinned_json(pkg / "contracts.json",
                   required_text(manifest["files"], "contracts.json"));
@@ -69,6 +70,11 @@ Json eligible(const fs::path &bin, const fs::path &pkg, const std::string &pin,
               "Disagreement between canonical contract and projected binding");
         if (c["claims"]["state_protocol"]["status"].text() == "not-applicable")
           stateless = true;
+        if (order_review.contains(id))
+          rules.emplace(
+              id, reviewed_order_law(
+                      order_review[id], row, record_hash(c),
+                      required_text(c["source"], "implementation_sha256")));
       }
     check(joined == 1, "Missing or ambiguous canonical binding");
     if (!stateless)
@@ -143,12 +149,31 @@ Json operations(const Json &path, const Json &pool, Json &selected) {
 int build(const fs::path &bin, const fs::path &pkg, const fs::path &dir,
           const Json &pool, const Examples &examples,
           const SearchOptions &options, const Json &delivery,
-          bool backward_writers, Json &report) {
+          bool backward_writers, const OrderRules &rules, Json &report) {
   const auto emitted = dir / "physical";
   check(fs::create_directory(emitted), "Existing physical build");
   auto selected = Json::array();
   const auto path = report["selected"];
   const auto req = operations(path, pool, selected);
+  if (examples.required_order) {
+    const auto calls = order_calls(path, rules);
+    auto trace = Json::array();
+    std::optional<OrderedValue> fact;
+    for (const auto &call : calls) {
+      fact = after_call(call, fact);
+      auto step = Json::object();
+      step.set("binding", path.at(call.input));
+      step.set("input_value", Json::number(call.input));
+      step.set("result_value", Json::number(call.output));
+      step.set("known_order", fact ? order_json(fact->order) : Json());
+      trace.push(step);
+    }
+    report.set("order_trace", trace);
+    if (fact != OrderedValue{path.size(), *examples.required_order}) {
+      report.set("status", Json::string("output_order_unproven"));
+      return 2;
+    }
+  }
   const auto output =
       delivery.null() ? "text/plain" : required_text(delivery, "output_type");
   auto plan_for = [&](const fs::path &work, const std::string &writer) {
@@ -208,6 +233,22 @@ int build(const fs::path &bin, const fs::path &pkg, const fs::path &dir,
   for (size_t i = 0; i < actual.size(); ++i)
     check(actual[i] == path.at(i).text(),
           "Physical planner changed operation order");
+  if (examples.required_order) {
+    const auto steps = plan["plan"]["steps"];
+    // Only these file adapters were reviewed for passing the ordered sequence
+    // to the destination. An intervening conversion needs its own frame.
+    bool wired = steps.size() == path.size() + 2 &&
+                 steps.at(0)["provider"].text() == "read_lines" &&
+                 steps.at(steps.size() - 1)["provider"].text() ==
+                     (output == "text/plain" ? "write_lines" : "write_texts");
+    for (size_t i = 1; wired && i <= path.size(); ++i)
+      wired = steps.at(i)["from"].text() == "strings" &&
+              steps.at(i)["to"].text() == "strings";
+    if (!wired) {
+      report.set("status", Json::string("output_order_unproven"));
+      return 2;
+    }
+  }
   compile(pkg / "bundle", emitted, plan);
   auto passes = Json::array();
   for (size_t i = 0; i < examples.outputs.size(); ++i) {
@@ -248,7 +289,8 @@ int main(int argc, char **argv) try {
   check(argc >= 6,
         "Usage: v5-compose-lines search|physical PACKAGE MANIFEST_SHA GOAL "
         "NEW_DIR [--depth N] [--budget N] [--exclude ID] [--pool FILE] [--plan "
-        "FILE] [--delivery FILE] [--writer-search backward] [--reuse-mode "
+        "FILE] [--delivery FILE] [--writer-search backward] [--order-search "
+        "forward|backward] [--reuse-mode "
         "reference|fingerprint|property|ledger|combined] "
         "[--evidence FILE --evidence-sha SHA256]");
   const std::string mode = argv[1], pin = argv[3];
@@ -258,6 +300,7 @@ int main(int argc, char **argv) try {
   SearchOptions options;
   bool explicit_budget = false;
   bool backward_writers = false;
+  std::string order_search;
   std::string supplied, shortlist;
   std::string reuse, prior, prior_sha;
   Json delivery;
@@ -277,6 +320,9 @@ int main(int argc, char **argv) try {
       shortlist = value;
     else if (key == "--writer-search" && value == "backward")
       backward_writers = true;
+    else if (key == "--order-search" && mode == "search" &&
+             (value == "forward" || value == "backward"))
+      order_search = value;
     else if (key == "--reuse-mode" && mode == "search")
       reuse = value;
     else if (key == "--evidence" && mode == "search")
@@ -336,7 +382,19 @@ int main(int argc, char **argv) try {
   check(required_text(manifest, "bundle_sha256") == reviewed_bundle,
         "Unreviewed implementation bundle");
   verify_bundle_files(pkg / "bundle", reviewed_bundle);
-  auto pool = eligible(bin, pkg, pin, manifest, options.exclude);
+  check(order_search.empty() || examples.required_order,
+        "Order search requires a goal with an output order");
+  Json order_review;
+  OrderRules rules;
+  if (examples.required_order) {
+    auto bytes = read_file(sources / "sequence_order_review.json");
+    order_review = Json::parse(bytes);
+    report.set("order_review_sha256", Json::string(sha256(bytes)));
+    report.set("order_search",
+               Json::string(order_search.empty() ? "forward" : order_search));
+  }
+  auto pool =
+      eligible(bin, pkg, pin, manifest, options.exclude, order_review, rules);
   if (!shortlist.empty()) {
     auto ids = Json::parse(read_file(shortlist, 32768));
     check(ids.is_array() && ids.size() <= shortlist_limit,
@@ -377,6 +435,8 @@ int main(int argc, char **argv) try {
     if (!reuse.empty()) {
       auto context =
           sequence_context(runner / "program", pin, manifest, pool, witnesses);
+      if (examples.required_order)
+        context.set("order_review_sha256", report["order_review_sha256"]);
       save(dir / "context.json", canonical(context));
       evidence.emplace(reuse, digest(goal), context);
       if (!prior.empty()) {
@@ -388,7 +448,8 @@ int main(int argc, char **argv) try {
     }
     auto started = std::chrono::steady_clock::now();
     auto result = discover(probe, pool, examples, witnesses, options,
-                           evidence ? &*evidence : nullptr, verifier.get());
+                           evidence ? &*evidence : nullptr, verifier.get(),
+                           rules, order_search == "backward");
     auto elapsed = std::chrono::duration_cast<std::chrono::microseconds>(
                        std::chrono::steady_clock::now() - started)
                        .count();
@@ -412,14 +473,15 @@ int main(int argc, char **argv) try {
   int code = 2;
   if (report["status"].text() == "selected")
     code = build(bin, pkg, dir, pool, examples, options, delivery,
-                 backward_writers, report);
+                 backward_writers, rules, report);
   if (!code)
     report.set("status", Json::string("built"));
   const auto status = report["status"].text();
   if (evidence && reuse != "reference" &&
       (!code || status == "ambiguous" ||
        status == "identity_requires_clarification" ||
-       status == "no_match_within_scope"))
+       status == "no_match_within_scope" ||
+       status == "no_certified_match_within_scope"))
     report.set("evidence_sha256", Json::string(evidence->publish(dir)));
   save(dir / "decision.json", canonical(report));
   if (!code)

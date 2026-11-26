@@ -1,6 +1,7 @@
 #pragma once
 #include "sequence_domain.h"
 #include "sequence_evidence.h"
+#include "sequence_order.h"
 #include "transfer_support.h"
 #include <map>
 
@@ -26,21 +27,32 @@ inline size_t default_sequence_budget(size_t fanout, size_t depth) {
 }
 struct Examples {
   Json inputs, outputs;
+  std::optional<Order> required_order;
 };
 inline Examples read_examples(const Json &goal) {
-  fields_only(goal, {"version", "input", "output", "examples"});
-  if (canonical(goal["version"]) != "1" || goal["input"].text() != "strings" ||
-      goal["output"].text() != "strings")
-    throw Unsupported("Only version 1 strings-to-strings goals are supported");
+  Examples result{Json::array(), Json::array(), {}};
+  if (canonical(goal["version"]) == "2") {
+    fields_only(goal,
+                {"version", "input", "output", "examples", "output_order"});
+    result.required_order = read_order(goal["output_order"]);
+  } else {
+    fields_only(goal, {"version", "input", "output", "examples"});
+    if (canonical(goal["version"]) != "1")
+      throw Unsupported("Unsupported sequence goal version");
+  }
+  if (goal["input"].text() != "strings" || goal["output"].text() != "strings")
+    throw Unsupported("Only strings-to-strings goals are supported");
   auto examples = goal["examples"];
   if (!examples.is_array() || !examples.size() || examples.size() > 16)
     throw Unsupported("Expected one to sixteen examples");
   std::map<std::string, std::string> observed;
-  Examples result{Json::array(), Json::array()};
   for (const auto &item : examples.items()) {
     fields_only(item, {"input", "output"});
     if (!in_domain(item["input"]) || !in_domain(item["output"]))
       throw Unsupported("Example outside the bounded ASCII record domain");
+    if (result.required_order &&
+        !ordered_records(item["output"], *result.required_order))
+      throw Unsupported("Expected output contradicts the required ordering");
     auto [it, inserted] =
         observed.emplace(canonical(item["input"]), canonical(item["output"]));
     if (!inserted && it->second != canonical(item["output"]))
@@ -73,7 +85,8 @@ inline Json apply_operation(Process &probe, size_t index, const Json &samples,
 inline Json discover(Process &probe, const Json &pool, const Examples &goal,
                      const Json &witnesses, const SearchOptions &options,
                      SequenceEvidence *evidence = nullptr,
-                     Process *verifier = nullptr) {
+                     Process *verifier = nullptr, const OrderRules &rules = {},
+                     bool backward_order = false) {
   auto samples = goal.inputs.clone();
   for (auto input : witnesses.items()) {
     check(in_domain(input), "Invalid ambiguity witness");
@@ -88,15 +101,19 @@ inline Json discover(Process &probe, const Json &pool, const Examples &goal,
   std::map<std::string, size_t> behaviors;
   // The identity competes as an explanation even though the emitter requires
   // at least one observable transformation.
-  if (canonical(goal.inputs) == canonical(goal.outputs))
+  const bool identity_possible =
+      !goal.required_order && canonical(goal.inputs) == canonical(goal.outputs);
+  if (identity_possible)
     behaviors.emplace(digest(samples), 0);
   const auto deadline = after_ms(30000);
   bool exhausted = false;
+  size_t probe_batches = 0, skipped = 0;
   for (size_t depth = 1; depth <= options.depth && !exhausted; ++depth) {
     std::vector<Node> next;
     for (const auto &node : frontier) {
       for (size_t i = 0; i < pool.size(); ++i) {
-        if (evidence && std::chrono::steady_clock::now() >= deadline)
+        if ((evidence || goal.required_order) &&
+            std::chrono::steady_clock::now() >= deadline)
           throw ResourceLimit("Sequence search deadline exceeded");
         if (attempts.size() >= options.budget) {
           exhausted = true;
@@ -104,20 +121,30 @@ inline Json discover(Process &probe, const Json &pool, const Examples &goal,
         }
         auto path = node.path.clone();
         path.push(pool.at(i)["id"]);
+        bool discharged = true;
+        if (goal.required_order) {
+          const OrderedValue need{depth, *goal.required_order};
+          const auto calls = order_calls(path, rules);
+          discharged = backward_order ? proves_backward(calls, need)
+                                      : forward_order(calls) == need;
+        }
         auto apply = [&](const Json &batch, bool confirm) {
           check(!confirm || verifier,
                 "Independent confirmation probe unavailable");
+          ++probe_batches;
           return apply_operation(confirm ? *verifier : probe, i, batch,
                                  deadline);
         };
         std::optional<Json> evaluated;
-        if (evidence)
+        if (backward_order && !discharged && depth == options.depth)
+          ++skipped;
+        else if (evidence)
           evaluated =
               evidence->evaluate(pool.at(i)["id"].text(), node.values,
                                  goal.outputs, depth == options.depth, apply);
         else
           evaluated = apply(node.values, false);
-        bool match = evaluated.has_value();
+        bool match = discharged && evaluated.has_value();
         for (size_t j = 0; match && j < goal.outputs.size(); ++j)
           if (canonical(evaluated->at(j)) != canonical(goal.outputs.at(j))) {
             match = false;
@@ -126,6 +153,8 @@ inline Json discover(Process &probe, const Json &pool, const Examples &goal,
         auto attempt = Json::object();
         attempt.set("bindings", path);
         attempt.set("matches_goal", Json::boolean(match));
+        if (goal.required_order)
+          attempt.set("order_discharged", Json::boolean(discharged));
         if (match) {
           const auto signature = digest(*evaluated);
           attempt.set("observation_sha256", Json::string(signature));
@@ -149,10 +178,15 @@ inline Json discover(Process &probe, const Json &pool, const Examples &goal,
     status = "search_budget_exhausted";
   else if (behaviors.size() > 1)
     status = "ambiguous";
-  else if (canonical(goal.inputs) == canonical(goal.outputs))
+  else if (identity_possible)
     status = "identity_requires_clarification";
   else if (!matches.size())
-    status = "no_match_within_scope";
+    status = goal.required_order ? "no_certified_match_within_scope"
+                                 : "no_match_within_scope";
+  if (goal.required_order) {
+    report.set("order_probe_batches", Json::number(probe_batches));
+    report.set("order_terminal_skips", Json::number(skipped));
+  }
   report.set("status", Json::string(status));
   report.set("attempts", attempts);
   report.set("matched_paths", matches);
