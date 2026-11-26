@@ -1,0 +1,74 @@
+{
+  "milestone": "V5 H3a",
+  "slice": "Durable compilation checkpoints across process interruption",
+  "implementation": "142bda454aa96468a7b7e33abedf86a2859ac01e",
+  "run_relative_to_corpus": "experiments/v5-h3a-resume-ISqfbOUb",
+  "reference_h3_receipt_sha256": "54511af20200c16eb37fa1d748d5b597d1c57223fa47a4d31208142b8a525a38",
+  "trial_executable_sha256": "e927f31d9382b09ef9d960d7fc8048ebed717e214c8bab7f8c676eb6e85bc1f2",
+  "evidence_indexes": {
+    "files": {
+      "name": "evidence.sha256",
+      "sha256": "96712b3abf386325df047caf5c60e060ed92361bf231cf59b6cce09940ad2673"
+    },
+    "binaries": {
+      "name": "binaries.sha256",
+      "sha256": "59540fafa9d1f9bb1965e2b4173e6332a45e3cf49bf0cd924dc4970b116cc3c7"
+    }
+  },
+  "results": {
+    "forced_kill_controls": 3,
+    "completed_before_first_kill": 1,
+    "resume_compile_count": 4,
+    "total_verified_job_compile_attempts": 5,
+    "prepublication_resume_compile_count": 0,
+    "incompatible_or_concurrent_refusals": 5,
+    "independent_files_per_verified_build": 6,
+    "matched_clean_build": true,
+    "normalized_repeat_identical": true,
+    "targeted_regressions_passed": 7,
+    "protected_incremental_result_identical": true
+  },
+  "observations": {
+    "accepted_and_user_sources_preserved": true,
+    "checkpoint_completed_objects": 1,
+    "executable_sha256": "e1eab957975ed08f04467424edd85be8298ba44f44611c686718be37650d83bc",
+    "interruption_signal": 9,
+    "publication_resume_compiles": 0,
+    "publication_verification_attempts": 2,
+    "refused": [
+      "concurrent_writer",
+      "changed_rules",
+      "changed_budget",
+      "changed_source",
+      "changed_checkpoint"
+    ],
+    "reservation_control_attempts": 5,
+    "reservation_control_completed": 4,
+    "resumed_actions": {
+      "app.cpp": {
+        "action": "compiled",
+        "reason": "cold"
+      },
+      "step_0.cpp": {
+        "action": "reused",
+        "reason": "verified_inputs_and_object"
+      },
+      "step_1.cpp": {
+        "action": "compiled",
+        "reason": "cold"
+      },
+      "step_2.cpp": {
+        "action": "compiled",
+        "reason": "cold"
+      },
+      "step_3.cpp": {
+        "action": "compiled",
+        "reason": "cold"
+      }
+    },
+    "resumed_total_compile_attempts": 5,
+    "verification_manifest_sha256": "a4da40fc556a91d94144b1efb81e60bc4a679ed847a41a639f3664d4be9621dc"
+  },
+  "checkpoint_protocol": "An OS lock excludes concurrent writers. The worker pins staged sources, GCC resolved inputs, rule and program identity, and the attempt limit. It syncs the reservation before compiling and syncs the object before publishing the completed checkpoint. Only a verified manifest becomes the job result.",
+  "scope": "Owned SIGKILL trials at three file-backed checkpoints on the local Linux fixture. No power-cycle or active-compiler cancellation measurement in this slice."
+}

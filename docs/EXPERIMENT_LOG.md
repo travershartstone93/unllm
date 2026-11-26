@@ -1088,3 +1088,7 @@ The generated project used both required PCRE2 widths in separate C++ files and 
 ### V5 H3a incremental compilation
 
 A transitive PCRE2 header edit preserved timestamps and public declarations. The builder recompiled its two consumers and reused the other three objects. The resulting manifest and executable matched a clean rebuild. The unchanged arm compiled zero units, and a damaged-cache control recovered both a missing object and a corrupt object. A seeded compile failure preserved the last verified generation. Six file checks passed per generation, along with seven targeted regressions. [Results and replay](V5_RECONCILIATION.md#h3a-incremental-compilation-and-object-recovery)
+
+### V5 H3a interrupted build resume
+
+An owned worker killed after one saved object resumed in a new process and compiled only the other four. A separate kill preserved an in-flight compile charge and exhausted the original budget. A kill before publication left the first candidate staged and resumed verification without recompiling. Five incompatible or concurrent attempts were refused. The resumed build matched a clean build, and the last verified generation and test note stayed intact. [Results and replay](V5_RECONCILIATION.md#h3a-interrupted-build-resume)

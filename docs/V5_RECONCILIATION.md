@@ -29,7 +29,7 @@ V5 governs both checkouts. The old grounded plan supplies regressions, discovere
 1. **H0/H1.** Keep the report baseline isolated. The first transfer below exercises staged compact lookup from the main project with typed ports, a required evidence-backed property, a missing-property control and a mismatched generation. Reuse the miner's schemas and existing planner/emitters.
 2. **H1, Track A.** The miner owns the approved registry-to-job pilot, scheduler recovery, broader qualification, and the H1a/H1b enrichment ledger. Main verifies the contract-to-provider join and independent transfer. Production activation needs its own review.
 3. **H5a/H5b foundation, Track B.** Freeze the general goal validator and guided decision interface on development families. Compare formal input, assisted interpretation and unaided fresh English separately. Track D shares the goal interface for future project revisions. Track E owns held-out scoring and oracle negatives.
-4. H3a verified incremental compilation when a transitive header changes, including recovery from missing or damaged objects. Next, persist the staging ledger across a forced process interruption. Resume only against the matching inputs and rules, preserve the last accepted generation, and compare the resumed build with a clean one. [Incremental build result](#h3a-incremental-compilation-and-object-recovery) · [V5 exit gates](UNLLM_MASTER_PLAN_V5.md#8-implementation-milestones-and-exit-criteria)
+4. H3a now resumes a pinned build job after an abrupt worker kill, preserves spent attempts, and keeps verification separate from the last accepted generation. Next, test cooperative cancellation during an active compile. Confirm the compiler stops, the attempt remains charged, and a resumed build preserves accepted and user-authored files. [Checkpoint result](#h3a-interrupted-build-resume) · [V5 exit gates](UNLLM_MASTER_PLAN_V5.md#8-implementation-milestones-and-exit-criteria)
 
 ### H1 consumer result
 
@@ -553,4 +553,29 @@ pin=54511af20200c16eb37fa1d748d5b597d1c57223fa47a4d31208142b8a525a38
 cmake --build build --target v5-incremental-trial
 run=$(mktemp -d "$exp/h3a-incremental-replay-XXXXXXXX")
 build/native/v5-incremental-trial "$origin" "$pin" "$run/trial"
+```
+
+### H3a interrupted build resume
+
+The job stores a checkpoint in its own staging directory. It pins the admitted reference, staged source bytes, transitive compiler inputs, rule file, worker and attempt limit. A single writer holds an OS file lock. The worker saves the attempt charge before compiling, syncs each completed object, and atomically replaces the checkpoint. A new process needs the saved checkpoint digest and matching inputs. The last verified generation stays in a separate directory throughout the experiment.
+
+| Interruption | Verified result |
+|---|---|
+| After saving the first object | The new worker reused that object, compiled four more, and matched the clean manifest and executable |
+| After reserving the first compile attempt | The saved charge survived. With the original five-attempt limit, the resumed job completed four objects and exhausted its budget before verification |
+| After verification and before publication | The first candidate stayed staged. The new worker reused all five objects, verified in a second candidate directory and published the same result |
+
+The supervisor sent SIGKILL to the owned worker at each checkpoint. It also tested five refusals. A second writer, changed rules, a changed budget, a changed source header and a modified checkpoint all left the checkpoint untouched. The accepted executable, manifest and test note retained their original bytes.
+
+The resumed build matched a clean build and the independent six-file oracle. A clean repetition reproduced the job checkpoints, normalized manifests and executables. Seven targeted regressions passed, and the previous incremental build reproduced its archived receipt and manifest. The result covers the pinned local GCC fixture at these interruption points. Cooperative cancellation of a running compiler remains the next test. [Results and evidence pins](evidence/v5-h3/resumable-build.json)
+
+Replay from the checkout using the frozen input from the H3 settings trial.
+
+```sh
+exp="$CORPUS_ROOT/experiments"
+origin="$exp/v5-h3-settings-p5RjAMRo/first"
+pin=54511af20200c16eb37fa1d748d5b597d1c57223fa47a4d31208142b8a525a38
+cmake --build build --target v5-resume-trial
+run=$(mktemp -d "$exp/h3a-resume-replay-XXXXXXXX")
+build/native/v5-resume-trial "$origin" "$pin" "$run/trial"
 ```
