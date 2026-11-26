@@ -8,6 +8,8 @@ void check(bool ok, const std::string &why);
 void save(const fs::path &, const std::string &);
 std::string run(const Args &, const fs::path &dir = {});
 void verify_bundle(const fs::path &package, const std::string &pin);
+void verify_bundle_files(const fs::path &bundle,
+                         const std::string &checksum_pin);
 Json emit(const fs::path &bundle, const fs::path &bin, const fs::path &dir,
           const std::string &input, const std::string &output,
           const std::string &effect, const Json &params,

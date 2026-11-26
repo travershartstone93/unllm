@@ -1,0 +1,18 @@
+{
+  "protocol": "unllm.goal-citation-development/1",
+  "cases": [
+    {"name":"two-sentence-file-goal","text":"Count the records. Preserve empty records.","requirements":[{"id":"R1","text":"Count records","quote":"Count the records."},{"id":"R2","text":"Include empty records","quote":"Preserve empty records."}],"status":"located","unquoted":0},
+    {"name":"missing-negative-clause","text":"Count the records. Never include headers.","requirements":[{"id":"R1","text":"Count records","quote":"Count the records."}],"status":"review_unquoted_source","unquoted":1},
+    {"name":"stateful-editor","text":"Open two notes. Closing one must preserve the other.","requirements":[{"id":"R1","text":"Allow two notes","quote":"Open two notes."},{"id":"R2","text":"Keep the other note open","quote":"Closing one must preserve the other."}],"derived":[{"id":"D1","text":"Distinguish the two documents","from":["R1","R2"]}],"status":"located","unquoted":0},
+    {"name":"unicode-source-offsets","text":"Keep café. Save 🦊.","requirements":[{"id":"R1","text":"Keep café","quote":"Keep café."},{"id":"R2","text":"Save fox","quote":"Save 🦊."}],"status":"located","unquoted":0,"span":{"id":"R2","begin":12,"end":22}},
+    {"name":"fabricated-quote","text":"Count the records.","requirements":[{"id":"R1","text":"Count letters","quote":"Count letters."}],"status":"invalid"},
+    {"name":"word-fragment","text":"Discount records.","requirements":[{"id":"R1","text":"Count","quote":"count"}],"status":"invalid"},
+    {"name":"duplicate-citation","text":"Save it. Save it.","requirements":[{"id":"R1","text":"Save","quote":"Save it."}],"status":"ambiguous_quote"},
+    {"name":"chosen-occurrence","text":"Save it. Save it.","requirements":[{"id":"R1","text":"Save","quote":"Save it.","words":[4,6]}],"status":"review_unquoted_source","unquoted":1,"span":{"id":"R1","begin":9,"end":17}},
+    {"name":"incorrect-word-ids","text":"Save it. Save it.","requirements":[{"id":"R1","text":"Save","quote":"Save it.","words":[3,5]}],"status":"invalid"},
+    {"name":"dangling-derivation","text":"Open notes.","requirements":[{"id":"R1","text":"Open notes","quote":"Open notes."}],"derived":[{"id":"D1","text":"Track state","from":["R7"]}],"status":"invalid"},
+    {"name":"cyclic-derivation","text":"Open notes.","requirements":[{"id":"R1","text":"Open notes","quote":"Open notes."}],"derived":[{"id":"D1","text":"Track state","from":["D2"]},{"id":"D2","text":"Track identity","from":["D1"]}],"status":"invalid"},
+    {"name":"same-id","text":"Open notes.","requirements":[{"id":"R1","text":"Open notes","quote":"Open notes."},{"id":"R1","text":"Open","quote":"Open"}],"status":"invalid"},
+    {"name":"grounded-wrong-paraphrase","text":"Never delete notes.","requirements":[{"id":"R1","text":"Delete every note","quote":"Never delete notes."}],"status":"located","unquoted":0}
+  ]
+}

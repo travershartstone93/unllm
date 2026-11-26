@@ -1,0 +1,106 @@
+{
+  "schema": "unllm.h1-semantic-transfer/1",
+  "raw": "v5-h1-semantic-fVfGorYZ",
+  "catalog": "4f87953e1e215409febd74393e3f319c7732b78cbd3f628d2412c05d2e2d3bd4",
+  "verified_file_pins": 1216,
+  "fixture_sha256": "d06bdf18a3f862ae9fd947fe441fec900da24073de6f3f95de7db4c326e89e3e",
+  "measurement_receipt_sha256": "c19e4f81da6738f23db4d897065b16b638db393c9fa9cea1208d904ab0fe373d",
+  "feedback_receipt_sha256": "04a4adf92d9d057f1d142a7d6de92e9e872750f2c33be292aafa46db64ca1b3e",
+  "programs": [
+    {
+      "binding": "byte_lengths",
+      "program": "48f536f50cbf8b1875c001e4cc28ebe5466fef99408d148c527982d048937fe3",
+      "observations": 6
+    },
+    {
+      "binding": "item_count",
+      "program": "10dc2b4351f30733692ca52061ebc3ae46788d140e6f29be48b7507ca0eccfdf",
+      "observations": 6
+    }
+  ],
+  "matches_reference": true,
+  "controls": {
+    "false-synonym": "incompatible",
+    "not-applicable-vs-unitless": "incompatible",
+    "ports-only": "ambiguous",
+    "role-only": "selected",
+    "shape-only": "selected",
+    "unit-only": "selected",
+    "unknown-is-not-a-match": "clarify",
+    "wrong-cardinality": "incompatible",
+    "wrong-input-unit": "incompatible",
+    "wrong-role": "incompatible",
+    "wrong-unit": "incompatible"
+  },
+  "substitution_detected": [
+    "empty-file",
+    "blank-records",
+    "utf8-duplicates-no-final-lf",
+    "same-length-pair",
+    "embedded-zero"
+  ],
+  "substitution_coincides": [
+    "coincident"
+  ],
+  "feedback": {
+    "cases": {
+      "absent-fragment": "no export",
+      "direct-miss": "catalog_review/no_qualified_provider",
+      "duplicate-obligation": "no export",
+      "evidence-bytes": "no export",
+      "implicit-role": "intake/clarify",
+      "missing-rival": "no export",
+      "missing-wire": "construction/planning_failed",
+      "obligations-reordered": "catalog_review/no_qualified_provider",
+      "old-view": "qualification/view_unavailable",
+      "private-field": "no export",
+      "successor": "built",
+      "two-obligations": "catalog_review/no_qualified_provider",
+      "unadmitted": "no export",
+      "unknown-role": "qualification/missing_evidence",
+      "unsupported": "intake/unsupported_semantics",
+      "wrong-hash": "no export",
+      "wrong-sql-unit": "no export"
+    },
+    "qualification_closure": {
+      "gap_id": "eb4e4be8b002ed7a56d880fb2846af611727b80bce851a8ee490e43f86170d16",
+      "observed": [
+        [],
+        [
+          0,
+          0
+        ],
+        [
+          1
+        ],
+        [
+          2,
+          0,
+          5,
+          2,
+          2
+        ],
+        [
+          2,
+          2
+        ],
+        [
+          3
+        ]
+      ],
+      "previous_catalog": "b26709e391a033fe4a472b6aa94d37177848f73cc210fce73e258f54c08fe960",
+      "program_sha256": "48f536f50cbf8b1875c001e4cc28ebe5466fef99408d148c527982d048937fe3",
+      "proposed_catalog": "4f87953e1e215409febd74393e3f319c7732b78cbd3f628d2412c05d2e2d3bd4",
+      "typed_task_sha256": "ec017eb128574756ef18eb462fafd57e84e5bad2768e6768333f57a5454505fe"
+    }
+  },
+  "class_replay": {
+    "observations": 26,
+    "runs": 2
+  },
+  "latch_replay": {
+    "prefixes": 13,
+    "runs": 2
+  },
+  "scope": "Fixed typed development tasks. No evaluation of English-to-C++ yield."
+}

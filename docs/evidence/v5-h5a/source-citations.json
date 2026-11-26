@@ -1,0 +1,22 @@
+{
+  "schema": "unllm.goal-citation-development-result/1",
+  "raw": "v5-h1-semantic-fVfGorYZ",
+  "fixture_sha256": "f978edc3add84a7d423c35be61490b836685eb9617b18a98dce2ceecc1c3913a",
+  "result_sha256": "caae546cc0874a09004fa237f788403714cea66f34b9ab9ca98d0b4aaaabc04b",
+  "scope": "Developer-authored source provenance controls. A located citation has no implication of goal admission or semantic entailment.",
+  "cases": {
+    "chosen-occurrence": "review_unquoted_source",
+    "cyclic-derivation": "invalid",
+    "dangling-derivation": "invalid",
+    "duplicate-citation": "ambiguous_quote",
+    "fabricated-quote": "invalid",
+    "grounded-wrong-paraphrase": "located",
+    "incorrect-word-ids": "invalid",
+    "missing-negative-clause": "review_unquoted_source",
+    "same-id": "invalid",
+    "stateful-editor": "located",
+    "two-sentence-file-goal": "located",
+    "unicode-source-offsets": "located",
+    "word-fragment": "invalid"
+  }
+}

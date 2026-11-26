@@ -20,6 +20,7 @@ public:
   SourceSpan resolve(const Json &ids) const;
   std::string text(SourceSpan span) const;
   Json table() const;
+  const std::vector<SourceSpan> &spans() const { return spans_; }
 
 private:
   const std::string &source_;

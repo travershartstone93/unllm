@@ -1,3 +1,4 @@
+#include "package_record.h"
 // Join the compact class interface to the header emitter by class and operation
 // identity.
 #include "pinned_database.h"
@@ -9,15 +10,9 @@
 using namespace unllm::native;
 namespace fs = std::filesystem;
 namespace {
-Json pinned_json(const fs::path &file, const std::string &pin) {
-  auto bytes = read_file(file, 64 * 1024 * 1024);
-  if (sha256(bytes) != pin)
-    throw std::runtime_error("Digest mismatch for " + file.filename().string());
-  return Json::parse(bytes);
-}
 Json lookup(const fs::path &package, const std::string &pin,
             const Json &artifact, const Json &properties) {
-  auto manifest = pinned_json(package / "manifest.json", pin);
+  auto manifest = v5::pinned_json(package / "manifest.json", pin);
   if (manifest["schema"].text() != "unllm.staged-acquisition/1")
     throw Unsupported("Unsupported package schema");
   auto ids = Json::array(), methods = artifact["methods"],
@@ -45,11 +40,11 @@ Json lookup(const fs::path &package, const std::string &pin,
     throw Unsupported("Unsupported class contract view");
   const auto files = manifest["files"];
   const auto contracts =
-      pinned_json(package / "class-contracts.json",
-                  required_text(files, "class-contracts.json"));
+      v5::pinned_json(package / "class-contracts.json",
+                      required_text(files, "class-contracts.json"));
   const auto library =
-      pinned_json(package / "bundle/providers/library.json",
-                  required_text(files, "bundle/providers/library.json"));
+      v5::pinned_json(package / "bundle/providers/library.json",
+                      required_text(files, "bundle/providers/library.json"));
   if (!contracts.is_array())
     throw Unsupported("Expected class contract array");
   std::map<std::string, Json> by_provider;
@@ -115,14 +110,7 @@ Json lookup(const fs::path &package, const std::string &pin,
       for (const auto &required : properties.items())
         if (contract["claims"][required.text()]["status"].text() != "observed")
           throw Unsupported("Class property evidence differs");
-      // The miner hashes each pretty-printed, sorted record including its final
-      // LF.
-      Process format({"jq", "-S", "."});
-      const auto deadline = after_ms(5000);
-      format.write(contract.dump(), deadline);
-      const auto formatted = format.finish(deadline);
-      if (formatted.exit_code ||
-          sha256(formatted.out) != required_text(row, "contract_hash"))
+      if (v5::record_hash(contract) != required_text(row, "contract_hash"))
         throw Unsupported("Class contract digest differs");
       ids.push(Json::string(id));
     }

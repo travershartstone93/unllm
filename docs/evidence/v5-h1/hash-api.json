@@ -1,0 +1,68 @@
+{
+  "schema": "unllm.h1-api-transfer/1",
+  "raw": "v5-h1-semantic-fVfGorYZ",
+  "historical_reference": {
+    "arm": "legacy-reference",
+    "controls": {},
+    "fixture": "11dd7a3ce9d191721f6e0316c01784f0c7502cdd077a7be3864b9268901067e7",
+    "package": "ae1e1714a90e680088cf3da01e5e19c01ab2a7b48d86969bf7b962e01a715e84",
+    "programs": [
+      {
+        "binding": "line_xxh32",
+        "observed": [
+          [
+            852579327,
+            46947589,
+            2408070548,
+            3963989517,
+            1071462849,
+            3253067220,
+            3213600481,
+            1795696593,
+            4188477348,
+            614029105,
+            3857836352,
+            852579327
+          ],
+          [],
+          [
+            46947589,
+            46947589,
+            46947589
+          ],
+          [
+            2408070548,
+            852579327,
+            1071462849,
+            2408070548
+          ],
+          [
+            1795696593,
+            3253067220,
+            3213600481
+          ]
+        ],
+        "program": "d5f715c090439e4e8985a63d5364cd6d11467f93d7ac30f456d13bb2765d02a6"
+      }
+    ],
+    "substitution_coincides": [],
+    "substitution_detected": []
+  },
+  "fixture_sha256": "9eeb4de1af79f03f9580d83bdb57e047a3d6f14b3116375c5f8a28f1781e8223",
+  "successor_candidate_expectations_sha256": "15089368c69050503f3046b8835d5229a6b053265b3ff09b035ffa750cb27eb9",
+  "selected_link_modules": [
+    "Qt6Core",
+    "json-c",
+    "pugixml",
+    "libxxhash"
+  ],
+  "linker_controls": {
+    "before_change": "undefined reference to XXH32",
+    "selected_dependency_removed": "undefined reference to XXH32",
+    "unselected_invalid_module": "program identical",
+    "dependency_in_dynamic_table": "libxxhash.so.0"
+  },
+  "source": "Signed Arch xxhash 0.8.4-1, existing frozen historical adapter and developer oracle",
+  "prior_qualified_catalog": "4f87953e1e215409febd74393e3f319c7732b78cbd3f628d2412c05d2e2d3bd4",
+  "prior_decision": "unsupported_semantics"
+}

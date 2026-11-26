@@ -1,0 +1,29 @@
+{
+  "protocol":"unllm.measurement-transfer/1",
+  "input":{"port":"strings","role":"ordered_text_records","unit_status":"not-applicable","cardinality":"sequence"},
+  "goals":[
+    {"output":{"port":"integers","role":"record_byte_length","unit":"byte","cardinality":"per_input_item"},"reference_binding":"byte_lengths"},
+    {"output":{"port":"integers","role":"sequence_item_count","unit":"unitless","cardinality":"singleton"},"reference_binding":"item_count"}
+  ],
+  "fixtures":[
+    {"name":"empty-file","file":"","expected":[[],[0]]},
+    {"name":"blank-records","file":"\n\n","expected":[[0,0],[2]]},
+    {"name":"coincident","file":"x\n","expected":[[1],[1]]},
+    {"name":"utf8-duplicates-no-final-lf","file":"é\n\nA🦊\nzz\nzz","expected":[[2,0,5,2,2],[5]]},
+    {"name":"same-length-pair","file":"ab\ncd\n","expected":[[2,2],[2]]},
+    {"name":"embedded-zero","file":"a\u0000b","expected":[[3],[1]]}
+  ],
+  "queries":[
+    {"name":"ports-only","output":{"port":"integers"},"eligible":["byte_lengths","item_count"]},
+    {"name":"role-only","output":{"port":"integers","role":"record_byte_length"},"eligible":["byte_lengths"]},
+    {"name":"unit-only","output":{"port":"integers","unit":"unitless"},"eligible":["item_count"]},
+    {"name":"shape-only","output":{"port":"integers","cardinality":"per_input_item"},"eligible":["byte_lengths"]},
+    {"name":"wrong-role","output":{"port":"integers","role":"sequence_item_count","unit":"byte","cardinality":"per_input_item"},"eligible":[]},
+    {"name":"wrong-unit","output":{"port":"integers","role":"record_byte_length","unit":"kilobyte","cardinality":"per_input_item"},"eligible":[]},
+    {"name":"wrong-cardinality","output":{"port":"integers","role":"record_byte_length","unit":"byte","cardinality":"singleton"},"eligible":[]},
+    {"name":"not-applicable-vs-unitless","output":{"port":"integers","unit_status":"not-applicable"},"eligible":[]},
+    {"name":"unknown-is-not-a-match","output":{"port":"integers","unit_status":"unknown"},"status":"clarify"},
+    {"name":"wrong-input-unit","input":{"port":"strings","unit":"unitless"},"output":{"port":"integers","unit":"byte"},"eligible":[]},
+    {"name":"false-synonym","output":{"port":"integers","role":"record_character_length"},"eligible":[]}
+  ]
+}

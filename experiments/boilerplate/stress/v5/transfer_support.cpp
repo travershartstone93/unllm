@@ -1,5 +1,6 @@
 #include "transfer_support.h"
 #include <fstream>
+#include <set>
 #include <sstream>
 namespace v5 {
 void check(bool ok, const std::string &why) {
@@ -22,8 +23,10 @@ void verify_bundle(const fs::path &pkg, const std::string &pin) {
   check(sha256(manifest_bytes) == pin, "Staged manifest hash mismatch");
   auto manifest = Json::parse(manifest_bytes);
   const auto bundle = pkg / "bundle";
-  check(sha256(read_file(bundle / "SHA256SUMS")) ==
-            required_text(manifest, "bundle_sha256"),
+  verify_bundle_files(bundle, required_text(manifest, "bundle_sha256"));
+}
+void verify_bundle_files(const fs::path &bundle, const std::string &pin) {
+  check(sha256(read_file(bundle / "SHA256SUMS")) == pin,
         "Provider bundle generation differs from the staged manifest");
   run({"sha256sum", "--strict", "--quiet", "--check", "SHA256SUMS"}, bundle);
 }
@@ -73,8 +76,38 @@ void compile(const fs::path &bundle, const fs::path &dir, const Json &plan,
              const std::string &driver) {
   save(dir / "component.hpp", required_text(plan, "source"));
   save(dir / "main.cpp", driver);
-  auto flags =
-      run({"pkg-config", "--cflags", "--libs", "Qt6Core", "json-c", "pugixml"});
+  // Keep the original experimental toolchain/link order reproducible. Add
+  // dependencies from the exact bricks used in this emitted program.
+  Args pkg = {"pkg-config", "--cflags", "--libs",
+              "Qt6Core",    "json-c",   "pugixml"};
+  std::set<std::string> included(pkg.begin() + 3, pkg.end()), needed;
+  check(plan["bricks"].is_array(), "Missing emitted brick inventory");
+  for (auto id : plan["bricks"].items())
+    needed.insert(id.text());
+  for (auto component :
+       Json::parse(read_file(bundle / "components.json")).items()) {
+    if (!needed.erase(component["id"].text()))
+      continue;
+    auto packages = component["packages"];
+    check(packages.is_array(),
+          "Missing package declarations for selected component");
+    for (auto item : packages.items()) {
+      auto name = item.text();
+      check(!name.empty() && name.front() != '-' &&
+                name.find_first_not_of("ABCDEFGHIJKLMNOPQRSTUVWXYZabcdefghijklm"
+                                       "nopqrstuvwxyz0123456789-+_.") ==
+                    std::string::npos,
+            "Invalid pkg-config module in selected component");
+      if (included.insert(name).second)
+        pkg.push_back(name);
+    }
+  }
+  check(needed.empty(), "Emitted component is absent from the pinned catalog");
+  auto flags = run(pkg);
+  auto linked = Json::array();
+  for (auto it = pkg.begin() + 3; it != pkg.end(); ++it)
+    linked.push(Json::string(*it));
+  save(dir / "link-packages.json", canonical(linked));
   Args compile = {"c++",
                   "-std=c++17",
                   "-fPIC",

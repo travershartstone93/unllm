@@ -1,0 +1,84 @@
+{
+  "protocol": "unllm.measurement-transfer/1",
+  "input": {
+    "port": "strings",
+    "role": "ordered_text_records",
+    "unit_status": "not-applicable",
+    "cardinality": "sequence"
+  },
+  "goals": [
+    {
+      "output": {
+        "port": "integers",
+        "role": "record_xxh32_seed_zero",
+        "unit_status": "not-applicable",
+        "cardinality": "per_input_item"
+      },
+      "reference_binding": "line_xxh32"
+    }
+  ],
+  "fixtures": [
+    {
+      "name": "historic-binary-boundaries",
+      "file_hex": "6162630a0aff00800a666f6f0d0a636166c3a90a4142434445464748494a4b4c4d4e4f0a4142434445464748494a4b4c4d4e4f500a4142434445464748494a4b4c4d4e4f50510a4142434445464748494a4b4c4d4e4f505152535455565758595a5b5c5d5e5f0a4142434445464748494a4b4c4d4e4f505152535455565758595a5b5c5d5e5f600a4142434445464748494a4b4c4d4e4f505152535455565758595a5b5c5d5e5f60610a616263",
+      "expected": [
+        [
+          852579327,
+          46947589,
+          2408070548,
+          3963989517,
+          1071462849,
+          3253067220,
+          3213600481,
+          1795696593,
+          4188477348,
+          614029105,
+          3857836352,
+          852579327
+        ]
+      ]
+    },
+    {
+      "name": "empty-document",
+      "file": "",
+      "expected": [
+        []
+      ]
+    },
+    {
+      "name": "three-blank-records",
+      "file": "\n\n\n",
+      "expected": [
+        [
+          46947589,
+          46947589,
+          46947589
+        ]
+      ]
+    },
+    {
+      "name": "reordered-and-duplicated",
+      "file_hex": "ff00800a6162630a636166c3a90aff0080",
+      "expected": [
+        [
+          2408070548,
+          852579327,
+          1071462849,
+          2408070548
+        ]
+      ]
+    },
+    {
+      "name": "boundary-17-15-16",
+      "file": "ABCDEFGHIJKLMNOPQ\nABCDEFGHIJKLMNO\nABCDEFGHIJKLMNOP",
+      "expected": [
+        [
+          1795696593,
+          3253067220,
+          3213600481
+        ]
+      ]
+    }
+  ],
+  "queries": []
+}

@@ -1,0 +1,25 @@
+{
+  "input": {
+    "cardinality": "sequence",
+    "port": "strings",
+    "role": "ordered_text_records",
+    "unit_status": "not-applicable"
+  },
+  "input_type": "text/plain",
+  "output": {
+    "cardinality": "per_input_item",
+    "port": "integers",
+    "role": "record_byte_length",
+    "unit": "byte"
+  },
+  "output_type": "application/json",
+  "parameters": {},
+  "version": "unllm.semantic-task/1",
+  "admission": {
+    "kind": "confirmed-typed-input",
+    "goal_id": "dev.record-measurement",
+    "obligation_ids": [
+      "R1"
+    ]
+  }
+}

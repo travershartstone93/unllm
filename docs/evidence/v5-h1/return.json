@@ -1,0 +1,65 @@
+{
+  "schema": "unllm.h1-gap-review-result/1",
+  "raw": "v5-h1-semantic-fVfGorYZ",
+  "raw_bindings": 107,
+  "returns": [
+    {
+      "disposition": "no_direct_binding_in_reviewed_catalog",
+      "gap_id": "d0f44af38b2a6bcc4d9b3c7209d10f4eb440898e9cf519e72f015e6a897c6c85",
+      "receipt_sha256": "2974cb0b8c360616149e6e31b46ed645f9766de2aa2255fd33f4df945f0f876b",
+      "reviewed_catalog": "4f87953e1e215409febd74393e3f319c7732b78cbd3f628d2412c05d2e2d3bd4",
+      "status": "recorded_open"
+    },
+    {
+      "disposition": "qualified_provider_proposed",
+      "gap_id": "eb4e4be8b002ed7a56d880fb2846af611727b80bce851a8ee490e43f86170d16",
+      "receipt_sha256": "6be29da5506ddcd95d730d37c921b2a3774db4998d575076b52c247d5a7d0bad",
+      "reviewed_catalog": "4f87953e1e215409febd74393e3f319c7732b78cbd3f628d2412c05d2e2d3bd4",
+      "status": "ready_for_independent_verification"
+    },
+    {
+      "disposition": "returned_to_construction",
+      "gap_id": "4c5d27ac021203f3f4a40f0fdd458b3da1696f6ae022522e157fd2efb1a5e160",
+      "receipt_sha256": "5f2b551b28941e0d94ea67681db862a853354b5b0f1ecb66158c28b035e81585",
+      "reviewed_catalog": "4f87953e1e215409febd74393e3f319c7732b78cbd3f628d2412c05d2e2d3bd4",
+      "status": "recorded_open"
+    }
+  ],
+  "miner_receipt_dirs": [
+    "v5-gap-review-XX3hExYc",
+    "v5-gap-review-XXEIV9L9",
+    "v5-gap-review-XXdXw1Vh"
+  ],
+  "closed_qualification": {
+    "gap_id": "eb4e4be8b002ed7a56d880fb2846af611727b80bce851a8ee490e43f86170d16",
+    "observed": [
+      [],
+      [
+        0,
+        0
+      ],
+      [
+        1
+      ],
+      [
+        2,
+        0,
+        5,
+        2,
+        2
+      ],
+      [
+        2,
+        2
+      ],
+      [
+        3
+      ]
+    ],
+    "previous_catalog": "b26709e391a033fe4a472b6aa94d37177848f73cc210fce73e258f54c08fe960",
+    "program_sha256": "48f536f50cbf8b1875c001e4cc28ebe5466fef99408d148c527982d048937fe3",
+    "proposed_catalog": "4f87953e1e215409febd74393e3f319c7732b78cbd3f628d2412c05d2e2d3bd4",
+    "typed_task_sha256": "ec017eb128574756ef18eb462fafd57e84e5bad2768e6768333f57a5454505fe"
+  },
+  "newly_mined_capabilities": 0
+}
