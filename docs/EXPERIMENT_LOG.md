@@ -1180,3 +1180,7 @@ The controller passed 32 events covering independent desktop/display trees, focu
 ### V5 H4 Stage 5 dashboard cadence revision
 
 The 200 ms to 300 ms dashboard revision reused five of six objects and matched the clean build. The sealed revision recovered after publisher interruption, and rollback restored the archived executable and its verification. All four builds passed the three frozen probes and their cadence checks. Live checks rendered all three graphs before and after rollback. All eight targeted regressions passed. [Results and replay](V5_RECONCILIATION.md#h4-stage-5-dashboard-cadence-revision)
+
+### V5 P7 pre-expansion self-maintenance
+
+The ordinary native CLI refused the one structured maintenance issue before workspace inspection or catalog lookup. It routed the request to the application decoder and emitted no patch. Mergeable submissions were 0/1. GPT review and private candidate scoring had no patch to evaluate. The evaluator's references passed eight private scripts and both seeded defects were caught. The protected stream route and both targeted regressions passed. [Results and replay](V5_RECONCILIATION.md#p7-pre-expansion-self-maintenance-baseline)

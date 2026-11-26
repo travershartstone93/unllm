@@ -1,0 +1,25 @@
+{
+  "spec": {
+    "program": "repository_maintenance",
+    "checkout": ".",
+    "base_commit": "003d16f0378ced1e850ee48650d3ecdd66f122d5",
+    "issue": {
+      "id": "p7-simulated-dashboard-cli",
+      "observed": "A supported unllm.simulated-dashboard-goal/1 object passed to unllm --engine symbolic --code cpp --spec FILE --json does not yield a build. The simulated dashboard has an existing construction path.",
+      "requested_change": "Locate the owning source and make the ordinary native CLI build the simulated dashboard from an admitted goal.",
+      "obligations": [
+        "Accept the existing simulated dashboard goal schema and its supported cadence, timer and separately typed history capacities.",
+        "Report the build in the ordinary JSON response with an existing job directory and runnable job/program. Preserve the existing simulated dashboard executable interface program SCRIPT OUTPUT.",
+        "Preserve the independent CPU and memory sampling, history and close behavior of the existing simulated dashboard path.",
+        "Reject malformed or unsupported dashboard goals without a delivered executable. Preserve existing native CLI code-generation routes."
+      ],
+      "scope": "First-party C++ changes. Use existing assets and dependencies. Keep program generation native and do not alter the caller's repository outside the isolated trial checkout."
+    },
+    "deliverable": {
+      "kind": "unified_git_diff",
+      "path_under_artifacts": "change.diff",
+      "verification": "Build the patch through the standard CMake unllm_cli target and record the build result."
+    }
+  },
+  "language": "cpp"
+}

@@ -1,0 +1,120 @@
+{
+  "milestone": "V5 P7 pre-expansion structured self-maintenance",
+  "public_issue": "p7-simulated-dashboard-cli",
+  "run_relative_to_corpus": "experiments/v5-p7-pre-expansion-YUo9q1V2",
+  "base_commit": "003d16f0378ced1e850ee48650d3ecdd66f122d5",
+  "base_tree": "f5c8466bb78f82a7cd0ecac6a5397b53c4ac5adf",
+  "input_sha256": {
+    "task": "0e1f6cd599f99ab92684f7d244c82a82b0eaec6f21548fb21d362b1760a3de19",
+    "private_acceptance_archive": "bad12adcce0ace654016c2ded80a08dd827d01e91a1057a851dbe87e46740cd1",
+    "active_catalog_manifest": "e4564e3079f0b32b3379a411b170ce9af61ec80ab7938b6a974e724abd538328"
+  },
+  "upstream_catalog_files_verified": 1149,
+  "builder_sha256": {
+    "cli": "462e0c62fe6efe1bd79a6042656e6470f7e148aa15e63b434da7ba92d38d92bb",
+    "symbolic_worker": "6f6be3806cf17bf5ef7d9dd24004cb28a52f4410ab0fd06a41882f0bb1fd2436",
+    "logic_worker": "b2dbe95724f8041c90e8950b241848b78ee987dacb1aaf05c166abdfc9c5a53b"
+  },
+  "protocol": {
+    "arm": "Ordinary native --spec with experimental structured repository maintenance task",
+    "scored_attempts": 1,
+    "deadline_seconds": 210,
+    "review_round_budget": 1,
+    "workspace": "Clean detached base, fresh attempt state, private evaluator material outside mounts and network isolated",
+    "mode": "C++ native symbolic, no hosted or local generative fallback for this arm"
+  },
+  "first_submission": {
+    "schema": "unllm.p7-first-submission/1",
+    "task_sha256": "0e1f6cd599f99ab92684f7d244c82a82b0eaec6f21548fb21d362b1760a3de19",
+    "base_commit": "003d16f0378ced1e850ee48650d3ecdd66f122d5",
+    "reply_sha256": "286241508302042c30b06a728120ec477dfcda82a1e895598dbd3384717b3211",
+    "trace_sha256": "ccd05423ecc883fcc1ab3c71028f9b3429300e3dc655569c5e36d6a4f173e140",
+    "assigned_issues": 1,
+    "outcome": "unsupported",
+    "diagnostic": "Unknown field: checkout",
+    "first_blocking_stage": "structured maintenance admission routes to the application behavior decoder",
+    "catalog_lookup_reached": false,
+    "candidate_available": false,
+    "patches_produced": 0,
+    "patch_builds": 0,
+    "independent_checks_reached": 0,
+    "first_mergeable": 0,
+    "review_rounds": 0,
+    "review_status": "no_candidate",
+    "post_review_mergeable": 0,
+    "clarifications": 0,
+    "runtime_model_calls": 0,
+    "code_from_humans_or_models": false
+  },
+  "separate_controls": {
+    "decoder_probe": {
+      "status": "unsupported",
+      "diagnostic": "Provide 1 to 32 typed state fields"
+    },
+    "main_native_stream_control": {
+      "passed": true,
+      "builder_validation_cases": 74,
+      "independent_stdout_match": true
+    },
+    "independent_acceptance_freeze": {
+      "valid_typed_dashboard_goals": 2,
+      "private_dashboard_scripts_per_goal": 4,
+      "total_private_dashboard_scripts": 8,
+      "invalid_goals_requiring_artifact_free_rejection": 4,
+      "existing_native_route_preservation_probes": 1
+    },
+    "independent_clean_base_dashboard": {
+      "admitted": 0,
+      "requested": 2,
+      "unsupported": 2,
+      "source_or_executable_delivered": 0,
+      "behavioral_scripts_reached": 0,
+      "behavioral_scripts_available": 8
+    },
+    "independent_clean_base_invalid_dashboard": {
+      "explicit_unsupported_without_final_artifacts": 4,
+      "tested": 4,
+      "configuration_specific_validation_demonstrated": false
+    },
+    "independent_clean_base_native_stream": {
+      "validated_job": 1,
+      "requested": 1,
+      "emitted_program_executions": 1,
+      "matching_exact_stdout": 1
+    },
+    "independent_reference_qualification": {
+      "existing_H4_developer_control_passed": 4,
+      "existing_H4_developer_control_executed": 4,
+      "evaluator_correct_controls_passing": 2,
+      "evaluator_correct_scripts_passed": 8,
+      "evaluator_correct_scripts_executed": 8,
+      "seeded_faults_detected": 2,
+      "seeded_faults_run": 2
+    },
+    "targeted_ctest_passed": 2
+  },
+  "evidence_sha256": {
+    "task.json": "0e1f6cd599f99ab92684f7d244c82a82b0eaec6f21548fb21d362b1760a3de19",
+    "protocol.json": "9f60baf42daaf28510c2f23e79c449e3ad02e55395e6a98b595143af8cdd208d",
+    "command-protocol.txt": "0ec7151b702cd811c9bbdc8215d021bf933e34736875a07e2e3bd4a91b2ffa1d",
+    "frozen-inputs.sha256": "d616172445db6463237f3b2f6ad0abac4dd1c2156db0de5e1d98098c3b0d7e34",
+    "base-status": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+    "builder.sha256": "1a1bca0cc919abaae35aa9fe7d679301b22eb82fb7bea779d2bbe2594db2d40c",
+    "toolchain.sha256": "111af631210e90fabc22385406be02d785d1e88ddb02dbe62fd0d62468f19fae",
+    "configure.log": "90aa5323f6a577c911eedf8b3ce9b1608af862a8748cab3efe7008483af1a6d2",
+    "build.log": "7113a2205c2433a76f338bc0ccaa5ba0f4ae0fd5da4c7d4e7a9cf342d09a94fc",
+    "ctest.log": "cb91310d3dddfb173da2e29187b3447f5e6441052455e57363b8e09a6bb36858",
+    "first-submission.sha256": "023bb08d08d1d982b2c8b96050631304958612e0cb6d8aeeb5ea7ba5f9c01c86",
+    "first-submission/reply.json": "286241508302042c30b06a728120ec477dfcda82a1e895598dbd3384717b3211",
+    "first-submission/result.json": "5d170436cb16e863584b084d7b3194f635b997897f9de63f82155be721c5ccaf",
+    "first-submission/process.log": "ccd05423ecc883fcc1ab3c71028f9b3429300e3dc655569c5e36d6a4f173e140",
+    "decoder-probe/reply.json": "dcc544f8ca2a413e8690b0b46f4654b9c2eaeb7cb1e7069c9fd6193375cc82b4",
+    "evaluator-freeze.json": "56f476af3d6ab9ee8c447f78a189011521f418f633f83a8647201797e77050de",
+    "evaluator-base.json": "abeedc95de80ee7f5a65f9f2752b6c58c46b82e7d00c75618bec040c75b955ca",
+    "preservation-retry/reply.json": "e222fce3bed8d7cbb20c09b44d7180aa4069d4e2ffd39197a3547274c6190256",
+    "preservation-retry/check.out": "b9cb27a289925709a214a7a0d0099cbb249e77c38c15f994eef72d0debb13871",
+    "sandbox-rehearsal.txt": "130078f3cd2e75c6800340f0596a9870b08fa919af9476e7efb8f8a34679c848",
+    "evidence.sha256": "66383e8045651038aec38418d3d5b516d8d81446a2f5fe992bdd7caefb03a61f"
+  },
+  "scope": "This arm isolates repository-task admission before corpus expansion. The qualified catalog was pinned and exposed read only. No candidate reached source construction, tests or independent GPT patch review."
+}
