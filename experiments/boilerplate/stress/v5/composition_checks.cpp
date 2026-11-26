@@ -73,11 +73,50 @@ void check_writer_choices() {
   }
   check(rejected, "Accepted a complete plan terminating at another writer");
 }
+void check_evidence_scope() {
+  auto input = Json::parse(R"([["x","x"]])");
+  auto expected = Json::parse(R"([["x"]])");
+  auto identity = [](const Json &x, bool) { return x; };
+  auto scope = Json::object();
+  SequenceEvidence memory("ledger", "g", scope);
+  check(memory.evaluate("a", input, expected, true, identity).has_value(),
+        "Cold ledger skipped unknown binding");
+  check(!memory.evaluate("a", input, expected, true, identity) &&
+            memory.evaluate("b", input, expected, true, identity) &&
+            memory.evaluate("a", input, expected, false, identity) &&
+            memory.evaluate("a", input, input, true, identity),
+        "Counterexample escaped its binding, obligation or terminal scope");
+  for (bool timeout : {false, true}) {
+    SequenceEvidence failed("ledger", "g", scope);
+    bool rejected = false;
+    try {
+      failed.evaluate("a", input, expected, true,
+                      [&](const Json &x, bool confirm) {
+                        if (confirm && timeout) {
+                          Process slow({"/bin/sleep", "1"});
+                          slow.line(after_ms(1));
+                        }
+                        return confirm ? expected : x;
+                      });
+    } catch (const std::exception &) {
+      rejected = true;
+    }
+    check(rejected && failed.evaluate("a", input, expected, true, identity) &&
+              !failed.metrics()["ledger_rejections"].integer(),
+          "Failed confirmation or timeout became a rejection");
+  }
+  SequenceEvidence properties("property", "g", scope);
+  properties.evaluate("a", input, expected, false, identity);
+  check(!properties.evaluate("a", input, expected, true, identity) &&
+            properties.evaluate("a", expected, expected, true, identity),
+        "Observed size was generalized to an unseen input");
+}
 } // namespace
 int main(int argc, char **argv) try {
   if (argc == 2 && std::string_view(argv[1]) == "--probe")
     return serve_operations({reverse_records, unique_records});
   check_writer_choices();
+  check_evidence_scope();
   check(default_sequence_budget(5, 3) == 256 &&
             default_sequence_budget(6, 2) == 256 &&
             default_sequence_budget(6, 3) == 258 &&

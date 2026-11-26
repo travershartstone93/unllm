@@ -239,7 +239,9 @@ int main(int argc, char **argv) try {
   check(argc >= 6,
         "Usage: v5-compose-lines search|physical PACKAGE MANIFEST_SHA GOAL "
         "NEW_DIR [--depth N] [--budget N] [--exclude ID] [--pool FILE] [--plan "
-        "FILE] [--delivery FILE]");
+        "FILE] [--delivery FILE] [--reuse-mode "
+        "reference|fingerprint|property|ledger|combined] "
+        "[--evidence FILE --evidence-sha SHA256]");
   const std::string mode = argv[1], pin = argv[3];
   check(mode == "search" || mode == "physical", "Unknown planner arm");
   const fs::path pkg = fs::canonical(argv[2]), dir = fs::absolute(argv[5]),
@@ -247,6 +249,7 @@ int main(int argc, char **argv) try {
   SearchOptions options;
   bool explicit_budget = false;
   std::string supplied, shortlist;
+  std::string reuse, prior, prior_sha;
   Json delivery;
   for (int i = 6; i < argc; i += 2) {
     check(i + 1 < argc, "Missing option value");
@@ -262,6 +265,12 @@ int main(int argc, char **argv) try {
       supplied = value;
     else if (key == "--pool" && mode == "search")
       shortlist = value;
+    else if (key == "--reuse-mode" && mode == "search")
+      reuse = value;
+    else if (key == "--evidence" && mode == "search")
+      prior = value;
+    else if (key == "--evidence-sha" && mode == "search")
+      prior_sha = value;
     else if (key == "--delivery") {
       delivery = Json::parse(read_file(value, 4096));
       fields_only(delivery,
@@ -284,6 +293,9 @@ int main(int argc, char **argv) try {
   }
   check(mode != "physical" || !supplied.empty(),
         "Physical handoff requires --plan");
+  check(prior.empty() == prior_sha.empty() &&
+            (prior.empty() || (!reuse.empty() && reuse != "reference")),
+        "Evidence reuse needs a snapshot, matching digest and an enabled arm");
   check(fs::create_directory(dir), "Use a fresh build directory");
   const auto goal = Json::parse(read_file(argv[4], 1024 * 1024));
   auto report = Json::object();
@@ -332,6 +344,7 @@ int main(int argc, char **argv) try {
   report.set("excluded_binding", Json::string(options.exclude));
   report.set("max_depth", Json::number(options.depth));
   report.set("expansion_budget", Json::number(options.budget));
+  std::optional<SequenceEvidence> evidence;
   if (mode == "physical") {
     report.set("selected", Json::parse(read_file(supplied, 32768)));
     report.set("status", Json::string("selected"));
@@ -342,10 +355,36 @@ int main(int argc, char **argv) try {
     auto witnesses =
         Json::parse(read_file(sources / "composition_witnesses.json"));
     auto runner = dir / "probe";
-    Process probe(make_probe(pkg / "bundle", runner, pool));
-    auto result = discover(probe, pool, examples, witnesses, options);
+    const auto command = make_probe(pkg / "bundle", runner, pool);
+    Process probe(command);
+    std::unique_ptr<Process> verifier;
+    if (!reuse.empty()) {
+      auto context =
+          sequence_context(runner / "program", pin, manifest, pool, witnesses);
+      save(dir / "context.json", canonical(context));
+      evidence.emplace(reuse, digest(goal), context);
+      if (!prior.empty()) {
+        evidence->import_snapshot(prior, prior_sha, dir);
+        report.set("prior_sha256", Json::string(prior_sha));
+      }
+      if (reuse == "ledger" || reuse == "combined")
+        verifier = std::make_unique<Process>(command);
+    }
+    auto started = std::chrono::steady_clock::now();
+    auto result = discover(probe, pool, examples, witnesses, options,
+                           evidence ? &*evidence : nullptr, verifier.get());
+    auto elapsed = std::chrono::duration_cast<std::chrono::microseconds>(
+                       std::chrono::steady_clock::now() - started)
+                       .count();
     check(probe.finish(after_ms(5000)).exit_code == 0,
           "Evaluation subprocess failed");
+    if (verifier)
+      check(!verifier->finish(after_ms(5000)).exit_code,
+            "Confirmation subprocess failed");
+    if (evidence) {
+      save(dir / "search-microseconds", std::to_string(elapsed));
+      report.set("work", evidence->metrics());
+    }
     for (auto [key, value] : result.members())
       report.set(key, value);
     report.set("ambiguity_bank_sha256", Json::string(digest(witnesses)));
@@ -359,6 +398,12 @@ int main(int argc, char **argv) try {
     code = build(bin, pkg, dir, pool, examples, options, delivery, report);
   if (!code)
     report.set("status", Json::string("built"));
+  const auto status = report["status"].text();
+  if (evidence && reuse != "reference" &&
+      (!code || status == "ambiguous" ||
+       status == "identity_requires_clarification" ||
+       status == "no_match_within_scope"))
+    report.set("evidence_sha256", Json::string(evidence->publish(dir)));
   save(dir / "decision.json", canonical(report));
   if (!code)
     fs::rename(dir / "physical/program", dir / "program");

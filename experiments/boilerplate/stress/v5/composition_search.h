@@ -1,5 +1,6 @@
 #pragma once
 #include "sequence_domain.h"
+#include "sequence_evidence.h"
 #include "transfer_support.h"
 #include <map>
 
@@ -70,7 +71,9 @@ inline Json apply_operation(Process &probe, size_t index, const Json &samples,
 // Enumerate all ordered paths, including repeated operations. A finite witness
 // bank can disprove equivalence between matching plans, but cannot prove it.
 inline Json discover(Process &probe, const Json &pool, const Examples &goal,
-                     const Json &witnesses, const SearchOptions &options) {
+                     const Json &witnesses, const SearchOptions &options,
+                     SequenceEvidence *evidence = nullptr,
+                     Process *verifier = nullptr) {
   auto samples = goal.inputs.clone();
   for (auto input : witnesses.items()) {
     check(in_domain(input), "Invalid ambiguity witness");
@@ -93,16 +96,30 @@ inline Json discover(Process &probe, const Json &pool, const Examples &goal,
     std::vector<Node> next;
     for (const auto &node : frontier) {
       for (size_t i = 0; i < pool.size(); ++i) {
+        if (evidence && std::chrono::steady_clock::now() >= deadline)
+          throw ResourceLimit("Sequence search deadline exceeded");
         if (attempts.size() >= options.budget) {
           exhausted = true;
           break;
         }
         auto path = node.path.clone();
         path.push(pool.at(i)["id"]);
-        auto values = apply_operation(probe, i, node.values, deadline);
-        bool match = true;
-        for (size_t j = 0; j < goal.outputs.size(); ++j)
-          if (canonical(values.at(j)) != canonical(goal.outputs.at(j))) {
+        auto apply = [&](const Json &batch, bool confirm) {
+          check(!confirm || verifier,
+                "Independent confirmation probe unavailable");
+          return apply_operation(confirm ? *verifier : probe, i, batch,
+                                 deadline);
+        };
+        std::optional<Json> evaluated;
+        if (evidence)
+          evaluated =
+              evidence->evaluate(pool.at(i)["id"].text(), node.values,
+                                 goal.outputs, depth == options.depth, apply);
+        else
+          evaluated = apply(node.values, false);
+        bool match = evaluated.has_value();
+        for (size_t j = 0; match && j < goal.outputs.size(); ++j)
+          if (canonical(evaluated->at(j)) != canonical(goal.outputs.at(j))) {
             match = false;
             break;
           }
@@ -110,7 +127,7 @@ inline Json discover(Process &probe, const Json &pool, const Examples &goal,
         attempt.set("bindings", path);
         attempt.set("matches_goal", Json::boolean(match));
         if (match) {
-          const auto signature = digest(values);
+          const auto signature = digest(*evaluated);
           attempt.set("observation_sha256", Json::string(signature));
           behaviors.emplace(signature, depth);
           matches.push(path);
@@ -119,7 +136,7 @@ inline Json discover(Process &probe, const Json &pool, const Examples &goal,
         }
         attempts.push(attempt);
         if (depth < options.depth)
-          next.push_back({path, values});
+          next.push_back({path, evaluated.value()});
       }
       if (exhausted)
         break;
