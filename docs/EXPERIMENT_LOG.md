@@ -1072,3 +1072,7 @@ Removing the general duplicate filter still allowed the builder to deliver unord
 ### V5 H2b prerequisite discovery and structural route growth
 
 Starting with the adjacent-duplicate filter alone produced no program for any of the three fixed goals. Bounded widening recovered both possible programs, with 20 provider trials and two brick evaluations each. It agreed with exhaustive search on the impossible first-occurrence case with the general filter excluded. All 120 file checks and seven targeted regressions passed. A separate Soufflé profile held the forward relation at three ports in the presence of 10,000 synthetic dead ends, with the same returned routes as the existing rules. [Results and replay](V5_RECONCILIATION.md#h2b-discovering-a-prerequisite-outside-the-shortlist)
+
+### V5 H2b whole-application dependency selection
+
+Reusing GLib for both operations removed one runtime library and produced identical checked outputs. When the second operation required PCRE2's 16-bit interface, the planner backtracked from the incompatible 8-bit branch and accepted the needed library. A forced incompatible build failed at the expected compiler check. The isolated trial passed 84 file checks, seven regressions, and byte-identical repetition of all 24 decision receipts. [Protocol and replay](V5_RECONCILIATION.md#h2b-whole-application-dependency-selection)

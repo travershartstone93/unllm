@@ -1,0 +1,458 @@
+{
+  "milestone": "V5 H2b §5.10.1",
+  "implementation": "e30e5ac2eb70dc64629461275c336cbf5d16a955",
+  "run_relative_to_corpus": "experiments/v5-h2b-dependency-ez6dUHXV",
+  "catalog_manifest_sha256": "162704a6d532a566f4c9bef717a1700399bb25ec2db86b4e83f2cb4c05999cdf",
+  "trial_binary_sha256": "c70056e840b89ed3236be0a782a10231972de5dbf55bc7241871a9438bb0f947",
+  "evidence": {
+    "index": "evidence.sha256",
+    "sha256": "6e5dc4c2658e4e185ff1fd25e9c9a3a01e80cb690bd3112ecd8d97b05f2f114d",
+    "application_binary_index": "program-binaries.sha256",
+    "application_binary_index_sha256": "bba31a158dc2a738ed5155d44f454a4233684c5466a0ee16b65b63b0edf79288"
+  },
+  "case_origins": "Developer-authored typed ASCII fixtures using real installed GLib and PCRE2 APIs, plus the pinned catalog emitter. Separate development oracle scans ASCII digits without using either regex library.",
+  "trial": {
+    "cases": 12,
+    "arms": [
+      "reference",
+      "marginal"
+    ],
+    "selection": "Both arms enforce the same closure constraints and exhaust the same bounded candidate paths. Reference keeps the first compatible complete choice. Marginal minimizes new public/private pkg-config closure modules and then new direct modules, with the same provider order as final tie-break.",
+    "compiler_scope": "One translation unit. The fixture uses standard-library adapters because the catalog Qt writer already loads both PCRE2 libraries indirectly."
+  },
+  "trials": [
+    {
+      "case": "budget",
+      "policy": "marginal",
+      "status": "search_budget_exhausted",
+      "selected": [],
+      "search_trials": 2,
+      "complete_paths": 1,
+      "additional_pkg_config_direct": null,
+      "additional_pkg_config_closure": null,
+      "total_resolved_elf_objects": null,
+      "checked_files": 0,
+      "checked_records": 0,
+      "binary_bytes": null,
+      "binary_sha256": null,
+      "compile_microseconds": null
+    },
+    {
+      "case": "budget",
+      "policy": "reference",
+      "status": "search_budget_exhausted",
+      "selected": [],
+      "search_trials": 2,
+      "complete_paths": 1,
+      "additional_pkg_config_direct": null,
+      "additional_pkg_config_closure": null,
+      "total_resolved_elf_objects": null,
+      "checked_files": 0,
+      "checked_records": 0,
+      "binary_bytes": null,
+      "binary_sha256": null,
+      "compile_microseconds": null
+    },
+    {
+      "case": "conflict",
+      "policy": "marginal",
+      "status": "dependency_conflict",
+      "selected": [],
+      "search_trials": 2,
+      "complete_paths": 0,
+      "additional_pkg_config_direct": null,
+      "additional_pkg_config_closure": null,
+      "total_resolved_elf_objects": null,
+      "checked_files": 0,
+      "checked_records": 0,
+      "binary_bytes": null,
+      "binary_sha256": null,
+      "compile_microseconds": null
+    },
+    {
+      "case": "conflict",
+      "policy": "reference",
+      "status": "dependency_conflict",
+      "selected": [],
+      "search_trials": 2,
+      "complete_paths": 0,
+      "additional_pkg_config_direct": null,
+      "additional_pkg_config_closure": null,
+      "total_resolved_elf_objects": null,
+      "checked_files": 0,
+      "checked_records": 0,
+      "binary_bytes": null,
+      "binary_sha256": null,
+      "compile_microseconds": null
+    },
+    {
+      "case": "digits-glib-only",
+      "policy": "marginal",
+      "status": "verified",
+      "selected": [
+        "digits_glib"
+      ],
+      "search_trials": 1,
+      "complete_paths": 1,
+      "additional_pkg_config_direct": 1,
+      "additional_pkg_config_closure": 3,
+      "total_resolved_elf_objects": 7,
+      "checked_files": 6,
+      "checked_records": 799,
+      "binary_bytes": 60800,
+      "binary_sha256": "4fb81d2e6e5554340f5b796dd761cfa5c75734ab1b53b640777f3d93ec19ac3d",
+      "compile_microseconds": 655692
+    },
+    {
+      "case": "digits-glib-only",
+      "policy": "reference",
+      "status": "verified",
+      "selected": [
+        "digits_glib"
+      ],
+      "search_trials": 1,
+      "complete_paths": 1,
+      "additional_pkg_config_direct": 1,
+      "additional_pkg_config_closure": 3,
+      "total_resolved_elf_objects": 7,
+      "checked_files": 6,
+      "checked_records": 799,
+      "binary_bytes": 60800,
+      "binary_sha256": "4fb81d2e6e5554340f5b796dd761cfa5c75734ab1b53b640777f3d93ec19ac3d",
+      "compile_microseconds": 659900
+    },
+    {
+      "case": "digits8-only",
+      "policy": "marginal",
+      "status": "verified",
+      "selected": [
+        "digits8"
+      ],
+      "search_trials": 1,
+      "complete_paths": 1,
+      "additional_pkg_config_direct": 1,
+      "additional_pkg_config_closure": 1,
+      "total_resolved_elf_objects": 6,
+      "checked_files": 6,
+      "checked_records": 799,
+      "binary_bytes": 75208,
+      "binary_sha256": "39413a9d992928b8af2bdf2fe241bd2feb8a379ca29ecf4c116b790275603692",
+      "compile_microseconds": 618772
+    },
+    {
+      "case": "digits8-only",
+      "policy": "reference",
+      "status": "verified",
+      "selected": [
+        "digits8"
+      ],
+      "search_trials": 1,
+      "complete_paths": 1,
+      "additional_pkg_config_direct": 1,
+      "additional_pkg_config_closure": 1,
+      "total_resolved_elf_objects": 6,
+      "checked_files": 6,
+      "checked_records": 799,
+      "binary_bytes": 75208,
+      "binary_sha256": "39413a9d992928b8af2bdf2fe241bd2feb8a379ca29ecf4c116b790275603692",
+      "compile_microseconds": 690273
+    },
+    {
+      "case": "necessary",
+      "policy": "marginal",
+      "status": "verified",
+      "selected": [
+        "digits16",
+        "triple16"
+      ],
+      "search_trials": 4,
+      "complete_paths": 1,
+      "additional_pkg_config_direct": 1,
+      "additional_pkg_config_closure": 1,
+      "total_resolved_elf_objects": 6,
+      "checked_files": 6,
+      "checked_records": 799,
+      "binary_bytes": 75416,
+      "binary_sha256": "46a7fa73e8259451903cf1a7537511f4870865c73193e9e807f5e49a95bb16d6",
+      "compile_microseconds": 634319
+    },
+    {
+      "case": "necessary",
+      "policy": "reference",
+      "status": "verified",
+      "selected": [
+        "digits16",
+        "triple16"
+      ],
+      "search_trials": 4,
+      "complete_paths": 1,
+      "additional_pkg_config_direct": 1,
+      "additional_pkg_config_closure": 1,
+      "total_resolved_elf_objects": 6,
+      "checked_files": 6,
+      "checked_records": 799,
+      "binary_bytes": 75416,
+      "binary_sha256": "46a7fa73e8259451903cf1a7537511f4870865c73193e9e807f5e49a95bb16d6",
+      "compile_microseconds": 684971
+    },
+    {
+      "case": "reuse",
+      "policy": "marginal",
+      "status": "verified",
+      "selected": [
+        "digits_glib",
+        "triple_glib"
+      ],
+      "search_trials": 9,
+      "complete_paths": 5,
+      "additional_pkg_config_direct": 0,
+      "additional_pkg_config_closure": 0,
+      "total_resolved_elf_objects": 7,
+      "checked_files": 6,
+      "checked_records": 799,
+      "binary_bytes": 60976,
+      "binary_sha256": "2a10521aa5bca59e8d874969eee0ce0791abbf343a867b7372e61ce2ae993e97",
+      "compile_microseconds": 701623
+    },
+    {
+      "case": "reuse",
+      "policy": "reference",
+      "status": "verified",
+      "selected": [
+        "digits16",
+        "triple16"
+      ],
+      "search_trials": 9,
+      "complete_paths": 5,
+      "additional_pkg_config_direct": 1,
+      "additional_pkg_config_closure": 1,
+      "total_resolved_elf_objects": 8,
+      "checked_files": 6,
+      "checked_records": 799,
+      "binary_bytes": 75456,
+      "binary_sha256": "489592d1f4074619fd57854901da4c9c326542fcdb92140b3675b6534558d10d",
+      "compile_microseconds": 751226
+    },
+    {
+      "case": "transitive-policy",
+      "policy": "marginal",
+      "status": "verified",
+      "selected": [
+        "digits16"
+      ],
+      "search_trials": 2,
+      "complete_paths": 1,
+      "additional_pkg_config_direct": 1,
+      "additional_pkg_config_closure": 1,
+      "total_resolved_elf_objects": 6,
+      "checked_files": 6,
+      "checked_records": 799,
+      "binary_bytes": 75288,
+      "binary_sha256": "cbb83ac969d15c1c035dfef148bb2ecbc01e4a7c541655309bca61b7c5e947b9",
+      "compile_microseconds": 644590
+    },
+    {
+      "case": "transitive-policy",
+      "policy": "reference",
+      "status": "verified",
+      "selected": [
+        "digits16"
+      ],
+      "search_trials": 2,
+      "complete_paths": 1,
+      "additional_pkg_config_direct": 1,
+      "additional_pkg_config_closure": 1,
+      "total_resolved_elf_objects": 6,
+      "checked_files": 6,
+      "checked_records": 799,
+      "binary_bytes": 75288,
+      "binary_sha256": "cbb83ac969d15c1c035dfef148bb2ecbc01e4a7c541655309bca61b7c5e947b9",
+      "compile_microseconds": 627662
+    },
+    {
+      "case": "triple-glib-only",
+      "policy": "marginal",
+      "status": "verified",
+      "selected": [
+        "triple_glib"
+      ],
+      "search_trials": 1,
+      "complete_paths": 1,
+      "additional_pkg_config_direct": 1,
+      "additional_pkg_config_closure": 3,
+      "total_resolved_elf_objects": 7,
+      "checked_files": 6,
+      "checked_records": 799,
+      "binary_bytes": 60800,
+      "binary_sha256": "b8253c37274baadebefeba5c6eee0dd77ed1a301d493a165adb5fe2adc0f6eed",
+      "compile_microseconds": 615595
+    },
+    {
+      "case": "triple-glib-only",
+      "policy": "reference",
+      "status": "verified",
+      "selected": [
+        "triple_glib"
+      ],
+      "search_trials": 1,
+      "complete_paths": 1,
+      "additional_pkg_config_direct": 1,
+      "additional_pkg_config_closure": 3,
+      "total_resolved_elf_objects": 7,
+      "checked_files": 6,
+      "checked_records": 799,
+      "binary_bytes": 60800,
+      "binary_sha256": "b8253c37274baadebefeba5c6eee0dd77ed1a301d493a165adb5fe2adc0f6eed",
+      "compile_microseconds": 643409
+    },
+    {
+      "case": "triple-only",
+      "policy": "marginal",
+      "status": "verified",
+      "selected": [
+        "triple16"
+      ],
+      "search_trials": 2,
+      "complete_paths": 2,
+      "additional_pkg_config_direct": 1,
+      "additional_pkg_config_closure": 1,
+      "total_resolved_elf_objects": 6,
+      "checked_files": 6,
+      "checked_records": 799,
+      "binary_bytes": 75288,
+      "binary_sha256": "a4cc91968a27fcf588be199f691139904315f9ef48df639bd05162880ecd713b",
+      "compile_microseconds": 653696
+    },
+    {
+      "case": "triple-only",
+      "policy": "reference",
+      "status": "verified",
+      "selected": [
+        "triple16"
+      ],
+      "search_trials": 2,
+      "complete_paths": 2,
+      "additional_pkg_config_direct": 1,
+      "additional_pkg_config_closure": 1,
+      "total_resolved_elf_objects": 6,
+      "checked_files": 6,
+      "checked_records": 799,
+      "binary_bytes": 75288,
+      "binary_sha256": "a4cc91968a27fcf588be199f691139904315f9ef48df639bd05162880ecd713b",
+      "compile_microseconds": 615796
+    },
+    {
+      "case": "typed-gap",
+      "policy": "marginal",
+      "status": "no_typed_provider",
+      "selected": [],
+      "search_trials": 0,
+      "complete_paths": 0,
+      "additional_pkg_config_direct": null,
+      "additional_pkg_config_closure": null,
+      "total_resolved_elf_objects": null,
+      "checked_files": 0,
+      "checked_records": 0,
+      "binary_bytes": null,
+      "binary_sha256": null,
+      "compile_microseconds": null
+    },
+    {
+      "case": "typed-gap",
+      "policy": "reference",
+      "status": "no_typed_provider",
+      "selected": [],
+      "search_trials": 0,
+      "complete_paths": 0,
+      "additional_pkg_config_direct": null,
+      "additional_pkg_config_closure": null,
+      "total_resolved_elf_objects": null,
+      "checked_files": 0,
+      "checked_records": 0,
+      "binary_bytes": null,
+      "binary_sha256": null,
+      "compile_microseconds": null
+    },
+    {
+      "case": "unavailable",
+      "policy": "marginal",
+      "status": "dependency_environment_gap",
+      "selected": [],
+      "search_trials": 0,
+      "complete_paths": 0,
+      "additional_pkg_config_direct": null,
+      "additional_pkg_config_closure": null,
+      "total_resolved_elf_objects": null,
+      "checked_files": 0,
+      "checked_records": 0,
+      "binary_bytes": null,
+      "binary_sha256": null,
+      "compile_microseconds": null
+    },
+    {
+      "case": "unavailable",
+      "policy": "reference",
+      "status": "dependency_environment_gap",
+      "selected": [],
+      "search_trials": 0,
+      "complete_paths": 0,
+      "additional_pkg_config_direct": null,
+      "additional_pkg_config_closure": null,
+      "total_resolved_elf_objects": null,
+      "checked_files": 0,
+      "checked_records": 0,
+      "binary_bytes": null,
+      "binary_sha256": null,
+      "compile_microseconds": null
+    },
+    {
+      "case": "version",
+      "policy": "marginal",
+      "status": "dependency_environment_gap",
+      "selected": [],
+      "search_trials": 3,
+      "complete_paths": 0,
+      "additional_pkg_config_direct": null,
+      "additional_pkg_config_closure": null,
+      "total_resolved_elf_objects": null,
+      "checked_files": 0,
+      "checked_records": 0,
+      "binary_bytes": null,
+      "binary_sha256": null,
+      "compile_microseconds": null
+    },
+    {
+      "case": "version",
+      "policy": "reference",
+      "status": "dependency_environment_gap",
+      "selected": [],
+      "search_trials": 3,
+      "complete_paths": 0,
+      "additional_pkg_config_direct": null,
+      "additional_pkg_config_closure": null,
+      "total_resolved_elf_objects": null,
+      "checked_files": 0,
+      "checked_records": 0,
+      "binary_bytes": null,
+      "binary_sha256": null,
+      "compile_microseconds": null
+    }
+  ],
+  "totals": {
+    "arm_runs": 24,
+    "verified_programs": 14,
+    "reasoned_refusals": 10,
+    "passed_file_checks": 84,
+    "failed_file_checks": 0,
+    "repeat_decisions_identical": 24,
+    "protected_regressions_passed": 7,
+    "previous_widening_receipt_identical": true
+  },
+  "controls": {
+    "backtracking": "In necessary, digits8 followed by triple16 conflicts; digits16 followed by triple16 is complete and compiles against the required libpcre2-16. Both arms select it.",
+    "forced_build": "Forcing the rejected 8/16 branch through the native emitter reproduced the 16-bit adapter compilation gate.",
+    "transitive_denial": "Denying libpcre2-8 rejects GRegex via GLib Requires.private and leaves a verified PCRE2-16 path.",
+    "missing": "A missing project module and a real installed library with an unsatisfied minimum version yield environment gaps. Missing typed provider, irreconcilable build option and exhausted budget have distinct outcomes."
+  },
+  "scope": "Development experiment, ELF and pkg-config on the recorded host. Runtime shared-object closure is observed after linking. Search uses declared module requirements, module policy and one single-TU feature. No general license/ABI resolver, cross-platform claim, source acquisition or catalog activation."
+}

@@ -29,7 +29,7 @@ V5 governs both checkouts. The old grounded plan supplies regressions, discovere
 1. **H0/H1.** Keep the report baseline isolated. The first transfer below exercises staged compact lookup from the main project with typed ports, a required evidence-backed property, a missing-property control and a mismatched generation. Reuse the miner's schemas and existing planner/emitters.
 2. **H1, Track A.** The miner owns the approved registry-to-job pilot, scheduler recovery, broader qualification, and the H1a/H1b enrichment ledger. Main verifies the contract-to-provider join and independent transfer. Production activation needs its own review.
 3. **H5a/H5b foundation, Track B.** Freeze the general goal validator and guided decision interface on development families. Compare formal input, assisted interpretation and unaided fresh English separately. Track D shares the goal interface for future project revisions. Track E owns held-out scoring and oracle negatives.
-4. H2b is in progress. The bounded sequence pilot now finds prerequisites outside the initial shortlist and has measured the cost of irrelevant catalog growth in structural routing. Next, test whole-application dependency-aware selection under §5.10.1. Compare equivalent providers that share or add dependencies, require one additional dependency in a positive control, and force backtracking through a later conflict. Use fixed typed goals, pinned dependencies and the existing emitter. [Prerequisite and routing results](#h2b-discovering-a-prerequisite-outside-the-shortlist) · [V5 exit gates](UNLLM_MASTER_PLAN_V5.md#8-implementation-milestones-and-exit-criteria)
+4. The bounded H2b dependency trial passed its reuse, required-library and backtracking controls. The next construction slice is H3 multi-translation-unit emission with explicit resource ownership, deterministic source and dependency manifests, and independent integration checks. Keep the H2b planner extensions scoped to their verified domains. [Dependency results](#h2b-whole-application-dependency-selection) · [V5 exit gates](UNLLM_MASTER_PLAN_V5.md#8-implementation-milestones-and-exit-criteria)
 
 ### H1 consumer result
 
@@ -455,3 +455,28 @@ cmp "$run/reference/program" "$run/widened/program"
 #### Structural route profiling
 
 A separate Soufflé 2.5 experiment used four existing provider edges and added up to 10,000 synthetic dead ends reachable from the input. All five variants returned the same four on-route edges in 105 runs. Restricting forward reachability to ports that could reach the sink reduced the number of forward ports from 10,003 to three at the largest size. The profiler's median internal runtime over seven runs at that size was 55.8 ms for the baseline interpreter, 54.9 ms with automatic magic sets, 43.6 ms for the sink-constrained interpreter, and 35.8 ms for the compiled sink-constrained variant. The compiled baseline took 43.7 ms. These timings exclude compilation and measure the structural check. All variants still loaded the input edge facts. The missing-writer control returned no route, and a disconnected sink feeder was excluded. The rule variants, facts and profiles are available under `route-cost/` in the run directory. [Profile summary and evidence pins](evidence/v5-h2b/prerequisite-widening.json)
+
+### H2b whole-application dependency selection
+
+The trial uses the ordinary native port planner and emitter with typed requests for two successive record transformations. The fixture providers call the installed GLib and PCRE2 libraries. Both arms enforce the same dependency constraints and enumerate the same bounded paths. The reference keeps the first compatible complete choice. The second arm prefers the smallest increase in the application's pkg-config module closure, then the fewest new direct modules. Fixture order breaks ties.
+
+| Control | What the planner did | What the build and checks showed |
+|---|---|---|
+| Reuse GLib when the application already uses it | Selected the GLib provider for both operations | All six outputs matched the reference. The runtime closure dropped from eight to seven objects and the executable from 75,456 to 60,976 bytes. |
+| Require PCRE2's 16-bit interface in the second operation | Rejected the 8-bit branch and selected the 16-bit provider for both operations | Both arms passed all six file checks with the required PCRE2 library. Forcing the rejected branch into the emitter reproduced the compiler error. |
+| Deny PCRE2's 8-bit module | Rejected the GLib provider through its transitive pkg-config requirement | The 16-bit fallback passed. The loader showed no 8-bit library. |
+
+Both arms also distinguished a missing local module, an unsatisfied minimum version, a typed capability gap, a conflict with no compatible branch, and search budget exhaustion. A positive proof found before the budget ran out did not authorize emission. Across 24 arms, 14 emitted programs passed 84 file checks against a separate ASCII scanner. The other ten arms refused as expected. All 24 receipts repeated byte for byte, seven regression tests passed, and the previous widening experiment reproduced its complete decision and executable hash.
+
+The existing Qt writer already pulled both PCRE2 libraries into the runtime closure. The final experiment used standard-library file adapters in an isolated bundle so that the added or removed library was observable. The conflict concerns the generic PCRE2 width selected for a single translation unit. The trial pins build modules and their declared public and private requirements, and records the loader's resolved shared libraries and file digests separately. It covers two isolated transformation slots and one build-option conflict. General ABI, licensing and multi-translation-unit policy remain open. [Results and evidence pins](evidence/v5-h2b/dependency-selection.json)
+
+Replay from the repository root with the installed libraries recorded in the experiment and a fresh directory on the corpus volume.
+
+```sh
+exp="$CORPUS_ROOT/experiments"
+pkg="$exp/brick-miner/v5-queue-XXAzBQty/stage/package"
+pin=162704a6d532a566f4c9bef717a1700399bb25ec2db86b4e83f2cb4c05999cdf
+cmake --build build --target v5-dependency-trial
+run=$(mktemp -d "$exp/h2b-dependency-replay-XXXXXXXX")
+build/native/v5-dependency-trial "$pkg" "$pin" "$run/trial"
+```
