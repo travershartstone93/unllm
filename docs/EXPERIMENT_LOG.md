@@ -1076,3 +1076,7 @@ Starting with the adjacent-duplicate filter alone produced no program for any of
 ### V5 H2b whole-application dependency selection
 
 Reusing GLib for both operations removed one runtime library and produced identical checked outputs. When the second operation required PCRE2's 16-bit interface, the planner backtracked from the incompatible 8-bit branch and accepted the needed library. A forced incompatible build failed at the expected compiler check. The isolated trial passed 84 file checks, seven regressions, and byte-identical repetition of all 24 decision receipts. [Protocol and replay](V5_RECONCILIATION.md#h2b-whole-application-dependency-selection)
+
+### V5 H3 multi-file assembly and resource ownership
+
+The pinned gzip-to-JSON hash application built from five generated C++ translation units and six unchanged catalog headers. It passed ten file checks and five integration controls, including premature release of the decoded file and substitution of a structurally compatible byte-count provider. A clean repeat reproduced the manifest, dependency lock, binary and receipt byte for byte. Seven targeted regressions passed. [Protocol and replay](V5_RECONCILIATION.md#h3-multi-file-assembly-and-resource-ownership)

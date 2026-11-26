@@ -1,0 +1,245 @@
+{
+  "milestone": "V5 H3",
+  "slice": "Owned temporary file and atomic destination publication across separate generated translation units",
+  "implementation": "c11992b6e6794c7047bb1a5841d968a6d2127a2d",
+  "catalog_manifest_sha256": "d15aee96917ff440f58f76270e3ca48575268dcfcf2bce951805c865aae3af63",
+  "trial_executable_sha256": "5c25175a333002e9cfb5288d28017628740c1708b6770377c22434d87496e0db",
+  "run_relative_to_corpus": "experiments/v5-h3-multifile-s2AfGq42",
+  "evidence_indexes": {
+    "files": {
+      "name": "evidence.sha256",
+      "sha256": "4019a73045fbea7082a6016976b1b8291b7c66f2e46e92fff9057b54af950034"
+    },
+    "binary_digests": {
+      "name": "binaries.sha256",
+      "sha256": "b712719588aea57aa95c6422389e0b2bb0175515fc5da9b867e3b488b19497aa"
+    }
+  },
+  "results": {
+    "translation_units": 5,
+    "provider_call_units": 4,
+    "unchanged_catalog_headers": 6,
+    "positive_file_cases": 6,
+    "error_path_cases": 4,
+    "integration_controls": 5,
+    "targeted_ctest_passed": 7,
+    "protected_h2b_decision_identical": true,
+    "repeat_manifest_lock_executable_and_behavior_identical": true
+  },
+  "provenance": "Existing pinned XXH32 qualification and frozen historical vectors, plus developer-authored gzip/error controls and pinned legacy adapters for this route. No blind or fresh-English score.",
+  "project_manifest": {
+    "app_sha256": "ade0399fe5848bf265de7ba8e0bc1cc1f6110228155dcd37fca364e934e5d942",
+    "behavior_receipt_sha256": "8b1b233cd1146826384e0ca392d653f6dd43c0a3dcb830be2ce284b34a87e6b8",
+    "binary_sha256": "a34d06c305557588982f717b1e6843ea968dc688e22148a8713d184274cb6d8f",
+    "catalog_sha256": "d15aee96917ff440f58f76270e3ca48575268dcfcf2bce951805c865aae3af63",
+    "compiler": "c++ (GCC) 16.2.1 20260810\nCopyright (C) 2026 Free Software Foundation, Inc.\nThis is free software; see the source for copying conditions.  There is NO\nwarranty; not even for MERCHANTABILITY or FITNESS FOR A PARTICULAR PURPOSE.\n\n",
+    "declarations_sha256": "eca35c1fb215e8c356f887bc6096ada3b78e1028fe859b582a510dc3dc627fcf",
+    "dependency_lock_sha256": "c6586776651d241222c1cf03a9cae38659a024ef96bb0c07cac624ac60c571ec",
+    "emitted_units": [
+      {
+        "binding": "gzip_intermediate",
+        "component": "g83",
+        "construct": "typed_provider_call",
+        "file": "step_0.cpp",
+        "from": "in:application/gzip",
+        "sha256": "3d54dd0763a108cc620cc92634c9cd3732d1c4ca0a16e7715636b7ed5d921718",
+        "to": "decoded_bytes"
+      },
+      {
+        "binding": "decoded_text",
+        "component": "x09",
+        "construct": "typed_provider_call",
+        "file": "step_1.cpp",
+        "from": "decoded_bytes",
+        "sha256": "6df5bf4cb745c9e27f701eb28d9f89a3c32e502ab9f28e829917e7373becb904",
+        "to": "strings"
+      },
+      {
+        "binding": "line_xxh32",
+        "component": "miner_line_xxh32",
+        "construct": "typed_provider_call",
+        "file": "step_2.cpp",
+        "from": "strings",
+        "sha256": "325b3ab2fd720e82cc77d78b9d9f744db7b2097b0701794a618f372602c51efe",
+        "to": "integers"
+      },
+      {
+        "binding": "write_numbers",
+        "component": "j85",
+        "construct": "typed_provider_call",
+        "file": "step_3.cpp",
+        "from": "integers",
+        "sha256": "78ffd98f4010b1df42ee70ddb8dea805e74f6dbbbc447a6773f109e071054299",
+        "to": "out:application/json"
+      }
+    ],
+    "goal_sha256": "9f2443d06d18eba3bde0ff5b8001c7c65f46734db88db54f423020df36e74082",
+    "integration_ir_sha256": "a42bd2bcff4c261f99edfb934612bc9b78d3672c5d6857f092a4b9a1929937ac",
+    "native_plan_sha256": "b894bd9a3a851446fabaf973f0fc3e5b2c53f7124ed5d5aff68be453403ee2ed",
+    "oracle_fixture_sha256": "9eeb4de1af79f03f9580d83bdb57e047a3d6f14b3116375c5f8a28f1781e8223",
+    "ownership": {
+      "decoded_bytes": "owned temporary filename until the eager read returns",
+      "output": "owned sibling temporary until rename succeeds"
+    },
+    "reused_headers": {
+      "headers/gzip_stream.hpp": {
+        "sha256": "f594e8a7995aed3ca72331c922da29728e2973430a957eb882368461ae0687f3",
+        "staged": "bricks/gzip_stream.hpp"
+      },
+      "headers/json_sequence.hpp": {
+        "sha256": "c8c235d3566cc36afcbc38e1f8f91ea6c4bc44517163aa28309e67c2da4cc3af",
+        "staged": "bricks/json_sequence.hpp"
+      },
+      "headers/miner_line_xxh32.hpp": {
+        "sha256": "bfe53a5c41407c918c2403d96c0fd2ad35afa830fc227e76eab4f99d0242c4fd",
+        "staged": "bricks/miner_line_xxh32.hpp"
+      },
+      "headers/text_ops.hpp": {
+        "sha256": "aa4f5de8ed2779d6ec3592f3178fe0a6a4926fc0c455f03c32436a547bcc5ccc",
+        "staged": "bricks/text_ops.hpp"
+      },
+      "providers/expand_temp.hpp": {
+        "sha256": "04d7fc31b24f9a6ff2f5da2963030a27d0d378c29732d346b187c148c1eb13dc",
+        "staged": "bricks/expand_temp.hpp"
+      },
+      "providers/provider_types.hpp": {
+        "sha256": "70f9703c46cfa989382bda5322ec4c0b92c27f701abcf7da1f06678eb93122b8",
+        "staged": "bricks/provider_types.hpp"
+      }
+    },
+    "schema": "unllm.multifile-trial/1",
+    "semantic_output": {
+      "binding": "line_xxh32",
+      "cardinality": "per_input_item",
+      "cardinality_status": "observed",
+      "contract_hash": "7c89d96a45964b8981314238bdd0e8596e49e453db03ea64f597442ff806713f",
+      "detail": "Evidence covers the selected binding and the fixed stored-string probes.",
+      "direction": "output",
+      "evidence": [
+        "evidence/xxhash-source.json",
+        "evidence/standalone.json#line_xxh32",
+        "evidence/integration.json#line_xxh32"
+      ],
+      "provider": "miner_line_xxh32",
+      "role": "record_xxh32_seed_zero",
+      "role_status": "observed",
+      "unit": null,
+      "unit_status": "not-applicable"
+    },
+    "source_notices": {
+      "project-LICENSE": "8c0715f164dad8db85ddd3d9fc0bc8c89af92bf59a9a8db1f97f7da34fe72c0e",
+      "text-measures-LICENSE": "8c0715f164dad8db85ddd3d9fc0bc8c89af92bf59a9a8db1f97f7da34fe72c0e",
+      "xxhash-LICENSE": "6ffedbc0f7878612d2b23589f1ff2ab15633e1df7963a5d9fc750ec5500c7e7a"
+    },
+    "target": "x86_64-pc-linux-gnu\n"
+  },
+  "runtime_observations": {
+    "cases": {
+      "boundary-17-15-16": {
+        "cleanup": true,
+        "diagnostic_prefix": "",
+        "exit": 0,
+        "input_sha256": "2871b6fe2760a9b32e38b5177fdac5bca8f7314ca63094be1d1414389ef1d37c",
+        "output_sha256": "0197a4a0e33bec5a42568a1732dde7266a9caaf4b5c7d2450d75ffc0b559f292"
+      },
+      "concatenated": {
+        "cleanup": true,
+        "diagnostic_prefix": "",
+        "exit": 0,
+        "input_sha256": "5249f042957c612b9ee5f44517be33f8f8c0f4e52c1a2e3a1af9bc054b6a5c93",
+        "output_sha256": "39794ca37c88297dbd0442d4fbccda85266dcbac48eb5774d2b7d1fbdb2c2287"
+      },
+      "corrupt_later_member": {
+        "cleanup": true,
+        "diagnostic_prefix": "h3: gzip_intermediate:",
+        "exit": 1,
+        "input_sha256": "3f2006b92087aafed998b0ddcff2dfbc4fef1c50d9401b0e6c17b4753a1ea3f4",
+        "output_sha256": "79f076abdd19a752db7267bfff2f9022161d120dea919fdaca2ffdfc24ca8c96"
+      },
+      "empty-document": {
+        "cleanup": true,
+        "diagnostic_prefix": "",
+        "exit": 0,
+        "input_sha256": "59869db34853933b239f1e2219cf7d431da006aa919635478511fabbfc8849d2",
+        "output_sha256": "4f53cda18c2baa0c0354bb5f9a3ecbe5ed12ab4d8e11ba873c2f11161202b945"
+      },
+      "failed_publish": {
+        "cleanup": true,
+        "diagnostic_prefix": "h3: publish:",
+        "exit": 1,
+        "input_sha256": "5249f042957c612b9ee5f44517be33f8f8c0f4e52c1a2e3a1af9bc054b6a5c93",
+        "output_sha256": "79f076abdd19a752db7267bfff2f9022161d120dea919fdaca2ffdfc24ca8c96"
+      },
+      "historic-binary-boundaries": {
+        "cleanup": true,
+        "diagnostic_prefix": "",
+        "exit": 0,
+        "input_sha256": "cc3154561f67debda939ad2bd5ed1a010d9a8a0f020de4f0ecff77fca7d12d75",
+        "output_sha256": "4d9c79373930f604ae5e535c4df48df3712b5defccb0eeace8536cdad4c81864"
+      },
+      "missing": {
+        "cleanup": true,
+        "diagnostic_prefix": "h3: gzip_intermediate:",
+        "exit": 1,
+        "input_sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+        "output_sha256": "79f076abdd19a752db7267bfff2f9022161d120dea919fdaca2ffdfc24ca8c96"
+      },
+      "reordered-and-duplicated": {
+        "cleanup": true,
+        "diagnostic_prefix": "",
+        "exit": 0,
+        "input_sha256": "806694eb38de96319802a238a70cbaddd38bddadfcf74cf3bb5bab231d590409",
+        "output_sha256": "9d5c8683f35935d077e04449c26847c3bd3f1ab0202313a9519c0de071bf9b7c"
+      },
+      "three-blank-records": {
+        "cleanup": true,
+        "diagnostic_prefix": "",
+        "exit": 0,
+        "input_sha256": "052f8f51f09c12330831b634d8616e0c995872fee6820ff8ff1d97ff73cd74db",
+        "output_sha256": "0e4772ea3f2cd07ff55ad5beee29796b92e0918b92c222f9e7bfc62a176bfe97"
+      },
+      "truncated": {
+        "cleanup": true,
+        "diagnostic_prefix": "h3: gzip_intermediate:",
+        "exit": 1,
+        "input_sha256": "de017773e2623481b686155b0820b2c4ff611d5128e072a8adb7c9d2a337112b",
+        "output_sha256": "79f076abdd19a752db7267bfff2f9022161d120dea919fdaca2ffdfc24ca8c96"
+      }
+    },
+    "manifest_sha256": "2a2beda252e62b65a5e3bc3c91b783f4d8c5ab9ad48cddef0781b8013aec4b98",
+    "negative_controls": {
+      "duplicate_symbol": "h3_step_0",
+      "early_release": {
+        "cleanup": true,
+        "diagnostic_prefix": "h3: decoded_text: Cannot open text",
+        "exit": 1,
+        "input_sha256": "f6b7f35bc093d7ef513dbf7d16174b215a5a39bdef554c99821791fd43a02804",
+        "output_sha256": "79f076abdd19a752db7267bfff2f9022161d120dea919fdaca2ffdfc24ca8c96"
+      },
+      "missing_dependency": "XXH32",
+      "unhandled": 134,
+      "wrong_unit": "rejected_before_emission"
+    }
+  },
+  "dependencies": {
+    "declared_direct": [
+      "Qt6Core",
+      "json-c",
+      "libxxhash",
+      "pugixml",
+      "zlib"
+    ],
+    "declared_closure": [
+      "Qt6Core",
+      "Qt6Platform",
+      "json-c",
+      "libxxhash",
+      "pugixml",
+      "zlib"
+    ],
+    "elf_direct": "linked-libraries.txt",
+    "host_licenses": "host-packages.txt",
+    "extra_declared_module": "pugixml inherited from the multi-purpose JSON component descriptor"
+  },
+  "scope": "Experimental complete zero-argument linear file path on this Linux host. Installed zlib, Qt, json-c and xxHash libraries plus pinned provider headers and generated glue. Checks cover tested failure paths and same-directory rename, without crash-durability or general lifetime claims."
+}

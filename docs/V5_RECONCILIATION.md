@@ -29,7 +29,7 @@ V5 governs both checkouts. The old grounded plan supplies regressions, discovere
 1. **H0/H1.** Keep the report baseline isolated. The first transfer below exercises staged compact lookup from the main project with typed ports, a required evidence-backed property, a missing-property control and a mismatched generation. Reuse the miner's schemas and existing planner/emitters.
 2. **H1, Track A.** The miner owns the approved registry-to-job pilot, scheduler recovery, broader qualification, and the H1a/H1b enrichment ledger. Main verifies the contract-to-provider join and independent transfer. Production activation needs its own review.
 3. **H5a/H5b foundation, Track B.** Freeze the general goal validator and guided decision interface on development families. Compare formal input, assisted interpretation and unaided fresh English separately. Track D shares the goal interface for future project revisions. Track E owns held-out scoring and oracle negatives.
-4. The bounded H2b dependency trial passed its reuse, required-library and backtracking controls. The next construction slice is H3 multi-translation-unit emission with explicit resource ownership, deterministic source and dependency manifests, and independent integration checks. Keep the H2b planner extensions scoped to their verified domains. [Dependency results](#h2b-whole-application-dependency-selection) · [V5 exit gates](UNLLM_MASTER_PLAN_V5.md#8-implementation-milestones-and-exit-criteria)
+4. H3 now has a verified multi-file gzip-to-JSON application with explicit lifetime and publication rules. Next, use the H2b PCRE2 fixture to test per-file compiler settings and reject an incompatible shared setting. Then build the first H3a incremental lowering control. [H3 assembly result](#h3-multi-file-assembly-and-resource-ownership) · [V5 exit gates](UNLLM_MASTER_PLAN_V5.md#8-implementation-milestones-and-exit-criteria)
 
 ### H1 consumer result
 
@@ -479,4 +479,30 @@ pin=162704a6d532a566f4c9bef717a1700399bb25ec2db86b4e83f2cb4c05999cdf
 cmake --build build --target v5-dependency-trial
 run=$(mktemp -d "$exp/h2b-dependency-replay-XXXXXXXX")
 build/native/v5-dependency-trial "$pkg" "$pin" "$run/trial"
+```
+
+### H3 multi-file assembly and resource ownership
+
+The native planner bound the gzip decoder, decoded-record reader, XXH32 provider and JSON writer from a pinned catalog. The opt-in handoff exports their ordered typed calls. Its plan and ordinary single-file source matched the reference invocation. The assembly trial emitted four provider-call translation units, a shared declaration header and the CLI translation unit. The existing header staging route copied six catalog headers. All six matched the catalog bytes.
+
+The generated code keeps the decoded file's owner alive until the reader finishes. It then releases the temporary file and passes the owned records and hashes by typed C++ interfaces. The writer uses a temporary file beside the destination. A rename publishes the completed JSON. The project manifest records each emitted unit, the catalog and source digests, the ownership rules, the observed hash contract, the dependency lock, the source notices and the verification digest. The lock records the component-declared pkg-config requirements. The ELF dependency inventory contains an extra pugixml link inherited from the shared JSON component descriptor.
+
+| Verified behavior | Result |
+|---|---|
+| Exact hash arrays across six files, including binary records and a record spanning two gzip members | 6/6 |
+| Missing input, truncated gzip, bad CRC on a later gzip member and failed destination rename | 4/4 binaries returned the expected stage diagnostic, preserved the destination and cleaned staging files |
+| Duplicate wrapper, omitted xxHash library, early owner release, uncaught error and byte count substituted for hash | 5/5 controls caught at link, execution or semantic admission |
+| Clean repetition and protected regressions | Same manifest, dependency lock, executable and behavior receipt. Seven targeted tests passed. The prior widening decision reproduced exactly. |
+
+The hash check reuses frozen expectations. The gzip and failure cases were developer-authored. This is one complete linear file-processing route on the recorded Linux host. The rename check establishes destination preservation on the tested process errors. Crash recovery and incremental builds remain later work. [Manifest, results and evidence pins](evidence/v5-h3/multifile-assembly.json)
+
+Replay on the tested host with the recorded local libraries and a fresh directory on the corpus disk.
+
+```sh
+exp="$CORPUS_ROOT/experiments"
+pkg="$exp/brick-miner/v5-queue-XXH5XMi9/stage/package"
+pin=d15aee96917ff440f58f76270e3ca48575268dcfcf2bce951805c865aae3af63
+cmake --build build --target v5-assembly-trial
+run=$(mktemp -d "$exp/h3-assembly-replay-XXXXXXXX")
+build/native/v5-assembly-trial "$pkg" "$pin" "$run/trial"
 ```
