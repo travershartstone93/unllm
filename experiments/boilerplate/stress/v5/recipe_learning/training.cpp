@@ -1,7 +1,9 @@
 #include "../transfer_support.h"
 #include "ir.h"
 
+#include <algorithm>
 #include <iostream>
+#include <map>
 #include <set>
 
 namespace {
@@ -15,11 +17,11 @@ std::string_view checked_operator(const Node &node) {
         "Expected a binary integer operation");
   switch (node.op) {
   case Op::add:
-    return "checked_add_i64";
+    return "add";
   case Op::sub:
-    return "checked_sub_i64";
+    return "sub";
   case Op::mul:
-    return "checked_mul_i64";
+    return "mul";
   default:
     throw Unsupported("Recipe grammar permits checked add, sub and mul");
   }
@@ -35,19 +37,34 @@ std::string literal(const Node &node) {
   return "i64_" + std::to_string(node.literal);
 }
 
+struct Term {
+  std::string expression;
+  Json ir;
+};
+
 // The inner binder is the element. State is confined to the outer update.
-std::string element_term(const Node &node, int element) {
+Term element_term(const Node &node, int element) {
   if (reads(node, element))
-    return "$0";
-  if (node.op == Op::literal)
-    return literal(node);
+    return {"$0", Json::parse(R"(["var","element"])")};
+  if (node.op == Op::literal) {
+    auto ir = Json::array();
+    ir.push(Json::string("int"));
+    ir.push(Json::string(std::to_string(node.literal)));
+    return {literal(node), ir};
+  }
   const auto op = checked_operator(node);
   const auto left = element_term(node.operands[0], element);
   const auto right = element_term(node.operands[1], element);
-  return "(" + std::string(op) + " " + left + " " + right + ")";
+  auto ir = Json::array();
+  ir.push(Json::string(std::string(op)));
+  ir.push(left.ir);
+  ir.push(right.ir);
+  return {"(checked_" + std::string(op) + "_i64 " + left.expression + " " +
+              right.expression + ")",
+          ir};
 }
 
-std::string projection(const Json &ir) {
+Term projection(const Json &ir) {
   const auto program = unllm::algorithm::decode(ir);
   check(program.functions.size() == 1, "Training projection has one function");
   const auto &fn = program.functions.front();
@@ -74,8 +91,10 @@ std::string projection(const Json &ir) {
   check(reads(step.operands[0], state.slot),
         "Expected state as the left operand");
   const auto term = element_term(step.operands[1], loop.slot);
-  return "(inclusive_scan_i64 " + literal(state.operands[0]) + " (lam (lam (" +
-         std::string(op) + " $1 " + term + "))))";
+  return {"(inclusive_scan_i64 " + literal(state.operands[0]) +
+              " (lam (lam (checked_" + std::string(op) + "_i64 $1 " +
+              term.expression + "))))",
+          term.ir};
 }
 
 std::string pinned_input(const fs::path &base, const Json &ref) {
@@ -92,8 +111,12 @@ std::string pinned_input(const fs::path &base, const Json &ref) {
   return bytes;
 }
 
-void export_training(const fs::path &corpus, const Json &sources,
-                     const fs::path &out) {
+struct Training {
+  Json programs, metadata;
+  std::map<std::string, std::vector<std::string>> support;
+};
+
+Training load_training(const fs::path &corpus, const Json &sources) {
   fields_only(sources, {"schema", "sources"});
   check(sources["schema"].text() == "unllm.recipe-training-sources/1",
         "Unknown training manifest version");
@@ -104,6 +127,7 @@ void export_training(const fs::path &corpus, const Json &sources,
   std::set<std::string> ids, admitted_forms;
   auto programs = Json::array();
   auto lineage = Json::array();
+  std::map<std::string, std::vector<std::string>> support;
   for (const auto &entry : listed.items()) {
     fields_only(entry, {"id", "program", "selector", "ir_sha256", "evidence"});
     check(ids.insert(required_text(entry, "id")).second, "Duplicate source ID");
@@ -117,11 +141,14 @@ void export_training(const fs::path &corpus, const Json &sources,
           "Expected a pinned verification receipt");
 
     const auto form = projection(ir);
-    const bool admitted = admitted_forms.insert(form).second;
-    if (admitted)
-      programs.push(Json::string(form));
+    const auto form_pin = sha256(form.expression);
+    const bool admitted = admitted_forms.insert(form.expression).second;
+    if (admitted) {
+      programs.push(Json::string(form.expression));
+      support[canonical(form.ir)].push_back(form_pin);
+    }
     auto row = entry.clone();
-    row.set("form_sha256", Json::string(sha256(form)));
+    row.set("form_sha256", Json::string(form_pin));
     row.set("admitted", Json::boolean(admitted));
     lineage.push(row);
   }
@@ -139,19 +166,71 @@ void export_training(const fs::path &corpus, const Json &sources,
   metadata.set("sources_sha256", Json::string(digest(sources)));
   metadata.set("programs", Json::number(programs.size()));
   metadata.set("lineage", lineage);
-  check(fs::create_directory(out), "Use a fresh training export directory");
-  save(out / "programs.json", canonical(programs) + "\n");
-  save(out / "training.json", canonical(metadata) + "\n");
+  return {programs, metadata, std::move(support)};
+}
+
+void propose(const Training &training, const Json &freeze,
+             const fs::path &out) {
+  check(freeze["schema"].text() == "unllm.h4c-recipe-training-freeze/1",
+        "Invalid training freeze receipt");
+  const auto programs_pin = sha256(canonical(training.programs) + "\n");
+  check(programs_pin == required_text(freeze["export"], "programs_sha256") &&
+            sha256(canonical(training.metadata) + "\n") ==
+                required_text(freeze["export"], "training_metadata_sha256"),
+        "Projection differs from the frozen training export");
+  const auto &support = training.support;
+  auto ranked = std::vector<std::string>();
+  for (const auto &[term, forms] : support)
+    ranked.push_back(term);
+  std::sort(
+      ranked.begin(), ranked.end(), [&](const auto &left, const auto &right) {
+        const auto a = support.at(left).size(), b = support.at(right).size();
+        return a == b ? left < right : a > b;
+      });
+  auto proposals = Json::array();
+  for (const auto &term : ranked) {
+    auto row = Json::object();
+    row.set("term", Json::parse(term));
+    auto forms = Json::array();
+    for (const auto &origin : support.at(term))
+      forms.push(Json::string(origin));
+    row.set("training_forms", forms);
+    proposals.push(row);
+  }
+  auto package = Json::object();
+  package.set("schema", Json::string("unllm.checked-recurrence-proposals/1"));
+  package.set("study_sha256", freeze["study_sha256"]);
+  package.set("programs_sha256", Json::string(programs_pin));
+  package.set("private_suite_sha256",
+              freeze["held_out"]["private_suite_sha256"]);
+  package.set("proposals", proposals);
+  check(fs::create_directory(out), "Use a fresh proposal directory");
+  save(out / "proposals.json", canonical(package) + "\n");
 }
 } // namespace
 
 int main(int argc, char **argv) try {
   using namespace v5;
-  check(argc == 5,
-        "Usage: v5-recipe-training CORPUS_ROOT SOURCES SHA256 NEW_DIR");
-  const auto manifest = read_file(argv[2], 65536);
-  check(sha256(manifest) == argv[3], "Training manifest pin mismatch");
-  export_training(fs::canonical(argv[1]), Json::parse(manifest), argv[4]);
+  const bool discovery = argc == 8 && std::string_view(argv[1]) == "propose";
+  check(argc == 5 || discovery,
+        "Usage: v5-recipe-training CORPUS_ROOT SOURCES SHA256 NEW_DIR or "
+        "v5-recipe-training propose CORPUS_ROOT SOURCES SHA256 FREEZE SHA256 "
+        "NEW_DIR");
+  const int offset = discovery ? 1 : 0;
+  const auto manifest = read_file(argv[2 + offset], 65536);
+  check(sha256(manifest) == argv[3 + offset], "Training manifest pin mismatch");
+  const auto training =
+      load_training(fs::canonical(argv[1 + offset]), Json::parse(manifest));
+  if (discovery) {
+    const auto freeze = read_file(argv[5], 65536);
+    check(sha256(freeze) == argv[6], "Training freeze pin mismatch");
+    propose(training, Json::parse(freeze), argv[7]);
+  } else {
+    const auto out = fs::path(argv[4]);
+    check(fs::create_directory(out), "Use a fresh training export directory");
+    save(out / "programs.json", canonical(training.programs) + "\n");
+    save(out / "training.json", canonical(training.metadata) + "\n");
+  }
   return 0;
 } catch (const std::exception &error) {
   std::cerr << error.what() << '\n';

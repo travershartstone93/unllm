@@ -54,6 +54,20 @@ int main() {
         interpret(decode(recurrence["ir"]), {Sequence{-3, 0, 2}}) !=
             Value(Sequence{-6, 0, 0}))
       throw std::runtime_error("Typed recurrence search selected an incorrect fold");
+    const std::vector<Json> ordered_terms{
+        Json::parse(R"(["var","element"])"), doubled};
+    const auto deadline = std::chrono::steady_clock::now() + std::chrono::seconds(5);
+    const auto shared_cap = synthesize_recurrences_bounded(
+        recurrence_goal, 100, deadline, ordered_terms, 1);
+    if (shared_cap["status"].text() != "exhausted" || shared_cap.contains("ir") ||
+        shared_cap["example_checks"].integer() != 1)
+      throw std::runtime_error("Ordered recurrence search exceeded its shared example cap");
+    const auto ordered = synthesize_recurrences_bounded(
+        recurrence_goal, 100, deadline, ordered_terms, 1000);
+    if (ordered["status"].text() != "candidate" ||
+        ordered["ir_sha256"].text() != recurrence["ir_sha256"].text() ||
+        ordered["candidates"].integer() <= recurrence["candidates"].integer())
+      throw std::runtime_error("Ordered recurrence search skipped the first term or lost the second");
   } catch (const std::exception &e) {
     std::cerr << e.what() << "\n";
     return 1;

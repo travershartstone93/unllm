@@ -23,6 +23,11 @@ Json synthesize_fragments_bounded(const Json &contract, std::size_t visits,
 Json synthesize_recurrence_bounded(const Json &contract, std::size_t visits,
                                    std::chrono::steady_clock::time_point deadline,
                                    const Json &element_fragment);
+// Try ordered element terms under one shared budget and one stock fallback.
+Json synthesize_recurrences_bounded(
+    const Json &contract, std::size_t visits,
+    std::chrono::steady_clock::time_point deadline,
+    const std::vector<Json> &element_fragments, std::size_t example_checks);
 Json synthesize_with_fragments(const Json &contract,
                                const FragmentSource &source,
                                const std::vector<std::string> &operations = {});

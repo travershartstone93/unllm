@@ -319,7 +319,7 @@ static Json search_contract(const Json &contract, const Json &previous,
                             const FragmentSource &source,
                             const std::vector<std::string> &operations,
                             const SearchLimit *limit = nullptr,
-                            const Json &recurrence_fragment = {}) {
+                            const std::vector<Json> &recurrence_fragments = {}) {
   try {
     native::fields_only(contract, {"input", "output", "examples"});
     if (!contract.contains("input") || !contract.contains("output"))
@@ -375,9 +375,14 @@ static Json search_contract(const Json &contract, const Json &previous,
     if (source && search.winner.null() && !search.limited &&
         search.try_fragments(source(contract)))
       method = "fragment_search";
-    if (!recurrence_fragment.null() && search.winner.null() && !search.limited &&
-        search.try_recurrences(recurrence_fragment))
-      method = "recurrence_search";
+    for (const auto &fragment : recurrence_fragments) {
+      if (!search.winner.null() || search.limited)
+        break;
+      if (!fragment.null() && search.try_recurrences(fragment)) {
+        method = "recurrence_search";
+        break;
+      }
+    }
     if (search.winner.null() && !search.limited &&
         search.try_transitions(operations))
       method = "state_composition";
@@ -430,7 +435,13 @@ Json synthesize_recurrence_bounded(const Json &contract, std::size_t visits,
                                    std::chrono::steady_clock::time_point deadline,
                                    const Json &element_fragment) {
   const SearchLimit limit{visits, deadline};
-  return search_contract(contract, {}, {}, {}, &limit, element_fragment);
+  return search_contract(contract, {}, {}, {}, &limit, {element_fragment});
+}
+Json synthesize_recurrences_bounded(
+    const Json &contract, std::size_t visits, Clock::time_point deadline,
+    const std::vector<Json> &element_fragments, std::size_t example_checks) {
+  const SearchLimit limit{visits, deadline, example_checks};
+  return search_contract(contract, {}, {}, {}, &limit, element_fragments);
 }
 Json synthesize_with_fragments(const Json &contract,
                                const FragmentSource &source,

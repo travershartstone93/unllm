@@ -564,6 +564,10 @@ add_executable(v5-recipe-training EXCLUDE_FROM_ALL
   "${V5_DIR}/recipe_learning/training.cpp")
 target_include_directories(v5-recipe-training PRIVATE "${ALGORITHM_DIR}")
 target_link_libraries(v5-recipe-training PRIVATE v5-transfer-support)
+add_executable(v5-recipe-transfer EXCLUDE_FROM_ALL
+  "${V5_DIR}/recipe_learning/transfer.cpp")
+target_include_directories(v5-recipe-transfer PRIVATE "${ALGORITHM_DIR}")
+target_link_libraries(v5-recipe-transfer PRIVATE v5-transfer-support)
 add_executable(v5-measurement-transfer EXCLUDE_FROM_ALL "${V5_DIR}/measurement_transfer.cpp")
 target_compile_definitions(v5-measurement-transfer PRIVATE QT_NO_KEYWORDS)
 target_link_libraries(v5-measurement-transfer PRIVATE v5-transfer-support Qt6::Core)
