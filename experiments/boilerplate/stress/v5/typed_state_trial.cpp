@@ -1,6 +1,7 @@
 #include "assembly_build.h"
 #include "package_record.h"
 #include <iostream>
+#include <map>
 #include <set>
 
 namespace {
@@ -11,29 +12,39 @@ const auto domain = v5_source / "structured_state";
 constexpr const char *parent_pin =
     "e6b9040ab171c65862449a70d4e81ba2cd9dc5dc0a3a2d361faf95e071db6f6e";
 
-std::string name(const Json &value, const char *key) {
-  const auto result = required_text(value, key);
+std::string identifier(std::string result, const char *key) {
   constexpr std::string_view letters =
       "abcdefghijklmnopqrstuvwxyzABCDEFGHIJKLMNOPQRSTUVWXYZ";
-  check(result.size() <= 64 && letters.find(result.front()) != letters.npos &&
+  check(!result.empty() && result.size() <= 64 &&
+            letters.find(result.front()) != letters.npos &&
             result.find_first_not_of(std::string(letters) + "0123456789_") ==
                 result.npos,
         std::string("Invalid binding identifier: ") + key);
   return result;
 }
 
+std::string name(const Json &value, const char *key) {
+  return identifier(required_text(value, key), key);
+}
+
 struct Source {
-  std::string header, driver;
+  std::string header, driver, provider_pin;
+  bool check_shapes = false;
   std::set<std::string> obligations;
 };
 
-Source lower(const Json &plan) {
+Source lower(const Json &plan, std::string_view shape_assertions = {},
+             std::string provider_pin = {}) {
   fields_only(plan, {"header", "owner", "events"});
   Source source;
   source.header = name(plan, "header") + ".hpp";
+  source.provider_pin = std::move(provider_pin);
+  source.check_shapes = !shape_assertions.empty();
   std::ostringstream body;
-  body << "#include \"" << source.header
-       << "\"\nusing Owner = fixture::" << name(plan, "owner")
+  body << "#include \"" << source.header << "\"\n";
+  if (source.check_shapes)
+    body << "#include \"record_shape.hpp\"\n" << shape_assertions;
+  body << "using Owner = fixture::" << name(plan, "owner")
        << ";\nconstexpr structured_state::Binding<Owner> bindings[] = {\n";
   auto events = plan["events"];
   check(events.is_array() && events.size() > 0 && events.size() <= 64,
@@ -59,6 +70,9 @@ Source lower(const Json &plan) {
 
 Json build(const fs::path &dir, const Source &source, const Json &plan,
            bool expect_compile, bool swap_children = false) {
+  auto provider = read_file(domain / source.header);
+  check(source.provider_pin.empty() || sha256(provider) == source.provider_pin,
+        "Provider header digest differs");
   check(fs::create_directory(dir), "Use a fresh typed state build directory");
   fs::create_directory(dir / "unllm");
   auto files = Json::object();
@@ -69,7 +83,8 @@ Json build(const fs::path &dir, const Source &source, const Json &plan,
   stage("unllm/json.h", read_file(root / "include/unllm/json.h"));
   stage("state_io.h", read_file(v5_source / "state_io.h"));
   stage("wire.hpp", read_file(domain / "wire.hpp"));
-  auto provider = read_file(domain / source.header);
+  if (source.check_shapes)
+    stage("record_shape.hpp", read_file(domain / "record_shape.hpp"));
   if (swap_children) {
     const std::string anchor = "Branch{first, first + 1,";
     const auto at = provider.find(anchor);
@@ -228,11 +243,374 @@ Json coverage(const Source &source) {
   result.set("uncovered_behaviors", uncovered);
   return result;
 }
+
+// The supplied record contracts are compared with the actual C++ field
+// descriptors. Nominal method types are still checked by the adapter itself.
+std::string shape_test(const Json &shape, const std::string &type,
+                       unsigned depth = 0) {
+  check(depth <= 6, "Typed record shape exceeds nesting limit");
+  constexpr std::string_view abi = "structured_state::abi::";
+  const auto nested = "Field" + std::to_string(depth);
+  auto predicate = [&](const Json &value) {
+    return "[]<class " + nested + ">() { return " +
+           shape_test(value, nested, depth + 1) + "; }";
+  };
+  if (shape.is_string()) {
+    const auto scalar = shape.text();
+    check(scalar == "i32" || scalar == "text" || scalar == "bool",
+          "Unsupported typed scalar");
+    const std::string cpp = scalar == "i32"    ? "std::int32_t"
+                            : scalar == "text" ? "std::string"
+                                               : "bool";
+    return "std::is_same_v<" + type + ", " + cpp + ">";
+  }
+  if (shape.is_array()) {
+    check(shape.size() == 1, "List shape requires one element type");
+    return std::string(abi) + "list<" + type + ">(" + predicate(shape.at(0)) +
+           ")";
+  }
+  check(shape.is_object() && shape.size() <= 32, "Invalid record shape");
+  std::string result = std::string(abi) + "member_count<" + type + ">(" +
+                       std::to_string(shape.size()) + ")";
+  for (const auto &[key, value] : shape.members())
+    result += " && " + std::string(abi) + "member<" + type + ">(\"" +
+              identifier(key, "record field") + "\", " + predicate(value) + ")";
+  return result;
+}
+
+std::string signature_key(const Json &signature) {
+  fields_only(signature, {"effect", "mode", "request", "response"});
+  name(signature, "effect");
+  const auto mode = name(signature, "mode");
+  check(mode == "edit" || mode == "observe", "Unknown state access mode");
+  for (const auto *role : {"request", "response"}) {
+    check(signature[role].is_object(), "Expected a named record");
+    shape_test(signature[role], "T");
+  }
+  return canonical(signature);
+}
+
+struct EventRequirement {
+  std::string id, obligation, signature, effect;
+};
+
+struct Resolution {
+  Json decision, plan;
+  std::string assertions, header_pin;
+};
+
+Resolution resolve(const Json &goal, const Json &catalog) {
+  fields_only(goal, {"state", "lifetime", "events"});
+  const auto state = name(goal, "state"), lifetime = name(goal, "lifetime");
+  check(lifetime == "invocation", "Unsupported state lifetime");
+  const auto events = goal["events"];
+  check(events.is_array() && events.size() && events.size() <= 64 &&
+            catalog.is_array() && catalog.size() <= 64,
+        "Invalid typed requirements or provider count");
+  std::vector<EventRequirement> required;
+  std::set<std::string> ids, obligations;
+  for (const auto &event : events.items()) {
+    fields_only(event, {"event", "obligation", "signature"});
+    auto id = name(event, "event"), obligation = name(event, "obligation");
+    check(ids.insert(id).second && obligations.insert(obligation).second,
+          "Repeated typed event or obligation");
+    required.push_back({std::move(id), std::move(obligation),
+                        signature_key(event["signature"]),
+                        name(event["signature"], "effect")});
+  }
+
+  auto candidates = Json::object(), complete = Json::array();
+  std::set<std::string> available, effects, provider_ids;
+  Resolution result;
+  for (const auto &provider : catalog.items()) {
+    fields_only(provider, {"id", "state", "lifetime", "owner", "header",
+                           "header_sha256", "methods"});
+    const auto id = name(provider, "id");
+    check(provider_ids.insert(id).second, "Repeated provider identity");
+    if (name(provider, "state") != state ||
+        name(provider, "lifetime") != lifetime)
+      continue;
+    const auto owner = name(provider, "owner"),
+               header = name(provider, "header");
+    const auto pin = required_text(provider, "header_sha256");
+    check(pin.size() == 64 &&
+              pin.find_first_not_of("0123456789abcdef") == pin.npos,
+          "Invalid provider digest");
+    const auto advertised = provider["methods"];
+    check(advertised.is_array() && advertised.size() <= 64,
+          "Invalid provider methods");
+    std::map<std::string, Json> methods;
+    for (const auto &method : advertised.items()) {
+      fields_only(method, {"member", "request", "response", "signature"});
+      name(method, "member");
+      name(method, "request");
+      name(method, "response");
+      check(methods.emplace(signature_key(method["signature"]), method).second,
+            "Owner advertises the same signature twice");
+      effects.insert(name(method["signature"], "effect"));
+    }
+    auto bindings = Json::array(), gaps = Json::array();
+    std::string assertions;
+    for (const auto &need : required) {
+      const auto found = methods.find(need.signature);
+      if (found == methods.end()) {
+        gaps.push(Json::string(need.obligation));
+        continue;
+      }
+      available.insert(need.obligation);
+      const auto &method = found->second;
+      auto binding = Json::object();
+      binding.set("event", Json::string(need.id));
+      binding.set("obligation", Json::string(need.obligation));
+      binding.set("mode", method["signature"]["mode"]);
+      binding.set("member", method["member"]);
+      for (const auto *role : {"request", "response"}) {
+        binding.set(role, method[role]);
+        assertions += "static_assert(" +
+                      shape_test(method["signature"][role],
+                                 "fixture::" + name(method, role)) +
+                      ", \"record shape differs for " + need.id + " " + role +
+                      "\");\n";
+      }
+      bindings.push(binding);
+    }
+    candidates.set(id, gaps);
+    if (gaps.size() == 0) {
+      complete.push(Json::string(id));
+      result.plan = Json::object();
+      result.plan.set("owner", Json::string(owner));
+      result.plan.set("header", Json::string(header));
+      result.plan.set("events", bindings);
+      result.assertions = std::move(assertions);
+      result.header_pin = pin;
+    }
+  }
+
+  auto missing = Json::array();
+  for (const auto &need : required) {
+    if (available.contains(need.obligation))
+      continue;
+    auto gap = Json::object();
+    gap.set("event", Json::string(need.id));
+    gap.set("obligation", Json::string(need.obligation));
+    gap.set("effect", Json::string(need.effect));
+    gap.set("reason", Json::string(effects.contains(need.effect)
+                                       ? "incompatible_signature"
+                                       : "missing_operation"));
+    missing.push(gap);
+  }
+  const auto status = complete.size() == 1  ? "selected"
+                      : complete.size() > 1 ? "ambiguous_provider"
+                      : missing.size()      ? "missing_operations"
+                                            : "split_ownership";
+  result.decision = Json::object();
+  result.decision.set("status", Json::string(status));
+  result.decision.set("goal_sha256", Json::string(digest(goal)));
+  result.decision.set("catalog_sha256", Json::string(digest(catalog)));
+  result.decision.set("missing_operations", missing);
+  result.decision.set("missing_by_owner", candidates);
+  result.decision.set("complete_providers", complete);
+  if (complete.size() == 1) {
+    result.decision.set("selected", complete.at(0));
+    result.decision.set("provider_header_sha256",
+                        Json::string(result.header_pin));
+  } else {
+    result.plan = {};
+    result.assertions.clear();
+    result.header_pin.clear();
+  }
+  return result;
+}
+
+Json slice_goal(const Json &goal, const Json &obligations) {
+  check(obligations.is_array(), "Invalid slice scope");
+  std::set<std::string> required;
+  for (const auto &item : obligations.items())
+    check(item.is_string() && required.insert(item.text()).second,
+          "Repeated or invalid slice obligation");
+  auto result = goal.clone(), events = Json::array();
+  for (const auto &event : goal["events"].items())
+    if (required.erase(event["obligation"].text()))
+      events.push(event);
+  check(required.empty(), "Slice references an unknown obligation");
+  result.set("events", events);
+  return result;
+}
+
+Resolution attempt(const fs::path &dir, const Json &goal, const Json &catalog,
+                   std::string_view expected) {
+  auto result = resolve(goal, catalog);
+  check(result.decision["status"].text() == expected,
+        "Unexpected typed resolution: " + canonical(result.decision));
+  check(fs::create_directory(dir), "Use a fresh resolution directory");
+  save(dir / "goal.json", canonical(goal));
+  save(dir / "catalog.json", canonical(catalog));
+  save(dir / "decision.json", canonical(result.decision));
+  const bool selected = expected == "selected";
+  check(selected ? result.plan.is_object() : result.plan.null(),
+        "Resolution leaked or omitted a build plan");
+  if (selected)
+    save(dir / "binding.json", canonical(result.plan));
+  return result;
+}
+
+Json obligations_of(const Json &decision) {
+  auto result = Json::array();
+  for (const auto &gap : decision["missing_operations"].items())
+    result.push(gap["obligation"]);
+  return result;
+}
+
+Json methods_except(const Json &provider, std::string_view omit) {
+  auto result = Json::array();
+  for (const auto &method : provider["methods"].items())
+    if (method["member"].text() != omit)
+      result.push(method);
+  return result;
+}
+
+int selection_trial(const Json &input, const Json &trial, const Json &oracle,
+                    const fs::path &work) {
+  fields_only(input, {"schema", "providers", "tree", "tree_slice", "credits"});
+  check(input["schema"].text() == "unllm.typed-state-selection-development/1" &&
+            fs::create_directory(work),
+        "Unsupported selection input or existing run directory");
+  auto receipt = Json::object();
+  receipt.set("schema", Json::string("unllm.typed-state-selection-receipt/1"));
+  receipt.set("input_sha256", Json::string(digest(input)));
+  receipt.set("oracle_sha256", Json::string(digest(oracle)));
+  const auto goal = input["tree"], catalog = input["providers"];
+  const auto scope = slice_goal(goal, input["tree_slice"]);
+  const auto full =
+      attempt(work / "full-tree", goal, catalog, "missing_operations");
+  const auto tree = attempt(work / "tree", scope, catalog, "selected");
+  const auto credit =
+      attempt(work / "credits", input["credits"], catalog, "selected");
+  const auto tree_source = lower(tree.plan, tree.assertions, tree.header_pin);
+  const auto credit_source =
+      lower(credit.plan, credit.assertions, credit.header_pin);
+  const auto covered = coverage(tree_source);
+  check(canonical(covered["uncovered_behaviors"]) ==
+            canonical(obligations_of(full.decision)),
+        "Complete tree goal lost an outstanding obligation");
+  auto decisions = Json::object();
+  decisions.set("full-tree", full.decision);
+  decisions.set("tree", tree.decision);
+  decisions.set("credits", credit.decision);
+
+  auto removed = catalog.clone(), mismatched = catalog.clone();
+  removed.at(0).set("methods", methods_except(removed.at(0), "layout"));
+  auto wrong_layout = mismatched.at(0)["methods"].at(2)["signature"];
+  wrong_layout["response"]["tiles"].at(0).set("w", Json::string("text"));
+  for (const auto &[id, providers] : {std::pair{"method-removed", removed},
+                                      std::pair{"wrong-shape", mismatched}}) {
+    const auto decision =
+        attempt(work / id, scope, providers, "missing_operations").decision;
+    check(canonical(obligations_of(decision)) == R"(["B8"])" &&
+              decision["missing_operations"].at(0)["reason"].text() ==
+                  (std::string_view(id) == "method-removed"
+                       ? "missing_operation"
+                       : "incompatible_signature"),
+          "Wrong typed layout gap");
+    decisions.set(id, decision);
+  }
+
+  auto duplicates = catalog.clone();
+  auto alternative = duplicates.at(0).clone();
+  alternative.set("id", Json::string("alternate_tree"));
+  duplicates.push(alternative);
+  decisions.set("ambiguous-provider",
+                attempt(work / "ambiguous-provider", scope, duplicates,
+                        "ambiguous_provider")
+                    .decision);
+  auto divided = removed.clone();
+  auto read_only = Json::array();
+  read_only.push(alternative["methods"].at(2));
+  alternative.set("methods", read_only);
+  divided.push(alternative);
+  decisions.set("split-ownership", attempt(work / "split-ownership", scope,
+                                           divided, "split_ownership")
+                                       .decision);
+  auto persistent = catalog.clone();
+  persistent.at(0).set("lifetime", Json::string("persistent"));
+  const auto wrong_lifetime =
+      attempt(work / "wrong-lifetime", scope, persistent, "missing_operations")
+          .decision;
+  check(canonical(obligations_of(wrong_lifetime)) ==
+            canonical(input["tree_slice"]),
+        "Incompatible owner lifetime supplied a binding");
+  decisions.set("wrong-lifetime", wrong_lifetime);
+
+  auto dishonest = scope.clone();
+  dishonest["events"].at(2).set("signature", wrong_layout);
+  const auto dishonest_match =
+      attempt(work / "false-metadata", dishonest, mismatched, "selected");
+  const auto false_build =
+      build(work / "false-metadata" / "build",
+            lower(dishonest_match.plan, dishonest_match.assertions,
+                  dishonest_match.header_pin),
+            dishonest_match.plan, false);
+  check(read_file(work / "false-metadata/build/compile.log")
+                .find("record shape differs for layout response") !=
+            std::string::npos,
+        "False structural claim did not fail its C++ assertion");
+  receipt.set("false_metadata_compile", false_build);
+
+  auto stale = catalog.clone();
+  stale.at(0).set("header_sha256", Json::string(std::string(64, '0')));
+  const auto stale_match =
+      attempt(work / "stale-header", scope, stale, "selected");
+  bool refused = false;
+  try {
+    build(
+        work / "stale-header/build",
+        lower(stale_match.plan, stale_match.assertions, stale_match.header_pin),
+        stale_match.plan, true);
+  } catch (const std::runtime_error &error) {
+    refused =
+        std::string_view(error.what()) == "Provider header digest differs";
+    if (!refused)
+      throw;
+  }
+  check(refused && !fs::exists(work / "stale-header/build"),
+        "Stale provider source reached emission");
+  receipt.set("stale_header_refused", Json::boolean(true));
+
+  receipt.set("coverage", covered);
+  receipt.set("decisions", decisions);
+  const auto tree_dir = work / "tree/build",
+             credit_dir = work / "credits/build";
+  receipt.set("tree_build", build(tree_dir, tree_source, tree.plan, true));
+  receipt.set("credit_build",
+              build(credit_dir, credit_source, credit.plan, true));
+  receipt.set("tree_prefixes",
+              score_prefixes(tree_dir / "program", work / "tree-prefixes",
+                             oracle, true));
+  for (const auto &[arm, dir] : {std::pair{"tree_wire_control", tree_dir},
+                                 std::pair{"credit_control", credit_dir}}) {
+    const auto verdict = judge(dir / "program", work / arm, trial[arm]["input"],
+                               trial[arm]["expected"]);
+    check(verdict["matched"].flag(),
+          "Selected provider failed its wire control");
+    receipt.set(arm, verdict);
+  }
+  save(work / "receipt.json", canonical(receipt));
+  std::cout << "Selected tree and ledger adapters passed. Typed provider gaps, "
+               "ownership, ambiguity and tamper controls passed.\n";
+  return 0;
+}
 } // namespace
 
 int main(int argc, char **argv) try {
+  if (argc == 6 && std::string_view(argv[1]) == "--select") {
+    const auto input = pinned_json(domain / "selection.json", argv[2]);
+    const auto trial = pinned_json(domain / "trial.json", argv[3]);
+    const auto oracle = pinned_json(v5_source / "tiling/oracle.json", argv[4]);
+    return selection_trial(input, trial, oracle, fs::absolute(argv[5]));
+  }
   check(argc == 4,
-        "Usage: v5-typed-state-trial FIXTURE_SHA ORACLE_SHA NEW_DIR");
+        "Usage: v5-typed-state-trial FIXTURE_SHA ORACLE_SHA NEW_DIR or "
+        "--select SELECTION_SHA FIXTURE_SHA ORACLE_SHA NEW_DIR");
   const auto trial = pinned_json(domain / "trial.json", argv[1]);
   const auto oracle = pinned_json(v5_source / "tiling/oracle.json", argv[2]);
   check(trial["schema"].text() == "unllm.typed-state-development/1" &&
