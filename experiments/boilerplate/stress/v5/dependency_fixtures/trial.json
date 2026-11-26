@@ -1,0 +1,24 @@
+{
+  "version": 1,
+  "providers": [
+    {"id":"digits16","effect":"extract_digits","header":"pcre16.hpp","package":"libpcre2-16","width":16},
+    {"id":"digits8","effect":"extract_digits","header":"pcre8.hpp","package":"libpcre2-8","width":8},
+    {"id":"digits_glib","effect":"extract_digits","header":"glib_records.hpp","package":"glib-2.0"},
+    {"id":"triple16","effect":"extract_triple","header":"pcre16.hpp","package":"libpcre2-16","width":16},
+    {"id":"triple_glib","effect":"extract_triple","header":"glib_records.hpp","package":"glib-2.0"}
+  ],
+  "cases": [
+    {"id":"reuse","effects":["extract_digits","extract_triple"],"visible":["digits16","digits8","digits_glib","triple16","triple_glib"],"project_packages":["glib-2.0"],"expected":{"reference":["digits16","triple16"],"marginal":["digits_glib","triple_glib"]}},
+    {"id":"necessary","effects":["extract_digits","extract_triple"],"visible":["digits8","digits16","triple16"],"expected":{"reference":["digits16","triple16"],"marginal":["digits16","triple16"]}},
+    {"id":"conflict","effects":["extract_digits","extract_triple"],"visible":["digits8","triple16"],"expected":{"reference":"dependency_conflict","marginal":"dependency_conflict"}},
+    {"id":"version","effects":["extract_digits","extract_triple"],"visible":["digits8","digits16","triple16"],"minimum_versions":{"libpcre2-16":"99.0"},"expected":{"reference":"dependency_environment_gap","marginal":"dependency_environment_gap"}},
+    {"id":"unavailable","effects":["extract_digits"],"visible":["digits16"],"project_packages":["unllm-fixture-absent"],"expected":{"reference":"dependency_environment_gap","marginal":"dependency_environment_gap"}},
+    {"id":"transitive-policy","effects":["extract_digits"],"visible":["digits_glib","digits16"],"denied_packages":["libpcre2-8"],"expected":{"reference":["digits16"],"marginal":["digits16"]}},
+    {"id":"digits8-only","effects":["extract_digits"],"visible":["digits8"],"expected":{"reference":["digits8"],"marginal":["digits8"]}},
+    {"id":"digits-glib-only","effects":["extract_digits"],"visible":["digits_glib"],"expected":{"reference":["digits_glib"],"marginal":["digits_glib"]}},
+    {"id":"triple-only","effects":["extract_triple"],"visible":["triple16","triple_glib"],"expected":{"reference":["triple16"],"marginal":["triple16"]}},
+    {"id":"triple-glib-only","effects":["extract_triple"],"visible":["triple_glib"],"expected":{"reference":["triple_glib"],"marginal":["triple_glib"]}},
+    {"id":"typed-gap","effects":["extract_digits","extract_triple"],"visible":["digits8"],"expected":{"reference":"no_typed_provider","marginal":"no_typed_provider"}},
+    {"id":"budget","effects":["extract_digits","extract_triple"],"visible":["digits16","digits8","triple16"],"budget":2,"expected":{"reference":"search_budget_exhausted","marginal":"search_budget_exhausted"}}
+  ]
+}

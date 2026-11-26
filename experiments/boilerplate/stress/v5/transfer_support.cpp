@@ -82,14 +82,25 @@ Json emit_requirements(const fs::path &bundle, const fs::path &bin,
   return planned;
 }
 void compile(const fs::path &bundle, const fs::path &dir, const Json &plan,
-             const std::string &driver) {
+             const std::string &driver, const Args &project_packages,
+             const Args &compile_options) {
   save(dir / "component.hpp", required_text(plan, "source"));
   save(dir / "main.cpp", driver);
   // Keep the original experimental toolchain/link order reproducible. Add
   // dependencies from the exact bricks used in this emitted program.
-  Args pkg = {"pkg-config", "--cflags", "--libs",
-              "Qt6Core",    "json-c",   "pugixml"};
-  std::set<std::string> included(pkg.begin() + 3, pkg.end()), needed;
+  Args pkg = {"pkg-config", "--cflags", "--libs"};
+  std::set<std::string> included, needed;
+  auto add_package = [&](const std::string &name) {
+    check(!name.empty() && name.front() != '-' &&
+              name.find_first_not_of("ABCDEFGHIJKLMNOPQRSTUVWXYZabcdefghijklm"
+                                     "nopqrstuvwxyz0123456789-+_.") ==
+                  std::string::npos,
+          "Invalid pkg-config module");
+    if (included.insert(name).second)
+      pkg.push_back(name);
+  };
+  for (const auto &name : project_packages)
+    add_package(name);
   check(plan["bricks"].is_array(), "Missing emitted brick inventory");
   for (auto id : plan["bricks"].items())
     needed.insert(id.text());
@@ -100,19 +111,11 @@ void compile(const fs::path &bundle, const fs::path &dir, const Json &plan,
     auto packages = component["packages"];
     check(packages.is_array(),
           "Missing package declarations for selected component");
-    for (auto item : packages.items()) {
-      auto name = item.text();
-      check(!name.empty() && name.front() != '-' &&
-                name.find_first_not_of("ABCDEFGHIJKLMNOPQRSTUVWXYZabcdefghijklm"
-                                       "nopqrstuvwxyz0123456789-+_.") ==
-                    std::string::npos,
-            "Invalid pkg-config module in selected component");
-      if (included.insert(name).second)
-        pkg.push_back(name);
-    }
+    for (auto item : packages.items())
+      add_package(item.text());
   }
   check(needed.empty(), "Emitted component is absent from the pinned catalog");
-  auto flags = run(pkg);
+  auto flags = pkg.size() == 3 ? std::string{} : run(pkg);
   auto linked = Json::array();
   for (auto it = pkg.begin() + 3; it != pkg.end(); ++it)
     linked.push(Json::string(*it));
@@ -125,6 +128,7 @@ void compile(const fs::path &bundle, const fs::path &dir, const Json &plan,
                   "main.cpp",
                   "-o",
                   "program"};
+  compile.insert(compile.end(), compile_options.begin(), compile_options.end());
   std::istringstream parts(flags);
   for (std::string s; parts >> s;)
     compile.push_back(s);

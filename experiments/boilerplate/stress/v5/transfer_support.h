@@ -4,6 +4,7 @@ namespace v5 {
 using namespace unllm::native;
 namespace fs = std::filesystem;
 using Args = std::vector<std::string>;
+inline const Args transfer_packages{"Qt6Core", "json-c", "pugixml"};
 void check(bool ok, const std::string &why);
 void save(const fs::path &, const std::string &);
 std::string run(const Args &, const fs::path &dir = {});
@@ -24,7 +25,9 @@ void compile(
     const fs::path &bundle, const fs::path &dir, const Json &plan,
     const std::string &driver =
         "#include \"component.hpp\"\nint main(int n,char**v){if(n!=3)return "
-        "2;try{component_0(v[1],v[2]);}catch(...){return 1;}}\n");
+        "2;try{component_0(v[1],v[2]);}catch(...){return 1;}}\n",
+    const Args &project_packages = transfer_packages,
+    const Args &compile_options = {});
 std::string execute(const fs::path &program, const fs::path &case_dir,
                     const std::string &data);
 } // namespace v5
