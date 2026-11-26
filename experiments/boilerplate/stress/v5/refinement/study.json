@@ -1,0 +1,54 @@
+{
+  "schema": "unllm.h4a-refinement-study/1",
+  "milestone": "H4a",
+  "task": {
+    "input": "ints",
+    "output": "int",
+    "aggregate": "count",
+    "predicate": "gt",
+    "threshold": "1",
+    "max_input_items": 64
+  },
+  "public_domain": {
+    "alphabet": [
+      "-2",
+      "0",
+      "1",
+      "2"
+    ],
+    "max_items": 3,
+    "order": "Increasing length then lexicographic in the declared alphabet",
+    "cases": 85
+  },
+  "witness": "Public oracle recomputes the expected result from the normative task. Independently require the decoded typed IR and its compiled executable to agree on the actual output. The expected output must differ. Replay before adding exactly that input and expected output to the active examples.",
+  "arms": [
+    {
+      "id": "batch",
+      "discovery": "Label every public-domain input before one native search, then verify the emitted result against the whole public domain."
+    },
+    {
+      "id": "guided",
+      "discovery": "Start with the same sparse seed. Enumerate with the same native search. Scan the public domain in frozen order after each build and add the first verified mismatch. An incomplete scan yields unknown."
+    }
+  ],
+  "budget": {
+    "candidate_visits_total": 16384,
+    "public_case_evaluations_total": 512,
+    "maximum_candidate_builds": 6,
+    "wall_ms_total": 120000
+  },
+  "accounting": "Shared across all attempts in one arm. Count native candidate visits, oracle queries and candidate observations including witness confirmation, and all C++ candidate builds. Include the seed under both arms. Record interpreter/example checks and total elapsed separately.",
+  "controls": [
+    "seed-only stock candidate matches seed and fails public oracle",
+    "normative example tampering",
+    "stale candidate digest",
+    "wrong actual output",
+    "matching values claimed as mismatch",
+    "oracle prefix cutoff yields unknown",
+    "expansion and iteration budget exhaustion",
+    "public execution isolated from private scoring",
+    "private independent boundary and extreme-domain cases"
+  ],
+  "qualification": "Report first candidate and final delivered artifact separately. Public bounded verification only uses the registered finite inputs. The independent final evaluator covers additional admitted inputs. Build, verify and score both arms before claiming benefit.",
+  "promote": "Keep experimental until matched cost and independent results justify promotion. Use no runtime model or repair pass."
+}
