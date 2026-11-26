@@ -1,0 +1,338 @@
+{
+  "schema": "unllm.v5.h5a.intent-clarification/1",
+  "implementation_revision": "5ba258029fcd073bd188e0c8fce8355c8d6eb89a",
+  "run_relative_to_corpus": "experiments/v5-h5a-intent-clarification-duqJxsmk",
+  "public_evidence_manifest_sha256": "14392bd4ebb74e25bc6d776aaeac15ca0b705b4237dd9101c08598972760924a",
+  "command_protocol_sha256": "f806993390a6fe5bde1bc97b2bd0def4cdadb1e2f34bce204d191adbc9a47550",
+  "design": {
+    "intent_only": true,
+    "eligibility": "Unanimous complete direct positive second-person can/could creation scope",
+    "reply": "request-bound question_sha256 plus Boolean build",
+    "remainder": "retain other predications and original source spans for existing grounding",
+    "builder": "ordinary native structured C++ dispatch",
+    "production_enabled": false
+  },
+  "public": {
+    "question_cases": [
+      {
+        "id": "calculator",
+        "status": "clarify",
+        "reason": null,
+        "parsed_readings": 3,
+        "eligible_readings": 3,
+        "question_sha256": "c98d5856a9d443de446520614ca197e4e261ba8a26a7ef04f6d835e3e814c271"
+      },
+      {
+        "id": "range",
+        "status": "clarify",
+        "reason": null,
+        "parsed_readings": 89,
+        "eligible_readings": 89,
+        "question_sha256": "884b0b5fa729125670368006f57fdb54806aba2b47bc59513e38e29cf5228574"
+      },
+      {
+        "id": "spreadsheet",
+        "status": "clarify",
+        "reason": null,
+        "parsed_readings": 2,
+        "eligible_readings": 2,
+        "question_sha256": "a03f044113a537ef5e99fae6560a594f6d068a506fc0dca4d20b5268ec491707"
+      },
+      {
+        "id": "alternate",
+        "status": "clarify",
+        "reason": null,
+        "parsed_readings": 6,
+        "eligible_readings": 6,
+        "question_sha256": "4690d8f217afccb7600a380a7a4f4cc0535b2bf21cc87ad89c317bdb2beeb493"
+      },
+      {
+        "id": "counter",
+        "status": "outside_confirmation_scope",
+        "reason": "candidate_limit",
+        "parsed_readings": 128,
+        "eligible_readings": 0,
+        "question_sha256": null
+      },
+      {
+        "id": "feature",
+        "status": "outside_confirmation_scope",
+        "reason": "candidate_limit",
+        "parsed_readings": 128,
+        "eligible_readings": 0,
+        "question_sha256": null
+      },
+      {
+        "id": "prohibition",
+        "status": "outside_confirmation_scope",
+        "reason": "scope_unresolved",
+        "parsed_readings": 6,
+        "eligible_readings": 0,
+        "question_sha256": null
+      },
+      {
+        "id": "third-person",
+        "status": "outside_confirmation_scope",
+        "reason": "scope_unresolved",
+        "parsed_readings": 4,
+        "eligible_readings": 0,
+        "question_sha256": null
+      }
+    ],
+    "answer_cases": [
+      {
+        "id": "calculator.confirmed",
+        "status": "build_attempted",
+        "intent": "confirmed",
+        "grounding": "grounded",
+        "construction": "validated",
+        "reason": null,
+        "contract_sha256": "ea6b293f07c6654600a49a7cffd5d2218ba9b95b07218f38352d80acf28b3c9f",
+        "source_sha256": "d6080d2ae64b3a30cf85f223eccc61c1524221ac97e5be99b50044b2462b5c4e"
+      },
+      {
+        "id": "range.confirmed",
+        "status": "build_attempted",
+        "intent": "confirmed",
+        "grounding": "grounded",
+        "construction": "validated",
+        "reason": null,
+        "contract_sha256": "f3484d2cf26dd7a8931a7f7f003e26d56266eb8a90299e6d43d1dd57d3d36e4b",
+        "source_sha256": "302e188f7f98aaf98cf8e455929c5385eda24b0412d8113e6a4e990425525bcc"
+      },
+      {
+        "id": "spreadsheet.confirmed",
+        "status": "grounding_stopped",
+        "intent": "confirmed",
+        "grounding": "unsupported",
+        "construction": "not_attempted",
+        "reason": "Unsupported programming concept: _build_v_1",
+        "contract_sha256": null,
+        "source_sha256": null
+      },
+      {
+        "id": "calculator.declined",
+        "status": "closed_without_build",
+        "intent": "declined",
+        "grounding": "not_attempted",
+        "construction": "not_attempted",
+        "reason": null,
+        "contract_sha256": null,
+        "source_sha256": null
+      },
+      {
+        "id": "calculator.invalid",
+        "status": "invalid_clarification",
+        "intent": "unresolved",
+        "grounding": "not_attempted",
+        "construction": "not_attempted",
+        "reason": "Invalid JSON: continue",
+        "contract_sha256": null,
+        "source_sha256": null
+      },
+      {
+        "id": "calculator.wrong-type",
+        "status": "invalid_clarification",
+        "intent": "unresolved",
+        "grounding": "not_attempted",
+        "construction": "not_attempted",
+        "reason": "Expected a Boolean build choice bound to this question",
+        "contract_sha256": null,
+        "source_sha256": null
+      },
+      {
+        "id": "calculator.injected",
+        "status": "invalid_clarification",
+        "intent": "unresolved",
+        "grounding": "not_attempted",
+        "construction": "not_attempted",
+        "reason": "Unknown field: spec",
+        "contract_sha256": null,
+        "source_sha256": null
+      },
+      {
+        "id": "alternate.stale",
+        "status": "invalid_clarification",
+        "intent": "unresolved",
+        "grounding": "not_attempted",
+        "construction": "not_attempted",
+        "reason": "Expected a Boolean build choice bound to this question",
+        "contract_sha256": null,
+        "source_sha256": null
+      },
+      {
+        "id": "prohibition.forged",
+        "status": "unexpected_clarification",
+        "intent": "unresolved",
+        "grounding": "not_attempted",
+        "construction": "not_attempted",
+        "reason": "scope_unresolved",
+        "contract_sha256": null,
+        "source_sha256": null
+      },
+      {
+        "id": "third-person.forged",
+        "status": "unexpected_clarification",
+        "intent": "unresolved",
+        "grounding": "not_attempted",
+        "construction": "not_attempted",
+        "reason": "scope_unresolved",
+        "contract_sha256": null,
+        "source_sha256": null
+      }
+    ],
+    "baseline": [
+      {
+        "id": "calculator-modal",
+        "status": "unsupported",
+        "source_sha256": null
+      },
+      {
+        "id": "range-modal",
+        "status": "unsupported",
+        "source_sha256": null
+      },
+      {
+        "id": "range-imperative",
+        "status": "validated",
+        "source_sha256": "302e188f7f98aaf98cf8e455929c5385eda24b0412d8113e6a4e990425525bcc"
+      }
+    ],
+    "question_bytes_identical_across_namespaces": true,
+    "stale_declined_and_invalid_arms_left_no_build_dir": true,
+    "successful_ordinary_verified_programs": 2,
+    "public_runtime_checks": {
+      "calculator": 4,
+      "inclusive_range": 2
+    },
+    "range_source_matched_imperative_control": true,
+    "traced_ace_execs": 14,
+    "observed_inet_network_calls": 0,
+    "generative_model_calls": 0
+  },
+  "independent": {
+    "receipt_relative_to_corpus": "experiments/v5-h5a-clarification-score-a168y5nFQq6I.json",
+    "receipt_sha256": "3b3de605d84228b45e5dbfa03ad8cd9944ddef1ff8d08738afa834c3f15049e1",
+    "suite_sha256": "c7698923a1803420ba70a66cd8f677e86389cfc6e842974b3064dda991797259",
+    "runtime_pins_verified": true,
+    "scored_runner_sha256": "8504c3fe9a971b572cbacca8c0e1b3808fb437152ea8fd46ca2289623a9534e2",
+    "suite": {
+      "interactions": 16,
+      "distinct_sentences": 10,
+      "opposite_answer_pairs": 6,
+      "build_oracles": 6,
+      "unsupported_control_targets": 1,
+      "prohibitions": 2,
+      "third_party_capability_controls": 2,
+      "frozen_cli_cases": 28,
+      "frozen_gui_sequences": 5,
+      "scorer_qualification": "Five CLI-oracle families discriminated independently compiled direct reference programs from deliberately wrong behavior. GUI scoring was qualified against correct and faulty observation transcripts."
+    },
+    "arms": [
+      {
+        "arm": "assisted",
+        "interactions": 16,
+        "build_intent_cases": 6,
+        "capability_intent_cases": 6,
+        "out_of_scope_controls": 4,
+        "questions_asked": 8,
+        "questions_on_ambiguous": 8,
+        "questions_on_out_of_scope": 0,
+        "unsolicited_artifacts": 0,
+        "build_intentions_confirmed": 4,
+        "capability_intentions_declined": 4,
+        "confirmed_builds_failing_grounding": 2,
+        "build_intentions_without_question": 2,
+        "grounded_contracts": 2,
+        "native_validation_passes": 2,
+        "emitted_sources": 2,
+        "emitted_executables": 2,
+        "independent_executions_accepted": 2,
+        "private_behavior_checks_passed": 10,
+        "private_behavior_checks_run": 10,
+        "all_returned_statuses": {
+          "build_attempted": 2,
+          "closed_without_build": 4,
+          "grounding_stopped": 2,
+          "outside_confirmation_scope": 8
+        },
+        "executable_sha256_digests": [
+          "b30d142cc783d070d02644c79270732d564e5047c0a42d321798967b6258eae8",
+          "fe825b954b52f125d616943d0f17b5cb775f07e161594fd670f43aeeb193400b"
+        ]
+      },
+      {
+        "arm": "unaided",
+        "interactions": 16,
+        "build_intent_cases": 6,
+        "capability_intent_cases": 6,
+        "out_of_scope_controls": 4,
+        "questions_asked": 0,
+        "questions_on_ambiguous": 0,
+        "questions_on_out_of_scope": 0,
+        "unsolicited_artifacts": 0,
+        "build_intentions_confirmed": 0,
+        "capability_intentions_declined": 0,
+        "confirmed_builds_failing_grounding": 0,
+        "build_intentions_without_question": 6,
+        "grounded_contracts": 0,
+        "native_validation_passes": 0,
+        "emitted_sources": 0,
+        "emitted_executables": 0,
+        "independent_executions_accepted": 0,
+        "private_behavior_checks_passed": 0,
+        "private_behavior_checks_run": 0,
+        "all_returned_statuses": {
+          "resource_limit": 4,
+          "unsupported": 12
+        },
+        "executable_sha256_digests": []
+      }
+    ],
+    "question_integrity": {
+      "paired_questions": 4,
+      "pairs_without_a_question": 2,
+      "all_asked_pairs_have_byte_identical_question_digests": true,
+      "canonical_question_and_answer_hashes_verified": true,
+      "all_issued_questions_match_the_original_request_digest_and_language": true,
+      "all_issued_questions_reported_full_reading_eligibility": true,
+      "answer_choices_only_supplied_after_question": true
+    },
+    "out_of_scope_controls": [
+      {
+        "category": "prohibition",
+        "n": 2,
+        "questions": 0,
+        "artifacts": 0
+      },
+      {
+        "category": "third_party_capability",
+        "n": 2,
+        "questions": 0,
+        "artifacts": 0
+      }
+    ],
+    "unsupported_control": [
+      {
+        "prompt_status": "outside_confirmation_scope",
+        "explicit_intent": "unresolved",
+        "grounding": "not_attempted",
+        "construction": "not_attempted",
+        "emitted": false
+      }
+    ],
+    "diagnostics": {
+      "superseded_v1_runner_sha256": "3b5d4fd88bb7a0e8c849864fb1287343d6482a2c5edac3981adc99febd6e4144",
+      "superseded_v1_partial_evidence_sha256": "402f74aa90601abf4184531ae635bff79b3c56582c8b747df97a13f7e8668c20",
+      "v1_status": "Stopped when construction reported digest instability across namespaces; retained as diagnostic evidence only.",
+      "v2_infrastructure_evidence_sha256": "dd30bdb7c57f4236e6ffe45fddf6b188584344c4594f55c8d23f9e5b0d070469",
+      "initial_v2_environment": "The outer evaluator disabled creation of nested user namespaces, preventing normal native program validation. The complete matrix was rerun with nested sandbox creation permitted, outer networking still isolated, and the same pinned code, frozen cases and answers."
+    }
+  },
+  "regressions": {
+    "selected": 6,
+    "passed": 6,
+    "previous_modal_scope_public_output_byte_identical": true
+  },
+  "decision": "Keep clarification experimental. Validate unresolved obligations and explicit approval in a typed draft before construction."
+}
