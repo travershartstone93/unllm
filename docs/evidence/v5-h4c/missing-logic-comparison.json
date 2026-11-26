@@ -1,0 +1,139 @@
+{
+  "schema": "unllm.h4c-missing-logic-comparison/1",
+  "implementation_revision": "b788ee88407276d7a51fa3372304249ac51ae128",
+  "run_relative_to_corpus": "experiments/v5-h4c-comparison-G76VFhcU",
+  "evidence_manifest_sha256": "7d7d0044598706a2d349e39ff5bddb4e7be92a878adbd270061a9dfd35461729",
+  "construction_result_sha256": "d96c05c6e5ae18b52cc0f64c2b6c654b4f4af25a753d1c3436c449e8273527e6",
+  "construction": {
+    "arms": {
+      "decomposition": {
+        "candidate_builds": 1,
+        "candidate_visits": 9,
+        "example_evaluations": 40,
+        "executable_sha256": "4d97c6cbf25048d817857202a07f60030687fa91f4d238a33e18e3a385a96a8d",
+        "generated_sha256": "c7f6ac54893d7890d6ebfb7f361dc13a272608c65471cf08af964230ac6e3630",
+        "ir_sha256": "690dede3bddf14672763077511dd500a762e0b91c698f4e5356a17b76c426c5a",
+        "outcome": "candidate",
+        "proposed_terms": [
+          [
+            "mul",
+            [
+              "var",
+              "element"
+            ],
+            [
+              "var",
+              "element"
+            ]
+          ]
+        ],
+        "reason": "matched supplied examples"
+      },
+      "fragments": {
+        "candidate_builds": 1,
+        "candidate_visits": 2031,
+        "example_evaluations": 3127,
+        "executable_sha256": "4d97c6cbf25048d817857202a07f60030687fa91f4d238a33e18e3a385a96a8d",
+        "generated_sha256": "c7f6ac54893d7890d6ebfb7f361dc13a272608c65471cf08af964230ac6e3630",
+        "ir_sha256": "690dede3bddf14672763077511dd500a762e0b91c698f4e5356a17b76c426c5a",
+        "outcome": "candidate",
+        "proposed_terms": [
+          [
+            "add",
+            [
+              "var",
+              "element"
+            ],
+            [
+              "var",
+              "element"
+            ]
+          ],
+          [
+            "mul",
+            [
+              "var",
+              "element"
+            ],
+            [
+              "var",
+              "element"
+            ]
+          ]
+        ],
+        "reason": "matched supplied examples"
+      },
+      "stock": {
+        "candidate_builds": 0,
+        "candidate_visits": 2020,
+        "example_evaluations": 3099,
+        "outcome": "exhausted",
+        "proposed_terms": [],
+        "reason": "bounded grammar exhausted"
+      }
+    },
+    "budget_per_arm": {
+      "candidate_builds": 1,
+      "candidate_visits": 16384,
+      "example_evaluations": 32768,
+      "wall_ms": 120000
+    },
+    "catalog_sha256": "d15aee96917ff440f58f76270e3ca48575268dcfcf2bce951805c865aae3af63",
+    "examples_sha256": "bdf738ec65113a65d8251efdf89f8967059835db9d897051c3282deba0b30d3d",
+    "search_controls_passed": 6
+  },
+  "independent_score": {
+    "path_relative_to_corpus": "experiments/v5-h4c-holdout-score-oewekVc3hRqs.json",
+    "sha256": "c0b241297449f7f2a154fd0f74ad464c07ca169a52d1c59416ead3c6b19d40e7",
+    "private_suite_sha256": "30b31fb05c0a6567110a0cc909145331de2423b61d4b221472a066757b43997c",
+    "stock": {
+      "outcome": "No executable submitted",
+      "accepted": false,
+      "private_cases_executed": 0
+    },
+    "fragments": {
+      "passed": 47,
+      "total": 47,
+      "valid_passed": 39,
+      "valid_total": 39,
+      "rejection_and_preservation_passed": 8,
+      "rejection_and_preservation_total": 8
+    },
+    "decomposition": {
+      "passed": 47,
+      "total": 47,
+      "valid_passed": 39,
+      "valid_total": 39,
+      "rejection_and_preservation_passed": 8,
+      "rejection_and_preservation_total": 8
+    },
+    "totals": {
+      "construction_arms": 3,
+      "executable_submissions": 2,
+      "unique_executable_digests": 1,
+      "executables_independently_exercised": 2,
+      "arms_accepted": 2,
+      "unique_private_cases": 47,
+      "private_executions_passed": 94,
+      "private_executions": 94
+    }
+  },
+  "verification": {
+    "byte_identical_repeat_candidates": true,
+    "repeated_search_traces_match_excluding_elapsed_time": true,
+    "traced_runtime_model_calls": 0,
+    "traced_network_connections": 0,
+    "arithmetic_checks_in_checked_cpp": 5,
+    "arithmetic_checks_in_typed_ir": 4,
+    "ctest_passed": 6,
+    "source_language_violations": 0
+  },
+  "scope": "One frozen structured goal. The native planner selected the pinned provider chain. The trial harness wires the synthesized arithmetic into it. The checks cover stable regular files. No recipe was activated.",
+  "replay": [
+    "Use the implementation revision. Run cmake -S . -B build, then build the v5-missing-logic-trial target.",
+    "Run build/native/v5-missing-logic-trial PACKAGE NEW_DIRECTORY with the package from missing-logic-freeze.json and an external output directory.",
+    "Compare results.json and the source and executable hashes. Omit elapsed search_ms when comparing search records.",
+    "Compile arithmetic_control.cpp with the generated header under UBSan. Use unllm_algorithm run on the winning IR to repeat signed-limit checks.",
+    "Verify the sealed public scoring receipt. Track E retains the frozen private suite for independent replay."
+  ]
+}
