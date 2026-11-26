@@ -46,16 +46,27 @@ Json result(const std::string &status, const std::string &message) {
 struct Example {
   Value input, output;
 };
+struct SearchLimit {
+  std::size_t visits;
+  Clock::time_point deadline;
+};
 struct Search {
   Type type;
   std::vector<Example> examples;
   Clock::time_point start = Clock::now();
   size_t candidates = 0;
+  size_t example_checks = 0;
+  const SearchLimit *limit = nullptr;
   std::vector<size_t> active;
   std::set<std::string> tested;
   Json refinements = Json::array(), winner;
   bool limited = false;
   bool test(const Json &ir) {
+    if (limit && (candidates >= limit->visits ||
+                  Clock::now() >= limit->deadline)) {
+      limited = true;
+      return true;
+    }
     if (++candidates > 100000 ||
         Clock::now() - start >= std::chrono::seconds(120)) {
       limited = true;
@@ -71,6 +82,8 @@ struct Search {
     }
 
     auto fits = [&](size_t i) {
+      if (limit)
+        ++example_checks;
       try {
         return interpret(p, {examples[i].input}) == examples[i].output;
       } catch (const native::Unsupported &) {
@@ -278,7 +291,8 @@ struct Search {
 } // namespace
 static Json search_contract(const Json &contract, const Json &previous,
                             const FragmentSource &source,
-                            const std::vector<std::string> &operations) {
+                            const std::vector<std::string> &operations,
+                            const SearchLimit *limit = nullptr) {
   try {
     native::fields_only(contract, {"input", "output", "examples"});
     if (!contract.contains("input") || !contract.contains("output"))
@@ -294,6 +308,7 @@ static Json search_contract(const Json &contract, const Json &previous,
       return result("unsupported", "128 example limit");
     Search search{};
     search.type = out == "ints" ? Type::sequence : Type::integer;
+    search.limit = limit;
     std::map<Sequence, Value> observed;
     bool empty = false;
     for (auto row : examples.items()) {
@@ -348,6 +363,8 @@ static Json search_contract(const Json &contract, const Json &previous,
       r.set("edit_path", word(site));
     r.set("unique_candidates", Json::number(search.tested.size()));
     r.set("candidates", Json::number(search.candidates));
+    if (limit)
+      r.set("example_checks", Json::number(search.example_checks));
     r.set("counterexamples", search.refinements);
     r.set("search_ms", Json::real(std::chrono::duration<double, std::milli>(
                                       Clock::now() - search.start)
@@ -363,6 +380,11 @@ static Json search_contract(const Json &contract, const Json &previous,
 }
 Json synthesize(const Json &contract, const Json &previous) {
   return search_contract(contract, previous, {}, {});
+}
+Json synthesize_bounded(const Json &contract, std::size_t visits,
+                        std::chrono::steady_clock::time_point deadline) {
+  const SearchLimit limit{visits, deadline};
+  return search_contract(contract, {}, {}, {}, &limit);
 }
 Json synthesize_with_fragments(const Json &contract,
                                const FragmentSource &source,

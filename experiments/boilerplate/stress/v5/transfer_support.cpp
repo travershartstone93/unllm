@@ -145,9 +145,14 @@ void compile(const fs::path &bundle, const fs::path &dir, const Json &plan,
 }
 std::string execute(const fs::path &program, const fs::path &dir,
                     const std::string &data) {
+  return execute(program, dir, data, after_ms(60000), false);
+}
+std::string execute(const fs::path &program, const fs::path &dir,
+                    const std::string &data, Deadline deadline,
+                    bool sanitized) {
   save(dir / "input", data);
   check(fs::create_directory(dir / "output"), "Use a fresh probe directory");
-  run({"bwrap",        "--unshare-all", "--die-with-parent",
+  Args args{"bwrap",   "--unshare-all", "--die-with-parent",
        "--clearenv",   "--ro-bind",     "/usr",
        "/usr",         "--symlink",     "usr/lib",
        "/lib",         "--symlink",     "usr/lib",
@@ -155,9 +160,13 @@ std::string execute(const fs::path &program, const fs::path &dir,
        "--tmpfs",      "/tmp",          "--ro-bind",
        program,        "/program",      "--ro-bind",
        dir / "input",  "/input",        "--bind",
-       dir / "output", "/out",          "--chdir",
-       "/out",         "/program",      "/input",
-       "/out/actual"});
+       dir / "output", "/out",          "--chdir", "/out"};
+  if (sanitized)
+    args.insert(args.end(), {"--proc", "/proc",
+                            "--setenv", "ASAN_OPTIONS", "detect_leaks=0"});
+  args.insert(args.end(), {"/program", "/input", "/out/actual"});
+  const auto result = Process(args).finish(deadline);
+  check(!result.exit_code, args.front() + ": " + result.err);
   return read_file(dir / "output/actual");
 }
 } // namespace v5
