@@ -1196,3 +1196,7 @@ Primitive, recipe and sketch arms each built the editor and inspection register 
 ### V5 H4a counterexample-guided refinement freeze
 
 The stock C++ planner's first candidate matched all five seed examples but returned one for `[1]`, where the goal requires zero. Two sandboxed executions reproduced the mismatch. The one-witness and batch preflights emitted identical corrected C++ and each passed all 89 public inputs. Track E froze 61 private checks and caught both seeded faults. The matched automatic comparison and final candidate scoring are pending. [Results and replay](V5_RECONCILIATION.md#h4a-counterexample-guided-refinement-freeze)
+
+### V5 H4a bounded refinement comparison
+
+The guided C++ runner automatically confirmed a public counterexample and improved from 17/61 to 61/61 private checks. The batch arm reached the same accepted binary on its first build. It used 890 candidate visits and one build, compared with 1,660 visits and two builds for guided search. Both repeated arms reproduced their outputs. Invalid witness, incomplete verification and budget controls held. All five regressions passed. [Results and replay](V5_RECONCILIATION.md#h4a-bounded-refinement-comparison)
