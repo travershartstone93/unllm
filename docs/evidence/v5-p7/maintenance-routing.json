@@ -1,0 +1,80 @@
+{
+  "milestone": "V5 H5 P7 maintenance routing",
+  "amendment_revision": "f96d8647695d8e880ae24eedb0ec38a965dd1db9",
+  "routing_implementation": {
+    "revision": "8528f3693e3c14b685bc2dcf5d386cca53bd57a6",
+    "author": "Codex",
+    "attribution": "Routing implementation only. The first public patch came from the native compiler diagnostic.",
+    "ordinary_entry": "unllm --engine symbolic --code cpp --spec INPUT --json"
+  },
+  "run_relative_to_corpus": "experiments/v5-p7-routing-80hwlNBS",
+  "evidence_manifest": "routing-evidence.sha256",
+  "evidence_manifest_sha256": "8cfd62949fece0623fbe021ba45e0cb0a4250ae179c5a067e95ff4b102b6c288",
+  "replay": "command-protocol.md",
+  "builder_sha256": {
+    "cli": "60b1e6c9dea1d1b62dbe8ab950423536d3a31b16c03fa3783e53a4b4a39239d4",
+    "symbolic_worker": "7ffc9cc4e43525eb78f382fab9c108e50d0fc53c8cb11b115692115e928cd2ba",
+    "logic_worker": "fd4fa25f543f9e425ae85ab6c442ecccc13564328f11527ddab97cbdde8de78c",
+    "archived_binary_manifest": "d827f459fe0afa5c559c3b4cbecd2b3d2e6b0e9becf96c8c573fbddee9004983",
+    "toolchain_manifest": "6999d3e345b3f6fa50cdca831b8cdba88e3d6c81c16e1a54d2935a08895ccdc0"
+  },
+  "catalog": {
+    "old_manifest_sha256": "e4564e3079f0b32b3379a411b170ce9af61ec80ab7938b6a974e724abd538328",
+    "bundle_files_verified": 1149,
+    "components_metadata_sha256": "f14c61091c24860f5d5b916324afa6294358d72655dc5897e46c235dfa83c5c2",
+    "component_documents_searched": 84,
+    "query_method": "Exact normalized term overlap on component IDs, descriptions and outputs. This evidence establishes actual lookup only."
+  },
+  "public_development_control": {
+    "seeded": true,
+    "base_commit": "5a0dbe745163d684beeb981f58602252af078ef2",
+    "task_sha256": "429d74fe65d810103d736290828f6f585ea6d93434eb1bef1853a121b64fc70e",
+    "inspected_source": "tools/unllm_main.cpp",
+    "inspected_sha256": "a8d00792f3cd1f06105841a790b11ab5ad9f8e4a7ef6df423c0e1a7ffa3742b7",
+    "lookup_anchor": "std::string socket_path()",
+    "first_diff_sha256": "cb76769d2604e6b1398b9f3fa4d6906cf8c3cf526878fe334133b8df2413b434",
+    "repeat_diff_identical": true,
+    "authored_by_runtime_model_or_human": false,
+    "normal_build": "Passed in a separate candidate checkout with an unmodified first submission.",
+    "protected_ctest": {"passed": 2, "total": 2},
+    "independent_runtime": {"passed": 6, "total": 6},
+    "independent_faulty_control": {"passed": 3, "total": 6, "rejected": true},
+    "independent_report_sha256": "177ccb005feaec3a962761158fed698276aa35bc9b88916b92b47ea1a6c992d4",
+    "independent_gpt_review": {
+      "rounds": 1,
+      "merge_blockers": 0,
+      "reviewed_exact_first_patch": true,
+      "basis": "Applied in memory to the seeded Git blob, recovered the pristine source, and checked shared socket path behavior and error handling.",
+      "reviewer_code_contribution": false
+    },
+    "runtime_model_calls": 0,
+    "general_p7_issue_credit": 0
+  },
+  "routing_regressions": {
+    "existing_ctest": {"passed": 3, "total": 3},
+    "negative_controls_with_no_diff": ["wrong base", "wrong catalog manifest", "dirty checkout", "source anchor absent"]
+  },
+  "frozen_h4_task": {
+    "original_receipt": "pre-expansion.json",
+    "original_mergeable": {"passed": 0, "assigned": 1},
+    "original_blocker": "Structured maintenance input reached the application decoder.",
+    "rerun_base_commit": "003d16f0378ced1e850ee48650d3ecdd66f122d5",
+    "rerun_task_sha256": "0e1f6cd599f99ab92684f7d244c82a82b0eaec6f21548fb21d362b1760a3de19",
+    "rerun_reply_sha256": "6deff8928907cee89fd95d9e1157215d6264f0b35768c5312168e0ea2835c80c",
+    "rerun_trace_sha256": "3f505251132a1a9459c783d7088e538ea7ae384ef9c7336f53a3a8e4cafeb2ff",
+    "rerun_source": "experiments/boilerplate/stress/v5/dashboard_trial.cpp",
+    "rerun_source_sha256": "fbbf704a9a4d778221d8e3212167a1577ff62eca6b0c16942f215c3454f2cb1f",
+    "rerun_lookup_anchor": "unllm.simulated-dashboard-goal/1",
+    "rerun_catalog_lookup_completed": true,
+    "rerun_first_blocking_stage": "missing_semantic_patch_constructor",
+    "rerun_patch_count": 0,
+    "rerun_build_count": 0,
+    "rerun_actual_review_rounds": 0,
+    "rerun_mergeable": {"passed": 0, "assigned": 1},
+    "rerun_runtime_model_calls": 0
+  },
+  "matched_h6": {
+    "state": "No promoted expanded arm. Active catalog still matches the pinned old manifest.",
+    "protocol": "For each issue hold task, base commit, routing-capable builder, toolchain, deadline, review budget and checks fixed across old and promoted expanded catalogs. Count refusals and failed patches in the denominator. Pair the frozen H4 issue and a separately selected unseen issue."
+  }
+}

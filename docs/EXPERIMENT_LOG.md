@@ -1204,3 +1204,7 @@ The guided C++ runner automatically confirmed a public counterexample and improv
 ### V5 H4c cumulative-square synthesis freeze
 
 The pinned file providers passed three byte-length control checks. Among 108 registered bindings, the integer sequence has only an exit to the JSON writer. The row running total is unreachable from the pinned text input. Stock arithmetic search exhausted 2,020 visits on eight cumulative-square examples and found the existing plain prefix-sum control in 129 visits. All four regressions passed. The independent reference passed all 47 private checks, and the suite rejected all seven faulty controls. [Results and replay](V5_RECONCILIATION.md#h4c-missing-computation-freeze)
+
+### V5 H5 P7 maintenance routing and old-catalog rerun
+
+The ordinary CLI found the public seeded source fault, searched the pinned 84-component view and emitted the same native compiler repair twice. The first diff passed the normal build, both protected CTests, six independent runtime probes and GPT review. The buildable faulty control failed three probes. The separate rerun of the original dashboard issue reached source inspection and lookup but could not construct a behavioral patch. Both the original and the rerun scored 0/1. The active catalog still has the old pin, so H6 has no promoted pair. [Evidence and replay](V5_RECONCILIATION.md#h5-p7-maintenance-routing-and-old-catalog-rerun)
