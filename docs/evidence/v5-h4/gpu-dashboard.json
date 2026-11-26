@@ -1,0 +1,96 @@
+{
+  "milestone": "V5 H4 Stage 3",
+  "slice": "Live Qt CPU, memory and NVIDIA temperature dashboard",
+  "implementation": "722b185e497f9690ac9160a889faaa0bf185dd18",
+  "run_relative_to_corpus": "experiments/v5-h4-gpu-dashboard-pXRlriGu",
+  "goal_sha256": "e728efc76f46049de5258b17aaf0113f5083dc7f50b2e060e45156f3fda2a737",
+  "oracle_sha256": "f0ad468c25f2b0aeecbf2ec7057927b2c2c715da16da075e8f26ef6d6c2ccfc9",
+  "procfs_capture_sha256": "39352fbeb8f6319d3923c179b4a835c33311155e5038ab97214840d649f88b21",
+  "nvidia_capture_sha256": "8956e0b4b25b82d4db36ae5a251704eb244253210f77c92164c722664a1fa3eb",
+  "program_sha256": "46bc836075a80b291403d2689a642578173799991400116292d6c6e85b410f87",
+  "results": {
+    "frozen_controls_passed": 3,
+    "frozen_gpu_observations_passed": 7,
+    "frozen_history_millicelsius": [
+      48750,
+      50000,
+      50010
+    ],
+    "live_millicelsius": [
+      49750,
+      49840,
+      49940,
+      50000,
+      50160,
+      50060,
+      49970
+    ],
+    "all_three_live_graphs_rendered": true,
+    "cancel": {
+      "cpu_sampling_ticks": 4,
+      "requests_started": 1,
+      "gpu_completions": 0,
+      "busy_after_close": false
+    },
+    "buildable_defects_detected": [
+      "dropped-gpu-display",
+      "abandoned-gpu-query"
+    ],
+    "malformed_uuid_exit": 2,
+    "repeated_manifest_binary_and_offline_receipt_identical": true,
+    "protected_linux_and_simulated_receipts_identical": true,
+    "targeted_regressions_passed": 7,
+    "runtime_model_calls": 0
+  },
+  "evidence_indexes": {
+    "files": {
+      "name": "evidence.sha256",
+      "sha256": "f5d545be04fb51e5c1ae2fac15102f1e652f834be5b5b4371b9f4c51bdcb137a"
+    },
+    "trial": {
+      "name": "first/receipt.json",
+      "sha256": "53c4eaa06d52016c394c21ce3a8cb2a7b154e2125aecbaa42aae53d792ae7383"
+    },
+    "repeat": {
+      "name": "repeat/receipt.json",
+      "sha256": "53c4eaa06d52016c394c21ce3a8cb2a7b154e2125aecbaa42aae53d792ae7383"
+    },
+    "build": {
+      "name": "first/dashboard/manifest.json",
+      "sha256": "953442b99160bb7ee0da7c3557cd86bd52cf7bf12c25ce1b75c392589434e244"
+    },
+    "live": {
+      "name": "first/live/receipt.json",
+      "sha256": "a551e44919baefca6ac2b69e710a3cc25dbee9590add65736b285936288f1def"
+    },
+    "live_trace": {
+      "name": "first/live/observed.json",
+      "sha256": "d05f01845200c0692b9d777663a34ceae27931b28f296afcf2e5bb69aa8327cf"
+    },
+    "cancel_trace": {
+      "name": "first/cancel/observed.json",
+      "sha256": "c7c026edc320114ef0b0b5a2bb46679a92002d6488d5a38f22e4e12d2ed68c97"
+    },
+    "implementation": {
+      "name": "implementation.sha256",
+      "sha256": "0dcfbb2de47aef3bb74c505c37620ae11de98259374ff10894365e5ba748812f"
+    },
+    "regressions": {
+      "name": "ctest.log",
+      "sha256": "758b564c0d48833a0cc9db50c704928d95a81d7b3554e07a94506d9d5fb2eaf6"
+    },
+    "protected_linux": {
+      "name": "protected-linux/receipt.json",
+      "sha256": "64d83eaffda22f30535500d0d15a402df5dc87821567456479bd998331b75a84"
+    },
+    "protected_simulated": {
+      "name": "protected-simulated/receipt.json",
+      "sha256": "8057b02ee6725650f035ec9634b570231b7b93e170f31054c4b5382c22b0f515"
+    },
+    "invalid_uuid": {
+      "name": "malformed-uuid.log",
+      "sha256": "8324d51457f2553b371bd3fd38fe49b242c28219a4944b2f7ac9c1757a1e4ac6"
+    }
+  },
+  "scope": "Admitted typed goal through the H4 C++ emission trial. Local procfs and one operator-selected NVIDIA device through nvidia-smi, verified with Qt offscreen. Development fixtures and live checks, with ordinary English intake and verified application revision evaluated separately."
+}

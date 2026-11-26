@@ -1148,3 +1148,7 @@ The generated Qt dashboard picked up live CPU and memory readings after CPU warm
 ### V5 H4 Stage 3 NVIDIA temperature source
 
 The asynchronous C++ reader passed 19 decoding cases, nine process observations and a separately scored pre-implementation capture. It returned three live readings on the local NVIDIA GPU. The offline receipt matched on repeat, the existing Linux dashboard receipt reproduced and all seven targeted regressions passed. The next slice connects the source to the dashboard. [Results and replay](V5_RECONCILIATION.md#h4-stage-3-nvidia-temperature-qualification)
+
+### V5 H4 Stage 3 three live metric graphs
+
+The emitted dashboard rendered CPU, memory and GPU temperature with seven live GPU readings. Three frozen probes verified the GPU history and failure states, no device selected, and close during a slow query. The oracle caught both buildable defects. The repeat build matched, both earlier dashboard receipts reproduced and all seven targeted regressions passed. [Results and replay](V5_RECONCILIATION.md#h4-stage-3-live-gpu-temperature-graph)
