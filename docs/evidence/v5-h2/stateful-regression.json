@@ -1,0 +1,22 @@
+{
+  "raw_run": "v5-h2-state-nAFpwSD7",
+  "pre_existing_suite": {
+    "passed": 44,
+    "total": 44,
+    "log": "protected.log",
+    "log_sha256": "03241898c2e9f8cd5a33d52b9cdaa827af6603b68dcbe63c9c10261fb4113158"
+  },
+  "targeted": {
+    "passed": 2,
+    "total": 2,
+    "tests": [
+      "v5_bounded_composition",
+      "v5_stateful_composition"
+    ],
+    "log": "targeted.log",
+    "log_sha256": "49c018df68ba87e8429cfa3dbd0ba73c71fbea616c521b414efa48049e0bf74b"
+  },
+  "distinct_tests_passed": 45,
+  "duplicate_binaries_released": 4,
+  "duplicate_hash_list_sha256": "8d2c786ea3899482896ad7db009da96073328af4ddd78cbf8631eaf9635b0f24"
+}

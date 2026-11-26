@@ -29,7 +29,7 @@ V5 governs both checkouts. The old grounded plan supplies regressions, discovere
 1. **H0/H1.** Keep the report baseline isolated. The first transfer below exercises staged compact lookup from the main project with typed ports, a required evidence-backed property, a missing-property control and a mismatched generation. Reuse the miner's schemas and existing planner/emitters.
 2. **H1, Track A.** The miner owns the approved registry-to-job pilot, scheduler recovery, broader qualification, and the H1a/H1b enrichment ledger. Main verifies the contract-to-provider join and independent transfer. Production activation needs its own review.
 3. **H5a/H5b foundation, Track B.** Freeze the general goal validator and guided decision interface on development families. Compare formal input, assisted interpretation and unaided fresh English separately. Track D shares the goal interface for future project revisions. Track E owns held-out scoring and oracle negatives.
-4. H2 has passed its first fixed-goal completion gate on two held-out stateless sequence combinations. Its next construction transfer is a subsystem with conditional behavior and distinct state owners. Keep H5a goal fidelity and H1b qualification running alongside that work. No I1–I5 checkpoint is claimed by this reconciliation. [H2 evidence](#h2-fixed-goal-composition-pilot) · [Milestone schedule and exit gates](UNLLM_MASTER_PLAN_V5.md#8-implementation-milestones-and-exit-criteria)
+4. H2 has exercised programs that transform text and programs that maintain queue state across events. The next H2 construction case should require two cooperating components, with an initially plausible binding that cannot satisfy a prerequisite and a second binding that can. Keep the existing fixed-goal and physical-plan controls. H5a goal fidelity and H1b qualification continue in parallel. [Text program results](#h2-fixed-goal-composition-pilot) · [Stateful program results](#h2-conditional-calls-and-state-ownership) · [V5 exit gates](UNLLM_MASTER_PLAN_V5.md#8-implementation-milestones-and-exit-criteria)
 
 ### H1 consumer result
 
@@ -218,7 +218,7 @@ The pilot admits bounded examples over printable ASCII records. A pinned SQLite 
 
 In the retrieval comparison, the archived BM25 card picker exposed a complete solution for 0/5 goals. Adding the top three enriched Tantivy results also exposed a complete solution for 0/5. An independent goal-level search phrase was supplied only to those retrieval comparisons. We recorded the installed minimum-match setting and repeated with any-term matching for full sentences. With all eligible typed transformations supplied by SQLite, 5/5 succeeded. Adding backward route checks in Soufflé or native code also gave 5/5. Both ruled out all complete routes when either required file adapter was removed. The pilot found no incremental delivery gain from Soufflé over native traversal. This package has no approved sequence recipe view for the R4 comparison. [Per-arm evidence and controls](evidence/v5-h2/fixed-sequences.json)
 
-Removing the required byte-reversal operation prevented construction for the corresponding goal. A separate sorted-distinct goal still worked after removal of the global duplicate remover. The planner could sort first and then collapse adjacent runs. The wrong-order and wrong-meaning supplied plans were rejected when their compiled outputs failed public examples. An altered SQLite projection which silently omitted a qualified competitor was also rejected. The established two-object FIFO control reproduced its earlier executable and all 26 observations twice. The H2 search itself accepts stateless sequence goals. Conditional behavior, state ownership in newly discovered plans, larger search spaces and fresh English remain separate transfer gates.
+Removing the required byte-reversal operation prevented construction for the corresponding goal. A separate sorted-distinct goal still worked after removal of the global duplicate remover. The planner could sort first and then collapse adjacent runs. The wrong-order and wrong-meaning supplied plans were rejected when their compiled outputs failed public examples. An altered SQLite projection which silently omitted a qualified competitor was also rejected. The established two-object FIFO control reproduced its earlier executable and all 26 observations twice. This experiment used stateless sequence goals. The stateful transfer below extends the measured domain. Larger search spaces and fresh English remain separate gates.
 
 **Replay.** From the main checkout, use the corpus directory containing the frozen public manifests. Use a new output directory for each command. The default search needs neither a supplied plan nor the retrieval phrase directory.
 
@@ -234,3 +234,39 @@ build/native/v5-compose-lines search "$pkg" "$pin" "$goals/development/g-e3ec412
 ```
 
 The original raw directory is `$CORPUS_ROOT/experiments/v5-h2-composition-0Zri4Epn`. Its checkpoint records the builder, emitter, catalog, protocol and evaluator manifest before access to the held-out goals. A successful explicit build writes `program`; `decision.json` records the goal and catalog hashes, search bounds, candidates tried, chosen order and compiled checks.
+
+### H2 conditional calls and state ownership
+
+A compiled C++ program accepted a job named `backup` into both an east queue and a west queue. When the east queue was paused, a claim there returned empty and the west queue delivered its job. Resuming the east queue then returned its original job. The builder discovered which state belonged to each owner and which action needed a guard from typed event signatures and observable examples. The earlier text-composition experiment could express neither of those choices.
+
+The queue implementation comes from the existing staged class contract, SQLite class lookup and ordinary header emitter. The new C++ search tries qualified methods with compatible signatures, per-owner or shared storage, and conditional calls. An event that fails its guard skips the method invocation. The selected policy compiles to a standalone C++ file processor. A generative model and a supplied wiring plan are unnecessary on the search path. Each output includes the source, candidate counts and the exact catalog and executable digests.
+
+| Independently authored goal | Program from fixed examples | Private event sequences |
+|---|---|---:|
+| Development, separate queues and separate flags | Built directly | 42/42 |
+| Development, separate queues and shared flag | Requested clarification. Built after one yes/no answer. | 0 executed before clarification, 42/42 after |
+| Held-out, shared queue and separate flags | Built directly | 42/42 |
+| Deliberately underdetermined goal | Withheld. Remaining programs disagreed on the evaluator's private witness. | Correct refusal |
+
+The fixed submission delivered 2/3 positive goals and passed all 84 hidden sequences executed. Adding the one guided delivery brought coverage to 3/3 and 126/126. Independently supplied physical plans produced three byte-identical executables. Twelve incorrect implementations failed private checks, including ones that removed a job while reporting that its queue was paused. The evaluator independently enumerated all 3,888 policies and reproduced every survivor count. It shared the host account with the builder. An evaluator checker produced a core dump after submission while processing public data, before opening private fixtures or references. Its corrected rerun agreed with the native results. [Independent score and custody](evidence/v5-h2/stateful-independent-score.json) · [45 passing regression tests](evidence/v5-h2/stateful-regression.json)
+
+**What changed during development.** The first reader rejected a valid empty event trace. The corrected reader accepts it. One development goal allowed two programs under the builder's 3,888 possible policies. The evaluator's original 1,944 policies assigned distinct methods to the two value-taking events. The builder also permits method reuse. Given a fresh receiver, a two-event question distinguished a guarded cancellation from a second insertion. The evaluator supplied only the final `false` observation after the original submissions had been frozen. The guided result is scored separately. The deliberately underdetermined control retained 16 policies and produced a question.
+
+Removing the sole qualified collection stopped construction. A forced shared queue failed the compiled public replay. A partial search with one surviving hypothesis also withheld delivery. Unknown events, bad value types and an embedded NUL in a receiver left a pre-existing destination intact. All four original decisions, both questions, the guided decision and the three delivered binaries reproduced byte for byte. The search accepts five events over bounded strings, with one collection and one boolean state. This experiment measures construction from fixed goals. General English intake, selecting among multiple stateful providers, concurrency and persistent storage need separate evidence. [Main receipts](evidence/v5-h2/stateful-construction.json)
+
+**Replay.** From the main checkout, set `CORPUS_ROOT` to the external corpus. The goal file contains the signatures and public observations. Each command requires a fresh output directory.
+
+```sh
+cmake --build build --target v5-compose-state v5-state-checks
+ctest --test-dir build -R '^v5_stateful_composition$' --output-on-failure
+pkg="$CORPUS_ROOT/experiments/brick-miner/v5-queue-XXtVEvtF/stage/package"
+pin=d352c5d8330ba8db3a4331093009fb0225880921444f100d40620e71773e7d8e
+public="$CORPUS_ROOT/experiments/v5-h2-state-public-s-bfbb3e9651d55b6ac64f8fa8"
+run=$(mktemp -d "$CORPUS_ROOT/experiments/h2-state-replay-XXXXXXXX")
+runtime_pin=$(build/native/v5-compose-state prepare "$pkg" "$pin" "$run/runtime")
+goal="$public/development/g-5c26aee37b5ebe2be1.json"
+build/native/v5-compose-state search "$run/runtime" "$runtime_pin" "$goal" "$run/build"
+"$run/build/program" events.json results.json
+```
+
+For an ambiguous goal the decision includes a question digest. To supply a clarification, run the same search in a new directory with `--answer reply.json`. The reply carries the exact `question_sha256` and one JSON `answer` for the final event. The original run, goal and examples remain independently replayable. Raw receipts live in `$CORPUS_ROOT/experiments/v5-h2-state-nAFpwSD7`.

@@ -1,0 +1,149 @@
+{
+  "split_id": "s-bfbb3e9651d55b6ac64f8fa8",
+  "scored_utc": "2026-11-26T04:23:16+00:00",
+  "pins": {
+    "main_commit_reported": "ea2ca45",
+    "native_builder_sha256": "f0224b7150a5891b9e4fc391b694f5bb150eddf365ffaa5d75e60ef3eb3ea051",
+    "runtime": "f5778b4c466f94027166e79792cc0ff7de4bf8398e38aee98a3d9aa6a98a1c0d",
+    "construction_freeze_sha256": "895f721465ab0b47de704c732fe6a9c80d9b415adc182b2012444b392cbfdfe8",
+    "fixed_submission_sha256": "5ed327f1cfaa3ac288321191c4b9e9055682bcc55d9f0b6447651390f75b3481",
+    "guided_submission_sha256": "a6f4cd6fc6508e59ec8e5637d3810d4dcf51775058e8efa0e6b8f3b8f6c1bb54",
+    "public_goal_manifest_sha256": "48709550be35c4ba013528a2a80c14bacb0e4269ff4fab22381ab96c60188e50",
+    "private_archive_sha256": "4505676e4515088585a928ddb14e1383a75bb3d5a8cb2aabed0573d6b4abd581",
+    "physical_reference_commitment_sha256": "17f26bcfe151f28b018958689bb347fb809a8d08d56029d627595eb43d6cd08d",
+    "question_sha256": "8af6117a97d26fe1e858462f4755520d9ffb460c9053a3f2e4202ca748c42f08",
+    "guided_return_sha256": "2c05c8938f6af4cef7f234083bda28b56f76133c10989069e0753f2471342dd4",
+    "independent_expanded_checker_source_sha256": "999aa9409da31020ff99eb930a03481f99131d9bd24aad7c9b2f3d7c0056d653",
+    "independent_expanded_results_sha256": "1c12fcb8c71f4139983418b6bc3f0550df7270d11466d2fc82d12cb482f46bc8"
+  },
+  "goals": [
+    {
+      "goal_id": "g-5c26aee37b5ebe2be1",
+      "role": "development",
+      "hidden_traces": 42,
+      "fixed": {
+        "status": "built",
+        "decision_sha256": "231f9fdccf04093a36c125197f8f49a8bb1a618f623d63ba8c2534731af2193d",
+        "emitted": true,
+        "passed": 42,
+        "executed": 42,
+        "binary_sha256": "49b1e6a4a377d7e3dd18bcd936edad548936325e4fc2cfcefcef8be0d305662e",
+        "identical_to_supplied_binary": true
+      },
+      "matching_expanded_policies_before_guidance": 1,
+      "supplied_physical": {
+        "passed": 42,
+        "executed": 42,
+        "binary_sha256": "49b1e6a4a377d7e3dd18bcd936edad548936325e4fc2cfcefcef8be0d305662e"
+      },
+      "reference_audit": {
+        "independent_direct_passed": 42,
+        "descriptor_interpreter_passed": 42,
+        "hidden_traces_rejecting_each_seeded_error": {
+          "wrong_collection_owner_scope": 40,
+          "wrong_flag_owner_scope": 30,
+          "wrong_claim_condition": 37,
+          "destructive_skipped_claim": 16
+        }
+      }
+    },
+    {
+      "goal_id": "g-b827755cbf3002401f",
+      "role": "development",
+      "hidden_traces": 42,
+      "fixed": {
+        "status": "ambiguous",
+        "decision_sha256": "362a2051f963cdf28c1e83334b21d680ec9c4b21015f04cf21674e2ea77221ad",
+        "emitted": false,
+        "executed": 0,
+        "goal_solved": false
+      },
+      "matching_expanded_policies_before_guidance": 2,
+      "supplied_physical": {
+        "passed": 42,
+        "executed": 42,
+        "binary_sha256": "cdf9ddcffbdc04779c290ba39c813304ffc3472054d00a5854308c41a1079fe5"
+      },
+      "reference_audit": {
+        "independent_direct_passed": 42,
+        "descriptor_interpreter_passed": 42,
+        "hidden_traces_rejecting_each_seeded_error": {
+          "wrong_collection_owner_scope": 35,
+          "wrong_flag_owner_scope": 37,
+          "wrong_claim_condition": 31,
+          "destructive_skipped_claim": 11
+        }
+      },
+      "guided": {
+        "single_final_result_query": true,
+        "query_distinct_public_survivor_predictions": 2,
+        "matching_expanded_policies_after_reply": 1,
+        "passed": 42,
+        "executed": 42,
+        "binary_sha256": "cdf9ddcffbdc04779c290ba39c813304ffc3472054d00a5854308c41a1079fe5",
+        "decision_sha256": "cf164ab73331e417a341160874dfd772d8f799e16edad891a377ecbbe19ac7f9",
+        "identical_to_supplied_binary": true
+      }
+    },
+    {
+      "goal_id": "g-2a70c5c72a80696e1c",
+      "role": "held-out",
+      "hidden_traces": 42,
+      "fixed": {
+        "status": "built",
+        "decision_sha256": "a4924dea2ba5a785caaff60992c0fc5c115e33ee908c99632f07186fa4439b64",
+        "emitted": true,
+        "passed": 42,
+        "executed": 42,
+        "binary_sha256": "84b2ead6be26afcd90f152db5fb43fb3b28072e34cf70a1d7c11a652a377e77c",
+        "identical_to_supplied_binary": true
+      },
+      "matching_expanded_policies_before_guidance": 1,
+      "supplied_physical": {
+        "passed": 42,
+        "executed": 42,
+        "binary_sha256": "84b2ead6be26afcd90f152db5fb43fb3b28072e34cf70a1d7c11a652a377e77c"
+      },
+      "reference_audit": {
+        "independent_direct_passed": 42,
+        "descriptor_interpreter_passed": 42,
+        "hidden_traces_rejecting_each_seeded_error": {
+          "wrong_collection_owner_scope": 39,
+          "wrong_flag_owner_scope": 36,
+          "wrong_claim_condition": 40,
+          "destructive_skipped_claim": 26
+        }
+      }
+    }
+  ],
+  "underdetermined_control": {
+    "goal_id": "g-4efe31e518cf78efd9",
+    "correct_ambiguity_refusal": true,
+    "candidate_emitted": false,
+    "decision_sha256": "944beca756aef9e1f307347da3197bc9148bb4ef6f0d554338b19f4a42ff7d84",
+    "matching_expanded_policies": 16,
+    "distinct_outputs_on_preregistered_private_witness": 2
+  },
+  "summary": {
+    "fixed_positive_goals_solved": 2,
+    "fixed_positive_goals_total": 3,
+    "fixed_positive_abstentions": 1,
+    "fixed_hidden_traces_passed": 84,
+    "fixed_hidden_traces_executed": 84,
+    "hidden_traces_available_for_positive_goals": 126,
+    "guided_previously_abstained_goal_passed": 42,
+    "guided_previously_abstained_goal_executed": 42,
+    "fixed_plus_one_guided_result_solved": 3,
+    "fixed_plus_one_guided_result_hidden_passed": 126,
+    "supplied_physical_hidden_passed": 126,
+    "supplied_physical_hidden_executed": 126,
+    "supplied_physical_goals_solved": 3,
+    "fresh_state_guided_questions": 1,
+    "correct_negative_refusals": 1,
+    "native_correct_controls_accepting_all_private_traces": 6,
+    "native_seeded_incorrect_controls_rejected": 12,
+    "seeded_incorrect_controls_total": 12
+  },
+  "interpretation": "The frozen evaluation family allowed a permutation of the two value methods (1944 descriptors). Native search also permits method reuse (3888 descriptors). After checkpoint a separate independent finite enumerator reproduced all four native survivor counts in that larger class. The one guided reply distinguishes the two original survivors on that positive goal. The fixed submission retains its abstention. Every score measures this frozen finite suite.",
+  "custody": "Separate evaluator agent within the same session and OS account. Submitted binaries ran in isolated filesystem/network namespaces with one input/work directory. Private expected outputs and other cases were excluded. The trusted physical builder received one frozen plan and one public goal per build. Same-principal access and privileged host/session infrastructure limit confidentiality. During post-submission public-frontier checking, the host recorded one system core dump from an unsuccessful checker run before it opened any hidden witness, hidden traces or physical reference file. The old failure point was reproduced with core dumps disabled. The corrected checker ran successfully. External human review and separately administered custody are unverified."
+}

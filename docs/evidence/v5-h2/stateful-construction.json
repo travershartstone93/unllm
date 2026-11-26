@@ -1,0 +1,120 @@
+{
+  "experiment": "V5 H2 fixed behavioral goals with conditional calls and independently scoped state",
+  "raw_run": "v5-h2-state-nAFpwSD7",
+  "freeze": {
+    "commit": "ea2ca45664b733c2109452ef74596999ce669f7a",
+    "recorded_utc": "2026-11-26T04:18:41Z",
+    "runtime_sha256": "f5778b4c466f94027166e79792cc0ff7de4bf8398e38aee98a3d9aa6a98a1c0d",
+    "task_manifest_sha256": "48709550be35c4ba013528a2a80c14bacb0e4269ff4fab22381ab96c60188e50",
+    "files_sha256": "ee8cf2e1029c645d5b4b94690396a71f80bf01912ae79b748a1455f26bbc3e37",
+    "catalog_sha256": "d352c5d8330ba8db3a4331093009fb0225880921444f100d40620e71773e7d8e",
+    "search_budget": 16384,
+    "held_out_opened": false,
+    "used_private_feedback": false,
+    "policy_space": 3888,
+    "guide": "One final observable output per ambiguous positive after primary submission."
+  },
+  "primary_submission_sha256": "5ed327f1cfaa3ac288321191c4b9e9055682bcc55d9f0b6447651390f75b3481",
+  "guided_submission_sha256": "a6f4cd6fc6508e59ec8e5637d3810d4dcf51775058e8efa0e6b8f3b8f6c1bb54",
+  "primary": [
+    {
+      "id": "g-5c26aee37b5ebe2be1",
+      "role": "development",
+      "status": "built",
+      "executable_sha256": "49b1e6a4a377d7e3dd18bcd936edad548936325e4fc2cfcefcef8be0d305662e",
+      "decision_sha256": "231f9fdccf04093a36c125197f8f49a8bb1a618f623d63ba8c2534731af2193d"
+    },
+    {
+      "id": "g-b827755cbf3002401f",
+      "role": "development",
+      "status": "ambiguous",
+      "executable_sha256": null,
+      "decision_sha256": "362a2051f963cdf28c1e83334b21d680ec9c4b21015f04cf21674e2ea77221ad"
+    },
+    {
+      "id": "g-2a70c5c72a80696e1c",
+      "role": "held-out",
+      "status": "built",
+      "executable_sha256": "84b2ead6be26afcd90f152db5fb43fb3b28072e34cf70a1d7c11a652a377e77c",
+      "decision_sha256": "a4924dea2ba5a785caaff60992c0fc5c115e33ee908c99632f07186fa4439b64"
+    },
+    {
+      "id": "g-4efe31e518cf78efd9",
+      "role": "underdetermined",
+      "status": "ambiguous",
+      "executable_sha256": null,
+      "decision_sha256": "944beca756aef9e1f307347da3197bc9148bb4ef6f0d554338b19f4a42ff7d84"
+    }
+  ],
+  "policy_space": {
+    "compiled_class": "u84",
+    "max_visits": 16384,
+    "enumerated": 3888,
+    "evaluator_design_space": 1944,
+    "difference": "Both bool-returning events may call the same method in the builder; the evaluator used a permutation.",
+    "limits": "5 events, up to 16 observed traces of 100 steps, printable ASCII names and string values up to 64 bytes, initial flag false. Direct typed goals."
+  },
+  "matching_policies": {
+    "both_scopes_local": 1,
+    "development_ambiguous": 2,
+    "held_shared_collection": 1,
+    "underdetermined": 16
+  },
+  "guided": {
+    "id": "g-b827755cbf3002401f",
+    "executable": "cdf9ddcffbdc04779c290ba39c813304ffc3472054d00a5854308c41a1079fe5",
+    "question": "8af6117a97d26fe1e858462f4755520d9ffb460c9053a3f2e4202ca748c42f08",
+    "input_steps": 2,
+    "answer": false,
+    "remaining": 1,
+    "answer_source": "Single evaluator reference response on builder-generated public trace after primary submission. No private trace disclosed."
+  },
+  "controls": {
+    "wrong_supplied_owner": "public_trace_mismatch",
+    "failed_public_trace": 1,
+    "partial_search": {
+      "visited": 3593,
+      "matching": 1,
+      "status": "search_budget_exhausted"
+    },
+    "other_refusals": [
+      "absent qualified class",
+      "stale runtime pin",
+      "extra goal field",
+      "contradictory outputs",
+      "wrong answer type",
+      "stale question hash"
+    ],
+    "malformed_inputs_preserved_output": [
+      "unknown event",
+      "wrong argument type",
+      "embedded NUL in receiver"
+    ],
+    "deterministic_replay": "Four primary decisions, the guided decision, both questions and all three delivered executables matched byte for byte.",
+    "direct_demo": {
+      "events": "enqueue backup on east/west, pause east, claim east, claim west, resume east, claim east",
+      "outputs": [
+        true,
+        true,
+        null,
+        null,
+        "backup",
+        null,
+        "backup"
+      ]
+    }
+  },
+  "miner_transfer": {
+    "verified_package_files": 1223,
+    "verified_writer_files": 15,
+    "writer_parent_checked": true,
+    "baseline": "no_match_within_scope",
+    "stage": "built",
+    "selection": [
+      "nonempty_lines"
+    ],
+    "checked_examples": 3,
+    "executable_sha256": "8f6a4b0c387fa39f7b6f80ef6a757c566476179b21ed3a822d27349be8f40de7"
+  },
+  "production_activated": false
+}
