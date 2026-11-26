@@ -284,12 +284,18 @@ bool run_controls(const fs::path &work, const std::vector<Scenario> &cases,
 } // namespace
 
 int main(int argc, char **argv) try {
-  const bool external = argc == 5 && std::string_view(argv[1]) == "--verify";
-  check(argc == 3 || external, "Usage: v5-tiling-oracle ORACLE_SHA NEW_DIR or "
-                               "--verify ORACLE_SHA PROGRAM NEW_DIR");
-  const std::string pin = argv[external ? 2 : 1];
-  const auto cases = scenarios(pinned_json(domain / "oracle.json", pin));
-  const auto work = fs::absolute(argv[external ? 4 : 2]);
+  const bool custom = argc == 6 && std::string_view(argv[1]) == "--verify-from";
+  const bool external =
+      custom || (argc == 5 && std::string_view(argv[1]) == "--verify");
+  check(argc == 3 || external,
+        "Usage: v5-tiling-oracle ORACLE_SHA NEW_DIR or "
+        "--verify ORACLE_SHA PROGRAM NEW_DIR or "
+        "--verify-from ORACLE_FILE ORACLE_SHA PROGRAM NEW_DIR");
+  const int pin_arg = custom ? 3 : external ? 2 : 1;
+  const std::string pin = argv[pin_arg];
+  const auto oracle = custom ? fs::canonical(argv[2]) : domain / "oracle.json";
+  const auto cases = scenarios(pinned_json(oracle, pin));
+  const auto work = fs::absolute(argv[argc - 1]);
   check(fs::create_directory(work), "Use a fresh tiling trial directory");
   auto receipt = Json::object();
   receipt.set("schema", Json::string("unllm.tiling-oracle-result/1"));
@@ -303,7 +309,7 @@ int main(int argc, char **argv) try {
   bool pass = false;
   if (external) {
     const auto executable = work / "candidate";
-    fs::copy_file(fs::canonical(argv[3]), executable);
+    fs::copy_file(fs::canonical(argv[pin_arg + 1]), executable);
     receipt.set("candidate_sha256",
                 Json::string(sha256(read_file(executable))));
     const auto verdicts = evaluate(executable, work / "checks", cases, false);

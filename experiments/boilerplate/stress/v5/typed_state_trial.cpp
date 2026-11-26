@@ -29,21 +29,25 @@ std::string name(const Json &value, const char *key) {
 
 struct Source {
   std::string header, driver, provider_pin;
-  bool check_shapes = false;
+  bool check_shapes = false, command_stream = false;
+  std::map<std::string, std::string> dependencies;
   std::set<std::string> obligations;
 };
 
 Source lower(const Json &plan, std::string_view shape_assertions = {},
-             std::string provider_pin = {}) {
+             std::string provider_pin = {}, const Json &protocol = {}) {
   fields_only(plan, {"header", "owner", "events"});
   Source source;
   source.header = name(plan, "header") + ".hpp";
   source.provider_pin = std::move(provider_pin);
   source.check_shapes = !shape_assertions.empty();
+  source.command_stream = !protocol.null();
   std::ostringstream body;
   body << "#include \"" << source.header << "\"\n";
   if (source.check_shapes)
     body << "#include \"record_shape.hpp\"\n" << shape_assertions;
+  if (source.command_stream)
+    body << "#include \"command_stream.hpp\"\n";
   body << "using Owner = fixture::" << name(plan, "owner")
        << ";\nconstexpr structured_state::Binding<Owner> bindings[] = {\n";
   auto events = plan["events"];
@@ -62,8 +66,15 @@ Source lower(const Json &plan, std::string_view shape_assertions = {},
          << ", fixture::" << name(event, "response")
          << ", &Owner::" << name(event, "member") << ">(\"" << id << "\"),\n";
   }
-  body << "};\nint main(int argc, char **argv) {\n"
-          "  return structured_state::run_file(argc, argv, bindings);\n}\n";
+  body << "};\n";
+  if (source.command_stream)
+    body << "int main(int argc, char **) {\n"
+            "  return structured_state::run_commands(argc, bindings, "
+            "R\"protocol("
+         << canonical(protocol) << ")protocol\");\n}\n";
+  else
+    body << "int main(int argc, char **argv) {\n"
+            "  return structured_state::run_file(argc, argv, bindings);\n}\n";
   source.driver = body.str();
   return source;
 }
@@ -73,10 +84,17 @@ Json build(const fs::path &dir, const Source &source, const Json &plan,
   auto provider = read_file(domain / source.header);
   check(source.provider_pin.empty() || sha256(provider) == source.provider_pin,
         "Provider header digest differs");
+  std::map<std::string, std::string> dependency_sources;
+  for (const auto &[path, pin] : source.dependencies) {
+    auto bytes = read_file(domain / path);
+    check(sha256(bytes) == pin, "Provider dependency digest differs: " + path);
+    dependency_sources.emplace(path, std::move(bytes));
+  }
   check(fs::create_directory(dir), "Use a fresh typed state build directory");
   fs::create_directory(dir / "unllm");
   auto files = Json::object();
   auto stage = [&](const std::string &file, const std::string &data) {
+    check(!files.contains(file), "Repeated staged source: " + file);
     save(dir / file, data);
     files.set(file, Json::string(sha256(data)));
   };
@@ -85,6 +103,10 @@ Json build(const fs::path &dir, const Source &source, const Json &plan,
   stage("wire.hpp", read_file(domain / "wire.hpp"));
   if (source.check_shapes)
     stage("record_shape.hpp", read_file(domain / "record_shape.hpp"));
+  if (source.command_stream)
+    stage("command_stream.hpp", read_file(domain / "command_stream.hpp"));
+  for (const auto &[path, data] : dependency_sources)
+    stage(path, data);
   if (swap_children) {
     const std::string anchor = "Branch{first, first + 1,";
     const auto at = provider.find(anchor);
@@ -297,6 +319,7 @@ struct EventRequirement {
 struct Resolution {
   Json decision, plan;
   std::string assertions, header_pin;
+  std::map<std::string, std::string> dependencies;
 };
 
 Resolution resolve(const Json &goal, const Json &catalog) {
@@ -324,7 +347,7 @@ Resolution resolve(const Json &goal, const Json &catalog) {
   Resolution result;
   for (const auto &provider : catalog.items()) {
     fields_only(provider, {"id", "state", "lifetime", "owner", "header",
-                           "header_sha256", "methods"});
+                           "header_sha256", "methods", "dependencies"});
     const auto id = name(provider, "id");
     check(provider_ids.insert(id).second, "Repeated provider identity");
     if (name(provider, "state") != state ||
@@ -336,6 +359,20 @@ Resolution resolve(const Json &goal, const Json &catalog) {
     check(pin.size() == 64 &&
               pin.find_first_not_of("0123456789abcdef") == pin.npos,
           "Invalid provider digest");
+    std::map<std::string, std::string> dependencies;
+    if (provider.contains("dependencies")) {
+      const auto declared = provider["dependencies"];
+      check(declared.is_object() && declared.size() <= 16,
+            "Invalid provider dependencies");
+      for (const auto &[basename, digest] : declared.members()) {
+        const auto path = identifier(basename, "dependency") + ".hpp";
+        const auto sha = digest.text();
+        check(digest.is_string() && sha.size() == 64 &&
+                  sha.find_first_not_of("0123456789abcdef") == sha.npos,
+              "Invalid provider dependency digest");
+        dependencies.emplace(path, sha);
+      }
+    }
     const auto advertised = provider["methods"];
     check(advertised.is_array() && advertised.size() <= 64,
           "Invalid provider methods");
@@ -383,6 +420,7 @@ Resolution resolve(const Json &goal, const Json &catalog) {
       result.plan.set("events", bindings);
       result.assertions = std::move(assertions);
       result.header_pin = pin;
+      result.dependencies = std::move(dependencies);
     }
   }
 
@@ -414,10 +452,17 @@ Resolution resolve(const Json &goal, const Json &catalog) {
     result.decision.set("selected", complete.at(0));
     result.decision.set("provider_header_sha256",
                         Json::string(result.header_pin));
+    if (!result.dependencies.empty()) {
+      auto pins = Json::object();
+      for (const auto &[path, pin] : result.dependencies)
+        pins.set(path, Json::string(pin));
+      result.decision.set("provider_dependencies", pins);
+    }
   } else {
     result.plan = {};
     result.assertions.clear();
     result.header_pin.clear();
+    result.dependencies.clear();
   }
   return result;
 }
@@ -599,9 +644,164 @@ int selection_trial(const Json &input, const Json &trial, const Json &oracle,
                "ownership, ambiguity and tamper controls passed.\n";
   return 0;
 }
+
+std::vector<std::string> ordered_fields(const Json &fields, const Json &shape) {
+  check(shape.is_object() && fields.is_array() && shape.size() == fields.size(),
+        "Command fields do not cover the wire record");
+  std::set<std::string> seen;
+  std::vector<std::string> order;
+  for (const auto &field : fields.items()) {
+    check(field.is_string(), "Command field name must be textual");
+    const auto key = identifier(field.text(), "command field");
+    const auto type = shape[key].text();
+    check((type == "i32" || type == "bool" || type == "text") &&
+              seen.insert(key).second,
+          "Duplicate or unsupported command field: " + key);
+    order.push_back(key);
+  }
+  return order;
+}
+
+Json command_protocol(const Json &goal, const Json &commands) {
+  auto result = Json::object();
+  const auto events = goal["events"];
+  check(commands.is_object() && commands.size() == events.size(),
+        "Command protocol must cover every event");
+  for (const auto &event : events.items()) {
+    const auto id = name(event, "event");
+    const auto command = commands[id], signature = event["signature"];
+    fields_only(command, {"arguments", "saturate", "rows"});
+    const auto request = signature["request"], response = signature["response"];
+    const auto order = ordered_fields(command["arguments"], request);
+    std::set<std::string> saturation;
+    if (command.contains("saturate")) {
+      check(command["saturate"].is_array(),
+            "Invalid command saturation fields");
+      for (const auto &key : command["saturate"].items())
+        check(key.is_string() && request[key.text()].text() == "i32" &&
+                  saturation.insert(key.text()).second,
+              "Invalid saturated integer field");
+    }
+    auto syntax = Json::object(), input = Json::array();
+    for (const auto &key : order) {
+      auto field = Json::object();
+      field.set("name", Json::string(key));
+      field.set("type", request[key]);
+      field.set("saturate", Json::boolean(saturation.contains(key)));
+      input.push(field);
+    }
+    syntax.set("input", input);
+    if (command.contains("rows")) {
+      const auto rows = command["rows"];
+      fields_only(rows, {"source", "tag", "fields"});
+      const auto source = name(rows, "source");
+      name(rows, "tag");
+      check(response.size() == 1 && response[source].is_array() &&
+                response[source].size() == 1,
+            "Command output needs a single list result");
+      const auto row_type = response[source].at(0);
+      for (const auto &key : ordered_fields(rows["fields"], row_type))
+        check(row_type[key].text() != "text",
+              "Command row fields must be numeric or Boolean");
+      syntax.set("rows", rows);
+    } else {
+      check(response.size() == 0,
+            "Command protocol discards a response record");
+    }
+    result.set(id, syntax);
+  }
+  return result;
+}
+
+Source lower_commands(const Resolution &selection, const Json &goal,
+                      const Json &commands) {
+  auto source = lower(selection.plan, selection.assertions,
+                      selection.header_pin, command_protocol(goal, commands));
+  source.dependencies = selection.dependencies;
+  return source;
+}
+
+int completion_trial(const Json &baseline, const Json &completion,
+                     const fs::path &work) {
+  fields_only(completion,
+              {"schema", "command_contract_sha256", "provider", "commands"});
+  const auto pin = required_text(completion, "command_contract_sha256");
+  check(completion["schema"].text() ==
+                "unllm.typed-tree-completion-development/1" &&
+            sha256(read_file(v5_source / "tiling/CONTRACT.md")) == pin &&
+            fs::create_directory(work),
+        "Unsupported complete tree input, contract mismatch or existing run");
+  const auto goal = baseline["tree"], commands = completion["commands"];
+  const auto original = baseline["providers"];
+  const auto absent =
+      attempt(work / "provider-absent", goal, original, "missing_operations");
+  const auto unbound = obligations_of(absent.decision);
+  check(canonical(unbound) == R"(["B3","B4","B5","B6","B7"])" &&
+            !fs::exists(work / "provider-absent/binding.json"),
+        "Predecessor changed the frozen full-goal gap");
+  auto catalog = original.clone();
+  catalog.push(completion["provider"]);
+  const auto selection = attempt(work / "tree", goal, catalog, "selected");
+  const auto tree = lower_commands(selection, goal, commands);
+  const auto parent =
+      pinned_json(v5_source / "tiling/transfer-goal.json", parent_pin);
+  std::set<std::string> expected;
+  for (const auto &behavior : parent["goal"]["behaviors"].items())
+    expected.insert(required_text(behavior, "id"));
+  check(tree.obligations == expected, "Complete tree lost a parent obligation");
+  auto receipt = Json::object();
+  receipt.set("schema", Json::string("unllm.complete-typed-tree-build/1"));
+  receipt.set("goal_sha256", selection.decision["goal_sha256"]);
+  receipt.set("parent_goal_sha256", Json::string(parent_pin));
+  receipt.set("command_contract_sha256", Json::string(pin));
+  receipt.set("selection", selection.decision);
+  receipt.set("missing_without_provider", unbound);
+  auto covered = Json::array();
+  for (const auto &id : tree.obligations)
+    covered.push(Json::string(id));
+  receipt.set("bound_behaviors", covered);
+  receipt.set("build", build(work / "tree/build", tree, selection.plan, true));
+
+  auto mutant_commands = commands.clone();
+  mutant_commands["split"].set(
+      "arguments", Json::parse(R"(["added","target","axis","ratio"])"));
+  save(work / "wrong-command-order.json", canonical(mutant_commands));
+  receipt.set("wrong_command_order_build",
+              build(work / "wrong-command-order",
+                    lower_commands(selection, goal, mutant_commands),
+                    selection.plan, true));
+
+  auto stale_catalog = catalog.clone();
+  stale_catalog.at(stale_catalog.size() - 1)["dependencies"].set(
+      "tree", Json::string(std::string(64, '0')));
+  const auto stale =
+      attempt(work / "wrong-dependency", goal, stale_catalog, "selected");
+  bool refused = false;
+  try {
+    build(work / "wrong-dependency/build",
+          lower_commands(stale, goal, commands), stale.plan, true);
+  } catch (const std::runtime_error &error) {
+    refused = std::string_view(error.what()) ==
+              "Provider dependency digest differs: tree.hpp";
+    if (!refused)
+      throw;
+  }
+  check(refused && !fs::exists(work / "wrong-dependency/build"),
+        "Unpinned provider dependency reached emission");
+  receipt.set("wrong_dependency_refused", Json::boolean(true));
+  save(work / "receipt.json", canonical(receipt));
+  std::cout << "Selected and built all " << covered.size()
+            << " tree bindings.\n";
+  return 0;
+}
 } // namespace
 
 int main(int argc, char **argv) try {
+  if (argc == 5 && std::string_view(argv[1]) == "--complete") {
+    const auto selection = pinned_json(domain / "selection.json", argv[2]);
+    const auto completion = pinned_json(domain / "completion.json", argv[3]);
+    return completion_trial(selection, completion, fs::absolute(argv[4]));
+  }
   if (argc == 6 && std::string_view(argv[1]) == "--select") {
     const auto input = pinned_json(domain / "selection.json", argv[2]);
     const auto trial = pinned_json(domain / "trial.json", argv[3]);
@@ -610,7 +810,8 @@ int main(int argc, char **argv) try {
   }
   check(argc == 4,
         "Usage: v5-typed-state-trial FIXTURE_SHA ORACLE_SHA NEW_DIR or "
-        "--select SELECTION_SHA FIXTURE_SHA ORACLE_SHA NEW_DIR");
+        "--select SELECTION_SHA FIXTURE_SHA ORACLE_SHA NEW_DIR or "
+        "--complete SELECTION_SHA COMPLETION_SHA NEW_DIR");
   const auto trial = pinned_json(domain / "trial.json", argv[1]);
   const auto oracle = pinned_json(v5_source / "tiling/oracle.json", argv[2]);
   check(trial["schema"].text() == "unllm.typed-state-development/1" &&
