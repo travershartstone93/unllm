@@ -29,7 +29,7 @@ V5 governs both checkouts. The old grounded plan supplies regressions, discovere
 1. **H0/H1.** Keep the report baseline isolated. The first transfer below exercises staged compact lookup from the main project with typed ports, a required evidence-backed property, a missing-property control and a mismatched generation. Reuse the miner's schemas and existing planner/emitters.
 2. **H1, Track A.** The miner owns the approved registry-to-job pilot, scheduler recovery, broader qualification, and the H1a/H1b enrichment ledger. Main verifies the contract-to-provider join and independent transfer. Production activation needs its own review.
 3. **H5a/H5b foundation, Track B.** Freeze the general goal validator and guided decision interface on development families. Compare formal input, assisted interpretation and unaided fresh English separately. Track D shares the goal interface for future project revisions. Track E owns held-out scoring and oracle negatives.
-4. H2 now has fixed-goal evidence for text operations, guarded state with separate owners, and recovery from an incompatible file writer. The next Track C milestone is H2a. Compare fingerprint-assisted search and reuse of witnessed failures separately at equal search budgets. Use a fresh combination and retain exhaustive search as the reference. Include a changed goal or catalog where a previous rejection would be wrong. H5a goal fidelity and H1b qualification continue in parallel. [Text programs](#h2-fixed-goal-composition-pilot) · [Stateful programs](#h2-conditional-calls-and-state-ownership) · [Output prerequisites](#h2-output-prerequisites) · [V5 exit gates](UNLLM_MASTER_PLAN_V5.md#8-implementation-milestones-and-exit-criteria)
+4. H2a passed its bounded comparison on the qualified sequence catalog. Evidence reuse remains experimental. The next Track C slice is H2b: compare backward reasoning from a required result with the current forward search under the same expansion budget. Include a cheaper-looking but incompatible provider and a valid alternative outside the first candidate batch. H5a goal fidelity and H1b qualification continue in parallel. [H2a results](#h2a-reusing-observed-brick-behavior) · [V5 exit gates](UNLLM_MASTER_PLAN_V5.md#8-implementation-milestones-and-exit-criteria)
 
 ### H1 consumer result
 
@@ -300,3 +300,40 @@ cmp "$run/ranked/program" "$run/joint/program"
 ```
 
 The follow-up catalog-growth control found that the default depth-three search had 258 sequences to check with six qualified operators. Its former 256-trial budget forced an abstention even after six candidate sequences matched. The pilot default now allows enough trials for the small frontier, from a minimum of 256 to the eight-operator, depth-three cap of 584. Explicit lower budgets still fail closed when exhausted. The two depth-two writer results and the old five-operator decision reproduced exactly. This change affected the pilot search budget after the independent transfer was scored. [Follow-up and regression receipts](evidence/v5-h2/writer-regression.json)
+
+### H2a reusing observed brick behavior
+
+Three independently authored fixed goals required fresh combinations of two line transformations. Each search considered the same 42 ordered candidates. The fourth goal was impossible with the available operations. The exhaustive reference, each individual feature and their combination agreed on every candidate verdict and on the set of matching programs. Across all starts and configurations, each positive goal produced one byte-identical C++ executable. The three distinct programs passed 129/129 private file tests, including 43/43 on the held-out goal. All nine runs on the impossible goal withheld delivery. All 12 intentionally incorrect programs failed independent checks. The evaluator checked 36 decisions and 27 positive binary hashes. Its private execution count was 129 for the three search programs, plus 129 for the separately supplied plans. The evaluator shared the host account with construction. [Independent score](evidence/v5-h2a/independent-score.json)
+
+| Evidence available to search | Brick evaluations on three fresh goals | Same goals with their own saved evidence |
+|---|---:|---:|
+| Exhaustive reference | 1,512 | — |
+| Exact input and output | 1,116 | 0 |
+| Observed output length | 1,368 | 444 |
+| Confirmed counterexamples | 1,253 | 252 |
+| All three | 918 | 0 |
+
+One evaluation applies a compiled brick to one input collection. Counts include the second sandbox invocation used to confirm a mismatch. Logical candidates, batch calls and build time are recorded separately. A cold run starts with an empty store and may reuse evidence obtained earlier in that search. A warm run imports only the corresponding cold snapshot. In a separate transfer, using fingerprints from the *other* development goal reduced evaluations from 372 to 246 and preserved the complete candidate verdicts and executable. No private test data entered the stores.
+
+The positive lookup key is a binding and its exact input. The property comparison uses the observed output length for that same input. A different required length rules out only a terminal use. The negative ledger additionally binds a reproduced mismatch to the goal constraints and expected output. Shorter prefixes must still provide their actual values for subsequent operations. A digest-pinned SQLite snapshot records the catalog, contract and binding digests, compiled probe, planner rules, platform, compiler, loaded libraries and witness suite. The source H1 profile supplies output hashes for fixed probes; composition needs the actual intermediate records to execute the next operation. The H2a store therefore retains concrete values from the reviewed callable. Snapshots are local experiment evidence. Their pins must come from a trusted run.
+
+Changing the compiler or catalog caused fresh evaluation. A control with a changed contract digest did likewise. Restoring the original catalog while offering a snapshot from the intervening catalog also caused fresh evaluation. Changing the target to ascending order made a previously rejected chain valid again. Unseen inputs, a failed confirmation and a timed-out confirmation retained ordinary evaluation. A two-candidate budget stopped without publishing a store or delivering a program. Three reference replays and twelve fingerprint/combined replays reproduced their decisions; the latter also reproduced their SQLite bytes. The historical H2 development decision and binary reproduced with all features off. All 45 CTests passed. [Control and timing receipts](evidence/v5-h2a/behavior-reuse.json)
+
+**Runtime decision.** On one development goal, across three interleaved repetitions per configuration, median search time was 5.815 ms for the instrumented reference, 12.004 ms for cold combined reuse and 0.725 ms with its warm store. Whole-command medians were 3.885, 3.972 and 3.889 seconds respectively. The uninstrumented command took 3.760 seconds. These shared-host measurements show a warm search benefit and no demonstrated end-to-end speedup. The exhaustive route remains the default. This slice covers stateless, qualified transformations over bounded ASCII records. Persistent state and other domains require their own evidence.
+
+**Replay.** Use a fresh directory on the corpus volume. The optional arms are `reference`, `fingerprint`, `property`, `ledger` and `combined`. The no-feature command remains the historical reference.
+
+```sh
+cmake --build build --target v5-compose-lines v5-composition-checks
+ctest --test-dir build -R '^v5_bounded_composition$' --output-on-failure
+exp="$CORPUS_ROOT/experiments"
+pkg="$exp/brick-miner/v5-queue-XXAzBQty/stage/package"
+pin=162704a6d532a566f4c9bef717a1700399bb25ec2db86b4e83f2cb4c05999cdf
+goal="$exp/v5-h2a-public-s-6fba98ddef150b1a7c78cb10/development/g-9dbf537c234661e5fb.json"
+delivery="$exp/v5-h2a-sequences-f7l7Ka8e/delivery.json"
+run=$(mktemp -d "$exp/h2a-replay-XXXXXXXX")
+build/native/v5-compose-lines search "$pkg" "$pin" "$goal" "$run/cold" --depth 2 --budget 42 --delivery "$delivery" --reuse-mode combined
+evidence_pin=$(jq -r .evidence_sha256 "$run/cold/decision.json")
+build/native/v5-compose-lines search "$pkg" "$pin" "$goal" "$run/warm" --depth 2 --budget 42 --delivery "$delivery" --reuse-mode combined --evidence "$run/cold/evidence.sqlite" --evidence-sha "$evidence_pin"
+cmp "$run/cold/program" "$run/warm/program"
+```

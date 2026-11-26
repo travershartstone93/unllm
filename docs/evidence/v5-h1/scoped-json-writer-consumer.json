@@ -1,0 +1,29 @@
+{
+  "overlay": "3795e98d16721f91b07d2c22a605d804d1296cd69c4e57eceddcd7593f9813ba",
+  "program": "6269d480f16201ab49979611c4ea4c11d00ff2b3e09902a5b9d3307303c88146",
+  "verified_file_pins": 15,
+  "default_eligible": false,
+  "logical_binding_and_domain_verified": true,
+  "cases": [
+    {
+      "test": "valid",
+      "exit": 0,
+      "hex": "5b2278797a222c22616263222c22225d"
+    },
+    {
+      "test": "bad-byte",
+      "exit": 0,
+      "hex": "5b2280225d"
+    },
+    {
+      "test": "limit-empty",
+      "exit": 1,
+      "hex": "5b22616263646566"
+    },
+    {
+      "test": "limit-existing",
+      "exit": 1,
+      "hex": "5b22616263646566"
+    }
+  ]
+}
