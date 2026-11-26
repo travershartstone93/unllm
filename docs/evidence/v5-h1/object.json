@@ -1,0 +1,47 @@
+{
+  "schema": "unllm.h1-object-transfer/1",
+  "scope": "Main-project development client on a staged package independently qualified by the miner. Integer queue, explicit object lifetimes. No English interpretation.",
+  "raw": "v5-h1-object-Fk8xqX30",
+  "hash_list_sha256": "a2bb7be4fc0c60baf972d32d8fc8ff988254fa12b13b1365061ee37da9951f7b",
+  "package": "bcc2114ef5eb108ef5ec1e7a9d91699d10305c96da1ba1ed6d7318d5a2862b83",
+  "file_pins": 1207,
+  "materialization": {
+    "qualified_header_classes": 1,
+    "qualified_row_bindings": 3,
+    "eligible": [
+      "u84"
+    ],
+    "program": "fdf15aa378607d200343c6d286770cebe93174dd9ea050b778609ea95c834859",
+    "public_header": "67c2fe18d816d271a596e3cf7241b6ed90f8348206d5e88bc596f96655106048",
+    "public_header_matches_reference": true,
+    "program_matches_reference": true
+  },
+  "oracle": {
+    "fixture": "cdc92677c1108c057d01b96fb3fba7b8a136bfcf4b25368b321f726be82dba4d",
+    "client": "eb04f2f79286cc01ed67c15eac76b507d613197dd824c095e7938d5489fe1a7b",
+    "observations_per_trace": 26,
+    "traces": 2,
+    "observed_sha256": "b22b80b54ffed4c41ec7056f18a71cc84ee504ae0464b29f80871a90bb747fb6",
+    "first_wrong_step": {
+      "shared_storage": 4,
+      "ineffective_cancel": 9,
+      "lifo": 11
+    }
+  },
+  "gates": {
+    "unknown_state_protocol": "empty",
+    "missing_required_operation": "empty",
+    "conflicting_member": "rejected",
+    "changed_contract_digest": "rejected",
+    "concurrency": "empty",
+    "old_package_with_no_class_view": "empty",
+    "soft_preference_with_empty_eligibility": "no program"
+  },
+  "regressions": {
+    "protected_suite": "42/42",
+    "targeted_final": "3/3",
+    "latch_prefixes": 13,
+    "latch_invocations_per_prefix": 2,
+    "other_row_transfers_preserved": 2
+  }
+}

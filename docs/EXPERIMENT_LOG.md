@@ -978,3 +978,9 @@ The final main regression suite passed 42/42. A separate clean build without Pyt
 Port matching admitted twelve existing line transformations. Using only input/output examples selected the expected implementation in 12/12 developer-authored cases. The real planner and compiler produced twelve programs that passed a fresh transfer input. Eight evidence controls covered collisions, missing observations, contradiction, domain limits and joint constraints. Ten separate prerequisite controls on five providers agreed with exhaustive search. No hosted inference or editor ran. The two enriched contracts and the larger legacy comparison pool are counted separately. [Protocol, measurements, replay and limits](V5_RECONCILIATION.md#h1-example-driven-construction-and-prerequisites)
 
 A separate keyed lifecycle reference passed all thirteen input prefixes on two successive calls per process. Two isolated faults were rejected. The original two-provider compact view stopped with zero candidates. The three-provider successor reproduced the reference executable and both traces. [Lifecycle control](V5_RECONCILIATION.md#h1-lifecycle-transfer-control)
+
+### V5 H1 ordinary class emitter and object lifetime
+
+The retained unique FIFO passed 26 observations on two live queues, twice, through its emitted C++ header. The oracle rejected shared receiver state, ineffective cancellation and LIFO order. Class eligibility now constrains the header emitter at materialization. The three-provider package still has no class-interface qualification. [Protocol and results](V5_RECONCILIATION.md#h1-object-lifetime-and-class-admission)
+
+The four-provider successor qualified the same class through its distinct header interface. Main selected it using the pinned class/method projection and saw the identical header, executable and 26/26 observations twice. All three row controls remained reproducible. [Pinned object results](evidence/v5-h1/object.json)

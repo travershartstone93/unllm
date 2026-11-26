@@ -7,18 +7,6 @@
 using namespace unllm::native;
 using namespace v5;
 namespace {
-using Stmt = std::unique_ptr<sqlite3_stmt, decltype(&sqlite3_finalize)>;
-Stmt prepare(sqlite3 *db, const char *sql) {
-  sqlite3_stmt *raw = nullptr;
-  if (sqlite3_prepare_v2(db, sql, -1, &raw, nullptr) != SQLITE_OK)
-    throw std::runtime_error(sqlite3_errmsg(db));
-  return Stmt(raw, sqlite3_finalize);
-}
-void bind_text(Stmt &s, int n, const std::string &value) {
-  if (sqlite3_bind_text(s.get(), n, value.c_str(), -1, SQLITE_TRANSIENT) !=
-      SQLITE_OK)
-    throw std::runtime_error("Cannot bind query parameter");
-}
 Json result(const char *status, const Json &matched = Json::array(),
             const Json &unknown = Json::array(),
             const Json &contradicted = Json::array()) {

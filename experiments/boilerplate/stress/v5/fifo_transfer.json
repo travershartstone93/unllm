@@ -1,0 +1,14 @@
+{
+  "spec": {"artifact":{"kind":"header","filename":"work_queue.hpp","class_name":"WorkQueue","value_type":"integer",
+    "methods":{"offer":"insert_unique","withdraw":"cancel_value","claim":"take_oldest"},"uncovered":[]}},
+  "steps": [
+    ["A","open",0,"open"],["B","open",0,"open"],
+    ["A","offer",-7,"true"],["B","offer",-7,"true"],["A","offer",12,"true"],["A","offer",-7,"false"],
+    ["B","offer",41,"true"],["A","withdraw",-7,"true"],["A","withdraw",-7,"false"],["A","offer",-7,"true"],
+    ["B","claim",0,"-7"],["A","claim",0,"12"],["B","offer",0,"true"],["A","offer",0,"true"],
+    ["A","close",0,"closed"],["A","open",0,"open"],["A","claim",0,"empty"],
+    ["B","claim",0,"41"],["A","offer",41,"true"],["B","claim",0,"0"],["B","claim",0,"empty"],
+    ["A","claim",0,"41"],["B","offer",41,"true"],["B","withdraw",41,"true"],
+    ["A","close",0,"closed"],["B","close",0,"closed"]
+  ]
+}

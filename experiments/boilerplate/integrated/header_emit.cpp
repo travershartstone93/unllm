@@ -15,8 +15,8 @@ bool public_identifier(const std::string &name) {
 Json load(const fs::path &p) { return Json::parse(read_file(p.string())); }
 } // namespace
 int main(int argc, char **argv) try {
-  if (argc != 4)
-    throw std::runtime_error("Usage: brick-header-emit BUNDLE SPEC PICKS");
+  if (argc != 4 && argc != 5)
+    throw std::runtime_error("Usage: brick-header-emit BUNDLE SPEC PICKS [ELIGIBLE_CLASS_IDS]");
   const fs::path bundle = argv[1];
   auto catalog = load(bundle / "providers/library.json"),
        components = load(bundle / "components.json");
@@ -48,6 +48,18 @@ int main(int argc, char **argv) try {
   std::set<std::string> available, preferred;
   for (auto c : components.items())
     available.insert(required_text(c, "id"));
+  if (argc == 5) {
+    const auto ids = load(argv[4]);
+    if (!ids.is_array())
+      throw Unsupported("Expected an array of eligible class IDs");
+    std::set<std::string> eligible;
+    for (const auto &id : ids.items()) {
+      if (!id.is_string() || id.text().empty())
+        throw Unsupported("Expected a nonempty class ID");
+      eligible.insert(id.text());
+    }
+    std::erase_if(available, [&](const auto &id) { return !eligible.contains(id); });
+  }
   for (auto p : load(argv[3]).items())
     preferred.insert(required_text(p, "id"));
   Json choice;
