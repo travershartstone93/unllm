@@ -1209,6 +1209,10 @@ The pinned file providers passed three byte-length control checks. Among 108 reg
 
 Stock exhausted its grammar after 2,020 visits. Partial fragment composition used 2,031 visits, and singleton decomposition used nine. Each successful arm generated a C++ calculation between the same stored file providers on its first build. The executables were byte-identical and each passed 47/47 independent checks, including eight rejection and preservation cases. Construction made zero runtime model calls. A clean repeat reproduced both program hashes. The result is for one structured goal. No recipe was promoted. [Results and replay](V5_RECONCILIATION.md#h4c-missing-computation-comparison)
 
+### V5 H4c offline recipe training freeze
+
+Four pinned public IR artifacts yielded three distinct checked-arithmetic scans. The regenerated C++ passed 28/28 public checks under UBSan, and eight malformed or out-of-scope controls produced no export. The repeat produced identical training files. Independent references passed 427/427 checks on four held-out transfer tasks across final scalar aggregation and exclusive prefix emission. All four faulty controls were rejected. The evaluator sealed the contracts and cases before recipe discovery. [Protocol and evidence](V5_RECONCILIATION.md#h4c-offline-recipe-training)
+
 ### V5 H5 P7 maintenance routing and old-catalog rerun
 
 The ordinary CLI found the public seeded source fault, searched the pinned 84-component view and emitted the same native compiler repair twice. The first diff passed the normal build, both protected CTests, six independent runtime probes and GPT review. The buildable faulty control failed three probes. The separate rerun of the original dashboard issue reached source inspection and lookup but could not construct a behavioral patch. Both the original and the rerun scored 0/1. The active catalog still has the old pin, so H6 has no promoted pair. [Evidence and replay](V5_RECONCILIATION.md#h5-p7-maintenance-routing-and-old-catalog-rerun)

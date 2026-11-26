@@ -1,0 +1,63 @@
+{
+  "schema": "unllm.h4c-recipe-training-freeze/1",
+  "implementation_revision": "72584cbf6c862cd8093c174538e0d1adbd301205",
+  "run_relative_to_corpus": "experiments/v5-h4c-recipe-freeze-9P0xOr89",
+  "evidence_manifest_sha256": "9e2b7285921975d19d6c4577d686ab14715b4256266b647124c07e51bf94ab86",
+  "sources_sha256": "d297e1e94f7a3c3d4fb11bc66056f48173b204f0938feca5971b6287ab2462ec",
+  "study_sha256": "4887499df7b815bbfc119ccac6df5a503b930629ac240a224b1f03cf211c2c20",
+  "export": {
+    "source_artifacts": 4,
+    "distinct_programs": 3,
+    "families": ["inclusive state scan"],
+    "programs_sha256": "add01bde03234b99afbbab397cc099d5228422a025873486d57c60f2d121b782",
+    "training_metadata_sha256": "2504dec8c9652db27f177e1141ca9dab22d45610aa3afe300e870f9881e62bad",
+    "repeat_outputs_identical": true
+  },
+  "controls": {
+    "public_ubsan": {
+      "cumulative_square": {"passed": 9, "total": 9},
+      "cumulative_double": {"passed": 9, "total": 9},
+      "cumulative_product": {"passed": 10, "total": 10}
+    },
+    "regenerated_cpp_identical": 3,
+    "rejected_without_export": [
+      "manifest pin mismatch",
+      "evidence pin mismatch",
+      "typed IR pin mismatch",
+      "absolute input path",
+      "symlink escapes input root",
+      "unknown fixture field",
+      "state captured by contribution",
+      "exclusive scan in inclusive training input"
+    ],
+    "alpha_renamed_equivalent_counted_once": true,
+    "protected_ctests_passed": 4
+  },
+  "mined_candidate_review": {
+    "binding": "aggregate_groups",
+    "admitted_to_training": false,
+    "evidence": "controls/mined-sum-comparison.json",
+    "reason": "The staged grouped sum uses wider intermediate accumulation. Its cancellation witness succeeded in the staged qualification, while the native scan rejected the same operand values at the first signed overflow."
+  },
+  "held_out": {
+    "families": ["final scalar aggregate", "exclusive prefix scan"],
+    "tasks_per_family": 2,
+    "private_cases": 427,
+    "private_overflow_cases": 88,
+    "reference_private_passes": 427,
+    "faulty_reference_controls_rejected": 4,
+    "refusal_controls_qualified": 1,
+    "receipt_relative_to_corpus": "experiments/v5-h4c-transfer-eval-mzHGaDSPgz/freeze.json",
+    "receipt_sha256": "9bf12edaa7eb37b8dfe08cae12ffcd1ff837476c144bc7aaf8e23a9916e088c4",
+    "private_suite_sha256": "372b88aab02f51e593637059e07a2a3b7c88ee7444d3938e93b2abf5acd78987",
+    "private_goal_manifest_sha256": "a1e1d9aecfb9815c0126f5743269a86fea20c2779104770db22c952faa11eabc",
+    "scoring_adapter_sha256": "4fa6ede24272c42bdf561b178e769eeb488a2a4ffd326be2bd41cd738154dce4"
+  },
+  "stitch_status": "Upstream compress format reviewed; no local executable used; compatibility and discovery unmeasured.",
+  "replay": [
+    "Use the implementation revision. Run cmake -S . -B build, then build the v5-recipe-training target.",
+    "Run build/native/v5-recipe-training CORPUS_ROOT experiments/boilerplate/stress/v5/recipe_learning/sources.json SOURCES_SHA256 NEW_DIR.",
+    "Compare programs.json and training.json to the recorded pins. Mutated source artifacts, manifests and exporter verdicts are in controls/.",
+    "Regenerate C++ with unllm_algorithm cpp. Compile the archived public harnesses with -fsanitize=undefined -fno-sanitize-recover=all and compare their results."
+  ]
+}
