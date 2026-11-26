@@ -1,0 +1,185 @@
+{
+  "milestone": "V5 H4 Stage 1",
+  "slice": "Portable simulated sampled-history monitor",
+  "implementation": "9b84f9d9f0d0410f9f2e2368a3b556b9eebce164",
+  "run_relative_to_corpus": "experiments/v5-h4-history-Jl08sdwL",
+  "goal_bundle_sha256": "e2a85f3ed8a604fcc9cee9f89821246a5996fd19f3e12034380c1d1c3ef17b31",
+  "oracle_sha256": "d8e57778477e2f12c57cef24161e050e9ee7e89ffd7e94287b6ac9c5e92d11d2",
+  "compiler": "c++ (GCC) 16.2.1 20260810\nCopyright (C) 2026 Free Software Foundation, Inc.\nThis is free software; see the source for copying conditions.  There is NO\nwarranty; not even for MERCHANTABILITY or FITNESS FOR A PARTICULAR PURPOSE.\n\n",
+  "target": "x86_64-pc-linux-gnu\n",
+  "programs": {
+    "single_slot": {
+      "checks": {
+        "clock-at-int64-limit": {
+          "actual_sha256": "6dedaceffcf9be08a092c99d290cf62a56e8538a4108d6f7c3e4209253477340",
+          "expected_sha256": "6dedaceffcf9be08a092c99d290cf62a56e8538a4108d6f7c3e4209253477340",
+          "matched": true
+        },
+        "one-slot-history": {
+          "actual_sha256": "1d053b0a7baa6470a14e9d8237dd715543b58478d545549e82fc9943a3f5a85d",
+          "expected_sha256": "1d053b0a7baa6470a14e9d8237dd715543b58478d545549e82fc9943a3f5a85d",
+          "matched": true
+        },
+        "stop-before-first-tick": {
+          "actual_sha256": "ce95f138969c3482825f2f08e83e294290505108e3993c55435400a650c83f9a",
+          "expected_sha256": "ce95f138969c3482825f2f08e83e294290505108e3993c55435400a650c83f9a",
+          "matched": true
+        }
+      },
+      "compiler_options": [
+        "c++",
+        "-std=c++17",
+        "-fPIC",
+        "-Ibricks",
+        "-Wall",
+        "-Wextra",
+        "-Werror"
+      ],
+      "construction_sha256": "92e7c5944a7a0fd272ce0f150becc0037dd87b6997f280f9ee9a5bbd4828f001",
+      "generated_configuration": {
+        "file": "main.cpp",
+        "line": 4,
+        "parameters": [
+          "cadence_ms",
+          "history_capacity"
+        ]
+      },
+      "goal_sha256": "705c0bff6295b7b677bbddaf346270484ef544c0e71e50ebc62bad7c88c32518",
+      "program_sha256": "08dd9d944381b8015cfeb234d01c8d74bf16d35c9262e7b0370f1e9e2765e43b",
+      "schema": "unllm.sampled-history-build/1",
+      "sources": {
+        "core.cpp": "54c9a252899d3c44ff0e52e20d774c06b4f2ec40f992c1e71d65d7c89795439f",
+        "core.h": "6d3456eb064d3e8fbbfdb62a9486b5ef72e0fb7b945248d15f2034ecdac914ee",
+        "main.cpp": "f197a8fc419c1e0b91b733cbc3b5cd82b3210bb677813c5b9c96ee8ee55fde9c",
+        "simulation.cpp": "23990aff83b35b6f0401e44a8fce0d79e4cbe4d27c09e7a4fbf5c6eed9032963",
+        "simulation.h": "164ebad6f852ded25bcd0f5bd40fa1a3939a77a3f44a0cf5125fb3eeb94a688e"
+      }
+    },
+    "three_slots": {
+      "checks": {
+        "cadence-and-coalescing": {
+          "actual_sha256": "d7f75752dcc48451cb134e69055f116ee584b0554de1bd7a67002f11f0b60e5a",
+          "expected_sha256": "d7f75752dcc48451cb134e69055f116ee584b0554de1bd7a67002f11f0b60e5a",
+          "matched": true
+        },
+        "invalid-and-clock-regression": {
+          "actual_sha256": "184db8b51311001fd3bbcbb393a1145edd73279244db1f485c2098078fb03e85",
+          "expected_sha256": "184db8b51311001fd3bbcbb393a1145edd73279244db1f485c2098078fb03e85",
+          "matched": true
+        },
+        "terminal-shutdown": {
+          "actual_sha256": "61aa389d8502c667a0de06090d3ba501166e11aa4418d4f26b584191ff4f290e",
+          "expected_sha256": "61aa389d8502c667a0de06090d3ba501166e11aa4418d4f26b584191ff4f290e",
+          "matched": true
+        }
+      },
+      "compiler_options": [
+        "c++",
+        "-std=c++17",
+        "-fPIC",
+        "-Ibricks",
+        "-Wall",
+        "-Wextra",
+        "-Werror"
+      ],
+      "construction_sha256": "d93356aff6b32857ae8c4a7684eda7774b285de8682bca66379e04081b364153",
+      "generated_configuration": {
+        "file": "main.cpp",
+        "line": 4,
+        "parameters": [
+          "cadence_ms",
+          "history_capacity"
+        ]
+      },
+      "goal_sha256": "e849a55cb8ebf54c7289bb5f69f760b92692af77189c28cec61784acd76eda23",
+      "program_sha256": "152b7610dba9823af3a2ab9750ff8f11117d299c8e571f33cb77e1ca36085f0e",
+      "schema": "unllm.sampled-history-build/1",
+      "sources": {
+        "core.cpp": "54c9a252899d3c44ff0e52e20d774c06b4f2ec40f992c1e71d65d7c89795439f",
+        "core.h": "6d3456eb064d3e8fbbfdb62a9486b5ef72e0fb7b945248d15f2034ecdac914ee",
+        "main.cpp": "3065cfc895a91ac7a7fe1a67969f299014aad21fc071f36e12c57b3b877df566",
+        "simulation.cpp": "23990aff83b35b6f0401e44a8fce0d79e4cbe4d27c09e7a4fbf5c6eed9032963",
+        "simulation.h": "164ebad6f852ded25bcd0f5bd40fa1a3939a77a3f44a0cf5125fb3eeb94a688e"
+      }
+    }
+  },
+  "results": {
+    "supplied_typed_configurations": 2,
+    "fixed_traces_passed": 6,
+    "fixed_event_observations": 34,
+    "buildable_mutants_detected": 6,
+    "mutation_witnesses": {
+      "allow-over-range": {
+        "witnesses": [
+          "invalid-and-clock-regression"
+        ],
+        "program_sha256": "e63a74d8bc0160d68eee95df26443f4efabc2d8bf5c711b3209d5ed9a4e38fe4"
+      },
+      "evict-newest": {
+        "witnesses": [
+          "cadence-and-coalescing",
+          "invalid-and-clock-regression"
+        ],
+        "program_sha256": "e6dae5dde00cac06ae3fb09c20c09deff1963723dd6c9d27afa4e834585bb583"
+      },
+      "ignore-regression": {
+        "witnesses": [
+          "invalid-and-clock-regression"
+        ],
+        "program_sha256": "eef3bfba9385de9bb21ef6db7a614edb2bdd184b725e5f29babc4b7ea6f9743a"
+      },
+      "ignore-stop": {
+        "witnesses": [
+          "terminal-shutdown"
+        ],
+        "program_sha256": "a18b59e2343257da367234e1c6d20fc9477f32f4235ea84d31b77907e7858de6"
+      },
+      "repeat-slot": {
+        "witnesses": [
+          "cadence-and-coalescing",
+          "invalid-and-clock-regression"
+        ],
+        "program_sha256": "e5edbf3ec91e3ad2c61f230f717d3141a8a84329fa82c62d5cf7246611b2433c"
+      },
+      "shift-phase": {
+        "witnesses": [
+          "cadence-and-coalescing"
+        ],
+        "program_sha256": "b3f2ac90e3976a106728b3a6aa85a8033ee9298e0e3b7889e9aa09d804202b20"
+      }
+    },
+    "goal_refusals": {
+      "cadence_ms": "cadence_ms must be an integer in 1..60000",
+      "clock": "Unsupported source or clock",
+      "history_capacity": "history_capacity must be an integer in 1..1024",
+      "invalid_sample": "Unsupported or missing monitor policy",
+      "unit": "Unsupported metric or unit"
+    },
+    "repeated_source_manifests_binaries_and_receipt_identical": true,
+    "protected_configuration_revision_receipt_identical": true,
+    "targeted_regressions_passed": 7
+  },
+  "evidence_indexes": {
+    "trial": {
+      "name": "final/receipt.json",
+      "sha256": "bbb097408d54ccc4c45b78dd0e5e4716ce9dc8740ccd82699233ad8000d19d4a"
+    },
+    "files": {
+      "name": "evidence.sha256",
+      "sha256": "ae1df8a2d4ead852cc8284c21bf9538afc28abb056ef578128b48f6a39678c0a"
+    },
+    "binaries_before_disposable_build_cleanup": {
+      "name": "binaries.sha256",
+      "sha256": "dc8826e872a87edb7099a3603020866fcd8aee889d98dd37205ce3363e942ba6"
+    },
+    "regressions": {
+      "name": "ctest.log",
+      "sha256": "15377b7091839f1bf2eca98f2cf9dc13a6710de393fceca24d0fed445fba2f6e"
+    },
+    "protected_revision": {
+      "name": "protected-revision/receipt.json",
+      "sha256": "51fb84d106cad66b15bd0927c5be791f1cdadfea9162909e83fc87ae6c0cd80f"
+    }
+  },
+  "scope": "Supplied typed goal and deterministic C++ emission of a monitor using a simulated CPU source, scripted time and bounded history. Fixed development traces and executable mutation controls on Linux."
+}

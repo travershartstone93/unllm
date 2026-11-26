@@ -1124,3 +1124,7 @@ SIGKILL stopped the publisher after it sealed a verified revision. The original 
 ### V5 H3a emitter rule invalidation
 
 A stricter lowering rule regenerated source and verification evidence for the saved C++ filter. The C++ stayed byte-identical, so all four compiler objects were reused. The clean build matched, and publication refused the old verification receipt. A tampered cache file caused regeneration. All 25 fixture checks and seven targeted regressions passed. [Results and replay](V5_RECONCILIATION.md#h3a-emitter-rule-invalidation)
+
+### V5 H4 Stage 1 portable sampled history
+
+Two generated CPU monitors used different sampling intervals and history capacities with the same simulated source and deterministic clock. All six transcripts matched across 34 observations. The oracle detected six buildable timing, range, eviction and lifecycle defects. Five invalid configurations were refused. The programs and receipts reproduced, and all seven targeted regressions passed. [Results and replay](V5_RECONCILIATION.md#h4-stage-1-portable-sampled-history)
