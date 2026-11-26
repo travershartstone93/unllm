@@ -1132,3 +1132,7 @@ Two generated CPU monitors used different sampling intervals and history capacit
 ### V5 H4 Stage 2 timed Qt metric graphs
 
 The generated dashboard drove separate CPU and memory graphs from a Qt timer. Two offscreen traces verified units, independent sample rejection, rendered data and shutdown. The oracle caught five buildable defects, including a timer that stayed active after close. The earlier portable history traces reproduced and seven targeted regressions passed. [Results and replay](V5_RECONCILIATION.md#h4-stage-2-timed-qt-metric-graphs)
+
+### V5 H5a one-task monitor intake comparison
+
+The ordinary native CLI made zero first-build deliveries from one independently written English dashboard request and its frozen equivalent goal. English stopped at the multiline-input guard. Raw structured intake reached that guard with an empty question. An explicit-spec probe reached the decoder and failed on an unsupported dashboard field. There were zero clarifications and zero model calls. The separate H4 construction control passed all 24 frozen private scripts. [Results and evidence](V5_RECONCILIATION.md#h5a-single-monitor-intake-comparison)

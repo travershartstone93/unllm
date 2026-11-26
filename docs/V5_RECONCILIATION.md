@@ -133,6 +133,21 @@ Thirteen author-designed cases exercised two-sentence file and editor requests, 
 
 Run `ctest --test-dir build -R v5_application_goal_citations --output-on-failure` after building the default targets. The native command `build/native/v5-goal-citations` accepts one JSON object on standard input with a `request` string and a `goal` object. Exit 0 means the quotes were located and covered the source words. Exit 2 includes a review or invalid-input diagnostic. Every outcome leaves admission to later validation.
 
+### H5a single monitor intake comparison
+
+The independent evaluator froze one fresh English request, its equivalent typed goal and a private behavior suite before either ordinary attempt. The English process received only the request text. Both attempts used the ordinary native `unllm --code cpp` entry point with fresh state, an isolated network namespace and the model disabled. The first responses returned `unsupported` with no build artifacts. Neither asked a clarification or made a model call. The evaluator had no ordinary artifact to score.
+
+| Input | First material failure | First-build delivery |
+|---|---|---|
+| Fresh English | The sentence intake rejected the paragraph break before grammatical analysis | 0/1 |
+| Frozen goal through `--spec` | Dispatch did not recognize the dashboard goal object and reached sentence intake with an empty question | 0/1 |
+
+A boundary probe wrapped the unchanged goal in an explicit `spec` request. It reached the stream specification decoder, which rejected `cadence_ms`. The ordinary dispatcher needs a typed dashboard-goal route into the H4 builder. The English path also needs paragraph intake that preserves the complete obligations and feeds that shared route. The matching `Expected one bounded input sentence` diagnostics therefore came from distinct inputs to the same guard.
+
+The frozen goal matches the existing H4 goal byte for byte. A build through the dashboard runner passed all 24 independent private scripts. The evaluator accepted its reference and rejected five seeded errors. The two targeted route regressions passed. This is a one-task native comparison with a separate construction control. [Run and evaluator pins](evidence/v5-h5a/monitor-intake.json)
+
+The main development sequence returns to H4 Stage 3 and qualification of Linux CPU and memory adapters against frozen readings.
+
 ### Shared miner return and closure
 
 The read-only return consumer matches the original gap, goal, obligations, environment and catalog, and independently recomputes direct bindings, readers and writers from the pinned provider table. For a proposal it checks the main selection, provider, contract, source and qualification evidence. The returned proposal is eligible for verification. The ordinary builder and external behavioral verifier establish the separate closure result. Main consumed the three actual miner returns. Two remain open. The byte-length qualification gap closed under six independent development fixtures, with a binary identical to the reference. [Consumer](../experiments/boilerplate/stress/v5/review_return.cpp) · [Return pins and closure](evidence/v5-h1/return.json)

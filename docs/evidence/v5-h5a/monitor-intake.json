@@ -1,0 +1,115 @@
+{
+  "milestone": "V5 H5a",
+  "slice": "One fresh-English versus frozen dashboard goal comparison",
+  "run_relative_to_corpus": "experiments/v5-monitor-intake-z6qRxSVG",
+  "split_id": "s-f551cf9f0ea88f95d8e3bc26",
+  "construction_revision": "ab076e60dacd360e505a4e56b38cda47df91e9ae",
+  "private_suite_sha256": "67b4e4b34f1319704e2dd03dbe870ee20f32a20d36225f63930a71444dcee73f",
+  "runtime_mode": "Ordinary C++ product CLI, symbolic native-only, fresh database and job paths, no server, model off, isolated network namespace",
+  "ordinary_first_attempts": {
+    "english": {
+      "input_sha256": "5bce538a8ffb8a10c608189e17f137cfb152a06eae7254f04467751238edbd46",
+      "reply_sha256": "f13266fc95d9cc3b45d39f7f023b7cfb1b58bdb488b7be8e310d0e59a898efb7",
+      "cli_exit": 0,
+      "route_status": "unsupported",
+      "candidate_available": false,
+      "source_emitted": false,
+      "behavioral_checks_reached": 0,
+      "oracle_outcome": null,
+      "first_build_credit": false,
+      "diagnostic": "Expected one bounded input sentence",
+      "first_material_failure": "src/symbolic/mrs.cpp sentence-input guard rejects the embedded paragraph break before forwarding text to ACE",
+      "clarifications": 0,
+      "runtime_model_calls": 0
+    },
+    "structured": {
+      "input_sha256": "78331b192a384b3b8583917c4b4b90b4f74272bb4c27837f2d1ac85a6b103dcf",
+      "reply_sha256": "147a45add4f6cce8edba5243e0e65e43735e8cf0726506e0dc56ce422d07a4d2",
+      "cli_exit": 0,
+      "route_status": "unsupported",
+      "candidate_available": false,
+      "source_emitted": false,
+      "behavioral_checks_reached": 0,
+      "oracle_outcome": null,
+      "first_build_credit": false,
+      "diagnostic": "Expected one bounded input sentence",
+      "first_material_failure": "Engine::ask does not recognize the dashboard object as a spec. Dispatch then calls sentence intake with an empty question.",
+      "clarifications": 0,
+      "runtime_model_calls": 0
+    }
+  },
+  "explicit_spec_probe": {
+    "status": "unsupported",
+    "diagnostic": "Unknown field: cadence_ms",
+    "interpretation": "The unchanged goal is handed through the spec envelope, then reaches Program::from instead of the H4 dashboard builder.",
+    "ordinary_first_build_credit": false,
+    "runtime_model_calls": 0
+  },
+  "separate_construction_control": {
+    "role": "Existing H4 developer trial, invoked separately with the frozen structured goal.",
+    "executable_sha256": "ac70a5efe9f3146a1f5aaa670dacb2afccaf83305900d194885ee2e63e91e23c",
+    "programs_scored": 1,
+    "private_scripts_passed": 24,
+    "private_scripts_executed": 24,
+    "ordinary_first_build_credit": false
+  },
+  "summary": {
+    "ordinary_arms": 2,
+    "ordinary_unsupported": 2,
+    "ordinary_first_build_successes": 0,
+    "ordinary_candidates_scored": 0,
+    "ordinary_behavioral_checks_reached": 0,
+    "control_candidates_scored": 1,
+    "control_scripts_passed": 24,
+    "control_scripts_executed": 24,
+    "correct_evaluator_reference_accepted": 1,
+    "seeded_incorrect_evaluator_controls_rejected": 5
+  },
+  "model_audit": "No model-provider exec or socket connect observed in the traced native runs. ACE/ERG is the ordinary grammar process.",
+  "evaluation_method": "The evaluator froze the English request, the published-schema structured goal, independently generated scripts and expected outputs before submission. The evaluator derived values with a time-slot implementation, checked them against a separate deadline implementation, and validated the Qt offscreen runner with one correct native reference and five seeded errors. Each program invocation received only one script and an output path in an isolated filesystem/network namespace. Scoring compared the complete emitted JSON, including reported statuses, histories, close state and graph ink.",
+  "qualifications": "The supplied configuration is the existing H4 structured goal, as reported by the construction team. The English phrasing and private scripts were separately authored. The control demonstrates behavior of that separately built configuration. The two ordinary routes terminated before producing anything to score. Their oracle_outcome fields are null. This test checks recorded graph-ink flags and virtual-clock behavior, without independent pixel inspection or real live telemetry. The evaluator agent shares the host account and session infrastructure with construction.",
+  "route_regressions_passed": 2,
+  "evidence_indexes": {
+    "inputs": {
+      "name": "inputs.sha256",
+      "sha256": "94d8e5a2856dbc50fdd20522af088a09e05f80c4b528c322dd82646f196b5b2f"
+    },
+    "entrypoints": {
+      "name": "entrypoints.sha256",
+      "sha256": "ef9dd8cfdf43bbae2ea9d46ea479eadc489ba102f46cdf25e83ae0c90b28b662"
+    },
+    "entrypoint_sources": {
+      "name": "entrypoint-sources.sha256",
+      "sha256": "906a8cca5dc2815ee61ac0c6ca7044bd2abe6b2d3a59d0dd02f7c2dc97c02d45"
+    },
+    "evaluator": {
+      "name": "evaluator-receipt.json",
+      "sha256": "b271a283926113532197a292661cd51b7629eedf6b23324384be0c17314ca954"
+    },
+    "protocol": {
+      "name": "command-protocol.txt",
+      "sha256": "ab550e8f0be9713061e77bca4cb1888b90b3ae223b43132ccbdd746a7749ea64"
+    },
+    "files": {
+      "name": "evidence.sha256",
+      "sha256": "4c0ed078f46dc0f1fde36c371b31f7386d1c2f0d7f72fa9a0ac3de151e2b7398"
+    },
+    "binaries_before_disposable_build_cleanup": {
+      "name": "binaries.sha256",
+      "sha256": "0fa6eeadd33dc94fef0bb42d1c47f324ad6e5a96f12dfd684b27d392ee87d116"
+    },
+    "diagnostics": {
+      "name": "diagnostics/reply.json",
+      "sha256": "c303bfb2f902f4df594298a3e60c22a9ff7604fc31d929db694e1ef70c3f9aee"
+    },
+    "construction_control": {
+      "name": "h4-reference/receipt.json",
+      "sha256": "8057b02ee6725650f035ec9634b570231b7b93e170f31054c4b5382c22b0f515"
+    },
+    "regressions": {
+      "name": "route-controls.log",
+      "sha256": "7b88f9eb7410355ed6871200c20d8b5c6df5a06e0cb38e01e1244a783e941942"
+    }
+  },
+  "next": "Return to H4 Stage 3. Qualify Linux CPU and memory adapters against frozen source readings."
+}
