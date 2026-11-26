@@ -970,3 +970,5 @@ The four-part H0 lookup baseline reproduced its non-timing results after the sou
 ### V5 H1 staged contract lookup
 
 Two fixed typed requests used the pinned compact SQLite projection and the ordinary C++ planner. Both selected transforms passed new transfer inputs. Two controls requesting unknown concurrency evidence stopped with a gap before compilation. Pin, stale-projection, stale-header and incompatible binding controls were rejected. The five repeated lookups used the same 49,152-byte database and produced identical candidate lists. Production activation and unrestricted English interpretation were outside this experiment. [Protocol, limits and receipt](V5_RECONCILIATION.md#h1-consumer-result)
+
+The final main regression suite passed 42/42. A separate clean build without Python passed 40/40, and the installed worker defaulted to C++ on an unqualified request. Both physical checkout scans returned zero violations. Exact logs and their digests are in `cpp-source-transition-7wNcuKt1/final-acceptance.sha256`.
