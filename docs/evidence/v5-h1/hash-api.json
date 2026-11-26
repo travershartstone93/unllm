@@ -64,5 +64,72 @@
   },
   "source": "Signed Arch xxhash 0.8.4-1, existing frozen historical adapter and developer oracle",
   "prior_qualified_catalog": "4f87953e1e215409febd74393e3f319c7732b78cbd3f628d2412c05d2e2d3bd4",
-  "prior_decision": "unsupported_semantics"
+  "prior_decision": "unsupported_semantics",
+  "qualified_generation": "8f2a0a69687ba19c9a076f6e33847dd1081257a4e16bc059e0657409d1c070a6",
+  "file_pins": 1221,
+  "qualified_row_providers": 6,
+  "qualified_classes": 1,
+  "program_matches_historical_reference": true,
+  "prior_measurement_programs_preserved": true,
+  "same_admitted_goal": {
+    "gap_id": "9ad6d502af5c05b1fd8bb40aa6fcdfc8a436a171f09196a822fae47a07ba0b86",
+    "old_route": "intake",
+    "old_status": "unsupported_semantics",
+    "same_admitted_task_sha256": "ddb658b2066e5e52f72d0c6efa38cf116f4774468aa68fcaacadb4de98692aea",
+    "new_provider": "line_xxh32",
+    "program": "d5f715c090439e4e8985a63d5364cd6d11467f93d7ac30f456d13bb2765d02a6",
+    "matched_reference": true,
+    "matched_binary_vector": true
+  },
+  "three_provider_expected_changes": {
+    "ports-only": [
+      "byte_lengths",
+      "item_count",
+      "line_xxh32"
+    ],
+    "shape-only": [
+      "byte_lengths",
+      "line_xxh32"
+    ],
+    "not-applicable-vs-unitless": [
+      "line_xxh32"
+    ]
+  },
+  "three_provider_control_results": {
+    "false-synonym": "incompatible",
+    "not-applicable-vs-unitless": "selected",
+    "ports-only": "ambiguous",
+    "role-only": "selected",
+    "shape-only": "ambiguous",
+    "unit-only": "selected",
+    "unknown-is-not-a-match": "clarify",
+    "wrong-cardinality": "incompatible",
+    "wrong-input-unit": "incompatible",
+    "wrong-role": "incompatible",
+    "wrong-unit": "incompatible"
+  },
+  "independent_datalog_checks": [
+    {
+      "matches": 7,
+      "package": "4f87953e1e215409febd74393e3f319c7732b78cbd3f628d2412c05d2e2d3bd4",
+      "queries": 13,
+      "transfer_sha256": "c19e4f81da6738f23db4d897065b16b638db393c9fa9cea1208d904ab0fe373d"
+    },
+    {
+      "matches": 10,
+      "package": "8f2a0a69687ba19c9a076f6e33847dd1081257a4e16bc059e0657409d1c070a6",
+      "queries": 13,
+      "transfer_sha256": "64f833f57912e7c3b9d992fc593e8abc11719d7cf860d6f9a07c66cdd16a012b"
+    },
+    {
+      "matches": 1,
+      "package": "8f2a0a69687ba19c9a076f6e33847dd1081257a4e16bc059e0657409d1c070a6",
+      "queries": 1,
+      "transfer_sha256": "fbd8e8b68256f9f55abbd2f429091de95709c2325b0b3a81e40fe57d4f05708b"
+    }
+  ],
+  "removed_correct_candidate": "mismatch detected",
+  "scratch_retention_generation": "83f1bc1008b1883463749144fd3beabb4d3b1016d4575014a62febbf164a1aa3",
+  "scratch_retention_program_matches": true,
+  "scratch_retention_verified_files": 1221
 }

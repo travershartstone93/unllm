@@ -59,7 +59,7 @@ int main(int argc, char **argv) {
       } catch (const ResourceLimit &e) {
         if (!std::string(e.what()).starts_with(
                 "No complete program contract among the first 128"))
-          throw;
+          throw ResourceLimit(id + ": " + e.what());
         status = "resource_limit";
       } catch (const Ambiguous &) {
         status = "ambiguous";

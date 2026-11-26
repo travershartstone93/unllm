@@ -1,0 +1,36 @@
+{
+  "facts_discharge_domain": [
+    true,
+    true,
+    false,
+    false,
+    false,
+    false,
+    false,
+    true,
+    false,
+    false,
+    true,
+    false
+  ],
+  "fixture": "0403898b84e8872d21f32fb5ed4cab6eeb8bb2e18cda98da4ca67d4d97742f69",
+  "miner_cases": 7,
+  "program_admitted": false,
+  "schema": "unllm.record-refinement-experiment/1",
+  "target": {
+    "architecture": "x86_64",
+    "cxx_int_bits": 32,
+    "os": "Linux"
+  },
+  "transfer_cases": 5,
+  "miner_oracle_receipt_sha256": "a342dee546ab34e3e1a5456b239ccefdc57e392abf4c137c569dbe1eaa83a462",
+  "invalid_input_controls": [
+    "target ABI",
+    "quantifier scope",
+    "negative bound",
+    "wrong boolean type",
+    "unrecognized predicate",
+    "integer overflow"
+  ],
+  "proof_scope": "Implication in an abstraction with a boolean byte-exclusion promise and a nonnegative upper bound per record. Input facts must be admitted separately. No source implementation proof or production admission."
+}

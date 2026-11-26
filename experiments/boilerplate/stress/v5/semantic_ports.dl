@@ -1,0 +1,24 @@
+// H1 audit over the canonical package facts. Need lists only requested dimensions.
+.decl Provider(cap:symbol,p:symbol,level:symbol)
+.input Provider
+.decl Port(p:symbol,i:symbol,o:symbol)
+.input Port
+.decl SemanticPort(p:symbol,b:symbol,d:symbol,r:symbol,rs:symbol,u:symbol,us:symbol,c:symbol,cs:symbol)
+.input SemanticPort
+.decl Query(q:number,i:symbol,o:symbol)
+.input Query
+.decl Need(q:number,d:symbol,field:symbol,status:symbol,value:symbol)
+.input Need
+.decl Witness(p:symbol,b:symbol,d:symbol,field:symbol,status:symbol,value:symbol)
+Witness(p,b,d,"role","observed",r) :- SemanticPort(p,b,d,r,"observed",_,_,_,_).
+Witness(p,b,d,"cardinality","observed",c) :- SemanticPort(p,b,d,_,_,_,_,c,"observed").
+Witness(p,b,d,"unit","observed",u) :- SemanticPort(p,b,d,_,_,u,"observed",_,_).
+Witness(p,b,d,"unit","not-applicable","__absent") :- SemanticPort(p,b,d,_,_,"__absent","not-applicable",_,_).
+.decl Candidate(q:number,p:symbol,b:symbol)
+Candidate(q,p,b) :- Query(q,i,o), Provider(_,p,"ordinary-emission-tested"), Port(p,i,o),
+                    SemanticPort(p,b,"input",_,_,_,_,_,_), SemanticPort(p,b,"output",_,_,_,_,_,_).
+.decl Unsatisfied(q:number,p:symbol,b:symbol)
+Unsatisfied(q,p,b) :- Candidate(q,p,b), Need(q,d,f,s,v), !Witness(p,b,d,f,s,v).
+.decl Eligible(q:number,b:symbol)
+Eligible(q,b) :- Candidate(q,p,b), !Unsatisfied(q,p,b).
+.output Eligible
