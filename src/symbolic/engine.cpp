@@ -8,6 +8,7 @@
 #include "unllm/symbolic/stream_job.h"
 #include <algorithm>
 #include "algorithm_goal.h"
+#include "repository_task.h"
 #include <cstdlib>
 #include <ctime>
 #include <set>
@@ -583,6 +584,11 @@ Json Engine::generate(Json request, Context &ctx, const std::string &question) {
       throw Unsupported("Choose an artifact directory outside the source checkout for generated Python");
   }
   Json result;
+  if (spec["program"].text() == "repository_maintenance") {
+    if (language != "cpp")
+      throw Unsupported("Repository maintenance requires C++");
+    return build_repository_task(spec, artifacts, deadline);
+  }
   if (!spec.contains("program") && spec["input"].text() == "ints" &&
       spec.contains("output") && spec.contains("examples"))
     result = build_example_function(spec, language, artifacts, python, emit);
