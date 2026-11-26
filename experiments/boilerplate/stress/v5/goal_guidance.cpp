@@ -1,5 +1,7 @@
 #include "goal_guidance.h"
 
+#include <algorithm>
+#include <limits>
 #include <map>
 #include <set>
 
@@ -7,6 +9,48 @@ namespace unllm::native::experiment {
 namespace {
 void require(bool condition, const std::string &message) {
   if (!condition) throw Unsupported(message);
+}
+} // namespace
+
+void check_field_path(const Json &path) {
+  require(path.is_array() && path.size() && path.size() <= 8,
+          "Question needs a bounded field path");
+  for (const auto &key : path.items())
+    require(key.is_string() && !key.text().empty() &&
+                key.text().find('\0') == std::string::npos,
+            "Invalid question field path");
+  auto top = path.at(0).text();
+  require(top != "schema" && top != "program", "A question cannot change the native profile");
+}
+
+Json field_parent(Json goal, const Json &path) {
+  for (std::size_t i = 0; i + 1 < path.size(); ++i)
+    goal = goal[path.at(i).text()];
+  return goal;
+}
+
+Branch branch_state(const Json &goal, const Json &condition) {
+  const auto match = condition["when"];
+  const auto path = match["path"];
+  const auto value = field_parent(goal, path)[path.at(path.size() - 1).text()];
+  if (value.null()) return Branch::pending;
+  return canonical(value) == canonical(match["equals"]) ? Branch::active : Branch::inactive;
+}
+
+namespace {
+Json answer_value(const Json &answer, const Json &domain);
+
+void check_domain(const Json &value, const Json &domain) {
+  auto answer = Json::object();
+  answer.set("value", value);
+  if (domain.contains("unit")) answer.set("unit", domain["unit"]);
+  (void)answer_value(answer, domain);
+}
+
+bool overlaps(const Json &a, const Json &b) {
+  for (std::size_t i = 0; i < std::min(a.size(), b.size()); ++i)
+    if (a.at(i).text() != b.at(i).text()) return false;
+  return true;
 }
 
 std::map<std::string, Json> descriptors(const Json &registry) {
@@ -18,7 +62,7 @@ std::map<std::string, Json> descriptors(const Json &registry) {
   std::map<std::string, Json> result;
   for (const auto &entry : entries.items()) {
     fields_only(entry, {"id", "version", "profile", "path", "prompt", "help",
-                        "widget", "required", "answer"});
+                        "widget", "required", "answer", "condition"});
     const auto id = required_text(entry, "id");
     require(result.emplace(id, entry).second, "Duplicate question: " + id);
     require(entry["version"].is_integer() && entry["version"].integer() == 1 &&
@@ -30,15 +74,7 @@ std::map<std::string, Json> descriptors(const Json &registry) {
     fields_only(profile, {"schema", "program"});
     require(profile.size() == 1, "Expected one native profile selector");
     required_text(profile, profile.contains("schema") ? "schema" : "program");
-    const auto path = entry["path"];
-    require(path.is_array() && path.size() && path.size() <= 8,
-            "Question needs a bounded field path");
-    for (const auto &key : path.items())
-      require(key.is_string() && !key.text().empty() &&
-                  key.text().find('\0') == std::string::npos,
-              "Invalid question field path");
-    auto top = path.at(0).text();
-    require(top != "schema" && top != "program", "A question cannot change the native profile");
+    check_field_path(entry["path"]);
 
     const auto widget = required_text(entry, "widget");
     const auto answer = entry["answer"];
@@ -65,18 +101,33 @@ std::map<std::string, Json> descriptors(const Json &registry) {
       throw Unsupported("Unsupported question answer type: " + type);
     }
   }
+  for (const auto &[id, entry] : result) {
+    if (!entry.contains("condition")) continue;
+    const auto condition = entry["condition"];
+    fields_only(condition, {"parent", "path", "when", "otherwise"});
+    auto parent = result.find(required_text(condition, "parent"));
+    require(parent != result.end() && !parent->second.contains("condition") &&
+                canonical(parent->second["profile"]) == canonical(entry["profile"]),
+            "A conditional question requires an unconditional parent in its profile: " + id);
+    const auto when = condition["when"];
+    fields_only(when, {"path", "equals"});
+    require(canonical(when["path"]) == canonical(parent->second["path"]) &&
+                canonical(condition["path"]) == canonical(entry["path"]) &&
+                !overlaps(entry["path"], parent->second["path"]),
+            "Condition and question paths must identify separate parent and child fields");
+    check_domain(when["equals"], parent->second["answer"]);
+    check_domain(condition["otherwise"], entry["answer"]);
+  }
   return result;
 }
 
-Json field_parent(Json goal, const Json &path) {
-  for (std::size_t i = 0; i + 1 < path.size(); ++i)
-    goal = goal[path.at(i).text()];
-  return goal;
-}
-
-bool applicable(const Json &goal, const Json &descriptor) {
+bool matches_profile(const Json &goal, const Json &descriptor) {
   for (const auto &[key, expected] : descriptor["profile"].members())
     if (canonical(goal[key]) != canonical(expected)) return false;
+  return true;
+}
+
+bool unoccupied(const Json &goal, const Json &descriptor) {
   const auto path = descriptor["path"];
   const auto parent = field_parent(goal, path);
   return parent.is_object() && !parent.contains(path.at(path.size() - 1).text());
@@ -96,42 +147,99 @@ Json answer_value(const Json &answer, const Json &domain) {
   throw Unsupported("Answer is outside the displayed options");
 }
 
-Json with_answer(const Json &draft, std::size_t selected, const Json &descriptor,
-                 const Json &value) {
-  auto updated = draft.clone();
-  const auto path = descriptor["path"];
-  field_parent(updated["native_goal"], path).set(path.at(path.size() - 1).text(), value);
+Json binding_for(const Json &path, const Json &value) {
   auto link = Json::object();
   link.set("path", path);
   link.set("value", value);
   auto links = Json::array();
   links.push(link);
+  return links;
+}
+
+Json mapped_decision(const Json &previous, const Json &descriptor, const Json &value) {
+  auto mapped = previous.clone();
+  mapped.erase("reason");
+  mapped.set("status", Json::string("mapped"));
+  mapped.set("bindings", binding_for(descriptor["path"], value));
   auto origin = Json::object();
   origin.set("kind", Json::string("explicit_answer"));
   origin.set("question_id", descriptor["id"]);
   origin.set("descriptor_sha256", Json::string(digest(descriptor)));
+  mapped.set("origin", origin);
+  if (!descriptor.contains("condition")) mapped.erase("question");
+  return mapped;
+}
+
+void revise_branch(Json goal, Json decision) {
+  const auto condition = decision["condition"], path = condition["path"];
+  const auto state = branch_state(goal, condition);
+  auto parent = field_parent(goal, path);
+  require(parent.is_object(), "Conditional field needs an existing object");
+  auto leaf = path.at(path.size() - 1).text();
+  auto status = decision["status"].text();
+  if (state == Branch::inactive) {
+    if (status == "mapped") {
+      auto prior = Json::object();
+      prior.set("value", decision["bindings"].at(0)["value"]);
+      prior.set("origin", decision["origin"]);
+      decision.set("previous_answer", prior);
+    } else if (status != "inactive") {
+      require(!parent.contains(leaf), "Conditional field is already occupied");
+    }
+    auto fallback = condition["otherwise"];
+    parent.set(leaf, fallback);
+    decision.set("status", Json::string("inactive"));
+    decision.set("bindings", binding_for(path, fallback));
+    decision.erase("origin");
+    decision.erase("reason");
+  } else if (state == Branch::active && status == "inactive") {
+    parent.erase(leaf);
+    decision.set("status", Json::string("unresolved"));
+    decision.set("reason", Json::string("Confirm the now-applicable choice"));
+    decision.erase("bindings");
+  }
+}
+
+Json with_answer(const Json &draft, std::size_t selected, const Json &descriptor,
+                 const Json &value) {
+  auto updated = draft.clone();
+  if (updated.contains("guidance_revision")) {
+    const auto revision = updated["guidance_revision"].integer();
+    require(revision < std::numeric_limits<std::int64_t>::max(), "Guidance revision exhausted");
+    updated.set("guidance_revision", Json::number(revision + 1));
+  }
+  const auto goal = updated["native_goal"], path = descriptor["path"];
+  field_parent(goal, path).set(path.at(path.size() - 1).text(), value);
   auto decisions = Json::array();
   const auto prior = updated["decisions"];
   for (std::size_t i = 0; i < prior.size(); ++i) {
-    if (i != selected) {
-      decisions.push(prior.at(i));
-      continue;
-    }
-    auto mapped = Json::object();
-    mapped.set("id", prior.at(i)["id"]);
-    mapped.set("status", Json::string("mapped"));
-    mapped.set("bindings", links);
-    mapped.set("origin", origin);
-    decisions.push(mapped);
+    auto entry = prior.at(i);
+    if (i == selected)
+      entry = mapped_decision(entry, descriptor, value);
+    else if (entry["condition"]["parent"].text() == descriptor["id"].text())
+      revise_branch(goal, entry);
+    decisions.push(entry);
   }
   updated.set("decisions", decisions);
   return updated;
 }
+
+bool revisable(const Json &draft, const Json &entry, const Json &descriptor) {
+  const auto bindings = entry["bindings"];
+  return draft.contains("guidance_revision") &&
+         entry["origin"]["descriptor_sha256"].text() == digest(descriptor) &&
+         bindings.is_array() && bindings.size() == 1 &&
+         canonical(bindings.at(0)["path"]) == canonical(descriptor["path"]) &&
+         (!descriptor.contains("condition") ||
+          branch_state(draft["native_goal"], descriptor["condition"]) == Branch::active);
+}
 } // namespace
 
-Json guide_draft(const Json &registry, const Json &draft, const char *answer_path) {
+Json guide_draft(const Json &registry, const Json &draft, const char *answer_path,
+                 std::string_view revise) {
   const auto questions = descriptors(registry);
   const auto review = review_draft(draft);
+  const auto goal = draft["native_goal"];
   auto out = Json::object();
   out.set("schema", Json::string("unllm.goal-guidance/1"));
   out.set("review", review);
@@ -140,23 +248,59 @@ Json guide_draft(const Json &registry, const Json &draft, const char *answer_pat
     out.set("status", Json::string(status));
     return out;
   };
+  // Do not let an edit turn an externally inconsistent snapshot into an
+  // apparent reconfirmation of an already-stale answer.
+  for (const auto &issue : review["blockers"].items()) {
+    auto kind = issue["kind"].text();
+    if (kind == "inapplicable_answer" || kind == "invalid_inactive_branch" ||
+        kind == "conditional_field_already_set")
+      return finish("inconsistent_branch");
+  }
   const auto decisions = draft["decisions"];
+  for (const auto &entry : decisions.items()) {
+    if (!entry.contains("condition")) continue;
+    auto found = questions.find(entry["question"].text());
+    require(found != questions.end() && matches_profile(goal, found->second) &&
+                canonical(found->second["condition"]) == canonical(entry["condition"]),
+            "Draft condition disagrees with its registered question");
+  }
   std::size_t selected = decisions.size();
   Json descriptor;
   for (std::size_t i = 0; i < decisions.size(); ++i) {
     auto entry = decisions.at(i);
-    if (entry["status"].text() != "unresolved" || !entry.contains("question")) continue;
-    const auto id = entry["question"].text();
+    auto status = entry["status"].text();
+    std::string id;
+    if (revise.empty()) {
+      if (status != "unresolved" || !entry.contains("question")) continue;
+      id = entry["question"].text();
+    } else {
+      if (status != "mapped" || entry["origin"]["question_id"].text() != revise) continue;
+      id = std::string(revise);
+    }
     auto known = questions.find(id);
-    if (known == questions.end() || !applicable(draft["native_goal"], known->second)) {
+    if (known == questions.end() || !matches_profile(goal, known->second) ||
+        canonical(known->second["condition"]) != canonical(entry["condition"])) {
       out.set("reason", Json::string(id));
       return finish("question_inapplicable");
+    }
+    if (revise.empty()) {
+      if (entry.contains("condition") &&
+          branch_state(goal, entry["condition"]) != Branch::active) continue;
+      if (!unoccupied(goal, known->second)) {
+        out.set("reason", Json::string(id));
+        return finish("question_inapplicable");
+      }
+    } else if (!revisable(draft, entry, known->second)) {
+      return finish("revision_inapplicable");
     }
     if (!descriptor.null()) return finish("multiple_questions");
     descriptor = known->second;
     selected = i;
   }
-  if (descriptor.null()) return finish(answer_path ? "unexpected_answer" : "no_question");
+  if (descriptor.null()) {
+    if (!revise.empty()) return finish("revision_inapplicable");
+    return finish(answer_path ? "unexpected_answer" : "no_question");
+  }
 
   auto question = Json::object();
   question.set("schema", Json::string("unllm.goal-question/1"));
@@ -164,6 +308,9 @@ Json guide_draft(const Json &registry, const Json &draft, const char *answer_pat
   question.set("descriptor_sha256", Json::string(digest(descriptor)));
   question.set("obligation_id", decisions.at(selected)["id"]);
   question.set("review_sha256", out["review_sha256"]);
+  if (!revise.empty()) question.set("mode", Json::string("revise"));
+  if (decisions.at(selected).contains("previous_answer"))
+    question.set("previous_answer", decisions.at(selected)["previous_answer"]);
   auto actions = Json::array();
   for (const auto *action : {"answer", "skip", "custom"})
     actions.push(Json::string(action));

@@ -62,6 +62,63 @@ void check_coverage(const Json &goal, const Json &path,
   }
 }
 
+void check_origin(const Json &origin) {
+  fields_only(origin, {"kind", "question_id", "descriptor_sha256"});
+  require(origin["kind"].text() == "explicit_answer", "Unknown field evidence origin");
+  required_text(origin, "question_id");
+  const auto pin = required_text(origin, "descriptor_sha256");
+  require(pin.size() == 64 && pin.find_first_not_of("0123456789abcdef") == std::string::npos,
+          "Expected a question descriptor digest");
+}
+
+bool condition_literal(const Json &value) {
+  return value.is_string() || value.is_integer() || value.is_boolean();
+}
+
+void check_condition(const Json &draft, const Json &entry, Json &blockers) {
+  const auto condition = entry["condition"], when = condition["when"];
+  fields_only(condition, {"parent", "path", "when", "otherwise"});
+  fields_only(when, {"path", "equals"});
+  experiment::check_field_path(condition["path"]);
+  experiment::check_field_path(when["path"]);
+  auto id = required_text(entry, "id"), question = required_text(entry, "question");
+  require(required_text(condition, "parent") != question &&
+              canonical(condition["path"]) != canonical(when["path"]) &&
+              condition_literal(when["equals"]) && condition_literal(condition["otherwise"]) &&
+              draft["guidance_revision"].is_integer(),
+          "Invalid conditional field or revision");
+  if (entry.contains("previous_answer")) {
+    const auto previous = entry["previous_answer"];
+    fields_only(previous, {"value", "origin"});
+    check_origin(previous["origin"]);
+    require(condition_literal(previous["value"]) &&
+                previous["origin"]["question_id"].text() == question,
+            "Invalid prior answer evidence for " + id);
+  }
+  const auto goal = draft["native_goal"];
+  const auto state = experiment::branch_state(goal, condition);
+  const auto status = entry["status"].text();
+  if (status == "unresolved") {
+    const auto path = condition["path"];
+    if (experiment::field_parent(goal, path).contains(path.at(path.size() - 1).text()))
+      blocker(blockers, "conditional_field_already_set", id);
+    return;
+  }
+  const auto binding = entry["bindings"];
+  require(binding.is_array() && binding.size() == 1 &&
+              canonical(binding.at(0)["path"]) == canonical(condition["path"]),
+          "A conditional decision needs its exact field binding");
+  if (status == "mapped") {
+    require(entry["origin"]["question_id"].text() == question,
+            "A conditional answer needs its question origin");
+    if (state != experiment::Branch::active)
+      blocker(blockers, "inapplicable_answer", id);
+  } else if (state != experiment::Branch::inactive ||
+             canonical(binding.at(0)["value"]) != canonical(condition["otherwise"])) {
+    blocker(blockers, "invalid_inactive_branch", id);
+  }
+}
+
 void inspect_decisions(const Json &draft, Json &blockers) {
   std::set<std::string> pending, links;
   const auto goal = draft["native_goal"], intent = draft["goal"];
@@ -77,8 +134,17 @@ void inspect_decisions(const Json &draft, Json &blockers) {
     auto id = required_text(entry, "id");
     require(pending.erase(id) == 1, "Unknown or repeated obligation: " + id);
     auto status = required_text(entry, "status");
+    const bool conditional = entry.contains("condition");
+    if (conditional) {
+      require(status == "unresolved" || status == "mapped" || status == "inactive",
+              "Unknown conditional decision state");
+      check_condition(draft, entry, blockers);
+    }
     if (status == "unresolved" || status == "unsupported") {
-      if (status == "unresolved") {
+      if (conditional) {
+        fields_only(entry, {"id", "status", "reason", "question", "condition",
+                            "previous_answer"});
+      } else if (status == "unresolved") {
         fields_only(entry, {"id", "status", "reason", "question"});
         if (entry.contains("question")) required_text(entry, "question");
       } else {
@@ -87,18 +153,15 @@ void inspect_decisions(const Json &draft, Json &blockers) {
       blocker(blockers, status, id + ": " + required_text(entry, "reason"));
       continue;
     }
-    require(status == "mapped", "Unknown obligation decision: " + status);
-    fields_only(entry, {"id", "status", "bindings", "origin"});
-    if (entry.contains("origin")) {
-      const auto origin = entry["origin"];
-      fields_only(origin, {"kind", "question_id", "descriptor_sha256"});
-      require(origin["kind"].text() == "explicit_answer",
-              "Unknown field evidence origin");
-      required_text(origin, "question_id");
-      const auto pin = required_text(origin, "descriptor_sha256");
-      require(pin.size() == 64 && pin.find_first_not_of("0123456789abcdef") == std::string::npos,
-              "Expected a question descriptor digest");
-    }
+    require(status == "mapped" || (conditional && status == "inactive"),
+            "Unknown obligation decision: " + status);
+    if (conditional)
+      fields_only(entry, {"id", "status", "bindings", "origin", "question", "condition",
+                          "previous_answer"});
+    else
+      fields_only(entry, {"id", "status", "bindings", "origin"});
+    if (status == "inactive") require(!entry.contains("origin"), "Inactive field has an active origin");
+    if (entry.contains("origin")) check_origin(entry["origin"]);
     const auto bindings = entry["bindings"];
     require(bindings.is_array() && bindings.size() && bindings.size() <= 32,
             "Mapped obligation needs at least one bounded field link");
@@ -124,9 +187,12 @@ void inspect_decisions(const Json &draft, Json &blockers) {
 
 Json unllm::native::experiment::review_draft(const Json &draft) {
   fields_only(draft, {"schema", "request", "goal", "native_goal",
-                      "decisions", "assumptions"});
+                      "decisions", "assumptions", "guidance_revision"});
   require(draft["schema"].text() == "unllm.application-draft/1",
           "Expected unllm.application-draft/1");
+  if (draft.contains("guidance_revision"))
+    require(draft["guidance_revision"].is_integer() && draft["guidance_revision"].integer() >= 0,
+            "Invalid guidance revision");
   const auto intent = draft["goal"];
   fields_only(intent, {"version", "kind", "requirements", "derived"});
   auto input = Json::object();
@@ -185,6 +251,16 @@ Json inspect(const Json &draft, const char *approval_path) {
 } // namespace
 
 int main(int argc, char **argv) try {
+  if (argc >= 2 && std::string_view(argv[1]) == "--revise-answer") {
+    if (argc != 5 && argc != 6)
+      throw Unsupported("usage: v5-goal-draft --revise-answer QUESTIONS.json DRAFT.json QUESTION_ID [ANSWER.json]");
+    require(*argv[4], "Expected a question ID to revise");
+    const auto registry = Json::parse(read_file(argv[2], 65536));
+    const auto draft = Json::parse(read_file(argv[3], 512 * 1024));
+    std::cout << canonical(experiment::guide_draft(
+        registry, draft, argc == 6 ? argv[5] : nullptr, argv[4])) << '\n';
+    return 0;
+  }
   if (argc >= 2 && std::string_view(argv[1]) == "--guide") {
     if (argc != 4 && argc != 5)
       throw Unsupported("usage: v5-goal-draft --guide QUESTIONS.json DRAFT.json [ANSWER.json]");

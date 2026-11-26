@@ -28,6 +28,29 @@
           {"value": "sum", "label": "The sum of the results"}
         ]
       }
+    },
+    {
+      "id": "integer_sequence.transform.v1",
+      "version": 1,
+      "profile": {"program": "algorithm_goal"},
+      "path": ["map"],
+      "prompt": "What should be added together?",
+      "help": "Choose the original values or the square of each value.",
+      "widget": "select",
+      "required": true,
+      "answer": {
+        "type": "enum",
+        "options": [
+          {"value": "identity", "label": "The original values"},
+          {"value": "square", "label": "The squared values"}
+        ]
+      },
+      "condition": {
+        "parent": "integer_sequence.result.v1",
+        "path": ["map"],
+        "when": {"path": ["reduce"], "equals": "sum"},
+        "otherwise": "identity"
+      }
     }
   ]
 }
