@@ -49,6 +49,7 @@ struct Example {
 struct SearchLimit {
   std::size_t visits;
   Clock::time_point deadline;
+  std::size_t example_checks = std::numeric_limits<std::size_t>::max();
 };
 struct Search {
   Type type;
@@ -83,8 +84,14 @@ struct Search {
     }
 
     auto fits = [&](size_t i) {
-      if (limit)
+      if (limit) {
+        if (example_checks >= limit->example_checks ||
+            Clock::now() >= limit->deadline) {
+          limited = true;
+          return false;
+        }
         ++example_checks;
+      }
       try {
         return interpret(p, {examples[i].input}) == examples[i].output;
       } catch (const native::Unsupported &) {
@@ -93,9 +100,11 @@ struct Search {
     };
     for (auto i : active)
       if (!fits(i))
-        return false;
+        return limited;
     for (size_t i = 0; i < examples.size(); ++i) {
       if (!fits(i)) {
+        if (limited)
+          return true;
         active.push_back(i);
         auto ref = Json::object();
         ref.set("candidate", Json::number(candidates));
@@ -405,14 +414,16 @@ Json synthesize(const Json &contract, const Json &previous) {
   return search_contract(contract, previous, {}, {});
 }
 Json synthesize_bounded(const Json &contract, std::size_t visits,
-                        std::chrono::steady_clock::time_point deadline) {
-  const SearchLimit limit{visits, deadline};
+                        std::chrono::steady_clock::time_point deadline,
+                        std::size_t example_checks) {
+  const SearchLimit limit{visits, deadline, example_checks};
   return search_contract(contract, {}, {}, {}, &limit);
 }
 Json synthesize_fragments_bounded(const Json &contract, std::size_t visits,
                                   std::chrono::steady_clock::time_point deadline,
-                                  const FragmentSource &source) {
-  const SearchLimit limit{visits, deadline};
+                                  const FragmentSource &source,
+                                  std::size_t example_checks) {
+  const SearchLimit limit{visits, deadline, example_checks};
   return search_contract(contract, {}, source, {}, &limit);
 }
 Json synthesize_recurrence_bounded(const Json &contract, std::size_t visits,

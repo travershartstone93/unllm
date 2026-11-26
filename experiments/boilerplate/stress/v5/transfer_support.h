@@ -28,7 +28,7 @@ void compile(
         "#include \"component.hpp\"\nint main(int n,char**v){if(n!=3)return "
         "2;try{component_0(v[1],v[2]);}catch(...){return 1;}}\n",
     const Args &project_packages = transfer_packages,
-    const Args &compile_options = {});
+    const Args &compile_options = {}, Deadline deadline = Deadline::max());
 std::string execute(const fs::path &program, const fs::path &case_dir,
                     const std::string &data);
 std::string execute(const fs::path &program, const fs::path &case_dir,

@@ -555,6 +555,11 @@ add_executable(v5-semantic-build EXCLUDE_FROM_ALL "${V5_DIR}/semantic_build.cpp"
 target_compile_definitions(v5-semantic-build PRIVATE QT_NO_KEYWORDS)
 target_link_libraries(v5-semantic-build PRIVATE v5-transfer-support Qt6::Core)
 add_dependencies(v5-semantic-build brick-provider-plan unllm_logic_worker)
+add_executable(v5-missing-logic-trial EXCLUDE_FROM_ALL
+  "${V5_DIR}/missing_logic/trial.cpp")
+target_include_directories(v5-missing-logic-trial PRIVATE "${ALGORITHM_DIR}")
+target_link_libraries(v5-missing-logic-trial PRIVATE v5-transfer-support)
+add_dependencies(v5-missing-logic-trial v5-semantic-build)
 add_executable(v5-measurement-transfer EXCLUDE_FROM_ALL "${V5_DIR}/measurement_transfer.cpp")
 target_compile_definitions(v5-measurement-transfer PRIVATE QT_NO_KEYWORDS)
 target_link_libraries(v5-measurement-transfer PRIVATE v5-transfer-support Qt6::Core)

@@ -1,4 +1,5 @@
 #include "transfer_support.h"
+#include <algorithm>
 #include <fstream>
 #include <set>
 #include <sstream>
@@ -92,7 +93,13 @@ Json emit_requirements(const fs::path &bundle, const fs::path &bin,
 }
 void compile(const fs::path &bundle, const fs::path &dir, const Json &plan,
              const std::string &driver, const Args &project_packages,
-             const Args &compile_options) {
+             const Args &compile_options, Deadline deadline) {
+  auto invoke = [&](const Args &command) {
+    const auto result =
+        Process(command, dir).finish(std::min(deadline, after_ms(60000)));
+    check(!result.exit_code, command.front() + ": " + result.err);
+    return result.out;
+  };
   save(dir / "component.hpp", required_text(plan, "source"));
   save(dir / "main.cpp", driver);
   // Keep the original experimental toolchain/link order reproducible. Add
@@ -124,7 +131,7 @@ void compile(const fs::path &bundle, const fs::path &dir, const Json &plan,
       add_package(item.text());
   }
   check(needed.empty(), "Emitted component is absent from the pinned catalog");
-  auto flags = pkg.size() == 3 ? std::string{} : run(pkg);
+  auto flags = pkg.size() == 3 ? std::string{} : invoke(pkg);
   auto linked = Json::array();
   for (auto it = pkg.begin() + 3; it != pkg.end(); ++it)
     linked.push(Json::string(*it));
@@ -141,7 +148,7 @@ void compile(const fs::path &bundle, const fs::path &dir, const Json &plan,
   std::istringstream parts(flags);
   for (std::string s; parts >> s;)
     compile.push_back(s);
-  run(compile, dir);
+  invoke(compile);
 }
 std::string execute(const fs::path &program, const fs::path &dir,
                     const std::string &data) {
