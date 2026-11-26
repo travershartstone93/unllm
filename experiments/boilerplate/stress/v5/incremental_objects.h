@@ -5,6 +5,29 @@
 #include <functional>
 
 namespace v5 {
+inline Json tool_environment(const Args &modules) {
+  auto environment = Json::object();
+  auto put = [&](const char *name, const Args &command) {
+    environment.set(name, Json::string(run(command)));
+  };
+  put("compiler", {"c++", "--version"});
+  put("target", {"c++", "-dumpmachine"});
+  put("assembler", {"as", "--version"});
+  put("linker", {"ld", "--version"});
+  auto frontend = run({"c++", "-print-prog-name=cc1plus"});
+  check(!frontend.empty() && frontend.back() == '\n', "Missing GCC frontend");
+  frontend.pop_back();
+  check(fs::path(frontend).is_absolute(), "Expected an absolute GCC frontend");
+  const auto checksum = run({"sha256sum", frontend});
+  environment.set("frontend_sha256", Json::string(checksum.substr(0, 64)));
+  LocalModules local;
+  AppDependencies dependencies;
+  for (const auto &module : modules)
+    add_direct(dependencies, local, {}, module);
+  environment.set("pkg_config_lock", dependency_lock(dependencies));
+  return environment;
+}
+
 struct ObjectUnit {
   std::string source, object;
   Args flags;

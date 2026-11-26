@@ -2,6 +2,7 @@
 #include "assembly_emit.h"
 #include "dependency_search.h"
 #include "package_record.h"
+#include "project_revision.h"
 #include <charconv>
 #include <iostream>
 #include <set>
@@ -652,9 +653,10 @@ Json reject_configuration_ir(const Json &ir, const ConfigurationAdmission &goal,
   throw std::runtime_error("Altered configuration reached source emission");
 }
 
-Json build_configured(const fs::path &pkg, const Json &manifest,
+Json stage_configured(const fs::path &pkg, const Json &manifest,
                       const fs::path &dir, const Json &plan,
-                      const ConfigurationAdmission &admitted) {
+                      const ConfigurationAdmission &admitted,
+                      AppDependencies &apps) {
   const auto provider = plan["providers"].at(0);
   check(provider["status"].text() == "complete",
         "Configuration plan was incomplete");
@@ -663,7 +665,6 @@ Json build_configured(const fs::path &pkg, const Json &manifest,
   const auto project = dir / "project";
   fs::create_directory(project);
   auto receipt = Json::object();
-  AppDependencies apps;
   receipt.set("reused_headers",
               stage_source(pkg, manifest, project, plan, apps));
   receipt.set("source_notices",
@@ -681,11 +682,41 @@ Json build_configured(const fs::path &pkg, const Json &manifest,
   receipt.set("declarations_sha256", Json::string(decls));
   receipt.set("app_sha256",
               Json::string(sha256(read_file(project / "app.cpp"))));
+  return receipt;
+}
+
+Json build_configured(const fs::path &pkg, const Json &manifest,
+                      const fs::path &dir, const Json &plan,
+                      const ConfigurationAdmission &admitted) {
+  AppDependencies apps;
+  auto receipt = stage_configured(pkg, manifest, dir, plan, admitted, apps);
+  const auto project = dir / "project";
   Build build{project, Args(apps.direct.begin(), apps.direct.end()), {}};
-  compile_assembly(build, steps.size());
+  compile_assembly(build, receipt["emitted_units"].size());
   receipt.set("binary_sha256",
               Json::string(sha256(read_file(project / "program"))));
   return receipt;
+}
+
+Json configuration_checks(const fs::path &path, const Json &fixture,
+                          const std::string &setting) {
+  const auto exe = path / "project/program";
+  auto checks = Json::object();
+  for (auto file : fixture["fixtures"].items()) {
+    const auto case_name = required_text(file, "name");
+    check(file["input"].is_string() && file[setting].is_string(),
+          "Configuration oracle is missing exact file bytes");
+    checks.set(case_name,
+               verify_case(exe, path / case_name, file["input"].text(),
+                           file[setting], {}, false, false, true));
+  }
+  checks.set("missing-input",
+             verify_case(exe, path / "missing-input", {}, {},
+                         "h3: read_lines:", true, false, true));
+  checks.set("failed-publish",
+             verify_case(exe, path / "failed-publish", "a\n", {},
+                         "h3: publish:", false, true, true));
+  return checks;
 }
 
 int configuration_trial(const fs::path &pkg, const Json &manifest,
@@ -721,23 +752,7 @@ int configuration_trial(const fs::path &pkg, const Json &manifest,
     check(canonical(combined) == canonical(native),
           "Configured integration handoff changed ordinary planning");
     auto result = build_configured(pkg, manifest, path, planned, admitted);
-    const auto exe = path / "project/program";
-    auto checks = Json::object();
-    for (auto file : fixture["fixtures"].items()) {
-      const auto case_name = required_text(file, "name");
-      check(file["input"].is_string() && file[name].is_string(),
-            "Configuration oracle is missing exact file bytes");
-      checks.set(case_name,
-                 verify_case(exe, path / case_name, file["input"].text(),
-                             file[name], {}, false, false, true));
-    }
-    checks.set("missing-input",
-               verify_case(exe, path / "missing-input", {}, {},
-                           "h3: read_lines:", true, false, true));
-    checks.set("failed-publish",
-               verify_case(exe, path / "failed-publish", "a\n", {},
-                           "h3: publish:", false, true, true));
-    result.set("checks", checks);
+    result.set("checks", configuration_checks(path, fixture, name));
     result.set("admitted_values", values);
     if (name == "literal") {
       const auto ir = planned["providers"].at(0)["integration_ir"];
@@ -791,25 +806,331 @@ int configuration_trial(const fs::path &pkg, const Json &manifest,
             << rejected.size() << " invalid settings refused before emission\n";
   return 0;
 }
+
+struct ConfigurationRevision {
+  fs::path pkg, bin;
+  Json catalog, fixture, contract;
+  std::string fixture_pin, contract_pin;
+
+  Json plan(const fs::path &dir, const Json &goal) const {
+    check(fs::create_directory(dir), "Revision staging path already exists");
+    return plan_operations(pkg / "bundle", bin, dir, fixture,
+                           goal["r"]["operations"], true);
+  }
+
+  Json build(const fs::path &dir, const Json &goal, const std::string &setting,
+             const Json &reference, const PriorObjects &prior = {}) const {
+    const auto planned = plan(dir, goal);
+    const auto values = goal["r"]["operations"].at(0)["parameters"];
+    const ConfigurationAdmission admitted{contract, values, contract_pin,
+                                          "/r/operations/0/parameters"};
+    AppDependencies apps;
+    auto materialized =
+        stage_configured(pkg, catalog, dir, planned, admitted, apps);
+    const auto project = dir / "project";
+    const Args modules(apps.direct.begin(), apps.direct.end());
+    Build build{project, modules, {}};
+    const auto environment = tool_environment(modules);
+    check(canonical(environment["pkg_config_lock"]) ==
+              read_file(project / "dependency-lock.json"),
+          "Revision toolchain disagrees with the dependency lock");
+    Args files;
+    for (auto step : materialized["emitted_units"].items())
+      files.push_back(required_text(step, "file"));
+    files.push_back("app.cpp");
+    auto objects = Json::object(), actions = Json::object();
+    for (const auto &source : files) {
+      const auto object = fs::path(source).stem().string() + ".o";
+      auto action = Json::object();
+      objects.set(object, materialize_object(build, {source, object, {}},
+                                             environment, prior, action));
+      actions.set(source, action);
+      build.objects.push_back(object);
+    }
+    compiler_check(project / "link.log", build.link("program", build.objects));
+    const auto binary = sha256(read_file(project / "program"));
+    materialized.set("binary_sha256", Json::string(binary));
+    for (const auto &[field, value] : materialized.members())
+      check(canonical(value) == canonical(reference[field]),
+            "Revision differs from the saved materialization: " + field);
+    save(project / "materialization.json", canonical(materialized));
+    auto ledger = Json::object();
+    ledger.set("schema", Json::string("unllm.incremental-objects/1"));
+    ledger.set("environment", environment);
+    ledger.set("objects", objects);
+    ledger.set("link_order", strings_json(build.objects));
+    save(project / "objects.json", canonical(ledger));
+    save(dir / "actions.json", canonical(actions));
+    const auto checks = configuration_checks(dir, fixture, setting);
+    check(canonical(checks) == canonical(reference["checks"]),
+          "Revision verification differs from the fixed clean reference");
+    auto verification = Json::object();
+    verification.set("status", Json::string("passed"));
+    verification.set("fixture_sha256", Json::string(fixture_pin));
+    verification.set("binary_sha256", Json::string(binary));
+    verification.set("checks", checks);
+    save(dir / "verification.json", canonical(verification));
+    return actions;
+  }
+};
+
+Json prefix_delta(const Json &goal, const Json &expected,
+                  const Json &replacement) {
+  auto revised = goal.clone();
+  const auto operations = revised["r"]["operations"];
+  check(operations.size() == 1, "Expected a single configured operation");
+  auto parameters = operations.at(0)["parameters"];
+  check(expected.is_string() && parameters["prefix"].is_string() &&
+            parameters["prefix"].text() == expected.text(),
+        "Prefix delta conflicts with the accepted setting");
+  parameters.set("prefix", replacement);
+  return revised;
+}
+
+Json revision_record(const fs::path &dir, const std::string &project,
+                     const std::string &parent, const Json &delta) {
+  auto record = Json::object(), artifacts = Json::object();
+  record.set("schema", Json::string("unllm.project-revision/1"));
+  record.set("project_sha256", Json::string(project));
+  record.set("parent_revision_sha256",
+             parent.empty() ? Json() : Json::string(parent));
+  record.set("goal_delta", delta);
+  const auto pin = [&](const fs::path &path) {
+    artifacts.set(path.generic_string(),
+                  Json::string(sha256(read_file(dir / path))));
+  };
+  for (const std::string item :
+       {"requirements.json", "emission.json", "verification.json"})
+    pin(item);
+  const auto project_dir = dir / "project";
+  const auto emitted =
+      Json::parse(read_file(project_dir / "materialization.json"));
+  for (const std::string item :
+       {"materialization.json", "source-map.json", "dependency-lock.json",
+        "objects.json", "program", "app.cpp", "steps.hpp"})
+    pin(fs::path("project") / item);
+  for (auto unit : emitted["emitted_units"].items())
+    pin(fs::path("project") / required_text(unit, "file"));
+  for (const auto &[name, header] : emitted["reused_headers"].members())
+    pin(fs::path("project") / required_text(header, "staged"));
+  for (const auto &[name, hash] : emitted["source_notices"].members())
+    pin(fs::path("project/notices") / name);
+  const auto ledger = Json::parse(read_file(project_dir / "objects.json"));
+  for (const auto &object : string_list(ledger["link_order"]))
+    pin(fs::path("project") / object);
+  record.set("artifacts", artifacts);
+  return record;
+}
+
+void require_revision_refusal(const std::function<void()> &attempt,
+                              const std::string &reason) {
+  try {
+    attempt();
+  } catch (const std::runtime_error &error) {
+    check(error.what() == reason,
+          "Unexpected revision refusal: " + std::string(error.what()));
+    return;
+  }
+  throw std::runtime_error("Invalid revision was admitted");
+}
+
+void verify_saved_configuration(const fs::path &source, const Json &reference) {
+  const auto require_file = [&](const fs::path &file, const std::string &pin) {
+    check(sha256(read_file(source / file)) == pin,
+          "Saved configuration file changed: " + file.generic_string());
+  };
+  for (auto unit : reference["emitted_units"].items())
+    require_file(required_text(unit, "file"), required_text(unit, "sha256"));
+  require_file("app.cpp", required_text(reference, "app_sha256"));
+  require_file("steps.hpp", required_text(reference, "declarations_sha256"));
+  require_file("dependency-lock.json",
+               required_text(reference, "dependency_lock_sha256"));
+  require_file("program", required_text(reference, "binary_sha256"));
+  for (const auto &[name, header] : reference["reused_headers"].members())
+    require_file(required_text(header, "staged"),
+                 required_text(header, "sha256"));
+  check(canonical(Json::parse(read_file(source / "source-map.json"))) ==
+            canonical(reference["emitted_units"]),
+        "Saved configuration source map changed");
+}
+
+int configuration_revision(const fs::path &pkg, const Json &manifest,
+                           const std::string &pin, const fs::path &bin,
+                           const fs::path &work, const fs::path &origin,
+                           const std::string &receipt_pin) {
+  const auto reference = pinned_json(origin / "receipt.json", receipt_pin);
+  const auto fixture_bytes = read_file(tests / "h3_configuration_cases.json");
+  const auto fixture = Json::parse(fixture_bytes);
+  const auto contract =
+      qualified_configuration(pkg, manifest, required_text(fixture, "outcome"));
+  const ConfigurationRevision trial{pkg,
+                                    bin,
+                                    manifest,
+                                    fixture,
+                                    contract,
+                                    sha256(fixture_bytes),
+                                    record_hash(contract)};
+  check(reference["schema"].text() == "unllm.typed-configuration-trial/1" &&
+            reference["catalog_sha256"].text() == pin &&
+            reference["fixture_sha256"].text() == trial.fixture_pin &&
+            reference["provider_contract_sha256"].text() == trial.contract_pin,
+        "Saved configuration belongs to a different experiment");
+  const auto existing = reference["valid"]["empty"],
+             revised = reference["valid"]["literal"];
+  verify_saved_configuration(origin / "empty/project", existing);
+  const auto goal = pinned_json(origin / "empty/requirements.json",
+                                required_text(existing, "requirements_sha256"));
+  const auto base_value = existing["admitted_values"]["prefix"];
+  const auto new_value = revised["admitted_values"]["prefix"];
+  const auto updated = prefix_delta(goal, base_value, new_value);
+  auto delta = Json::object();
+  delta.set("parameter", Json::string("/r/operations/0/parameters/prefix"));
+  delta.set("from", base_value);
+  delta.set("to", new_value);
+
+  const auto root = fs::canonical(work) / "generated-project";
+  ProjectRevisionStore store(root);
+  const auto note = root / "user-notes.txt";
+  const std::string annotation = "User-owned note for the generated filter.\n";
+  save(note, annotation);
+  const auto project = sha256(receipt_pin + ":empty");
+  const auto initial = root / "staged/initial",
+             candidate = root / "staged/revised";
+  const auto cold = trial.build(initial, goal, "empty", existing);
+  check(read_file(initial / "project/program") ==
+            read_file(origin / "empty/project/program"),
+        "Rebuilt parent differs from the saved accepted program");
+  const auto parent =
+      store.publish(initial, revision_record(initial, project, {}, {}), {});
+  const auto parent_dir = store.directory(parent);
+  check(store.current() == parent, "Initial revision was not selected");
+  const auto parent_record = store.open(parent);
+  const auto prev = parent_dir / "project";
+  const PriorObjects prior{prev, Json::parse(read_file(prev / "objects.json"))};
+
+  const auto bad = trial.plan(root / "staged/invalid",
+                              prefix_delta(goal, base_value, Json::number(7)));
+  const auto invalid_reason = bad["interpretation_errors"]["r"];
+  check(!bad["providers"].size() &&
+            invalid_reason.text() ==
+                "prefixed_lines.prefix expects \"text\", received 7" &&
+            store.current() == parent &&
+            !fs::exists(root / "staged/invalid/project"),
+        "Invalid delta reached publication");
+
+  const auto discriminator = fixture["fixtures"].at(0);
+  const auto wrong = work / "wrong-behavior";
+  require_revision_refusal(
+      [&] {
+        verify_case(prev / "program", wrong, discriminator["input"].text(),
+                    discriminator["literal"], {}, false, false, true);
+      },
+      "Independent output oracle failed in " + wrong.string());
+  check(store.current() == parent, "A rejected output altered the project");
+
+  const auto warm = trial.build(candidate, updated, "literal", revised, prior);
+  const auto full = work / "clean";
+  const auto clean = trial.build(full, updated, "literal", revised);
+  check(warm.size() == 4 && warm["step_1.cpp"]["action"].text() == "compiled" &&
+            warm["step_1.cpp"]["reason"].text() == "inputs_changed",
+        "Revision did not rebuild the configured use");
+  for (const std::string source : {"step_0.cpp", "step_2.cpp", "app.cpp"})
+    check(warm[source]["action"].text() == "reused",
+          "Unchanged object not reused: " + source);
+  for (const auto &actions : {cold, clean}) {
+    check(actions.size() == 4, "Unexpected cold unit count");
+    for (const auto &[unit, action] : actions.members())
+      check(action["action"].text() == "compiled", "Cold build was not cold");
+  }
+  const auto next_record = revision_record(candidate, project, parent, delta);
+  const auto clean_record = revision_record(full, project, parent, delta);
+  check(canonical(next_record) == canonical(clean_record),
+        "Incremental and clean revision records differ");
+
+  const auto next = store.publish(candidate, next_record, parent);
+  check(store.current() == next, "Verified revision was not selected");
+  require_revision_refusal([&] { store.rollback(parent); },
+                           "Current revision differs from the expected parent");
+  check(store.current() == next &&
+            canonical(store.open(next)) == canonical(next_record),
+        "Stale rollback altered the published revision");
+
+  // Exercise edit detection in a separate copy of the project.
+  const auto edited_root = fs::canonical(work) / "edited-control";
+  ProjectRevisionStore edited(edited_root);
+  fs::copy(root / "current.json", edited_root / "current.json");
+  fs::copy(store.directory(next), edited.directory(next),
+           fs::copy_options::recursive);
+  const auto generated = edited.directory(next) / "project/step_1.cpp";
+  const auto edited_bytes = read_file(generated) + "\n// Manual local edit\n";
+  save(generated, edited_bytes);
+  require_revision_refusal([&] { edited.rollback(next); },
+                           "Revision artifact changed: project/step_1.cpp");
+  check(edited.current() == next && read_file(generated) == edited_bytes,
+        "Rollback changed a manually edited generated file");
+
+  check(
+      store.rollback(next) == parent && store.current() == parent &&
+          canonical(store.open(parent)) == canonical(parent_record) &&
+          canonical(store.open(next)) == canonical(next_record) &&
+          read_file(note) == annotation,
+      "Rollback did not preserve the two valid revisions and user-owned file");
+  const auto restored = work / "restored";
+  fs::create_directory(restored);
+  fs::create_directory(restored / "project");
+  fs::copy_file(prev / "program", restored / "project/program");
+  const auto checks = configuration_checks(restored, fixture, "empty");
+  check(canonical(checks) == canonical(existing["checks"]),
+        "Rolled-back program did not reproduce the original behavior");
+  auto receipt = Json::object();
+  receipt.set("schema", Json::string("unllm.configuration-revision-trial/1"));
+  receipt.set("reference_sha256", Json::string(receipt_pin));
+  receipt.set("catalog_sha256", Json::string(pin));
+  receipt.set("fixture_sha256", Json::string(trial.fixture_pin));
+  receipt.set("parent_revision", Json::string(parent));
+  receipt.set("revised_revision", Json::string(next));
+  receipt.set("goal_delta", delta);
+  receipt.set("actions", warm);
+  receipt.set("compiled_cold", clean);
+  receipt.set("clean_match", Json::boolean(true));
+  receipt.set("invalid_delta", invalid_reason);
+  receipt.set("wrong_behavior", Json::string("refused_by_file_oracle"));
+  receipt.set("stale_rollback", Json::string("refused"));
+  receipt.set("manual_generated_edit", Json::string("refused_and_preserved"));
+  receipt.set("restored_revision", Json::string(store.current()));
+  receipt.set("user_file_sha256", Json::string(sha256(read_file(note))));
+  receipt.set("restored_checks", checks);
+  save(work / "receipt.json", canonical(receipt));
+  std::cout << "One translation unit compiled, three reused. "
+               "Verified revision matched clean build and rollback passed.\n";
+  return 0;
+}
 } // namespace
 
 int main(int argc, char **argv) try {
   const bool typed = argc == 5 && std::string(argv[1]) == "--typed-trial";
   const bool configuration =
       argc == 5 && std::string(argv[1]) == "--configuration-trial";
-  if (typed || configuration) {
+  const bool revision =
+      argc == 7 && std::string(argv[1]) == "--configuration-revision";
+  if (typed || configuration || revision) {
     ++argv;
     --argc;
   }
-  check(argc == 4,
+  check(revision ? argc == 6 : argc == 4,
         "Usage: v5-assembly-trial [--typed-trial|--configuration-trial] "
-        "PACKAGE PIN NEW_DIRECTORY");
-  const auto pkg = fs::canonical(argv[1]), work = fs::absolute(argv[3]);
+        "PACKAGE PIN NEW_DIRECTORY or --configuration-revision "
+        "PACKAGE PIN SAVED_RUN RECEIPT_PIN NEW_DIRECTORY");
+  const auto pkg = fs::canonical(argv[1]),
+             work = fs::absolute(argv[revision ? 5 : 3]);
   verify_bundle(pkg, argv[2]);
   check(fs::create_directory(work), "Use a fresh experiment directory");
   const auto manifest = pinned_json(pkg / "manifest.json", argv[2]);
   const auto bin = fs::canonical("/proc/self/exe").parent_path(),
              bundle = pkg / "bundle";
+  if (revision)
+    return configuration_revision(pkg, manifest, argv[2], bin, work,
+                                  fs::canonical(argv[3]), argv[4]);
   if (configuration)
     return configuration_trial(pkg, manifest, argv[2], bin, work);
   const auto goal = Json::parse(read_file(tests / "h3_assembly_goal.json"));
