@@ -1,5 +1,6 @@
 #include "calculator_cases.h"
 #include "gui_json.h"
+#include "python_target_text.h"
 #include "unllm/symbolic/calculator.h"
 #include "unllm/symbolic/gui_target.h"
 #include <cstdlib>
@@ -34,9 +35,7 @@ Json validate(const CalculatorSpec &spec, const fs::path &root,
       if (auto package = std::getenv("UNLLM_PYTHON_TARGET_ANTLR4");
           package && *package)
         antlr_target = package;
-      fs::copy_file(dir / "python_driver.py", job / "gui_driver.py",
-                    fs::copy_options::overwrite_existing);
-      targets.push_back({{exe.string(), "/job/gui_driver.py"}, false});
+      targets.push_back({qt_python_driver_command(job, exe), false});
     } else {
       result.set("stage", str("compile"));
       fs::copy_file(dir / "cpp_driver.cpp", job / "gui_driver.cpp",
@@ -130,12 +129,17 @@ Json build_calculator(const CalculatorSpec &spec, const std::string &lang,
           "Calculator grammar identity differs from the staged parser");
     write(job / "Arithmetic.g4", grammar);
     fs::copy_file(deps / "antlr-source/LICENSE.txt", job / "ANTLR-LICENSE.txt");
+    if (lang == "python") {
+      if (sha256(grammar) != python_target::parserGrammarHash())
+        throw Unsupported("Embedded target parser grammar mismatch");
+      for (const auto &[name, contents] : python_target::parserFiles())
+        write(job / name, std::string(contents));
+    }
     for (auto &[path, hash] : manifest["files"].members()) {
       fs::path file(path);
-      if (file.parent_path() != fs::path(lang))
+      if (lang != "cpp" || file.parent_path() != fs::path(lang))
         continue;
-      if (file.extension() != ".py" && file.extension() != ".h" &&
-          file.extension() != ".cpp")
+      if (file.extension() != ".h" && file.extension() != ".cpp")
         continue;
       auto contents = read_file(generated / file);
       if (sha256(contents) != hash.text())

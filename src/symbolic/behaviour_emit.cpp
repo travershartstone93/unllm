@@ -1,3 +1,4 @@
+#include "python_target_text.h"
 #include "unllm/symbolic/behaviour_emit.h"
 #include <cstdio>
 namespace unllm::native {
@@ -349,8 +350,7 @@ public:
       : py(python), graph(g), spec(specification.data()), fields(spec["state"]),
         self(py ? "self." : ""), term(py ? "" : ";") {}
   std::string run(const std::filesystem::path &root) {
-    line(0, read_file(root / "resources/targets/behaviour" /
-                      (py ? "widgets.py" : "widgets.cpp.inc")));
+    line(0, py ? python_target::behaviourWidgets() : read_file(root / "resources/targets/behaviour/widgets.cpp.inc"));
     line(0, py ? "class ApplicationWindow(BehaviourWindow):"
                : "class ApplicationWindow : public BehaviourWindow {");
     if (py) {

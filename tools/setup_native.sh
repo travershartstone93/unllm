@@ -69,12 +69,10 @@ cmake -S "$apps/antlr-source" -B "$apps/antlr-build" -DCMAKE_BUILD_TYPE=Release 
     -DDISABLE_WARNINGS=ON -DCMAKE_INSTALL_PREFIX="$apps/native"
 cmake --build "$apps/antlr-build" --target install --parallel "${CMAKE_BUILD_PARALLEL_LEVEL:-4}"
 out="$scratch/generated"
-mkdir -p "$out"/{python,cpp}
+mkdir -p "$out/cpp"
 grammar="$root/resources/targets/calculator/Arithmetic.g4"
-for pair in Cpp:cpp Python3:python; do
-    java -jar "$apps/archives/antlr-4.13.2-complete.jar" "-Dlanguage=${pair%:*}" -visitor -no-listener \
-        -Xexact-output-dir -o "$out/${pair#*:}" "$grammar"
-done
+java -jar "$apps/archives/antlr-4.13.2-complete.jar" -Dlanguage=Cpp -visitor -no-listener \
+    -Xexact-output-dir -o "$out/cpp" "$grammar"
 for mode in normal checked; do
     flags=(-O2)
     if [[ "$mode" == checked ]]; then flags=(-O1 -g -fsanitize=address,undefined -fno-omit-frame-pointer); fi
@@ -88,7 +86,7 @@ for mode in normal checked; do
 done
 (
     cd "$out"
-    for file in {cpp,python}/*; do
+    for file in cpp/*; do
         sha256sum "$file"
     done | jq -Rn '[inputs|capture("^(?<hash>[0-9a-f]+)  (?<name>.+)$")|{key:.name,value:.hash}]|from_entries' > "$scratch/files.json"
 )

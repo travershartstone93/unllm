@@ -1,4 +1,5 @@
 #include "unllm/symbolic/engine.h"
+#include "unllm/symbolic/runtime_paths.h"
 #include "unllm/symbolic/behaviour_job.h"
 #include "unllm/symbolic/calculator.h"
 #include "unllm/symbolic/grounding.h"
@@ -547,9 +548,8 @@ Json Engine::generate(Json request, Context &ctx, const std::string &question) {
     language = "python";
   if (language != "cpp" && language != "python")
     throw Unsupported("Code generation supports Python and C++");
-  auto artifacts = resources_ / ".state/cpp-migration/generated";
-  if (auto value = std::getenv("UNLLM_ARTIFACTS"); value && *value)
-    artifacts = value;
+  const char *output = std::getenv("UNLLM_ARTIFACTS");
+  auto artifacts = output && *output ? std::filesystem::path(output) : runtime_state() / "artifacts";
   std::string python;
   if (auto value = std::getenv("UNLLM_PYTHON_TARGET"))
     python = value;

@@ -15,7 +15,7 @@ c++ -std=c++17 -O2 -I"$bundle/headers" "$here/test-components.cpp" -o checks $(p
 bwrap --die-with-parent --unshare-all --ro-bind /usr /usr --symlink usr/lib /lib --symlink usr/lib /lib64 \
   --tmpfs /work --ro-bind "$work/checks" /check --chdir /work /check
 if jq -e 'any(.[];has("operation"))' "$bundle/components.json" >/dev/null; then
-    python3 "$here/expanded/check.py" "$bundle"
+    "$here/../../../build/native/brick-operation-check" "$bundle"
 fi
 jq -e '(map(select((has("operation")|not) and .origin!="generated_gir")|.id)|sort)==(["k42","t80","f81","d82","g83","u84","j85"]|sort)' "$bundle/components.json" >/dev/null
 while IFS= read -r id; do

@@ -1,5 +1,7 @@
 # Native migration implementation evidence
 
+The repository-wide language cutover covers the research tree and tests as well. Its remaining work and evidence are tracked in the [source transition](CPP_SOURCE_TRANSITION.md).
+
 The default symbolic build and the working `build/unllm` use the C++ host. The first-party host covers interpretation, reasoning, construction, both code emitters, validation, ingestion, ranked search and update transactions. The installed package excludes the earlier Python host and Rust search executable. The coding-capability roadmap follows this migration.
 
 ## Isolation and baseline

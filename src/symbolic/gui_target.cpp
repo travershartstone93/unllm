@@ -28,6 +28,21 @@ Args qt_compile_flags(bool driver, Deadline deadline) {
     flags.push_back(flag);
   return flags;
 }
+std::vector<std::string> qt_python_driver_command(const Path &job,
+                                                  const Path &interpreter) {
+  const auto bin = std::filesystem::canonical("/proc/self/exe").parent_path();
+  auto module = bin / "unllm_qt_target.abi3.so";
+  if (!std::filesystem::is_regular_file(module))
+    module = bin.parent_path() / "lib/unllm/unllm_qt_target.abi3.so";
+  if (!std::filesystem::is_regular_file(module))
+    throw Unsupported(
+        "This build lacks the optional native Qt target verifier");
+  std::filesystem::copy_file(module, job / module.filename(),
+                             std::filesystem::copy_options::overwrite_existing);
+  return {interpreter.string(), "-c",
+          "from unllm_qt_target import check; check()"};
+}
+
 ProcessResult run_gui_target(const Path &job, const Path &output,
                              const Args &cmd, const Json &input, bool san,
                              Deadline deadline,

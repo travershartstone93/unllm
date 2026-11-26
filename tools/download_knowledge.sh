@@ -62,7 +62,7 @@ finewiki() {  # subset (enwiki, simplewiki), destination folder
     local sub="$1" dir="$2" path sha out
     : >"$dir/SHA256SUMS"
     curl -4 -s "https://huggingface.co/api/datasets/HuggingFaceFW/finewiki/tree/main/data/$sub" |
-        python3 -c "import json,sys; [print(x['path'], (x.get('lfs') or {}).get('oid', '-')) for x in json.load(sys.stdin)]" |
+        jq -r '.[] | [.path, (.lfs.oid // "-")] | join(" ")' |
         while read -r path sha; do
             out="$dir/$(basename "$path")"
             get "https://huggingface.co/datasets/HuggingFaceFW/finewiki/resolve/main/$path" "$out" </dev/null

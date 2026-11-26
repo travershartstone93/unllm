@@ -28,42 +28,14 @@ if(UNLLM_SYMBOLIC)
   target_link_libraries(unllm PUBLIC PkgConfig::JSONC)
 endif()
 if(UNLLM_SYMBOLIC AND NOT UNLLM_PACKAGE_NATIVE)
-  find_path(SWIPL_INCLUDE_DIR SWI-Prolog.h
-    HINTS ${CMAKE_SOURCE_DIR}/.deps/native/usr/lib/swipl/include)
-  find_library(SWIPL_LIBRARY NAMES swipl
-    HINTS ${CMAKE_SOURCE_DIR}/.deps/native/usr/lib/swipl/lib/x86_64-linux)
-  find_program(SOUFFLE_EXECUTABLE souffle HINTS ${CMAKE_SOURCE_DIR}/.deps/bin)
-  find_path(SOUFFLE_INCLUDE_DIR souffle/SouffleInterface.h
-    HINTS ${CMAKE_SOURCE_DIR}/.deps/native/usr/include)
-  if(NOT SWIPL_INCLUDE_DIR OR NOT SWIPL_LIBRARY OR NOT SOUFFLE_EXECUTABLE OR NOT SOUFFLE_INCLUDE_DIR)
-    message(FATAL_ERROR "Symbolic dependencies missing. Run tools/setup_upgrade.py, or explicitly set UNLLM_SYMBOLIC=OFF.")
-  endif()
-  file(MAKE_DIRECTORY ${CMAKE_BINARY_DIR}/symbolic)
-  set(BACKGROUND_CPP ${CMAKE_BINARY_DIR}/symbolic/background.cpp)
-  add_custom_command(OUTPUT ${BACKGROUND_CPP}
-    COMMAND ${SOUFFLE_EXECUTABLE} -t none -g ${BACKGROUND_CPP}
-      ${CMAKE_SOURCE_DIR}/reasoning/souffle/background.dl
-    DEPENDS reasoning/souffle/background.dl
-    VERBATIM)
-  add_library(unllm_logic SHARED src/logic_bridge.cpp ${BACKGROUND_CPP})
-  # Souffle 2.5's public generated-code headers target C++17. The host
-  # application and generated user programs retain C++20.
-  set_target_properties(unllm_logic PROPERTIES CXX_STANDARD 17 CXX_STANDARD_REQUIRED ON)
-  target_compile_definitions(unllm_logic PRIVATE __EMBEDDED_SOUFFLE__
-    UNLLM_PROLOG_RULES="${CMAKE_SOURCE_DIR}/reasoning/prolog/rules.pl")
-  target_include_directories(unllm_logic PRIVATE include ${SWIPL_INCLUDE_DIR} ${SOUFFLE_INCLUDE_DIR})
-  target_link_libraries(unllm_logic PRIVATE PkgConfig::JSONC ${SWIPL_LIBRARY} ${CMAKE_DL_LIBS})
-  target_compile_options(unllm_logic PRIVATE -Wno-unused-result)
-  target_compile_definitions(unllm PUBLIC UNLLM_LOGIC_LIBRARY="$<TARGET_FILE:unllm_logic>")
-  add_dependencies(unllm unllm_logic)
+  message(FATAL_ERROR "Symbolic builds require the C++ host. Set UNLLM_PACKAGE_NATIVE=ON, or use UNLLM_SYMBOLIC=OFF for the core library.")
 endif()
 
 # The native package implements the ranked search ABI in C++ with Xapian.
 option(UNLLM_TANTIVY "Enable ranked search for knowledge packs" ON)
-if(NOT UNLLM_PACKAGE_NATIVE)
-  find_program(CARGO cargo HINTS $ENV{HOME}/.cargo/bin)
-endif()
-if(UNLLM_PACKAGE_NATIVE AND UNLLM_TANTIVY)
+if(UNLLM_TANTIVY)
+  find_package(PkgConfig REQUIRED)
+  pkg_check_modules(JSONC REQUIRED IMPORTED_TARGET json-c)
   pkg_check_modules(XAPIAN REQUIRED IMPORTED_TARGET xapian-core)
   find_package(ICU REQUIRED COMPONENTS uc)
   add_library(unllm_ranked STATIC src/search/ranked.cpp)
@@ -74,17 +46,6 @@ if(UNLLM_PACKAGE_NATIVE AND UNLLM_TANTIVY)
   target_link_libraries(unllm PRIVATE unllm_ranked)
   target_compile_definitions(unllm PUBLIC UNLLM_HAVE_TANTIVY=1)
   install(TARGETS unllm_index RUNTIME DESTINATION bin)
-elseif(UNLLM_TANTIVY AND CARGO)
-  set(UNLLM_SEARCH_LIB ${CMAKE_CURRENT_SOURCE_DIR}/search/target/release/libunllm_search.a)
-  add_custom_command(OUTPUT ${UNLLM_SEARCH_LIB}
-    COMMAND ${CARGO} build --release --quiet
-    WORKING_DIRECTORY ${CMAKE_CURRENT_SOURCE_DIR}/search
-    DEPENDS ${CMAKE_CURRENT_SOURCE_DIR}/search/src/lib.rs ${CMAKE_CURRENT_SOURCE_DIR}/search/Cargo.toml
-    COMMENT "Building the Tantivy search helper")
-  add_custom_target(unllm_search_rs DEPENDS ${UNLLM_SEARCH_LIB})
-  add_dependencies(unllm unllm_search_rs)
-  target_compile_definitions(unllm PUBLIC UNLLM_HAVE_TANTIVY=1)
-  target_link_libraries(unllm PUBLIC ${UNLLM_SEARCH_LIB} ${CMAKE_DL_LIBS} m)
 endif()
 
 # The reader (a small trained model run with ONNX Runtime on the CPU). Built
@@ -175,25 +136,6 @@ foreach(t dialogue world calc extract)
     add_test(NAME ${t} COMMAND unllm_${t}_tests WORKING_DIRECTORY ${CMAKE_SOURCE_DIR})
   endif()
 endforeach()
-# The pack builder's text cleaning (Python, standard library only).
-if(NOT UNLLM_PACKAGE_NATIVE)
-  find_program(PYTHON3 python3)
-endif()
-if(PYTHON3 AND NOT UNLLM_PACKAGE_NATIVE)
-  add_test(NAME ingest COMMAND ${PYTHON3} -I ${CMAKE_SOURCE_DIR}/tests/test_ingest.py)
-endif()
-if(UNLLM_SYMBOLIC AND NOT UNLLM_PACKAGE_NATIVE)
-  if(NOT EXISTS ${CMAKE_SOURCE_DIR}/.venv/bin/python)
-    message(FATAL_ERROR "Symbolic Python runtime missing; run tools/setup_upgrade.py")
-  endif()
-  foreach(t upgrade synthesis upgrade_cli app_synthesis behaviour_synthesis semantic_generation)
-    add_test(NAME ${t} COMMAND ${CMAKE_SOURCE_DIR}/.venv/bin/python ${CMAKE_SOURCE_DIR}/tests/test_${t}.py)
-    set_tests_properties(${t} PROPERTIES WORKING_DIRECTORY ${CMAKE_SOURCE_DIR} TIMEOUT 240 RUN_SERIAL TRUE)
-  endforeach()
-  set_tests_properties(behaviour_synthesis PROPERTIES TIMEOUT 360)
-  set_tests_properties(semantic_generation PROPERTIES TIMEOUT 360)
-endif()
-
 # The breadth gauge: how much of a real-world question corpus is understood.
 # The exam stays the correctness gate; this one only measures reach.
 add_executable(unllm_coverage tools/coverage.cpp)

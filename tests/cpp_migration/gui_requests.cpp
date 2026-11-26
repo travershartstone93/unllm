@@ -1,3 +1,4 @@
+#include "unllm/symbolic/runtime_paths.h"
 #include "unllm/symbolic/gui_target.h"
 #include <cstdlib>
 #include <fstream>
@@ -12,7 +13,7 @@ int main(int argc, char **argv) {
   try {
     fs::path root = argv[1], cli = argv[2], worker = argv[3];
     std::string lang = argv[4], python = argc == 6 ? argv[5] : "";
-    auto base = root / ".state/cpp-migration" /
+    auto base = unllm::native::runtime_state() / "tests" /
                 ("gui-requests-" + lang + "-" + std::to_string(getpid()));
     fs::create_directories(base);
     auto specs = Json::parse(

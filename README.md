@@ -24,4 +24,4 @@ This builds the static library and runs its exam using data in the checkout. [C+
 
 ## Limits
 
-Applications supply domain vocabularies and facts. The core can refuse questions outside that domain. Reference-pack answers depend on what the installed sources cover. Program construction covers bounded tasks, and a generated program is checked against the supplied tests. Unrestricted natural-language programming and arbitrary repository changes are outside the demonstrated scope. [Coding roadmap](docs/CODING_CAPABILITY_ROADMAP.md) · [Experiment log](docs/EXPERIMENT_LOG.md) · [MIT license](LICENSE)
+Applications supply domain vocabularies and facts. The core can refuse questions outside that domain. Reference-pack answers depend on what the installed sources cover. Program construction covers bounded tasks, and a generated program is checked against the supplied tests. Unrestricted natural-language programming and arbitrary repository changes are outside the demonstrated scope. [V5 master plan](docs/UNLLM_MASTER_PLAN_V5.md) · [Experiment log](docs/EXPERIMENT_LOG.md) · [MIT license](LICENSE)

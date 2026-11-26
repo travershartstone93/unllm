@@ -1,3 +1,4 @@
+#include "unllm/symbolic/runtime_paths.h"
 #include "unllm/symbolic/calculator.h"
 #include "unllm/symbolic/gui_target.h"
 #include <algorithm>
@@ -21,7 +22,7 @@ int main(int argc, char **argv) {
     fs::path root = argv[1];
     std::string language = argv[3], python = argc == 5 ? argv[4] : "";
     auto base =
-        fresh_gui_directory(root / ".state/cpp-migration", "calculator-suite");
+        fresh_gui_directory(unllm::native::runtime_state() / "tests", "calculator-suite");
     NativeEngine engine(root, argv[2]);
     auto from = [](const std::string &extra) {
       return CalculatorSpec::from(

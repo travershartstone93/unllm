@@ -38,10 +38,7 @@ struct Symbolic::Impl {
     }
     void start() {
         if(child>0) return;
-        const bool native_mode=NativeLayout::selected();
-        NativeLayout layout{};
-        if(native_mode)
-            layout=NativeLayout::locate(std::filesystem::canonical("/proc/self/exe").parent_path(), UNLLM_UPGRADE_ROOT);
+        const auto layout=NativeLayout::locate(std::filesystem::canonical("/proc/self/exe").parent_path(), UNLLM_UPGRADE_ROOT);
         int in[2],out[2];
         if(pipe2(in,O_CLOEXEC)!=0) throw std::runtime_error("Cannot create symbolic input pipe");
         if(pipe2(out,O_CLOEXEC)!=0){close(in[0]);close(in[1]);throw std::runtime_error("Cannot create symbolic output pipe");}
@@ -54,24 +51,14 @@ struct Symbolic::Impl {
             dup2(in[0],STDIN_FILENO);dup2(out[1],STDOUT_FILENO);
             close(in[0]);close(in[1]);close(out[0]);close(out[1]);
             const std::string root=UNLLM_UPGRADE_ROOT;
-            if (native_mode) {
-                const auto native=layout.bin/"unllm_symbolic_worker";
-                if(layout.installed) {
-                    execl(native.c_str(),native.c_str(),"--events",(char*)nullptr);
-                    _exit(127);
-                }
-                const auto logic=layout.bin/"unllm_logic_worker";
-                const auto db=getenv("UNLLM_FACT_DB")?std::string(getenv("UNLLM_FACT_DB")):root+"/.state/facts.sqlite";
-                if (!getenv("UNLLM_ARTIFACTS")) setenv("UNLLM_ARTIFACTS",(root+"/.artifacts").c_str(),1);
-                execl(native.c_str(),native.c_str(),root.c_str(),db.c_str(),logic.c_str(),"--events",(char*)nullptr);
+            const auto native=layout.bin/"unllm_symbolic_worker";
+            if(layout.installed) {
+                execl(native.c_str(),native.c_str(),"--events",(char*)nullptr);
                 _exit(127);
             }
-#ifndef UNLLM_DEFAULT_NATIVE_RUNTIME
-            const std::string python=root+"/.venv/bin/python";
-            const std::string worker=root+"/tools/symbolic_worker.py";
-            setenv("UNLLM_LOGIC_LIBRARY",UNLLM_LOGIC_LIBRARY,1);
-            execl(python.c_str(),python.c_str(),"-u",worker.c_str(),(char*)nullptr);
-#endif
+            const auto logic=layout.bin/"unllm_logic_worker";
+            const auto db=getenv("UNLLM_FACT_DB")?std::string(getenv("UNLLM_FACT_DB")):root+"/.state/facts.sqlite";
+            execl(native.c_str(),native.c_str(),root.c_str(),db.c_str(),logic.c_str(),"--events",(char*)nullptr);
             _exit(127);
         }
         close(in[0]);close(out[1]);

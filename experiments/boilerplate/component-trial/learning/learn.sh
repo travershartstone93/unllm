@@ -62,7 +62,7 @@ jq --slurpfile a "$candidate" --slurpfile c "$work/card.json" '.+[$c[0]+($a[0]|{
     provenance:{symbol,metadata_sha256}})]' components.json > "$work/components.json"; cp "$work/components.json" components.json
 jq --slurpfile a "$candidate" '.providers += [$a[0]|{id,brick:.id,from,to,header,call}]' providers/contracts.json > "$work/contracts.json"; cp "$work/contracts.json" providers/contracts.json
 jq --slurpfile c catalog.json '.catalog=$c[0]' reviews.json > "$work/reviews.json"; cp "$work/reviews.json" reviews.json
-if jq -e 'has("base_outcomes")' providers/contracts.json >/dev/null; then python3 "$trial/expanded/index-formats.py" providers/contracts.json; fi
+if jq -e 'has("base_outcomes")' providers/contracts.json >/dev/null; then "$trial/../../../build/native/brick-index-formats" providers/contracts.json; fi
 "$trial/verify-bundle.sh" "$staging"
 exec {lock}<"$(dirname "$dest")"; flock "$lock"
 [[ ! -e $dest && ! -L $dest ]]

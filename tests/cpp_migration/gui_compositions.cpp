@@ -1,3 +1,4 @@
+#include "unllm/symbolic/runtime_paths.h"
 #include "unllm/symbolic/behaviour_job.h"
 #include "unllm/symbolic/gui_target.h"
 #include <fstream>
@@ -36,7 +37,7 @@ int main(int argc, char **argv) {
     fs::path root = argv[1];
     std::string lang = argv[3], python = argc == 5 ? argv[4] : "";
     NativeEngine engine(root, argv[2]);
-    auto base = fresh_gui_directory(root / ".state/cpp-migration",
+    auto base = fresh_gui_directory(unllm::native::runtime_state() / "tests",
                                     "compositions-" + lang);
     auto tasks =
         Json::parse(read_file(root / "tests/upgrade_behaviours.json"))["tasks"];
@@ -62,7 +63,7 @@ int main(int argc, char **argv) {
         std::vector<std::string> cmd =
             lang == "cpp"
                 ? std::vector<std::string>{"/job/gui_driver"}
-                : std::vector<std::string>{python, "/job/gui_driver.py"};
+                : qt_python_driver_command(job,python);
         auto result =
             run_gui_target(job, output, cmd, input, false, after_ms(15000));
         if (result.exit_code)

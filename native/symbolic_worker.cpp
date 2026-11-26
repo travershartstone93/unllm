@@ -1,5 +1,5 @@
 // Line-delimited request endpoint for the C++ symbolic runtime.
-#include "runtime_paths.h"
+#include "unllm/symbolic/runtime_paths.h"
 #include "unllm/symbolic/engine.h"
 #include <iostream>
 #include <unistd.h>

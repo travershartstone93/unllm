@@ -4,6 +4,7 @@ set -euo pipefail
 here=$(cd "$(dirname "$0")" && pwd)
 bin=$(realpath "$1") root=$(realpath "$2") worker=$(realpath "$3")
 work=$(mktemp -d)
+oracle=${BRICK_GROUNDING_ORACLE:-$root/build/native/brick-grounding-oracle}
 trap 'rm -rf -- "$work"' EXIT
 cd "$work"
 cat > catalog <<'JSON'
@@ -216,33 +217,7 @@ jq -e '.providers[0] | .status=="complete" and
 
 # Exercise the planned order on repeated observations with a SQLite oracle.
 # An early filter would incorrectly retain "a" and "x" would survive a lost second predicate.
-python3 - <<'PY'
-import json
-import sqlite3
-ops = json.load(open("conditioned"))["providers"][0]["planned_operations"]
-db = sqlite3.connect(":memory:")
-db.execute("create table readings(label text, reading text)")
-db.executemany("insert into readings values (?,?)", [("a", "1"), ("b", "11"), ("a", "10"), ("b", "2"), ("x", "-1")])
-query = "select rowid as pos, label as c0, reading as c1 from readings"
-for op in ops:
-    effect, p = op["outcome"], op["parameters"]
-    if effect == "group_rows":
-        key = "c" + p["keys"]
-    elif effect == "select_group_row":
-        assert p["which"] == "last"
-        query = f"select * from (select *,row_number() over(partition by {key} order by pos desc) n from ({query})) where n=1"
-    elif effect == "filter_records":
-        col = f"c{p['column']}"
-        if p["type"] == "int":
-            col = f"cast({col} as integer)"
-        literal = db.execute("select quote(?)", (int(p["value"]) if p["type"] == "int" else p["value"],)).fetchone()[0]
-        operator = {"lt":"<", "ne":"<>"}[p["comparison"]]
-        query = f"select * from ({query}) where {col} {operator} {literal}"
-    else:
-        assert effect == "ordered_column"
-        query = f"select c{p['column']} from ({query}) order by {key}"
-assert db.execute(query).fetchall() == [("b",)]
-PY
+"$oracle" conditioned
 
 # A condition-only source position needs a numbered column for filter_records.
 jq '.r.report.having=[{value:{last_position:true},comparison:"ge",literal:2}]' goal > with-position

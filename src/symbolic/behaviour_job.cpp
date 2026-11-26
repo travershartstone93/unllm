@@ -55,11 +55,9 @@ Json validate_behaviour(const BehaviourSpec &spec, const Path &root,
           !std::filesystem::is_regular_file(exe))
         throw Unsupported("This target sandbox requires a Python executable "
                           "installed under /usr");
-      std::filesystem::copy_file(
-          resources / "gui_driver.py", job / "gui_driver.py",
-          std::filesystem::copy_options::overwrite_existing);
-      targets.push_back({{exe.string(), "/job/gui_driver.py"}, false});
+      targets.push_back({qt_python_driver_command(job,exe),false});
     } else if (lang == "cpp") {
+      std::filesystem::copy_file(resources / "gui_events.h", job / "gui_events.h", std::filesystem::copy_options::overwrite_existing);
       stage("compile");
       std::filesystem::copy_file(
           resources / "gui_driver.cpp", job / "gui_driver.cpp",

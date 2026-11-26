@@ -11,7 +11,7 @@ def test(name):
     d=archive/name;d.mkdir()
     orig=suite32/(("final-" if name in ("transfer","create") else "release-live-")+name)
     text=(orig/"request.txt").read_text().strip()
-    evaluator=(PILOT/"stress/brick-learning/check.py" if name in ("transfer","create") else
+    evaluator=(PILOT.parents[1]/"build/native/brick-learning-check" if name in ("transfer","create") else
                ROOT/"experiments/boilerplate-B30/tools/held-check" if name in ("lines","groups") else
                PILOT/"stress/cross-domain/check.py")
     options=[suite37/("suite-"+provider+"-"+name) for provider in ("ovh","horde")]

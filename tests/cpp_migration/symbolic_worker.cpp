@@ -1,3 +1,4 @@
+#include "unllm/symbolic/runtime_paths.h"
 #include "unllm/symbolic/gui_target.h"
 #include <cstdlib>
 #include <fstream>
@@ -16,7 +17,7 @@ int main(int argc, char **argv) {
   try {
     fs::path root = argv[1];
     auto base =
-        fresh_gui_directory(root / ".state/cpp-migration", "worker-protocol");
+        fresh_gui_directory(unllm::native::runtime_state() / "tests", "worker-protocol");
     setenv("UNLLM_ARTIFACTS", base.c_str(), 1);
     unsetenv("UNLLM_PYTHON_TARGET");
     std::vector<std::string> args{argv[3], root.string(),

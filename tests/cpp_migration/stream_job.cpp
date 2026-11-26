@@ -1,3 +1,4 @@
+#include "unllm/symbolic/runtime_paths.h"
 #include "unllm/symbolic/stream_job.h"
 #include "unllm/symbolic/emit.h"
 #include "unllm/symbolic/target.h"
@@ -14,7 +15,7 @@ int main(int argc, char **argv) {
     return 2;
   try {
     auto root = std::filesystem::path(argv[1]);
-    auto artifacts = root / ".state/cpp-migration" /
+    auto artifacts = unllm::native::runtime_state() / "tests" /
                      ("job-controller-" + std::to_string(getpid()));
     NativeEngine native(root, argv[2]);
     auto specification = Program::from(Json::parse(

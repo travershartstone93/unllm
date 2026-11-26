@@ -1,6 +1,7 @@
 #!/bin/bash
 set -euo pipefail
 bin=$1 root=$2 worker=$3 schema=$4 available=$5
+oracle=${BRICK_GROUNDING_ORACLE:-$root/build/native/brick-grounding-oracle}
 here=$root/experiments/boilerplate/integrated
 echo 'Group samples by unit. Print unit. Count the samples. Test the final reading below three.' > request.txt
 jq '.providers += [{id:"measurements",brick:"B",from:"in:text/measurements",to:"rows",
@@ -395,13 +396,7 @@ if [[ ${TEST_RANK_REFERENCES:-0} == 1 ]]; then
         jq -e --arg order "$order" '.providers[0].grounding.winner |
           .located_by=="rank_and_tie_sentences" and .rank_field=="n" and
           ((.byte_start<.tie_reference_start)==($order=="primary-first"))' actual >/dev/null
-        python3 - <<'PY'
-import json
-from pathlib import Path
-r=json.loads(Path("actual").read_text())["providers"][0]["grounding"]["winner"]
-source=Path("request.txt").read_bytes()
-assert source[r["byte_start"]:r["byte_end"]]==source[r["tie_reference_start"]:r["tie_reference_end"]]==b"highest reading"
-PY
+        "$oracle" actual request.txt
     done
     "$bin" source-words request.txt > word-ids
     jq --slurpfile w word-ids '(.r.goal.evidence[]|select(.path=="/group_by/0").quote)=

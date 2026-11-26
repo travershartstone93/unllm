@@ -1,3 +1,4 @@
+#include "python_target_text.h"
 #include "unllm/symbolic/calculator.h"
 #include <map>
 #include <sstream>
@@ -230,7 +231,7 @@ public:
     line(0,
          (py ? "ALLOW_PARENTHESES = " : "constexpr bool ALLOW_PARENTHESES = ") +
              literal(spec["parentheses"]).code + end());
-    out << read_file(dir / (py ? "python_expression.py" : "cpp_expression.h"))
+    out << (py ? python_target::calculatorExpression() : read_file(dir / "cpp_expression.h"))
         << "\n";
     function("apply_operator", ir["operator"], false);
     line(0, py ? "class Controller:" : "struct Controller {");
@@ -246,7 +247,7 @@ public:
       function(n, m, true);
     if (!py)
       line(0, "};");
-    out << read_file(dir / (py ? "python_widgets.py" : "cpp_widgets.h"))
+    out << (py ? python_target::calculatorWidgets() : read_file(dir / "cpp_widgets.h"))
         << "\n";
     line(0, py ? "class ApplicationWindow(GenericWindow):"
                : "class ApplicationWindow : public GenericWindow {");

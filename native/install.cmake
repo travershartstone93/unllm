@@ -42,7 +42,7 @@ install(DIRECTORY "${swi}/library" DESTINATION "${swi_dest}" FILES_MATCHING
     PATTERN "*.pl" PATTERN "ext" EXCLUDE PATTERN "janus*" EXCLUDE PATTERN "jpl*" EXCLUDE)
 set(apps "${staged}/apps")
 install(DIRECTORY "${apps}/generated" DESTINATION "${share}/.deps/apps" FILES_MATCHING
-    PATTERN "*.cpp" PATTERN "*.h" PATTERN "*.py" PATTERN "*.a" PATTERN "manifest.json" PATTERN "__pycache__" EXCLUDE)
+    PATTERN "*.cpp" PATTERN "*.h" PATTERN "*.a" PATTERN "manifest.json" PATTERN "__pycache__" EXCLUDE)
 install(DIRECTORY "${apps}/native/include/antlr4-runtime" DESTINATION "${share}/.deps/apps/native/include")
 install(FILES "${apps}/native/lib/libantlr4-runtime.a" DESTINATION "${share}/.deps/apps/native/lib")
 install(FILES "${apps}/antlr-source/LICENSE.txt" DESTINATION "${share}/.deps/apps/antlr-source")

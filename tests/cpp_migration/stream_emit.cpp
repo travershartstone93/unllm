@@ -1,3 +1,4 @@
+#include "unllm/symbolic/runtime_paths.h"
 #include "unllm/symbolic/emit.h"
 #include "unllm/symbolic/stream_contract.h"
 #include "unllm/symbolic/target.h"
@@ -10,7 +11,7 @@ int main(int argc, char **argv) {
     return 2;
   std::string language = argv[2];
   auto root = std::filesystem::path(argv[1]);
-  auto folder = root / ".state/cpp-migration" /
+  auto folder = unllm::native::runtime_state() / "tests" /
                 ("stream-targets-" + language + "-" + std::to_string(getpid()));
   try {
     auto fixtures = Json::parse(

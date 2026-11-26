@@ -494,7 +494,7 @@ std::string env_fingerprint() {
         v.push_back("BUILD="+exe_dir()+":"+std::to_string(binary.st_ino)+":"+
                     std::to_string(binary.st_mtim.tv_sec)+":"+std::to_string(binary.st_mtim.tv_nsec));
 #ifdef UNLLM_SYMBOLIC_READY
-    if(unllm::NativeLayout::selected()) {
+    {
         const auto layout=unllm::NativeLayout::locate(exe_dir(),UNLLM_UPGRADE_ROOT);
         const auto& root=layout.resources;
         auto record=[&](const std::filesystem::path& path) {
@@ -518,34 +518,7 @@ std::string env_fingerprint() {
                 if(entry.is_regular_file())record(entry.path());
         }
     }
-#ifndef UNLLM_DEFAULT_NATIVE_RUNTIME
-    else {
-    for(const auto& path: {std::filesystem::path(UNLLM_LOGIC_LIBRARY),
-                          std::filesystem::path(UNLLM_UPGRADE_ROOT)/"tools/symbolic_worker.py",
-                          std::filesystem::path(UNLLM_UPGRADE_ROOT)/"data/reasoning_ontology.json",
-                          std::filesystem::path(UNLLM_UPGRADE_ROOT)/"data/program_semantics.json",
-                          std::filesystem::path(UNLLM_UPGRADE_ROOT)/"dependencies-upgrade.lock.json",
-                          std::filesystem::path(UNLLM_UPGRADE_ROOT)/"dependencies-apps.lock.json",
-                          std::filesystem::path(UNLLM_UPGRADE_ROOT)/"requirements-upgrade.txt",
-                          std::filesystem::path(UNLLM_UPGRADE_ROOT)/".deps/apps/generated/manifest.json"}) {
-        struct stat part {};
-        if(stat(path.c_str(),&part)==0)
-            v.push_back("PART="+path.string()+":"+std::to_string(part.st_size)+":"+
-                        std::to_string(part.st_mtim.tv_sec)+":"+std::to_string(part.st_mtim.tv_nsec));
-    }
-    for(const char* folder:{"upgrade","synthesis","reasoning"}) {
-        std::error_code error;
-        const auto root=std::filesystem::path(UNLLM_UPGRADE_ROOT)/folder;
-        for(const auto& entry:std::filesystem::recursive_directory_iterator(root,error)) {
-            if(!entry.is_regular_file() || entry.path().string().find("__pycache__")!=std::string::npos)continue;
-            struct stat part {};
-            if(stat(entry.path().c_str(),&part)==0)
-                v.push_back("PART="+entry.path().string()+":"+std::to_string(part.st_size)+":"+
-                            std::to_string(part.st_mtim.tv_sec)+":"+std::to_string(part.st_mtim.tv_nsec));
-        }
-    }
-    }
-#endif
+
 #endif
     for (const auto& path : {std::filesystem::path(getenv("UNLLM_PACKS") ? getenv("UNLLM_PACKS") : user_data()+"/packs"),
                              std::filesystem::path(getenv("UNLLM_MEANING") ? getenv("UNLLM_MEANING") : user_data()+"/vectors")}) {
@@ -850,7 +823,7 @@ int main(int argc, char** argv) {
                 else rest.push_back(b);
             }
 #ifdef UNLLM_SYMBOLIC_READY
-            if (unllm::NativeLayout::selected()) {
+            {
                 auto update=unllm::NativeLayout::locate(exe_dir(),UNLLM_UPGRADE_ROOT).bin/"unllm_update_native";
                 std::vector<const char*> args={update.c_str(),verb.c_str()};
                 for(const auto& option:rest) args.push_back(option.c_str());
@@ -860,33 +833,8 @@ int main(int argc, char** argv) {
                 return 1;
             }
 #endif
-#ifndef UNLLM_DEFAULT_NATIVE_RUNTIME
-            // Keeping the packs current (tools/unllm_update.py): "unllm update --check" asks each source whether newer
-            // data exists than the packs were built from, downloading nothing. The tool is looked for in UNLLM_TOOLS,
-            // beside the binary's source tree, then under the data folder.
-            char exe[4096];
-            const ssize_t n = readlink("/proc/self/exe", exe, sizeof exe - 1);
-            const std::string bin = n > 0 ? std::string(exe, std::size_t(n)) : std::string();
-            const char* home = getenv("HOME");
-            const char* env = getenv("UNLLM_TOOLS");
-            std::string tool;
-            for (const std::string& dir : {std::string(env ? env : ""), bin.substr(0, bin.rfind('/')) + "/../tools",
-                                           std::string(home ? home : "") + "/.local/share/unllm/tools"})
-                if (!dir.empty() && access((dir + "/unllm_update.py").c_str(), R_OK) == 0) {
-                    tool = dir + "/unllm_update.py";
-                    break;
-                }
-            if (tool.empty()) {
-                std::fprintf(stderr, "unllm update: tools/unllm_update.py not found (set UNLLM_TOOLS to the folder holding it)\n");
-                return 1;
-            }
-            // "unllm update" runs the update; --check only asks; --prune and --rollback act on the previous set; the
-            // rest (--dry-run, --full, --repair, --source NAME, --json) pass through to the tool.
-            std::vector<const char*> args = {"python3", tool.c_str(), verb.c_str()};
-            for (const auto& r : rest) args.push_back(r.c_str());
-            args.push_back(nullptr);
-            execvp("python3", const_cast<char* const*>(args.data()));
-            std::perror("unllm update: python3");
+#ifndef UNLLM_SYMBOLIC_READY
+            std::fputs("Pack updates require the native maintenance tools.\n", stderr);
 #endif
             return 1;
         }

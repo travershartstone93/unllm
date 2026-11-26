@@ -15,7 +15,7 @@ cases=pilot.get(root/'cohort.json')
 
 def historic(c,d,spec):
     task=c['history']
-    suite=(pilot.PILOT/'stress/brick-learning/check.py' if task in ('create','transfer') else
+    suite=(pilot.PILOT.parents[1]/'build/native/brick-learning-check' if task in ('create','transfer') else
            pilot.ROOT/'experiments/boilerplate-B30/tools/held-check' if task in ('lines','groups') else
            pilot.PILOT/'stress/cross-domain/check.py')
     pilot.put(d/'spec.json',spec)

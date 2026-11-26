@@ -15,7 +15,7 @@ The repository contains the runner, planner, picker source and test protocols. T
 | `.state/n16-bridge-8zw8jB/tools/ewt.udpipe` under the checkout | English UDPipe model for annotating each output role. Set `UDPIPE_MODEL` to its actual path. |
 | UDPipe development headers and library | The native planner can reuse the picker's English model for repeated ranking citations. Set `UDPIPE_ROOT` to the distribution with `src_lib_only/udpipe.h` and `src/libudpipe.a` before configuring CMake, or supply `UDPIPE_INCLUDE_DIR` and `UDPIPE_LIBRARY`. Set `UDPIPE_MODEL` at runtime and `-DUDPIPE_TEST_MODEL=/path/to/ewt.udpipe` to exercise these controls in CTest. Builds without the library still accept explicit occurrence numbers and word ranges. |
 
-Use the [native build guide](UPGRADE.md#reproduce-installation-and-checks) to configure the symbolic build on Linux. The pilot also uses OpenCode for hosted interpretation and optional editing, curl for fallback providers, Bash, jq, the SQLite FTS5 CLI, pkg-config, Clang and a C++17 compiler. The BGE picker needs ONNX Runtime. The converter fixtures use Bubblewrap, Poppler utilities and Python with Pillow. The JPG converter links Leptonica. The PDF text and picture converter uses Poppler C++/GLib, GDK, GdkPixbuf, GIO and Cairo.
+Use the [native build guide](UPGRADE.md#reproduce-installation-and-checks) to configure the symbolic build on Linux. The pilot also uses OpenCode for hosted interpretation and optional editing, curl for fallback providers, Bash, jq, the SQLite FTS5 CLI, pkg-config, Clang and a C++17 compiler. The BGE picker needs ONNX Runtime. The C++ converter verifier uses Bubblewrap, Poppler utilities and Qt image decoding. The JPG converter links Leptonica. The PDF text and picture converter uses Poppler C++/GLib, GDK, GdkPixbuf, GIO and Cairo.
 
 ## Run the JPG-to-PDF case
 
@@ -38,7 +38,7 @@ Check the required assets and build the native targets before making a hosted ca
   test -r "$BGE_DIR/model.onnx"
   test -r "$CORPUS_ROOT/boilerplate/active/providers/contracts.json"
   test -x "$CORPUS_ROOT/experiments/boilerplate-B16/replay-tools/brick-requirements"
-  test -r "$CORPUS_ROOT/experiments/boilerplate-B16/validate.py"
+  test -x "$PWD/build/native/brick-converter-check"
   test -x "$CORPUS_ROOT/experiments/boilerplate-B19/emit"
   test -x "$CORPUS_ROOT/experiments/boilerplate-B19/compiler-repair"
   cmake --build build --target brick-provider-plan brick-header-emit
@@ -87,11 +87,11 @@ export TRANSFER_CASE=studio-eligible-first
 suite="$PWD/experiments/boilerplate/stress/grounded-reports"
 work=$(mktemp -d)
 jq -ej --arg id "$TRANSFER_CASE" '.cases[$id].request' "$suite/eligibility-transfer.json" > "$work/request.txt"
-experiments/boilerplate/integrated/run.sh "$work/request.txt" "$work/run" "$suite/transfer-check.py"
+experiments/boilerplate/integrated/run.sh "$work/request.txt" "$work/run" "$PWD/build/native/brick-report-check"
 cat "$work/run/result.json"
 if [ -x "$work/run/project/converter" ]; then
   mkdir "$work/held"
   BRICK_COMPONENT_CATALOG="$CORPUS_ROOT/boilerplate/active" \
-    "$suite/transfer-check.py" "$work/run/project/converter" "$work/held" held
+    "$PWD/build/native/brick-report-check" "$work/run/project/converter" "$work/held" held
 fi
 ```

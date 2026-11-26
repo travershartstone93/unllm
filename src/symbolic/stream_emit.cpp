@@ -1,3 +1,4 @@
+#include "python_target_text.h"
 #include "unllm/symbolic/emit.h"
 #include <map>
 namespace unllm::native {
@@ -56,9 +57,9 @@ struct Code {
       line(s);
   }
 };
-std::string python(const Program &p, const std::filesystem::path &root) {
+std::string python(const Program &p) {
   Code c;
-  c.text = read_file(root / "resources/targets/streams/common.py");
+  c.text = python_target::streamPrelude();
   c.line();
   c.open("def read_input(stream):");
   c.line(p.input == "records" ? "data = {}" : "data = []");
@@ -392,7 +393,7 @@ std::string emit_stream(const Program &program, const std::string &language,
                         const std::filesystem::path &resources) {
   auto checked = Program::from(program.data());
   if (language == "python")
-    return python(checked, resources);
+    return python(checked);
   if (language == "cpp")
     return cpp(checked, resources);
   throw Unsupported("Target language must be python or cpp");

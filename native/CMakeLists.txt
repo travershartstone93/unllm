@@ -88,7 +88,8 @@ target_sources(unllm_native_core PRIVATE "${UNLLM_ROOT}/src/symbolic/linking.cpp
 target_sources(unllm_native_core PRIVATE "${UNLLM_ROOT}/src/symbolic/engine.cpp")
 target_sources(unllm_native_core PRIVATE "${UNLLM_ROOT}/src/symbolic/expression.cpp" "${UNLLM_ROOT}/src/symbolic/scalar_solver.cpp")
 target_sources(unllm_native_core PRIVATE "${UNLLM_ROOT}/src/symbolic/program.cpp")
-target_sources(unllm_native_core PRIVATE "${UNLLM_ROOT}/src/symbolic/stream_emit.cpp")
+target_sources(unllm_native_core PRIVATE "${UNLLM_ROOT}/src/symbolic/stream_emit.cpp"
+  "${UNLLM_ROOT}/src/symbolic/python_target_text.cpp")
 target_sources(unllm_native_core PRIVATE "${UNLLM_ROOT}/src/symbolic/target.cpp")
 target_sources(unllm_native_core PRIVATE "${UNLLM_ROOT}/src/symbolic/stream_contract.cpp")
 target_sources(unllm_native_core PRIVATE "${UNLLM_ROOT}/src/symbolic/stream_job.cpp")
@@ -396,3 +397,96 @@ if(TARGET pugixml::pugixml)
   add_test(NAME brick_gir_discovery COMMAND bash "${UNLLM_ROOT}/experiments/boilerplate/stress/brick-learning/test-discovery.sh"
     "$<TARGET_FILE:brick-gir-adapter>")
 endif()
+
+add_executable(v5-baseline EXCLUDE_FROM_ALL "${UNLLM_ROOT}/experiments/boilerplate/stress/v5/baseline.cpp")
+target_compile_definitions(v5-baseline PRIVATE UNLLM_SOURCE_DIR="${UNLLM_ROOT}")
+target_link_libraries(v5-baseline PRIVATE unllm_native_core)
+
+set(BRICK_FORMAT_DIR "${UNLLM_ROOT}/experiments/boilerplate/component-trial/expanded")
+add_executable(brick-index-formats "${BRICK_FORMAT_DIR}/index_formats.cpp")
+target_compile_definitions(brick-index-formats PRIVATE MIME_DEFAULTS="${BRICK_FORMAT_DIR}/mime-defaults.txt")
+target_link_libraries(brick-index-formats PRIVATE unllm_native_core)
+
+set(END_USER_SUITE "${UNLLM_ROOT}/experiments/boilerplate/stress/end-user-100")
+add_executable(brick-end-user-check "${END_USER_SUITE}/check.cpp" "${END_USER_SUITE}/oracle.cpp")
+target_compile_definitions(brick-end-user-check PRIVATE END_USER_SUITE="${END_USER_SUITE}")
+target_link_libraries(brick-end-user-check PRIVATE unllm_native_core)
+add_test(NAME hard_suite_frozen_oracle COMMAND brick-end-user-check --verify-gold)
+
+add_executable(brick-grounding-oracle "${UNLLM_ROOT}/experiments/boilerplate/integrated/grounding_oracle.cpp")
+target_link_libraries(brick-grounding-oracle PRIVATE unllm_native_core)
+add_dependencies(brick-provider-plan brick-grounding-oracle)
+set_property(TEST brick_provider_composition APPEND PROPERTY ENVIRONMENT "BRICK_GROUNDING_ORACLE=$<TARGET_FILE:brick-grounding-oracle>")
+
+add_executable(brick-row-replay "${UNLLM_ROOT}/experiments/boilerplate/stress/mined-rows/replay.cpp")
+target_compile_definitions(brick-row-replay PRIVATE UNLLM_SOURCE_DIR="${UNLLM_ROOT}")
+target_link_libraries(brick-row-replay PRIVATE unllm_native_core)
+add_dependencies(brick-row-replay brick-end-user-check)
+
+add_executable(brick-converter-check "${UNLLM_ROOT}/experiments/boilerplate/integrated/converter_oracle.cpp")
+target_link_libraries(brick-converter-check PRIVATE unllm_native_core Qt6::Gui)
+
+set(REPORT_SUITE "${UNLLM_ROOT}/experiments/boilerplate/stress/grounded-reports")
+add_executable(brick-report-check "${REPORT_SUITE}/check.cpp")
+target_compile_definitions(brick-report-check PRIVATE REPORT_SUITE="${REPORT_SUITE}")
+target_link_libraries(brick-report-check PRIVATE unllm_native_core)
+
+add_executable(brick-register "${BRICK_FORMAT_DIR}/register.cpp")
+target_compile_definitions(brick-register PRIVATE BRICK_FORMAT_DIR="${BRICK_FORMAT_DIR}")
+target_link_libraries(brick-register PRIVATE unllm_native_core)
+
+add_executable(brick-operation-check "${BRICK_FORMAT_DIR}/check.cpp")
+target_compile_definitions(brick-operation-check PRIVATE BRICK_FORMAT_DIR="${BRICK_FORMAT_DIR}" UNLLM_SOURCE_DIR="${UNLLM_ROOT}")
+target_link_libraries(brick-operation-check PRIVATE unllm_native_core Qt6::Core)
+
+add_executable(brick-quota-transport "${END_USER_SUITE}/transport.cpp")
+target_link_libraries(brick-quota-transport PRIVATE unllm_native_core Qt6::Core)
+
+add_executable(brick-learning-check "${UNLLM_ROOT}/experiments/boilerplate/stress/brick-learning/check.cpp")
+target_link_libraries(brick-learning-check PRIVATE unllm_native_core)
+
+add_executable(unllm-language-check "${UNLLM_ROOT}/tests/cpp_migration/source_language.cpp")
+target_link_libraries(unllm-language-check PRIVATE unllm_native_core)
+if(EXISTS "${UNLLM_ROOT}/.git")
+  add_test(NAME first_party_source_language COMMAND unllm-language-check source "${UNLLM_ROOT}")
+endif()
+
+# The classifier fitter is an offline development tool. Inference consumes model.json.
+find_package(OpenCV QUIET COMPONENTS core)
+if(OpenCV_FOUND)
+  add_executable(brick-train "${UNLLM_ROOT}/experiments/boilerplate/component-trial/train.cpp")
+  target_compile_definitions(brick-train PRIVATE BRICK_COMPONENT_DIR="${UNLLM_ROOT}/experiments/boilerplate/component-trial")
+  target_link_libraries(brick-train PRIVATE unllm_native_core opencv_core Qt6::Core PkgConfig::LIBZIP)
+endif()
+
+# An optional stable-ABI extension drives Qt widgets inside the generated PySide
+# target process. The engine and the package build require no target interpreter.
+file(GLOB target_sdk_dirs "/usr/include/python3.*")
+list(SORT target_sdk_dirs COMPARE NATURAL ORDER DESCENDING)
+find_path(UNLLM_TARGET_PYTHON_INCLUDE Python.h PATHS ${target_sdk_dirs} NO_DEFAULT_PATH)
+if(UNLLM_TARGET_PYTHON_INCLUDE)
+  add_library(unllm_qt_target MODULE qt_python_target.cpp)
+  target_compile_definitions(unllm_qt_target PRIVATE QT_NO_KEYWORDS)
+  target_include_directories(unllm_qt_target PRIVATE "${UNLLM_TARGET_PYTHON_INCLUDE}")
+  target_link_libraries(unllm_qt_target PRIVATE Qt6::Widgets Qt6::Test)
+  set_target_properties(unllm_qt_target PROPERTIES PREFIX "" SUFFIX ".abi3.so")
+  install(TARGETS unllm_qt_target LIBRARY DESTINATION lib/unllm)
+  add_dependencies(unllm_symbolic_worker unllm_qt_target)
+endif()
+
+add_executable(unllm_target_parser_resources target_parser_resources.cpp)
+target_link_libraries(unllm_target_parser_resources PRIVATE Qt6::Core)
+set(target_grammar "${UNLLM_ROOT}/resources/targets/calculator/Arithmetic.g4")
+set(target_parser_data "${GENERATED}/target_parser_data.cpp")
+add_custom_command(OUTPUT "${target_parser_data}"
+  COMMAND unllm_target_parser_resources "${Java_JAVA_EXECUTABLE}" "${ANTLR_JAR}"
+    "${UNLLM_ROOT}/dependencies-apps.lock.json" "${target_grammar}" "${target_parser_data}"
+  DEPENDS unllm_target_parser_resources "${ANTLR_JAR}" "${target_grammar}" "${UNLLM_ROOT}/dependencies-apps.lock.json"
+  VERBATIM)
+set_source_files_properties("${target_parser_data}" PROPERTIES INCLUDE_DIRECTORIES "${UNLLM_ROOT}/src/symbolic")
+target_sources(unllm_native_core PRIVATE "${target_parser_data}")
+
+add_executable(brick-hard-benchmark "${END_USER_SUITE}/benchmark.cpp" "${END_USER_SUITE}/report.cpp")
+target_compile_definitions(brick-hard-benchmark PRIVATE UNLLM_SOURCE_DIR="${UNLLM_ROOT}")
+target_link_libraries(brick-hard-benchmark PRIVATE unllm_native_core Qt6::Core)
+add_dependencies(brick-hard-benchmark brick-end-user-check brick-quota-transport)

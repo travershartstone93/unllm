@@ -1,5 +1,5 @@
 // Isolated maintenance endpoint; production command routing is not changed.
-#include "runtime_paths.h"
+#include "unllm/symbolic/runtime_paths.h"
 #include "unllm/symbolic/importers.h"
 #include "unllm/symbolic/inference.h"
 #include <charconv>
