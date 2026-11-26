@@ -1108,3 +1108,7 @@ Two five-second deadlines stopped a live GCC driver and frontend on the same tra
 ### V5 H3a typed measurements
 
 Two generated gzip-to-JSON programs passed 16 integration checks with distinct byte-count and XXH32 C++ types. Forced substitution compiled the individual providers and failed at their generated connection. The source map identified the actual byte-count contract and the checksum contract required by the goal. A stale source map was refused. [Results and replay](V5_RECONCILIATION.md#h3a-typed-lowering-and-compiler-source-mapping)
+
+### V5 H3a typed provider configuration
+
+Two generated text filters passed ten checks using the same pinned provider with different literal prefixes. Missing, null and integer values were refused before emission. Three altered planner handoffs stopped at lowering. Repeated binaries, source maps, manifests and receipts matched byte for byte. Three previous H3 trials reproduced, and all seven targeted regressions passed. [Results and replay](V5_RECONCILIATION.md#h3a-typed-provider-configuration)

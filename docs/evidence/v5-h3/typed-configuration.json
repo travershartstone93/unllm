@@ -1,0 +1,202 @@
+{
+  "milestone": "V5 H3a",
+  "slice": "Typed provider configuration",
+  "implementation": "22999836073cdfed426399c71a474ac8bdaa0c0e",
+  "run_relative_to_corpus": "experiments/v5-h3a-configuration-yEqIRFcv",
+  "catalog_sha256": "d15aee96917ff440f58f76270e3ca48575268dcfcf2bce951805c865aae3af63",
+  "provider_contract_sha256": "6f05a44149b0aad859a4d066f1dcedae08861893fa558a223f3796580fa13333",
+  "fixture_sha256": "4f0c0f0afa0d7a019a13cb016a9c808675eaffba2243c560afe0c7e390df8963",
+  "compiler": "c++ (GCC) 16.2.1 20260810\nCopyright (C) 2026 Free Software Foundation, Inc.\nThis is free software; see the source for copying conditions.  There is NO\nwarranty; not even for MERCHANTABILITY or FITNESS FOR A PARTICULAR PURPOSE.\n\n",
+  "target": "x86_64-pc-linux-gnu\n",
+  "results": {
+    "accepted_configurations": 2,
+    "independent_checks": 10,
+    "successful_file_comparisons": 6,
+    "error_and_destination_checks": 4,
+    "refused_at_native_parameter_validation": {
+      "integer": "prefixed_lines.prefix expects \"text\", received 7",
+      "missing": "prefixed_lines.prefix expects \"text\", received null",
+      "null": "prefixed_lines.prefix expects \"text\", received null"
+    },
+    "refused_at_lowering": {
+      "changed_value": "Configured argument disagrees with the admitted value or type: prefix",
+      "removed_argument": "Configured call has incomplete or extra parameter bindings",
+      "untrusted_expression": "Legacy expression disagrees with typed configuration: prefix"
+    },
+    "ordinary_planner_parity": true,
+    "repeated_binaries_manifests_source_maps_and_receipt_identical": true,
+    "protected_replays_identical": [
+      "H3 multi-file",
+      "H3 scoped PCRE2",
+      "H3a typed measurements"
+    ],
+    "targeted_regressions_passed": 7
+  },
+  "configurations": {
+    "empty": {
+      "admitted_values": {
+        "prefix": ""
+      },
+      "binary_sha256": "e79b4a339631e2c16f8897e9f7ce97e6c74aecc2cbfb021ff51fe7c66ad0551e",
+      "requirements_sha256": "c4ca5cecf9b3113b66354c743787a0ee542dc1cb449f47b5786c9febec566061",
+      "mapped_call": {
+        "binding": "prefixed_lines",
+        "component": "x16",
+        "configuration": {
+          "arguments": [
+            {
+              "name": "prefix",
+              "schema": "text",
+              "value": ""
+            }
+          ],
+          "contract_sha256": "6f05a44149b0aad859a4d066f1dcedae08861893fa558a223f3796580fa13333",
+          "goal_parameters": "/r/operations/0/parameters",
+          "implementation_sha256": "aa4f5de8ed2779d6ec3592f3178fe0a6a4926fc0c455f03c32436a547bcc5ccc",
+          "line": 5,
+          "provider": "prefixed_lines"
+        },
+        "construct": "configured_provider_call",
+        "file": "step_1.cpp",
+        "from": "strings",
+        "sha256": "cc36c48707b32c99b12f77db108912703be1e673531fae44326898b5797d832e",
+        "to": "strings"
+      },
+      "checks": {
+        "empty-input": {
+          "cleanup": true,
+          "diagnostic_prefix": "",
+          "exit": 0,
+          "input_sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+          "output_sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+        },
+        "failed-publish": {
+          "cleanup": true,
+          "diagnostic_prefix": "h3: publish:",
+          "exit": 1,
+          "input_sha256": "87428fc522803d31065e7bce3cf03fe475096631e5e07bbd7a0fde60c4cf25c7",
+          "output_sha256": "79f076abdd19a752db7267bfff2f9022161d120dea919fdaca2ffdfc24ca8c96"
+        },
+        "missing-input": {
+          "cleanup": true,
+          "diagnostic_prefix": "h3: read_lines:",
+          "exit": 1,
+          "input_sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+          "output_sha256": "79f076abdd19a752db7267bfff2f9022161d120dea919fdaca2ffdfc24ca8c96"
+        },
+        "mixed": {
+          "cleanup": true,
+          "diagnostic_prefix": "",
+          "exit": 0,
+          "input_sha256": "ed5d44c1f8896cc7afd586c1d13e94e95d8b186c4287a208c15949c6e8736492",
+          "output_sha256": "496313042ce58a099250a0b8a86d783963a4fa24bb96b9d6e826ad9c081f4000"
+        },
+        "no-match": {
+          "cleanup": true,
+          "diagnostic_prefix": "",
+          "exit": 0,
+          "input_sha256": "9151dc6fcd8b0d69c9f371113c526cab2927a4fa5f79411610c7f5dddbaad437",
+          "output_sha256": "9151dc6fcd8b0d69c9f371113c526cab2927a4fa5f79411610c7f5dddbaad437"
+        }
+      }
+    },
+    "literal": {
+      "admitted_values": {
+        "prefix": "a\"\\\u00007é"
+      },
+      "binary_sha256": "44d826d741080282e8eb39dd34f4746eb6b85d21dea922bba25ce9f743276187",
+      "requirements_sha256": "95bbebb5bffc23f7ee01a753803d31900a46d919eda731596bb8526e8acca339",
+      "mapped_call": {
+        "binding": "prefixed_lines",
+        "component": "x16",
+        "configuration": {
+          "arguments": [
+            {
+              "name": "prefix",
+              "schema": "text",
+              "value": "a\"\\\u00007é"
+            }
+          ],
+          "contract_sha256": "6f05a44149b0aad859a4d066f1dcedae08861893fa558a223f3796580fa13333",
+          "goal_parameters": "/r/operations/0/parameters",
+          "implementation_sha256": "aa4f5de8ed2779d6ec3592f3178fe0a6a4926fc0c455f03c32436a547bcc5ccc",
+          "line": 5,
+          "provider": "prefixed_lines"
+        },
+        "construct": "configured_provider_call",
+        "file": "step_1.cpp",
+        "from": "strings",
+        "sha256": "d3d031119f6e68b075d3a0f8fbd12a9d0a361ed7ac5cac46324ff851f87b28dc",
+        "to": "strings"
+      },
+      "checks": {
+        "empty-input": {
+          "cleanup": true,
+          "diagnostic_prefix": "",
+          "exit": 0,
+          "input_sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+          "output_sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+        },
+        "failed-publish": {
+          "cleanup": true,
+          "diagnostic_prefix": "h3: publish:",
+          "exit": 1,
+          "input_sha256": "87428fc522803d31065e7bce3cf03fe475096631e5e07bbd7a0fde60c4cf25c7",
+          "output_sha256": "79f076abdd19a752db7267bfff2f9022161d120dea919fdaca2ffdfc24ca8c96"
+        },
+        "missing-input": {
+          "cleanup": true,
+          "diagnostic_prefix": "h3: read_lines:",
+          "exit": 1,
+          "input_sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+          "output_sha256": "79f076abdd19a752db7267bfff2f9022161d120dea919fdaca2ffdfc24ca8c96"
+        },
+        "mixed": {
+          "cleanup": true,
+          "diagnostic_prefix": "",
+          "exit": 0,
+          "input_sha256": "ed5d44c1f8896cc7afd586c1d13e94e95d8b186c4287a208c15949c6e8736492",
+          "output_sha256": "5c8f2102fca125f70718f0b895ad36265e06ac0077faf0a997ea95d41e09434b"
+        },
+        "no-match": {
+          "cleanup": true,
+          "diagnostic_prefix": "",
+          "exit": 0,
+          "input_sha256": "9151dc6fcd8b0d69c9f371113c526cab2927a4fa5f79411610c7f5dddbaad437",
+          "output_sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+        }
+      }
+    }
+  },
+  "source_comparison": {
+    "changed": [
+      "step_1.cpp"
+    ],
+    "identical": [
+      "app.cpp",
+      "steps.hpp",
+      "step_0.cpp",
+      "step_2.cpp",
+      "dependency-lock.json"
+    ]
+  },
+  "evidence_indexes": {
+    "trial": {
+      "name": "first/receipt.json",
+      "sha256": "5c36aea8259719afe668e1f26c4e7382a692203d4dd87b024a95aa2a2ee3a232"
+    },
+    "files": {
+      "name": "evidence.sha256",
+      "sha256": "49c4499dfe6c79608db92f4f4ce4cb6941a3a46c98a02098bacb5582f68a9c1f"
+    },
+    "binaries_before_disposable_build_cleanup": {
+      "name": "binaries.sha256",
+      "sha256": "94bb59b73188a7da5349edbb1fcc6e6bf42dd0db1a8207d76a7a107183e51f73"
+    },
+    "regressions": {
+      "name": "ctest.log",
+      "sha256": "b84a58ea00793928aece4ef7b3f92fbcd687a035c14dd060c5e16edfac43abd0"
+    }
+  },
+  "scope": "Supplied typed text settings for one qualified prefix provider in a staged multi-file Linux C++ project. Byte-level file oracle and fresh builds."
+}
