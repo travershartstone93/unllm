@@ -1,0 +1,6 @@
+{
+  "version": 1,
+  "revision": "shared-header-capacity-trim",
+  "compile_accounting": "reserve-before-compile",
+  "max_verification_attempts": 2
+}

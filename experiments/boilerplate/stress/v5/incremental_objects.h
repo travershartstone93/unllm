@@ -2,6 +2,7 @@
 #include "assembly_build.h"
 #include "dependency_search.h"
 #include <cctype>
+#include <functional>
 
 namespace v5 {
 struct ObjectUnit {
@@ -63,7 +64,8 @@ inline Json dependency_digests(const fs::path &dir,
 }
 
 inline Json scan_inputs(const Build &build, const ObjectUnit &unit,
-                        const Json &environment, const Args &compiler) {
+                        const Json &environment, const Args &compiler,
+                        bool record = true) {
   auto arguments = compiler;
   arguments.insert(arguments.end(), {"-M", "-MT", unit.object, unit.source});
   const auto scan = Process(arguments, build.dir).finish(after_ms(60000));
@@ -71,7 +73,8 @@ inline Json scan_inputs(const Build &build, const ObjectUnit &unit,
         "Dependency scan failed for " + unit.source + ": " + scan.err);
   auto paths = dependency_paths(scan.out, unit.object);
   check(paths.contains(unit.source), "Dependency scan omitted the source");
-  save(build.dir / (unit.object + ".scan"), scan.out);
+  if (record)
+    save(build.dir / (unit.object + ".scan"), scan.out);
 
   auto input = Json::object();
   input.set("compiler", strings_json(compiler));
@@ -85,9 +88,11 @@ struct PriorObjects {
   Json manifest;
 };
 
-inline Json materialize_object(const Build &build, const ObjectUnit &unit,
-                               const Json &environment,
-                               const PriorObjects &prior, Json &action) {
+inline Json
+materialize_object(const Build &build, const ObjectUnit &unit,
+                   const Json &environment, const PriorObjects &prior,
+                   Json &action,
+                   const std::function<void()> &before_compile = {}) {
   auto command = build.compiler_command(unit.flags);
   const auto input = scan_inputs(build, unit, environment, command);
   const auto key = digest(input);
@@ -109,7 +114,8 @@ inline Json materialize_object(const Build &build, const ObjectUnit &unit,
         // Hash exactly the bytes that will reach the linker.
         const auto bytes = read_file(old);
         if (sha256(bytes) == candidate["object_sha256"].text()) {
-          save(object, bytes);
+          if (old != object)
+            save(object, bytes);
           action.set("action", Json::string("reused"));
           action.set("reason", Json::string("verified_inputs_and_object"));
           entry.set("object_sha256", candidate["object_sha256"]);
@@ -123,6 +129,8 @@ inline Json materialize_object(const Build &build, const ObjectUnit &unit,
   const auto depfile = unit.object + ".d";
   command.insert(command.end(), {"-MD", "-MF", depfile, "-MT", unit.object,
                                  "-c", unit.source, "-o", unit.object});
+  if (before_compile)
+    before_compile();
   const auto result = Process(command, build.dir).finish(after_ms(60000));
   save(build.dir / (unit.object + ".compile.log"), result.out + result.err);
   if (result.exit_code != 0)
