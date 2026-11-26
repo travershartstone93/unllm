@@ -88,6 +88,38 @@ int main(int argc, char **argv) {
               canonical(submit(command(":code cpp", "example"))["ir"]) ==
                   canonical(example["ir"]),
           "Conflicting examples replaced the last successful program");
+    auto dashboard = Json::parse(R"({
+      "schema":"unllm.simulated-dashboard-goal/1",
+      "source":"simulated","clock":"scripted_monotonic_ms",
+      "invalid_sample":"skip_per_series","shutdown":"stop_on_close",
+      "cadence_ms":73,"timer_ms":7,
+      "series":{"cpu_utilization":{"unit":"percent_basis_points","capacity":12},
+                "used_memory":{"unit":"bytes","capacity":13}}
+    })");
+    auto emitted_dashboard = submit(command(canonical(dashboard), "dashboard"));
+    check(emitted_dashboard["status"].text() == "emitted" &&
+              emitted_dashboard["route"].text() == "simulated_dashboard" &&
+              canonical(emitted_dashboard["specification"]) == canonical(dashboard) &&
+              emitted_dashboard["source_sha256"].size() == 6 &&
+              !emitted_dashboard.contains("program") &&
+              read_file(emitted_dashboard["source"].text()).find(
+                  "Milliseconds{73}, 12}, {monitor::Milliseconds{73}, 13}, 7}") !=
+                  std::string::npos,
+          "Typed dashboard goal did not reach the shared emitter");
+    auto invalid_dashboard = dashboard.clone();
+    invalid_dashboard["series"]["used_memory"].set(
+        "unit", Json::string("percent_basis_points"));
+    auto bad_unit = submit(command(canonical(invalid_dashboard), "dashboard"));
+    check(bad_unit["status"].text() == "unsupported" && !bad_unit.contains("job") &&
+              canonical(submit(command(":code cpp", "dashboard"))["specification"]) ==
+                  canonical(dashboard),
+          "An invalid dashboard unit was admitted or replaced the last goal");
+    invalid_dashboard = dashboard.clone();
+    invalid_dashboard.set("schema", Json::string("unllm.simulated-dashboard-goal/2"));
+    auto unknown_dashboard = submit(command(canonical(invalid_dashboard), "dashboard"));
+    check(unknown_dashboard["status"].text() == "unsupported" &&
+              !unknown_dashboard.contains("job"),
+          "An unknown dashboard version produced a job");
     auto first = submit(command("Make a standard calculator app."));
     check(first["status"].text() == "emitted" &&
               first["language"].text() == "cpp" && first["source"].text().ends_with(".cpp"),

@@ -1,6 +1,7 @@
 #include "assembly_build.h"
 #include "package_record.h"
 #include "project_revision.h"
+#include "unllm/symbolic/dashboard_project.h"
 #include <algorithm>
 #include <array>
 #include <csignal>
@@ -13,59 +14,11 @@ using namespace v5;
 const fs::path domain =
     fs::path(UNLLM_SOURCE_DIR) / "experiments/boilerplate/stress/v5/monitor";
 
-struct Config {
-  std::int64_t cadence, timer, cpu_capacity, memory_capacity;
-  std::int64_t temperature_capacity = 0;
-};
-
-enum class Target { simulated, procfs, nvidia };
-
-std::int64_t bounded(const Json &value, const std::string &name, int limit) {
-  if (!value.is_integer() || value.integer() <= 0 || value.integer() > limit)
-    throw Unsupported("Invalid dashboard " + name);
-  return value.integer();
-}
+using Config = DashboardProjectConfig;
+using Target = DashboardTarget;
 
 Config admit(const Json &goal, Target target) {
-  fields_only(goal, {"schema", "cadence_ms", "timer_ms", "series", "source",
-                     "clock", "invalid_sample", "shutdown"});
-  const bool live = target != Target::simulated;
-  const bool nvidia = target == Target::nvidia;
-  const char *schema = nvidia ? "unllm.nvidia-dashboard-goal/1"
-                       : live ? "unllm.linux-dashboard-goal/1"
-                              : "unllm.simulated-dashboard-goal/1";
-  const char *source = nvidia ? "linux_procfs_nvidia_smi"
-                       : live ? "linux_procfs"
-                              : "simulated";
-  check(goal["schema"].text() == schema && goal["source"].text() == source &&
-            goal["clock"].text() ==
-                (live ? "steady_monotonic_ms" : "scripted_monotonic_ms") &&
-            goal["invalid_sample"].text() == "skip_per_series" &&
-            goal["shutdown"].text() == "stop_on_close",
-        "Unsupported dashboard goal");
-  const auto series = goal["series"];
-  if (nvidia)
-    fields_only(series, {"cpu_utilization", "used_memory", "gpu_temperature"});
-  else
-    fields_only(series, {"cpu_utilization", "used_memory"});
-  const auto cpu = series["cpu_utilization"], memory = series["used_memory"];
-  check(cpu["unit"].text() == "percent_basis_points" &&
-            memory["unit"].text() == "bytes",
-        "Expected separate typed CPU and memory displays");
-  fields_only(cpu, {"unit", "capacity"});
-  fields_only(memory, {"unit", "capacity"});
-  Config config{bounded(goal["cadence_ms"], "cadence", 60000),
-                bounded(goal["timer_ms"], "timer", 1000),
-                bounded(cpu["capacity"], "CPU history", 1024),
-                bounded(memory["capacity"], "memory history", 1024)};
-  if (nvidia) {
-    const auto gpu = series["gpu_temperature"];
-    fields_only(gpu, {"unit", "capacity"});
-    check(gpu["unit"].text() == "millicelsius",
-          "Expected a typed GPU temperature display");
-    config.temperature_capacity = bounded(gpu["capacity"], "GPU history", 1024);
-  }
-  return config;
+  return admit_dashboard(goal, target);
 }
 
 struct Defect {
@@ -91,136 +44,31 @@ void seed(std::string &text, const Defect &defect) {
   text.replace(at, std::string_view(defect.before).size(), defect.after);
 }
 
-struct DashboardSources {
-  Json files, construction;
-  Args units;
-};
-
 DashboardSources materialize_dashboard(const fs::path &dir, const Json &goal,
                                        const Defect *defect, Target target) {
-  const auto config = admit(goal, target);
-  const bool live = target != Target::simulated;
-  const bool nvidia = target == Target::nvidia;
-  check(fs::create_directory(dir), "Use a fresh dashboard build directory");
-  auto sources = Json::object();
-  Args files{"core.h", "core.cpp", "dashboard.h", "dashboard.cpp"};
-  if (live)
-    files.insert(files.end(), {"linux_metrics.h", "linux_metrics.cpp"});
-  else
-    files.push_back("dashboard_simulation.cpp");
-  if (nvidia)
-    files.insert(files.end(),
-                 {"nvidia_dashboard.h", "nvidia_dashboard.cpp",
-                  "nvidia_temperature.h", "nvidia_temperature.cpp"});
-  else if (live)
-    files.insert(files.end(), {"linux_dashboard.h", "linux_dashboard.cpp"});
-  for (const auto &file : files) {
-    auto text = read_file(domain / file);
-    if (defect && file == defect->file)
-      seed(text, *defect);
-    save(dir / file, text);
-    sources.set(file, Json::string(sha256(text)));
+  auto source = materialize_dashboard_project(dir, goal, target,
+                                              UNLLM_SOURCE_DIR, domain);
+  if (defect) {
+    const auto path = dir / defect->file;
+    auto text = read_file(path);
+    seed(text, *defect);
+    save(path, text);
+    source.files.set(defect->file, Json::string(sha256(text)));
   }
-  const auto cadence =
-      "monitor::Milliseconds{" + std::to_string(config.cadence) + "}";
-  const std::string entry = nvidia ? "run_nvidia_dashboard"
-                            : live ? "run_linux_dashboard"
-                                   : "simulate_dashboard";
-  const std::string header = nvidia ? "nvidia_dashboard.h"
-                             : live ? "linux_dashboard.h"
-                                    : "dashboard.h";
-  const auto temperature_config =
-      nvidia ? ", {" + cadence + ", " +
-                   std::to_string(config.temperature_capacity) + "}"
-             : "";
-  const auto driver = "#include \"" + header + "\"\n\n" +
-                      "int main(int argc, char **argv) {\n"
-                      "  return monitor::" +
-                      entry + "(argc, argv, {{" + cadence + ", " +
-                      std::to_string(config.cpu_capacity) + "}, {" + cadence +
-                      ", " + std::to_string(config.memory_capacity) + "}, " +
-                      std::to_string(config.timer) + "}" + temperature_config +
-                      ");\n}\n";
-  save(dir / "main.cpp", driver);
-  sources.set("main.cpp", Json::string(sha256(driver)));
-  auto binding = Json::parse(R"({
-    "timer":"QTimer::timeout",
-    "routes":{
-      "cpu_utilization":["Source<PercentBasisPoints>","Series<PercentBasisPoints>","TypedPlot<PercentBasisPoints>"],
-      "used_memory":["Source<MemoryBytes>","Series<MemoryBytes>","TypedPlot<MemoryBytes>"]
-    },
-    "configuration_source":{"file":"main.cpp","line":4},
-    "shutdown":"Dashboard::closeEvent"
-  })");
-  if (live)
-    binding.set("linux_sources", Json::parse(R"({
-      "cpu_utilization":{"provider":"LinuxCpu","path":"/proc/stat"},
-      "used_memory":{"provider":"LinuxMemory","path":"/proc/meminfo"},
-      "clock":"SteadyClock"
-    })"));
-  if (nvidia) {
-    auto routes = binding["routes"];
-    routes.set(
-        "gpu_temperature",
-        Json::parse(
-            R"(["NvidiaTemperatureReader","SamplePoint<GpuMilliCelsius>","TypedPlot<GpuMilliCelsius>"])"));
-    binding.set("routes", routes);
-    binding.set("gpu_source", Json::parse(R"({
-      "program":"/usr/bin/nvidia-smi",
-      "identity":"operator-selected GPU UUID",
-      "scheduler":"QTimer::timeout",
-      "timestamp":"query_start",
-      "shutdown":"TemperatureDashboard::closeEvent"
-    })"));
-  }
-  binding.set("goal", goal);
-  save(dir / "construction.json", canonical(binding));
-  Args units{"core", "dashboard"};
-  if (nvidia)
-    units.insert(units.end(),
-                 {"linux_metrics", "nvidia_temperature", "nvidia_dashboard"});
-  else if (live)
-    units.insert(units.end(), {"linux_metrics", "linux_dashboard"});
-  else
-    units.push_back("dashboard_simulation");
-  units.push_back("main");
-  return {sources, binding, units};
+  return source;
 }
 
 Json dashboard_manifest(const fs::path &dir, const Json &goal,
                         const DashboardSources &source, const Defect *defect,
                         Target target) {
-  auto manifest = Json::object();
-  manifest.set("schema",
-               Json::string(target == Target::nvidia
-                                ? "unllm.nvidia-dashboard-build/1"
-                            : target == Target::procfs
-                                ? "unllm.linux-dashboard-build/1"
-                                : "unllm.simulated-dashboard-build/1"));
-  manifest.set("goal_sha256", Json::string(digest(goal)));
-  manifest.set("construction_sha256",
-               Json::string(digest(source.construction)));
-  manifest.set("sources", source.files);
-  manifest.set("program_sha256",
-               Json::string(sha256(read_file(dir / "program"))));
-  if (defect)
-    manifest.set("defect", Json::string(defect->name));
-  save(dir / "manifest.json", canonical(manifest));
-  return manifest;
+  return record_dashboard_project(dir, goal, source, target,
+                                  defect ? defect->name : "");
 }
 
 Json build_dashboard(const fs::path &dir, const Json &goal,
                      const Defect *defect, Target target = Target::simulated) {
   const auto source = materialize_dashboard(dir, goal, defect, target);
-  Build build{dir, {"Qt6Widgets"}, {}};
-  const Args flags{"-Wall", "-Wextra", "-Werror"};
-  for (const auto &unit : source.units) {
-    const auto object = unit + ".o";
-    compiler_check(dir / (unit + ".log"),
-                   build.compile_unit(unit + ".cpp", object, flags));
-    build.objects.push_back(object);
-  }
-  compiler_check(dir / "link.log", build.link("program", build.objects));
+  compile_dashboard_project(dir, source, Deadline::max());
   return dashboard_manifest(dir, goal, source, defect, target);
 }
 
@@ -731,12 +579,11 @@ Json apply_cadence_delta(const Json &accepted, const Json &delta) {
   check(change["from"].is_integer() &&
             change["from"].integer() == accepted["cadence_ms"].integer(),
         "Cadence delta contradicts accepted value");
-  const auto next = bounded(change["to"], "cadence", 60000);
-  check(next != change["from"].integer(),
-        "Cadence delta leaves goal unchanged");
   auto goal = accepted.clone();
-  goal.set("cadence_ms", Json::number(next));
-  admit(goal, Target::nvidia);
+  goal.set("cadence_ms", change["to"]);
+  const auto updated = admit(goal, Target::nvidia);
+  check(updated.cadence != change["from"].integer(),
+        "Cadence delta leaves goal unchanged");
   return goal;
 }
 

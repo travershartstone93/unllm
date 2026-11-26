@@ -2,6 +2,7 @@
 #include "unllm/symbolic/runtime_paths.h"
 #include "unllm/symbolic/behaviour_job.h"
 #include "unllm/symbolic/calculator.h"
+#include "unllm/symbolic/dashboard_project.h"
 #include "unllm/symbolic/grounding.h"
 #include "unllm/symbolic/linking.h"
 #include "unllm/symbolic/proof.h"
@@ -589,7 +590,11 @@ Json Engine::generate(Json request, Context &ctx, const std::string &question) {
       throw Unsupported("Repository maintenance requires C++");
     return build_repository_task(spec, artifacts, deadline);
   }
-  if (!spec.contains("program") && spec["input"].text() == "ints" &&
+  if (is_simulated_dashboard_goal(spec)) {
+    if (language != "cpp")
+      throw Unsupported("Simulated dashboards require C++");
+    result = build_simulated_dashboard(spec, resources_, artifacts, deadline, emit);
+  } else if (!spec.contains("program") && spec["input"].text() == "ints" &&
       spec.contains("output") && spec.contains("examples"))
     result = build_example_function(spec, language, artifacts, python, emit);
   else if (spec["program"].text() == "function_contract")
@@ -612,7 +617,7 @@ Json Engine::generate(Json request, Context &ctx, const std::string &question) {
   if (!parser_diagnostics.null())
     result.set("parser_diagnostics", parser_diagnostics);
   if (result["status"].text() == "validated" ||
-      result["status"].text() == "emitted") {
+      result["status"].text() == "emitted" || result["status"].text() == "built") {
     ctx.last_spec = result["specification"].clone();
     ctx.last_language = language;
   }
@@ -629,7 +634,8 @@ Json Engine::ask(const Json &request, Deadline deadline) {
     if (!structured.is_object())
       throw Unsupported("Structured request must be an object");
     if (structured.contains("input") || structured.contains("program") ||
-        structured.contains("state") || structured.contains("status"))
+        structured.contains("state") || structured.contains("status") ||
+        is_simulated_dashboard_goal(structured))
       effective.set("spec", structured);
     else {
       for (auto field : {"context", "now", "language"})

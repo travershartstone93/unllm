@@ -8,6 +8,8 @@ namespace {
 using namespace v5;
 const fs::path domain =
     fs::path(UNLLM_SOURCE_DIR) / "experiments/boilerplate/stress/v5/monitor";
+const fs::path dashboard_sources =
+    fs::path(UNLLM_SOURCE_DIR) / "resources/targets/dashboard";
 
 struct Configuration {
   std::int64_t cadence, capacity;
@@ -86,7 +88,9 @@ Program build_program(const fs::path &dir, const Json &goal,
   auto sources = Json::object();
   for (const std::string name :
        {"core.h", "core.cpp", "simulation.h", "simulation.cpp"}) {
-    auto source = read_file(domain / name);
+    auto source = read_file((name == "core.h" || name == "core.cpp"
+                                 ? dashboard_sources
+                                 : domain) / name);
     if (mutation && name == mutation->file)
       seed_mutation(source, *mutation);
     save(dir / name, source);
