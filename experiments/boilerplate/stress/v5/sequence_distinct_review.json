@@ -1,0 +1,9 @@
+{
+  "order_review_sha256": "81694d2d5ca76031715e891b40508aeb58ef21cee6e94bb7dedb9ea628347f37",
+  "effects": {
+    "sort_lines": "permutation",
+    "reverse_order": "permutation",
+    "unique_lines": "stable-global",
+    "adjacent_unique": "stable-runs"
+  }
+}

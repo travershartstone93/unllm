@@ -5,6 +5,18 @@
 namespace v5 {
 using unllm::native::Json;
 inline constexpr char family[] = "unllm.ascii-lines/1";
+// Canonicalize an observation for comparison only. Keep repeated records.
+inline Json comparison_rows(const Json &rows, bool unordered) {
+  if (!unordered)
+    return rows;
+  auto items = rows.items();
+  std::sort(items.begin(), items.end(),
+            [](const Json &a, const Json &b) { return a.text() < b.text(); });
+  auto out = Json::array();
+  for (const auto &item : items)
+    out.push(item);
+  return out;
+}
 inline bool sequence_candidate(const Json &row) {
   return row["from"].text() == "strings" && row["to"].text() == "strings" &&
          row["args"].is_array() && !row["args"].size() && !row["effect"].null();

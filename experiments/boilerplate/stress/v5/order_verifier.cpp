@@ -26,6 +26,18 @@ Json read(const char *file) {
     throw std::runtime_error("Cannot open receipt");
   return Json::parse(std::string(std::istreambuf_iterator<char>(input), {}));
 }
+bool correct_distinct(const Rows &input, Rows output,
+                      const std::string &order) {
+  Rows reference;
+  for (const auto &s : input)
+    if (std::find(reference.begin(), reference.end(), s) == reference.end())
+      reference.push_back(s);
+  if (order != "first-occurrence")
+    std::sort(reference.begin(), reference.end());
+  if (order == "any")
+    std::sort(output.begin(), output.end());
+  return reference == output;
+}
 } // namespace
 int main(int argc, char **argv) try {
   if (argc != 3)
@@ -34,8 +46,15 @@ int main(int argc, char **argv) try {
   const auto requirement = goal["output_order"];
   auto comparator = requirement["comparator"].text(),
        direction = requirement["direction"].text();
-  if ((comparator != "ascii-bytewise" && comparator != "ascii-length") ||
-      (direction != "ascending" && direction != "descending"))
+  const bool distinct = goal.contains("distinct");
+  const auto policy = goal["distinct"]["order"].text();
+  if (distinct && (goal["distinct"]["equality"].text() != "bytewise" ||
+                   (policy != "any" && policy != "ascending" &&
+                    policy != "first-occurrence")))
+    throw std::runtime_error("Unknown distinct contract in test goal");
+  if (!distinct &&
+      ((comparator != "ascii-bytewise" && comparator != "ascii-length") ||
+       (direction != "ascending" && direction != "descending")))
     throw std::runtime_error("Unknown order in test goal");
   std::vector<Rows> inputs{{}}, layer{{}};
   for (int length = 1; length <= 4; ++length) {
@@ -54,17 +73,26 @@ int main(int argc, char **argv) try {
   if (!attempts.is_array() || !attempts.size())
     throw std::runtime_error("No paths to check");
   for (auto attempt : attempts.items()) {
-    if (!attempt["order_discharged"].is_boolean())
+    const auto verdict =
+        attempt[distinct ? "distinct_discharged" : "order_discharged"];
+    if (!verdict.is_boolean())
       throw std::runtime_error("Missing verdict");
-    const bool claimed = attempt["order_discharged"].flag();
+    const bool claimed = verdict.flag();
     std::vector<Op> calls;
     for (auto name : attempt["bindings"].items())
       calls.push_back(operations.at(name.text()));
     bool witness = false;
-    for (auto records : inputs) {
+    for (const auto &input : inputs) {
+      auto records = input;
       for (auto op : calls)
         records = op(records);
-      for (size_t i = 1; i < records.size(); ++i) {
+      if (distinct && !correct_distinct(input, records, policy)) {
+        if (claimed)
+          throw std::runtime_error("Counterexample to " +
+                                   attempt["bindings"].dump());
+        witness = true;
+      }
+      for (size_t i = 1; !distinct && i < records.size(); ++i) {
         auto &a = records[i - 1], &b = records[i];
         bool inversion = comparator == "ascii-length"
                              ? (direction == "ascending" ? a.size() > b.size()

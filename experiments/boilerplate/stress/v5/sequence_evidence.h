@@ -29,7 +29,7 @@ public:
   SequenceEvidence(std::string mode, std::string goal_hash, Json scope);
   std::optional<Json> evaluate(const std::string &binding, const Json &inputs,
                                const Json &expected, bool terminal,
-                               const Evaluate &run);
+                               const Evaluate &run, bool unordered = false);
   void import_snapshot(const fs::path &file, const std::string &hash,
                        const fs::path &dir);
   std::string publish(const fs::path &dir) const;

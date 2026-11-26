@@ -12,11 +12,10 @@ SequenceEvidence::SequenceEvidence(std::string mode, std::string goal_hash,
         "Unknown evidence arm");
 }
 
-std::optional<Json> SequenceEvidence::evaluate(const std::string &binding,
-                                               const Json &inputs,
-                                               const Json &expected,
-                                               bool terminal,
-                                               const Evaluate &run) {
+std::optional<Json>
+SequenceEvidence::evaluate(const std::string &binding, const Json &inputs,
+                           const Json &expected, bool terminal,
+                           const Evaluate &run, bool unordered) {
   if (arm == "reference") {
     ++probes;
     cases += inputs.size();
@@ -77,7 +76,8 @@ std::optional<Json> SequenceEvidence::evaluate(const std::string &binding,
   if (ledger && terminal) {
     for (size_t i = 0; i < expected.size(); ++i) {
       auto e = expected.at(i), actual = result.at(i);
-      if (e.dump() == actual.dump())
+      if (comparison_rows(e, unordered).dump() ==
+          comparison_rows(actual, unordered).dump())
         continue;
       auto one = Json::array();
       one.push(inputs.at(i));

@@ -25,7 +25,8 @@ size_t bound(std::string_view value, size_t max) {
 }
 Json eligible(const fs::path &bin, const fs::path &pkg, const std::string &pin,
               const Json &manifest, const std::string &exclude,
-              const Json &order_review, OrderRules &rules) {
+              const Json &order_review, OrderRules &rules,
+              const Json &key_review, KeyRules &key_rules) {
   const auto contracts =
       pinned_json(pkg / "contracts.json",
                   required_text(manifest["files"], "contracts.json"));
@@ -70,11 +71,23 @@ Json eligible(const fs::path &bin, const fs::path &pkg, const std::string &pin,
               "Disagreement between canonical contract and projected binding");
         if (c["claims"]["state_protocol"]["status"].text() == "not-applicable")
           stateless = true;
-        if (order_review.contains(id))
-          rules.emplace(
-              id, reviewed_order_law(
-                      order_review[id], row, record_hash(c),
-                      required_text(c["source"], "implementation_sha256")));
+        if (order_review.contains(id)) {
+          const auto law = reviewed_order_law(
+              order_review[id], row, record_hash(c),
+              required_text(c["source"], "implementation_sha256"));
+          rules.emplace(id, law);
+          if (law != OrderLaw::unknown && key_review.contains(id)) {
+            const auto kind = required_text(key_review, id);
+            if (kind == "permutation")
+              key_rules.emplace(id, KeyEffect::permutation);
+            else if (kind == "stable-global")
+              key_rules.emplace(id, KeyEffect::stable_global);
+            else if (kind == "stable-runs")
+              key_rules.emplace(id, KeyEffect::stable_runs);
+            else
+              throw Unsupported("Unknown reviewed distinct-record effect");
+          }
+        }
       }
     check(joined == 1, "Missing or ambiguous canonical binding");
     if (!stateless)
@@ -149,12 +162,29 @@ Json operations(const Json &path, const Json &pool, Json &selected) {
 int build(const fs::path &bin, const fs::path &pkg, const fs::path &dir,
           const Json &pool, const Examples &examples,
           const SearchOptions &options, const Json &delivery,
-          bool backward_writers, const OrderRules &rules, Json &report) {
+          bool backward_writers, const OrderRules &rules,
+          const KeyRules &key_rules, Json &report) {
   const auto emitted = dir / "physical";
   check(fs::create_directory(emitted), "Existing physical build");
   auto selected = Json::array();
   const auto path = report["selected"];
   const auto req = operations(path, pool, selected);
+  if (examples.distinct) {
+    KeyFacts facts;
+    auto trace = Json::array();
+    for (auto call : order_calls(path, rules)) {
+      auto id = path.at(call.input);
+      facts = after_keys(facts, call, key_effect(key_rules, id.text()));
+      auto step = key_trace(facts);
+      step.set("binding", id);
+      trace.push(step);
+    }
+    report.set("distinct_trace", trace);
+    if (!meets_distinct(facts, *examples.distinct)) {
+      report.set("status", Json::string("distinct_requirement_unproven"));
+      return 2;
+    }
+  }
   if (examples.required_order) {
     const auto calls = order_calls(path, rules);
     auto trace = Json::array();
@@ -233,7 +263,7 @@ int build(const fs::path &bin, const fs::path &pkg, const fs::path &dir,
   for (size_t i = 0; i < actual.size(); ++i)
     check(actual[i] == path.at(i).text(),
           "Physical planner changed operation order");
-  if (examples.required_order) {
+  if (examples.refined()) {
     const auto steps = plan["plan"]["steps"];
     // Only these file adapters were reviewed for passing the ordered sequence
     // to the destination. An intervening conversion needs its own frame.
@@ -245,7 +275,9 @@ int build(const fs::path &bin, const fs::path &pkg, const fs::path &dir,
       wired = steps.at(i)["from"].text() == "strings" &&
               steps.at(i)["to"].text() == "strings";
     if (!wired) {
-      report.set("status", Json::string("output_order_unproven"));
+      report.set("status", Json::string(examples.distinct
+                                            ? "distinct_requirement_unproven"
+                                            : "output_order_unproven"));
       return 2;
     }
   }
@@ -269,7 +301,14 @@ int build(const fs::path &bin, const fs::path &pkg, const fs::path &dir,
         return 2;
       }
     }
-    if (canonical(records) != canonical(examples.outputs.at(i))) {
+    if (examples.distinct && !in_domain(records)) {
+      report.set("status", Json::string("invalid_output_encoding"));
+      report.set("failed_example", Json::number(i));
+      return 2;
+    }
+    if (canonical(comparison_rows(records, examples.unordered())) !=
+        canonical(
+            comparison_rows(examples.outputs.at(i), examples.unordered()))) {
       report.set("status", Json::string("public_example_mismatch"));
       report.set("failed_example", Json::number(i));
       report.set("observed_output_sha256", Json::string(digest(records)));
@@ -290,7 +329,8 @@ int main(int argc, char **argv) try {
         "Usage: v5-compose-lines search|physical PACKAGE MANIFEST_SHA GOAL "
         "NEW_DIR [--depth N] [--budget N] [--exclude ID] [--pool FILE] [--plan "
         "FILE] [--delivery FILE] [--writer-search backward] [--order-search "
-        "forward|backward] [--reuse-mode "
+        "forward|backward] [--distinct-search forward|screened|deferred] "
+        "[--reuse-mode "
         "reference|fingerprint|property|ledger|combined] "
         "[--evidence FILE --evidence-sha SHA256]");
   const std::string mode = argv[1], pin = argv[3];
@@ -301,6 +341,7 @@ int main(int argc, char **argv) try {
   bool explicit_budget = false;
   bool backward_writers = false;
   std::string order_search;
+  std::string distinct_search;
   std::string supplied, shortlist;
   std::string reuse, prior, prior_sha;
   Json delivery;
@@ -323,6 +364,9 @@ int main(int argc, char **argv) try {
     else if (key == "--order-search" && mode == "search" &&
              (value == "forward" || value == "backward"))
       order_search = value;
+    else if (key == "--distinct-search" && mode == "search" &&
+             (value == "forward" || value == "screened" || value == "deferred"))
+      distinct_search = value;
     else if (key == "--reuse-mode" && mode == "search")
       reuse = value;
     else if (key == "--evidence" && mode == "search")
@@ -384,17 +428,33 @@ int main(int argc, char **argv) try {
   verify_bundle_files(pkg / "bundle", reviewed_bundle);
   check(order_search.empty() || examples.required_order,
         "Order search requires a goal with an output order");
-  Json order_review;
+  check(distinct_search.empty() || examples.distinct,
+        "Distinct search requires a distinct-record goal");
+  Json order_review, key_review;
   OrderRules rules;
-  if (examples.required_order) {
+  KeyRules key_rules;
+  if (examples.refined()) {
     auto bytes = read_file(sources / "sequence_order_review.json");
     order_review = Json::parse(bytes);
     report.set("order_review_sha256", Json::string(sha256(bytes)));
-    report.set("order_search",
-               Json::string(order_search.empty() ? "forward" : order_search));
+    if (examples.required_order)
+      report.set("order_search",
+                 Json::string(order_search.empty() ? "forward" : order_search));
+    if (examples.distinct) {
+      const auto source = read_file(sources / "sequence_distinct_review.json");
+      const auto review = Json::parse(source);
+      check(review["order_review_sha256"].text() == sha256(bytes) &&
+                review["effects"].is_object(),
+            "Distinct effects and reviewed provider identities disagree");
+      key_review = review["effects"];
+      report.set("distinct_review_sha256", Json::string(sha256(source)));
+      report.set(
+          "distinct_search",
+          Json::string(distinct_search.empty() ? "forward" : distinct_search));
+    }
   }
-  auto pool =
-      eligible(bin, pkg, pin, manifest, options.exclude, order_review, rules);
+  auto pool = eligible(bin, pkg, pin, manifest, options.exclude, order_review,
+                       rules, key_review, key_rules);
   if (!shortlist.empty()) {
     auto ids = Json::parse(read_file(shortlist, 32768));
     check(ids.is_array() && ids.size() <= shortlist_limit,
@@ -435,8 +495,10 @@ int main(int argc, char **argv) try {
     if (!reuse.empty()) {
       auto context =
           sequence_context(runner / "program", pin, manifest, pool, witnesses);
-      if (examples.required_order)
+      if (examples.refined())
         context.set("order_review_sha256", report["order_review_sha256"]);
+      if (examples.distinct)
+        context.set("distinct_review_sha256", report["distinct_review_sha256"]);
       save(dir / "context.json", canonical(context));
       evidence.emplace(reuse, digest(goal), context);
       if (!prior.empty()) {
@@ -447,9 +509,15 @@ int main(int argc, char **argv) try {
         verifier = std::make_unique<Process>(command);
     }
     auto started = std::chrono::steady_clock::now();
-    auto result = discover(probe, pool, examples, witnesses, options,
-                           evidence ? &*evidence : nullptr, verifier.get(),
-                           rules, order_search == "backward");
+    auto distinct_mode = DistinctSearch::forward;
+    if (distinct_search == "screened")
+      distinct_mode = DistinctSearch::screened;
+    else if (distinct_search == "deferred")
+      distinct_mode = DistinctSearch::deferred;
+    auto result =
+        discover(probe, pool, examples, witnesses, options,
+                 evidence ? &*evidence : nullptr, verifier.get(), rules,
+                 order_search == "backward", key_rules, distinct_mode);
     auto elapsed = std::chrono::duration_cast<std::chrono::microseconds>(
                        std::chrono::steady_clock::now() - started)
                        .count();
@@ -473,7 +541,7 @@ int main(int argc, char **argv) try {
   int code = 2;
   if (report["status"].text() == "selected")
     code = build(bin, pkg, dir, pool, examples, options, delivery,
-                 backward_writers, rules, report);
+                 backward_writers, rules, key_rules, report);
   if (!code)
     report.set("status", Json::string("built"));
   const auto status = report["status"].text();

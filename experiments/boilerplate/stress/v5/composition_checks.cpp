@@ -198,6 +198,55 @@ void check_order_obligations() {
                 OrderLaw::unknown,
         "Order review survived an identity change");
 }
+void check_distinct_obligations() {
+  const KeyFacts initial;
+  auto sorted = after_keys(initial, {0, 1, OrderLaw::sort_ascending_bytes},
+                           KeyEffect::permutation);
+  auto runs = after_keys(initial, {0, 1, OrderLaw::subsequence},
+                         KeyEffect::stable_runs);
+  auto global = after_keys(initial, {0, 1, OrderLaw::subsequence},
+                           KeyEffect::stable_global);
+  auto substitute =
+      after_keys(sorted, {1, 2, OrderLaw::subsequence}, KeyEffect::stable_runs);
+  check(!meets_distinct(runs, DistinctOrder::any) &&
+            meets_distinct(global, DistinctOrder::first) &&
+            meets_distinct(substitute, DistinctOrder::ascending) &&
+            !meets_distinct(substitute, DistinctOrder::first),
+        "Global distinctness, grouping or encounter order was lost");
+  check(!meets_distinct(after_keys(sorted, {0, 2, OrderLaw::subsequence},
+                                   KeyEffect::stable_runs),
+                        DistinctOrder::any),
+        "Used the grouping of a different intermediate value");
+  auto by_length = initial;
+  by_length.order = OrderedValue{0, {Comparator::length, false}};
+  auto wrong_comparator = after_keys(by_length, {0, 1, OrderLaw::subsequence},
+                                     KeyEffect::stable_runs);
+  check(!wrong_comparator.grouped &&
+            !meets_distinct(wrong_comparator, DistinctOrder::any),
+        "Grouped equal records using a length comparator");
+  auto lost =
+      after_keys(initial, {0, 1, OrderLaw::subsequence}, KeyEffect::unknown);
+  auto filtered =
+      after_keys(lost, {1, 2, OrderLaw::subsequence}, KeyEffect::stable_global);
+  check(filtered.unique && !meets_distinct(filtered, DistinctOrder::any),
+        "Dropping an input key counted as successful deduplication");
+  auto input = Json::parse(R"(["b","a","b"])"),
+       permutation = Json::parse(R"(["a","b"])");
+  check(valid_distinct_example(input, permutation, DistinctOrder::any) &&
+            !valid_distinct_example(input, permutation, DistinctOrder::first) &&
+            !valid_distinct_example(input, input, DistinctOrder::any),
+        "Invalid example semantics");
+  SequenceEvidence memory("ledger", "distinct-test", Json::object());
+  const auto samples = Json::parse(R"([["b","a"]])"),
+             expected = Json::parse(R"([["a","b"]])");
+  auto identity = [](const Json &batch, bool) { return batch; };
+  for (int i = 0; i < 2; ++i)
+    check(memory.evaluate("binding", samples, expected, true, identity, true)
+              .has_value(),
+          "A permissible permutation became a counterexample");
+  check(!memory.metrics()["confirmation_cases"].integer(),
+        "Confirmed a permissible permutation as wrong");
+}
 void check_evidence_scope() {
   auto input = Json::parse(R"([["x","x"]])");
   auto expected = Json::parse(R"([["x"]])");
@@ -244,6 +293,7 @@ int main(int argc, char **argv) try {
   check_backward_writer_choices();
   check_small_port_graphs();
   check_order_obligations();
+  check_distinct_obligations();
   check_evidence_scope();
   check(default_sequence_budget(5, 3) == 256 &&
             default_sequence_budget(6, 2) == 256 &&
