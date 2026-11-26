@@ -5,7 +5,7 @@
   "delta": {"cadence_ms": {"from": 200, "to": 300}},
   "conflict": {"cadence_ms": {"from": 150, "to": 300}},
   "timing": {
-    "parent": {"memory_span_ms": [490, 710], "gpu_span_ms": [680, 920]},
-    "revised": {"memory_span_ms": [790, 1010], "gpu_span_ms": [1080, 1320]}
+    "parent": {"memory_sample_indexes": [1, 4], "memory_span_ms": [490, 710], "gpu_span_ms": [680, 920]},
+    "revised": {"memory_sample_indexes": [1, 4], "memory_span_ms": [790, 1010], "gpu_span_ms": [1080, 1320]}
   }
 }
