@@ -1,0 +1,146 @@
+{
+  "schema": "unllm.h4a-persistence-study/1",
+  "authoring_base": "908aa74",
+  "target": "cpp",
+  "owner_contract": {
+    "identity": "One BehaviourSpec action.state field, including its exact field schema",
+    "accepted_types": [
+      "text",
+      "records"
+    ],
+    "scope": "one application instance and the bound persistent field",
+    "work_lifetime": "one action invocation",
+    "effect": "save or save_as",
+    "cancellation": "no publication and no change to the field's remembered path or saved snapshot",
+    "write_failure": "no remembered-path or saved-snapshot update",
+    "success": "publish the encoded field, then remember that destination and mark the same field saved"
+  },
+  "fixed_recipes": [
+    {
+      "effect": "save",
+      "destination_policy": "remembered_or_prompt",
+      "native_goal": "saved_clean",
+      "steps": [
+        "encode_state",
+        "choose_existing_or_save",
+        "write_atomic_utf8",
+        "remember_path",
+        "mark_saved"
+      ]
+    },
+    {
+      "effect": "save_as",
+      "destination_policy": "prompt_new",
+      "native_goal": "saved_as_clean",
+      "steps": [
+        "encode_state",
+        "choose_save",
+        "write_atomic_utf8",
+        "remember_path",
+        "mark_saved"
+      ]
+    }
+  ],
+  "sketch": {
+    "id": "scoped_output_commit",
+    "source_contract": "The reviewed C++ save and save-as action plans and runtime source",
+    "variables": {
+      "Owner": "exact action.state identity in this application instance",
+      "Payload": "UTF-8 encoding of Owner's admitted text or records, owned by this invocation",
+      "Destination": "nonempty path selected for this invocation under the goal's destination policy"
+    },
+    "holes": [
+      {
+        "role": "encode",
+        "count": 1,
+        "output": "Payload",
+        "uses": "Owner",
+        "binding_kind": "native operator"
+      },
+      {
+        "role": "select_path",
+        "count": 1,
+        "output": "Destination or cancel",
+        "uses": "Owner and destination policy",
+        "binding_kind": "native operator"
+      },
+      {
+        "role": "publish",
+        "count": 1,
+        "input": "Payload and Destination",
+        "output": "write success or failure",
+        "binding_kind": "native operator"
+      },
+      {
+        "role": "record_destination",
+        "count": 1,
+        "input": "Owner and Destination",
+        "condition": "write success",
+        "binding_kind": "native operator"
+      },
+      {
+        "role": "mark_snapshot",
+        "count": 1,
+        "input": "Owner",
+        "condition": "write success and destination recorded",
+        "binding_kind": "native operator"
+      }
+    ],
+    "expansion": "Use the existing action_plan steps IR in the reviewed order, validate every prerequisite against the pinned operator graph and use the normal checked provider planner, constructor and C++ emitter."
+  },
+  "comparisons": [
+    {
+      "arm": "primitive",
+      "subgoal_candidates": "Existing behaviour operator dependency graph"
+    },
+    {
+      "arm": "recipe",
+      "subgoal_candidates": "Fixed eligible recipes, selected on effect, destination policy and state contract"
+    },
+    {
+      "arm": "sketch",
+      "subgoal_candidates": "Fixed recipes, typed sketch and primitive fallback within a single shared budget"
+    }
+  ],
+  "matching": {
+    "changed_scope": "Only the selected persistence obligation; ordinary planning for the rest of the goal in every arm",
+    "same_inputs": [
+      "typed goal bytes",
+      "operator and runtime source pins",
+      "allowed primitives",
+      "construction and executable verification",
+      "toolchain",
+      "budgets"
+    ],
+    "cache_policy": "Fresh search and output paths in every row; rotate arm order across three clean repeats",
+    "holdout_policy": "Pin this candidate bank before Track E releases its two authored goals. Scoring scripts and expected outputs remain outside builder mounts. No repair or refitting after scoring.",
+    "tie_break": "For the measured sketch arm try one eligible sketch, then eligible fixed recipes, then primitive fallback. Record every attempted decomposition and admission. Do not credit an unused alternative."
+  },
+  "budget": {
+    "candidate_expansions": 64,
+    "checked_construction_attempts": 4,
+    "build_attempts": 1,
+    "deadline_ms": 180000,
+    "charge": "Count each attempted operation or hole binding and each concrete expanded step for every arm, including failed alternatives. Also record native planner invocations, emitted proof-node count and whole-arm elapsed time. A proof-node count does not measure total Prolog search."
+  },
+  "refusal_controls": [
+    "missing mandatory hole",
+    "incompatible operator effect or destination policy",
+    "wrong state owner including same-type owner",
+    "resource lifetime across invocations",
+    "snapshot or remembered-path update before successful publication",
+    "stale operator source pin",
+    "attempt budget exhausted"
+  ],
+  "output_metrics": [
+    "verified first builds",
+    "wrong acceptances",
+    "clarifications and refusal stage",
+    "setup and charged candidate expansions",
+    "common native planner cost",
+    "first-build cost",
+    "provider and emitted plan digests",
+    "runtime model calls"
+  ],
+  "promotion_gate": "Keep this study opt-in. Claim transfer only with both independently authored applications passing. Claim benefit only against both matched controls with zero wrong acceptance and measured total cost. Publish no new capability count."
+}
