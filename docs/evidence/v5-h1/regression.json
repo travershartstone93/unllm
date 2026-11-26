@@ -1,0 +1,62 @@
+{
+  "scope": "Fixed ACE/ERG regression on this workstation, original 128-candidate and four-second internal full-parse budgets.",
+  "raw": "v5-h1-semantic-fVfGorYZ",
+  "case": "known_reordered_coordination",
+  "baseline_test_source_sha256": "33f45212cc0672c6e785d8bd100c855764bab745ae5aec009bc5a17cbfece9b9",
+  "request_probe_raw": "ace-timing-j78amul5",
+  "goal_sha256": "02f69de75a6a51087dfc74fcfb3e662c21731dff3eeb8a0257eaa8ab1f6b84c0",
+  "whole_suites": [
+    {
+      "log": "all43.log",
+      "passed": 42,
+      "total": 43
+    },
+    {
+      "log": "all43-repeat.log",
+      "passed": 42,
+      "total": 43
+    },
+    {
+      "log": "protected-final.log",
+      "passed": 42,
+      "total": 43
+    },
+    {
+      "log": "release-suite.log",
+      "passed": 42,
+      "total": 43
+    },
+    {
+      "log": "affinity-suite.log",
+      "passed": 43,
+      "total": 43,
+      "elapsed_seconds": 314.54,
+      "sha256": "0eacad58b40e8b18267e89b119ef689c370b8ec84e491805f1fcd87bc0495440"
+    }
+  ],
+  "original_test_driver": {
+    "live_cases_passed": 32
+  },
+  "same_cpu": {
+    "solo_seconds": 2.419,
+    "paired_seconds": [
+      4.567,
+      4.633
+    ],
+    "paired_outcomes": [
+      "timeout",
+      "accepted"
+    ],
+    "solo_after_seconds": 2.235
+  },
+  "fixed_cpu_full_driver": {
+    "live_cases_passed": 32,
+    "seconds": 26.225
+  },
+  "ctest_assigned_cpu": {
+    "test": "native_grounding",
+    "passed": 1,
+    "seconds": 25.47
+  },
+  "limitation": "The parser can still time out under contention. Affinity is a test scheduling control."
+}

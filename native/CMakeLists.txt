@@ -206,7 +206,9 @@ target_sources(unllm_native_core PRIVATE
 add_executable(native_grounding_tests "${UNLLM_ROOT}/tests/cpp_migration/grounding.cpp")
 target_link_libraries(native_grounding_tests PRIVATE unllm_native_core)
 add_test(NAME native_grounding COMMAND native_grounding_tests "${UNLLM_ROOT}")
-set_tests_properties(native_grounding PROPERTIES TIMEOUT 150)
+# Exercise the fixed ACE enumeration budget on one CTest-assigned CPU. The
+# parser itself and its time and candidate limits also apply in this test.
+set_tests_properties(native_grounding PROPERTIES TIMEOUT 150 PROCESSOR_AFFINITY TRUE)
 target_sources(unllm_native_core PRIVATE "${UNLLM_ROOT}/src/symbolic/provider_plan.cpp")
 target_sources(unllm_native_core PRIVATE "${UNLLM_ROOT}/src/symbolic/calculator.cpp" "${UNLLM_ROOT}/src/symbolic/calculator_construct.cpp" "${UNLLM_ROOT}/src/symbolic/calculator_emit.cpp")
 target_sources(unllm_native_core PRIVATE "${UNLLM_ROOT}/src/symbolic/calculator_cases.cpp" "${UNLLM_ROOT}/src/symbolic/calculator_job.cpp")
