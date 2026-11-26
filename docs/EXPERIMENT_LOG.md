@@ -1245,6 +1245,10 @@ Four correct supplied drafts passed 26/26 independent checks after explicit appr
 
 All three independently authored drafts matched their clean controls after one typed answer. Each arm delivered two approved C++ programs and passed 13/13 independent behavior checks. The third case retained an unrelated unresolved obligation and stayed blocked under affirmative approval. Seventeen public controls passed, including stale answers and preservation of a requested cadence beyond the backend limit. Next, test one conditional follow-up and the effect of changing its parent decision. [Results and controls](V5_RECONCILIATION.md#h5b-typed-guided-answer)
 
+### V5 H5b conditional follow-up
+
+On one independently frozen dialogue, all eight edits passed, all six stale-answer probes were rejected, and both reactivations required explicit reconfirmation. Three separately approved C++ behaviors passed independent execution. A counter-only replay rejected an old ticket. Initial source accepted a revision from a manually inconsistent draft. The guarded source refused all attempted tickets for that state without changing the normal dialogue. The next checkpoint begins a read-only category projection from the verified staged contract facets. [Results and controls](V5_RECONCILIATION.md#h5b-conditional-follow-up)
+
 ### V5 H5 P7 maintenance routing and old-catalog rerun
 
 The ordinary CLI found the public seeded source fault, searched the pinned 84-component view and emitted the same native compiler repair twice. The first diff passed the normal build, both protected CTests, six independent runtime probes and GPT review. The buildable faulty control failed three probes. The separate rerun of the original dashboard issue reached source inspection and lookup but could not construct a behavioral patch. Both the original and the rerun scored 0/1. The active catalog still has the old pin, so H6 has no promoted pair. [Evidence and replay](V5_RECONCILIATION.md#h5-p7-maintenance-routing-and-old-catalog-rerun)

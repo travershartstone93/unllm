@@ -1,0 +1,171 @@
+{
+  "schema": "unllm.v5.h5b.conditional-follow-up/1",
+  "implementation_revision": "b074162b19963baafcf30430a7522255995f370e",
+  "implementation_upstream": {
+    "branch": "origin/master",
+    "verified_sha256_or_commit_id": "b074162b19963baafcf30430a7522255995f370e"
+  },
+  "run_relative_to_corpus": "experiments/v5-h5b-conditional-IWA3nzob/final",
+  "public_evidence_manifest_sha256": "51ed7e1507d2f6dece138649ccb49889d20252e953b1e2ab7b909b75241e9835",
+  "command_protocol_sha256": "83f2e5c555890e1e2d07da40f289077cff4b0ef3fa9f22ca47606c5406188c15",
+  "registry_sha256": "383ea1d56b34e17ccd8ad548c838fae073f7eb3b226934b2e76814940633583b",
+  "design": {
+    "guided_profile": "algorithm_goal",
+    "parent": "integer_sequence.result.v1",
+    "child": "integer_sequence.transform.v1",
+    "condition": "reduce == sum",
+    "inactive_branch_value": "identity",
+    "reconfirmation": "clear the active field, retain the previous answer, and issue a revision-bound question",
+    "task_count": 1
+  },
+  "public": {
+    "accepted_edits": 8,
+    "ready_distinct_native_builds": 3,
+    "runtime_witnesses_passed": 3,
+    "reconfirmation_reviews_blocked": 2,
+    "controls_passed": 13,
+    "equal_draft_except_revision_rejects_old_ticket": true,
+    "initial_inconsistent_revision_restored_stale_child": true,
+    "final_inconsistent_revision_refused": true,
+    "traced_inet_calls": 0,
+    "traced_ace_execs": 0,
+    "runtime_generative_model_calls": 0
+  },
+  "independent": {
+    "receipt_relative_to_corpus": "experiments/v5-h5b-conditional-independent-v2-SGcZDIUjPWLa.json",
+    "receipt_sha256": "7a48bdbb7ded00e224271a5517cc8f096975657138e1da039e3a65f625bfcd0d",
+    "runner_sha256": "f84ef965ac2d9cf1ea1d3c98f945f77ecf449faad5c783e13a1be2f355326d52",
+    "suite_sha256": "0d3137400f2da93d66425727d1cecc480729cd6df9e6032e04f0d55ef7a1229e",
+    "frozen_trajectory": {
+      "tasks": 1,
+      "edit_attempts": 8,
+      "accepted_edits": 8,
+      "unique_chronological_question_digests": 8,
+      "exact_monotonic_guidance_revisions": [
+        0,
+        1,
+        2,
+        3,
+        4,
+        5,
+        6,
+        7,
+        8
+      ],
+      "verified_source_and_bounds_preserved": true,
+      "verified_approval_and_question_bindings": true,
+      "hidden_child_transitions": 2,
+      "verified_identity_defaults": 2,
+      "verified_saved_prior_answers_without_active_origin": 2,
+      "child_reactivations": 2,
+      "reactivations_requiring_a_fresh_explicit_answer": 2,
+      "previous_answer_visible_on_both_reactivation_questions": true,
+      "ready_snapshots_approved": 5,
+      "distinct_approved_native_goals": 3,
+      "incomplete_snapshots_blocked_at_review_and_approval": 3,
+      "stale_challenges_tested": 6,
+      "stale_challenges_rejected": 6,
+      "stale_responses": {
+        "invalid_answer": 5,
+        "revision_inapplicable": 1
+      },
+      "stale_challenges_produced_frozen_goal": 0
+    },
+    "independent_execution": {
+      "distinct_complete_goals_submitted": 3,
+      "ordinary_cli_native_validations": 3,
+      "unchanged_emitted_functions_executed": 3,
+      "oracle_returns_accepted": 3,
+      "checks": 3,
+      "reference_qualification": {
+        "correct": 3,
+        "alternate_returns_rejected": 6
+      },
+      "zero_unaided_english_credit": true
+    },
+    "supplementary_diagnostics": {
+      "added_after_freeze": true,
+      "revision_only": {
+        "additional_accepted_edits": 1,
+        "current_revision": 9,
+        "matched_earlier_revision": 6,
+        "all_other_draft_fields_identical": true,
+        "fresh_question_digest_changed": true,
+        "stale_replay_status": "invalid_answer",
+        "additional_builds": 0
+      },
+      "inactive_child_answer_on_generic_guide": "unexpected_answer",
+      "inconsistent_external_snapshot": {
+        "ordinary_review": "blocked",
+        "generic_guide": "inconsistent_branch",
+        "parent_revision": "inconsistent_branch",
+        "child_revision": "inconsistent_branch",
+        "offered_tickets": 0,
+        "ordinary_builds": 0
+      }
+    },
+    "initial_receipt_relative_to_corpus": "experiments/v5-h5b-conditional-independent-v1-MDXrbTMuR590.json",
+    "initial_receipt_sha256": "0d1f101380c55b109f107ad1f51b54eb149c7715be3f8e0ab65dc79ecac4bad2",
+    "normal_path_receipts_and_tested_executables_equal_across_pins": true
+  },
+  "regressions": {
+    "executed": 9,
+    "passed": 9,
+    "prior_guided_and_approval_receipts_byte_identical": 4
+  },
+  "next_stage_category_inputs": {
+    "stage_relative_to_corpus": "experiments/brick-miner/v5-queue-XXH5XMi9/stage/package",
+    "stage_manifest_sha256": "d15aee96917ff440f58f76270e3ca48575268dcfcf2bce951805c865aae3af63",
+    "verified_member_pins": 1225,
+    "row_contracts": 12,
+    "distinct_row_capabilities": 12,
+    "class_contracts": 1,
+    "interface_names": [
+      "library_class",
+      "semantic_ports"
+    ],
+    "distinct_technical_hierarchies": [
+      [
+        "algorithms",
+        "noncryptographic_hashing"
+      ],
+      [
+        "algorithms",
+        "sequence_measurement"
+      ],
+      [
+        "algorithms",
+        "sequence_transform"
+      ],
+      [
+        "application_state",
+        "keyed_event_detection"
+      ],
+      [
+        "application_state",
+        "queue"
+      ],
+      [
+        "developer_tools",
+        "option_parsing"
+      ]
+    ],
+    "application_label_hints": [
+      "command-line tools",
+      "data processing",
+      "desktop applications",
+      "file comparison",
+      "file filtering",
+      "inventory",
+      "monitoring",
+      "report generation",
+      "reporting",
+      "scheduling",
+      "text processing",
+      "text utilities"
+    ],
+    "program_category_and_question_interface_advertised": false,
+    "staged_activation": false
+  },
+  "next": "Build a provisional category and question view from staged qualified facets, with advisory coverage separated from construction eligibility."
+}
