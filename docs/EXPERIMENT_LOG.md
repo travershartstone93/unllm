@@ -1152,3 +1152,7 @@ The asynchronous C++ reader passed 19 decoding cases, nine process observations 
 ### V5 H4 Stage 3 three live metric graphs
 
 The emitted dashboard rendered CPU, memory and GPU temperature with seven live GPU readings. Three frozen probes verified the GPU history and failure states, no device selected, and close during a slow query. The oracle caught both buildable defects. The repeat build matched, both earlier dashboard receipts reproduced and all seven targeted regressions passed. [Results and replay](V5_RECONCILIATION.md#h4-stage-3-live-gpu-temperature-graph)
+
+### V5 H4 Stage 4 portable tiling-tree oracle
+
+Five transcripts were frozen before the reference was written. The C++20 reference passed all 63 commands with GCC and Clang. The checker found all nine buildable defects, including uncovered area and overlapping rectangles. The binary and receipt reproduced, and all seven targeted regressions passed. These development checks are ready for the construction transfer trial. [Results and replay](V5_RECONCILIATION.md#h4-stage-4-portable-tiling-tree-oracle)

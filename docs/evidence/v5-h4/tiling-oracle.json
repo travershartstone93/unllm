@@ -1,0 +1,65 @@
+{
+  "milestone": "V5 H4 Stage 4",
+  "slice": "Portable tiling-tree development oracle calibration",
+  "frozen_inputs_commit": "f2dc8bd9b6dd5e2b6f540d92618fa98560b56709",
+  "implementation": "ff0b5ee8e085550b059609932313a641b7ed9f8c",
+  "run_relative_to_corpus": "experiments/v5-h4-tiling-oracle-wS3ypwzC",
+  "contract_sha256": "cd92a197af436d167c67fff2b990749e8503f72c77c210ee263dc80800c9160f",
+  "oracle_sha256": "e4c4e8d59c63ebb574735815cc2ed8fbf31137134fca440b4e7d8a30cbd28d77",
+  "reference_executable_sha256": "f741a176c7e614e163dded8ab720216ac72ae2c3da5da14a79612179b95a87ee",
+  "clang_executable_sha256": "96b3db6f90fa29460ecb1381753943969cb5832114337fbc8bfe02ce464ce6f7",
+  "results": {
+    "scenarios": 5,
+    "commands": 63,
+    "nonempty_partitions": 15,
+    "empty_layouts": 2,
+    "expected_layout_refusals": 5,
+    "reference_commands_passed": 63,
+    "clang_reference_commands_passed": 63,
+    "behavioral_mutants_detected": 9,
+    "external_incomplete_coverage_rejected": true,
+    "wrong_oracle_digest_rejected": true,
+    "repeated_binary_and_receipt_identical": true,
+    "targeted_regressions_passed": 7,
+    "runtime_model_calls": 0
+  },
+  "evidence_indexes": {
+    "trial": {
+      "name": "first/receipt.json",
+      "sha256": "23529bc9010eeb06e01757fcf65934e4f3f6a2ef57cbcf7a4e428169727ff660"
+    },
+    "repeat": {
+      "name": "repeat/receipt.json",
+      "sha256": "23529bc9010eeb06e01757fcf65934e4f3f6a2ef57cbcf7a4e428169727ff660"
+    },
+    "frozen_inputs": {
+      "name": "frozen.sha256",
+      "sha256": "f05efcacf3dbce0f62c8664178137282fc68f5e4262d86d80da3a6eeb88ec815"
+    },
+    "implementation": {
+      "name": "implementation.sha256",
+      "sha256": "bb6feaa0a54aa071849a8262ed2b823d37b201304aed574cbdbd8b7018b542c7"
+    },
+    "clang_candidate": {
+      "name": "clang-check/receipt.json",
+      "sha256": "469ed1c2f0705a44256581b622a45f0680d226e50d1841aa069282bcdeea209e"
+    },
+    "negative_candidate": {
+      "name": "negative-external/receipt.json",
+      "sha256": "45bdaca4ee58321f0ee609260665ec06e3f83419d2f650e8653ec254ea5b1dca"
+    },
+    "pin_refusal": {
+      "name": "invalid-pin.log",
+      "sha256": "3cd723ba9012a122d2b9f4a6daf77ffbb76efd1bf1f6027234a4d02092ef0e1d"
+    },
+    "regressions": {
+      "name": "ctest.log",
+      "sha256": "d4780bcb38fbb0ff80e674329072b49be7e73082f1200c2c52aac332fbf04119"
+    },
+    "files": {
+      "name": "evidence.sha256",
+      "sha256": "7b01d4373e08a0dcc54c0ca6bd74133d84908c245b4fe0d031bbe7cadff61a5f"
+    }
+  },
+  "scope": "Same-author development fixtures committed before a standalone C++20 reference. Geometric invariants were evaluated separately from the reference implementation. Construction transfer and held-out acceptance are separate gates."
+}
