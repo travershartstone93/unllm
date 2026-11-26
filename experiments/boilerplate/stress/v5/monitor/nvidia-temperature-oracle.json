@@ -1,0 +1,25 @@
+{
+  "schema": "unllm.nvidia-temperature-oracle/1",
+  "device": "GPU-00000000-0000-0000-0000-000000000001",
+  "cases": [
+    {"name":"fractional-celsius","row":"GPU-00000000-0000-0000-0000-000000000001, 48.47\n","status":"reading","millicelsius":48470},
+    {"name":"whole-celsius","row":"GPU-00000000-0000-0000-0000-000000000001, 45\r\n","status":"reading","millicelsius":45000},
+    {"name":"three-decimal-places","row":"GPU-00000000-0000-0000-0000-000000000001, 31.005\n","status":"reading","millicelsius":31005},
+    {"name":"zero","row":"GPU-00000000-0000-0000-0000-000000000001, 0\n","status":"reading","millicelsius":0},
+    {"name":"unavailable","row":"GPU-00000000-0000-0000-0000-000000000001, N/A\n","status":"unavailable","millicelsius":null},
+    {"name":"unsupported","row":"GPU-00000000-0000-0000-0000-000000000001, [Not Supported]\n","status":"unavailable","millicelsius":null},
+    {"name":"wrong-device","row":"GPU-00000000-0000-0000-0000-000000000002, 48.47\n","status":"invalid_response","millicelsius":null},
+    {"name":"wrong-device-unavailable","row":"GPU-00000000-0000-0000-0000-000000000002, N/A\n","status":"invalid_response","millicelsius":null},
+    {"name":"repeated-row","row":"GPU-00000000-0000-0000-0000-000000000001, 48\nGPU-00000000-0000-0000-0000-000000000001, 49\n","status":"invalid_response","millicelsius":null},
+    {"name":"extra-field","row":"GPU-00000000-0000-0000-0000-000000000001, 48, 70\n","status":"invalid_response","millicelsius":null},
+    {"name":"header","row":"uuid, temperature.gpu\n","status":"invalid_response","millicelsius":null},
+    {"name":"localized-comma","row":"GPU-00000000-0000-0000-0000-000000000001, 48,47\n","status":"invalid_response","millicelsius":null},
+    {"name":"suffix-unit","row":"GPU-00000000-0000-0000-0000-000000000001, 48.47 C\n","status":"invalid_response","millicelsius":null},
+    {"name":"negative","row":"GPU-00000000-0000-0000-0000-000000000001, -1\n","status":"invalid_response","millicelsius":null},
+    {"name":"too-hot-for-policy","row":"GPU-00000000-0000-0000-0000-000000000001, 200.001\n","status":"invalid_response","millicelsius":null},
+    {"name":"out-of-integer-range","row":"GPU-00000000-0000-0000-0000-000000000001, 9223372036854775808\n","status":"invalid_response","millicelsius":null},
+    {"name":"precision-outside-contract","row":"GPU-00000000-0000-0000-0000-000000000001, 48.4700\n","status":"invalid_response","millicelsius":null},
+    {"name":"missing-fraction","row":"GPU-00000000-0000-0000-0000-000000000001, 48.\n","status":"invalid_response","millicelsius":null},
+    {"name":"empty","row":"","status":"invalid_response","millicelsius":null}
+  ]
+}
