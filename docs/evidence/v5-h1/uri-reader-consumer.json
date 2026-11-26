@@ -1,0 +1,162 @@
+{
+  "experiment": "V5 H1b detached URI reader consumer transfer",
+  "raw_run": "v5-uri-transfer-A9Hzx63B",
+  "generation": "brick-miner/v5-uri-reader-XXLemjgN/stage",
+  "stage_pin": "d12d288ae54c51a2efbd301b4903b11565dd4052de6e4a18068d5261e42ff0ae",
+  "parent_pin": "162704a6d532a566f4c9bef717a1700399bb25ec2db86b4e83f2cb4c05999cdf",
+  "verified_files": {
+    "parent": 1223,
+    "overlay": 16
+  },
+  "binding": {
+    "binding_sha256": "047a3b68303a2d08e60009f5afacbb7c8e0f6f8841d0249a0a5d11eebdc959c6",
+    "call": "unllm_generated::read_g_uri_list_extract_uris",
+    "contract_sha256": "ee820d1597a62d336ba3cf081b4f7f7d179805a37c623722845d05e6bcc5138e",
+    "effect": null,
+    "header": "gir_g_uri_list_extract_uris.hpp",
+    "header_sha256": "c1cae328e204dcf402a6e8cd8fd0d3e9ecef5dea3d07046d9764a0197db9a5c7",
+    "key": {
+      "binding_id": "gir_g_uri_list_extract_uris",
+      "component_id": "gir_g_uri_list_extract_uris",
+      "from": "in:text/uri-list",
+      "to": "strings"
+    },
+    "logical_id": "307e92588e02cdf752a9233cd539415188325e04f5f84920ef30cd34e097bc79",
+    "qualification": "ordinary-emission-tested"
+  },
+  "raw_sql_canonical_agree": true,
+  "goal": {
+    "input_type": "text/uri-list",
+    "roles": [
+      {
+        "content": "whole",
+        "id": "r",
+        "multiple": false,
+        "output_type": "application/json",
+        "requirement": {
+          "outcome": "unique_lines",
+          "parameters": {},
+          "uncovered": []
+        }
+      }
+    ]
+  },
+  "goal_sha256": "93967ddad33ae09b7ec8472028f13e4360e76ab9755d67c35c8e03b7174ee2ef",
+  "fixtures_sha256": "b64b80ddefe4f7d8de984118bd8257de4c4f6ba1a644bcf166ec5bd6308de5c9",
+  "fixtures": [
+    {
+      "id": "comments-between-repeats",
+      "input": "# heading\r\nurn:beta\n\n# skip after blank\nurn:alpha\r\nurn:beta\n",
+      "expect": [
+        "urn:beta",
+        "urn:alpha"
+      ]
+    },
+    {
+      "id": "byte-distinct-and-opaque",
+      "input": "https://x/%2F\nhttps://x/%2f\nhas no scheme\nhttps://x/%2F",
+      "expect": [
+        "https://x/%2F",
+        "https://x/%2f",
+        "has no scheme"
+      ]
+    },
+    {
+      "id": "unicode-and-fragments",
+      "input": "urn:雪\nhttps://h/#inside\nurn:雪\n",
+      "expect": [
+        "urn:雪",
+        "https://h/#inside"
+      ]
+    },
+    {
+      "id": "only-comments",
+      "input": "# a\n\r\n# b",
+      "expect": []
+    },
+    {
+      "id": "empty",
+      "input": "",
+      "expect": []
+    },
+    {
+      "id": "late-malformed-utf8",
+      "hex": "75726e3a610aeda080",
+      "exit": 1
+    },
+    {
+      "id": "late-embedded-nul",
+      "hex": "75726e3a610a0075726e3a62",
+      "exit": 1
+    },
+    {
+      "id": "missing",
+      "absent": true,
+      "exit": 1
+    }
+  ],
+  "authorship": "Main-authored transfer with frozen expected outputs. Separate producer used reverse_order; main used first-occurrence deduplication. Development evidence on local pinned libraries.",
+  "selected": [
+    "gir_g_uri_list_extract_uris",
+    "unique_lines",
+    "write_texts"
+  ],
+  "source_sha256": "3bc1df798f9af183690325b746aeb063da5dc9bb5d1c7d2455b72a7e61b81850",
+  "executable_sha256": "1cba1fd1422d9c40f5d500fd72c85e8e2f3ff0bf95de62f7a410f7a42ef687ce",
+  "removed": {
+    "status": "partial",
+    "steps": [
+      {
+        "from": "in:text/uri-list",
+        "to": "strings"
+      },
+      {
+        "from": "strings",
+        "to": "strings",
+        "provider": "unique_lines"
+      },
+      {
+        "from": "strings",
+        "to": "out:application/json",
+        "provider": "write_texts"
+      }
+    ],
+    "holes": [
+      {
+        "name": "gap_0_0",
+        "signature": "inline std::vector<std::string> gap_0_0(const char* input_path)",
+        "from": "in:text/uri-list",
+        "to": "strings"
+      }
+    ],
+    "executable_emitted": false
+  },
+  "wrong_transform": {
+    "selection": [
+      "gir_g_uri_list_extract_uris",
+      "reverse_order",
+      "write_texts"
+    ],
+    "executable_sha256": "02ec8e4f8521d29a6043a19d33c6cc4782c5a78902e0e66a20dd858a9d42d28f"
+  },
+  "summary": [
+    {
+      "arm": "available",
+      "runs": 16,
+      "passing": 16,
+      "differing_fixtures": []
+    },
+    {
+      "arm": "opposite",
+      "runs": 16,
+      "passing": 10,
+      "differing_fixtures": [
+        "byte-distinct-and-opaque",
+        "comments-between-repeats",
+        "unicode-and-fragments"
+      ]
+    }
+  ],
+  "failed_input_effects": "Existing sentinel survived byte-for-byte and absent destination stayed absent for missing input, late NUL and invalid UTF-8.",
+  "limits": "This reader returns GLib strings from per-line calls. URI syntax validation, normalization, unrestricted input or production qualification were outside this experiment."
+}
