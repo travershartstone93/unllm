@@ -1,0 +1,87 @@
+{
+  "milestone": "V5 H4 Stage 4",
+  "slice": "Typed provider resolution for invocation-owned state",
+  "implementation": "dd1444b180033bcd80e47afe863e3ce0291aa807",
+  "fixture_freeze": "1289503493d8a98b5c9fde2508d20f70de9065f6",
+  "run_relative_to_corpus": "experiments/v5-h4-state-selection-1WNgUGaA",
+  "selection_sha256": "8cef625e3c900a763387d9eee97b3cfa38612d88e13d6ea2cb5c920a4b67bafd",
+  "fixture_sha256": "b822b00bceccb5d9a99f9bc6b1bd3b986bd391ae7a7105727834dae2f999f4a9",
+  "oracle_sha256": "e4c4e8d59c63ebb574735815cc2ed8fbf31137134fca440b4e7d8a30cbd28d77",
+  "results": {
+    "tree_provider": "indexed_tree",
+    "credits_provider": "credits_by_account",
+    "tree_prefix_commands_passed": 23,
+    "tree_wire_events_passed": 10,
+    "credit_events_passed": 6,
+    "full_tree_missing_behaviors": [
+      "B3",
+      "B4",
+      "B5",
+      "B6",
+      "B7"
+    ],
+    "full_tree_emitted_source": false,
+    "method_removal_blocked": true,
+    "incompatible_signature_blocked": true,
+    "split_ownership_blocked": true,
+    "ambiguous_owner_blocked": true,
+    "incompatible_lifetime_blocked": true,
+    "false_compiled_shape_blocked": true,
+    "stale_source_blocked": true,
+    "selected_executables_and_receipt_reproduced": true,
+    "protected_binding_receipt_identical": true,
+    "regressions_passed": 8,
+    "runtime_model_calls": 0
+  },
+  "program_sha256": {
+    "tree": "d09db9daa9836e2b7df980eaff7e78920c19fddc1a56ce7d8e0f4947ec8b9ef8",
+    "credits": "f232569d5b26959b6ef405e24553cbb9da91fa2ce6ebfbed9ee67b34a8ac6430"
+  },
+  "evidence_indexes": {
+    "files": {
+      "name": "evidence.sha256",
+      "sha256": "5a6a66ff32255299e9395b1cd1bba69c1d3669b2040c949f0e8277383181d6ba"
+    },
+    "inputs": {
+      "name": "inputs.sha256",
+      "sha256": "3aade146b956d161f3a86a65df8f5a5839d260ccff6ce0d3d7a9315207aa6208"
+    },
+    "implementation": {
+      "name": "implementation.sha256",
+      "sha256": "c5b2bb491876f6636154ae0f36276b2ae044887cc3ba59d825fbc152dd816da9"
+    },
+    "trial": {
+      "name": "first/receipt.json",
+      "sha256": "1f9245098dd0d61e80414f068d4724f84f6f55912897fd537ae226ae9cf27c2c"
+    },
+    "repeat": {
+      "name": "repeat/receipt.json",
+      "sha256": "1f9245098dd0d61e80414f068d4724f84f6f55912897fd537ae226ae9cf27c2c"
+    },
+    "full_tree_decision": {
+      "name": "first/full-tree/decision.json",
+      "sha256": "66b93f6fcb0b385a8c892690f6138cb71ca5cac8c9f19043eb6a0fd056de617d"
+    },
+    "tree": {
+      "name": "first/tree/build/manifest.json",
+      "sha256": "60978e21144875c56ef97e3f061a2d7c162cefad1958d37e6f26c3c767b7e4c7"
+    },
+    "credits": {
+      "name": "first/credits/build/manifest.json",
+      "sha256": "36cd19010d03527ee1b29217bb95bc2961af30e5447af9529aed54d408a7686b"
+    },
+    "compiled_shape_control": {
+      "name": "first/false-metadata/build/compile.log",
+      "sha256": "154614be572c2b88727d93c16a6f87de5665739fb733c03f902b0d46518fec76"
+    },
+    "protected_bindings": {
+      "name": "protected-bindings/receipt.json",
+      "sha256": "0b8cc0f15e2ce9663e0ea4c243a926b477c3fd8e039e1aec81e4a4016028a7a5"
+    },
+    "regressions": {
+      "name": "ctest.log",
+      "sha256": "cd49a8e8c4c834d42ca3c4d01df2f040b43fb593d17baa0de00f903174b37f59"
+    }
+  },
+  "scope": "Manual typed goals and pinned development providers. The tree slice and credit ledger exercised selection, binding, emission and behavior. Full tree delivery, production catalog integration and ordinary CLI admission remain open."
+}

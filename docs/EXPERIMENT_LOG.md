@@ -1164,3 +1164,7 @@ The ordinary CLI rejected the application goal at decoder admission. Its behavio
 ### V5 H4 Stage 4 typed state event bindings
 
 One adapter generator built the portable tree slice and credit ledger from supplied bindings. All 23 frozen prefix commands, ten wire-level events and six ledger events matched. The compiler rejected two incompatible bindings and the layout checker caught reversed children. The receipt retains five uncovered tree behaviors. Repeat builds and the prior queue reproduced, and all eight targeted regressions passed. [Results and replay](V5_RECONCILIATION.md#h4-stage-4-typed-state-event-bindings)
+
+### V5 H4 Stage 4 typed state provider selection
+
+The resolver selected a provider for each of two compiled fixtures and stopped the full tree with five explicit missing operations. Removal, incompatible record shape, split ownership, ambiguity, lifetime, false metadata and stale source controls all withheld an executable. Both selected builds reproduced and all eight targeted regressions passed. [Results and replay](V5_RECONCILIATION.md#h4-stage-4-typed-state-provider-selection)

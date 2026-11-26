@@ -10,7 +10,7 @@ V5 governs both checkouts. The old grounded plan supplies regressions, discovere
 | H1 contract and search | Six enriched row providers and one header class traversed their ordinary construction routes, including a keyed latch and a queue with two live receivers. Example-only lookup distinguished twelve existing same-port implementations. Ten prerequisite controls matched exhaustive search. The miner checkpointed scheduler recovery and main verified the successor package. | The semantic-port slice distinguishes two same-signature measurements. Extend the seven-provider staged pilot toward 10–20 and qualify further application domains. Track catalog-review returns and backfill before promotion. |
 | H1a/H1b verification and backfill | Real source, upstream caller, distinct standalone and integration evidence exist for the pilot. The independent evaluator froze two application families with four phrasings each. Its two references passed 76/76 checks twice and all eight deliberately wrong variants were rejected. | Zero production candidates were tested by that evaluator. Qualify the 102 active row bindings still pending, reconcile remaining archival formats, compare clean/incremental indexing and review activation. |
 | H2/H2a/H2b and H3 composition and emission | Current typed planning, symbolic port checks, native emitters and the 100-request replay infrastructure are reusable. The symbolic engine and bounded algorithm search work on their documented domains. | General typed goals, multi-provider application planning, behavioral search, comparable resource budgets and dependency-aware placement require new evidence. Row and converter programs remain protected controls. |
-| H3a/H4 state and revision | A saved C++ filter supports typed revision, incremental compilation, publication recovery and rollback. The H4 Qt dashboard plots three live metrics and cancels in-flight sampling on close. Compiled typed event bindings passed a portable tree slice and a credit-ledger control. | Resolve typed bindings through the builder, complete the tree transfer, then verify dashboard revision and independent application acceptance. |
+| H3a/H4 state and revision | A saved C++ filter supports typed revision, incremental compilation, publication recovery and rollback. The H4 Qt dashboard plots three live metrics and cancels in-flight sampling on close. The development selector resolved typed bindings for a portable tree slice and a credit ledger. It reported five missing tree operations. | Qualify the remaining tree edits and run the full portable tree, then verify dashboard revision and independent application acceptance. |
 | H4a/H4b/H4c | Keep the bounded synthesizer and historical recipe observations. The older roadmap proposes offline Stitch. A working Stitch-to-planner import was not located in this checkout. | Verify actual extraction, expansion, held-family transfer and independent checks before crediting learned recipes. H4b is optional. |
 | H5a/H5b/H5c/H5 | Existing source-grounded reports, data-driven vocabulary and historical no-generation controls provide comparison arms. Existing hosted service recovery has protected tests. H0 recorded the installed Colibri files. | The G1 citation and derivation check is implemented. Behavior and scope fidelity, full G1/D1 validation, a corpus-driven interactive builder and controlled Colibri-last routing remain open. Installation or manual examples do not establish runtime reliability. Keep the existing provider ordering until an explicit routing experiment. |
 | H6 scale | Miner owns source qualification, approved acquisition and private staging. Main owns activation. The two traces demonstrate useful provenance from actual sources. | Measure coverage gaps, qualification yield and search costs on promoted snapshots. The 10,000-capability target is prospective. |
@@ -29,7 +29,7 @@ V5 governs both checkouts. The old grounded plan supplies regressions, discovere
 1. **H0/H1.** Keep the report baseline isolated. The first transfer below exercises staged compact lookup from the main project with typed ports, a required evidence-backed property, a missing-property control and a mismatched generation. Reuse the miner's schemas and existing planner/emitters.
 2. **H1, Track A.** The miner owns the approved registry-to-job pilot, scheduler recovery, broader qualification, and the H1a/H1b enrichment ledger. Main verifies the contract-to-provider join and independent transfer. Production activation needs its own review.
 3. **H5a/H5b foundation, Track B.** Freeze the general goal validator and guided decision interface on development families. Compare formal input, assisted interpretation and unaided fresh English separately. Track D shares the goal interface for future project revisions. Track E owns held-out scoring and oracle negatives.
-4. H4 Stage 3 verified three live graphs and shutdown. Stage 4 located the tree admission failure and verified typed bindings for insert, split and layout. Next, resolve typed events against providers and report any uncovered operation explicitly. [Three-graph result](#h4-stage-3-live-gpu-temperature-graph) · [Typed state result](#h4-stage-4-typed-state-event-bindings) · [V5 exit gates](UNLLM_MASTER_PLAN_V5.md#8-implementation-milestones-and-exit-criteria)
+4. H4 Stage 3 verified three live graphs and shutdown. Stage 4 verified typed provider selection for insert, split and layout. Next, qualify remove, swap, ratio changes, axis flips and equalization and run the full tree oracle. [Three-graph result](#h4-stage-3-live-gpu-temperature-graph) · [Provider selection result](#h4-stage-4-typed-state-provider-selection) · [V5 exit gates](UNLLM_MASTER_PLAN_V5.md#8-implementation-milestones-and-exit-criteria)
 5. **P7 self-maintenance.** After the first verified H4 Stage 5 dashboard revision and rollback, run the structured maintenance task on the current qualified catalog. H5 gives the ordinary CLI a fresh issue in English. At the first promoted H6 expansion, compare old and expanded catalogs on the frozen issue from its original checkout and on an unseen issue. Hold builder, toolchain, tests and review budget fixed within each pair. Track E keeps acceptance checks independent and verifies a seeded fault. Preserve the first patch and score it before GPT review, then score the revisions and attribute assistance. [November 26 amendment](UNLLM_MASTER_PLAN_V5.md#91e-self-maintenance-of-unllm)
 
 ### H1 consumer result
@@ -962,4 +962,28 @@ oracle=e4c4e8d59c63ebb574735815cc2ed8fbf31137134fca440b4e7d8a30cbd28d77
 cmake --build build --target v5-typed-state-trial
 run=$(mktemp -d "$exp/h4-state-bindings-replay-XXXXXXXX")
 build/native/v5-typed-state-trial "$fixture" "$oracle" "$run/trial"
+```
+
+### H4 Stage 4 typed state provider selection
+
+The pilot asks for a state role, invocation lifetime, and the effect, access mode, request shape and response shape of each required event. A single provider must cover the set on one owner. The resolver emits a binding plan only when exactly one provider qualifies. The C++20 compiler checks the provider's actual named fields, nested list element types, method signature and const qualification. The emitter checks the selected header digest against the pinned development catalog before staging it. [Goal and catalog fixture](../experiments/boilerplate/stress/v5/structured_state/selection.json)
+
+| Input | Result |
+|---|---|
+| Tree slice and credit ledger | Selected one provider each. The compiled tree passed 23 frozen commands and ten wire events. The ledger passed six events |
+| Full tree | Listed remove, swap, ratio changes, axis flips and equalization as missing operations. Emitted no binding plan or source |
+| Removed layout or wrong layout field type | Reported the layout gap as a missing operation or an incompatible signature |
+| Split owners, two complete owners or a different lifetime | Withheld emission in all three cases |
+| Matching declarations that misstate a C++ field, or a stale header digest | Failed the compiler's shape assertion or refused source staging |
+
+The selected executables and receipt reproduced byte for byte. The previous supplied-binding receipt reproduced exactly, and all eight targeted regressions passed. This uses manually expressed goal signatures and a pin over the local fixture catalog. Completing the tree provider, delivering the frozen command protocol and connecting ordinary CLI admission remain separate work. [Evidence](evidence/v5-h4/typed-state-selection.json)
+
+```sh
+exp="$CORPUS_ROOT/experiments"
+selection=8cef625e3c900a763387d9eee97b3cfa38612d88e13d6ea2cb5c920a4b67bafd
+fixture=b822b00bceccb5d9a99f9bc6b1bd3b986bd391ae7a7105727834dae2f999f4a9
+oracle=e4c4e8d59c63ebb574735815cc2ed8fbf31137134fca440b4e7d8a30cbd28d77
+cmake --build build --target v5-typed-state-trial
+run=$(mktemp -d "$exp/h4-state-selection-replay-XXXXXXXX")
+build/native/v5-typed-state-trial --select "$selection" "$fixture" "$oracle" "$run/trial"
 ```
