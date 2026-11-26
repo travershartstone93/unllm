@@ -1,0 +1,13 @@
+{
+  "schema": "unllm.simulated-dashboard-goal/1",
+  "cadence_ms": 10,
+  "timer_ms": 2,
+  "series": {
+    "cpu_utilization": {"unit": "percent_basis_points", "capacity": 2},
+    "used_memory": {"unit": "bytes", "capacity": 3}
+  },
+  "source": "simulated",
+  "clock": "scripted_monotonic_ms",
+  "invalid_sample": "skip_per_series",
+  "shutdown": "stop_on_close"
+}

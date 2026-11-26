@@ -41,25 +41,9 @@ Milliseconds time(const std::string &token) {
   return Milliseconds{instant};
 }
 
-const char *name(Status status) {
-  switch (status) {
-  case Status::waiting:
-    return "waiting";
-  case Status::sampled:
-    return "sampled";
-  case Status::invalid_sample:
-    return "invalid_sample";
-  case Status::clock_regressed:
-    return "clock_regressed";
-  case Status::stopped:
-    return "stopped";
-  }
-  throw std::logic_error("Unknown poll status");
-}
-
 void observe(std::ostream &out, Status status, const SimulatedCpu &source,
              const Monitor &monitor) {
-  out << name(status) << '|' << source.reads << '|';
+  out << status_name(status) << '|' << source.reads << '|';
   const char *separator = "";
   for (const auto &sample : monitor.history()) {
     out << separator << sample.at.count() << ':' << sample.reading.value;

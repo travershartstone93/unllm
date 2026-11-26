@@ -38,18 +38,20 @@ Configuration admit(const Json &goal) {
 }
 
 struct Mutant {
-  const char *id, *old_text, *replacement;
+  const char *id, *file, *old_text, *replacement;
 };
 constexpr std::array mutants{
-    Mutant{"repeat-slot", "if (slot <= sampled_slot_)",
+    Mutant{"repeat-slot", "core.h", "if (slot <= sampled_slot_)",
            "if (slot < sampled_slot_)"},
-    Mutant{"shift-phase", "sampled_slot_ = slot;",
-           "start_ = now;\n  sampled_slot_ = 0;"},
-    Mutant{"evict-newest", "history_.pop_front();", "history_.pop_back();"},
-    Mutant{"allow-over-range", "sample->value > 10000",
-           "sample->value > 10001"},
-    Mutant{"ignore-regression", "if (now < last_seen_)", "if (false)"},
-    Mutant{"ignore-stop", "if (stopped_)", "if (false)"}};
+    Mutant{"shift-phase", "core.h", "sampled_slot_ = slot;",
+           "start_ = now;\n    sampled_slot_ = 0;"},
+    Mutant{"evict-newest", "core.h", "history_.pop_front();",
+           "history_.pop_back();"},
+    Mutant{"allow-over-range", "core.cpp", "reading.value <= 10000",
+           "reading.value <= 10001"},
+    Mutant{"ignore-regression", "core.h", "if (now < last_seen_)",
+           "if (false)"},
+    Mutant{"ignore-stop", "core.h", "if (stopped_)", "if (false)"}};
 
 void seed_mutation(std::string &source, const Mutant &mutation) {
   const auto at = source.find(mutation.old_text);
@@ -85,7 +87,7 @@ Program build_program(const fs::path &dir, const Json &goal,
   for (const std::string name :
        {"core.h", "core.cpp", "simulation.h", "simulation.cpp"}) {
     auto source = read_file(domain / name);
-    if (mutation && name == "core.cpp")
+    if (mutation && name == mutation->file)
       seed_mutation(source, *mutation);
     save(dir / name, source);
     sources.set(name, Json::string(sha256(source)));

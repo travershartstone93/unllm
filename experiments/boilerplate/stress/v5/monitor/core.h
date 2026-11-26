@@ -4,6 +4,7 @@
 #include <cstdint>
 #include <deque>
 #include <optional>
+#include <stdexcept>
 
 namespace monitor {
 using Milliseconds = std::chrono::duration<std::int64_t, std::milli>;
@@ -11,9 +12,12 @@ using Milliseconds = std::chrono::duration<std::int64_t, std::milli>;
 struct PercentBasisPoints {
   std::int64_t value;
 };
-struct Sample {
+struct MemoryBytes {
+  std::int64_t value;
+};
+template <class Reading> struct SamplePoint {
   Milliseconds at;
-  PercentBasisPoints reading;
+  Reading reading;
 };
 struct Configuration {
   Milliseconds cadence;
@@ -26,10 +30,10 @@ public:
   virtual Milliseconds now() const = 0;
 };
 
-class CpuSource {
+template <class Reading> class Source {
 public:
-  virtual ~CpuSource() = default;
-  virtual std::optional<PercentBasisPoints> read() = 0;
+  virtual ~Source() = default;
+  virtual std::optional<Reading> read() = 0;
 };
 
 enum class Status {
@@ -40,23 +44,59 @@ enum class Status {
   stopped
 };
 
-class Monitor {
-public:
-  Monitor(const Clock &clock, CpuSource &source, Configuration config);
-  Monitor(const Monitor &) = delete;
-  Monitor &operator=(const Monitor &) = delete;
+const char *status_name(Status status);
+bool valid(PercentBasisPoints reading);
+bool valid(MemoryBytes reading);
 
-  Status poll();
+template <class Reading> class Series {
+public:
+  Series(const Clock &clock, Source<Reading> &source, Configuration config)
+      : clock_(clock), source_(source), config_(config), start_(clock.now()),
+        last_seen_(start_) {
+    if (config.capacity == 0 || config.cadence.count() <= 0 ||
+        start_.count() < 0)
+      throw std::invalid_argument("Invalid monitor configuration");
+  }
+  Series(const Series &) = delete;
+  Series &operator=(const Series &) = delete;
+
+  Status poll() {
+    if (stopped_)
+      return Status::stopped;
+    const auto now = clock_.now();
+    if (now < last_seen_)
+      return Status::clock_regressed;
+    last_seen_ = now;
+    // A late poll can advance several slots without shifting the phase.
+    const auto slot = (now - start_) / config_.cadence;
+    if (slot <= sampled_slot_)
+      return Status::waiting;
+    sampled_slot_ = slot;
+
+    const auto sample = source_.read();
+    if (!sample || !valid(*sample))
+      return Status::invalid_sample;
+    history_.push_back({now, *sample});
+    if (history_.size() > config_.capacity)
+      history_.pop_front();
+    return Status::sampled;
+  }
+
   void stop() { stopped_ = true; }
-  const std::deque<Sample> &history() const { return history_; }
+  const std::deque<SamplePoint<Reading>> &history() const { return history_; }
 
 private:
   const Clock &clock_;
-  CpuSource &source_;
+  Source<Reading> &source_;
   Configuration config_;
   Milliseconds start_, last_seen_;
   std::int64_t sampled_slot_ = 0;
   bool stopped_ = false;
-  std::deque<Sample> history_;
+  std::deque<SamplePoint<Reading>> history_;
 };
+
+using CpuSource = Source<PercentBasisPoints>;
+using Monitor = Series<PercentBasisPoints>;
+using MemorySource = Source<MemoryBytes>;
+using MemoryHistory = Series<MemoryBytes>;
 } // namespace monitor

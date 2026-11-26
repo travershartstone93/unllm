@@ -1,0 +1,46 @@
+{
+  "schema": "unllm.simulated-dashboard-oracle/1",
+  "cases": [
+    {
+      "name": "separate-series-and-close",
+      "input": {
+        "start_ms": 100,
+        "frames": [
+          [109, 44, 64],
+          [110, 500, 8192],
+          [110, 600, 12288],
+          [120, null, 16384],
+          [130, 7512, -1],
+          [141, 10000, 2048],
+          [150, 10001, 0],
+          [160, 900, 32768]
+        ],
+        "close_after": 7
+      },
+      "expected": {
+        "units": ["percent_basis_points", "bytes"],
+        "ticks": [
+          ["waiting", "waiting", [], []],
+          ["sampled", "sampled", [[110,500]], [[110,8192]]],
+          ["waiting", "waiting", [[110,500]], [[110,8192]]],
+          ["invalid_sample", "sampled", [[110,500]], [[110,8192],[120,16384]]],
+          ["sampled", "invalid_sample", [[110,500],[130,7512]], [[110,8192],[120,16384]]],
+          ["sampled", "sampled", [[130,7512],[141,10000]], [[110,8192],[120,16384],[141,2048]]],
+          ["invalid_sample", "sampled", [[130,7512],[141,10000]], [[120,16384],[141,2048],[150,0]]]
+        ],
+        "closed": {"timer_running": false, "post_close_callback": false, "cpu_reads": 5, "memory_reads": 5},
+        "graph_ink": [true, true]
+      }
+    },
+    {
+      "name": "close-before-first-tick",
+      "input": {"start_ms": 0, "frames": [[10, 123, 456]], "close_after": 0},
+      "expected": {
+        "units": ["percent_basis_points", "bytes"],
+        "ticks": [],
+        "closed": {"timer_running": false, "post_close_callback": false, "cpu_reads": 0, "memory_reads": 0},
+        "graph_ink": [false, false]
+      }
+    }
+  ]
+}
