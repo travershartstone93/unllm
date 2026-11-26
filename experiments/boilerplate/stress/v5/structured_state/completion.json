@@ -1,0 +1,33 @@
+{
+  "schema": "unllm.typed-tree-completion-development/1",
+  "command_contract_sha256": "cd92a197af436d167c67fff2b990749e8503f72c77c210ee263dc80800c9160f",
+  "provider": {
+    "id": "complete_indexed_tree",
+    "state": "ordered_split_topology",
+    "lifetime": "invocation",
+    "owner": "CompleteTree",
+    "header": "complete_tree",
+    "header_sha256": "ac97eb183dc82177d9fb6435041be5f94ef05a53337cc88cf842cb386388d54f",
+    "dependencies": {"tree": "6639f601d53b556a3268bc2bdb01cbc4c1c22379061d123ad1fa0bb9ee3f7c84"},
+    "methods": [
+      {"member":"insert", "request":"Insert", "response":"Ack", "signature":{"effect":"initialize_leaf", "mode":"edit", "request":{"window":"i32"}, "response":{}}},
+      {"member":"split", "request":"Split", "response":"Ack", "signature":{"effect":"split_leaf", "mode":"edit", "request":{"target":"i32","added":"i32","axis":"text","ratio":"i32"}, "response":{}}},
+      {"member":"remove", "request":"Remove", "response":"Ack", "signature":{"effect":"promote_sibling", "mode":"edit", "request":{"window":"i32"}, "response":{}}},
+      {"member":"swap_leaves", "request":"SwapLeaves", "response":"Ack", "signature":{"effect":"swap_leaf_ids", "mode":"edit", "request":{"first":"i32","second":"i32"}, "response":{}}},
+      {"member":"set_ratio", "request":"RatioChange", "response":"Ack", "signature":{"effect":"change_branch_ratio", "mode":"edit", "request":{"path":"text","ratio":"i32"}, "response":{}}},
+      {"member":"flip", "request":"BranchPath", "response":"Ack", "signature":{"effect":"flip_branch_axis", "mode":"edit", "request":{"path":"text"}, "response":{}}},
+      {"member":"equalize", "request":"BranchPath", "response":"Ack", "signature":{"effect":"equalize_subtree", "mode":"edit", "request":{"path":"text"}, "response":{}}},
+      {"member":"layout", "request":"Bounds", "response":"Layout", "signature":{"effect":"ordered_partition_layout", "mode":"observe", "request":{"x":"i32","y":"i32","w":"i32","h":"i32"}, "response":{"tiles":[{"window":"i32","x":"i32","y":"i32","w":"i32","h":"i32"}]}}}
+    ]
+  },
+  "commands": {
+    "insert": {"arguments":["window"]},
+    "split": {"arguments":["target","added","axis","ratio"],"saturate":["ratio"]},
+    "remove": {"arguments":["window"]},
+    "swap": {"arguments":["first","second"]},
+    "set_ratio": {"arguments":["path","ratio"],"saturate":["ratio"]},
+    "flip": {"arguments":["path"]},
+    "equalize": {"arguments":["path"]},
+    "layout": {"arguments":["x","y","w","h"],"saturate":["x","y","w","h"],"rows":{"source":"tiles","tag":"tile","fields":["window","x","y","w","h"]}}
+  }
+}
