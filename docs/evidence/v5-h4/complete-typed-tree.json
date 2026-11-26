@@ -1,0 +1,104 @@
+{
+  "milestone": "V5 H4 Stage 4",
+  "slice": "Complete portable tree through typed provider selection and command emission",
+  "implementation": "1a6981ddb87f42847a8e347da2e6b258699e6c7a",
+  "fixture_freeze": "fdf29a577893f7e044f3a54902b01319dfb74db1",
+  "run_relative_to_corpus": "experiments/v5-h4-full-tree-0ujUCv7I",
+  "selection_sha256": "8cef625e3c900a763387d9eee97b3cfa38612d88e13d6ea2cb5c920a4b67bafd",
+  "completion_sha256": "3e5df346873401e27dd508ddbb907d0b7b7c2b0414b3bdc7c15f5bb70e5de010",
+  "oracle_sha256": "e4c4e8d59c63ebb574735815cc2ed8fbf31137134fca440b4e7d8a30cbd28d77",
+  "supplemental_oracle_sha256": "b3f048d7563fe508e19c9e87e95911978d54cc1863bde095368a25a399f81e2c",
+  "results": {
+    "provider": "complete_indexed_tree",
+    "bound_behaviors": [
+      "B1",
+      "B2",
+      "B3",
+      "B4",
+      "B5",
+      "B6",
+      "B7",
+      "B8"
+    ],
+    "gaps_without_provider": [
+      "B3",
+      "B4",
+      "B5",
+      "B6",
+      "B7"
+    ],
+    "frozen_commands_passed": 63,
+    "supplemental_commands_passed": 18,
+    "clang_frozen_commands_passed": 63,
+    "clang_supplemental_commands_passed": 18,
+    "wrong_split_argument_order_rejected": true,
+    "wrong_dependency_digest_refused": true,
+    "repeated_binary_and_receipts_identical": true,
+    "protected_selection_receipt_identical": true,
+    "regressions_passed": 8,
+    "runtime_model_calls": 0
+  },
+  "program_sha256": {
+    "default": "38da3eccf15d7a0dbf7bf000db7bae3b474aee19fd47d300aed1ef076be0c87c",
+    "clang": "09e939cf3115ccdf906c8ee1e0027dd73c97d0f1596b82d2cc0d70b6a2892130"
+  },
+  "evidence_indexes": {
+    "files": {
+      "name": "evidence.sha256",
+      "sha256": "0049d7277feeb190abebf1b114190e1a3657bc130d0704a5cc2fb6b106cbc10e"
+    },
+    "inputs": {
+      "name": "inputs.sha256",
+      "sha256": "656e6b6322e0555ec8819b6ac1aa93910d6b089f176e5c159ef27f033cc6fa87"
+    },
+    "implementation": {
+      "name": "implementation.sha256",
+      "sha256": "44f7bbdcc98c04a8fa897b1abe692eea6aec0051a477ed6d985c5ab44dd535f6"
+    },
+    "trial": {
+      "name": "first/receipt.json",
+      "sha256": "10e451c05404fc2198b97aa0a7f170d2185b555879c32e68df744edb2907bfa4"
+    },
+    "repeat": {
+      "name": "repeat/receipt.json",
+      "sha256": "10e451c05404fc2198b97aa0a7f170d2185b555879c32e68df744edb2907bfa4"
+    },
+    "manifest": {
+      "name": "first/tree/build/manifest.json",
+      "sha256": "dba72feb05703f1d2011717980ec8f40294870bba45c68e9fd08746035772f88"
+    },
+    "provider_absence": {
+      "name": "first/provider-absent/decision.json",
+      "sha256": "66b93f6fcb0b385a8c892690f6138cb71ca5cac8c9f19043eb6a0fd056de617d"
+    },
+    "frozen_oracle": {
+      "name": "frozen-check/receipt.json",
+      "sha256": "161d7f68deda51cba303d86422d96035b6fda3fc9a08aea9e39c266d0562d792"
+    },
+    "supplemental_oracle": {
+      "name": "extra-check/receipt.json",
+      "sha256": "8752ff18186f53c3e7ce51edd5ceedd5b6374059fe491b8f820bebd463ce40b9"
+    },
+    "wrong_order_control": {
+      "name": "wrong-order-check/receipt.json",
+      "sha256": "8e25db3c7928a90fb48594ab2969860373facd29fae44fb283f9dc4b937ab359"
+    },
+    "clang_frozen_oracle": {
+      "name": "clang-check/receipt.json",
+      "sha256": "e58274c50652cf418e680b3bd77f380a1b18f6fc677d71cbb86bf50fc04be3a3"
+    },
+    "clang_supplemental_oracle": {
+      "name": "clang-extra/receipt.json",
+      "sha256": "5aea279e58b573446be42696a3c63b60af1c7c27e1e14f823cb2d537a3372163"
+    },
+    "protected_selection": {
+      "name": "protected-selection/receipt.json",
+      "sha256": "1f9245098dd0d61e80414f068d4724f84f6f55912897fd537ae226ae9cf27c2c"
+    },
+    "regressions": {
+      "name": "ctest.log",
+      "sha256": "88bf2351306d1d0a1686a72d3572d5d8a7276ef55179a21b5138601e78e768d2"
+    }
+  },
+  "scope": "Frozen supplied development goal, hand-authored owner and generated C++20 command adapter. The existing checker scored the final executable from standard input and output in isolation. Mock platform control, ordinary CLI admission and independently authored held-out acceptance remain open."
+}
