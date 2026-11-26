@@ -1,0 +1,84 @@
+{
+  "milestone": "V5 H5 optional maintenance",
+  "amendment_revision": "0a4b681164bd1045704a43f567f9b73ecfe12365",
+  "scope": "Public seeded omission of one existing native CLI forwarding branch. Real-issue transfer remains unmeasured.",
+  "run_relative_to_corpus": "experiments/v5-dispatch-pilot-8M7zgpBm",
+  "replay": "command-protocol.md",
+  "evidence_manifest_sha256": "ed557bf225b85273d18e3faea8eb0873c82fb70532f43eb37dfdf6cf82f9d79a",
+  "public_case": {
+    "seed_revision": "abb7e538a00e1f0e49ac094344635cc2ebe7f97a",
+    "seed_source_sha256": "4e363c6db3d79b02cf680099c9aaf211e88949fec08ad52683e1f46e2cc13ab6",
+    "task_sha256": "bb65a7034f668bcc5b887c0dc95602107beb33a1d3f7d3f86282b018e0652a2a",
+    "checkout_bundle_sha256": "5564449067cd4efed2c3e3130a610d689e232af5d6486dba9c692166f5ccf5a9",
+    "given": "Observed and expected behavior, executable name and subcommand. No target file or prescribed source edit.",
+    "seed_observation": "Two-argument audit reached usage. The encode sibling reached its own missing-file diagnostic."
+  },
+  "first_attempt": {
+    "scaffold_revision": "ef603f6",
+    "status": "unsupported",
+    "first_blocker": "no_source_traced_sibling_dispatch",
+    "cause": "Clang wraps the returned sibling call in ExprWithCleanups.",
+    "source_and_catalog_inspection_reached": true,
+    "diff_count": 0,
+    "wall_seconds": 8.461,
+    "runtime_model_calls": 0
+  },
+  "direct_fallback": {
+    "revision": "eaab2e4b3c7b3e0197c7a2c9708f9dd768285076",
+    "author": "Codex using the known inverse of the public seed",
+    "binary_sha256": "62f27801746a2a06163a90a23171a7d67c328d70e43adc3bba291f3cf4a1eb38",
+    "protected_ctest": {"passed": 2, "total": 2},
+    "independent_acceptance": {"passed": 8, "total": 8}
+  },
+  "corrected_public_replay": {
+    "scaffold_revision": "0903e8a",
+    "candidate_revision": "1f350362b7bc7c606cd2d13581c28c4495e74567",
+    "diff_sha256": "78a9a056894a239d57711fd7be8d69bd5b9aabd8604fe1cb86974354933805b7",
+    "inspected_source": "tools/unllm_embed.cpp",
+    "sibling": "encode",
+    "handler": "audit",
+    "documented_positional_count": 2,
+    "authorship": "Codex implemented the structural operator and corrected the wrapper handling. The native unllm runtime located the sibling and handler and emitted the candidate diff. The generated diff received no subsequent human or model edits.",
+    "normal_build": "passed",
+    "direct_and_generated_binaries_identical": true,
+    "protected_ctest": {"passed": 2, "total": 2},
+    "independent_acceptance": {"passed": 8, "total": 8},
+    "seed_acceptance": {"passed": 6, "total": 8},
+    "buildable_wrong_control": {"passed": 7, "total": 8, "rejected": true},
+    "runtime_model_calls": 0,
+    "independent_gpt_review_blocking_findings": 0,
+    "independent_freeze_sha256": "d20e93b2a53044bfda5e25551d0e9b53e0d4901afd4e200ea0059fd1d60cbd74",
+    "independent_score_sha256": "84365611263b4c8db1703bbce01898ab8495e66c7b19a340e290af7567330700"
+  },
+  "binding_guard": {
+    "frozen_revision": "2f1330d47dbac83e891ead940ee0fe44ffd89d23",
+    "builder_manifest_sha256": "9f89cdb278d3abcaa5a68720fc8be8fd0f85f2ddfc1158a755a7b4d5d9181dc1",
+    "public_replay_diff_identical": true,
+    "exact_existing_definition_verified": true,
+    "syntax_valid_shadow_control": "unverified_dispatch_binding with no diff",
+    "initial_scope_controls": ["existing dispatch refused", "absent handler refused"],
+    "protected_scaffold_ctest": {"passed": 3, "total": 3},
+    "runtime_model_calls": 0,
+    "network_trace": "Four loopback DNS connect calls during each long isolated guard run. The network namespace was unshared."
+  },
+  "effort": {
+    "elapsed_from_fixture_directory_creation_seconds": 841,
+    "elapsed_scope": "Setup, compilation, failed attempt, fallback, scaffold rework, repeated controls and evaluator coordination through measurement. Includes waiting and overlapping stages.",
+    "initial_configure_seconds": 3.633,
+    "initial_seed_build_seconds": 64.83,
+    "direct_known_answer_edit_build_regressions_independent_check_seconds": [0.003, 5.285, 5.075, 0.281],
+    "corrected_native_attempt_apply_build_regressions_independent_check_seconds": [7.197, 0.003, 5.224, 9.937, 0.285],
+    "final_guarded_replay_seconds": 13.965,
+    "comparison_basis": "Direct edit timing uses a known inverse. It omits independent issue discovery and normal developer review. The measured stages and total pilot elapsed time do not establish effort savings.",
+    "external_model_usage": "Codex implemented the repair machinery and participated in independent GPT review. External inference cost and tokens were not metered."
+  },
+  "real_issue_transfer": {
+    "status": "No eligible real issue found by the independent miner in the screened CLI family.",
+    "assigned": 0,
+    "project_self_maintenance_credit_from_public_seed": 0
+  },
+  "h6": {
+    "active_catalog_manifest_sha256": "e4564e3079f0b32b3379a411b170ce9af61ec80ab7938b6a974e724abd538328",
+    "comparison": "Unmeasured until an expanded catalog is promoted."
+  }
+}
