@@ -1,0 +1,69 @@
+{
+  "milestone": "V5 H4 Stage 4",
+  "slice": "Portable tiling controller using the pinned complete tree",
+  "implementation": "c5088d817dbbe1388042f3f39c070e159e93641b",
+  "fixture_freeze": "0b5d3974fbb6905acd1e5a1212c1e1a7afd106ea",
+  "run_relative_to_corpus": "experiments/v5-h4-portable-controller-SUsqMh25",
+  "contract_sha256": "862bea7f9a200c07279368401850a1d5414f4cada4244f992f27572e6a635744",
+  "oracle_sha256": "d45598fb7eee139ddbe760d2c4243f6c1163d9242cb379f8506bb6e00da85d94",
+  "tree_header_sha256": "ac97eb183dc82177d9fb6435041be5f94ef05a53337cc88cf842cb386388d54f",
+  "results": {
+    "scoped_events_passed": 13,
+    "policy_feedback_and_rollback_events_passed": 19,
+    "distinct_scope_pairs_checked": 3,
+    "buildable_mutants_rejected": 2,
+    "rejected_events_preserved_state_and_tokens": true,
+    "clang_observations_identical": true,
+    "repeated_binary_and_receipt_identical": true,
+    "protected_tree_receipt_identical": true,
+    "regressions_passed": 8,
+    "runtime_model_calls": 0
+  },
+  "program_sha256": {
+    "default": "0a3cc7b06bad1f3fb01b0b0dc89b41c508733426ea6abe6f98c77c7064d5313d",
+    "clang": "6b6214993cd03af46b2b5ff2ad16b2d99b107faafe0085953e99341a3beed4c0"
+  },
+  "evidence_indexes": {
+    "files": {
+      "name": "evidence.sha256",
+      "sha256": "015431313bbd1a043a6d410f5aac55c54241fe9e72403bf4de0aefa4b8e7cc66"
+    },
+    "inputs": {
+      "name": "input.sha256",
+      "sha256": "839b92187fd61ac97cb3bd82632ebb8cc2bdba20b6d20e998288131dd54202f5"
+    },
+    "implementation": {
+      "name": "implementation.sha256",
+      "sha256": "03eaa65b71addb6e92f2eb29323a738af81865993d688cf1f7177035f2c1c841"
+    },
+    "trial": {
+      "name": "first/receipt.json",
+      "sha256": "8ec2d6a0799276df580eb5ffe6a1fec4e9f2081c3cb51f8f6790c0694f2e0cd2"
+    },
+    "repeat": {
+      "name": "repeat/receipt.json",
+      "sha256": "8ec2d6a0799276df580eb5ffe6a1fec4e9f2081c3cb51f8f6790c0694f2e0cd2"
+    },
+    "manifest": {
+      "name": "first/controller/manifest.json",
+      "sha256": "303b22225baadd157982ecfb0b40b04fe16573fe99f959a89170812a8f7d74e9"
+    },
+    "clang_scope": {
+      "name": "clang/scope-and-focus/actual",
+      "sha256": "410bd326a60bc2884a6f68616cfe8a8195f4461fb201e262009a6945ea9cfe39"
+    },
+    "clang_policy": {
+      "name": "clang/policy-feedback-and-rollback/actual",
+      "sha256": "6b8bbc4ff688593fdddb3c0de0593de365b04fb93fea9b78cf79dc4832997827"
+    },
+    "protected_tree": {
+      "name": "protected-tree/receipt.json",
+      "sha256": "161d7f68deda51cba303d86422d96035b6fda3fc9a08aea9e39c266d0562d792"
+    },
+    "regressions": {
+      "name": "ctest.log",
+      "sha256": "3168d86c20a1c061c15aa32d9dfdad7b8462c29cb38c729ba982f603fc5b0794"
+    }
+  },
+  "scope": "Hand-authored C++20 controller, pinned indexed tree and synchronous mock platform, checked through frozen same-author development traces. Real compositor integration and independently authored held-out acceptance remain separate gates."
+}

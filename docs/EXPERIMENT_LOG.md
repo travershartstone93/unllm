@@ -1172,3 +1172,7 @@ The resolver selected a provider for each of two compiled fixtures and stopped t
 ### V5 H4 Stage 4 complete portable tiling tree
 
 The same full goal reported five gaps without the successor provider and selected all eight methods with it. The generated command-line program passed 63 frozen and 18 supplemental commands with GCC and Clang. The checks rejected a swapped split argument build and a stale dependency pin. The executable and receipts reproduced, and all eight targeted regressions passed. [Results and replay](V5_RECONCILIATION.md#h4-stage-4-complete-portable-tiling-tree)
+
+### V5 H4 Stage 4 portable mock controller
+
+The controller passed 32 events covering independent desktop/display trees, focus, moves, reserved work area, floating policy and geometry feedback. The scorer caught a desktop-only tree key and an unconsumed feedback token. The repeated build and protected tree reproduced, Clang returned the same observations, and all eight targeted regressions passed. [Results and replay](V5_RECONCILIATION.md#h4-stage-4-portable-controller-and-mock-platform)
