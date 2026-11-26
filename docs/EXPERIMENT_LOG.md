@@ -1188,3 +1188,7 @@ The ordinary native CLI refused the one structured maintenance issue before work
 ### V5 H4a persistence comparison freeze
 
 The native C++ behavior builder reproduced both fixed action recipes with 36 development checks across normal and sanitizer executables. The independent editor and inspection register controls passed all 15 private interactions and rejected all four compiled faults. The frozen comparison includes both recipes, primitive-only search and a typed sketch with one state owner and success-gated bookkeeping. The three-arm run and its transfer scores are pending. [Protocol and evidence](V5_RECONCILIATION.md#h4a-persistence-sketch-comparison-freeze)
+
+### V5 H4a persistence sketch comparison
+
+Primitive, recipe and sketch arms each built the editor and inspection register and passed all 15 independent interactions per arm. All 18 builds across the three rotations reproduced the same programs per goal. The sketch charged 11 and 10 expansions, primitive search charged 10 and 10, and fixed recipes charged 7 and 6. The proof, code and outcomes matched. Invalid owner, lifetime, ordering and incomplete-hole controls were refused. The fallback shared the original budget. All seven regressions passed. [Results and replay](V5_RECONCILIATION.md#h4a-persistence-sketch-comparison)

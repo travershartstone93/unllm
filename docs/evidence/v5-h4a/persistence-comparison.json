@@ -1,0 +1,221 @@
+{
+  "milestone": "V5 H4a",
+  "slice": "Primitive search, fixed recipes and typed persistence sketch",
+  "implementation": "4f0581aa984d14cda7a2ff4c93d0e7b40dcedcaa",
+  "candidate_freeze": "0745d7c58a61bee33fb9b242a384ec6e91aeff67",
+  "score_freeze_checkpoint": "b4d03da",
+  "run_relative_to_corpus": "experiments/v5-h4a-persistence-trial-OavfTp1n",
+  "study_sha256": "23effb0d893266ec315af8cc66ab63cfedea58fb01a027dafdf1aefee1493bad",
+  "freeze_receipt_sha256": "d2bdae75c53e2450c8baca60ed1d780f01e79c3946c249c3535157a1a777e80c",
+  "private_suite_sha256": "291b06ad6d2e81cfdb4f3c5bcd639bc7529c399137f557107987744ad79c9210",
+  "measured_scope": "First eligible save action in declared goal order. Sibling actions use the ordinary planner.",
+  "rounds": {
+    "completed": 3,
+    "rebuilds_validated": 18,
+    "native_checks_passed": 612,
+    "canonical_plan_source_and_executable_match_by_goal": true,
+    "runtime_model_calls": 0
+  },
+  "independent_first_round": {
+    "summary": {
+      "applications_executed": 6,
+      "applications_passed": 6,
+      "gui_driver_digests_equal_frozen_control": 6,
+      "interactions_executed": 45,
+      "interactions_passed": 45,
+      "program_digests_equal_frozen_control": 6
+    },
+    "by_goal": {
+      "editor": {
+        "apps_executed": 3,
+        "apps_passed": 3,
+        "interactions_executed": 21,
+        "interactions_passed": 21
+      },
+      "records": {
+        "apps_executed": 3,
+        "apps_passed": 3,
+        "interactions_executed": 24,
+        "interactions_passed": 24
+      }
+    },
+    "by_arm": {
+      "primitive": {
+        "apps_executed": 2,
+        "apps_passed": 2,
+        "interactions_executed": 15,
+        "interactions_passed": 15
+      },
+      "recipe": {
+        "apps_executed": 2,
+        "apps_passed": 2,
+        "interactions_executed": 15,
+        "interactions_passed": 15
+      },
+      "sketch": {
+        "apps_executed": 2,
+        "apps_passed": 2,
+        "interactions_executed": 15,
+        "interactions_passed": 15
+      }
+    }
+  },
+  "controls": {
+    "charged_recipe_fallback": 12,
+    "construction_limit": "Checked construction budget exhausted",
+    "early_bookkeeping": "Effect proposal violates a prerequisite: remember_path",
+    "expansion_limit": "Expansion budget exhausted",
+    "fallback_expansion_limit": "Expansion budget exhausted",
+    "missing_publication_provider": "Available primitive contracts cannot satisfy all requested behaviours",
+    "stale_operator_pin": "Frozen input digest changed: behaviour_operators.json",
+    "unfilled": "Unfilled mandatory hole",
+    "wrong_lifetime": "Sketch resource must be local to one invocation",
+    "wrong_owner": "Sketch binding uses the wrong state owner or schema",
+    "wrong_policy": "Sketch binding violates its role or effect contract",
+    "wrong_schema": "Sketch binding uses the wrong state owner or schema"
+  },
+  "regressions_passed": 7,
+  "measurements": [
+    {
+      "goal": "editor",
+      "arm": "primitive",
+      "validated_rebuilds": 3,
+      "charged_expansions": 10,
+      "proof_tree_nodes": 61,
+      "planning_ms": {
+        "min": 62,
+        "median": 63,
+        "max": 228
+      },
+      "total_ms": {
+        "min": 36096,
+        "median": 38104,
+        "max": 97794
+      },
+      "plan_sha256": "3ac450b1a352069d01c13829e65a686ec5c15b881b559d29bfa74f351421bb06",
+      "source_sha256": "7b0e8ac6f5df895ca5a46b0884c4c6d6c6f388f13f2d8e0b0420ae6876b725c9",
+      "program_sha256": "eaba25035c27ace2a74ec9d2034ddc9e4011f51172e44eb64f84a0380179e033",
+      "gui_driver_sha256": "5f7b6c81f679e5c1c0d99fe239586741e63ee197197f7f238223b3e8f59e7eb1"
+    },
+    {
+      "goal": "editor",
+      "arm": "recipe",
+      "validated_rebuilds": 3,
+      "charged_expansions": 7,
+      "proof_tree_nodes": 61,
+      "planning_ms": {
+        "min": 57,
+        "median": 78,
+        "max": 216
+      },
+      "total_ms": {
+        "min": 36063,
+        "median": 44653,
+        "max": 109547
+      },
+      "plan_sha256": "3ac450b1a352069d01c13829e65a686ec5c15b881b559d29bfa74f351421bb06",
+      "source_sha256": "7b0e8ac6f5df895ca5a46b0884c4c6d6c6f388f13f2d8e0b0420ae6876b725c9",
+      "program_sha256": "eaba25035c27ace2a74ec9d2034ddc9e4011f51172e44eb64f84a0380179e033",
+      "gui_driver_sha256": "5f7b6c81f679e5c1c0d99fe239586741e63ee197197f7f238223b3e8f59e7eb1"
+    },
+    {
+      "goal": "editor",
+      "arm": "sketch",
+      "validated_rebuilds": 3,
+      "charged_expansions": 11,
+      "proof_tree_nodes": 61,
+      "planning_ms": {
+        "min": 55,
+        "median": 56,
+        "max": 219
+      },
+      "total_ms": {
+        "min": 36534,
+        "median": 44304,
+        "max": 79493
+      },
+      "plan_sha256": "3ac450b1a352069d01c13829e65a686ec5c15b881b559d29bfa74f351421bb06",
+      "source_sha256": "7b0e8ac6f5df895ca5a46b0884c4c6d6c6f388f13f2d8e0b0420ae6876b725c9",
+      "program_sha256": "eaba25035c27ace2a74ec9d2034ddc9e4011f51172e44eb64f84a0380179e033",
+      "gui_driver_sha256": "5f7b6c81f679e5c1c0d99fe239586741e63ee197197f7f238223b3e8f59e7eb1"
+    },
+    {
+      "goal": "records",
+      "arm": "primitive",
+      "validated_rebuilds": 3,
+      "charged_expansions": 10,
+      "proof_tree_nodes": 80,
+      "planning_ms": {
+        "min": 60,
+        "median": 176,
+        "max": 237
+      },
+      "total_ms": {
+        "min": 37462,
+        "median": 88355,
+        "max": 91407
+      },
+      "plan_sha256": "1bf13f7260b41b3b20ddb9205a0dbfc9419d37da72b7bd95bd38af3ebfe0c740",
+      "source_sha256": "cb307271f3dc292bdbf42a394a9bd1f2a70b8408b70bfa03dd95105f53d84b94",
+      "program_sha256": "323be05c0b3e359b102abae6e7844bbab0e5f2106fb6e7e8fef4d457b2cedd03",
+      "gui_driver_sha256": "4bc40b383936f58147a2b81fea8dca6ac26d9339a3b4af3ed7f5367b7cc64cbe"
+    },
+    {
+      "goal": "records",
+      "arm": "recipe",
+      "validated_rebuilds": 3,
+      "charged_expansions": 6,
+      "proof_tree_nodes": 80,
+      "planning_ms": {
+        "min": 59,
+        "median": 59,
+        "max": 230
+      },
+      "total_ms": {
+        "min": 37128,
+        "median": 39534,
+        "max": 94760
+      },
+      "plan_sha256": "1bf13f7260b41b3b20ddb9205a0dbfc9419d37da72b7bd95bd38af3ebfe0c740",
+      "source_sha256": "cb307271f3dc292bdbf42a394a9bd1f2a70b8408b70bfa03dd95105f53d84b94",
+      "program_sha256": "323be05c0b3e359b102abae6e7844bbab0e5f2106fb6e7e8fef4d457b2cedd03",
+      "gui_driver_sha256": "4bc40b383936f58147a2b81fea8dca6ac26d9339a3b4af3ed7f5367b7cc64cbe"
+    },
+    {
+      "goal": "records",
+      "arm": "sketch",
+      "validated_rebuilds": 3,
+      "charged_expansions": 10,
+      "proof_tree_nodes": 80,
+      "planning_ms": {
+        "min": 59,
+        "median": 61,
+        "max": 67
+      },
+      "total_ms": {
+        "min": 37609,
+        "median": 45338,
+        "max": 48869
+      },
+      "plan_sha256": "1bf13f7260b41b3b20ddb9205a0dbfc9419d37da72b7bd95bd38af3ebfe0c740",
+      "source_sha256": "cb307271f3dc292bdbf42a394a9bd1f2a70b8408b70bfa03dd95105f53d84b94",
+      "program_sha256": "323be05c0b3e359b102abae6e7844bbab0e5f2106fb6e7e8fef4d457b2cedd03",
+      "gui_driver_sha256": "4bc40b383936f58147a2b81fea8dca6ac26d9339a3b4af3ed7f5367b7cc64cbe"
+    }
+  ],
+  "time_context": "Two concurrent goal streams after the initial editor builds. Elapsed measurements include native planning, compilation and executable validation under variable host load.",
+  "decision": "Keep the sketch experimental. Both applications transferred, with the same checked native plans and higher charged search work than the fixed recipes.",
+  "evidence_sha256": {
+    "evidence.sha256": "0320677da77cc0372cd7d99c4a71959976679934b92f7c2c9f30448e907e3ff0",
+    "implementation.sha256": "62301183a63396441040335084ed392ebb13f42b770a2dcade839655560087b1",
+    "implementation-commit": "04dfec7543db80586bf15a24394459da2da4f975f442cba78414b3ba89cdb15c",
+    "command-protocol.txt": "d5205399e563da3088277205702b7b18e92e0702bf823b87f683b98065236387",
+    "matrix.json": "4f0698efc371aefbfc8b844758a0e545e8902b2cfc9940b3a2fd9b54b9790206",
+    "first-round-submission.json": "b6ef4b8ce54412b1266b7ef0b6340d7343255b26612312fd94e05f4ea83d0c04",
+    "independent-score.json": "78adb899547b2ff9f197cec0da9cac84bcbb41b58ea8dcb554869a7ad41fbe05",
+    "controls/result/report.json": "1e7d6fcbe30e48c59bf5416c97fda8c37ef459bea9cda25f2b2f4b4dee778176",
+    "ctest.log": "6bfef8ed17c754e655e7a6eb4bd24555e7fdca304287382705820a102a225e4b",
+    "gui-ctest.log": "58455ad689ed821c174e845df3c75b4b531a6a684c88ff2ea6105bcfb89bfa80",
+    "language-ctest.log": "b27dc306d5dc887577ee030b0ee3977eeb7c24e1cdcb1556a9435f0b6536535d"
+  }
+}
