@@ -1,0 +1,36 @@
+{
+  "recursive_state": {
+    "schema": 2,
+    "program": "portable_tiling_tree",
+    "state": {"topology": {"type": "binary_split_tree", "initial": null}}
+  },
+  "flat_state_split": {
+    "schema": 2,
+    "program": "portable_tiling_tree",
+    "state": {
+      "topology": {
+        "type": "records",
+        "fields": {
+          "node": "number", "parent": "number", "side": "text",
+          "window": "number", "axis": "text", "ratio": "number"
+        },
+        "initial": []
+      }
+    },
+    "actions": [{"id": "split", "state": "topology", "effect": "split_leaf"}]
+  },
+  "full_event_shape": {
+    "version": 1,
+    "events": [
+      {"id": "insert", "signature": "window_id_to_edit_result"},
+      {"id": "split", "signature": "target_new_axis_ratio_to_edit_result"},
+      {"id": "remove", "signature": "window_id_to_edit_result"},
+      {"id": "swap", "signature": "two_window_ids_to_edit_result"},
+      {"id": "set_ratio", "signature": "path_ratio_to_edit_result"},
+      {"id": "flip", "signature": "path_to_edit_result"},
+      {"id": "equalize", "signature": "path_to_edit_result"},
+      {"id": "layout", "signature": "rectangle_to_tiles_or_error"}
+    ],
+    "traces": [[]]
+  }
+}

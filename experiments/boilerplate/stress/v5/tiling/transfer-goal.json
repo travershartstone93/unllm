@@ -1,0 +1,47 @@
+{
+  "request": "Build a portable C++20 program with one initially empty tiling tree per process. Read commands from standard input and write their responses to standard output. Insert a positive 32-bit window ID into an empty tree and reject duplicates. Split a chosen leaf along x or y with a ratio of 1 through 9999 basis points, keeping its original window first and the new window second. Remove a window and promote its entire sibling subtree, or clear the tree when removing the sole window. Swap two window IDs without changing the branch structure. Change a selected branch ratio, flip its axis, or set every ratio in a selected subtree to 5000 basis points while retaining its axes and child order. Lay out half-open integer rectangles for a supplied origin and positive size, rounding the first share down and clamping it to leave at least one unit per child. Report the rectangles in ascending window ID order and cover the input rectangle exactly without overlap when the tree is nonempty. Follow the existing portable tree command contract for bounds, responses and error reasons, and preserve state on rejection.",
+  "goal": {
+    "version": 1,
+    "kind": "application_goal",
+    "artifact": {"name": "portable_tiling_tree", "language": "C++20", "platform": "portable", "execution_model": "stdin_stdout"},
+    "requirements": [
+      {"id": "R1", "text": "One initially empty tree per invocation in a portable C++20 program", "quote": "Build a portable C++20 program with one initially empty tiling tree per process."},
+      {"id": "R2", "text": "Command line input and response stream", "quote": "Read commands from standard input and write their responses to standard output."},
+      {"id": "R3", "text": "Insert the first positive int32 ID and reject duplicate IDs", "quote": "Insert a positive 32-bit window ID into an empty tree and reject duplicates."},
+      {"id": "R4", "text": "Split the target, preserving ordered children and explicit axis and ratio", "quote": "Split a chosen leaf along x or y with a ratio of 1 through 9999 basis points, keeping its original window first and the new window second."},
+      {"id": "R5", "text": "Remove a leaf and promote its entire sibling, or clear a singleton root", "quote": "Remove a window and promote its entire sibling subtree, or clear the tree when removing the sole window."},
+      {"id": "R6", "text": "Swap leaf identities while preserving the tree", "quote": "Swap two window IDs without changing the branch structure."},
+      {"id": "R7", "text": "Change ratio or axis at a branch path, or set ratios throughout its subtree", "quote": "Change a selected branch ratio, flip its axis, or set every ratio in a selected subtree to 5000 basis points while retaining its axes and child order."},
+      {"id": "R8", "text": "Compute half-open integer rectangles with floor and clamp on the first share", "quote": "Lay out half-open integer rectangles for a supplied origin and positive size, rounding the first share down and clamping it to leave at least one unit per child."},
+      {"id": "R9", "text": "Return ID-ordered, non-overlapping rectangles covering the input area for a nonempty tree", "quote": "Report the rectangles in ascending window ID order and cover the input rectangle exactly without overlap when the tree is nonempty."},
+      {"id": "R10", "text": "Match the versioned command contract and preserve state on failure", "quote": "Follow the existing portable tree command contract for bounds, responses and error reasons, and preserve state on rejection."}
+    ],
+    "derived": [
+      {"id": "D1", "text": "A failed layout emits one error without partial rectangles", "from": ["R2", "R8", "R10"]},
+      {"id": "D2", "text": "A successful edit preserves unique window identities", "from": ["R3", "R4", "R5", "R6"]}
+    ],
+    "state": [
+      {"id": "S1", "concept": "ordered split topology with unique window identities", "scope": ["process"], "lifetime": "invocation", "requirements": ["R1", "R3", "R4", "R5", "R6", "R7"]}
+    ],
+    "behaviors": [
+      {"id": "B1", "trigger": "insert", "inputs": ["window_id:int32"], "conditions": ["tree empty"], "effects": ["initialize one leaf or report rejection"], "requirements": ["R3", "R10"]},
+      {"id": "B2", "trigger": "split", "inputs": ["target:window_id", "new_window:window_id", "axis:x_or_y", "ratio:basis_points"], "conditions": ["target exists", "new_window absent", "ratio in range"], "effects": ["replace target with ordered branch or report rejection"], "requirements": ["R4", "R10"]},
+      {"id": "B3", "trigger": "remove", "inputs": ["window_id:int32"], "conditions": ["window exists"], "effects": ["promote sibling subtree or clear root"], "requirements": ["R5", "R10"]},
+      {"id": "B4", "trigger": "swap", "inputs": ["first:window_id", "second:window_id"], "conditions": ["both IDs exist"], "effects": ["exchange IDs only"], "requirements": ["R6", "R10"]},
+      {"id": "B5", "trigger": "set_ratio", "inputs": ["path:branch_path", "ratio:basis_points"], "conditions": ["path resolves to branch", "ratio in range"], "effects": ["change one branch ratio"], "requirements": ["R7", "R10"]},
+      {"id": "B6", "trigger": "flip", "inputs": ["path:branch_path"], "conditions": ["path resolves to branch"], "effects": ["change one branch axis"], "requirements": ["R7", "R10"]},
+      {"id": "B7", "trigger": "equalize", "inputs": ["path:branch_path"], "conditions": ["path resolves to branch"], "effects": ["reset ratios throughout selected subtree"], "requirements": ["R7", "R10"]},
+      {"id": "B8", "trigger": "layout", "inputs": ["x:int32", "y:int32", "width:int32", "height:int32"], "conditions": ["valid bounds", "space at each split"], "effects": ["return ordered tile records or one error"], "requirements": ["R8", "R9", "R10", "D1"]}
+    ],
+    "invariants": [
+      {"text": "Each rejection leaves the tree unchanged", "requirements": ["R10"]},
+      {"text": "An accepted nonempty layout partitions the input rectangle", "requirements": ["R8", "R9"]},
+      {"text": "Each live window identity occurs at most once", "requirements": ["D2"]}
+    ],
+    "capabilities": [
+      {"id": "P1", "behavior": "Portable C++20 command and response streams", "environment": "standard C++20 runtime", "requirements": ["R1", "R2", "R10"]}
+    ],
+    "assumptions": [],
+    "unresolved": []
+  }
+}
