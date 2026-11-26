@@ -37,6 +37,22 @@ struct BuildBudgetExhausted : std::runtime_error {
   using std::runtime_error::runtime_error;
 };
 
+struct BuildNoProgress : std::runtime_error {
+  using std::runtime_error::runtime_error;
+};
+
+inline Json resumable_checkpoint(const fs::path &directory,
+                                 const std::string &pin) {
+  const auto state = pinned_json(directory / "checkpoint.json", pin);
+  const auto status = state["status"].text();
+  if (status == "blocked")
+    throw BuildNoProgress(
+        "Build checkpoint blocked by a repeated compiler diagnostic");
+  check(status == "running" || status == "cancelled",
+        "Job checkpoint is not resumable");
+  return state;
+}
+
 class ObjectJob {
 public:
   ObjectJob(const fs::path &root, const Json &request, const std::string &pin)
@@ -52,13 +68,10 @@ public:
       state.set("objects", Json::object());
       persist();
     } else {
-      state = pinned_json(directory / "checkpoint.json", pin);
+      state = resumable_checkpoint(directory, pin);
       check(state["version"].integer() == 1 &&
                 canonical(state["request"]) == canonical(request),
             "Checkpoint inputs or rules are incompatible");
-      const auto status = state["status"].text();
-      check(status == "running" || status == "cancelled",
-            "Job checkpoint is not resumable");
       const auto spent = state["attempts_spent"].integer(-1);
       const auto verifies = state["verification_attempts"].integer(-1);
       check(state["objects"].is_object() && spent >= 0 &&
@@ -66,7 +79,7 @@ public:
                 state["objects"].size() <= static_cast<std::size_t>(spent) &&
                 verifies >= 0 && verifies <= 2,
             "Invalid checkpoint counters");
-      if (status == "cancelled") {
+      if (state["status"].text() == "cancelled") {
         state.set("status", Json::string("running"));
         persist();
       }
@@ -97,11 +110,53 @@ public:
     flush_job_path(directory / "staged" / object);
     flush_job_path(directory / "staged", true);
     auto objects = state["objects"];
+    if (state["compile_failure"].is_object() &&
+        canonical(objects[object]) != canonical(record))
+      state.set("compile_failure", Json());
     objects.set(object, record);
     state.set("objects", objects);
     if (state["active_object"].text() == object)
       state.set("active_object", Json());
     persist();
+  }
+
+  void compile_failed(const std::string &object, const std::string &inputs_pin,
+                      int exit_code, const std::string &diagnostic) {
+    check(state["active_object"].text() == object,
+          "Compiler failure has no reserved object");
+    auto key = Json::object();
+    key.set("request_sha256", Json::string(digest(state["request"])));
+    key.set("object", Json::string(object));
+    key.set("inputs_sha256", Json::string(inputs_pin));
+    key.set("exit_code", Json::number(exit_code));
+    key.set("diagnostic_sha256", Json::string(sha256(diagnostic)));
+    const auto fingerprint = digest(key);
+    const auto previous = state["compile_failure"];
+    // Cancelled, signalled and timed-out processes do not constitute repeated
+    // compiler diagnostics. The block is scoped to this build job.
+    int repeats = 0;
+    if (exit_code == 1 && !diagnostic.empty())
+      repeats = previous["key_sha256"].text() == fingerprint
+                    ? previous["consecutive"].integer() + 1
+                    : 1;
+    key.set("key_sha256", Json::string(fingerprint));
+    key.set("diagnostic", Json::string(diagnostic.substr(0, 4096)));
+    key.set("diagnostic_truncated", Json::boolean(diagnostic.size() > 4096));
+    key.set("consecutive", Json::number(repeats));
+    state.set("compile_failure", key);
+    state.set("active_object", Json());
+    const auto limit =
+        state["request"]["identical_compile_failure_limit"].integer();
+    check(limit >= 1, "Missing repeated compile failure limit");
+    const bool blocked = repeats >= limit;
+    if (blocked) {
+      state.set("status", Json::string("blocked"));
+      state.set("stop_reason", Json::string("identical_compile_failure_limit"));
+    }
+    persist();
+    if (blocked)
+      throw BuildNoProgress(
+          "Build stopped after repeated compiler diagnostic for " + object);
   }
 
   fs::path start_verification() {

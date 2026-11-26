@@ -11,7 +11,12 @@ struct ObjectUnit {
 };
 
 struct ObjectBuildFailure : std::runtime_error {
-  using std::runtime_error::runtime_error;
+  const int exit_code;
+  const std::string inputs_sha256;
+  ObjectBuildFailure(int code, const std::string &diagnostic,
+                     const std::string &input_pin)
+      : std::runtime_error(diagnostic), exit_code(code),
+        inputs_sha256(input_pin) {}
 };
 using CompileRunner = std::function<ProcessResult(Args, const fs::path &)>;
 
@@ -142,8 +147,10 @@ inline Json materialize_object(const Build &build, const ObjectUnit &unit,
     throw;
   }
   save(build.dir / (unit.object + ".compile.log"), result.out + result.err);
-  if (result.exit_code != 0)
-    throw ObjectBuildFailure(result.err);
+  if (result.exit_code != 0) {
+    fs::remove(build.dir / pending);
+    throw ObjectBuildFailure(result.exit_code, result.err, key);
+  }
   const auto paths =
       dependency_paths(read_file(build.dir / depfile), unit.object);
   check(canonical(dependency_digests(build.dir, paths)) ==

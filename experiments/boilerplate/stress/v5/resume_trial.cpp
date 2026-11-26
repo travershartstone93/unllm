@@ -77,7 +77,8 @@ struct Launch {
 };
 
 Json job_request(const Launch &launch, const Project &project,
-                 const Build &build, const std::string &rule_bytes, int limit) {
+                 const Build &build, const std::string &rule_bytes, int limit,
+                 int failure_limit) {
   auto request = Json::object(), sources = Json::object(),
        units = Json::array();
   for (auto [file, _] : project.file_pins.members())
@@ -97,6 +98,7 @@ Json job_request(const Launch &launch, const Project &project,
               Json::string(sha256(read_file(launch.executable))));
   request.set("environment_sha256", Json::string(digest(project.environment)));
   request.set("attempt_limit", Json::number(limit));
+  request.set("identical_compile_failure_limit", Json::number(failure_limit));
   request.set("sources", sources);
   request.set("units", units);
   return request;
@@ -111,18 +113,28 @@ void pause_for_parent(const std::string &point) {
 
 void worker(const Launch &launch, const fs::path &job_dir, int limit,
             const std::string &checkpoint_pin, const std::string &pause) {
+  if (!checkpoint_pin.empty())
+    resumable_checkpoint(job_dir, checkpoint_pin);
   const auto project = admit(launch.origin, launch.pin);
   const auto staged = job_dir / "staged";
   const auto rule_bytes = read_file(launch.rules);
   const auto rules = Json::parse(rule_bytes);
+  const auto failure_limit = rules["identical_compile_failure_limit"].integer();
+  check(failure_limit >= 1 && failure_limit <= 8,
+        "Invalid repeated compile failure limit");
   if (checkpoint_pin.empty()) {
+    const auto revision = rules["revision"].text();
     check(rules["version"].integer() == 1 &&
-              rules["revision"].text() == "shared-header-capacity-trim" &&
+              (revision == "shared-header-capacity-trim" ||
+               revision == "shared-header-seeded-failure") &&
               rules["compile_accounting"].text() == "reserve-before-compile" &&
               rules["max_verification_attempts"].integer() == 2,
           "Unsupported build job rules");
     check(fs::create_directory(job_dir), "Use a fresh build job directory");
-    prepare_tree(project, staged, Revision::reserve_less);
+    prepare_tree(project, staged,
+                 revision == "shared-header-seeded-failure"
+                     ? Revision::deliberately_invalid
+                     : Revision::reserve_less);
     for (auto [name, _] : project.file_pins.members())
       flush_job_path(staged / name);
     flush_job_path(staged / "bricks", true);
@@ -130,7 +142,8 @@ void worker(const Launch &launch, const fs::path &job_dir, int limit,
     flush_job_path(job_dir.parent_path(), true);
   }
   Build build{staged, project.modules, {}};
-  auto request = job_request(launch, project, build, rule_bytes, limit);
+  auto request = job_request(launch, project, build, rule_bytes, limit,
+                             static_cast<int>(failure_limit));
   ObjectJob job(job_dir, request, checkpoint_pin);
   auto actions = Json::object();
   try {
@@ -172,6 +185,14 @@ void worker(const Launch &launch, const fs::path &job_dir, int limit,
     reap_compiler_children();
     flush_job_path(staged, true);
     job.cancel();
+    throw;
+  } catch (const ObjectBuildFailure &error) {
+    const auto unit = request["units"].at(build.objects.size());
+    check(error.inputs_sha256 == unit["inputs_sha256"].text(),
+          "Job inputs changed before the failed compile");
+    flush_job_path(staged, true);
+    job.compile_failed(required_text(unit, "object"), error.inputs_sha256,
+                       error.exit_code, error.what());
     throw;
   }
 }
@@ -484,6 +505,118 @@ Json cancellation_trial(const Launch &launch, const fs::path &work) {
   receipt.set("accepted_and_user_notes_preserved", Json::boolean(true));
   return receipt;
 }
+
+Json no_progress_trial(const Launch &launch, const fs::path &work) {
+  const auto project = admit(launch.origin, launch.pin);
+  check(fs::create_directory(work), "Use a fresh no-progress directory");
+  const auto accepted_dir = work / "accepted";
+  build_generation(project, accepted_dir, Revision::original);
+  const auto accepted = open_prior(accepted_dir);
+  const auto accepted_binary = read_file(accepted_dir / "program");
+  save(accepted_dir / "user-notes.txt", "user-authored no-progress note\n");
+
+  auto invalid = launch;
+  invalid.rules = work / "failure-rules.json";
+  auto rules = Json::parse(read_file(launch.rules));
+  rules.set("revision", Json::string("shared-header-seeded-failure"));
+  rules.set("identical_compile_failure_limit", Json::number(2));
+  save(invalid.rules, canonical(rules));
+
+  const auto job = work / "job";
+  auto expect_failure = [&](const fs::path &path, int limit) {
+    const auto result =
+        Process(command(invalid, path, limit)).finish(after_ms(60000));
+    const auto saved = checkpoint(path);
+    const auto failure = saved["compile_failure"];
+    check(result.exit_code == 1 && saved["status"].text() == "running" &&
+              saved["attempts_spent"].integer() == 2 &&
+              saved["objects"].size() == 1 &&
+              saved["objects"].contains("step_0.o") &&
+              saved["active_object"].null() &&
+              failure["object"].text() == "step_1.o" &&
+              failure["exit_code"].integer() == 1 &&
+              failure["consecutive"].integer() == 1 &&
+              failure["inputs_sha256"].text() ==
+                  saved["request"]["units"].at(1)["inputs_sha256"].text() &&
+              failure["diagnostic"].text().find("H3a seeded compile failure") !=
+                  std::string::npos &&
+              failure["diagnostic_sha256"].text() ==
+                  sha256(failure["diagnostic"].text()) &&
+              !fs::exists(path / "staged/step_1.o.pending"),
+          "Initial compiler failure did not retain a resumable diagnostic");
+    return saved;
+  };
+  constexpr int limit = 8;
+  const auto first = expect_failure(job, limit);
+  save(work / "first-failure-checkpoint.json", canonical(first));
+  const auto again = Process(command(invalid, job, limit, checkpoint_pin(job)))
+                         .finish(after_ms(60000));
+  const auto blocked = checkpoint(job);
+  const auto failure = blocked["compile_failure"];
+  check(again.exit_code == 5 && blocked["status"].text() == "blocked" &&
+            blocked["stop_reason"].text() ==
+                "identical_compile_failure_limit" &&
+            blocked["attempts_spent"].integer() == 3 &&
+            blocked["verification_attempts"].integer() == 0 &&
+            blocked["active_object"].null() &&
+            failure["consecutive"].integer() == 2 &&
+            failure["key_sha256"].text() ==
+                first["compile_failure"]["key_sha256"].text() &&
+            failure["diagnostic"].text() ==
+                first["compile_failure"]["diagnostic"].text() &&
+            canonical(blocked["objects"]) == canonical(first["objects"]) &&
+            !fs::exists(job / "staged/step_1.o") &&
+            !fs::exists(job / "staged/step_1.o.pending") &&
+            !fs::exists(job / "candidate-1"),
+        "Repeated compiler failure did not block the job before its budget "
+        "expired");
+  save(work / "second-failure.stderr", again.err);
+
+  const auto pin = checkpoint_pin(job);
+  auto reopen = command(invalid, job, limit, pin);
+  // The executable is absolute. A missing compiler on PATH confirms that
+  // reopening an already blocked job never reaches toolchain probing.
+  reopen.insert(reopen.begin(),
+                {"/usr/bin/env", "PATH=/no-compiler-for-blocked-control"});
+  const auto refused = Process(reopen).finish(after_ms(10000));
+  check(refused.exit_code == 5 &&
+            refused.err.starts_with("Build checkpoint blocked") &&
+            checkpoint_pin(job) == pin,
+        "A blocked job accepted another try");
+  save(work / "blocked-resume.stderr", refused.err);
+
+  const auto limited = work / "limited-job";
+  const auto limited_first = expect_failure(limited, 2);
+  const auto exhausted =
+      Process(command(invalid, limited, 2, checkpoint_pin(limited)))
+          .finish(after_ms(60000));
+  const auto limited_state = checkpoint(limited);
+  check(exhausted.exit_code == 3 &&
+            limited_state["status"].text() == "exhausted" &&
+            limited_state["attempts_spent"].integer() == 2 &&
+            canonical(limited_state["compile_failure"]) ==
+                canonical(limited_first["compile_failure"]) &&
+            !fs::exists(limited / "candidate-1"),
+        "Resume exceeded its original compile budget");
+  check(accepted_binary == read_file(accepted_dir / "program") &&
+            canonical(accepted.manifest) ==
+                read_file(accepted_dir / "manifest.json") &&
+            read_file(accepted_dir / "user-notes.txt") ==
+                "user-authored no-progress note\n",
+        "Blocked job changed the accepted generation");
+
+  auto receipt = Json::object();
+  receipt.set("first_failure_attempts", first["attempts_spent"]);
+  receipt.set("blocked_attempts", blocked["attempts_spent"]);
+  receipt.set("compile_attempt_limit", Json::number(limit));
+  receipt.set("consecutive", failure["consecutive"]);
+  receipt.set("failure_key_sha256", failure["key_sha256"]);
+  receipt.set("diagnostic_sha256", failure["diagnostic_sha256"]);
+  receipt.set("blocked_resume_exit", Json::number(refused.exit_code));
+  receipt.set("budget_control_attempts", limited_state["attempts_spent"]);
+  receipt.set("accepted_and_user_notes_preserved", Json::boolean(true));
+  return receipt;
+}
 } // namespace
 
 int main(int argc, char **argv) try {
@@ -506,11 +639,14 @@ int main(int argc, char **argv) try {
   }
   const bool cancel_trial =
       argc == 5 && std::string_view(argv[1]) == "--cancel-trial";
-  if (cancel_trial) {
+  const bool failure_trial =
+      argc == 5 && std::string_view(argv[1]) == "--no-progress-trial";
+  if (cancel_trial || failure_trial) {
     --argc;
     ++argv;
   }
-  check(argc == 4, "Usage: v5-resume-trial [--cancel-trial] H3_INPUT_DIR "
+  check(argc == 4, "Usage: v5-resume-trial "
+                   "[--cancel-trial|--no-progress-trial] H3_INPUT_DIR "
                    "RECEIPT_SHA NEW_DIRECTORY");
   const Launch launch{
       fs::canonical(argv[1]),
@@ -518,10 +654,14 @@ int main(int argc, char **argv) try {
           "experiments/boilerplate/stress/v5/h3a_checkpoint_rules.json",
       fs::canonical("/proc/self/exe"), argv[2]};
   const auto work = fs::absolute(argv[3]);
-  const auto receipt =
-      cancel_trial ? cancellation_trial(launch, work) : run_trial(launch, work);
+  const auto receipt = failure_trial  ? no_progress_trial(launch, work)
+                       : cancel_trial ? cancellation_trial(launch, work)
+                                      : run_trial(launch, work);
   save(work / "receipt.json", canonical(receipt));
-  if (cancel_trial)
+  if (failure_trial)
+    std::cout << "Blocked the job after two identical compiler diagnostics. "
+                 "Accepted build and attempt accounting remained intact.\n";
+  else if (cancel_trial)
     std::cout
         << "Cancelled a live GCC driver and frontend, retained the charge, "
            "and resumed to an exact clean-build match.\n";
@@ -532,6 +672,9 @@ int main(int argc, char **argv) try {
            "in-flight "
            "charge survived.\n";
   return 0;
+} catch (const BuildNoProgress &error) {
+  std::cerr << error.what() << '\n';
+  return 5;
 } catch (const ProcessCancelled &error) {
   std::cerr << error.what() << '\n';
   return 4;
