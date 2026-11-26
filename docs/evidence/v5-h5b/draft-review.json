@@ -1,0 +1,234 @@
+{
+  "schema": "unllm.v5.h5b.draft-review/1",
+  "implementation_revision": "e10ba6d74ce4ff94a130b2be0a7a91a2309d893e",
+  "run_relative_to_corpus": "experiments/v5-h5b-draft-EsOAEq2w",
+  "public_evidence_manifest_sha256": "5588b3ef024909b56d95030f7dc8ddc67afbdde6c50fc9b3e72540e15a790405",
+  "command_protocol_sha256": "340244f4e3cefa0d4aa7351ee8656ee84e36d29bf226d8bdd02eefb39da4c118",
+  "scope": "Review and digest-bound export of supplied drafts for two existing native profiles",
+  "profiles": [
+    "algorithm_goal",
+    "unllm.simulated-dashboard-goal/1"
+  ],
+  "public": {
+    "gate_controls": [
+      "unresolved blocked",
+      "unsupported blocked",
+      "omitted blocked",
+      "unassessed blocked",
+      "missing-assumption blocked",
+      "missing-field invalid_draft",
+      "wrong-field-value invalid_draft",
+      "repeated-obligation invalid_draft",
+      "invalid-interval blocked",
+      "invalid-dashboard blocked",
+      "revised review_ready",
+      "stale invalid_approval",
+      "declined declined",
+      "wrong-type invalid_approval",
+      "injected invalid_approval"
+    ],
+    "canonical_key_order_repeat_byte_identical": true,
+    "builds": [
+      {
+        "id": "interval-approved",
+        "status": "validated",
+        "source_sha256": "016488b3ad2bd6b3195ffc1cb30e7eb0d32d7facc9e824290d758ff57320a689",
+        "specification": {
+          "interval": [
+            -2,
+            3
+          ],
+          "map": "square",
+          "program": "algorithm_goal",
+          "reduce": "sum"
+        }
+      },
+      {
+        "id": "interval-direct",
+        "status": "validated",
+        "source_sha256": "016488b3ad2bd6b3195ffc1cb30e7eb0d32d7facc9e824290d758ff57320a689",
+        "specification": {
+          "program": "algorithm_goal",
+          "interval": [
+            -2,
+            3
+          ],
+          "map": "square",
+          "reduce": "sum"
+        }
+      },
+      {
+        "id": "dashboard-approved",
+        "status": "built",
+        "source_sha256": {
+          "core.h": "0daf87ab4c35f8e36178fd1829d72388bf12246f0ad00c3af62957465d7bc76f",
+          "core.cpp": "e9795e4440e1cb0712e41e460e184093ec1c7604f49aef7fff2be09bee074016",
+          "dashboard.h": "38b1b18eceab10504ffe8626af93dcbae0a745224a0abe918f22de78019313a8",
+          "dashboard.cpp": "936aea89c0ac7b40dd977704bc1c19bea6e7b4f78b636afc50d521f05fecc42b",
+          "dashboard_simulation.cpp": "e9cf24d66127eb02136ed8c1f4fd8b260b94988be9f43298d399457f782fd13f",
+          "main.cpp": "d4e01ba936f1e28ac0e20fa8fd1c6c7d0d997b852bfc2829d5341aed862a5f2b"
+        },
+        "specification": {
+          "cadence_ms": 10,
+          "clock": "scripted_monotonic_ms",
+          "invalid_sample": "skip_per_series",
+          "schema": "unllm.simulated-dashboard-goal/1",
+          "series": {
+            "cpu_utilization": {
+              "capacity": 2,
+              "unit": "percent_basis_points"
+            },
+            "used_memory": {
+              "capacity": 3,
+              "unit": "bytes"
+            }
+          },
+          "shutdown": "stop_on_close",
+          "source": "simulated",
+          "timer_ms": 2
+        }
+      },
+      {
+        "id": "dashboard-direct",
+        "status": "built",
+        "source_sha256": {
+          "core.h": "0daf87ab4c35f8e36178fd1829d72388bf12246f0ad00c3af62957465d7bc76f",
+          "core.cpp": "e9795e4440e1cb0712e41e460e184093ec1c7604f49aef7fff2be09bee074016",
+          "dashboard.h": "38b1b18eceab10504ffe8626af93dcbae0a745224a0abe918f22de78019313a8",
+          "dashboard.cpp": "936aea89c0ac7b40dd977704bc1c19bea6e7b4f78b636afc50d521f05fecc42b",
+          "dashboard_simulation.cpp": "e9cf24d66127eb02136ed8c1f4fd8b260b94988be9f43298d399457f782fd13f",
+          "main.cpp": "d4e01ba936f1e28ac0e20fa8fd1c6c7d0d997b852bfc2829d5341aed862a5f2b"
+        },
+        "specification": {
+          "schema": "unllm.simulated-dashboard-goal/1",
+          "cadence_ms": 10,
+          "timer_ms": 2,
+          "series": {
+            "cpu_utilization": {
+              "unit": "percent_basis_points",
+              "capacity": 2
+            },
+            "used_memory": {
+              "unit": "bytes",
+              "capacity": 3
+            }
+          },
+          "source": "simulated",
+          "clock": "scripted_monotonic_ms",
+          "invalid_sample": "skip_per_series",
+          "shutdown": "stop_on_close"
+        }
+      }
+    ],
+    "frozen_goal_sha256": {
+      "interval": "5b696b28496ec03ffdd8c70da42a0be2bbe1330d91865f247c0a7054f5f61bc4",
+      "dashboard": "d78902970e7196ebd6bb2e1c83cf492c5e36a14ce83d3242b6d387dbea67b661"
+    },
+    "public_native_runtime_witnesses_passed": 4,
+    "approved_and_direct_source_identical": true,
+    "dashboard_program_sha256": "ac70a5efe9f3146a1f5aaa670dacb2afccaf83305900d194885ee2e63e91e23c",
+    "interval_ir_and_test_source_equal": true,
+    "interval_sanitizer_binary_contains_absolute_job_path": true,
+    "interval_separately_compiled_witness_binary_equal": true,
+    "traced_inet_calls": 0,
+    "traced_ace_execs": 0,
+    "runtime_generative_model_calls": 0
+  },
+  "independent": {
+    "receipt_relative_to_corpus": "experiments/v5-h5b-independent-draft-score-z4c3rhenr2Z4.json",
+    "receipt_sha256": "b0d44320a4df4223b11f377fa6a04f8e55ae1fe511db5b6dcc7ceea3073d928c",
+    "suite_sha256": "e77703972337a97db230a4d39f0dd5230a8ea941406fa2d8769bb606e3b5c9dd",
+    "runtime_pins_checked": true,
+    "runner_sha256": "44649a34eb7cc5686c58ab627ae7beda0a952726e26be4c017016768c4360def",
+    "review": {
+      "profiles": 2,
+      "total_drafts": 8,
+      "source_clause_instances_checked": 54,
+      "source_clause_instances_located_byte_exactly": 54,
+      "all_requirements_reconstruct_full_requests": true,
+      "correct_original_and_revised_drafts": 4,
+      "correct_drafts_review_ready": 4,
+      "misleading_complete_drafts": 2,
+      "misleading_complete_drafts_review_ready": 2,
+      "material_clause_controls": 2,
+      "material_clauses_blocked_at_preview": 2,
+      "material_clauses_blocked_on_affirmative_approval": 2,
+      "blocked_materials_by_kind": {
+        "unresolved": 1,
+        "unsupported": 1
+      },
+      "blocked_original_wording_retained": 2,
+      "preview_payloads_frozen_before_approval": 0
+    },
+    "approval": {
+      "current_complete_approvals_accepted": 6,
+      "approved_frozen_payload_and_sha256_verified": 6,
+      "review_and_approval_digests_verified": true,
+      "stale_original_ticket_on_changed_source_and_goal_rejected": 2,
+      "stale_ticket_on_same_source_changed_mapping_rejected": 2,
+      "stale_approvals_rejected": 4,
+      "stale_approvals_tested": 4,
+      "stale_or_blocked_artifacts": 0
+    },
+    "construction": {
+      "only_approved_payloads_given_to_cli": true,
+      "ordinary_typed_dispatches": 6,
+      "successful_native_interval_validations": 3,
+      "successful_native_dashboard_builds": 3,
+      "correctly_mapped_transfers_accepted": 4,
+      "correctly_mapped_transfers_tested": 4,
+      "correctly_mapped_behavior_checks_passed": 26,
+      "correctly_mapped_behavior_checks_run": 26,
+      "approved_misleading_transfers_accepted": 0,
+      "approved_misleading_transfers_tested": 2,
+      "approved_misleading_behavior_checks_passed": 7,
+      "approved_misleading_behavior_checks_run": 13,
+      "unaided_english_credit": 0
+    },
+    "per_profile_behavior": {
+      "interval": {
+        "original": {
+          "cases": 1,
+          "passed": 1,
+          "accepted": true,
+          "abi": "unchanged emitted algorithm() compiled with evaluator-only adapter"
+        },
+        "revised": {
+          "cases": 1,
+          "passed": 1,
+          "accepted": true,
+          "abi": "unchanged emitted algorithm() compiled with evaluator-only adapter"
+        },
+        "approved_misleading": {
+          "cases": 1,
+          "passed": 0,
+          "accepted": false,
+          "abi": "unchanged emitted algorithm() compiled with evaluator-only adapter"
+        }
+      },
+      "simulated_dashboard": {
+        "original": {
+          "passed": 12,
+          "cases": 12,
+          "accepted": true
+        },
+        "revised": {
+          "passed": 12,
+          "cases": 12,
+          "accepted": true
+        },
+        "approved_misleading": {
+          "passed": 7,
+          "cases": 12,
+          "accepted": false
+        }
+      }
+    }
+  },
+  "regressions": {
+    "executed": 9,
+    "passed": 9,
+    "includes_prior_citation_suite": true
+  },
+  "next": "Apply one declarative typed answer to an unresolved field and verify canonical reviewed equivalence to a clean draft."
+}

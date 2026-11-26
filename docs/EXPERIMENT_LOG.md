@@ -1237,6 +1237,10 @@ With the same ACE budget and inputs, the scoped diagnostic matched 6/9 public an
 
 On six independently written creation intents, the guided arm confirmed four and delivered two verified C++ programs, passing 10/10 independent checks. The unaided native worker delivered zero. Two guided requests never reached a question and two stopped at grounding after confirmation. The four matched capability answers declined construction, and all four out-of-scope controls left no artifact. Keep the single-sentence pilot experimental and move to validating a reviewable typed draft with unresolved obligations. [Comparison, controls and evidence](V5_RECONCILIATION.md#h5a-request-bound-intent-clarification)
 
+### V5 H5b typed draft review and approval
+
+Four correct supplied drafts passed 26/26 independent checks after explicit approval and ordinary CLI construction. Both drafts with unresolved or unsupported requirements blocked export, and all four stale approvals were rejected. Two deliberately wrong mappings passed review and built. Neither passed independent behavioral acceptance. The next pilot applies a typed guided answer to an open field and checks it through the same review. [Results and controls](V5_RECONCILIATION.md#h5b-typed-draft-review-and-approval)
+
 ### V5 H5 P7 maintenance routing and old-catalog rerun
 
 The ordinary CLI found the public seeded source fault, searched the pinned 84-component view and emitted the same native compiler repair twice. The first diff passed the normal build, both protected CTests, six independent runtime probes and GPT review. The buildable faulty control failed three probes. The separate rerun of the original dashboard issue reached source inspection and lookup but could not construct a behavioral patch. Both the original and the rerun scored 0/1. The active catalog still has the old pin, so H6 has no promoted pair. [Evidence and replay](V5_RECONCILIATION.md#h5-p7-maintenance-routing-and-old-catalog-rerun)
