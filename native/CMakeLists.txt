@@ -596,8 +596,13 @@ target_link_libraries(v5-goal-citation-checks PRIVATE unllm_native_core)
 add_dependencies(v5-goal-citation-checks v5-goal-citations)
 add_test(NAME v5_application_goal_citations COMMAND v5-goal-citation-checks
   "$<TARGET_FILE:v5-goal-citations>" "${V5_DIR}/goal_citations.json")
-add_executable(v5-modal-scope EXCLUDE_FROM_ALL "${V5_DIR}/modal_scope.cpp")
+add_executable(v5-modal-scope EXCLUDE_FROM_ALL "${V5_DIR}/modal_scope.cpp"
+  "${V5_DIR}/modal_scope_graph.cpp")
 target_link_libraries(v5-modal-scope PRIVATE unllm_native_core)
+add_executable(v5-intent-clarification EXCLUDE_FROM_ALL
+  "${V5_DIR}/intent_clarification.cpp" "${V5_DIR}/modal_scope_graph.cpp")
+target_include_directories(v5-intent-clarification PRIVATE "${UNLLM_ROOT}/src/symbolic")
+target_link_libraries(v5-intent-clarification PRIVATE unllm_native_core)
 
 add_library(v5-sequence-evidence STATIC EXCLUDE_FROM_ALL "${V5_DIR}/sequence_evidence.cpp")
 target_link_libraries(v5-sequence-evidence PUBLIC v5-transfer-support)
