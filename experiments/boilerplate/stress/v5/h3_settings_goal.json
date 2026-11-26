@@ -1,0 +1,8 @@
+{
+  "version": 1,
+  "outcomes": ["extract_digits", "extract_triple"],
+  "fixture_candidates": ["digits8", "triple16"],
+  "domain": "Printable ASCII records. Extract the first decimal run and then its first three digits if present.",
+  "required_compile_modes": "Each PCRE2 adapter uses its own reviewed generic API width.",
+  "controls": ["shared width 8", "shared width 16", "coalesced inline helper"]
+}

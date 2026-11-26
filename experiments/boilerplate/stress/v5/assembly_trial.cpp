@@ -1,3 +1,4 @@
+#include "assembly_build.h"
 #include "assembly_emit.h"
 #include "dependency_search.h"
 #include "package_record.h"
@@ -70,41 +71,6 @@ Json check_hash_contract(const fs::path &pkg, const Json &manifest,
   }
   throw std::runtime_error(
       "No reviewed measurement with the requested role, unit and cardinality");
-}
-
-struct Build {
-  fs::path dir;
-  Args modules, objects;
-
-  ProcessResult compile_unit(const std::string &source,
-                             const std::string &object) const {
-    Args command{"c++", "-std=c++17", "-fPIC", "-Ibricks"};
-    Args pkg{"pkg-config", "--cflags"};
-    pkg.insert(pkg.end(), modules.begin(), modules.end());
-    std::istringstream flags(run(pkg));
-    for (std::string flag; flags >> flag;)
-      command.push_back(flag);
-    command.insert(command.end(), {"-c", source, "-o", object});
-    return Process(command, dir).finish(after_ms(60000));
-  }
-
-  ProcessResult link(const std::string &binary, const Args &parts,
-                     bool omit_hash = false) const {
-    Args command{"c++", "-o", binary}, pkg{"pkg-config", "--libs"};
-    command.insert(command.end(), parts.begin(), parts.end());
-    for (const auto &module : modules)
-      if (!omit_hash || module != "libxxhash")
-        pkg.push_back(module);
-    std::istringstream flags(run(pkg));
-    for (std::string flag; flags >> flag;)
-      command.push_back(flag);
-    return Process(command, dir).finish(after_ms(60000));
-  }
-};
-
-void compiler_check(const fs::path &log, const ProcessResult &result) {
-  save(log, result.out + result.err);
-  check(result.exit_code == 0, "Build failed. See " + log.string());
 }
 
 Json stage_source(const fs::path &pkg, const Json &manifest,
