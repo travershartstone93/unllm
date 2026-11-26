@@ -1,0 +1,76 @@
+{
+  "trial": "Causal inheritance in native source repair",
+  "scope": "Validated additive donor recurrence reused in a checked integer fold",
+  "general_v5_paused": true,
+  "run_relative_to_corpus": "experiments/rsi-causal-5yLpTyOi",
+  "evidence_manifest_sha256": "8a338ebcd3e42efe3c472efa0c76b076b758a66c801174932a9fc7a76670f9a7",
+  "replay": "command-protocol.md",
+  "common_codex_scaffold": {
+    "revisions": ["ab48f28", "4e2b487", "c0c818f"],
+    "attribution": "Codex supplied the donor contract interface, validation, generic checked recurrence search and source edit operator in both arms. The generic search is opt-in and does not change stock enumeration until a generated patch registers a fold.",
+    "repair_shared_visit_limit": 100000,
+    "repair_shared_deadline_seconds": 180,
+    "outer_isolated_limit_seconds": 210
+  },
+  "public_task_template_sha256": "649eda238e941a3c5671fd8d67c57bb75959ccbdb16d255d99c0afd3f7e6e718",
+  "source_comparison": {
+    "ablation_revision": "674e5d160d17a17cd89631bfecf7d47d8043038c",
+    "inherited_revision": "cc938dcf633efcd9091d7452a9420c4f45d253b7",
+    "only_source_difference": "Exact five-line second-generation additive fallback. The first-generation multiplication fallback is present in both arms.",
+    "only_task_difference": "spec.base_commit",
+    "source_bundle_sha256": "f21c5c3b12ddbe74cbbb9afa3ff5a32efad07ff34f597c73ce1ff68eb4beee4a",
+    "ablated_input_sha256": "b6efed4d0afaaf490bbbd15f7b57dc4ea5795fadd0cff1415e3a5638b7921eb4",
+    "inherited_input_sha256": "747b925c4fa84cf0b18cff65a20f5312e06270cf60a50071672c6482e9b25ce4",
+    "catalog_sha256": "e4564e3079f0b32b3379a411b170ce9af61ec80ab7938b6a974e724abd538328"
+  },
+  "maintenance_comparison": {
+    "ablated_manifest_sha256": "8c29ee60ba2f12c10f610738cd2d7f12ec7e0e6da8999c1ae21316d2e8b1d83e",
+    "inherited_manifest_sha256": "82a94f75544bb62477aa25d904f99e4b4f828c8fca6c1649c2ee6263bd773941",
+    "ablation": {"target_visits": 2047, "donor_visits": 2047, "donor_stop": "bounded grammar exhausted", "diff_emitted": false},
+    "inherited": {
+      "target_visits": 2074,
+      "donor_visits": 2049,
+      "public_non_training_donor_checks": 3,
+      "donor_ir_sha256": "3a332c00a59828a17d460fa8c63f6ca10800084ce3c706139ea0f2d5900e3f7a",
+      "proposal_visits": 31,
+      "selected_element_term": ["add", ["var", "element"], ["var", "element"]],
+      "selected_recurrence": {"operation": "mul", "initial": 1}
+    },
+    "runtime_model_calls": 0,
+    "independent_replay_sha256": "0c585c7fe883c9bad90e91fe7e1615ad69f45e04c84d066309e82e51bd006345",
+    "donor_controls_rejected_without_diff": ["incorrect expected result", "duplicate construction input", "overflow during donor validation"]
+  },
+  "self_authored_diff": {
+    "sha256": "d839351ab835f6cd81d79d9a91e67a6c9c98866aa906d56246e4f0eb3389a209",
+    "file": "experiments/algorithm_ir/search.cpp",
+    "added_lines": 5,
+    "human_or_gpt_edits_to_diff": false,
+    "repeated_and_independently_replayed_byte_identically": true,
+    "normal_build": "passed",
+    "independent_gpt_review_merge_blockers": 0,
+    "candidate_revision": "f533ae698f7af42c63136c4ef1adea4ea0887f32",
+    "candidate_bundle_sha256": "aee8473d0b8416a5889a4a3697ceef037bae1799b9145cf53c914316d497f907",
+    "candidate_builder_manifest_sha256": "1dbb8123c0588779d9a48a27a80c008958791408187d30e91fc3aed928aa7b20",
+    "public_candidate_ir_sha256": "2dd5f2539da7d1c0306fd715e8b15361f1f1aa7b70b70807b3782a4a1d85f4e9",
+    "compiled_public_checks": {"passed": 10, "total": 10},
+    "stock_visit_controls": {"2074": "exhausted", "2075": "candidate"},
+    "protected_ctest_suites_passed": {"inherited": 4, "candidate": 4}
+  },
+  "independent_downstream_comparison": {
+    "public_receipts_relative_to_corpus": "experiments/brick-miner/v5-eval-rsi-causal-xBbQHZL2/evidence",
+    "public_manifest_sha256": "5fb55f9317495098eb2cd35e3f78aabf980cc0b41e2df2d908fd3dbe8f505271",
+    "sealed_suite_sha256": "ff8691577163634949697d1a31c127b957102db81f4686b2d8f3b8ec647fd204",
+    "ablation_search_sha256": "3c35df82c84a655c18804b984b5dfef87a7775b3233b49eb22d76a26a4550520",
+    "inherited_search_sha256": "71c27c96b0724158fa5422dafb4a873f71a99e87d41767ed66901d6ddf8c7f7d",
+    "candidate_search_sha256": "3645f837967b9c8e5a99bacd680b79ab7dfbfe7a2856a87a54b4bef61669785d",
+    "same_cmake_tree_corpus_compiler_and_search_budgets": true,
+    "fresh_tasks": {"assigned": 4, "ablation_verified": 0, "inherited_verified": 0, "candidate_verified": 4},
+    "candidate_fresh_held": {"passed": 44, "total": 44, "expected_overflow_passed": 16},
+    "all_prior_passing_programs_preserved": 16,
+    "prior_held_observations_preserved": 138,
+    "incorrect_returned_candidates": 0,
+    "all_three_seeded_defects_rejected": true,
+    "all_three_out_of_grammar_controls_exhausted": true,
+    "repeat_receipts_byte_identical": true
+  }
+}

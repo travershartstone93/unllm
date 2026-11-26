@@ -1,6 +1,6 @@
 # V5 implementation reconciliation
 
-General V5 implementation is paused for the recursive self-improvement trial. The V5 milestones and frozen evidence remain the reference for resumption. [First cycle](EXPERIMENT_LOG.md#first-bounded-self-improvement-cycle) · [Second cycle](EXPERIMENT_LOG.md#second-bounded-self-improvement-cycle)
+General V5 implementation remains paused. The recursive self-improvement trial established a causal inherited gain in the bounded donor-gated source repair route. The V5 milestones and frozen evidence remain the reference for resumption. [First cycle](EXPERIMENT_LOG.md#first-bounded-self-improvement-cycle) · [Second cycle](EXPERIMENT_LOG.md#second-bounded-self-improvement-cycle) · [Causal trial](EXPERIMENT_LOG.md#causal-inheritance-in-native-source-repair)
 
 V5 governs both checkouts. The old grounded plan supplies regressions, discovered defects and replayable experiments. The last report-specific unit ended at `22ea5a8`. B63 remains the production setting. B64 remains an isolated experiment because the repeated-rank candidate fails a positive selected-field projection control. All 51 prior successes in the paired replay kept their executable hashes. The improvement from 51/66 to 58/66 does not override the failed control. [B64 protocol and results](EXPERIMENT_LOG.md#b64--replaying-competing-ranking-citations)
 
