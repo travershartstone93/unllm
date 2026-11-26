@@ -149,9 +149,10 @@ std::string sibling_command(const Json &branch, const Json &selector,
     if (command.empty() || !arity_test(operands.at(1 - i), argc))
       continue;
     const auto exit = find_node(parts.at(1), [&](const Json &node) {
-      return node["kind"].text() == "ReturnStmt" && node["inner"].size() == 1 &&
-             node["inner"].at(0)["kind"].text() == "CallExpr" &&
-             calls(node["inner"].at(0), command);
+      if (node["kind"].text() != "ReturnStmt" || node["inner"].size() != 1)
+        return false;
+      const auto returned = transparent(node["inner"].at(0));
+      return returned["kind"].text() == "CallExpr" && calls(returned, command);
     });
     if (!exit.null())
       return command;
