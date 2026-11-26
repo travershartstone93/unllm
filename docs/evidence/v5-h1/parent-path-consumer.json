@@ -1,0 +1,215 @@
+{
+  "scope": "Main-authored typed transfer on local Linux. Read ZIP regular names, compute lexical parents, retain first occurrence, write JSON.",
+  "run": "v5-parent-transfer-QCn3p5ZQ",
+  "parent": "d15aee96917ff440f58f76270e3ca48575268dcfcf2bce951805c865aae3af63",
+  "overlays": {
+    "zip": "11f2a41c685f544bc51456a0dde1ed8eaa2fb33d0d1ac70a30fc071e07bb09fc",
+    "parent_paths": "0d5cb7d509b3f76eb4886a6a36e743b027746fc4e8ae0e50e2e9536f98b569d2"
+  },
+  "overlay_pins_checked": {
+    "zip": 17,
+    "parent_paths": 15
+  },
+  "exact_selected_parent": {
+    "logical_id": "c7cfed4723fcb315885676dcf2f4cc0a5cfd4e59b897eb3bb6c62c1e56e8883b",
+    "component_id": "x29",
+    "binding_id": "parent_paths",
+    "inport": "strings",
+    "outport": "strings",
+    "binding_sha256": "6c45c1ff8cf583179549930300ba93e7a03542166506cbd49eabadc157bedb13",
+    "effect": "parent_paths",
+    "callable": "bricks::parent",
+    "header": "path_ops.hpp",
+    "header_sha256": "2e094684f4a73d1f97e8fe6f98ebe82037107ededc32bca91f17f6420cdffee6",
+    "contract_sha256": "142797262914fdef4bd8125516fcfe392385e1a0c213add83f5c2e86dc31ced9",
+    "qualification": "ordinary-emission-tested"
+  },
+  "goal": {
+    "operations": [
+      {
+        "outcome": "archive_files",
+        "parameters": {}
+      },
+      {
+        "outcome": "parent_paths",
+        "parameters": {}
+      },
+      {
+        "outcome": "unique_lines",
+        "parameters": {}
+      }
+    ],
+    "uncovered": []
+  },
+  "fixture_file_sha256": "83d4caf2a6206dd2b025a023428ed98b90e3fd2394dc956f378de892813e5afa",
+  "outputs": [
+    {
+      "id": "mixed",
+      "state": null,
+      "expected": [
+        "",
+        ".",
+        "/",
+        "tree/../raw",
+        "dir"
+      ],
+      "actual": [
+        "",
+        ".",
+        "/",
+        "tree/../raw",
+        "dir"
+      ],
+      "passed": true
+    },
+    {
+      "id": "mixed",
+      "state": null,
+      "expected": [
+        "",
+        ".",
+        "/",
+        "tree/../raw",
+        "dir"
+      ],
+      "actual": [
+        "",
+        ".",
+        "/",
+        "tree/../raw",
+        "dir"
+      ],
+      "passed": true
+    },
+    {
+      "id": "bare-only",
+      "state": null,
+      "expected": [
+        ""
+      ],
+      "actual": [
+        "",
+        "a"
+      ],
+      "passed": false
+    },
+    {
+      "id": "bare-only",
+      "state": null,
+      "expected": [
+        ""
+      ],
+      "actual": [
+        "",
+        "a"
+      ],
+      "passed": false
+    },
+    {
+      "id": "relative",
+      "state": null,
+      "expected": [
+        ".",
+        "x/.",
+        "x/..",
+        "x"
+      ],
+      "actual": [
+        ".",
+        "x/.",
+        "x/..",
+        "x"
+      ],
+      "passed": true
+    },
+    {
+      "id": "relative",
+      "state": null,
+      "expected": [
+        ".",
+        "x/.",
+        "x/..",
+        "x"
+      ],
+      "actual": [
+        ".",
+        "x/.",
+        "x/..",
+        "x"
+      ],
+      "passed": true
+    },
+    {
+      "id": "empty-archive",
+      "state": null,
+      "expected": [],
+      "actual": [],
+      "passed": true
+    },
+    {
+      "id": "empty-archive",
+      "state": null,
+      "expected": [],
+      "actual": [],
+      "passed": true
+    },
+    {
+      "id": "directories-only",
+      "state": null,
+      "expected": [],
+      "actual": [],
+      "passed": true
+    },
+    {
+      "id": "directories-only",
+      "state": null,
+      "expected": [],
+      "actual": [],
+      "passed": true
+    }
+  ],
+  "matches_frozen_expected": 8,
+  "executions": 10,
+  "failure_analysis": {
+    "fixture_sha256": "2cafad584390bedbccdd6f95bb44cd2ba7901a75e94014564b4421e4231474cd",
+    "stored_last_name_bytes": "615c62",
+    "reader_last_name_bytes": "612f62",
+    "archive_reader_only": [
+      "x",
+      ".hidden",
+      "x",
+      "a/b"
+    ],
+    "direct_text_parent_and_dedup": [
+      ""
+    ],
+    "narrow_scope": "The same literal backslash is ordinary filename text for the POSIX parent operation. The ZIP reader exposed a slash on this archive. Explicit input conventions of historical H058/H070 use forward slashes."
+  },
+  "controls": {
+    "after_removal": "Removing either exact binding suppressed the complete program. Substituting basenames with the parent removed compiled and ran.",
+    "sibling_output": [
+      "x",
+      ".hidden",
+      "b"
+    ],
+    "bad_archive": "Both existing and absent destination states preserved on exit 1.",
+    "historical_top_level": {
+      "input": "report.csv",
+      "observed": [
+        ""
+      ],
+      "required": [
+        "."
+      ],
+      "full_requests_rerun": false
+    }
+  },
+  "binary_sha256": {
+    "program": "cc47b695769e9ae924e4265174fc19a3449ac307ee94271f8e9c854a67a9f8d4",
+    "sibling": "bd09ff9c635077299c21b29294e64c4b56864815b32d8a53d7d7f7493845b5ae",
+    "make-fixture": "9ce1507e4885aba24fdc95f8350ef12e4aba74d240c82ee91c68ac2aee13b69d",
+    "direct-build/program": "bdd408e19f5af9d8d1b8b018a33067a19bfee674f74da18800f2fda6be60df9d",
+    "reader-build/program": "08d9eacd07e5e2e0b65fb9a6c5827a7642001943084294726bf67d54b0497ef4"
+  },
+  "active": false
+}
