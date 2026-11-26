@@ -94,7 +94,8 @@ refine_search_composition(const Json &goal, const std::filesystem::path &repo,
     evidence.set("outcome", Json::string(why));
     return {};
   };
-  const auto baseline = algorithm::synthesize_bounded(goal, 100000, deadline);
+  constexpr std::size_t visit_limit = 100000;
+  const auto baseline = algorithm::synthesize_bounded(goal, visit_limit, deadline);
   evidence.set("baseline_status", baseline["status"]);
   evidence.set("baseline_visits", baseline["candidates"]);
   if (baseline["status"].text() != "exhausted" ||
@@ -108,14 +109,19 @@ refine_search_composition(const Json &goal, const std::filesystem::path &repo,
   evidence.set("trace_fragments", Json::number(fragments.size()));
   if (fragments.empty() || fragments.size() > 32)
     return stop("no_bounded_element_fragment_shortlist");
-  const auto proposal = algorithm::synthesize_with_fragments(
-      goal, [&](const Json &) {
+  const auto remaining = visit_limit -
+                         static_cast<std::size_t>(baseline["candidates"].integer());
+  const auto proposal = algorithm::synthesize_fragments_bounded(
+      goal, remaining, deadline, [&](const Json &) {
         std::vector<Json> shortlist;
         for (const auto &item : fragments)
           shortlist.push_back(item.second);
         return shortlist;
       });
   evidence.set("composition_visits", proposal["candidates"]);
+  evidence.set("composition_budget_remaining", Json::number(remaining));
+  if (proposal["reason"].text() == "search budget reached")
+    return stop("shared_repair_search_budget_exhausted");
   if (proposal["status"].text() != "candidate" ||
       proposal["method"].text() != "fragment_search")
     return stop("trace_fragments_did_not_compose");

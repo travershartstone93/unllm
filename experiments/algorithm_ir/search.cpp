@@ -386,6 +386,12 @@ Json synthesize_bounded(const Json &contract, std::size_t visits,
   const SearchLimit limit{visits, deadline};
   return search_contract(contract, {}, {}, {}, &limit);
 }
+Json synthesize_fragments_bounded(const Json &contract, std::size_t visits,
+                                  std::chrono::steady_clock::time_point deadline,
+                                  const FragmentSource &source) {
+  const SearchLimit limit{visits, deadline};
+  return search_contract(contract, {}, source, {}, &limit);
+}
 Json synthesize_with_fragments(const Json &contract,
                                const FragmentSource &source,
                                const std::vector<std::string> &operations) {
