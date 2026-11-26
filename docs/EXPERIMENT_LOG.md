@@ -966,3 +966,7 @@ The candidate compared both source occurrences of a repeated rank description ag
 ### V5 H0 and repository-wide C++ transition
 
 The four-part H0 lookup baseline reproduced its non-timing results after the source cutover. The independently sealed oracle rejected 8/8 seeded mutants across two application families. Its references passed 76/76 checks twice. Generated application yield on this set remains unmeasured. The 100 historical requests retain their development designation. The migration replayed 500 frozen fixture verdicts, and the native SQLite oracle independently reproduced all 500 expected outputs. The staged two-provider package was read back from the main checkout and its manifest verified. Production still uses the original 127-card generation. [Implementation and receipt inventory](V5_RECONCILIATION.md) · [C++ source transition](CPP_SOURCE_TRANSITION.md)
+
+### V5 H1 staged contract lookup
+
+Two fixed typed requests used the pinned compact SQLite projection and the ordinary C++ planner. Both selected transforms passed new transfer inputs. Two controls requesting unknown concurrency evidence stopped with a gap before compilation. Pin, stale-projection, stale-header and incompatible binding controls were rejected. The five repeated lookups used the same 49,152-byte database and produced identical candidate lists. Production activation and unrestricted English interpretation were outside this experiment. [Protocol, limits and receipt](V5_RECONCILIATION.md#h1-consumer-result)

@@ -26,7 +26,21 @@ V5 governs both checkouts. The old grounded plan supplies regressions, discovere
 
 ## Current development sequence
 
-1. **H0/H1.** Keep the report baseline isolated. Exercise staged compact lookup from the main project with typed ports, a required evidence-backed property, a missing-property control and a mismatched generation. Reuse the miner's schemas and existing planner/emitters.
+1. **H0/H1.** Keep the report baseline isolated. The first transfer below exercises staged compact lookup from the main project with typed ports, a required evidence-backed property, a missing-property control and a mismatched generation. Reuse the miner's schemas and existing planner/emitters.
 2. **H1, Track A.** The miner owns the approved registry-to-job pilot, scheduler recovery, broader qualification, and the H1a/H1b enrichment ledger. Main verifies the contract-to-provider join and independent transfer. Production activation needs its own review.
 3. **H5a/H5b foundation, Track B.** Freeze the general goal validator and guided decision interface on development families. Compare formal input, assisted interpretation and unaided fresh English separately. Track D shares the goal interface for future project revisions. Track E owns held-out scoring and oracle negatives.
 4. Advance H2/H3 on the qualified pilot only after their prerequisites. No I1–I5 checkpoint is claimed by this reconciliation. [Milestone schedule and exit gates](UNLLM_MASTER_PLAN_V5.md#8-implementation-milestones-and-exit-criteria)
+
+### H1 consumer result
+
+The main checkout queried the private package by structural ports and a required observed property, mapped the result to an existing planner provider, retained the ordinary connecting providers and ran the native planner and emitter. Both fixed typed requests produced C++ programs. Both passed new transfer inputs in a network-isolated sandbox. One test changed the TSV column from the miner's column zero to column one. Requiring evidence of concurrency, which both providers recorded as unknown, yielded zero candidates and a planner gap in both cases. A wrong manifest, a stale SQLite file and a test bundle with an inconsistent brick identity were all rejected. A private header mutation failed the bundle checksum before compilation. Both deterministic rebuilds retained their binary hashes. This arm supplies the desired transformation and tests lookup, binding, emission and behavior. It does not measure goal discovery from English or discrimination between multiple qualified providers with the same ports.
+
+Replay with the pinned paths from the inventory above. Use a fresh external directory for the output.
+
+```sh
+cmake --build build --target v5-contract-transfer
+pkg="$CORPUS_ROOT/experiments/brick-miner/v5-native-XXPmNh3A/stage/package"
+build/native/v5-contract-transfer "$pkg" 337370db2fdc2635a11d7b0b1439e63c1031e4cd0a9c6e1e656fd1f9de03bf5c "$CORPUS_ROOT/experiments/h1-consumer-replay"
+```
+
+The raw consumer receipt is `v5-h1-consumer-VFH60A4q`. Five separate process invocations against the warm filesystem cache returned byte-identical candidate lists in 14–18 ms with peak RSS below 25 MiB. The pilot rehashes its projection on each invocation and caps the number of candidates at eight. These two projected providers do not establish scaling. Next, evaluate same-port behaviorally distinct alternatives and multiple prerequisites in the staged H1 pilot. [Consumer](../experiments/boilerplate/stress/v5/contract_lookup.cpp) · [Transfer controls](../experiments/boilerplate/stress/v5/contract_transfer.cpp)
