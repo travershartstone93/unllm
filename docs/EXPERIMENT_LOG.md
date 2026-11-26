@@ -1096,3 +1096,7 @@ An owned worker killed after one saved object resumed in a new process and compi
 ### V5 H3a cooperative cancellation
 
 SIGTERM interrupted a live GCC driver and frontend. The worker reaped both, discarded the seeded incomplete object, and saved the cancelled checkpoint with both attempts charged. Resume reused one object and compiled four, producing the clean build while preserving the accepted executable, manifest and test note. [Results and replay](V5_RECONCILIATION.md#h3a-cooperative-cancellation-during-compilation)
+
+### V5 H3a repeated compiler failure guard
+
+Two workers encountered the same pinned compiler error. The second failure blocked the job with three of eight attempts spent and the diagnostic intact. A third worker refused it with GCC absent from PATH. A separate two-attempt job reported exhaustion after one failure. The accepted executable, manifest and test note remained byte-identical. [Results and replay](V5_RECONCILIATION.md#h3a-repeated-compiler-failure-guard)

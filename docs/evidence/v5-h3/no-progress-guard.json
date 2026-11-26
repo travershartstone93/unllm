@@ -1,0 +1,46 @@
+{
+  "milestone": "V5 H3a",
+  "slice": "Job-local no-progress guard for repeated compiler diagnostics",
+  "implementation": "35ba4f346ed550f33d1b371977d2d501e8eb4745",
+  "run_relative_to_corpus": "experiments/v5-h3a-no-progress-XDl1lf69",
+  "reference_h3_receipt_sha256": "54511af20200c16eb37fa1d748d5b597d1c57223fa47a4d31208142b8a525a38",
+  "trial_executable_sha256": "048725bce6ca908da784562df0073654a8f84ea3e39276728724fd7840f9b6dd",
+  "evidence_indexes": {
+    "files": {
+      "name": "evidence.sha256",
+      "sha256": "a6bd24e8e4948e73d4cafe8f54a44e5d567e28810ceadda96c91fc8bed985628"
+    },
+    "binaries": {
+      "name": "binaries.sha256",
+      "sha256": "3016b7e974cad4ce01a533733604ca8f89d3dd3ffabd7a5da6dd56439edbae68"
+    }
+  },
+  "results": {
+    "same_failure_observed_across_workers": 2,
+    "compiled_before_failure": 1,
+    "attempts_spent_at_block": 3,
+    "attempt_limit": 8,
+    "blocked_reopen_refused_with_gcc_absent": true,
+    "short_budget_exhausted_at": 2,
+    "failed_jobs_reached_verification": 0,
+    "accepted_and_user_note_preserved": true,
+    "repeated_checkpoint_and_receipt_identical": true,
+    "targeted_regressions_passed": 7,
+    "protected_resume_reproduced": true,
+    "protected_cancel_reproduced": true,
+    "protected_incremental_reproduced": true
+  },
+  "observations": {
+    "accepted_and_user_notes_preserved": true,
+    "blocked_attempts": 3,
+    "blocked_resume_exit": 5,
+    "budget_control_attempts": 2,
+    "compile_attempt_limit": 8,
+    "consecutive": 2,
+    "diagnostic_sha256": "9cddca00c4db6991c17e7f92e2e80a75ffaeeebc7a08ba01dd01c03f3eca36ae",
+    "failure_key_sha256": "2f19e05350904bd42c90728519bbd82cc8d553dbc175a86b4966a7e3b0616ae0",
+    "first_failure_attempts": 2
+  },
+  "protocol": "Stage a deterministic GCC assertion in the pinned fixture. Store its diagnostic and an input-bound key after the first failure. Reuse the completed object on restart and stop on the second identical failure. Reopen with GCC absent from PATH to confirm terminal admission is refused before toolchain probing.",
+  "scope": "This guard tracks consecutive identical direct compiler exits on one pinned job. Cancellation, deadlines and separate jobs retain their own handling."
+}

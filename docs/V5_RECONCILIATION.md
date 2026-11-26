@@ -29,7 +29,7 @@ V5 governs both checkouts. The old grounded plan supplies regressions, discovere
 1. **H0/H1.** Keep the report baseline isolated. The first transfer below exercises staged compact lookup from the main project with typed ports, a required evidence-backed property, a missing-property control and a mismatched generation. Reuse the miner's schemas and existing planner/emitters.
 2. **H1, Track A.** The miner owns the approved registry-to-job pilot, scheduler recovery, broader qualification, and the H1a/H1b enrichment ledger. Main verifies the contract-to-provider join and independent transfer. Production activation needs its own review.
 3. **H5a/H5b foundation, Track B.** Freeze the general goal validator and guided decision interface on development families. Compare formal input, assisted interpretation and unaided fresh English separately. Track D shares the goal interface for future project revisions. Track E owns held-out scoring and oracle negatives.
-4. H3a cancelled a live GCC compile, kept its charged attempt, and resumed to the clean build. Next, exercise the no-progress guard on a deterministic compile failure that recurs across resumes. Persist the diagnostic and spent attempts and verify that the guard stops the job while preserving the accepted generation. [Cancellation result](#h3a-cooperative-cancellation-during-compilation) · [V5 exit gates](UNLLM_MASTER_PLAN_V5.md#8-implementation-milestones-and-exit-criteria)
+4. H3a now stops a job when the same pinned compiler failure recurs across resumes. Next, exercise an actual compiler deadline and verify the worker stops its owned compiler, retains the charged attempt, and reports a timeout separately from a repeated diagnostic. Then resume within the original budget and compare with a clean build. [No-progress result](#h3a-repeated-compiler-failure-guard) · [V5 exit gates](UNLLM_MASTER_PLAN_V5.md#8-implementation-milestones-and-exit-criteria)
 
 ### H1 consumer result
 
@@ -597,4 +597,23 @@ pin=54511af20200c16eb37fa1d748d5b597d1c57223fa47a4d31208142b8a525a38
 cmake --build build --target v5-resume-trial
 run=$(mktemp -d "$exp/h3a-cancel-replay-XXXXXXXX")
 build/native/v5-resume-trial --cancel-trial "$origin" "$pin" "$run/trial"
+```
+
+### H3a repeated compiler failure guard
+
+The checkpoint keeps a failure key built from the pinned request, object, input digest, compiler exit status and diagnostic digest. It also keeps the diagnostic excerpt and a consecutive count. Reusing an existing validated object preserves the count. Recording new verified work resets it. The failure limit is part of the pinned job rules. The guard applies to direct compiler exits with code 1 and a diagnostic. It blocks only the current job.
+
+The fixture adds a deterministic C++ assertion to a staged header. The first worker completed one object, failed on the next unit and recorded the diagnostic. A new process reused the completed object and reproduced the same failure. The guard blocked the build with three of eight attempts spent. A third process returned the blocked status with GCC absent from PATH and left the checkpoint byte-identical. The two-attempt control exhausted its budget after one failure and retained that first diagnostic.
+
+Neither failed job reached verification. The accepted executable, manifest and test note kept their bytes. A clean repeat reproduced the diagnostics and checkpoints. Seven targeted regressions passed, and the prior interruption, cancellation and incremental rebuild receipts reproduced. The tested no-progress case is a repeated compilation failure on the pinned Linux GCC fixture. Deadline recovery is the next control. [Results and evidence pins](evidence/v5-h3/no-progress-guard.json)
+
+Replay from the checkout using the frozen H3 settings input.
+
+```sh
+exp="$CORPUS_ROOT/experiments"
+origin="$exp/v5-h3-settings-p5RjAMRo/first"
+pin=54511af20200c16eb37fa1d748d5b597d1c57223fa47a4d31208142b8a525a38
+cmake --build build --target v5-resume-trial
+run=$(mktemp -d "$exp/h3a-no-progress-replay-XXXXXXXX")
+build/native/v5-resume-trial --no-progress-trial "$origin" "$pin" "$run/trial"
 ```
