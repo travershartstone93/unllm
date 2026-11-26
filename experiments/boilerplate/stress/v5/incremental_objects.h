@@ -13,6 +13,7 @@ struct ObjectUnit {
 struct ObjectBuildFailure : std::runtime_error {
   using std::runtime_error::runtime_error;
 };
+using CompileRunner = std::function<ProcessResult(Args, const fs::path &)>;
 
 inline std::set<std::string> dependency_paths(const std::string &depfile,
                                               const std::string &target) {
@@ -88,11 +89,11 @@ struct PriorObjects {
   Json manifest;
 };
 
-inline Json
-materialize_object(const Build &build, const ObjectUnit &unit,
-                   const Json &environment, const PriorObjects &prior,
-                   Json &action,
-                   const std::function<void()> &before_compile = {}) {
+inline Json materialize_object(const Build &build, const ObjectUnit &unit,
+                               const Json &environment,
+                               const PriorObjects &prior, Json &action,
+                               const std::function<void()> &before_compile = {},
+                               const CompileRunner &run_compiler = {}) {
   auto command = build.compiler_command(unit.flags);
   const auto input = scan_inputs(build, unit, environment, command);
   const auto key = digest(input);
@@ -127,11 +128,19 @@ materialize_object(const Build &build, const ObjectUnit &unit,
   }
 
   const auto depfile = unit.object + ".d";
+  const auto pending = unit.object + ".pending";
   command.insert(command.end(), {"-MD", "-MF", depfile, "-MT", unit.object,
-                                 "-c", unit.source, "-o", unit.object});
+                                 "-c", unit.source, "-o", pending});
   if (before_compile)
     before_compile();
-  const auto result = Process(command, build.dir).finish(after_ms(60000));
+  ProcessResult result;
+  try {
+    result = run_compiler ? run_compiler(std::move(command), build.dir)
+                          : Process(command, build.dir).finish(after_ms(60000));
+  } catch (const ProcessCancelled &) {
+    fs::remove(build.dir / pending);
+    throw;
+  }
   save(build.dir / (unit.object + ".compile.log"), result.out + result.err);
   if (result.exit_code != 0)
     throw ObjectBuildFailure(result.err);
@@ -140,7 +149,9 @@ materialize_object(const Build &build, const ObjectUnit &unit,
   check(canonical(dependency_digests(build.dir, paths)) ==
             canonical(input["dependencies"]),
         "Compiler inputs changed between scan and compilation");
-  entry.set("object_sha256", Json::string(sha256(read_file(object))));
+  entry.set("object_sha256",
+            Json::string(sha256(read_file(build.dir / pending))));
+  fs::rename(build.dir / pending, object);
   action.set("action", Json::string("compiled"));
   action.set("reason", Json::string(reason));
   return entry;

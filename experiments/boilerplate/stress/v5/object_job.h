@@ -56,7 +56,8 @@ public:
       check(state["version"].integer() == 1 &&
                 canonical(state["request"]) == canonical(request),
             "Checkpoint inputs or rules are incompatible");
-      check(state["status"].text() == "running",
+      const auto status = state["status"].text();
+      check(status == "running" || status == "cancelled",
             "Job checkpoint is not resumable");
       const auto spent = state["attempts_spent"].integer(-1);
       const auto verifies = state["verification_attempts"].integer(-1);
@@ -65,10 +66,21 @@ public:
                 state["objects"].size() <= static_cast<std::size_t>(spent) &&
                 verifies >= 0 && verifies <= 2,
             "Invalid checkpoint counters");
+      if (status == "cancelled") {
+        state.set("status", Json::string("running"));
+        persist();
+      }
     }
   }
 
   PriorObjects prior() const { return {directory / "staged", state}; }
+
+  void cancel() {
+    state.set("cancelled_object", state["active_object"]);
+    state.set("active_object", Json());
+    state.set("status", Json::string("cancelled"));
+    persist();
+  }
 
   void reserve(const std::string &object) {
     const auto spent = state["attempts_spent"].integer();

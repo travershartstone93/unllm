@@ -13,6 +13,10 @@ struct ProcessResult {
   int exit_code;
   std::string out, err;
 };
+struct ProcessCancelled : std::runtime_error {
+  using std::runtime_error::runtime_error;
+};
+
 class Process {
 public:
   explicit Process(const std::vector<std::string> &argv,
@@ -23,7 +27,7 @@ public:
   Process &operator=(const Process &) = delete;
   void write(const std::string &data, Deadline deadline);
   std::string line(Deadline deadline);
-  ProcessResult finish(Deadline deadline);
+  ProcessResult finish(Deadline deadline, bool (*cancelled)() = nullptr);
   void reset_output_budget();
   const std::string &errors() const { return errors_; }
   pid_t pid() const { return child_; }
@@ -34,7 +38,7 @@ private:
   int input_ = -1, output_ = -1, error_ = -1;
   std::size_t limit_, received_ = 0;
   std::string pending_, errors_;
-  void pump(Deadline deadline, bool writable = false);
+  void pump(Deadline deadline, bool writable = false, int poll_limit_ms = 1000);
   void drain(int &fd, std::string &into);
 };
 } // namespace unllm::native

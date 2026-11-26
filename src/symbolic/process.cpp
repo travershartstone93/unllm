@@ -123,7 +123,7 @@ void Process::reset_output_budget() {
   errors_.clear();
   received_ = pending_.size();
 }
-void Process::pump(Deadline deadline, bool writable) {
+void Process::pump(Deadline deadline, bool writable, int poll_limit_ms) {
   auto remain = std::chrono::duration_cast<std::chrono::milliseconds>(
                     deadline - std::chrono::steady_clock::now())
                     .count();
@@ -134,7 +134,7 @@ void Process::pump(Deadline deadline, bool writable) {
   pollfd fds[] = {{output_, POLLIN, 0},
                   {error_, POLLIN, 0},
                   {writable ? input_ : -1, POLLOUT, 0}};
-  int ready = poll(fds, 3, int(std::min<int64_t>(remain, 1000)));
+  int ready = poll(fds, 3, int(std::min<int64_t>(remain, poll_limit_ms)));
   if (ready < 0 && errno != EINTR) {
     stop();
     throw std::runtime_error("Child poll failed");
@@ -184,12 +184,30 @@ std::string Process::line(Deadline deadline) {
     pump(deadline);
   }
 }
-ProcessResult Process::finish(Deadline deadline) {
+ProcessResult Process::finish(Deadline deadline, bool (*cancelled)()) {
+  if (child_ <= 0)
+    throw std::runtime_error("Child process is no longer running");
+  auto check_cancel = [&] {
+    if (cancelled && cancelled()) {
+      stop();
+      throw ProcessCancelled("Child process cancelled");
+    }
+  };
   close_fd(input_);
-  while (output_ >= 0 || error_ >= 0)
-    pump(deadline);
+  while (output_ >= 0 || error_ >= 0) {
+    check_cancel();
+    pump(deadline, false, cancelled ? 25 : 1000);
+  }
   int status = 0;
-  while (waitpid(child_, &status, WNOHANG) == 0) {
+  while (true) {
+    check_cancel();
+    const auto waited = waitpid(child_, &status, WNOHANG);
+    if (waited == child_)
+      break;
+    if (waited < 0 && errno != EINTR) {
+      child_ = -1;
+      throw std::runtime_error("Cannot reap child process");
+    }
     if (std::chrono::steady_clock::now() >= deadline) {
       stop();
       throw ResourceLimit("Child exit deadline exceeded");

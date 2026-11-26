@@ -2,11 +2,74 @@
 #include "object_job.h"
 #include <charconv>
 #include <csignal>
+#include <fstream>
 #include <iostream>
+#include <sys/prctl.h>
+#include <sys/stat.h>
+#include <sys/wait.h>
+#include <thread>
 
 namespace {
 using namespace v5;
 using namespace v5::incremental_fixture;
+
+volatile std::sig_atomic_t cancellation_signal = 0;
+
+void signal_cancellation(int) { cancellation_signal = 1; }
+bool cancelled() { return cancellation_signal != 0; }
+
+void check_cancellation() {
+  if (cancelled())
+    throw ProcessCancelled("Build job cancelled");
+}
+
+void install_cancellation() {
+  struct sigaction handler{};
+  handler.sa_handler = signal_cancellation;
+  sigemptyset(&handler.sa_mask);
+  check(sigaction(SIGTERM, &handler, nullptr) == 0 &&
+            sigaction(SIGINT, &handler, nullptr) == 0 &&
+            prctl(PR_SET_CHILD_SUBREAPER, 1L, 0L, 0L, 0L) == 0,
+        "Cannot install worker cancellation");
+}
+
+void reap_compiler_children() {
+  // Process terminates the compiler group and reaps its leader. The worker
+  // owns any reparented frontends or assemblers as a Linux subreaper.
+  const auto deadline = after_ms(3000);
+  while (std::chrono::steady_clock::now() < deadline) {
+    const auto pid = waitpid(-1, nullptr, WNOHANG);
+    if (pid < 0 && errno == ECHILD)
+      return;
+    check(pid >= 0 || errno == EINTR, "Cannot reap compiler subprocesses");
+    if (pid == 0)
+      std::this_thread::sleep_for(std::chrono::milliseconds(5));
+  }
+  throw std::runtime_error("Compiler subprocesses did not stop");
+}
+
+constexpr char gate_name[] = "cancellation-gate.hpp";
+
+ProcessResult compile_with_cancellation(Args args, const fs::path &directory,
+                                        bool hold_frontend) {
+  if (hold_frontend) {
+    check(::mkfifo((directory / gate_name).c_str(), 0600) == 0,
+          "Cannot create compiler fixture gate");
+    args.insert(args.end(), {"-include", gate_name});
+  }
+  try {
+    Process compiler(args, directory);
+    if (hold_frontend)
+      std::cout << "compiler " << compiler.pid() << '\n' << std::flush;
+    auto result = compiler.finish(after_ms(60000), cancelled);
+    check(!hold_frontend, "Compiler passed the cancellation fixture gate");
+    return result;
+  } catch (...) {
+    if (hold_frontend)
+      fs::remove(directory / gate_name);
+    throw;
+  }
+}
 
 struct Launch {
   fs::path origin, rules, executable;
@@ -70,29 +133,47 @@ void worker(const Launch &launch, const fs::path &job_dir, int limit,
   auto request = job_request(launch, project, build, rule_bytes, limit);
   ObjectJob job(job_dir, request, checkpoint_pin);
   auto actions = Json::object();
-  for (const auto &unit : project.units) {
-    auto action = Json::object();
-    const auto record = materialize_object(build, unit, project.environment,
-                                           job.prior(), action, [&] {
-                                             job.reserve(unit.object);
-                                             if (pause == "reserved")
-                                               pause_for_parent(pause);
-                                           });
-    check(record["inputs_sha256"].text() ==
+  try {
+    for (const auto &unit : project.units) {
+      check_cancellation();
+      auto action = Json::object();
+      const auto record = materialize_object(
+          build, unit, project.environment, job.prior(), action,
+          [&] {
+            check_cancellation();
+            job.reserve(unit.object);
+            if (pause == "reserved")
+              pause_for_parent(pause);
+          },
+          [&](Args args, const fs::path &directory) {
+            return compile_with_cancellation(std::move(args), directory,
+                                             pause == "active-compile" &&
+                                                 unit.object == "step_1.o");
+          });
+      check(
+          record["inputs_sha256"].text() ==
               request["units"].at(build.objects.size())["inputs_sha256"].text(),
           "Job inputs changed while building");
-    actions.set(unit.source, action);
-    build.objects.push_back(unit.object);
-    job.complete(unit.object, record);
-    if (pause == "completed")
+      actions.set(unit.source, action);
+      build.objects.push_back(unit.object);
+      job.complete(unit.object, record);
+      if (pause == "completed")
+        pause_for_parent(pause);
+    }
+    check_cancellation();
+    const auto candidate = job.start_verification();
+    finish_generation(project, build, candidate, job.snapshot()["objects"],
+                      actions);
+    if (pause == "before-publish")
       pause_for_parent(pause);
+    check_cancellation();
+    job.verified(candidate);
+  } catch (const ProcessCancelled &) {
+    reap_compiler_children();
+    flush_job_path(staged, true);
+    job.cancel();
+    throw;
   }
-  const auto candidate = job.start_verification();
-  finish_generation(project, build, candidate, job.snapshot()["objects"],
-                    actions);
-  if (pause == "before-publish")
-    pause_for_parent(pause);
-  job.verified(candidate);
 }
 
 Args command(const Launch &launch, const fs::path &job, int limit,
@@ -268,6 +349,141 @@ Json run_trial(const Launch &launch, const fs::path &work) {
   receipt.set("accepted_and_user_sources_preserved", Json::boolean(true));
   return receipt;
 }
+struct FrontendGate {
+  int writer = -1;
+  pid_t frontend = -1;
+  ~FrontendGate() {
+    if (writer >= 0)
+      ::close(writer);
+  }
+};
+
+pid_t compiler_pid(const std::string &line) {
+  constexpr std::string_view prefix = "compiler ";
+  pid_t compiler = 0;
+  check(line.starts_with(prefix), "Missing owned compiler notification");
+  const auto [end, error] = std::from_chars(
+      line.data() + prefix.size(), line.data() + line.size(), compiler);
+  check(error == std::errc{} && end == line.data() + line.size() &&
+            compiler > 0 && getpgid(compiler) == compiler,
+        "Expected an owned compiler process group");
+  return compiler;
+}
+
+void hold_active_frontend(const fs::path &gate_path, pid_t compiler,
+                          const fs::path &expected_frontend,
+                          FrontendGate &gate) {
+  const auto id = std::to_string(compiler);
+  const auto children = "/proc/" + id + "/task/" + id + "/children";
+  const auto deadline = after_ms(5000);
+  while (std::chrono::steady_clock::now() < deadline) {
+    if (gate.writer < 0) {
+      // An open writer with no data keeps the real frontend waiting for input.
+      gate.writer =
+          ::open(gate_path.c_str(), O_WRONLY | O_NONBLOCK | O_CLOEXEC);
+      check(gate.writer >= 0 || errno == ENXIO, "Cannot hold compiler input");
+    }
+    if (gate.writer >= 0) {
+      std::ifstream child_list(children);
+      for (pid_t pid; child_list >> pid;) {
+        std::error_code error;
+        if (getpgid(pid) == compiler &&
+            fs::equivalent("/proc/" + std::to_string(pid) + "/exe",
+                           expected_frontend, error)) {
+          gate.frontend = pid;
+          return;
+        }
+      }
+    }
+    std::this_thread::sleep_for(std::chrono::milliseconds(5));
+  }
+  throw std::runtime_error("The GCC frontend never reached the gate");
+}
+
+bool process_gone(pid_t pid) { return ::kill(pid, 0) == -1 && errno == ESRCH; }
+
+Json cancellation_trial(const Launch &launch, const fs::path &work) {
+  const auto project = admit(launch.origin, launch.pin);
+  check(fs::create_directory(work), "Use a fresh cancellation directory");
+  const auto accepted = work / "accepted";
+  build_generation(project, accepted, Revision::original);
+  const auto previous = open_prior(accepted);
+  const auto previous_binary = read_file(accepted / "program");
+  save(accepted / "user-notes.txt", "user-authored cancellation note\n");
+
+  auto frontend_path = run({"c++", "-print-prog-name=cc1plus"});
+  check(!frontend_path.empty() && frontend_path.back() == '\n',
+        "Missing GCC frontend path");
+  frontend_path.pop_back();
+  const auto job = work / "job";
+  const auto staged = job / "staged";
+  Process child(command(launch, job, 6, {}, "active-compile"));
+  const auto compiler = compiler_pid(child.line(after_ms(60000)));
+  check(compiler != child.pid(), "Worker and compiler groups coincide");
+  FrontendGate gate;
+  hold_active_frontend(staged / gate_name, compiler, frontend_path, gate);
+  const auto active = checkpoint(job);
+  check(active["status"].text() == "running" &&
+            active["attempts_spent"].integer() == 2 &&
+            active["objects"].size() == 1 &&
+            active["active_object"].text() == "step_1.o",
+        "Expected one completed object and one live compile reservation");
+  save(work / "active-checkpoint.json", canonical(active));
+  const auto unfinished = staged / "step_1.o.pending";
+  check(!fs::exists(unfinished), "Expected no object output at the input gate");
+  save(unfinished, "seeded incomplete object\n");
+
+  check(::kill(child.pid(), SIGTERM) == 0, "Cannot request cancellation");
+  const auto stopped = child.finish(after_ms(10000));
+  const auto saved = checkpoint(job);
+  check(stopped.exit_code == 4 && process_gone(compiler) &&
+            process_gone(gate.frontend) &&
+            saved["status"].text() == "cancelled" &&
+            saved["attempts_spent"].integer() == 2 &&
+            saved["cancelled_object"].text() == "step_1.o" &&
+            saved["active_object"].null() && saved["objects"].size() == 1 &&
+            !saved["objects"].contains("step_1.o") && !fs::exists(unfinished) &&
+            !fs::exists(staged / "step_1.o") &&
+            !fs::exists(staged / gate_name) && !fs::exists(job / "candidate-1"),
+        "Cancellation did not stop the compiler or seal the staged state: " +
+            stopped.err);
+  save(work / "cancelled-checkpoint.json", canonical(saved));
+  save(work / "worker-cancelled.stderr", stopped.err);
+
+  run(command(launch, job, 6, checkpoint_pin(job)));
+  const auto finished = checkpoint(job);
+  check(finished["status"].text() == "verified" &&
+            finished["attempts_spent"].integer() == 6 &&
+            finished["verification_attempts"].integer() == 1,
+        "Resume lost the cancelled attempt or failed to verify");
+  const auto publish = job / required_text(finished, "verified_candidate");
+  const auto actions = Json::parse(read_file(publish / "actions.json"));
+  check_compiled(actions,
+                 {"step_1.cpp", "step_2.cpp", "step_3.cpp", "app.cpp"});
+  const auto clean = work / "clean";
+  build_generation(project, clean, Revision::reserve_less);
+  same_build(open_prior(publish), open_prior(clean));
+  check(previous_binary == read_file(accepted / "program") &&
+            canonical(previous.manifest) ==
+                read_file(accepted / "manifest.json") &&
+            read_file(accepted / "user-notes.txt") ==
+                "user-authored cancellation note\n",
+        "Cancellation or resume changed the accepted generation");
+
+  auto receipt = Json::object();
+  receipt.set("signal", Json::number(SIGTERM));
+  receipt.set("worker_exit", Json::number(stopped.exit_code));
+  receipt.set("owned_gcc_driver_and_frontend_reaped", Json::boolean(true));
+  receipt.set("seeded_incomplete_object_discarded", Json::boolean(true));
+  receipt.set("attempts_at_cancel", saved["attempts_spent"]);
+  receipt.set("total_attempts", finished["attempts_spent"]);
+  receipt.set("resumed_actions", actions);
+  receipt.set("manifest_sha256", finished["verified_manifest_sha256"]);
+  receipt.set("executable_sha256",
+              open_prior(publish).manifest["executable_sha256"]);
+  receipt.set("accepted_and_user_notes_preserved", Json::boolean(true));
+  return receipt;
+}
 } // namespace
 
 int main(int argc, char **argv) try {
@@ -282,26 +498,43 @@ int main(int argc, char **argv) try {
               value >= 1 && value <= 32,
           "Invalid compile attempt budget");
     check(pause == "none" || pause == "completed" || pause == "reserved" ||
-              pause == "before-publish",
+              pause == "before-publish" || pause == "active-compile",
           "Invalid interruption control");
+    install_cancellation();
     worker(launch, fs::absolute(argv[5]), value, pin == "-" ? "" : pin, pause);
     return 0;
   }
-  check(argc == 4,
-        "Usage: v5-resume-trial H3_INPUT_DIR RECEIPT_SHA NEW_DIRECTORY");
+  const bool cancel_trial =
+      argc == 5 && std::string_view(argv[1]) == "--cancel-trial";
+  if (cancel_trial) {
+    --argc;
+    ++argv;
+  }
+  check(argc == 4, "Usage: v5-resume-trial [--cancel-trial] H3_INPUT_DIR "
+                   "RECEIPT_SHA NEW_DIRECTORY");
   const Launch launch{
       fs::canonical(argv[1]),
       fs::path(UNLLM_SOURCE_DIR) /
           "experiments/boilerplate/stress/v5/h3a_checkpoint_rules.json",
       fs::canonical("/proc/self/exe"), argv[2]};
   const auto work = fs::absolute(argv[3]);
-  const auto receipt = run_trial(launch, work);
+  const auto receipt =
+      cancel_trial ? cancellation_trial(launch, work) : run_trial(launch, work);
   save(work / "receipt.json", canonical(receipt));
-  std::cout
-      << "Resumed after SIGKILL with one object reused and four compiled. "
-      << "Clean build matched, five refusal controls passed, and an in-flight "
-         "charge survived.\n";
+  if (cancel_trial)
+    std::cout
+        << "Cancelled a live GCC driver and frontend, retained the charge, "
+           "and resumed to an exact clean-build match.\n";
+  else
+    std::cout
+        << "Resumed after SIGKILL with one object reused and four compiled. "
+        << "Clean build matched, five refusal controls passed, and an "
+           "in-flight "
+           "charge survived.\n";
   return 0;
+} catch (const ProcessCancelled &error) {
+  std::cerr << error.what() << '\n';
+  return 4;
 } catch (const BuildBudgetExhausted &error) {
   std::cerr << error.what() << '\n';
   return 3;
