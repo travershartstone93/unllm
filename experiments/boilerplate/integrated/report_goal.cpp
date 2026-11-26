@@ -3,11 +3,10 @@
 #include "predicate_scope.h"
 #include "row_choice.h"
 #include "rank_reference.h"
+#include "unllm/symbolic/sentences.h"
 #include <algorithm>
 #include <map>
 #include <set>
-#include <unicode/ubrk.h>
-#include <unicode/utext.h>
 
 namespace unllm::native {
 namespace {
@@ -33,18 +32,13 @@ Json expression(Json value) {
 size_t contextual_occurrence(const Json &evidence, const std::string &request,
                              const std::string &path, const std::string &quote,
                              const std::set<std::string> &winner_uses) {
-  UErrorCode status = U_ZERO_ERROR;
-  icu::LocalUTextPointer text(
-      utext_openUTF8(nullptr, request.data(), request.size(), &status));
-  icu::LocalUBreakIteratorPointer sentences(
-      ubrk_open(UBRK_SENTENCE, "en", nullptr, 0, &status));
-  if (U_SUCCESS(status))
-    ubrk_setUText(sentences.getAlias(), text.getAlias(), &status);
-  if (U_FAILURE(status))
-    throw std::runtime_error(
-        "Cannot locate sentence boundaries for goal evidence");
+  const auto boundaries = sentence_ends(request);
+  auto following = [&](std::size_t pos) {
+    const auto next = std::upper_bound(boundaries.begin(), boundaries.end(), pos);
+    return next != boundaries.end() ? *next : std::string::npos;
+  };
   const auto parent = path.substr(0, path.rfind('/') + 1);
-  std::set<int32_t> ends;
+  std::set<std::size_t> ends;
   for (auto sibling : evidence.items()) {
     const auto sibling_path = sibling["path"].text(),
                anchor = sibling["quote"].text();
@@ -58,16 +52,15 @@ size_t contextual_occurrence(const Json &evidence, const std::string &request,
     if (pos == std::string::npos ||
         request.find(anchor, pos + 1) != std::string::npos)
       continue;
-    const auto end =
-        ubrk_following(sentences.getAlias(), static_cast<int32_t>(pos));
-    if (end >= 0 && pos + anchor.size() <= static_cast<size_t>(end))
+    const auto end = following(pos);
+    if (end != std::string::npos && pos + anchor.size() <= end)
       ends.insert(end);
   }
   size_t match = std::string::npos;
   for (size_t pos = request.find(quote); pos != std::string::npos;
        pos = request.find(quote, pos + 1)) {
-    auto end = ubrk_following(sentences.getAlias(), static_cast<int32_t>(pos));
-    if (!ends.contains(end) || pos + quote.size() > static_cast<size_t>(end))
+    const auto end = following(pos);
+    if (!ends.contains(end) || pos + quote.size() > end)
       continue;
     if (match != std::string::npos)
       return std::string::npos;

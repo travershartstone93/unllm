@@ -15,6 +15,9 @@ struct Meaning {
   Json data() const;
 };
 using Resolver = std::function<std::string(const std::string &, bool)>;
+struct ParseStats {
+  std::size_t attempts = 0, readings = 0;
+};
 const std::map<std::string, std::string> &type_words();
 std::string lemma(const std::string &predicate);
 Meaning translate(const Mrs &mrs, const std::string &text,
@@ -29,7 +32,8 @@ public:
       : root_(std::move(root)), maximum_(max_parses), program_maximum_(max_parses) {}
   Meaning parse(const std::string &text, const Resolver &resolve,
                 const std::vector<std::string> &focus = {},
-                Deadline deadline = Deadline::max(), bool programming = false);
+                Deadline deadline = Deadline::max(), bool programming = false,
+                ParseStats *stats = nullptr);
   // Optional observer for development diagnostics. Called before each attempt's
   // decoded readings are translated or replaced by the fragment fallback.
   std::function<void(const std::string &, const Json &, bool,

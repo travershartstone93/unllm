@@ -214,7 +214,7 @@ AceClient::AceClient(const std::filesystem::path &root, int timeout,
                 "--tsdb-stdout", "--report-labels"}),
       timeout_(timeout), maximum_(maximum) {}
 ParseResult AceClient::parse(const std::string &text, Deadline outer_deadline) {
-  if (text.empty() || text.size() > 4000 ||
+  if (text.empty() || text.size() > sentence_byte_limit ||
       text.find_first_of("\r\n") != std::string::npos ||
       text.find('\0') != std::string::npos)
     throw Unsupported("Expected one bounded input sentence");

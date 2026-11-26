@@ -570,7 +570,8 @@ Meaning translate(const Mrs &mrs, const std::string &text,
 Meaning SemanticParser::parse(const std::string &source,
                               const Resolver &resolve,
                               const std::vector<std::string> &focus,
-                              Deadline deadline, bool programming) {
+                              Deadline deadline, bool programming,
+                              ParseStats *stats) {
   auto start = std::chrono::steady_clock::now();
   ProgramText linked{source};
   const bool program_request = programming || creation_request(source);
@@ -591,7 +592,11 @@ Meaning SemanticParser::parse(const std::string &source,
       client = std::make_unique<AceClient>(root_, programming && !fragment ? 4 : 1,
                                            limit, fragment ? "root_inffrag" : "root_informal");
     try {
+      if (stats)
+        ++stats->attempts;
       auto result = client->parse(text, deadline);
+      if (stats)
+        stats->readings += result.analyses.size();
       if (observe_parse) observe_parse(text, linked.spans, fragment, result);
       if (!result.error.empty() && program_request) {
         if (result.error.starts_with("timeout") ||

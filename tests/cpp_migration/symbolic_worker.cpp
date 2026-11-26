@@ -131,6 +131,36 @@ int main(int argc, char **argv) {
               canonical(first["specification"]) ==
                   canonical(second["specification"]),
           "Replay changed specification");
+    const std::string paragraphs =
+        "  Make a standard calculator app.\r\n\r\n  Never delete café.txt.  ";
+    const auto multi = submit(command(paragraphs, "paragraphs"));
+    const auto intake = multi["program_intake"];
+    const auto sentences = intake["sentences"];
+    check(multi["status"].text() == "unsupported" && !multi.contains("source") &&
+              intake["request_sha256"].text() == sha256(paragraphs) &&
+              sentences.size() == 2 &&
+              sentences.at(0)["status"].text() == "locally_grounded" &&
+              sentences.at(1)["ace_attempts"].integer() > 0,
+          "Paragraph intake skipped a sentence or built a partial request");
+    check(sentences.at(0)["byte_start"].integer() == 2 &&
+              sentences.at(1)["byte_start"].integer() ==
+                  static_cast<int64_t>(paragraphs.find("Never")) &&
+              sentences.at(1)["byte_end"].integer() ==
+                  static_cast<int64_t>(paragraphs.size() - 2) &&
+              sentences.at(1)["text"].text() == "Never delete café.txt.",
+          "Paragraph intake lost original UTF-8 byte ranges");
+    auto long_paragraph =
+        command(std::string(4001, 'x') + "\n\nMake a standard calculator app.",
+                "oversized-sentence");
+    long_paragraph.set("language", Json::string("cpp"));
+    const auto oversized_sentence = submit(long_paragraph);
+    const auto bounded = oversized_sentence["program_intake"]["sentences"];
+    check(oversized_sentence["status"].text() == "unsupported" &&
+              !oversized_sentence.contains("source") && bounded.size() == 2 &&
+              bounded.at(0)["stage"].text() == "sentence_input" &&
+              bounded.at(0)["ace_attempts"].integer() == 0 &&
+              bounded.at(1)["ace_attempts"].integer() > 0,
+          "Paragraph intake sent an oversized sentence or dropped its sibling");
     auto revised =
         submit(command(":revise {\"memory\":true,\"title\":\"Δ Pocket\"}"));
     check(revised["status"].text() == "emitted" &&

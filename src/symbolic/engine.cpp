@@ -9,6 +9,7 @@
 #include "unllm/symbolic/stream_job.h"
 #include <algorithm>
 #include "algorithm_goal.h"
+#include "paragraph_intake.h"
 #include "repository_task.h"
 #include <cstdlib>
 #include <ctime>
@@ -514,6 +515,9 @@ Json Engine::generate(Json request, Context &ctx, const std::string &question) {
     }
   }
   if (!request.contains("spec") && spec.null()) {
+    if (question.find_first_of("\r\n") != std::string::npos)
+      return inspect_program_paragraphs(request["question"].text(), resources_,
+                                        parser, deadline);
     // An implicit creation intent can arrive from the factual parser. Ground
     // its original words with the same isolated code budget as an explicit request.
     auto m = parser.parse(

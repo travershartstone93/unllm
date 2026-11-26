@@ -28,6 +28,7 @@ struct ParseResult {
 ParseResult decode_ace_response(const std::string &response);
 class AceClient {
 public:
+  static constexpr std::size_t sentence_byte_limit = 4000;
   AceClient(const std::filesystem::path &root, int timeout_seconds = 1,
             int max_parses = 64,
             const std::string &grammar_root = "root_informal");

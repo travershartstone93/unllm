@@ -46,6 +46,8 @@ target_include_directories(unllm_native_parsers PUBLIC "${GENERATED}")
 target_include_directories(unllm_native_parsers SYSTEM PUBLIC "${ANTLR_PREFIX}/include/antlr4-runtime")
 target_link_libraries(unllm_native_parsers PUBLIC "${ANTLR_PREFIX}/lib/libantlr4-runtime.a")
 target_sources(unllm_native_core PRIVATE "${UNLLM_ROOT}/src/symbolic/mrs.cpp")
+target_sources(unllm_native_core PRIVATE "${UNLLM_ROOT}/src/symbolic/sentences.cpp"
+  "${UNLLM_ROOT}/src/symbolic/paragraph_intake.cpp")
 target_link_libraries(unllm_native_core PUBLIC unllm_native_parsers)
 target_include_directories(unllm_native_core PUBLIC "${UNLLM_ROOT}/include")
 target_link_libraries(unllm_native_core PUBLIC PkgConfig::JSONC ICU::uc OpenSSL::Crypto Threads::Threads ${SQLITE_TARGET})
