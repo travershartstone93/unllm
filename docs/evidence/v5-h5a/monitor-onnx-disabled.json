@@ -1,0 +1,114 @@
+{
+  "schema": "unllm.v5.h5a.monitor-onnx-disabled/1",
+  "implementation_revision": "89121dcf52e4128fe2c6dd0c11785c700144b8b7",
+  "run_relative_to_corpus": "experiments/v5-h5a-onnx-disabled-vK58vO9G",
+  "evidence_manifest_sha256": "efa6b8a13a776499b568b16fa238c93e301b2c23493695de1aa6526a9e81b2c5",
+  "baseline": {
+    "prior_receipt": "monitor-structured-route.json",
+    "linked_install_relative_to_corpus": "experiments/v5-h5a-structured-dashboard-5TZs4YkC/install",
+    "compiler_and_source_matched": true,
+    "common_runtime_control_reuses_linked_workers_and_resources": true
+  },
+  "configuration": {
+    "build_type": "Release",
+    "onnx": false,
+    "reranker": false,
+    "installed_in_scratch": true
+  },
+  "audit": {
+    "disabled_elf_or_loader_list_has_onnxruntime": false,
+    "runtime_model_calls": 0,
+    "isolation": "Fresh fact database and job in each arm, resident server off, separate network namespace with host systemd resolver sockets masked",
+    "calls": [
+      {
+        "arm": "linked",
+        "input": "structured",
+        "sockets": 7,
+        "connects": 6,
+        "sends": 4
+      },
+      {
+        "arm": "linked",
+        "input": "english",
+        "sockets": 0,
+        "connects": 0,
+        "sends": 0
+      },
+      {
+        "arm": "disabled",
+        "input": "structured",
+        "sockets": 0,
+        "connects": 0,
+        "sends": 0
+      },
+      {
+        "arm": "disabled",
+        "input": "english",
+        "sockets": 0,
+        "connects": 0,
+        "sends": 0
+      },
+      {
+        "arm": "common",
+        "input": "structured",
+        "sockets": 0,
+        "connects": 0,
+        "sends": 0
+      },
+      {
+        "arm": "common",
+        "input": "english",
+        "sockets": 0,
+        "connects": 0,
+        "sends": 0
+      }
+    ]
+  },
+  "structured": {
+    "first_builds_accepted": 1,
+    "attempts": 1,
+    "behavior": {
+      "passed": 24,
+      "total": 24
+    },
+    "goal_sha256": "78331b192a384b3b8583917c4b4b90b4f74272bb4c27837f2d1ac85a6b103dcf",
+    "program_sha256": "ac70a5efe9f3146a1f5aaa670dacb2afccaf83305900d194885ee2e63e91e23c",
+    "byte_identical_to_linked_program": true,
+    "identical_normalized_reply_and_project_manifest": true,
+    "private_suite_sha256": "67b4e4b34f1319704e2dd03dbe870ee20f32a20d36225f63930a71444dcee73f",
+    "independent_score_relative_to_corpus": "experiments/v5-h5a-onnx-off-ordinary-score-P6sK662WCaMn.json",
+    "independent_score_sha256": "3712bd5f73d3b9889625413a6a668fb65f8e5cacd5166d3bef5b989ff6f9489c"
+  },
+  "english": {
+    "parser_ms": 0.0,
+    "program": null,
+    "route": null,
+    "status": "unsupported",
+    "text": "Expected one bounded input sentence",
+    "first_builds_accepted": 0,
+    "attempts": 1,
+    "identical_normalized_reply": true
+  },
+  "regression": {
+    "passed": 10,
+    "suites": [
+      "exam",
+      "dialogue",
+      "world",
+      "calc",
+      "extract",
+      "native_semantics",
+      "native_conversation",
+      "native_program",
+      "native_symbolic_worker",
+      "first_party_source_language"
+    ]
+  },
+  "scope": "Comparison of the existing optional build settings on one simulated dashboard and two frozen inputs. Local symbolic construction was verified. Model-assisted retrieval was outside the study.",
+  "replay": [
+    "Build revision with -DUNLLM_ONNX=OFF -DUNLLM_RERANKER=OFF and stage the native CLI in a fresh prefix.",
+    "Replay both frozen inputs under command-protocol.txt and compare normalized replies, executable hashes and network-counts.tsv.",
+    "Pair the disabled CLI with the linked control workers and resources for the shared-runtime control.",
+    "Use Track E and the original sealed monitor suite for fresh independent scoring."
+  ]
+}

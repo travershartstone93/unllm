@@ -1221,6 +1221,10 @@ Stock produced no program on the four held-out tasks. Task-local and recipe-orde
 
 The frozen typed goal went from 0/1 to 1/1 through the ordinary CLI. The first executable matched the H4 control and passed all 24 unchanged private scripts. A staged installation reproduced the build. Fresh English remained at 0/1 at the paragraph guard. No generative model was called. The isolated CLI trace recorded a blocked connection from the linked ONNX library, while the direct worker made no socket connections. [Results and replay](V5_RECONCILIATION.md#h5a-ordinary-structured-monitor-replay)
 
+### V5 H5a ONNX-disabled monitor replay
+
+The ordinary staged CLI configured with ONNX and reranking disabled reproduced the typed dashboard byte for byte and passed 24/24 unchanged private checks. Both inputs made zero socket or connect calls. Running the disabled CLI against the linked build's exact workers and resources reproduced the result. Fresh English remained at 0/1 before parsing, and ten regression suites passed. [Matched results](V5_RECONCILIATION.md#h5a-onnx-disabled-monitor-replay)
+
 ### V5 H5 P7 maintenance routing and old-catalog rerun
 
 The ordinary CLI found the public seeded source fault, searched the pinned 84-component view and emitted the same native compiler repair twice. The first diff passed the normal build, both protected CTests, six independent runtime probes and GPT review. The buildable faulty control failed three probes. The separate rerun of the original dashboard issue reached source inspection and lookup but could not construct a behavioral patch. Both the original and the rerun scored 0/1. The active catalog still has the old pin, so H6 has no promoted pair. [Evidence and replay](V5_RECONCILIATION.md#h5-p7-maintenance-routing-and-old-catalog-rerun)
