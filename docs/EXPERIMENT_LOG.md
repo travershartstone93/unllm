@@ -1128,3 +1128,7 @@ A stricter lowering rule regenerated source and verification evidence for the sa
 ### V5 H4 Stage 1 portable sampled history
 
 Two generated CPU monitors used different sampling intervals and history capacities with the same simulated source and deterministic clock. All six transcripts matched across 34 observations. The oracle detected six buildable timing, range, eviction and lifecycle defects. Five invalid configurations were refused. The programs and receipts reproduced, and all seven targeted regressions passed. [Results and replay](V5_RECONCILIATION.md#h4-stage-1-portable-sampled-history)
+
+### V5 H4 Stage 2 timed Qt metric graphs
+
+The generated dashboard drove separate CPU and memory graphs from a Qt timer. Two offscreen traces verified units, independent sample rejection, rendered data and shutdown. The oracle caught five buildable defects, including a timer that stayed active after close. The earlier portable history traces reproduced and seven targeted regressions passed. [Results and replay](V5_RECONCILIATION.md#h4-stage-2-timed-qt-metric-graphs)

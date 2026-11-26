@@ -1,0 +1,113 @@
+{
+  "milestone": "V5 H4 Stage 2",
+  "slice": "Separate typed CPU and memory graphs on a Qt timer",
+  "implementation": "66100889c37be18342edf12d9ec798d7d0fd9ed7",
+  "run_relative_to_corpus": "experiments/v5-h4-dashboard-d4tbQ8aK",
+  "goal_sha256": "78331b192a384b3b8583917c4b4b90b4f74272bb4c27837f2d1ac85a6b103dcf",
+  "oracle_sha256": "003ecc0ad720a2769ae89e20c37b253de843653e7977ae43751a0efa68083e13",
+  "qt_widgets": "6.12.0\n",
+  "compiler": "c++ (GCC) 16.2.1 20260810\nCopyright (C) 2026 Free Software Foundation, Inc.\nThis is free software; see the source for copying conditions.  There is NO\nwarranty; not even for MERCHANTABILITY or FITNESS FOR A PARTICULAR PURPOSE.\n\n",
+  "build": {
+    "construction_sha256": "7b0cfe9c8d1125b612a56437335976f94c83faad04f2247890fbcc137de796e5",
+    "goal_sha256": "d78902970e7196ebd6bb2e1c83cf492c5e36a14ce83d3242b6d387dbea67b661",
+    "program_sha256": "ac70a5efe9f3146a1f5aaa670dacb2afccaf83305900d194885ee2e63e91e23c",
+    "schema": "unllm.simulated-dashboard-build/1",
+    "sources": {
+      "core.cpp": "e9795e4440e1cb0712e41e460e184093ec1c7604f49aef7fff2be09bee074016",
+      "core.h": "0daf87ab4c35f8e36178fd1829d72388bf12246f0ad00c3af62957465d7bc76f",
+      "dashboard.cpp": "936aea89c0ac7b40dd977704bc1c19bea6e7b4f78b636afc50d521f05fecc42b",
+      "dashboard.h": "38b1b18eceab10504ffe8626af93dcbae0a745224a0abe918f22de78019313a8",
+      "dashboard_simulation.cpp": "e9cf24d66127eb02136ed8c1f4fd8b260b94988be9f43298d399457f782fd13f",
+      "main.cpp": "d4e01ba936f1e28ac0e20fa8fd1c6c7d0d997b852bfc2829d5341aed862a5f2b"
+    }
+  },
+  "results": {
+    "offscreen_traces": 2,
+    "delivered_timer_callbacks": 7,
+    "units": [
+      "percent_basis_points",
+      "bytes"
+    ],
+    "populated_graph_ink": [
+      true,
+      true
+    ],
+    "empty_graph_ink": [
+      false,
+      false
+    ],
+    "shutdown_after_ticks": {
+      "cpu_reads": 5,
+      "memory_reads": 5,
+      "post_close_callback": false,
+      "timer_running": false
+    },
+    "shutdown_before_first_tick": {
+      "cpu_reads": 0,
+      "memory_reads": 0,
+      "post_close_callback": false,
+      "timer_running": false
+    },
+    "buildable_mutants_detected": 5,
+    "mutant_witnesses": {
+      "admit-invalid-memory": {
+        "program_sha256": "8b78f98b40ba8388341e3716b18ef8b5a77ef8f462624b1656bbda80255f3885",
+        "witnesses": [
+          "separate-series-and-close"
+        ]
+      },
+      "drop-memory-display-update": {
+        "program_sha256": "f5f57093820a0cc4928ed01763ef08d52edf74b608f78d05344edf524bac12a9",
+        "witnesses": [
+          "separate-series-and-close"
+        ]
+      },
+      "leave-timer-running": {
+        "program_sha256": "333a301c4f5dcb14f25b159b58925fc4481fbbce7df4ec68dc6613077efae0b4",
+        "witnesses": [
+          "separate-series-and-close",
+          "close-before-first-tick"
+        ]
+      },
+      "wrong-memory-unit": {
+        "program_sha256": "da87d5b4c7fd624a642f0abf0fca9bef0aec2ef9b31c1ab2c4c8f2b4ddc6192c",
+        "witnesses": [
+          "separate-series-and-close",
+          "close-before-first-tick"
+        ]
+      },
+      "wrong-series": {
+        "program_sha256": "86698259c8293733dc919574793bc53b1fb3361b1a333b270bdc3076d89ee7b3",
+        "witnesses": [
+          "separate-series-and-close"
+        ]
+      }
+    },
+    "repeat_manifest_binaries_receipt_and_positive_output_identical": true,
+    "stage1_observations_mutation_verdicts_and_goal_refusals_identical": true,
+    "targeted_regressions_passed": 7
+  },
+  "evidence_indexes": {
+    "trial": {
+      "name": "final/receipt.json",
+      "sha256": "8057b02ee6725650f035ec9634b570231b7b93e170f31054c4b5382c22b0f515"
+    },
+    "stage1_behavior_replay": {
+      "name": "stage1-replay/receipt.json",
+      "sha256": "dc40eda007153f1dee5cb7e0b9abb74745c99f8642cadd749e784caf2295c7e7"
+    },
+    "files": {
+      "name": "evidence.sha256",
+      "sha256": "1277018726981b7b08179f9ba5b529c2562b098f8825ad6e00d948306629ddba"
+    },
+    "binaries_before_disposable_build_cleanup": {
+      "name": "binaries.sha256",
+      "sha256": "b171230d1e8e09364538331a7f21b505106afb589918119618ef6732561db0a5"
+    },
+    "regressions": {
+      "name": "ctest.log",
+      "sha256": "f6b5721841e292bda344a5b34f770f45bca5729c3db1a9dd6c201179b8cc8e43"
+    }
+  },
+  "scope": "Supplied typed goal, generated dashboard driver, deterministic simulated source readings and the Qt offscreen platform. Independent fixed assertions on real widget data, graph ink and timer lifecycle on Linux."
+}

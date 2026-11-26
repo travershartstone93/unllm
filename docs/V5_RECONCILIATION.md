@@ -10,7 +10,7 @@ V5 governs both checkouts. The old grounded plan supplies regressions, discovere
 | H1 contract and search | Six enriched row providers and one header class traversed their ordinary construction routes, including a keyed latch and a queue with two live receivers. Example-only lookup distinguished twelve existing same-port implementations. Ten prerequisite controls matched exhaustive search. The miner checkpointed scheduler recovery and main verified the successor package. | The semantic-port slice distinguishes two same-signature measurements. Extend the seven-provider staged pilot toward 10–20 and qualify further application domains. Track catalog-review returns and backfill before promotion. |
 | H1a/H1b verification and backfill | Real source, upstream caller, distinct standalone and integration evidence exist for the pilot. The independent evaluator froze two application families with four phrasings each. Its two references passed 76/76 checks twice and all eight deliberately wrong variants were rejected. | Zero production candidates were tested by that evaluator. Qualify the 102 active row bindings still pending, reconcile remaining archival formats, compare clean/incremental indexing and review activation. |
 | H2/H2a/H2b and H3 composition and emission | Current typed planning, symbolic port checks, native emitters and the 100-request replay infrastructure are reusable. The symbolic engine and bounded algorithm search work on their documented domains. | General typed goals, multi-provider application planning, behavioral search, comparable resource budgets and dependency-aware placement require new evidence. Row and converter programs remain protected controls. |
-| H3a/H4 state and revision | A saved C++ filter supports typed revision, incremental compilation, publication recovery and rollback. H4 Stage 1 emits a portable CPU history monitor with simulated readings. | Connect typed series to timers and GUI displays, qualify live data adapters and verify dashboard revision. |
+| H3a/H4 state and revision | A saved C++ filter supports typed revision, incremental compilation, publication recovery and rollback. H4 connects simulated CPU and memory histories to separate graphs and verifies timer shutdown in Qt offscreen. | Qualify live data adapters, exercise the desktop integration and verify dashboard revision. |
 | H4a/H4b/H4c | Keep the bounded synthesizer and historical recipe observations. The older roadmap proposes offline Stitch. A working Stitch-to-planner import was not located in this checkout. | Verify actual extraction, expansion, held-family transfer and independent checks before crediting learned recipes. H4b is optional. |
 | H5a/H5b/H5c/H5 | Existing source-grounded reports, data-driven vocabulary and historical no-generation controls provide comparison arms. Existing hosted service recovery has protected tests. H0 recorded the installed Colibri files. | The G1 citation and derivation check is implemented. Behavior and scope fidelity, full G1/D1 validation, a corpus-driven interactive builder and controlled Colibri-last routing remain open. Installation or manual examples do not establish runtime reliability. Keep the existing provider ordering until an explicit routing experiment. |
 | H6 scale | Miner owns source qualification, approved acquisition and private staging. Main owns activation. The two traces demonstrate useful provenance from actual sources. | Measure coverage gaps, qualification yield and search costs on promoted snapshots. The 10,000-capability target is prospective. |
@@ -29,7 +29,7 @@ V5 governs both checkouts. The old grounded plan supplies regressions, discovere
 1. **H0/H1.** Keep the report baseline isolated. The first transfer below exercises staged compact lookup from the main project with typed ports, a required evidence-backed property, a missing-property control and a mismatched generation. Reuse the miner's schemas and existing planner/emitters.
 2. **H1, Track A.** The miner owns the approved registry-to-job pilot, scheduler recovery, broader qualification, and the H1a/H1b enrichment ledger. Main verifies the contract-to-provider join and independent transfer. Production activation needs its own review.
 3. **H5a/H5b foundation, Track B.** Freeze the general goal validator and guided decision interface on development families. Compare formal input, assisted interpretation and unaided fresh English separately. Track D shares the goal interface for future project revisions. Track E owns held-out scoring and oracle negatives.
-4. H4 Stage 1 verified the simulated CPU history monitor. Next, begin Stage 2 with two distinct typed series on a Qt timer and check routing, invalid samples and shutdown. Extraction and index invalidation remain separate work. [Sampled history result](#h4-stage-1-portable-sampled-history) · [V5 exit gates](UNLLM_MASTER_PLAN_V5.md#8-implementation-milestones-and-exit-criteria)
+4. H4 Stage 2 verified separate simulated CPU and memory graphs and timer shutdown. Next, qualify Linux CPU and memory adapters against frozen system readings before connecting them to the dashboard. Extraction and index invalidation remain separate work. [Qt dashboard result](#h4-stage-2-timed-qt-metric-graphs) · [V5 exit gates](UNLLM_MASTER_PLAN_V5.md#8-implementation-milestones-and-exit-criteria)
 
 ### H1 consumer result
 
@@ -781,4 +781,23 @@ cmake -S . -B build
 cmake --build build --target v5-monitor-trial
 run=$(mktemp -d "$exp/h4-history-replay-XXXXXXXX")
 build/native/v5-monitor-trial "$oracle" "$run/trial"
+```
+
+### H4 Stage 2 timed Qt metric graphs
+
+The admitted goal emits a driver with a shared sampling cadence and distinct CPU and memory history limits. A real Qt timer drives two typed instances of the portable history core. One graph receives CPU utilization in hundredths of a percent. The other receives memory usage in bytes. Invalid readings affect only their own series.
+
+The oracle compared the graph coordinates' source data and displayed units after each of seven callbacks. It checked that both widgets drew data in the populated case. In the second case, the window closed before the first tick and both graphs remained empty. The event loop stayed active after close in both cases. The timer stopped, no post-close callbacks arrived, and the queued readings were left unread.
+
+Five buildable controls changed the CPU source, mislabeled the memory graph, dropped a display update, accepted a negative byte reading or left the timer running. Both fixed offscreen traces passed and the oracle detected every control. A clean repeat reproduced the dashboard manifest, executable and receipt. The shared core retained the Stage 1 trace outputs, mutation verdicts and goal refusals. Seven targeted regressions passed. This slice used simulated readings and the Qt offscreen platform. [Fixtures and results](evidence/v5-h4/qt-dashboard.json)
+
+Replay with the installed Qt Widgets toolchain and fixed oracle.
+
+```sh
+exp="$CORPUS_ROOT/experiments"
+oracle=003ecc0ad720a2769ae89e20c37b253de843653e7977ae43751a0efa68083e13
+cmake -S . -B build
+cmake --build build --target v5-dashboard-trial
+run=$(mktemp -d "$exp/h4-dashboard-replay-XXXXXXXX")
+build/native/v5-dashboard-trial "$oracle" "$run/trial"
 ```
