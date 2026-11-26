@@ -1092,3 +1092,7 @@ A transitive PCRE2 header edit preserved timestamps and public declarations. The
 ### V5 H3a interrupted build resume
 
 An owned worker killed after one saved object resumed in a new process and compiled only the other four. A separate kill preserved an in-flight compile charge and exhausted the original budget. A kill before publication left the first candidate staged and resumed verification without recompiling. Five incompatible or concurrent attempts were refused. The resumed build matched a clean build, and the last verified generation and test note stayed intact. [Results and replay](V5_RECONCILIATION.md#h3a-interrupted-build-resume)
+
+### V5 H3a cooperative cancellation
+
+SIGTERM interrupted a live GCC driver and frontend. The worker reaped both, discarded the seeded incomplete object, and saved the cancelled checkpoint with both attempts charged. Resume reused one object and compiled four, producing the clean build while preserving the accepted executable, manifest and test note. [Results and replay](V5_RECONCILIATION.md#h3a-cooperative-cancellation-during-compilation)

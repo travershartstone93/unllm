@@ -1,0 +1,67 @@
+{
+  "milestone": "V5 H3a",
+  "slice": "Cooperative cancellation of an active GCC compile",
+  "implementation": "919de7515020acec56205e3a81674b3a94fc1ffd",
+  "run_relative_to_corpus": "experiments/v5-h3a-cancel-k7jE8Uxr",
+  "reference_h3_receipt_sha256": "54511af20200c16eb37fa1d748d5b597d1c57223fa47a4d31208142b8a525a38",
+  "trial_executable_sha256": "4e315f5f3f56fad4a02aba8792e1d333c266f5f4cff00a0c7d9202df88f1fc3c",
+  "evidence_indexes": {
+    "files": {
+      "name": "evidence.sha256",
+      "sha256": "13185c4db8dc9d77f4147eb9512fbeb53a4c5ca5430538901a1d1f8d194f759d"
+    },
+    "binaries": {
+      "name": "binaries.sha256",
+      "sha256": "c0e7d8c0e7ebcfd1fb6941da3ce253803e0a85a3e5dd8337ec37143beb9485dd"
+    }
+  },
+  "results": {
+    "live_GCC_group_cancelled": true,
+    "completed_objects_at_cancel": 1,
+    "spent_attempts_at_cancel": 2,
+    "resumed_compiles": 4,
+    "final_attempts": 6,
+    "seeded_incomplete_object_removed": true,
+    "clean_build_match": true,
+    "same_receipt_checkpoint_and_binary_on_repeat": true,
+    "independent_file_checks": 6,
+    "targeted_regressions_passed": 7,
+    "protected_resume_reproduced": true,
+    "protected_incremental_reproduced": true
+  },
+  "observations": {
+    "accepted_and_user_notes_preserved": true,
+    "attempts_at_cancel": 2,
+    "executable_sha256": "e1eab957975ed08f04467424edd85be8298ba44f44611c686718be37650d83bc",
+    "manifest_sha256": "a4da40fc556a91d94144b1efb81e60bc4a679ed847a41a639f3664d4be9621dc",
+    "owned_gcc_driver_and_frontend_reaped": true,
+    "resumed_actions": {
+      "app.cpp": {
+        "action": "compiled",
+        "reason": "cold"
+      },
+      "step_0.cpp": {
+        "action": "reused",
+        "reason": "verified_inputs_and_object"
+      },
+      "step_1.cpp": {
+        "action": "compiled",
+        "reason": "cold"
+      },
+      "step_2.cpp": {
+        "action": "compiled",
+        "reason": "cold"
+      },
+      "step_3.cpp": {
+        "action": "compiled",
+        "reason": "cold"
+      }
+    },
+    "seeded_incomplete_object_discarded": true,
+    "signal": 15,
+    "total_attempts": 6,
+    "worker_exit": 4
+  },
+  "protocol": "The supervisor verifies a live GCC driver and cc1plus group held by a fixture-only FIFO, seeds the pending object path, and sends SIGTERM only to the worker. The worker stops its compiler group, reaps adopted children, and seals the cancelled checkpoint. The new worker pins the checkpoint and runs with the remaining attempt budget.",
+  "scope": "Active compiler cancellation with the fixed local Linux GCC fixture. The accepted generation and test note are independent of the job staging directory."
+}

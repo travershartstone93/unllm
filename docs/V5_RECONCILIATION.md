@@ -29,7 +29,7 @@ V5 governs both checkouts. The old grounded plan supplies regressions, discovere
 1. **H0/H1.** Keep the report baseline isolated. The first transfer below exercises staged compact lookup from the main project with typed ports, a required evidence-backed property, a missing-property control and a mismatched generation. Reuse the miner's schemas and existing planner/emitters.
 2. **H1, Track A.** The miner owns the approved registry-to-job pilot, scheduler recovery, broader qualification, and the H1a/H1b enrichment ledger. Main verifies the contract-to-provider join and independent transfer. Production activation needs its own review.
 3. **H5a/H5b foundation, Track B.** Freeze the general goal validator and guided decision interface on development families. Compare formal input, assisted interpretation and unaided fresh English separately. Track D shares the goal interface for future project revisions. Track E owns held-out scoring and oracle negatives.
-4. H3a now resumes a pinned build job after an abrupt worker kill, preserves spent attempts, and keeps verification separate from the last accepted generation. Next, test cooperative cancellation during an active compile. Confirm the compiler stops, the attempt remains charged, and a resumed build preserves accepted and user-authored files. [Checkpoint result](#h3a-interrupted-build-resume) · [V5 exit gates](UNLLM_MASTER_PLAN_V5.md#8-implementation-milestones-and-exit-criteria)
+4. H3a cancelled a live GCC compile, kept its charged attempt, and resumed to the clean build. Next, exercise the no-progress guard on a deterministic compile failure that recurs across resumes. Persist the diagnostic and spent attempts and verify that the guard stops the job while preserving the accepted generation. [Cancellation result](#h3a-cooperative-cancellation-during-compilation) · [V5 exit gates](UNLLM_MASTER_PLAN_V5.md#8-implementation-milestones-and-exit-criteria)
 
 ### H1 consumer result
 
@@ -578,4 +578,23 @@ pin=54511af20200c16eb37fa1d748d5b597d1c57223fa47a4d31208142b8a525a38
 cmake --build build --target v5-resume-trial
 run=$(mktemp -d "$exp/h3a-resume-replay-XXXXXXXX")
 build/native/v5-resume-trial "$origin" "$pin" "$run/trial"
+```
+
+### H3a cooperative cancellation during compilation
+
+The worker accepts a cancellation signal while waiting for its compiler process group. It stops the group, reaps the compiler and its descendants, removes the pending object, and saves a cancelled checkpoint. A resumed worker uses the same input and attempt-limit checks. Unfinished output stays in a pending file until a successful compile and dependency check allow the object to be published.
+
+The trial sent SIGTERM to the job worker while the real GCC driver and its `cc1plus` child were live. A fixture-only include FIFO held the frontend on the second object while the supervisor verified the child identities. The test seeded an incomplete object at the pending path. Both processes were gone when the worker exited. The seed and the FIFO were removed. The cancelled checkpoint retained one completed object and both charged attempts.
+
+A new worker reused the first object and compiled the other four. The verified job recorded six total attempts, including the cancelled one. The executable and manifest matched the clean revised build, including its six-file oracle. The accepted executable, manifest and test note kept their original bytes. A repeat reproduced the result. Seven targeted regressions passed, and the earlier interruption and incremental receipts were reproduced. This trial covers cancellation of an active compiler on the local Linux GCC fixture. [Results and evidence pins](evidence/v5-h3/cooperative-cancellation.json)
+
+Replay from the checkout using the same H3 settings input.
+
+```sh
+exp="$CORPUS_ROOT/experiments"
+origin="$exp/v5-h3-settings-p5RjAMRo/first"
+pin=54511af20200c16eb37fa1d748d5b597d1c57223fa47a4d31208142b8a525a38
+cmake --build build --target v5-resume-trial
+run=$(mktemp -d "$exp/h3a-cancel-replay-XXXXXXXX")
+build/native/v5-resume-trial --cancel-trial "$origin" "$pin" "$run/trial"
 ```
