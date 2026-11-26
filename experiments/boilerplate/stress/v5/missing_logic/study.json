@@ -1,0 +1,47 @@
+{
+  "milestone": "V5 H4c",
+  "goal": "For each record in a file, emit the cumulative sum of squared byte lengths through that record as a JSON integer array.",
+  "file_contract": {
+    "arguments": ["input_file", "output_file"],
+    "separator_byte": 10,
+    "terminal_separator_adds_record": false,
+    "preserve_other_bytes": true,
+    "max_records": 64,
+    "max_bytes_per_record": 65536,
+    "on_input_error": "nonzero status and existing destination preserved"
+  },
+  "catalog": {
+    "path_relative_to_corpus": "experiments/brick-miner/v5-queue-XXH5XMi9/stage/package",
+    "manifest_sha256": "d15aee96917ff440f58f76270e3ca48575268dcfcf2bce951805c865aae3af63",
+    "bundle_sums_sha256": "436db92629463daee559de2cbbc1c81519e12306d5bf01cc6d2883f3140e779c",
+    "provider_table_sha256": "6f59e2f3ff002cbb29ddb02662dc2e462cddb76845b08a40ccfe9fe4ab50da24",
+    "entry": ["read_lines", "byte_lengths"],
+    "exit": ["write_numbers"]
+  },
+  "synthesis_input": "examples.json",
+  "budget_per_arm": {
+    "candidate_visits": 16384,
+    "example_evaluations": 32768,
+    "candidate_builds": 1,
+    "wall_ms": 120000
+  },
+  "arms": [
+    "Stock bounded native enumeration",
+    "Task-local partial fragments proposed and composed under one shared budget",
+    "Scalar decomposition from singleton examples, then bounded scan synthesis"
+  ],
+  "controls": [
+    "Provider-only reachability and known byte-length delivery",
+    "Stock synthesis on the existing plain prefix-sum fixture",
+    "Machine arithmetic boundaries in the typed fragment and checked C++",
+    "Invalid result, unsupported grammar and budget exhaustion with no accepted program"
+  ],
+  "acceptance": [
+    "Each arm sees only the public typed examples for synthesis",
+    "Validate the synthesized IR and reject invalid or unknown results before emission",
+    "Integrate the missing computation between the exact stored providers",
+    "Track E independently qualifies and freezes a private suite before any candidate is implemented",
+    "Track E scores each integrated candidate without exposing fixture inputs or oracle source",
+    "Report search work, resource budgets, artifact digests, behavior and proof scope"
+  ]
+}
