@@ -1018,3 +1018,9 @@ The full parallel regression suite passed 43/43 in 314.54 seconds with that CTes
 ### V5 H1b sequence qualification transfer
 
 Four retained sequence bricks entered the private qualification view. Both successive generations passed all 12 example-driven program transfers and all 132 wrong-program substitutions were detected. A historical control had assumed its qualifying shortlist was a singleton. The new stage returned five valid candidates, so the control now checks the target operation and tests the planner against the full list. Both historical programs passed. The separate XML test rejected 12 altered descriptors. [Full protocol, results and replay](V5_RECONCILIATION.md#h1b-text-sequence-transfers-and-detached-xml-review)
+
+### V5 H2 fixed goals to composed C++ programs
+
+Five independently authored goals supplied six observable examples each. The builder discovered five two- or three-operation programs. Hidden file execution passed 105/105 development and 70/70 held-out cases. The separately supplied plans also passed 175/175. Four binaries matched byte for byte. The builder withheld delivery for an underdetermined sixth goal. Legacy card and enriched lexical retrieval each supplied a complete plan for 0/5, while typed lookup and both route inference arms delivered 5/5. The bounded experiment used five stateless operations. English interpretation, arbitrary applications and corpus-scale search were outside this test. [Results, limits and replay](V5_RECONCILIATION.md#h2-fixed-goal-composition-pilot)
+
+All 43 existing CTests passed. The new corpus-independent regression also passed both operation orders, ambiguity, and budget exhaustion after a plausible match. Complete development search traces, emitted source, public results and binaries repeated identically. [Regression receipt](evidence/v5-h2/regression.json) · [Independent scoring receipt](evidence/v5-h2/independent-score.json)

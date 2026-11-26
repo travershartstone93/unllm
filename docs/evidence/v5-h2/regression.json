@@ -1,0 +1,31 @@
+{
+  "raw": "v5-h2-composition-0Zri4Epn",
+  "existing_ctest": {
+    "passed": 43,
+    "total": 43,
+    "log_sha256": "c8b79854ee908d6c04dc8f7bc5472d7d3a291ccd55030865640506b6a1d50548"
+  },
+  "new_independent_of_corpus_ctest": {
+    "name": "v5_bounded_composition",
+    "passed": 1,
+    "total": 1,
+    "log_sha256": "e13d4d18a4724fcaf4f932440b626802f30871634bd18d303a25a3216dd14e71"
+  },
+  "protocols": [
+    "opposite order",
+    "ambiguous examples",
+    "budget exhausted after finding a match"
+  ],
+  "development_replays_identical_in": [
+    "attempts",
+    "selected",
+    "source_sha256",
+    "executable_sha256",
+    "public_output_digests",
+    "probe_sha256"
+  ],
+  "released_duplicate_or_scratch_programs": 22,
+  "released_program_digest_list": "d67f314b1d9e88858c06b716d5cc67f00fcf41936a7c1432dc0c16b587d3725e",
+  "submitted_programs_preserved": 5,
+  "frozen_source_files_verified_again": true
+}

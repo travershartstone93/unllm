@@ -29,7 +29,7 @@ V5 governs both checkouts. The old grounded plan supplies regressions, discovere
 1. **H0/H1.** Keep the report baseline isolated. The first transfer below exercises staged compact lookup from the main project with typed ports, a required evidence-backed property, a missing-property control and a mismatched generation. Reuse the miner's schemas and existing planner/emitters.
 2. **H1, Track A.** The miner owns the approved registry-to-job pilot, scheduler recovery, broader qualification, and the H1a/H1b enrichment ledger. Main verifies the contract-to-provider join and independent transfer. Production activation needs its own review.
 3. **H5a/H5b foundation, Track B.** Freeze the general goal validator and guided decision interface on development families. Compare formal input, assisted interpretation and unaided fresh English separately. Track D shares the goal interface for future project revisions. Track E owns held-out scoring and oracle negatives.
-4. Advance H2/H3 on the qualified pilot only after their prerequisites. No I1–I5 checkpoint is claimed by this reconciliation. [Milestone schedule and exit gates](UNLLM_MASTER_PLAN_V5.md#8-implementation-milestones-and-exit-criteria)
+4. H2 has passed its first fixed-goal completion gate on two held-out stateless sequence combinations. Its next construction transfer is a subsystem with conditional behavior and distinct state owners. Keep H5a goal fidelity and H1b qualification running alongside that work. No I1–I5 checkpoint is claimed by this reconciliation. [H2 evidence](#h2-fixed-goal-composition-pilot) · [Milestone schedule and exit gates](UNLLM_MASTER_PLAN_V5.md#8-implementation-milestones-and-exit-criteria)
 
 ### H1 consumer result
 
@@ -201,3 +201,36 @@ cmake --build build --target v5-restricted-fixture
 pkgs="$CORPUS_ROOT/experiments/brick-miner"
 build/native/v5-restricted-fixture "$pkgs/v5-xml-domain-XXBGX5Vr/restricted-fixture" ab949d77c1314ed8a8b4f43b571701d77a7303f948de814ea034a5732deb5c2a '../brick miner/tests/v5/xml-domain.json' "$pkgs/trial-6gdh6gpv/run-1/bundle" "$pkgs/v5-queue-XX0JbR2o/stage/package" 83f1bc1008b1883463749144fd3beabb4d3b1016d4575014a62febbf164a1aa3
 ```
+
+### H2 fixed-goal composition pilot
+
+The native planner assembled five working C++ line-processing programs from independently authored input/output examples. The catalog supplied the implementations. The goals contained no provider names, code, ordered plan or search phrase. Two programs needed two transformations and three needed three. One development goal required preserving the multiplicity of adjacent runs when producing descending output. Removing adjacent repeats after sorting loses that information.
+
+| Frozen goal group | Programs built | Independent execution checks passed |
+| --- | ---: | ---: |
+| Development | 3/3 | 105/105 |
+| Held-out combinations | 2/2 | 70/70 |
+| Separate underdetermined goal | Clarification required | No executable emitted |
+
+A separate evaluator froze the reference plans, inputs and oracles before search. Its supplied-plan arm passed the same 175 checks. Four pairs produced identical executable bytes. The fifth produced different executables that agreed on all 35 hidden inputs for that goal. Independent authorship here means a separate agent context under the same OS account. Scoring used isolated filesystems and network namespaces. [Evaluator receipt](evidence/v5-h2/independent-score.json)
+
+The pilot admits bounded examples over printable ASCII records. A pinned SQLite lookup and canonical contract check qualify five unary, stateless operations. A sandboxed probe invokes the actual C++ callables. Search tests all 155 nonempty sequences through depth three under a 256-expansion budget. Extra witness inputs can expose different behaviors that fit the same public examples. Finite agreement on those inputs is the limit of the equivalence evidence. A selected sequence goes through the existing native port planner, reader and writer binding, C++ emitter and compiler. The resulting executable must also pass every public example. Missing evidence, conflicting examples and budget exhaustion cannot authorize delivery. No language model participates in this path.
+
+In the retrieval comparison, the archived BM25 card picker exposed a complete solution for 0/5 goals. Adding the top three enriched Tantivy results also exposed a complete solution for 0/5. An independent goal-level search phrase was supplied only to those retrieval comparisons. We recorded the installed minimum-match setting and repeated with any-term matching for full sentences. With all eligible typed transformations supplied by SQLite, 5/5 succeeded. Adding backward route checks in Soufflé or native code also gave 5/5. Both ruled out all complete routes when either required file adapter was removed. The pilot found no incremental delivery gain from Soufflé over native traversal. This package has no approved sequence recipe view for the R4 comparison. [Per-arm evidence and controls](evidence/v5-h2/fixed-sequences.json)
+
+Removing the required byte-reversal operation prevented construction for the corresponding goal. A separate sorted-distinct goal still worked after removal of the global duplicate remover. The planner could sort first and then collapse adjacent runs. The wrong-order and wrong-meaning supplied plans were rejected when their compiled outputs failed public examples. An altered SQLite projection which silently omitted a qualified competitor was also rejected. The established two-object FIFO control reproduced its earlier executable and all 26 observations twice. The H2 search itself accepts stateless sequence goals. Conditional behavior, state ownership in newly discovered plans, larger search spaces and fresh English remain separate transfer gates.
+
+**Replay.** From the main checkout, use the corpus directory containing the frozen public manifests. Use a new output directory for each command. The default search needs neither a supplied plan nor the retrieval phrase directory.
+
+```sh
+cmake --build build --target v5-compose-lines v5-composition-checks
+ctest --test-dir build -R '^v5_bounded_composition$' --output-on-failure
+pkg="$CORPUS_ROOT/experiments/brick-miner/v5-queue-XXtVEvtF/stage/package"
+pin=d352c5d8330ba8db3a4331093009fb0225880921444f100d40620e71773e7d8e
+goals="$CORPUS_ROOT/experiments/v5-h2-public-s-fe9cb51c32e0d32d57513171"
+run=$(mktemp -d "$CORPUS_ROOT/experiments/h2-replay-XXXXXXXX")
+build/native/v5-compose-lines search "$pkg" "$pin" "$goals/development/g-e3ec4125ecd06281.json" "$run/build"
+"$run/build/program" input.txt output.txt
+```
+
+The original raw directory is `$CORPUS_ROOT/experiments/v5-h2-composition-0Zri4Epn`. Its checkpoint records the builder, emitter, catalog, protocol and evaluator manifest before access to the held-out goals. A successful explicit build writes `program`; `decision.json` records the goal and catalog hashes, search bounds, candidates tried, chosen order and compiled checks.

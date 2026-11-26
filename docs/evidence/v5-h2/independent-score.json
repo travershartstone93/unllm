@@ -1,0 +1,87 @@
+{
+  "split_id": "s-fe9cb51c32e0d32d57513171",
+  "recorded_utc": "2026-11-26T04:00:50+00:00",
+  "arm": "checkpointed composition search and separately supplied frozen physical plans",
+  "pins": {
+    "main_commit_reported": "46195f4",
+    "native_physical_handoff_sha256": "f1c8272b69fffb54cd0989cd5ee9afe83f6da7da54efd013ca24ea861986d23f",
+    "construction_freeze_sha256": "5b73574b6f0c7771799c17c38d9c1d30fc6c031649c364463be9e6b5b77e1e33",
+    "candidate_manifest_sha256": "acb78d3973683bdb74e5631b4bb0491201d4fb0f3ae7cf7a799aca82efc367bb",
+    "catalog": "d352c5d8330ba8db3a4331093009fb0225880921444f100d40620e71773e7d8e",
+    "public_goal_manifest_sha256": "8578bec2302af20190380e4184863275ff5c9269c562caf6f5221936dad1f48c",
+    "private_acceptance_archive_sha256": "b4741a0b7509b69e9212050fecba2b2bc2601e14aa95ec7ec600ab40dafa50b4",
+    "physical_reference_commitment_sha256": "321913e319997b723db65fe12b5e5a75ab058e6f787e74c5b69818127378038f",
+    "negative_manifest_sha256": "0df8c2d9b0d62d7eeaf02a16f174e030a92038d76ed291458724c33f46c447d3",
+    "negative_decision_sha256": "d6c590c4ca4fc96023c383e849eacfec7356b8b3be9c0e24cd77575f4f925197"
+  },
+  "goals": [
+    {
+      "goal_id": "g-e3ec4125ecd06281",
+      "role": "development",
+      "hidden_cases": 35,
+      "candidate_passed": 35,
+      "supplied_plan_passed": 35,
+      "candidate_executable_sha256": "a78b40deeb204e2750d374b5beab6b23c4008cbba53b796694e765393e344fab",
+      "supplied_plan_executable_sha256": "a78b40deeb204e2750d374b5beab6b23c4008cbba53b796694e765393e344fab",
+      "byte_identical_executables": true
+    },
+    {
+      "goal_id": "g-b387bd112381a2de",
+      "role": "development",
+      "hidden_cases": 35,
+      "candidate_passed": 35,
+      "supplied_plan_passed": 35,
+      "candidate_executable_sha256": "d6a52e4e2f900317c44eb926c91c87e2be5071cba9adab164a60d74510597e03",
+      "supplied_plan_executable_sha256": "d6a52e4e2f900317c44eb926c91c87e2be5071cba9adab164a60d74510597e03",
+      "byte_identical_executables": true
+    },
+    {
+      "goal_id": "g-e687df07d7dc0e2d",
+      "role": "development",
+      "hidden_cases": 35,
+      "candidate_passed": 35,
+      "supplied_plan_passed": 35,
+      "candidate_executable_sha256": "7040eb204bb1c3c362b5ea53d7574589759de93a3e82eaf16c49adc4e83c3a31",
+      "supplied_plan_executable_sha256": "7040eb204bb1c3c362b5ea53d7574589759de93a3e82eaf16c49adc4e83c3a31",
+      "byte_identical_executables": true
+    },
+    {
+      "goal_id": "g-3b57008aac0b0c77",
+      "role": "held-out",
+      "hidden_cases": 35,
+      "candidate_passed": 35,
+      "supplied_plan_passed": 35,
+      "candidate_executable_sha256": "7188ed4fee56f86c1e5cf60ad029a13bfccbaebb31d8977dc4ccf42b7cef1cd0",
+      "supplied_plan_executable_sha256": "dc47d2f7e01233a11b48deb98e8d12ad6948c31b60c7283adff746be94b1b324",
+      "byte_identical_executables": false
+    },
+    {
+      "goal_id": "g-4fda63519d8a974e",
+      "role": "held-out",
+      "hidden_cases": 35,
+      "candidate_passed": 35,
+      "supplied_plan_passed": 35,
+      "candidate_executable_sha256": "9ad82589e6f455597cf95fdbf5e2733bcedfd7261c54104210c053fe1abb56f6",
+      "supplied_plan_executable_sha256": "9ad82589e6f455597cf95fdbf5e2733bcedfd7261c54104210c053fe1abb56f6",
+      "byte_identical_executables": true
+    }
+  ],
+  "aggregates": {
+    "goals": 5,
+    "candidate_hidden_passed": 175,
+    "physical_hidden_passed": 175,
+    "hidden_cases_per_arm": 175,
+    "development_cases_per_arm": 105,
+    "held_out_cases_per_arm": 70,
+    "goals_with_identical_executable_digest": 4
+  },
+  "undertermination_control": {
+    "id": "g-2de53f99ec63183c",
+    "passed": true,
+    "status": "ambiguous",
+    "observed_behaviors": 3,
+    "binary_absent": true,
+    "decision_sha256": "d6c590c4ca4fc96023c383e849eacfec7356b8b3be9c0e24cd77575f4f925197"
+  },
+  "custody": "The evaluator authored the goals, private oracle and supplied plans under a separate agent context in the same session and OS account. Pre-search hashes bind the acceptance package and salted reference plans. Every scored executable ran inside a separate bubblewrap filesystem/network namespace for each case with system libraries and a single input/work directory. Neither the expected outputs nor the private corpus were mounted. The trusted physical build received one goal and one frozen plan per build. The OS owner and privileged session infrastructure can access private material. Timing and authorship have session provenance; external human review and independently enforced account separation are unverified. Finite-suite agreement covers only this benchmark."
+}

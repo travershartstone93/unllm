@@ -1,0 +1,616 @@
+{
+  "milestone": "H2 bounded, fixed behavioral goals",
+  "raw": "v5-h2-composition-0Zri4Epn",
+  "goal_manifest_sha256": "8578bec2302af20190380e4184863275ff5c9269c562caf6f5221936dad1f48c",
+  "construction_freeze": {
+    "implementation": "46195f4046f97ecdc8d0769116a0e2dcf19f937d",
+    "file_manifest_sha256": "389e750e73ddc7d82b676edf7e74ef2042a138e18cd1a9f4e4e1a2dda3b5f5fb",
+    "catalog_sha256": "d352c5d8330ba8db3a4331093009fb0225880921444f100d40620e71773e7d8e",
+    "configuration": {
+      "max_depth": 3,
+      "expansion_budget": 256,
+      "hosted_calls": 0,
+      "lexical_top_k": 3,
+      "lexical_min_match": "0; repeat with installed default for sensitivity",
+      "all_arms_same_public_examples": true
+    },
+    "stage": "after development, before held-out goal or phrase access"
+  },
+  "split_custody": "Independent Codex evaluator under the same OS identity. Public goals contain version, types, and input/output examples. No operation names or physical handoffs supplied to search. Separate phrases used exclusively in retrieval arms.",
+  "goals": [
+    {
+      "id": "g-e3ec4125ecd06281",
+      "role": "development",
+      "public_goal_sha256": "599e05d65a01d6528aa89bc52340764adb15b015fb36393ec48ef172b933df5e",
+      "chain_length": 2,
+      "public_examples": 6,
+      "attempts": 155,
+      "first_attempt_matches": false,
+      "observably_matching_paths": 5,
+      "executable_sha256": "a78b40deeb204e2750d374b5beab6b23c4008cbba53b796694e765393e344fab",
+      "source_sha256": "a42c575bf51b696f848add5b351d1a3063c19ac035d27319b97426ca2cb5b58c",
+      "default_tantivy_top3": [],
+      "any_term_tantivy_top3": [
+        "unique_lines",
+        "line_xxh32",
+        "sort_lines"
+      ],
+      "route_edges": [
+        "adjacent_unique",
+        "read_lines",
+        "reverse_order",
+        "reverse_record_bytes",
+        "sort_lines",
+        "unique_lines",
+        "write_lines"
+      ],
+      "arms": [
+        {
+          "id": "g-e3ec4125ecd06281",
+          "arm": "R0",
+          "pool": [],
+          "best_equivalent_set_recall": 0,
+          "complete_equivalent_path": false,
+          "result": "no_eligible_candidates",
+          "attempts": 0,
+          "identical_to_submitted_binary": false
+        },
+        {
+          "id": "g-e3ec4125ecd06281",
+          "arm": "R1",
+          "pool": [
+            "sort_lines",
+            "unique_lines"
+          ],
+          "best_equivalent_set_recall": 0.5,
+          "complete_equivalent_path": false,
+          "result": "no_match_within_scope",
+          "attempts": 14,
+          "identical_to_submitted_binary": false
+        },
+        {
+          "id": "g-e3ec4125ecd06281",
+          "arm": "R2",
+          "pool": [
+            "adjacent_unique",
+            "reverse_order",
+            "reverse_record_bytes",
+            "sort_lines",
+            "unique_lines"
+          ],
+          "best_equivalent_set_recall": 1,
+          "complete_equivalent_path": true,
+          "result": "built",
+          "attempts": 155,
+          "identical_to_submitted_binary": true
+        },
+        {
+          "id": "g-e3ec4125ecd06281",
+          "arm": "R3",
+          "pool": [
+            "adjacent_unique",
+            "reverse_order",
+            "reverse_record_bytes",
+            "sort_lines",
+            "unique_lines"
+          ],
+          "best_equivalent_set_recall": 1,
+          "complete_equivalent_path": true,
+          "result": "built",
+          "attempts": 155,
+          "identical_to_submitted_binary": true
+        },
+        {
+          "id": "g-e3ec4125ecd06281",
+          "arm": "R3-native",
+          "pool": [
+            "adjacent_unique",
+            "reverse_order",
+            "reverse_record_bytes",
+            "sort_lines",
+            "unique_lines"
+          ],
+          "best_equivalent_set_recall": 1,
+          "complete_equivalent_path": true,
+          "result": "built",
+          "attempts": 155,
+          "identical_to_submitted_binary": true
+        }
+      ]
+    },
+    {
+      "id": "g-b387bd112381a2de",
+      "role": "development",
+      "public_goal_sha256": "696ec4b9fd67f5a305c514773f504b417c82bd6febd0776ae183b01bad077634",
+      "chain_length": 2,
+      "public_examples": 6,
+      "attempts": 155,
+      "first_attempt_matches": false,
+      "observably_matching_paths": 5,
+      "executable_sha256": "d6a52e4e2f900317c44eb926c91c87e2be5071cba9adab164a60d74510597e03",
+      "source_sha256": "e6d01929ee817f25e4b4fcef1a8552e5215778bf3dbd92e902d780fc837c30b7",
+      "default_tantivy_top3": [],
+      "any_term_tantivy_top3": [
+        "reverse_order",
+        "line_xxh32",
+        "sort_lines"
+      ],
+      "route_edges": [
+        "adjacent_unique",
+        "read_lines",
+        "reverse_order",
+        "reverse_record_bytes",
+        "sort_lines",
+        "unique_lines",
+        "write_lines"
+      ],
+      "arms": [
+        {
+          "id": "g-b387bd112381a2de",
+          "arm": "R0",
+          "pool": [],
+          "best_equivalent_set_recall": 0,
+          "complete_equivalent_path": false,
+          "result": "no_eligible_candidates",
+          "attempts": 0,
+          "identical_to_submitted_binary": false
+        },
+        {
+          "id": "g-b387bd112381a2de",
+          "arm": "R1",
+          "pool": [
+            "reverse_order",
+            "sort_lines"
+          ],
+          "best_equivalent_set_recall": 0.6666666666666666,
+          "complete_equivalent_path": false,
+          "result": "no_match_within_scope",
+          "attempts": 14,
+          "identical_to_submitted_binary": false
+        },
+        {
+          "id": "g-b387bd112381a2de",
+          "arm": "R2",
+          "pool": [
+            "adjacent_unique",
+            "reverse_order",
+            "reverse_record_bytes",
+            "sort_lines",
+            "unique_lines"
+          ],
+          "best_equivalent_set_recall": 1,
+          "complete_equivalent_path": true,
+          "result": "built",
+          "attempts": 155,
+          "identical_to_submitted_binary": true
+        },
+        {
+          "id": "g-b387bd112381a2de",
+          "arm": "R3",
+          "pool": [
+            "adjacent_unique",
+            "reverse_order",
+            "reverse_record_bytes",
+            "sort_lines",
+            "unique_lines"
+          ],
+          "best_equivalent_set_recall": 1,
+          "complete_equivalent_path": true,
+          "result": "built",
+          "attempts": 155,
+          "identical_to_submitted_binary": true
+        },
+        {
+          "id": "g-b387bd112381a2de",
+          "arm": "R3-native",
+          "pool": [
+            "adjacent_unique",
+            "reverse_order",
+            "reverse_record_bytes",
+            "sort_lines",
+            "unique_lines"
+          ],
+          "best_equivalent_set_recall": 1,
+          "complete_equivalent_path": true,
+          "result": "built",
+          "attempts": 155,
+          "identical_to_submitted_binary": true
+        }
+      ]
+    },
+    {
+      "id": "g-e687df07d7dc0e2d",
+      "role": "development",
+      "public_goal_sha256": "53ab1db5d41b1879398a8eff12cc707f17a3deeb5759a2d8c4f20729fb992ca9",
+      "chain_length": 3,
+      "public_examples": 6,
+      "attempts": 155,
+      "first_attempt_matches": false,
+      "observably_matching_paths": 1,
+      "executable_sha256": "7040eb204bb1c3c362b5ea53d7574589759de93a3e82eaf16c49adc4e83c3a31",
+      "source_sha256": "59ab961002e1ff2d8f398e5e31d44b3b1be5c3e51f6a47f8bbd55d24b1bbf5cf",
+      "default_tantivy_top3": [],
+      "any_term_tantivy_top3": [
+        "reverse_order",
+        "line_xxh32",
+        "reverse_record_bytes"
+      ],
+      "route_edges": [
+        "adjacent_unique",
+        "read_lines",
+        "reverse_order",
+        "reverse_record_bytes",
+        "sort_lines",
+        "unique_lines",
+        "write_lines"
+      ],
+      "arms": [
+        {
+          "id": "g-e687df07d7dc0e2d",
+          "arm": "R0",
+          "pool": [],
+          "best_equivalent_set_recall": 0,
+          "complete_equivalent_path": false,
+          "result": "no_eligible_candidates",
+          "attempts": 0,
+          "identical_to_submitted_binary": false
+        },
+        {
+          "id": "g-e687df07d7dc0e2d",
+          "arm": "R1",
+          "pool": [
+            "reverse_order",
+            "reverse_record_bytes"
+          ],
+          "best_equivalent_set_recall": 0.3333333333333333,
+          "complete_equivalent_path": false,
+          "result": "no_match_within_scope",
+          "attempts": 14,
+          "identical_to_submitted_binary": false
+        },
+        {
+          "id": "g-e687df07d7dc0e2d",
+          "arm": "R2",
+          "pool": [
+            "adjacent_unique",
+            "reverse_order",
+            "reverse_record_bytes",
+            "sort_lines",
+            "unique_lines"
+          ],
+          "best_equivalent_set_recall": 1,
+          "complete_equivalent_path": true,
+          "result": "built",
+          "attempts": 155,
+          "identical_to_submitted_binary": true
+        },
+        {
+          "id": "g-e687df07d7dc0e2d",
+          "arm": "R3",
+          "pool": [
+            "adjacent_unique",
+            "reverse_order",
+            "reverse_record_bytes",
+            "sort_lines",
+            "unique_lines"
+          ],
+          "best_equivalent_set_recall": 1,
+          "complete_equivalent_path": true,
+          "result": "built",
+          "attempts": 155,
+          "identical_to_submitted_binary": true
+        },
+        {
+          "id": "g-e687df07d7dc0e2d",
+          "arm": "R3-native",
+          "pool": [
+            "adjacent_unique",
+            "reverse_order",
+            "reverse_record_bytes",
+            "sort_lines",
+            "unique_lines"
+          ],
+          "best_equivalent_set_recall": 1,
+          "complete_equivalent_path": true,
+          "result": "built",
+          "attempts": 155,
+          "identical_to_submitted_binary": true
+        }
+      ]
+    },
+    {
+      "id": "g-3b57008aac0b0c77",
+      "role": "held-out",
+      "public_goal_sha256": "94327c11d9d3ce72d66660fc5a681579330b2f59f5af11ff33c4c770842efcc5",
+      "chain_length": 3,
+      "public_examples": 6,
+      "attempts": 155,
+      "first_attempt_matches": false,
+      "observably_matching_paths": 3,
+      "executable_sha256": "7188ed4fee56f86c1e5cf60ad029a13bfccbaebb31d8977dc4ccf42b7cef1cd0",
+      "source_sha256": "3c268824df670b1cc73600e4c10b544a3ff1d85c0c4a7d324401966efb583230",
+      "default_tantivy_top3": [],
+      "any_term_tantivy_top3": [
+        "line_xxh32",
+        "unique_lines",
+        "sort_lines"
+      ],
+      "route_edges": [
+        "adjacent_unique",
+        "read_lines",
+        "reverse_order",
+        "reverse_record_bytes",
+        "sort_lines",
+        "unique_lines",
+        "write_lines"
+      ],
+      "arms": [
+        {
+          "id": "g-3b57008aac0b0c77",
+          "arm": "R0",
+          "pool": [],
+          "best_equivalent_set_recall": 0,
+          "complete_equivalent_path": false,
+          "result": "no_eligible_candidates",
+          "attempts": 0,
+          "identical_to_submitted_binary": false
+        },
+        {
+          "id": "g-3b57008aac0b0c77",
+          "arm": "R1",
+          "pool": [
+            "sort_lines",
+            "unique_lines"
+          ],
+          "best_equivalent_set_recall": 0.3333333333333333,
+          "complete_equivalent_path": false,
+          "result": "no_match_within_scope",
+          "attempts": 14,
+          "identical_to_submitted_binary": false
+        },
+        {
+          "id": "g-3b57008aac0b0c77",
+          "arm": "R2",
+          "pool": [
+            "adjacent_unique",
+            "reverse_order",
+            "reverse_record_bytes",
+            "sort_lines",
+            "unique_lines"
+          ],
+          "best_equivalent_set_recall": 1,
+          "complete_equivalent_path": true,
+          "result": "built",
+          "attempts": 155,
+          "identical_to_submitted_binary": true
+        },
+        {
+          "id": "g-3b57008aac0b0c77",
+          "arm": "R3",
+          "pool": [
+            "adjacent_unique",
+            "reverse_order",
+            "reverse_record_bytes",
+            "sort_lines",
+            "unique_lines"
+          ],
+          "best_equivalent_set_recall": 1,
+          "complete_equivalent_path": true,
+          "result": "built",
+          "attempts": 155,
+          "identical_to_submitted_binary": true
+        },
+        {
+          "id": "g-3b57008aac0b0c77",
+          "arm": "R3-native",
+          "pool": [
+            "adjacent_unique",
+            "reverse_order",
+            "reverse_record_bytes",
+            "sort_lines",
+            "unique_lines"
+          ],
+          "best_equivalent_set_recall": 1,
+          "complete_equivalent_path": true,
+          "result": "built",
+          "attempts": 155,
+          "identical_to_submitted_binary": true
+        }
+      ]
+    },
+    {
+      "id": "g-4fda63519d8a974e",
+      "role": "held-out",
+      "public_goal_sha256": "6b4c7070344b71e54799a94c43d8d0f952bbd6ef45936360270c9af1ca9d9780",
+      "chain_length": 3,
+      "public_examples": 6,
+      "attempts": 155,
+      "first_attempt_matches": false,
+      "observably_matching_paths": 2,
+      "executable_sha256": "9ad82589e6f455597cf95fdbf5e2733bcedfd7261c54104210c053fe1abb56f6",
+      "source_sha256": "c0c4af07ef6073863ea699bd144d4987c1f45c8e0e73729fe6d88cfc788c240d",
+      "default_tantivy_top3": [],
+      "any_term_tantivy_top3": [
+        "line_xxh32",
+        "reverse_order",
+        "sort_lines"
+      ],
+      "route_edges": [
+        "adjacent_unique",
+        "read_lines",
+        "reverse_order",
+        "reverse_record_bytes",
+        "sort_lines",
+        "unique_lines",
+        "write_lines"
+      ],
+      "arms": [
+        {
+          "id": "g-4fda63519d8a974e",
+          "arm": "R0",
+          "pool": [],
+          "best_equivalent_set_recall": 0,
+          "complete_equivalent_path": false,
+          "result": "no_eligible_candidates",
+          "attempts": 0,
+          "identical_to_submitted_binary": false
+        },
+        {
+          "id": "g-4fda63519d8a974e",
+          "arm": "R1",
+          "pool": [
+            "reverse_order",
+            "sort_lines"
+          ],
+          "best_equivalent_set_recall": 0.3333333333333333,
+          "complete_equivalent_path": false,
+          "result": "no_match_within_scope",
+          "attempts": 14,
+          "identical_to_submitted_binary": false
+        },
+        {
+          "id": "g-4fda63519d8a974e",
+          "arm": "R2",
+          "pool": [
+            "adjacent_unique",
+            "reverse_order",
+            "reverse_record_bytes",
+            "sort_lines",
+            "unique_lines"
+          ],
+          "best_equivalent_set_recall": 1,
+          "complete_equivalent_path": true,
+          "result": "built",
+          "attempts": 155,
+          "identical_to_submitted_binary": true
+        },
+        {
+          "id": "g-4fda63519d8a974e",
+          "arm": "R3",
+          "pool": [
+            "adjacent_unique",
+            "reverse_order",
+            "reverse_record_bytes",
+            "sort_lines",
+            "unique_lines"
+          ],
+          "best_equivalent_set_recall": 1,
+          "complete_equivalent_path": true,
+          "result": "built",
+          "attempts": 155,
+          "identical_to_submitted_binary": true
+        },
+        {
+          "id": "g-4fda63519d8a974e",
+          "arm": "R3-native",
+          "pool": [
+            "adjacent_unique",
+            "reverse_order",
+            "reverse_record_bytes",
+            "sort_lines",
+            "unique_lines"
+          ],
+          "best_equivalent_set_recall": 1,
+          "complete_equivalent_path": true,
+          "result": "built",
+          "attempts": 155,
+          "identical_to_submitted_binary": true
+        }
+      ]
+    }
+  ],
+  "abstract_search_scope": "All 155 nonempty sequences of up to three operations drawn from five qualified operations, plus identity as an ambiguity rival. Output equivalence is finite and observable. ASCII LF records only.",
+  "ablation": [
+    {
+      "arm": "R0",
+      "built": 0,
+      "fully_visible": 0,
+      "mean_best_equivalent_set_recall": 0,
+      "total": 5
+    },
+    {
+      "arm": "R1",
+      "built": 0,
+      "fully_visible": 0,
+      "mean_best_equivalent_set_recall": 0.4333333333333333,
+      "total": 5
+    },
+    {
+      "arm": "R2",
+      "built": 5,
+      "fully_visible": 5,
+      "mean_best_equivalent_set_recall": 1,
+      "total": 5
+    },
+    {
+      "arm": "R3",
+      "built": 5,
+      "fully_visible": 5,
+      "mean_best_equivalent_set_recall": 1,
+      "total": 5
+    },
+    {
+      "arm": "R3-native",
+      "built": 5,
+      "fully_visible": 5,
+      "mean_best_equivalent_set_recall": 1,
+      "total": 5
+    }
+  ],
+  "recipe_arm": "No qualified sequence recipe view on the frozen stage. R4 unavailable.",
+  "controls": [
+    {
+      "case": "state",
+      "status": "unsupported_goal"
+    },
+    {
+      "case": "conflict",
+      "status": "unsupported_goal"
+    },
+    {
+      "case": "budget",
+      "status": "search_budget_exhausted"
+    },
+    {
+      "case": "shallow",
+      "status": "no_match_within_scope"
+    },
+    {
+      "case": "missing-transform",
+      "status": "no_match_within_scope"
+    },
+    {
+      "case": "missing-reader",
+      "status": "wiring_incomplete"
+    },
+    {
+      "case": "missing-writer",
+      "status": "wiring_incomplete"
+    },
+    {
+      "case": "wrong-order",
+      "status": "public_example_mismatch"
+    },
+    {
+      "case": "wrong-meaning",
+      "status": "public_example_mismatch"
+    },
+    {
+      "case": "alternative",
+      "status": "built"
+    }
+  ],
+  "independent_underdetermined": {
+    "status": "ambiguous",
+    "matching_paths": 26,
+    "distinct_observed_behaviors": 3
+  },
+  "route_controls": {
+    "native_and_souffle_agreement": true,
+    "qualified_transforms_with_missing_reader_or_writer": 5,
+    "eligible_on_complete_route_with_missing_reader_or_writer": 0,
+    "additional_native_vs_souffle_prerequisite_controls": 10
+  },
+  "data_integrity_control": "A privately repinned SQLite projection missing the sort provider was rejected against the canonical contract inventory.",
+  "replay": "Three development executables reproduced identical bytes. Every successful retrieval arm also matched the submitted binary for its goal."
+}
