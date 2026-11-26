@@ -1,0 +1,65 @@
+{
+  "scope": "Independent main-authored typed development transfer. Detached ZIP reader on its own pinned parent.",
+  "run": "v5-zip-transfer-3sEhzzgh",
+  "overlay_sha256": "11f2a41c685f544bc51456a0dde1ed8eaa2fb33d0d1ac70a30fc071e07bb09fc",
+  "parent_sha256": "d15aee96917ff440f58f76270e3ca48575268dcfcf2bce951805c865aae3af63",
+  "overlay_files_verified": 17,
+  "binding": {
+    "logical_id": "941507e376cd46cf3bba8b4169a2be4050d4e450b7240dd0087ffdb7607955f8",
+    "component_id": "x42",
+    "binding_id": "archive_files_zip",
+    "inport": "in:application/zip",
+    "outport": "strings",
+    "binding_sha256": "62ec546f344bea44adda17f0dab787b72c75d72d089604a2ae20959868918099",
+    "effect": "archive_files",
+    "callable": "bricks::archives::names<AE_IFREG>",
+    "header": "archive_ops.hpp",
+    "header_sha256": "cd4d89cbac0b36c1704d60cf45c595d81181bd55d17698f4f02630a316e6bdb3",
+    "contract_sha256": "1fccf1241dd5b469acd362d4f90b6ffff2b5d0e51dfe4c38fccf2dedb9a3faf9",
+    "qualification": "ordinary-emission-tested"
+  },
+  "requirements": {
+    "operations": [
+      {
+        "outcome": "archive_files",
+        "parameters": {}
+      },
+      {
+        "outcome": "prefixed_lines",
+        "parameters": {
+          "prefix": "assets/"
+        }
+      },
+      {
+        "outcome": "sort_lines",
+        "parameters": {}
+      }
+    ],
+    "uncovered": []
+  },
+  "selected": [
+    "op_0_archive_files_zip",
+    "op_1_prefixed_lines",
+    "op_2_sort_lines",
+    "write_texts"
+  ],
+  "executable_sha256": "d8d3db016f434500b6ec0a2684d1637fec7176fa789c393caf75de01ce26b7ba",
+  "cases": {
+    "mixed_zip": [
+      "assets/a",
+      "assets/z",
+      "assets/z"
+    ],
+    "unrelated_zip": [],
+    "tar_on_zip_input": [
+      "assets/z"
+    ],
+    "malformed": "exit 1, existing destination preserved or absent destination remained absent"
+  },
+  "ordinary_executions": 8,
+  "passed": 8,
+  "exact_removal": "No provider chain for requested outcomes: [{\"outcome\":\"archive_files\",\"parameters\":{}},{\"outcome\":\"prefixed_lines\",\"parameters\":{\"prefix\":\"assets\\/\"}},{\"outcome\":\"sort_lines\",\"parameters\":{}}]",
+  "tar_sibling_plans": true,
+  "limits": "File names only. Lists auto-detected TAR too. Tested fixtures do not establish strict ZIP format or payload integrity.",
+  "activation": false
+}

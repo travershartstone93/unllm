@@ -29,7 +29,7 @@ V5 governs both checkouts. The old grounded plan supplies regressions, discovere
 1. **H0/H1.** Keep the report baseline isolated. The first transfer below exercises staged compact lookup from the main project with typed ports, a required evidence-backed property, a missing-property control and a mismatched generation. Reuse the miner's schemas and existing planner/emitters.
 2. **H1, Track A.** The miner owns the approved registry-to-job pilot, scheduler recovery, broader qualification, and the H1a/H1b enrichment ledger. Main verifies the contract-to-provider join and independent transfer. Production activation needs its own review.
 3. **H5a/H5b foundation, Track B.** Freeze the general goal validator and guided decision interface on development families. Compare formal input, assisted interpretation and unaided fresh English separately. Track D shares the goal interface for future project revisions. Track E owns held-out scoring and oracle negatives.
-4. H2b is in progress. A backward port check reduced calls to the ordinary planner when an incompatible writer ranked first. The next comparison moves one operation upstream and tests whether a required intermediate effect and identity survive a choice between providers with the same ports. Keep exhaustive forward search and equal candidate budgets as controls. H5a goal fidelity and H1b qualification continue in parallel. [H2b writer comparison](#h2b-working-backward-from-the-output-writer) · [V5 exit gates](UNLLM_MASTER_PLAN_V5.md#8-implementation-milestones-and-exit-criteria)
+4. H2b is in progress. The writer and intermediate-order comparisons passed on the bounded sequence pilot. Next, test deferred provider selection for a global uniqueness requirement. The catalog already has a general first-occurrence filter and a filter that only collapses adjacent repeats. Try both under the same budget on grouped and ungrouped values. Admit the narrower filter only when the preceding operations establish that equal keys are contiguous under the required equality. Keep the forward reference and a removal control. [Intermediate order results](#h2b-order-across-intermediate-values) · [V5 exit gates](UNLLM_MASTER_PLAN_V5.md#8-implementation-milestones-and-exit-criteria)
 
 ### H1 consumer result
 
@@ -363,4 +363,35 @@ run=$(mktemp -d "$exp/h2b-replay-XXXXXXXX")
 build/native/v5-compose-lines search "$pkg" "$pin" "$goal" "$run/forward" --depth 2 --budget 42 --delivery "$delivery"
 build/native/v5-compose-lines search "$pkg" "$pin" "$goal" "$run/backward" --depth 2 --budget 42 --delivery "$delivery" --writer-search backward
 cmp "$run/forward/program" "$run/backward/program"
+```
+
+### H2b order across intermediate values
+
+The experimental sequence builder accepts an explicit output order on version 2 goals. The request names the comparator and direction. Search still chooses all operations. Order facts belong to a specific result value. Sorting establishes ascending byte order, reversing the sequence flips its direction, and taking a subsequence preserves a known order. Rewriting record bytes drops the byte-order guarantee. Five source-reviewed annotations are tied to exact binding, contract and implementation digests. Missing or stale evidence supplies no guarantee. The final emitter checks the selected operations and the file adapters that carry the result. [Reviewed bindings](../experiments/boilerplate/stress/v5/sequence_order_review.json)
+
+| Public goal | Required intermediate behavior found by search | Full brick evaluations, forward | Full brick evaluations, backward |
+|---|---|---:|---:|
+| Ascending records after reversing their bytes | Sort the rewritten records | 42 | 15 |
+| Descending records | Establish ascending order, then reverse the sequence | 42 | 7 |
+
+Each evaluation calls a real C++ brick on a batch of example and witness inputs. Both arms considered all 42 possible paths per goal and agreed on every verdict. The emitted binaries matched the two previously scored executables byte for byte. The independent evaluator had passed those binaries on 35 and 43 private cases respectively. This run repeated the 13 public examples and four complete decisions. No new private evaluation took place. [Comparison and replay pins](evidence/v5-h2b/intermediate-order.json)
+
+The comparator control used an example on which alphabetical order and length order coincide. Example-only search built an alphabetical sorter. On a new file containing `z` and `aa`, it placed `aa` first. Both order-aware arms refused the length-order goal with that same candidate pool. A separate C++ verifier ran every two-step-or-shorter candidate on 781 short record lists and found an inversion for every uncertified path in the primary comparison. Deliberately assigning an ascending guarantee to a byte rewrite after sorting failed that check. In a longer follow-up, sorting and then reversing each record's bytes twice restored sorted data. The current rules withheld that correct plan. Failure to discharge an order requirement therefore describes a limit of the proof system. [Verifier source](../experiments/boilerplate/stress/v5/order_verifier.cpp) · [Controls and depth-three results](evidence/v5-h2b/intermediate-order.json)
+
+Replay the descending comparison and its independent check from the repository root.
+
+```sh
+exp="$CORPUS_ROOT/experiments"
+pkg="$exp/brick-miner/v5-queue-XXAzBQty/stage/package"
+pin=162704a6d532a566f4c9bef717a1700399bb25ec2db86b4e83f2cb4c05999cdf
+run=$(mktemp -d "$exp/h2b-order-replay-XXXXXXXX")
+goal="$exp/v5-h2a-public-s-6fba98ddef150b1a7c78cb10/development/g-9dbf537c234661e5fb.json"
+jq '.version=2 | .output_order={comparator:"ascii-bytewise",direction:"descending"}' "$goal" > "$run/goal.json"
+delivery="$exp/v5-h2a-sequences-f7l7Ka8e/delivery.json"
+for arm in forward backward; do
+  build/native/v5-compose-lines search "$pkg" "$pin" "$run/goal.json" "$run/$arm" --depth 2 --budget 42 --delivery "$delivery" --order-search "$arm"
+done
+cmp "$run/forward/program" "$run/backward/program"
+c++ -O2 -std=c++17 -fPIC -Iinclude -I"$pkg/bundle/headers" -I"$pkg/bundle/providers" experiments/boilerplate/stress/v5/order_verifier.cpp -o "$run/order-verifier" $(pkg-config --cflags --libs Qt6Core json-c)
+"$run/order-verifier" "$run/goal.json" "$run/backward/decision.json"
 ```

@@ -1,0 +1,351 @@
+{
+  "milestone": "H2b intermediate order and comparator identity",
+  "run": "v5-h2b-order-aZTIX1VC",
+  "implementation_commit": "c1d9fb4",
+  "registered_protocol": {
+    "milestone": "H2b intermediate order entailment, staged development",
+    "parent": "162704a6d532a566f4c9bef717a1700399bb25ec2db86b4e83f2cb4c05999cdf",
+    "arms": [
+      "unchanged example-only v1",
+      "v2 exhaustive concrete evaluation plus forward order propagation",
+      "v2 backward discharge before terminal execution; identical candidate slots"
+    ],
+    "obligation": "An explicitly requested sorted output, identified by comparator and direction, on the final transformation result passed to the writer. No prescribed brick or intermediate step. Reverse must require the opposite direction on its actual argument; stable subsequences can preserve an existing fact; arbitrary byte rewrites do not carry byte-order facts.",
+    "goals": [
+      "Add ascending ASCII lexical order to the frozen H2 reverse-bytes and sort example goal g-b387bd112381a2de",
+      "Add descending ASCII lexical order to the frozen H2a goal g-9dbf537c234661e5fb",
+      "Use coincident examples to challenge same C++ type with a different comparator, disabled provider, retained order across a subsequence, and an apparent sort on a stale value"
+    ],
+    "bounds": {
+      "depth": 2,
+      "logical_budget": 42,
+      "qualified_transforms": 6
+    },
+    "measures": [
+      "Compare all path match verdicts, matched sets, decisions, public outputs, sources and binaries between v2 arms. Count real probe batches and terminal skips. Refuse on incomplete frontier.",
+      "Use independent concrete C++ ordering checks over all short sequences and compositions for any certified law. Test unknown evidence, comparator mismatch, wrong value/version, physical handoff bypass and re-establishment of order after unknown effects.",
+      "Keep baseline and accepted private archives intact. Reuse archived scoring only with exact binary identity. No general-purpose reliability or default release claim."
+    ]
+  },
+  "protocol_file_sha256": "974fa26573af106076151cdc80bce54a858d467c4293efc9468fc3795ffb4806",
+  "order_review_file_sha256": "81694d2d5ca76031715e891b40508aeb58ef21cee6e94bb7dedb9ea628347f37",
+  "planner_binary_sha256": "6f5993ecfb431eb0e96cbd31b38ecdbde966fa0656c36183a09385139a5b8dba",
+  "comparison": [
+    {
+      "run_prefix": "ascending",
+      "goal_sha256": "0527e0e77c5e93a64e8bdc373af41a42ff05e618cfecb5646e48fa76199e7b35",
+      "depth": 2,
+      "examined": 42,
+      "forward_probe_batches": 42,
+      "backward_probe_batches": 15,
+      "terminal_skips": 27,
+      "selected": [
+        "reverse_record_bytes",
+        "sort_lines"
+      ],
+      "public_examples_passed": 6,
+      "program_sha256": "d6a52e4e2f900317c44eb926c91c87e2be5071cba9adab164a60d74510597e03",
+      "reference_decision_file_sha256": "10b71410f9e97ad9c7b3e689891afcde7eb85b045dbe53d6e78cd9f95ff7d29d",
+      "backward_decision_file_sha256": "792857f6238b18ec696bcc3768640951bf914860ce2e9159bc118ebc70fe8802",
+      "proof": [
+        {
+          "binding": "reverse_record_bytes",
+          "input_value": 0,
+          "known_order": null,
+          "result_value": 1
+        },
+        {
+          "binding": "sort_lines",
+          "input_value": 1,
+          "known_order": {
+            "comparator": "ascii-bytewise",
+            "direction": "ascending"
+          },
+          "result_value": 2
+        }
+      ],
+      "independent_concrete_check": {
+        "paths": 42,
+        "inputs_per_path": 781,
+        "certified_paths_checked": 10,
+        "uncertified_with_counterexample": 32,
+        "uncertified_without_bounded_counterexample": 0
+      }
+    },
+    {
+      "run_prefix": "descending",
+      "goal_sha256": "fbcad83c51ef86605abc146b4ae028708da74146a38239196eae0a269368b362",
+      "depth": 2,
+      "examined": 42,
+      "forward_probe_batches": 42,
+      "backward_probe_batches": 7,
+      "terminal_skips": 35,
+      "selected": [
+        "sort_lines",
+        "reverse_order"
+      ],
+      "public_examples_passed": 7,
+      "program_sha256": "6269d480f16201ab49979611c4ea4c11d00ff2b3e09902a5b9d3307303c88146",
+      "reference_decision_file_sha256": "d726feadfca93b1566e72d79ccd07a99cb7fb044720ed5ac8017cbf35fb4bb54",
+      "backward_decision_file_sha256": "eb44a4c291c1dd74e37ac6110627c0f69879f53d14c96e7872ffdef4bfb7d16e",
+      "proof": [
+        {
+          "binding": "sort_lines",
+          "input_value": 0,
+          "known_order": {
+            "comparator": "ascii-bytewise",
+            "direction": "ascending"
+          },
+          "result_value": 1
+        },
+        {
+          "binding": "reverse_order",
+          "input_value": 1,
+          "known_order": {
+            "comparator": "ascii-bytewise",
+            "direction": "descending"
+          },
+          "result_value": 2
+        }
+      ],
+      "independent_concrete_check": {
+        "paths": 42,
+        "inputs_per_path": 781,
+        "certified_paths_checked": 1,
+        "uncertified_with_counterexample": 41,
+        "uncertified_without_bounded_counterexample": 0
+      }
+    },
+    {
+      "run_prefix": "depth3",
+      "goal_sha256": "fbcad83c51ef86605abc146b4ae028708da74146a38239196eae0a269368b362",
+      "depth": 3,
+      "examined": 258,
+      "forward_probe_batches": 258,
+      "backward_probe_batches": 54,
+      "terminal_skips": 204,
+      "selected": [
+        "sort_lines",
+        "reverse_order"
+      ],
+      "public_examples_passed": 7,
+      "program_sha256": "6269d480f16201ab49979611c4ea4c11d00ff2b3e09902a5b9d3307303c88146",
+      "reference_decision_file_sha256": "5a003930c8ba9ba128182c1da2306aa56cbed0896e0ba273f1ff527794e838d0",
+      "backward_decision_file_sha256": "0a637c33ee0ebceb6776862755189eebff279ec5b8c209ad6eeb943ca8738989",
+      "proof": [
+        {
+          "binding": "sort_lines",
+          "input_value": 0,
+          "known_order": {
+            "comparator": "ascii-bytewise",
+            "direction": "ascending"
+          },
+          "result_value": 1
+        },
+        {
+          "binding": "reverse_order",
+          "input_value": 1,
+          "known_order": {
+            "comparator": "ascii-bytewise",
+            "direction": "descending"
+          },
+          "result_value": 2
+        }
+      ],
+      "independent_concrete_check": {
+        "paths": 258,
+        "inputs_per_path": 781,
+        "certified_paths_checked": 13,
+        "uncertified_with_counterexample": 245,
+        "uncertified_without_bounded_counterexample": 0
+      }
+    },
+    {
+      "run_prefix": "asc-depth3",
+      "goal_sha256": "0527e0e77c5e93a64e8bdc373af41a42ff05e618cfecb5646e48fa76199e7b35",
+      "depth": 3,
+      "examined": 258,
+      "forward_probe_batches": 258,
+      "backward_probe_batches": 106,
+      "terminal_skips": 152,
+      "selected": [
+        "reverse_record_bytes",
+        "sort_lines"
+      ],
+      "public_examples_passed": 6,
+      "program_sha256": "d6a52e4e2f900317c44eb926c91c87e2be5071cba9adab164a60d74510597e03",
+      "reference_decision_file_sha256": "8aa8630e854d0b765a888684f65899feba06f69d3308c0096d2fc05d019929a3",
+      "backward_decision_file_sha256": "8d1b4435f85472fb77f29c51a9ecda9c6f60bd59ba223412c13224882bd200b4",
+      "proof": [
+        {
+          "binding": "reverse_record_bytes",
+          "input_value": 0,
+          "known_order": null,
+          "result_value": 1
+        },
+        {
+          "binding": "sort_lines",
+          "input_value": 1,
+          "known_order": {
+            "comparator": "ascii-bytewise",
+            "direction": "ascending"
+          },
+          "result_value": 2
+        }
+      ],
+      "independent_concrete_check": {
+        "paths": 258,
+        "inputs_per_path": 781,
+        "certified_paths_checked": 74,
+        "uncertified_with_counterexample": 183,
+        "uncertified_without_bounded_counterexample": 1
+      }
+    }
+  ],
+  "follow_up": "The two depth-three searches and explicit involution were added after the frozen two-step comparison. The longer ascending search has one case where the proof fragment cannot re-establish order, and testing found no counterexample.",
+  "controls": [
+    {
+      "run": "control-baseline-length",
+      "status": "built",
+      "reason": null,
+      "binary": "13ca4809912b7eb31d116e6a66c82714813f7fbbb894888e29830bc6e702ffac"
+    },
+    {
+      "run": "control-budget-backward",
+      "status": "search_budget_exhausted",
+      "reason": null,
+      "binary": null
+    },
+    {
+      "run": "control-budget-forward",
+      "status": "search_budget_exhausted",
+      "reason": null,
+      "binary": null
+    },
+    {
+      "run": "control-contradicted",
+      "status": "unsupported_goal",
+      "reason": "Expected output contradicts the required ordering",
+      "binary": null
+    },
+    {
+      "run": "control-examples-sorted",
+      "status": "built",
+      "reason": null,
+      "binary": "13ca4809912b7eb31d116e6a66c82714813f7fbbb894888e29830bc6e702ffac"
+    },
+    {
+      "run": "control-flipped",
+      "status": "built",
+      "reason": null,
+      "binary": "bbbfeb99334e52d67190b8770f6493821bd1e2a7242a653395bc3a550b4cef70"
+    },
+    {
+      "run": "control-fresh-sort",
+      "status": "built",
+      "reason": null,
+      "binary": "4bc03f58220b1b299a58ec9cf8f9d84ed47d7162ba77975ece5fad7069b4a1db"
+    },
+    {
+      "run": "control-length-backward",
+      "status": "no_certified_match_within_scope",
+      "reason": null,
+      "binary": null
+    },
+    {
+      "run": "control-length-forward",
+      "status": "no_certified_match_within_scope",
+      "reason": null,
+      "binary": null
+    },
+    {
+      "run": "control-recovered",
+      "status": "built",
+      "reason": null,
+      "binary": "d6a52e4e2f900317c44eb926c91c87e2be5071cba9adab164a60d74510597e03"
+    },
+    {
+      "run": "control-removed-backward",
+      "status": "no_certified_match_within_scope",
+      "reason": null,
+      "binary": null
+    },
+    {
+      "run": "control-removed-forward",
+      "status": "no_certified_match_within_scope",
+      "reason": null,
+      "binary": null
+    },
+    {
+      "run": "control-stale",
+      "status": "output_order_unproven",
+      "reason": null,
+      "binary": null
+    },
+    {
+      "run": "control-subsequence",
+      "status": "built",
+      "reason": null,
+      "binary": "bfb8c0a0b497cb1a5cde9030f0c0d3e87749d508cf3264ae26fcb578ba4883b5"
+    },
+    {
+      "run": "control-two-reversals-unknown",
+      "status": "output_order_unproven",
+      "reason": null,
+      "binary": null
+    },
+    {
+      "run": "control-unknown",
+      "status": "unsupported_goal",
+      "reason": "Unrecognized output comparator or direction",
+      "binary": null
+    },
+    {
+      "run": "control-wrong-comparator",
+      "status": "output_order_unproven",
+      "reason": null,
+      "binary": null
+    },
+    {
+      "run": "control-wrong-direction",
+      "status": "output_order_unproven",
+      "reason": null,
+      "binary": null
+    },
+    {
+      "run": "involution-examples",
+      "status": "built",
+      "reason": null,
+      "binary": "bc74c26961319e24b810f2b366aa605b1f27d2818f14c87d4f3a1c12601a1903"
+    },
+    {
+      "run": "involution-certified",
+      "status": "output_order_unproven",
+      "reason": null,
+      "binary": null
+    },
+    {
+      "run": "rejected-probe-control",
+      "status": "public_example_mismatch",
+      "reason": null,
+      "binary": null
+    }
+  ],
+  "negative_oracle_control": "Forcing sort_lines then reverse_record_bytes to claim ascending output triggered an actual inversion in the independent verifier.",
+  "reuse": {
+    "cold_probe_batches": 7,
+    "warm_probe_batches": 0,
+    "identical_programs": true,
+    "snapshot_sha256": "99e35a4af46083d33031b39d1a585722a37c58c77869725149af5db9caeaa639"
+  },
+  "reproducibility": {
+    "paired_repeated_decisions_and_binaries": 4,
+    "targeted_ctests_passed": 6,
+    "targeted_ctest_log_sha256": "73f0ab2415ace651b09f0fc44701544af874ef09315fb6100a9602defbadebd8",
+    "independent_oracle_source": "experiments/boilerplate/stress/v5/order_verifier.cpp",
+    "oracle_executable_sha256": "4a82160c9752b2ad337ef3440f532de9f6675dd238b980c004ac95922ef52680"
+  },
+  "authorship": "Original public examples were authored by the independent H2/H2a evaluator. Main added the explicit comparator requirement, controls, reviewed source annotations and a separate concrete test oracle. The exact resulting binaries previously passed 35 and 43 private cases. No new private cases were run here.",
+  "limits": "The C++ order claims depend on pinned bindings, reviewed source and contract identities in the ASCII record domain. Unknown effects lose their guarantee. Failure to certify may exclude correct implementations. Logical path budgets were unchanged. No wall-time, new task-family delivery rate or general mutable-alias result was measured.",
+  "production_activated": false
+}
