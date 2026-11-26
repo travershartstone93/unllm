@@ -1,0 +1,603 @@
+{
+  "milestone": "V5 H2b",
+  "slice": "Deferred binding of global and adjacent duplicate filters",
+  "implementation": "b1622d7f8fc0461f8364af54299117fc99053d98",
+  "run_relative_to_corpus_root": "experiments/v5-h2b-distinct-YcH6kOH4",
+  "catalog_manifest_sha256": "162704a6d532a566f4c9bef717a1700399bb25ec2db86b4e83f2cb4c05999cdf",
+  "planner_executable_sha256": "38c66090f133a6d31208f9f70c3b684f4278e7a17323cdca3821abdfa56d66ab",
+  "checker_executable_sha256": "11fd40e1742718331a2213685bd4318236989dca3c8d3993471e809b5f0de45f",
+  "evidence_file_index": {
+    "path": "evidence.sha256",
+    "sha256": "12b71fb98b0afc41b19b7b4092f8ce8114472063f95da91026816b10491ba4ac"
+  },
+  "run_program_index": {
+    "path": "program-binaries.sha256",
+    "sha256": "741f38ddeb3c5cf31350ed86106f8c1624e96301b5d7076f176f8ec24dfd15b2"
+  },
+  "protocol": {
+    "milestone": "H2b deferred binding for record uniqueness",
+    "catalog": "162704a6d532a566f4c9bef717a1700399bb25ec2db86b4e83f2cb4c05999cdf",
+    "domain": "Finite ASCII record sequences, exact byte equality. Deliver every distinct input value exactly once. Encounter, ascending and unspecified output order are separate goals; no input grouping assumption.",
+    "comparison": "Exhaustive forward vs deferred equivalent-provider binding, depth 2, identical 42-slot limit and six qualified transformations. Repeat removing the general filter. Retain all logical attempts. Compare all per-path verdicts and acceptable outputs. Permit different executable only if it independently satisfies the same goal.",
+    "controls": [
+      "grouped-only examples without an input contract must not qualify raw adjacent dedup",
+      "separated repeats b,a,b; preserve empty, case, whitespace, multiplicity of distinct keys",
+      "sorting cannot establish encounter order",
+      "same-type operation that drops empty keys",
+      "supplied plan cannot bypass validation",
+      "wrong equality, conflicting example, insufficient budget",
+      "wrong binding pin or grouping attached to another value",
+      "mutate a verdict; independent behavioral oracle must detect it"
+    ],
+    "scope": "Main-authored typed development goals and checker. Historical controls replay independently scored binaries; preserve private tasks. No production activation."
+  },
+  "authorship": "Main developer authored the typed goals, expected file outputs and separate behavioral verifier. This slice has no blind score.",
+  "primary_goals": [
+    {
+      "version": 3,
+      "input": "strings",
+      "output": "strings",
+      "distinct": {
+        "equality": "bytewise",
+        "order": "any"
+      },
+      "examples": [
+        {
+          "input": [
+            "b",
+            "a",
+            "b"
+          ],
+          "output": [
+            "a",
+            "b"
+          ]
+        },
+        {
+          "input": [
+            "",
+            "A",
+            "a",
+            "A",
+            " "
+          ],
+          "output": [
+            "",
+            "A",
+            "a",
+            " "
+          ]
+        },
+        {
+          "input": [],
+          "output": []
+        }
+      ]
+    },
+    {
+      "version": 3,
+      "input": "strings",
+      "output": "strings",
+      "distinct": {
+        "equality": "bytewise",
+        "order": "ascending"
+      },
+      "examples": [
+        {
+          "input": [
+            "b",
+            "a",
+            "b"
+          ],
+          "output": [
+            "a",
+            "b"
+          ]
+        },
+        {
+          "input": [
+            "",
+            "A",
+            "a",
+            "A",
+            " "
+          ],
+          "output": [
+            "",
+            " ",
+            "A",
+            "a"
+          ]
+        },
+        {
+          "input": [],
+          "output": []
+        }
+      ]
+    },
+    {
+      "version": 3,
+      "input": "strings",
+      "output": "strings",
+      "distinct": {
+        "equality": "bytewise",
+        "order": "first-occurrence"
+      },
+      "examples": [
+        {
+          "input": [
+            "b",
+            "a",
+            "b"
+          ],
+          "output": [
+            "b",
+            "a"
+          ]
+        },
+        {
+          "input": [
+            "",
+            "A",
+            "a",
+            "A",
+            " "
+          ],
+          "output": [
+            "",
+            "A",
+            "a",
+            " "
+          ]
+        },
+        {
+          "input": [],
+          "output": []
+        }
+      ]
+    }
+  ],
+  "comparison": "Original comparison: exhaustive forward vs deferred. Follow-up screened arm skips ineligible terminal probes while retaining concrete binding and reference tie-break. All arms receive the same logical path slots.",
+  "matrix": [
+    {
+      "order": "any",
+      "general_filter": "present",
+      "examined_per_arm": 42,
+      "probes": {
+        "forward": 42,
+        "screened": 14,
+        "deferred": 12
+      },
+      "matching_paths": 9,
+      "shared_in_deferred": 2,
+      "selected_forward": [
+        "unique_lines"
+      ],
+      "selected_deferred": [
+        "unique_lines"
+      ],
+      "status": "built",
+      "deferred_executable_sha256": "57ed7beadfd067009f018feaa0111f80148e6ab0b0632316d7bc19d36661d4aa",
+      "oracle": {
+        "paths": 42,
+        "inputs_per_path": 781,
+        "certified_paths_checked": 9,
+        "uncertified_with_counterexample": 33,
+        "uncertified_without_bounded_counterexample": 0
+      }
+    },
+    {
+      "order": "any",
+      "general_filter": "removed",
+      "examined_per_arm": 30,
+      "probes": {
+        "forward": 30,
+        "screened": 6,
+        "deferred": 6
+      },
+      "matching_paths": 1,
+      "shared_in_deferred": 0,
+      "selected_forward": [
+        "sort_lines",
+        "adjacent_unique"
+      ],
+      "selected_deferred": [
+        "sort_lines",
+        "adjacent_unique"
+      ],
+      "status": "built",
+      "deferred_executable_sha256": "14d22fb322c7604148d420f4079054e3b264878b67ae65d8d61224ca71a1e311",
+      "oracle": {
+        "paths": 30,
+        "inputs_per_path": 781,
+        "certified_paths_checked": 1,
+        "uncertified_with_counterexample": 29,
+        "uncertified_without_bounded_counterexample": 0
+      }
+    },
+    {
+      "order": "ascending",
+      "general_filter": "present",
+      "examined_per_arm": 42,
+      "probes": {
+        "forward": 42,
+        "screened": 9,
+        "deferred": 8
+      },
+      "matching_paths": 3,
+      "shared_in_deferred": 1,
+      "selected_forward": [
+        "sort_lines",
+        "unique_lines"
+      ],
+      "selected_deferred": [
+        "sort_lines",
+        "adjacent_unique"
+      ],
+      "status": "built",
+      "deferred_executable_sha256": "14d22fb322c7604148d420f4079054e3b264878b67ae65d8d61224ca71a1e311",
+      "oracle": {
+        "paths": 42,
+        "inputs_per_path": 781,
+        "certified_paths_checked": 3,
+        "uncertified_with_counterexample": 39,
+        "uncertified_without_bounded_counterexample": 0
+      }
+    },
+    {
+      "order": "ascending",
+      "general_filter": "removed",
+      "examined_per_arm": 30,
+      "probes": {
+        "forward": 30,
+        "screened": 6,
+        "deferred": 6
+      },
+      "matching_paths": 1,
+      "shared_in_deferred": 0,
+      "selected_forward": [
+        "sort_lines",
+        "adjacent_unique"
+      ],
+      "selected_deferred": [
+        "sort_lines",
+        "adjacent_unique"
+      ],
+      "status": "built",
+      "deferred_executable_sha256": "14d22fb322c7604148d420f4079054e3b264878b67ae65d8d61224ca71a1e311",
+      "oracle": {
+        "paths": 30,
+        "inputs_per_path": 781,
+        "certified_paths_checked": 1,
+        "uncertified_with_counterexample": 29,
+        "uncertified_without_bounded_counterexample": 0
+      }
+    },
+    {
+      "order": "first-occurrence",
+      "general_filter": "present",
+      "examined_per_arm": 42,
+      "probes": {
+        "forward": 42,
+        "screened": 9,
+        "deferred": 8
+      },
+      "matching_paths": 4,
+      "shared_in_deferred": 1,
+      "selected_forward": [
+        "unique_lines"
+      ],
+      "selected_deferred": [
+        "unique_lines"
+      ],
+      "status": "built",
+      "deferred_executable_sha256": "57ed7beadfd067009f018feaa0111f80148e6ab0b0632316d7bc19d36661d4aa",
+      "oracle": {
+        "paths": 42,
+        "inputs_per_path": 781,
+        "certified_paths_checked": 4,
+        "uncertified_with_counterexample": 38,
+        "uncertified_without_bounded_counterexample": 0
+      }
+    },
+    {
+      "order": "first-occurrence",
+      "general_filter": "removed",
+      "examined_per_arm": 30,
+      "probes": {
+        "forward": 30,
+        "screened": 5,
+        "deferred": 5
+      },
+      "matching_paths": 0,
+      "shared_in_deferred": 0,
+      "selected_forward": null,
+      "selected_deferred": null,
+      "status": "no_certified_match_within_scope",
+      "deferred_executable_sha256": null,
+      "oracle": {
+        "paths": 30,
+        "inputs_per_path": 781,
+        "certified_paths_checked": 0,
+        "uncertified_with_counterexample": 30,
+        "uncertified_without_bounded_counterexample": 0
+      }
+    }
+  ],
+  "totals": {
+    "logical_paths_per_arm": 216,
+    "full_brick_evaluations": 216,
+    "after_terminal_screening": 49,
+    "after_sibling_observation_sharing": 45,
+    "same_verdict_for_every_examined_path": true,
+    "oracle_inputs_per_path": 781,
+    "file_cases_per_emitted_run": 10,
+    "emitted_runs": 15,
+    "correct_file_executions": 150,
+    "all_file_executions": 150,
+    "deliberate_false_certifications_rejected": 3,
+    "targeted_ctest_passed": 6,
+    "targeted_ctest_total": 6
+  },
+  "file_order_oracles": [
+    [
+      {
+        "input": [],
+        "first": []
+      },
+      {
+        "input": [
+          ""
+        ],
+        "first": [
+          ""
+        ]
+      },
+      {
+        "input": [
+          "b",
+          "a",
+          "b"
+        ],
+        "first": [
+          "b",
+          "a"
+        ]
+      },
+      {
+        "input": [
+          "b",
+          "b",
+          "a",
+          "a"
+        ],
+        "first": [
+          "b",
+          "a"
+        ]
+      },
+      {
+        "input": [
+          "ab",
+          "ba",
+          "ab",
+          "aa",
+          "ba"
+        ],
+        "first": [
+          "ab",
+          "ba",
+          "aa"
+        ]
+      },
+      {
+        "input": [
+          "a",
+          "A",
+          "a",
+          " A",
+          "A"
+        ],
+        "first": [
+          "a",
+          "A",
+          " A"
+        ]
+      },
+      {
+        "input": [
+          " ",
+          "",
+          " ",
+          "",
+          "  "
+        ],
+        "first": [
+          " ",
+          "",
+          "  "
+        ]
+      },
+      {
+        "input": [
+          "10",
+          "2",
+          "1",
+          "10"
+        ],
+        "first": [
+          "10",
+          "2",
+          "1"
+        ]
+      },
+      {
+        "input": [
+          "z",
+          "y",
+          "x"
+        ],
+        "first": [
+          "z",
+          "y",
+          "x"
+        ]
+      },
+      {
+        "input": [
+          "a",
+          "b",
+          "c",
+          "a",
+          "b",
+          "c"
+        ],
+        "first": [
+          "a",
+          "b",
+          "c"
+        ]
+      }
+    ]
+  ],
+  "control_runs": [
+    {
+      "case": "grouped-forward",
+      "status": "no_certified_match_within_scope",
+      "executable_sha256": null,
+      "decision": "grouped-forward"
+    },
+    {
+      "case": "grouped-deferred",
+      "status": "no_certified_match_within_scope",
+      "executable_sha256": null,
+      "decision": "grouped-deferred"
+    },
+    {
+      "case": "grouped-v1",
+      "status": "built",
+      "executable_sha256": "f8ad798591feb0af3b462490c8d03fb79824fb02dbed112bb446cef385839081",
+      "decision": "grouped-v1"
+    },
+    {
+      "case": "budget",
+      "status": "search_budget_exhausted",
+      "executable_sha256": null,
+      "decision": "budget"
+    },
+    {
+      "case": "invalid-casefold",
+      "status": "unsupported_goal",
+      "executable_sha256": null,
+      "decision": "invalid-casefold"
+    },
+    {
+      "case": "invalid-wrong-first",
+      "status": "unsupported_goal",
+      "executable_sha256": null,
+      "decision": "invalid-wrong-first"
+    },
+    {
+      "case": "invalid-lost-key",
+      "status": "unsupported_goal",
+      "executable_sha256": null,
+      "decision": "invalid-lost-key"
+    },
+    {
+      "case": "invalid-repeated-key",
+      "status": "unsupported_goal",
+      "executable_sha256": null,
+      "decision": "invalid-repeated-key"
+    },
+    {
+      "case": "physical-runs",
+      "status": "distinct_requirement_unproven",
+      "executable_sha256": null,
+      "decision": "physical-runs"
+    },
+    {
+      "case": "physical-order",
+      "status": "distinct_requirement_unproven",
+      "executable_sha256": null,
+      "decision": "physical-order"
+    },
+    {
+      "case": "physical-keys",
+      "status": "distinct_requirement_unproven",
+      "executable_sha256": null,
+      "decision": "physical-keys"
+    },
+    {
+      "case": "physical-sorted",
+      "status": "built",
+      "executable_sha256": "14d22fb322c7604148d420f4079054e3b264878b67ae65d8d61224ca71a1e311",
+      "decision": "physical-sorted"
+    },
+    {
+      "case": "json-writer",
+      "status": "built",
+      "executable_sha256": "164b83e95d6560478c0362c683ed0ecb9405a942e6a84ffb08da312eeda8cd55",
+      "decision": "json-writer"
+    },
+    {
+      "case": "cold",
+      "status": "built",
+      "executable_sha256": "57ed7beadfd067009f018feaa0111f80148e6ab0b0632316d7bc19d36661d4aa",
+      "decision": "cold"
+    },
+    {
+      "case": "warm",
+      "status": "built",
+      "executable_sha256": "57ed7beadfd067009f018feaa0111f80148e6ab0b0632316d7bc19d36661d4aa",
+      "decision": "warm"
+    },
+    {
+      "case": "legacy-v1",
+      "status": "built",
+      "executable_sha256": "d6a52e4e2f900317c44eb926c91c87e2be5071cba9adab164a60d74510597e03",
+      "decision": "legacy-v1"
+    },
+    {
+      "case": "legacy-v2",
+      "status": "built",
+      "executable_sha256": "d6a52e4e2f900317c44eb926c91c87e2be5071cba9adab164a60d74510597e03",
+      "decision": "legacy-v2"
+    }
+  ],
+  "controls": {
+    "example_only": "An adjacent-only filter matched grouped examples but returned b,a,b for a separated repeat. Both v3 arms refused on the same examples and pool.",
+    "mutations": [
+      "Raw adjacent collapse claimed to remove all duplicates",
+      "Sort and adjacent collapse claimed to preserve first occurrence",
+      "Dropping empty records then deduplicating claimed to preserve all keys"
+    ],
+    "physical": "The sorted adjacent-filter path passed the ascending contract. Three supplied invalid paths were rejected.",
+    "cache": {
+      "cold": {
+        "arm": "combined",
+        "confirmation_cases": 0,
+        "context_sha256": "572896b900948b8898aa4fe32c25f3859d8b5acec59430fa17adafb43683551f",
+        "exact_hits": 28,
+        "ledger_rejections": 0,
+        "prior": "cold",
+        "probe_batches": 12,
+        "property_rejections": 0,
+        "provider_cases": 68
+      },
+      "warm": {
+        "arm": "combined",
+        "confirmation_cases": 0,
+        "context_sha256": "572896b900948b8898aa4fe32c25f3859d8b5acec59430fa17adafb43683551f",
+        "exact_hits": 96,
+        "ledger_rejections": 0,
+        "prior": "scope_match",
+        "probe_batches": 0,
+        "property_rejections": 0,
+        "provider_cases": 0
+      }
+    },
+    "legacy": "Versions 1 and 2 reproduced the complete v5-h2b-order-aZTIX1VC/ascending-examples and ascending-backward decisions and binary pins.",
+    "json_writer": "The ranked JSON writer control returned a,b for b,a,b with the general filter removed."
+  },
+  "scope": "Six eligible transforms, maximum two calls per path, at most 42 logical paths per cell, printable ASCII record sequences. Runtime, memory, English interpretation and end-user success rates unmeasured."
+}

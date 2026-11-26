@@ -29,7 +29,7 @@ V5 governs both checkouts. The old grounded plan supplies regressions, discovere
 1. **H0/H1.** Keep the report baseline isolated. The first transfer below exercises staged compact lookup from the main project with typed ports, a required evidence-backed property, a missing-property control and a mismatched generation. Reuse the miner's schemas and existing planner/emitters.
 2. **H1, Track A.** The miner owns the approved registry-to-job pilot, scheduler recovery, broader qualification, and the H1a/H1b enrichment ledger. Main verifies the contract-to-provider join and independent transfer. Production activation needs its own review.
 3. **H5a/H5b foundation, Track B.** Freeze the general goal validator and guided decision interface on development families. Compare formal input, assisted interpretation and unaided fresh English separately. Track D shares the goal interface for future project revisions. Track E owns held-out scoring and oracle negatives.
-4. H2b is in progress. The writer and intermediate-order comparisons passed on the bounded sequence pilot. Next, test deferred provider selection for a global uniqueness requirement. The catalog already has a general first-occurrence filter and a filter that only collapses adjacent repeats. Try both under the same budget on grouped and ungrouped values. Admit the narrower filter only when the preceding operations establish that equal keys are contiguous under the required equality. Keep the forward reference and a removal control. [Intermediate order results](#h2b-order-across-intermediate-values) · [V5 exit gates](UNLLM_MASTER_PLAN_V5.md#8-implementation-milestones-and-exit-criteria)
+4. H2b is in progress. The bounded sequence builder has passed the writer, intermediate-order and duplicate-filter substitution comparisons. Next, test top-down prerequisite search with bounded widening. Start with a shortlist containing the adjacent-duplicate filter but missing a way to group equal records. Let the planner request that property and widen under one shared budget. Compare delivery and work against full concrete search, including cases where preserving encounter order rules out sorting. [Duplicate-filter results](#h2b-substituting-duplicate-filters) · [V5 exit gates](UNLLM_MASTER_PLAN_V5.md#8-implementation-milestones-and-exit-criteria)
 
 ### H1 consumer result
 
@@ -394,4 +394,33 @@ done
 cmp "$run/forward/program" "$run/backward/program"
 c++ -O2 -std=c++17 -fPIC -Iinclude -I"$pkg/bundle/headers" -I"$pkg/bundle/providers" experiments/boilerplate/stress/v5/order_verifier.cpp -o "$run/order-verifier" $(pkg-config --cflags --libs Qt6Core json-c)
 "$run/order-verifier" "$run/goal.json" "$run/backward/decision.json"
+```
+
+### H2b substituting duplicate filters
+
+The typed goal asks for one copy of each input record and specifies whether the output may use any order, must be sorted, or must preserve first occurrence. It leaves the choice of bricks open. The planner can use a filter that collapses adjacent duplicates when it has established that equal records are grouped on that filter’s actual input. It checks this again on the path sent to the C++ emitter. The comparison used the six qualified sequence transformations on the same pinned catalog as the previous H2b experiment. [Source-reviewed effects](../experiments/boilerplate/stress/v5/sequence_distinct_review.json)
+
+| Required order | With both filters | With the general filter removed |
+|---|---|---|
+| Any | General filter | Sort, then collapse adjacent duplicates |
+| Ascending | Sort, then collapse adjacent duplicates | Sort, then collapse adjacent duplicates |
+| First occurrence | General filter | Refused within the two-step budget |
+
+The table shows the deferred planner’s choices. Across the six comparisons, exhaustive search evaluated bricks 216 times. Skipping final candidates that could already be ruled out reduced that to 49. Sharing an observation between the two filters on the same proven-grouped input reduced it to 45. All three searches charged the same logical path budget and agreed on every candidate verdict. The preference for the adjacent filter breaks a tie between equally short certified programs. Generated-program runtime and token use were outside this experiment.
+
+The 15 emitted runs passed all 150 file executions across ten test inputs. A separate C++ checker executed every candidate on 781 bounded lists and refuted three deliberately incorrect certifications. As a negative control, the example-only planner accepted the adjacent filter when every example had grouped repeats. Its program returned all three lines for `b, a, b`. Both primary contract-aware searches refused that filter on the same examples. Previous version 1 and 2 controls reproduced their complete decisions and executable hashes. These are developer-authored typed goals in the printable ASCII line domain. End-user English and other data types need their own evaluation. [Results, controls and evidence pins](evidence/v5-h2b/distinct-substitution.json)
+
+Replay the sorted-output removal case from the repository root using a fresh directory on the corpus drive.
+
+```sh
+exp="$CORPUS_ROOT/experiments"
+pkg="$exp/brick-miner/v5-queue-XXAzBQty/stage/package"
+pin=162704a6d532a566f4c9bef717a1700399bb25ec2db86b4e83f2cb4c05999cdf
+src="$exp/v5-h2b-distinct-YcH6kOH4"
+run=$(mktemp -d "$exp/h2b-distinct-replay-XXXXXXXX")
+for arm in forward screened deferred; do
+  build/native/v5-compose-lines search "$pkg" "$pin" "$src/ascending.json" "$run/$arm" --depth 2 --budget 42 --exclude unique_lines --distinct-search "$arm"
+done
+c++ -O2 -std=c++17 -fPIC -Iinclude -I"$pkg/bundle/providers" -I"$pkg/bundle/headers" experiments/boilerplate/stress/v5/order_verifier.cpp -o "$run/verifier" $(pkg-config --cflags --libs Qt6Core json-c)
+"$run/verifier" "$src/ascending.json" "$run/deferred/decision.json"
 ```
