@@ -1217,6 +1217,10 @@ Four pinned public IR artifacts yielded three distinct checked-arithmetic scans.
 
 Stock produced no program on the four held-out tasks. Task-local and recipe-ordered composition produced the same four programs, and the independent evaluator accepted three from each arm. The fourth falsely reported overflow on a valid case. The recipe ordering yielded no additional deliveries and used 54 more search visits. It stays experimental. [Matched results](V5_RECONCILIATION.md#h4c-native-recipe-comparison)
 
+### V5 H5a ordinary structured monitor replay
+
+The frozen typed goal went from 0/1 to 1/1 through the ordinary CLI. The first executable matched the H4 control and passed all 24 unchanged private scripts. A staged installation reproduced the build. Fresh English remained at 0/1 at the paragraph guard. No generative model was called. The isolated CLI trace recorded a blocked connection from the linked ONNX library, while the direct worker made no socket connections. [Results and replay](V5_RECONCILIATION.md#h5a-ordinary-structured-monitor-replay)
+
 ### V5 H5 P7 maintenance routing and old-catalog rerun
 
 The ordinary CLI found the public seeded source fault, searched the pinned 84-component view and emitted the same native compiler repair twice. The first diff passed the normal build, both protected CTests, six independent runtime probes and GPT review. The buildable faulty control failed three probes. The separate rerun of the original dashboard issue reached source inspection and lookup but could not construct a behavioral patch. Both the original and the rerun scored 0/1. The active catalog still has the old pin, so H6 has no promoted pair. [Evidence and replay](V5_RECONCILIATION.md#h5-p7-maintenance-routing-and-old-catalog-rerun)

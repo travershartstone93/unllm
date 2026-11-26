@@ -35,7 +35,7 @@ V5 governs both checkouts. The old grounded plan supplies regressions, discovere
 5. **P7 self-maintenance.** The ordinary CLI routes structured maintenance and passed the compiler-repair control. The frozen H4 task still stopped at behavioral patch construction, and fresh English stopped before repository admission. Under the `0a4b681` amendment, the first seeded missing-dispatch attempt failed and the direct fallback passed. A guarded development replay produced the same verified result. The optional workflow has no eligible independently selected real issue in this family yet. At the first promoted H6 expansion, compare old and expanded catalogs with the same pinned builder on both the frozen task and an unseen issue. [Routing and pinned rerun](#h5-p7-maintenance-routing-and-old-catalog-rerun) · [Dispatch pilot](EXPERIMENT_LOG.md#h5-public-missing-dispatch-maintenance-pilot)
 6. **H4a.** The persistence and bounded refinement comparisons are complete. The typed sketch and the iterative refinement runner remain experimental. [Persistence comparison](#h4a-persistence-sketch-comparison) · [Refinement comparison](#h4a-bounded-refinement-comparison)
 7. **H4c.** Bounded synthesis and file integration passed independent scoring. The native recipe comparison reached the same four first builds as task-local search. Both passed three, with more search work in the recipe arm. Keep the native ordering experimental. [Training freeze](#h4c-offline-recipe-training) · [Comparison](#h4c-native-recipe-comparison)
-8. **H5a.** Address the frozen monitor's typed-goal dispatch failure. Connect the ordinary CLI to the existing application builder through a validated goal route, then replay the 0/1 structured baseline with the same independent checks. [First material divergence](#h5a-single-monitor-intake-comparison)
+8. **H5a.** The ordinary simulated-dashboard route delivered the frozen typed goal and passed 24/24 independent checks. The unchanged English replay still stops before parsing. First compare the existing ONNX-disabled native build against the linked CLI to isolate the blocked ONNX connection, then address paragraph intake. [Structured replay and network audit](#h5a-ordinary-structured-monitor-replay)
 
 ### H1 consumer result
 
@@ -152,7 +152,20 @@ A boundary probe wrapped the unchanged goal in an explicit `spec` request. It re
 
 The frozen goal matches the existing H4 goal byte for byte. A build through the dashboard runner passed all 24 independent private scripts. The evaluator accepted its reference and rejected five seeded errors. The two targeted route regressions passed. This is a one-task native comparison with a separate construction control. [Run and evaluator pins](evidence/v5-h5a/monitor-intake.json)
 
-H4 has since qualified the metric and application construction stages. The ordinary typed-goal route remains the first missing step for the structured arm.
+### H5a ordinary structured monitor replay
+
+The ordinary `unllm --code cpp --spec FILE` route now recognizes the versioned simulated dashboard goal, validates its units and policies, and invokes the same C++ materializer as the H4 trial. Both paths use the existing checked source files. Five shared source files moved unchanged into the installed target resources. The ordinary build reports its executable and project manifest. The CLI's `built` status records compilation, with behavioral acceptance recorded by the independent evaluator.
+
+| Arm | Original delivery | Replay delivery | Replay behavior |
+|---|---:|---:|---|
+| Frozen typed goal | 0/1 | 1/1 | First native build passed 24/24 private scripts |
+| Frozen English request | 0/1 | 0/1 | The paragraph guard stopped it before parsing |
+
+The structured program's executable and manifest match the earlier separate H4 control. The independently scored candidate came from the first ordinary CLI replay. The staged installation reproduced both hashes, and the direct native worker reproduced the executable. The evaluator retained the original suite and its scope. It covers the simulated configuration and scripted observations.
+
+The worker protocol tests exercised changed cadence and capacities, unknown schema versions, invalid units, source-only emission and prior-goal preservation after rejection. Five CTests passed. The protected H4 dashboard and monitor replays passed all eight public traces and caught all eleven seeded defects. The Linux and NVIDIA trial targets also built.
+
+The isolated CLI replays used symbolic mode with the model disabled. A connection-stack trace attributed a blocked HTTPS attempt to the optional ONNX shared library linked by the CLI. The direct native worker built the same program with zero observed socket connections. This leaves the linked front end's network independence unresolved separately from goal admission. [Pinned replay and audit](evidence/v5-h5a/monitor-structured-route.json)
 
 ### Shared miner return and closure
 

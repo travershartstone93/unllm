@@ -1,0 +1,77 @@
+{
+  "schema": "unllm.v5.h5a.monitor-structured-route/1",
+  "implementation_revision": "351d7d3d12afefc5185944ebd7cd4ea3e4be2561",
+  "run_relative_to_corpus": "experiments/v5-h5a-structured-dashboard-5TZs4YkC",
+  "evidence_manifest_sha256": "659b6a3a174003dfcba434bbb1271274acf29327e6a8d1d464a8c000f206b86b",
+  "original_baseline": {
+    "document": "monitor-intake.json",
+    "sha256": "60f5db3e9ac595e56bf9da06cfb7366106aee2298c2e80f4f677ab0a37eb4738",
+    "structured_first_builds_accepted": 0,
+    "english_first_builds_accepted": 0,
+    "tasks_per_arm": 1
+  },
+  "structured_replay": {
+    "goal_sha256": "78331b192a384b3b8583917c4b4b90b4f74272bb4c27837f2d1ac85a6b103dcf",
+    "first_reply_sha256": "d0682ade62e68e9de32555203600f60113c050e74226053624b11f82f96909b3",
+    "program_sha256": "ac70a5efe9f3146a1f5aaa670dacb2afccaf83305900d194885ee2e63e91e23c",
+    "first_builds_accepted": 1,
+    "tasks": 1,
+    "behavior": {
+      "passed": 24,
+      "total": 24
+    },
+    "generated_sources_verified": 6,
+    "independent_score_relative_to_corpus": "experiments/v5-h5a-structured-ordinary-score-Z1KBxZZsy5Jm.json",
+    "independent_score_sha256": "6b8d75957e1d3771a4bc70eda14c214a4d343f6c51b6be42c15df4a9b256981a",
+    "private_suite_sha256": "67b4e4b34f1319704e2dd03dbe870ee20f32a20d36225f63930a71444dcee73f",
+    "byte_identical_to_prior_h4_control": true,
+    "staged_cli_reproduced_manifest": {
+      "schema": "unllm.simulated-dashboard-build/1",
+      "goal_sha256": "d78902970e7196ebd6bb2e1c83cf492c5e36a14ce83d3242b6d387dbea67b661",
+      "construction_sha256": "7b0cfe9c8d1125b612a56437335976f94c83faad04f2247890fbcc137de796e5",
+      "sources": {
+        "core.h": "0daf87ab4c35f8e36178fd1829d72388bf12246f0ad00c3af62957465d7bc76f",
+        "core.cpp": "e9795e4440e1cb0712e41e460e184093ec1c7604f49aef7fff2be09bee074016",
+        "dashboard.h": "38b1b18eceab10504ffe8626af93dcbae0a745224a0abe918f22de78019313a8",
+        "dashboard.cpp": "936aea89c0ac7b40dd977704bc1c19bea6e7b4f78b636afc50d521f05fecc42b",
+        "dashboard_simulation.cpp": "e9cf24d66127eb02136ed8c1f4fd8b260b94988be9f43298d399457f782fd13f",
+        "main.cpp": "d4e01ba936f1e28ac0e20fa8fd1c6c7d0d997b852bfc2829d5341aed862a5f2b"
+      },
+      "program_sha256": "ac70a5efe9f3146a1f5aaa670dacb2afccaf83305900d194885ee2e63e91e23c"
+    },
+    "worker_audit_reproduced_program": true
+  },
+  "english_replay": {
+    "status": "unsupported",
+    "diagnostic": "Expected one bounded input sentence",
+    "parser_ms": 0.0,
+    "first_builds_accepted": 0,
+    "tasks": 1,
+    "behavioral_checks_reached": 0,
+    "clarifications": 0
+  },
+  "audit": {
+    "runtime_model_calls": 0,
+    "mode": "symbolic, model off, isolated network namespace",
+    "cli_network_attempt_origin": "optional linked libonnxruntime background thread",
+    "external_connection_result": "ENETUNREACH",
+    "cli_connect_stack_sha256": "77b1937b21f34f1eb82c14561a2a6340cc1bec47407f2508a67c93e1aacfdb57",
+    "direct_worker_connections_observed": 0,
+    "direct_worker_exec_connect_trace_sha256": "a0462d77b3eb3655879ea9a9f9de06683a7df729e429dbe83e872ff4aa613c8b"
+  },
+  "regression": {
+    "ctests_passed": 5,
+    "dashboard_public_checks_passed": 2,
+    "dashboard_faults_detected": 5,
+    "monitor_public_checks_passed": 6,
+    "monitor_faults_detected": 6,
+    "linux_and_nvidia_trial_targets_built": true
+  },
+  "scope": "Simulated versioned dashboard goal and 24 scripted Qt observations. Live telemetry and pixel accuracy were outside the suite. The first CLI reply used a nested build key which the worker reserves; the staged checkpoint exposes the manifest as project_manifest. The program and source hashes agree across both.",
+  "replay": [
+    "Build target unllm_cli and run the ordinary CLI with --json --code cpp --spec on the original pinned goal in the monitor-intake receipt.",
+    "Use fresh UNLLM_ARTIFACTS and UNLLM_FACT_DB paths, symbolic mode, no resident server, model off and an isolated network namespace.",
+    "Repeat via a scratch CMake installation and compare project_manifest and program SHA-256.",
+    "The public score pins the submitted first candidate. The independent evaluator retains the unchanged private scripts."
+  ]
+}
