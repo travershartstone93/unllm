@@ -1,0 +1,14 @@
+{
+  "schema": "unllm.nvidia-dashboard-goal/1",
+  "cadence_ms": 200,
+  "timer_ms": 50,
+  "series": {
+    "cpu_utilization": {"unit": "percent_basis_points", "capacity": 60},
+    "used_memory": {"unit": "bytes", "capacity": 60},
+    "gpu_temperature": {"unit": "millicelsius", "capacity": 3}
+  },
+  "source": "linux_procfs_nvidia_smi",
+  "clock": "steady_monotonic_ms",
+  "invalid_sample": "skip_per_series",
+  "shutdown": "stop_on_close"
+}

@@ -1,0 +1,15 @@
+{
+  "schema": "unllm.nvidia-dashboard-oracle/1",
+  "units": ["percent_basis_points", "bytes", "millicelsius"],
+  "frozen_gpu": [
+    {"status": "unavailable", "history": [], "label": "GPU temperature unavailable"},
+    {"status": "reading", "history": [48250], "label": "48.250 °C"},
+    {"status": "reading", "history": [48250, 48750], "label": "48.750 °C"},
+    {"status": "invalid_response", "history": [48250, 48750], "label": "GPU response invalid"},
+    {"status": "reading", "history": [48250, 48750, 50000], "label": "50.000 °C"},
+    {"status": "reading", "history": [48750, 50000, 50010], "label": "50.010 °C"},
+    {"status": "query_failed", "history": [48750, 50000, 50010], "label": "GPU temperature query failed"}
+  ],
+  "unselected_label": "No GPU selected",
+  "cancel_min_cpu_ticks": 4
+}
