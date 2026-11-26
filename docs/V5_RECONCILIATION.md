@@ -29,7 +29,7 @@ V5 governs both checkouts. The old grounded plan supplies regressions, discovere
 1. **H0/H1.** Keep the report baseline isolated. The first transfer below exercises staged compact lookup from the main project with typed ports, a required evidence-backed property, a missing-property control and a mismatched generation. Reuse the miner's schemas and existing planner/emitters.
 2. **H1, Track A.** The miner owns the approved registry-to-job pilot, scheduler recovery, broader qualification, and the H1a/H1b enrichment ledger. Main verifies the contract-to-provider join and independent transfer. Production activation needs its own review.
 3. **H5a/H5b foundation, Track B.** Freeze the general goal validator and guided decision interface on development families. Compare formal input, assisted interpretation and unaided fresh English separately. Track D shares the goal interface for future project revisions. Track E owns held-out scoring and oracle negatives.
-4. H3a carried a required text setting from the typed goal through the native planner into a qualified provider call. Two configurations passed. The next slice will revise a saved generated project by changing that setting, exercise reuse of unaffected units, compare with a clean build, and verify rollback. [Typed configuration result](#h3a-typed-provider-configuration) · [V5 exit gates](UNLLM_MASTER_PLAN_V5.md#8-implementation-milestones-and-exit-criteria)
+4. H3a revised a saved project through a literal setting change. The incremental build matched the clean result, and rollback restored the original behavior. The next slice will test recovery from an interruption after a verified project revision has been sealed and before its active pointer is switched. [Project revision result](#h3a-verified-project-revision-and-rollback) · [V5 exit gates](UNLLM_MASTER_PLAN_V5.md#8-implementation-milestones-and-exit-criteria)
 
 ### H1 consumer result
 
@@ -685,4 +685,30 @@ pin=d15aee96917ff440f58f76270e3ca48575268dcfcf2bce951805c865aae3af63
 cmake --build build --target v5-assembly-trial
 run=$(mktemp -d "$exp/h3a-configuration-replay-XXXXXXXX")
 build/native/v5-assembly-trial --configuration-trial "$pkg" "$pin" "$run/trial"
+```
+
+### H3a verified project revision and rollback
+
+The revision starts with the pinned configuration receipt and the saved generated project. It checks the saved source, source map, dependencies and program, then applies a delta to the existing goal. The native planner and C++ emitter materialize the changed prefix in staging. The existing compiler dependency ledger rescans all four units and reuses only objects with matching inputs and object bytes.
+
+| Trial | Verified result |
+|---|---|
+| Prefix change | Recompiled the filter wrapper. Reused the reader, writer and application objects |
+| Clean comparison | Compiled all four units. Produced the same executable, object ledger, materialization, verification and canonical revision record |
+| Publication and rollback | Published the checked revision through a file-locked atomic pointer update. Rollback selected the original revision and reproduced its five file and error-path checks |
+| Refusals | Invalid value, wrong output, stale rollback and edited generated source were refused. Saved and user-authored files kept their bytes |
+
+Bootstrap, incremental revision, clean comparison and restored execution each passed five checks against the frozen configuration oracle. The repeated trial reproduced the revision IDs, both executables, pointer and receipt. The previous configuration and incremental build receipts reproduced, and all seven targeted regressions passed. This is one local Linux project revision with a supplied goal delta. [Results and evidence pins](evidence/v5-h3/configuration-revision.json)
+
+Replay from the pinned catalog and the saved configuration trial.
+
+```sh
+exp="$CORPUS_ROOT/experiments"
+pkg="$exp/brick-miner/v5-queue-XXH5XMi9/stage/package"
+pin=d15aee96917ff440f58f76270e3ca48575268dcfcf2bce951805c865aae3af63
+origin="$exp/v5-h3a-configuration-yEqIRFcv/first"
+receipt=5c36aea8259719afe668e1f26c4e7382a692203d4dd87b024a95aa2a2ee3a232
+cmake --build build --target v5-assembly-trial
+run=$(mktemp -d "$exp/h3a-revision-replay-XXXXXXXX")
+build/native/v5-assembly-trial --configuration-revision "$pkg" "$pin" "$origin" "$receipt" "$run/trial"
 ```

@@ -1112,3 +1112,7 @@ Two generated gzip-to-JSON programs passed 16 integration checks with distinct b
 ### V5 H3a typed provider configuration
 
 Two generated text filters passed ten checks using the same pinned provider with different literal prefixes. Missing, null and integer values were refused before emission. Three altered planner handoffs stopped at lowering. Repeated binaries, source maps, manifests and receipts matched byte for byte. Three previous H3 trials reproduced, and all seven targeted regressions passed. [Results and replay](V5_RECONCILIATION.md#h3a-typed-provider-configuration)
+
+### V5 H3a verified configuration revision
+
+A goal delta changed the prefix in the saved text filter. The incremental build reused three of four objects and matched the clean executable and revision record. Rollback restored the original executable and its five checks. The test refused an invalid delta, wrong behavior, stale rollback and edited generated source. The user-owned note was preserved. [Results and replay](V5_RECONCILIATION.md#h3a-verified-project-revision-and-rollback)

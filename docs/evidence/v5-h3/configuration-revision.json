@@ -1,0 +1,124 @@
+{
+  "milestone": "V5 H3a",
+  "slice": "Verified configuration revision and rollback",
+  "implementation": "e2dbdeef436f53a42f61b399f346c9749ab58f1d",
+  "run_relative_to_corpus": "experiments/v5-h3a-revision-cJ7UQBdK",
+  "reference_sha256": "5c36aea8259719afe668e1f26c4e7382a692203d4dd87b024a95aa2a2ee3a232",
+  "catalog_sha256": "d15aee96917ff440f58f76270e3ca48575268dcfcf2bce951805c865aae3af63",
+  "fixture_sha256": "4f0c0f0afa0d7a019a13cb016a9c808675eaffba2243c560afe0c7e390df8963",
+  "goal_delta": {
+    "from": "",
+    "parameter": "/r/operations/0/parameters/prefix",
+    "to": "a\"\\\u00007é"
+  },
+  "revisions": {
+    "parent": {
+      "sha256": "c1b7685cfc68b35e7d5b81d9314db48153c9c2b4c28743c2582517f647262aa6",
+      "executable_sha256": "e79b4a339631e2c16f8897e9f7ce97e6c74aecc2cbfb021ff51fe7c66ad0551e",
+      "verification_sha256": "a06c22a80eac9181edefb4305b165d137735c86259181bfbeb0e7751c57f9bfb"
+    },
+    "revised": {
+      "sha256": "d2dc07a5aa2f1d817da4262265ff2f2cc3f2ee0adaa1e228df715ae6f4830771",
+      "executable_sha256": "44d826d741080282e8eb39dd34f4746eb6b85d21dea922bba25ce9f743276187",
+      "verification_sha256": "99beebb65416cad52cefee467ba4015275b6344af1cfb6f94f255924941626af"
+    },
+    "restored": "c1b7685cfc68b35e7d5b81d9314db48153c9c2b4c28743c2582517f647262aa6"
+  },
+  "results": {
+    "incremental_compiles": 1,
+    "incremental_reuses": 3,
+    "clean_compiles": 4,
+    "clean_match": true,
+    "independent_checks_per_candidate": 5,
+    "restored_checks": {
+      "empty-input": {
+        "cleanup": true,
+        "diagnostic_prefix": "",
+        "exit": 0,
+        "input_sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+        "output_sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+      },
+      "failed-publish": {
+        "cleanup": true,
+        "diagnostic_prefix": "h3: publish:",
+        "exit": 1,
+        "input_sha256": "87428fc522803d31065e7bce3cf03fe475096631e5e07bbd7a0fde60c4cf25c7",
+        "output_sha256": "79f076abdd19a752db7267bfff2f9022161d120dea919fdaca2ffdfc24ca8c96"
+      },
+      "missing-input": {
+        "cleanup": true,
+        "diagnostic_prefix": "h3: read_lines:",
+        "exit": 1,
+        "input_sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+        "output_sha256": "79f076abdd19a752db7267bfff2f9022161d120dea919fdaca2ffdfc24ca8c96"
+      },
+      "mixed": {
+        "cleanup": true,
+        "diagnostic_prefix": "",
+        "exit": 0,
+        "input_sha256": "ed5d44c1f8896cc7afd586c1d13e94e95d8b186c4287a208c15949c6e8736492",
+        "output_sha256": "496313042ce58a099250a0b8a86d783963a4fa24bb96b9d6e826ad9c081f4000"
+      },
+      "no-match": {
+        "cleanup": true,
+        "diagnostic_prefix": "",
+        "exit": 0,
+        "input_sha256": "9151dc6fcd8b0d69c9f371113c526cab2927a4fa5f79411610c7f5dddbaad437",
+        "output_sha256": "9151dc6fcd8b0d69c9f371113c526cab2927a4fa5f79411610c7f5dddbaad437"
+      }
+    },
+    "user_file_sha256": "899b3e8f5e90ac7f2744c2c1babebd7173e730eadb721e374bed65871366a605",
+    "invalid_delta": "prefixed_lines.prefix expects \"text\", received 7",
+    "wrong_behavior": "refused_by_file_oracle",
+    "stale_rollback": "refused",
+    "manual_generated_edit": "refused_and_preserved",
+    "edited_saved_input_refused_and_preserved": true,
+    "repeated_revision_records_receipt_executables_and_pointer_identical": true,
+    "protected_replays_identical": [
+      "H3a typed configuration",
+      "H3a incremental objects"
+    ],
+    "targeted_regressions_passed": 7
+  },
+  "actions": {
+    "app.cpp": {
+      "action": "reused",
+      "reason": "verified_inputs_and_object"
+    },
+    "step_0.cpp": {
+      "action": "reused",
+      "reason": "verified_inputs_and_object"
+    },
+    "step_1.cpp": {
+      "action": "compiled",
+      "reason": "inputs_changed"
+    },
+    "step_2.cpp": {
+      "action": "reused",
+      "reason": "verified_inputs_and_object"
+    }
+  },
+  "evidence_indexes": {
+    "trial": {
+      "name": "final/receipt.json",
+      "sha256": "51fb84d106cad66b15bd0927c5be791f1cdadfea9162909e83fc87ae6c0cd80f"
+    },
+    "files": {
+      "name": "evidence.sha256",
+      "sha256": "21c4001dec26be250cc012c85e24b3561e77fc936971dbfd3f582c04d63a78c0"
+    },
+    "binaries_before_disposable_build_cleanup": {
+      "name": "binaries.sha256",
+      "sha256": "075db90598f8e6257796575262fffb64c5deb762093fd26af077ddf6f558821a"
+    },
+    "regressions": {
+      "name": "ctest.log",
+      "sha256": "423b8ca2c945669a85a77d2a70b181937b3ec86fae9488d582804ec8ad88a967"
+    },
+    "edited_saved_input": {
+      "name": "edited-reference-final.log",
+      "sha256": "ef560f17c0ce8a06a3372adfa4bc5c34ce3aa4f6b8e57b70ef16f479a3b9826c"
+    }
+  },
+  "scope": "One typed configuration delta on a saved generated C++ filter. Verified object reuse, canonical revision equivalence and rollback on the pinned local Linux host."
+}
