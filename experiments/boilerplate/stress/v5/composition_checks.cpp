@@ -3,6 +3,7 @@
 
 #include "composition_probe.h"
 #include "composition_search.h"
+#include "writer_routes.h"
 #include <algorithm>
 #include <iostream>
 using namespace v5;
@@ -32,10 +33,51 @@ Json decide(const Json &examples, size_t budget) {
   check(!probe.finish(after_ms(2000)).exit_code, "Probe failed");
   return decision;
 }
+void check_writer_choices() {
+  const auto providers = Json::parse(R"([
+    {"id":"text","from":"strings","to":"out:format"},
+    {"id":"other","from":"numbers","to":"out:different"},
+    {"id":"numeric","from":"numbers","to":"out:format"}])");
+  const auto complete = Json::parse(R"({"status":"complete","typed_gaps":[],
+    "plan":{"steps":[{"provider":"text","from":"strings","to":"out:format"}]}})");
+  const auto partial = Json::parse(
+      R"({"status":"partial","typed_gaps":[{"from":"strings","to":"numbers"}],
+    "plan":{"steps":[]}})");
+  auto report = Json::object();
+  auto solve = [&](size_t, const std::string &id) {
+    check(id != "other", "Writer from another format was tried");
+    return id == "numeric" ? partial : complete;
+  };
+  auto attempt = [&](size_t budget, const std::string &removed) {
+    report = Json::object();
+    return plan_writers(providers, "format", "numeric", removed, budget, report,
+                        solve);
+  };
+  check(attempt(2, "")["status"].text() == "complete" &&
+            report["writer_attempts"].at(0)["required_input"].text() ==
+                "numbers" &&
+            report["writer_attempts"].size() == 2,
+        "Failed to recover after missing prerequisite");
+  check(attempt(1, "").null() &&
+            report["status"].text() == "writer_budget_exhausted",
+        "Budget exhaustion reported as a missing capability");
+  check(attempt(2, "text").null() &&
+            report["status"].text() == "wiring_incomplete",
+        "Missing required writer was accepted");
+  bool rejected = false;
+  try {
+    plan_writers(providers, "format", "numeric", "", 2, report,
+                 [&](size_t, const std::string &) { return complete; });
+  } catch (const std::runtime_error &) {
+    rejected = true;
+  }
+  check(rejected, "Accepted a complete plan terminating at another writer");
+}
 } // namespace
 int main(int argc, char **argv) try {
   if (argc == 2 && std::string_view(argv[1]) == "--probe")
     return serve_operations({reverse_records, unique_records});
+  check_writer_choices();
   const auto first = Json::parse(
       R"([{"input":["a","b","c","a","b"],"output":["c","b","a"]}])");
   auto a = decide(first, 6);

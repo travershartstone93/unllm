@@ -44,7 +44,8 @@ Json emit_requirements(const fs::path &bundle, const fs::path &bin,
                        const fs::path &dir, const std::string &input,
                        const std::string &output, const Json &goal,
                        const Json &candidates,
-                       const std::string &excluded_binding) {
+                       const std::string &excluded_binding,
+                       const std::string &required_writer) {
   const fs::path repo = UNLLM_SOURCE_DIR;
   auto goals = Json::object();
   goals.set("r", goal);
@@ -56,13 +57,13 @@ Json emit_requirements(const fs::path &bundle, const fs::path &bin,
   auto spec = Json::object();
   spec.set("input_type", Json::string(input));
   spec.set("roles", roles);
-  // Retain all ordinary wires. Only transformation availability varies
-  // between the arms.
+  // A writer-specific trial keeps the upstream catalog intact.
   auto catalog = Json::parse(read_file(bundle / "providers/contracts.json"));
   auto providers = Json::array();
   for (auto &row : catalog["providers"].items())
-    if (row["effect"].null() &&
-        (excluded_binding.empty() || row["id"].text() != excluded_binding))
+    if (row["effect"].null() && row["id"].text() != excluded_binding &&
+        (required_writer.empty() || row["to"].text() != "out:" + output ||
+         row["id"].text() == required_writer))
       providers.push(row);
   for (auto &row : candidates.items())
     providers.push(row);

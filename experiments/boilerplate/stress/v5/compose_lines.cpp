@@ -1,6 +1,7 @@
 // H2: compile a fixed behavioral goal against an isolated, reviewed catalog.
 #include "composition_search.h"
 #include "package_record.h"
+#include "writer_routes.h"
 #include <algorithm>
 #include <charconv>
 #include <iostream>
@@ -141,16 +142,39 @@ Json operations(const Json &path, const Json &pool, Json &selected) {
 }
 int build(const fs::path &bin, const fs::path &pkg, const fs::path &dir,
           const Json &pool, const Examples &examples,
-          const SearchOptions &options, Json &report) {
+          const SearchOptions &options, const Json &delivery, Json &report) {
   const auto emitted = dir / "physical";
   check(fs::create_directory(emitted), "Existing physical build");
   auto selected = Json::array();
   const auto path = report["selected"];
   const auto req = operations(path, pool, selected);
-  const auto plans =
-      emit_requirements(pkg / "bundle", bin, emitted, "text/plain",
-                        "text/plain", req, selected, options.exclude);
-  const auto plan = plans["providers"].at(0);
+  const auto output =
+      delivery.null() ? "text/plain" : required_text(delivery, "output_type");
+  auto plan_for = [&](const fs::path &work, const std::string &writer) {
+    return emit_requirements(pkg / "bundle", bin, work, "text/plain", output,
+                             req, selected, options.exclude,
+                             writer)["providers"]
+        .at(0);
+  };
+  Json plan;
+  if (!delivery.contains("preferred_writer")) {
+    plan = plan_for(emitted, "");
+  } else {
+    const auto preferred = required_text(delivery, "preferred_writer");
+    const auto budget = delivery["max_writer_attempts"].integer();
+    auto catalog =
+        Json::parse(read_file(pkg / "bundle/providers/contracts.json"));
+    plan = plan_writers(
+        catalog["providers"], output, preferred, options.exclude,
+        static_cast<size_t>(budget), report,
+        [&](size_t index, const std::string &id) {
+          auto work = emitted / ("writer-" + std::to_string(index));
+          check(fs::create_directory(work), "Existing writer attempt");
+          return plan_for(work, id);
+        });
+    if (plan.null())
+      return 2;
+  }
   if (plan["status"].text() != "complete") {
     report.set("status", Json::string("wiring_incomplete"));
     report.set("gaps", plan["typed_gaps"]);
@@ -180,15 +204,28 @@ int build(const fs::path &bin, const fs::path &pkg, const fs::path &dir,
   for (size_t i = 0; i < examples.outputs.size(); ++i) {
     auto cd = emitted / std::to_string(i);
     check(fs::create_directory(cd), "Existing execution directory");
-    auto output =
-        decode(execute(emitted / "program", cd, encode(examples.inputs.at(i))));
-    if (canonical(output) != canonical(examples.outputs.at(i))) {
+    auto bytes =
+        execute(emitted / "program", cd, encode(examples.inputs.at(i)));
+    Json records;
+    if (output == "text/plain")
+      records = decode(bytes);
+    else {
+      try {
+        check(bytes.find('\0') == std::string::npos, "NUL in JSON output");
+        records = Json::parse(bytes);
+      } catch (const std::exception &) {
+        report.set("status", Json::string("invalid_output_encoding"));
+        report.set("failed_example", Json::number(i));
+        return 2;
+      }
+    }
+    if (canonical(records) != canonical(examples.outputs.at(i))) {
       report.set("status", Json::string("public_example_mismatch"));
       report.set("failed_example", Json::number(i));
-      report.set("observed_output_sha256", Json::string(digest(output)));
+      report.set("observed_output_sha256", Json::string(digest(records)));
       return 2;
     }
-    passes.push(Json::string(digest(output)));
+    passes.push(Json::string(digest(records)));
   }
   report.set("public_output_digests", passes);
   report.set("source_sha256",
@@ -202,13 +239,14 @@ int main(int argc, char **argv) try {
   check(argc >= 6,
         "Usage: v5-compose-lines search|physical PACKAGE MANIFEST_SHA GOAL "
         "NEW_DIR [--depth N] [--budget N] [--exclude ID] [--pool FILE] [--plan "
-        "FILE]");
+        "FILE] [--delivery FILE]");
   const std::string mode = argv[1], pin = argv[3];
   check(mode == "search" || mode == "physical", "Unknown planner arm");
   const fs::path pkg = fs::canonical(argv[2]), dir = fs::absolute(argv[5]),
                  bin = fs::canonical("/proc/self/exe").parent_path();
   SearchOptions options;
   std::string supplied, shortlist;
+  Json delivery;
   for (int i = 6; i < argc; i += 2) {
     check(i + 1 < argc, "Missing option value");
     const std::string key = argv[i], value = argv[i + 1];
@@ -222,7 +260,24 @@ int main(int argc, char **argv) try {
       supplied = value;
     else if (key == "--pool" && mode == "search")
       shortlist = value;
-    else
+    else if (key == "--delivery") {
+      delivery = Json::parse(read_file(value, 4096));
+      fields_only(delivery,
+                  {"output_type", "preferred_writer", "max_writer_attempts"});
+      const auto output = required_text(delivery, "output_type");
+      check(output == "application/json" || output == "text/plain",
+            "Unsupported output format");
+      check(delivery.contains("preferred_writer") ==
+                delivery.contains("max_writer_attempts"),
+            "Ranked delivery requires a writer and an attempt budget");
+      if (delivery.contains("preferred_writer")) {
+        required_text(delivery, "preferred_writer");
+        auto budget = delivery["max_writer_attempts"];
+        check(budget.is_integer() && budget.integer() > 0 &&
+                  budget.integer() <= 64,
+              "Invalid writer attempt budget");
+      }
+    } else
       throw Unsupported("Unknown option for " + mode);
   }
   check(mode != "physical" || !supplied.empty(),
@@ -233,6 +288,10 @@ int main(int argc, char **argv) try {
   report.set("goal_sha256", Json::string(digest(goal)));
   report.set("catalog", Json::string(pin));
   report.set("arm", Json::string(mode));
+  if (!delivery.null()) {
+    report.set("delivery", delivery);
+    report.set("delivery_sha256", Json::string(digest(delivery)));
+  }
   save(dir / "goal.json", canonical(goal));
   Examples examples;
   try {
@@ -292,7 +351,7 @@ int main(int argc, char **argv) try {
   }
   int code = 2;
   if (report["status"].text() == "selected")
-    code = build(bin, pkg, dir, pool, examples, options, report);
+    code = build(bin, pkg, dir, pool, examples, options, delivery, report);
   if (!code)
     report.set("status", Json::string("built"));
   save(dir / "decision.json", canonical(report));
