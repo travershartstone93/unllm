@@ -3,6 +3,7 @@
 set -euo pipefail
 if (( $# != 3 )); then echo "Usage: run.sh REQUEST_FILE NEW_RUN_DIR ACCEPTANCE_RUNNER" >&2; exit 2; fi
 here=$(cd -- "$(dirname -- "$0")" && pwd)
+source "$here/report-options.sh"
 request=$(realpath "$1"); suite=$(realpath "$3")
 interpreted_requirements=
 if [[ -n ${BRICK_REQUIREMENTS_FILE:-} ]]; then interpreted_requirements=$(realpath -e "$BRICK_REQUIREMENTS_FILE"); fi
@@ -34,6 +35,20 @@ call_model() { bash "$here/opencode-call.sh" "calls/$1" "$run/calls/service-reco
 combined=false
 if [[ -f ${BRICK_COMPONENT_CATALOG:-}/providers/contracts.json && -z $interpreted_requirements ]]; then combined=true; fi
 cp "$request" request.txt
+if [[ -n ${BRICK_COMPONENT_CATALOG:-} && -f $BRICK_COMPONENT_CATALOG/SHA256SUMS ]]; then
+    manifest=$(sha256sum "$BRICK_COMPONENT_CATALOG/SHA256SUMS")
+    jq -n --arg grounded "$BRICK_GROUNDED_REPORT" --arg catalog "$BRICK_COMPONENT_CATALOG" \
+        --arg manifest "${manifest%% *}" --arg editor "${BRICK_EDITOR:-on}" \
+        --arg row_choice "$BRICK_ROW_CHOICE" --arg scope "$BRICK_PREDICATE_SCOPE" --arg words "$BRICK_SOURCE_WORDS" \
+        --arg ties "$BRICK_RANK_TIES" --arg values "$BRICK_REPORT_VALUES" '{grounded_reports:$grounded,catalog:$catalog,manifest:$manifest,editor:$editor} +
+         (if $grounded=="1" and $row_choice=="1" then
+            {row_choice:true} + (if $ties=="1" then {rank_ties:true} else {} end) + (if $scope=="1" then
+              {predicate_scope:true} +
+              (if $words=="1" then {source_words:true} else {} end) +
+              (if $values=="1" then {report_values:true} else {} end)
+            else {} end)
+          else {} end)' > planning-config.json
+fi
 mkdir -p calls/interpret
 { if $combined; then
       "$here/provider-prompt.sh" "$BRICK_COMPONENT_CATALOG"
@@ -51,7 +66,39 @@ invalid_interpretation() {
     jq -n '{passed:false,completed_at:"invalid_interpretation",stage5_used:false}' > result.json
     exit 2
 }
-if jq -e '.clarify | type=="string"' "$spec" >/dev/null; then status clarify "$(jq -r .clarify "$spec")"; exit 2; fi
+if jq -e '. == {"general":true}' "$spec" >/dev/null; then
+    [[ -f vocabulary.json ]] && jq -e '.group_report.first' vocabulary.json >/dev/null || invalid_interpretation
+    mv vocabulary.json calls/interpret/vocabulary.json
+    mv calls/interpret calls/report-intake
+    mkdir calls/interpret
+    { "$here/provider-prompt.sh" "$BRICK_COMPONENT_CATALOG" general
+      printf '\nUser request:\n'; cat request.txt; } > calls/interpret/prompt.txt
+    status report_intake deferred
+    if ! call_model interpret; then
+        status failed interpret_response_failed
+        jq -n '{passed:false,completed_at:"interpret_response_failed",stage5_used:false}' > result.json
+        exit 1
+    fi
+fi
+if jq -e 'has("outputs")' "$spec" >/dev/null; then
+    [[ -f vocabulary.json ]] && jq -e '.group_report.first and .group_report.grounded' vocabulary.json >/dev/null || invalid_interpretation
+    word_request=/dev/null
+    if jq -e '.group_report.source_words' vocabulary.json >/dev/null; then word_request=request.txt; fi
+    jq -e -L "$here" --rawfile source "$word_request" 'include "interpret-shape"; indexed_tests($source) | report_envelope' "$spec" > calls/interpret/normalized.json || invalid_interpretation
+    mv "$spec" calls/interpret/raw-response.json
+    mv calls/interpret/normalized.json "$spec"
+fi
+if jq -e '.clarify | type=="string"' "$spec" >/dev/null; then
+    jq '{passed:false,completed_at:"clarify",stage5_used:false,question:.clarify}' "$spec" > result.json
+    status clarify "$(jq -r .clarify "$spec")"
+    exit 2
+fi
+if [[ -f vocabulary.json ]] && ! jq -e -L "$here" --slurpfile vocab vocabulary.json \
+    'include "interpret-shape"; valid_report_handoff($vocab[0])' "$spec" >/dev/null; then
+    # Archived operation plans are valid input to the native planner. Only a
+    # matching saved JSON replay can use the old interpreter handoff here.
+    [[ -f ${OFFLINE_SPEC:-} ]] && jq -e --slurpfile saved "$OFFLINE_SPEC" '. == $saved[0]' "$spec" >/dev/null || invalid_interpretation
+fi
 verify() {
     local tag=$1 program=${2:-"$run/project/converter"}
     mkdir "check-$tag"
@@ -68,6 +115,10 @@ passes() {
 }
 accept() {
     jq -n --arg stage "$1" --argjson used "$2" '{passed:true,completed_at:$stage,stage5_used:$used}' > result.json
+    if [[ -f components/emission.json ]] && jq -e 'any(.providers[]; has("grounding"))' components/emission.json >/dev/null; then
+        jq '.grounding_file="components/emission.json"' result.json > result-grounded.json
+        mv result-grounded.json result.json
+    fi
     status accepted "$1"
 }
 if jq -e '.artifact.kind=="header"' "$spec" >/dev/null; then
@@ -96,6 +147,8 @@ if jq -e '.artifact.kind=="header"' "$spec" >/dev/null; then
 fi
 jq -e -L "$here" 'include "interpret-shape"; valid_cli_roles' "$spec" >/dev/null || invalid_interpretation
 catalog=${ARCH_PROGRAM_CATALOG:-"$root/arch-programs/catalog"}
+grounded_goals=false
+if jq -e '. as $s | any(.roles[]; . as $r | ($s.requirements[$r.id] // $r.requirement // {}) | has("goal"))' "$spec" >/dev/null; then grounded_goals=true; fi
 if [[ $catalog == off ]]; then
     status arch_lookup disabled
 elif [[ ! -x $catalog/catalog || ! -d $catalog/index ]]; then
@@ -109,6 +162,11 @@ else
             dir="arch/$(jq -r .repo <<< "$candidate")-$(jq -r .package <<< "$candidate")"
             mkdir "$dir"
             printf '%s\n' "$candidate" > "$dir/candidate.json"
+            # Existing package records do not describe field, filter and order guarantees.
+            if $grounded_goals; then
+                status arch_candidate_unverified_goal "$dir"
+                continue
+            fi
             rc=0
             "$here/../arch/prepare.sh" "$dir/candidate.json" "$run/$dir" > "$dir/prepare.log" 2>&1 || rc=$?
             if (( rc == 10 )); then
@@ -154,8 +212,6 @@ jq --slurpfile p proposals.json '[.[]|select(.id as $id|$p[0].bindings[$id]==nul
 jq '.bindings' proposals.json > bindings.json
 "$PICKER" resolve "$b16/catalog.json" annotated.json bindings.json > selection.json
 jq --slurpfile proposal proposals.json --slurpfile selection selection.json --slurpfile adapters "$here/adapters.json" -f "$here/route.jq" "$spec" > route.json
-cp -R "$b19/bricks" .
-cp "$b19/library.txt" library.txt
 if [[ -n ${BRICK_COMPONENT_CATALOG:-} ]] && jq -e 'any(.rows[]; .bound|not)' route.json >/dev/null; then
     status component_contract started
     mkdir -p calls/responsibilities
@@ -191,72 +247,12 @@ if [[ -n ${BRICK_COMPONENT_CATALOG:-} ]] && jq -e 'any(.rows[]; .bound|not)' rou
     fi
     status component_picker "${BRICK_COMPONENT_MODE:-trained}"
     BGE_DIR="$encoder" "$here/../component-trial/select.sh" "$BRICK_COMPONENT_CATALOG" component-roles.json components "${BRICK_COMPONENT_MODE:-trained}"
-    while IFS= read -r header; do
-        [[ $header =~ ^[a-zA-Z0-9_-]+\.hpp$ && ! -e bricks/$header ]] || exit 2
-        cp "$BRICK_COMPONENT_CATALOG/headers/$header" "bricks/$header"
-    done < <(jq -r '[.[].header]|unique[]' components/helpers.json)
 fi
-status assemble started
-if [[ -f components/helpers.json ]]; then
-    if [[ -f $BRICK_COMPONENT_CATALOG/providers/contracts.json ]]; then
-        status provider_plan started
-        "$here/provider-stage.sh" "$BRICK_COMPONENT_CATALOG"
-        if jq -e '(.interpretation_errors|length)>0' components/emission.json >/dev/null; then
-            jq '{passed:false,completed_at:"invalid_interpretation",stage5_used:false,
-                interpretation_errors}' components/emission.json > result.json
-            status failed invalid_interpretation
-            exit 2
-        fi
-    else
-        component_emitter=${COMPONENT_EMITTER:-"$(dirname "$PICKER")/brick-component-emit"}
-        if [[ -z ${COMPONENT_EMITTER:-} && ! -x $component_emitter ]]; then
-            component_emitter="$root/experiments/boilerplate-B28/tools/brick-component-emit"
-        fi
-        [[ -x $component_emitter ]] || { echo "Build brick-component-emit or set COMPONENT_EMITTER to its path" >&2; exit 2; }
-        "$component_emitter" "$here/wiring-operations.json" components/helpers.json "$spec" route.json wiring.json > components/emission.json
-    fi
-    while IFS= read -r slot; do
-        fn="component_$slot"
-        jq -er --argjson slot "$slot" '.providers[]|select(.slot==$slot)|.source' components/emission.json > "bricks/$fn.hpp"
-        packages=$(jq -r --argjson slot "$slot" --slurpfile helpers components/helpers.json '
-            .providers[]|select(.slot==$slot)|.bricks as $ids |
-            [$helpers[0][]|select(.id as $id|$ids|index($id))|.packages[]]|unique|join(",")' components/emission.json)
-        jq -r --arg fn "$fn" --arg pkgs "${packages:--}" --argjson slot "$slot" \
-            '"\($fn) \($fn) \($fn).hpp \($pkgs) : \(.args[0]) \(.args[$slot+1])"' route.json >> library.txt
-        jq --arg fn "$fn" --argjson slot "$slot" '
-            .goals[$slot]=$fn | .rows[$slot] += {bound:true,provider:$fn,adapter:{output:.args[$slot+1]}}' route.json > route.new
-        mv route.new route.json
-    done < <(jq -r '.providers[].slot' components/emission.json)
+if [[ -f components/helpers.json && -f $BRICK_COMPONENT_CATALOG/providers/contracts.json ]]; then
+    cp route.json components/input-route.json
 fi
-contract() { jq -r '"args "+(.args|join(" ")),"want "+(.goals|join(" "))'; }
-# Check whether each selected high-level brick can obtain its smaller providers.
-# Preserve failed goals and their CLI slots for the optional editor.
-mkdir probes
-while IFS= read -r slot; do
-    jq --argjson i "$slot" '.goals=[.goals[$i]]' route.json | contract > "probes/$slot.txt"
-    if ! "$b19/emit" library.txt "probes/$slot.txt" "probes/$slot" 2>"probes/$slot.log"; then
-        jq --argjson i "$slot" --rawfile why "probes/$slot.log" \
-           '.rows[$i] += {bound:false,reason:$why} | .goals[$i]="missing_\($i)"' route.json > route.new
-        mv route.new route.json
-    fi
-done < <(jq -r '.rows|to_entries[]|select(.value.bound)|.key' route.json)
-contract < route.json > contract.txt
-gaps=$(jq '[.rows[]|select(.bound==false)]|length' route.json)
-if [[ -f components/typed-gaps.json ]]; then
-    gaps=$((gaps + $(jq 'length' components/typed-gaps.json)))
-fi
-if (( gaps )); then
-    printf '#pragma once\n#include <stdexcept>\n' > bricks/gaps.hpp
-    if [[ -f components/typed-gaps.json ]] && jq -e 'length>0' components/typed-gaps.json >/dev/null; then
-        echo '#include "provider_types.hpp"' >> bricks/gaps.hpp
-        jq -r '.[]|.signature + " { throw std::runtime_error(\"Unimplemented interface\"); }"' components/typed-gaps.json >> bricks/gaps.hpp
-    fi
-    while IFS= read -r slot; do
-        echo "inline void missing_$slot(const char* input_path, const char* output_path) { throw std::runtime_error(\"Missing role $slot\"); }" >> bricks/gaps.hpp
-        jq -r --argjson i "$slot" '"missing_\($i) missing_\($i) gaps.hpp - : "+.args[0]+" "+.args[$i+1]' route.json >> library.txt
-    done < <(jq -r '.rows|to_entries[]|select(.value.bound==false)|.key' route.json)
-fi
-"$b19/emit" library.txt contract.txt project
+"$here/assemble.sh" "$b19"
+gaps=$(<assembly-gaps.json)
 build_program() {
     local target=${1:-project/converter}
     local -a packages flags
@@ -273,20 +269,75 @@ assess_candidate() {
     if [[ $edited == false ]] && (( gaps )); then return 0; fi
     # No test links a free-text residual to an assertion. Preserve the passing
     # artifact and surface that obligation rather than guessing another edit.
-    if [[ -f components/typed-gaps.json ]] && jq -e 'any(.providers[]; (.uncovered|length)>0)' components/emission.json >/dev/null; then
+    if [[ -f components/typed-gaps.json ]] && jq -e '(.unresolved_goals|length)>0 or any(.providers[]; (.uncovered|length)>0)' components/emission.json >/dev/null; then
         jq --arg stage "$stage" --argjson used "$edited" '{passed:false,completed_at:"requires_verification",
             candidate_stage:$stage,stage5_used:$used,checks_passed:true,
-            unresolved:[.providers[]|select(.uncovered|length>0)|{slot,uncovered}]}' components/emission.json > result.json
+            unresolved:([.providers[]|select(.uncovered|length>0)|{slot,uncovered}] + [(.unresolved_goals // {} | to_entries[]) | {role:.key,uncovered:[.value]}])}' components/emission.json > result.json
         status requires_verification "All executable checks passed; residual requirements remain"
         exit 2
     fi
     accept "$stage" "$edited"
     exit 0
 }
+publish_reassembly() {
+    local trial=$1 original=$2
+    local -a artifacts=(bricks project components probes route.json library.txt contract.txt requirements.json assembly-gaps.json)
+    mkdir "$original"
+    mv -t "$original" -- "${artifacts[@]}"
+    local artifact
+    for artifact in "${artifacts[@]}"; do mv -- "$trial/$artifact" "$artifact"; done
+}
+source "$here/verify-populations.sh"
+repair_projection() {
+    local tag=$1 trial=projection-candidate
+    local planner=${BRICK_PROVIDER_PLANNER:-"$here/../../../build/native/brick-provider-plan"}
+    if (( gaps )) || [[ ! -f components/picker-helpers.json ]] ||
+       ! jq -e 'any(.[]; has("report"))' requirements.json >/dev/null; then return; fi
+    if ! "$planner" check-projection "$spec" requirements.json "$tag-checks.json" > projection-decision.json; then
+        status projection_repair unavailable
+        return
+    fi
+    case $(jq -er .decision projection-decision.json) in
+        skip) return ;;
+        clarify)
+            jq '{passed:false,completed_at:"clarify",stage5_used:false,question}' projection-decision.json > result.json
+            status clarify "$(jq -r .question result.json)"
+            exit 2 ;;
+        repair) ;;
+        *) return 2 ;;
+    esac
+    status projection_repair attempted
+    mkdir -p "$trial/calls/interpret"
+    cp "$spec" "$trial/calls/interpret/response.json"
+    cp -R components "$trial/"
+    cp components/input-route.json "$trial/route.json"
+    cp components/picker-helpers.json "$trial/components/helpers.json"
+    jq --slurpfile decision projection-decision.json '
+        $decision[0] as $d | del(.[$d.role].report.select[$d.index])' requirements.json > "$trial/requirements.json"
+    if ! (cd "$trial" && "$here/assemble.sh" "$b19" && [[ $(<assembly-gaps.json) == 0 ]] && build_program) > projection-build.log 2>&1; then
+        status projection_repair build_failed
+        return
+    fi
+    verify projection "$run/$trial/project/converter"
+    if ! jq -e --slurpfile original "$tag-checks.json" '(.checks|keys) == ($original[0].checks|keys)' projection-checks.json >/dev/null; then
+        status harness_error projection
+        exit 2
+    fi
+    if ! passes projection-checks.json; then
+        status projection_repair checks_failed
+        return
+    fi
+    # Publish the exact program tested, together with its matching sources and plan.
+    # Keep the original interpretation and all original build inputs for inspection.
+    publish_reassembly "$trial" projection-original
+    assess_candidate projection projection_repair false
+}
 status build_test started
+verify_populations
 if build_program > initial-build.log 2>&1; then
     verify initial
     assess_candidate initial deterministic false
+    repair_projection initial
 else
     status compiler_fixit attempted
     mapfile -t packages < project/packages.txt
@@ -300,10 +351,12 @@ else
             mv project/fixed project/converter
             verify fixit
             assess_candidate fixit compiler_fixit false
+            repair_projection fixit
         fi
     fi
 fi
-if [[ -n $learning_client && -f components/typed-gaps.json ]] && (( gaps == 1 )); then
+if [[ -n $learning_client && -f components/typed-gaps.json ]] && (( gaps == 1 )) &&
+    jq -e '(.unresolved_goals|length)==0 and all(.providers[]; (.uncovered|length)==0)' components/emission.json >/dev/null; then
     status brick_learning attempted
     if "$here/../component-trial/learning/learn.sh" "$BRICK_COMPONENT_CATALOG" "$run" "$suite" "$learning_client" "$learning_dest" > learning.log 2>&1; then
         header=$(jq -er .header learning/adapter.json)

@@ -1,0 +1,144 @@
+arm	request	input	verified	development	withheld	opposite_withheld	decision	target	reference_bytes	test_bytes	provider_attempts	responding_models	reported_input_tokens	reported_output_tokens	detail
+baseline	auction-after	fresh English	0	3/3	2/2	-	requires_verification				2	gpt-6-luna,gpt-6-luna	33849	209	[{'slot': 0, 'uncovered': ['When bids tie for the minimum, use the first bid in the file.', 'Output only auction and bidder as headerless tab-separated fields.']}]
+baseline	auction-before	fresh English	0	1/3	0/2	-	editor_disabled				2	gpt-6-luna,gpt-6-luna	33891	198	
+baseline	device-after	fresh English	1	3/3	2/2	-	deterministic				1	gpt-6-luna	15442	218	
+baseline	device-before	fresh English	1	3/3	2/2	-	deterministic				1	gpt-6-luna	16379	422	
+baseline	lab-numeric	fresh English	1	3/3	2/2	-	deterministic				2	gpt-6-luna,gpt-6-luna	33849	203	
+baseline	lab-position	fresh English	1	3/3	2/2	-	deterministic				1	gpt-6-luna	16375	118	
+baseline	parcel-numeric	fresh English	0	-	-	-	interpret_response_failed				1		16388	206	invalid_json_object
+baseline	parcel-position	fresh English	0	-	-	-	invalid_interpretation				1	gpt-6-luna	16384	350	
+baseline	ticket-after	fresh English	1	3/3	2/2	-	deterministic				1	gpt-6-luna	16387	138	
+baseline	ticket-before	fresh English	1	3/3	2/2	-	deterministic				1	gpt-6-luna	16385	323	
+scope	auction-after	fresh English	1	3/3	2/2	-	deterministic	chosen_row	[62, 73]	[82, 104]	1	gpt-6-luna	16467	167	
+scope	auction-before	fresh English	0	-	-	-	interpret_response_failed				1		16461	228	invalid_json_object
+scope	device-after	fresh English	0	-	-	-	invalid_interpretation				1	gpt-6-luna	16461	220	
+scope	device-before	fresh English	0	-	-	-	invalid_interpretation				1	gpt-6-luna	16460	213	
+scope	lab-numeric	fresh English	1	3/3	2/2	-	deterministic				1	gpt-6-luna	16467	120	
+scope	lab-position	fresh English	1	3/3	2/2	-	deterministic				1	gpt-6-luna	16456	122	
+scope	parcel-numeric	fresh English	1	3/3	2/2	-	deterministic				1	gpt-6-luna	16469	130	
+scope	parcel-position	fresh English	0	-	-	-	clarify				1	gpt-6-luna	16465	41	If the first parcel scanned at a depot has a fee or mass value that meets a condition, should the CLI still output that parcel, or omit that depot?
+scope	ticket-after	fresh English	0	-	-	-	invalid_interpretation				1	gpt-6-luna	16468	159	Predicate subject or test is absent as whole words in the source quote
+scope	ticket-before	fresh English	0	-	-	-	invalid_interpretation				1	gpt-6-luna	16466	213	
+qualified	auction-after	fresh English	1	3/3	2/2	-	deterministic	chosen_row	[62, 73]	[82, 104]	1	gpt-6-luna	15886	159	
+qualified	auction-before	fresh English	0	-	-	-	clarify				1	gpt-6-luna	14942	162	If the chosen row fails the condition on status, should the program use another matching row or omit the group?
+qualified	device-after	fresh English	1	3/3	2/2	-	deterministic	chosen_row	[49, 51]	[65, 88]	1	gpt-6-luna	15880	174	
+qualified	device-before	fresh English	1	3/3	2/2	-	deterministic	input_row	[27, 47]	[40, 47]	1	gpt-6-luna	15879	165	
+qualified	lab-numeric	fresh English	1	3/3	2/2	-	deterministic				2	gpt-6-luna,gpt-6-luna	33347	187	
+qualified	lab-position	fresh English	1	3/3	2/2	-	deterministic				1	gpt-6-luna	15875	127	
+qualified	parcel-numeric	fresh English	1	3/3	2/2	-	deterministic				1	gpt-6-luna	15888	127	
+qualified	parcel-position	fresh English	1	3/3	2/2	-	deterministic				1	gpt-6-luna	15884	121	
+qualified	ticket-after	fresh English	1	3/3	2/2	-	deterministic	chosen_row	[62, 73]	[88, 102]	1	gpt-6-luna	15887	172	
+qualified	ticket-before	fresh English	0	-	-	-	interpret_response_failed				1		15885	165	invalid_json_object
+retained	auction-after	fresh English	1	3/3	2/2	-	deterministic	chosen_row	[62, 73]	[86, 104]	1	gpt-6-luna	15901	170	
+retained	auction-before	fresh English	1	3/3	2/2	-	deterministic	input_row	[62, 82]	[67, 82]	1	gpt-6-luna	15895	167	
+retained	device-after	fresh English	1	3/3	2/2	-	deterministic	chosen_row	[49, 51]	[60, 88]	1	gpt-6-luna	15895	172	
+retained	device-before	fresh English	0	-	-	-	clarify				1	gpt-6-luna	15894	170	If the chosen row fails the condition on reading, should the program use another matching row or omit the group?
+retained	lab-numeric	fresh English	1	3/3	2/2	-	deterministic				2	gpt-6-luna,gpt-6-luna	33364	186	
+retained	lab-position	fresh English	1	3/3	2/2	-	deterministic				1	gpt-6-luna	15890	128	
+retained	parcel-numeric	fresh English	1	3/3	2/2	-	deterministic				2	gpt-6-luna,gpt-6-luna	33368	190	
+retained	parcel-position	fresh English	1	3/3	2/2	-	deterministic				1	gpt-6-luna	15899	130	
+retained	ticket-after	fresh English	1	3/3	2/2	-	deterministic	chosen_row	[62, 73]	[88, 102]	1	gpt-6-luna	15902	172	
+retained	ticket-before	fresh English	1	3/3	2/2	-	deterministic	input_row	[26, 53]	[42, 53]	1	gpt-6-luna	15900	162	
+hosted-baseline	auction-after	fresh English	0	1/3	0/2	-	editor_disabled				13	aihorde/Qwen/Qwen3.8-Flash-Next			
+hosted-baseline	auction-before	fresh English	0	-	-	-	interpret_response_failed				12				
+hosted-baseline	device-after	fresh English	1	3/3	2/2	-	deterministic				13	aihorde/Qwen/Qwen3.8-Flash-Next			
+hosted-baseline	device-before	fresh English	1	3/3	2/2	-	deterministic				13	aihorde/Qwen/Qwen3.8-Flash-Next			
+hosted-baseline	ticket-after	fresh English	0	-	-	-	interpret_response_failed				12				
+hosted-baseline	ticket-before	fresh English	1	3/3	2/2	-	deterministic				13	aihorde/Qwen/Qwen3.8-Flash-Next			
+hosted-scope	auction-after	fresh English	0	-	-	-	invalid_interpretation				12	aihorde/Qwen/Qwen3.8-Flash-Next			Predicate subject or test is absent as whole words in the source quote
+hosted-scope	auction-before	fresh English	0	-	-	-	invalid_interpretation				13	aihorde/Qwen/Qwen3.8-Flash-Next			Repeated evidence quote needs an occurrence at /winner
+hosted-scope	device-after	fresh English	0	-	-	-	clarify				12	aihorde/Qwen/Qwen3.8-Flash-Next			If the chosen row fails the condition on reading, should the program use another matching row or omit the group?
+hosted-scope	device-before	fresh English	0	-	-	-	invalid_interpretation				12	aihorde/Qwen/Qwen3.8-Flash-Next			
+hosted-scope	ticket-after	fresh English	0	-	-	-	invalid_interpretation				12	aihorde/Qwen/Qwen3.8-Flash-Next			Predicate subject or test is absent as whole words in the source quote
+hosted-scope	ticket-before	fresh English	0	-	-	-	invalid_interpretation				12	aihorde/Qwen/Qwen3.8-Flash-Next			Predicate subject or test is absent as whole words in the source quote
+hosted-qualified	auction-after	fresh English	0	-	-	-	interpret_response_failed				13				
+hosted-qualified	auction-before	fresh English	0	-	-	-	interpret_response_failed				12				
+hosted-qualified	device-after	fresh English	1	3/3	2/2	-	deterministic	chosen_row	[60, 77]	[81, 88]	13	aihorde/Qwen/Qwen3.8-Flash-Next			
+hosted-qualified	device-before	fresh English	1	3/3	2/2	-	deterministic	input_row	[27, 47]	[32, 47]	13	aihorde/Qwen/Qwen3.8-Flash-Next			
+hosted-qualified	ticket-after	fresh English	1	3/3	2/2	-	deterministic	chosen_row	[62, 73]	[84, 102]	12	aihorde/Qwen/Qwen3.8-Flash-Next			
+hosted-qualified	ticket-before	fresh English	1	3/3	2/2	-	deterministic	input_row	[26, 53]	[42, 53]	13	aihorde/Qwen/Qwen3.8-Flash-Next			
+hosted-retained	auction-after	fresh English	0	-	-	-	interpret_response_failed				13				
+hosted-retained	auction-before	fresh English	0	-	-	-	invalid_interpretation				12	aihorde/Qwen/Qwen3.8-Flash-Next			Repeated evidence quote needs an occurrence at /winner
+hosted-retained	device-after	fresh English	1	3/3	2/2	-	deterministic	chosen_row	[49, 51]	[60, 88]	12	aihorde/Qwen/Qwen3.8-Flash-Next			
+hosted-retained	device-before	fresh English	1	3/3	2/2	-	deterministic	input_row	[27, 47]	[32, 47]	13	aihorde/Qwen/Qwen3.8-Flash-Next			
+hosted-retained	ticket-after	fresh English	1	3/3	2/2	-	deterministic	chosen_row	[62, 73]	[88, 102]	13	aihorde/Qwen/Qwen3.8-Flash-Next			
+hosted-retained	ticket-before	fresh English	0	-	-	-	invalid_interpretation				12	aihorde/Qwen/Qwen3.8-Flash-Next			Predicate subject or test is absent as whole words in the source quote
+references	auction-after	supplied or replay	1	3/3	2/2	0/2	deterministic	chosen_row	[62, 73]	[86, 104]	0				
+references	auction-before	supplied or replay	1	3/3	2/2	0/2	deterministic	input_row	[41, 82]	[67, 82]	0				
+references	device-after	supplied or replay	1	3/3	2/2	0/2	deterministic	chosen_row	[49, 51]	[81, 88]	0				
+references	device-before	supplied or replay	1	3/3	2/2	0/2	deterministic	input_row	[27, 47]	[40, 47]	0				
+references	lab-numeric	supplied or replay	1	3/3	2/2	0/2	deterministic				0				
+references	lab-position	supplied or replay	1	3/3	2/2	0/2	deterministic				0				
+references	parcel-numeric	supplied or replay	1	3/3	2/2	0/2	deterministic				0				
+references	parcel-position	supplied or replay	1	3/3	2/2	0/2	deterministic				0				
+references	ticket-after	supplied or replay	1	3/3	2/2	0/2	deterministic	chosen_row	[62, 73]	[88, 102]	0				
+references	ticket-before	supplied or replay	1	3/3	2/2	0/2	deterministic	input_row	[26, 53]	[42, 53]	0				
+final-controls	auction-after	supplied or replay	1	3/3	2/2	0/2	deterministic	chosen_row	[62, 73]	[86, 104]	0				
+final-controls	auction-before	supplied or replay	1	3/3	2/2	0/2	deterministic	input_row	[41, 82]	[67, 82]	0				
+final-controls	device-after	supplied or replay	1	3/3	2/2	0/2	deterministic	chosen_row	[49, 51]	[81, 88]	0				
+final-controls	device-before	supplied or replay	1	3/3	2/2	0/2	deterministic	input_row	[27, 47]	[40, 47]	0				
+final-controls	lab-numeric	supplied or replay	1	3/3	2/2	0/2	deterministic				0				
+final-controls	lab-position	supplied or replay	1	3/3	2/2	0/2	deterministic				0				
+final-controls	parcel-numeric	supplied or replay	1	3/3	2/2	0/2	deterministic				0				
+final-controls	parcel-position	supplied or replay	1	3/3	2/2	0/2	deterministic				0				
+final-controls	ticket-after	supplied or replay	1	3/3	2/2	0/2	deterministic	chosen_row	[62, 73]	[88, 102]	0				
+final-controls	ticket-before	supplied or replay	1	3/3	2/2	0/2	deterministic	input_row	[26, 53]	[42, 53]	0				
+retained-controls	auction-after	supplied or replay	1	3/3	2/2	0/2	deterministic	chosen_row	[62, 73]	[86, 104]	0				
+retained-controls	auction-before	supplied or replay	1	3/3	2/2	0/2	deterministic	input_row	[41, 82]	[67, 82]	0				
+retained-controls	device-after	supplied or replay	1	3/3	2/2	0/2	deterministic	chosen_row	[49, 51]	[81, 88]	0				
+retained-controls	device-before	supplied or replay	1	3/3	2/2	0/2	deterministic	input_row	[27, 47]	[40, 47]	0				
+retained-controls	lab-numeric	supplied or replay	1	3/3	2/2	0/2	deterministic				0				
+retained-controls	lab-position	supplied or replay	1	3/3	2/2	0/2	deterministic				0				
+retained-controls	parcel-numeric	supplied or replay	1	3/3	2/2	0/2	deterministic				0				
+retained-controls	parcel-position	supplied or replay	1	3/3	2/2	0/2	deterministic				0				
+retained-controls	ticket-after	supplied or replay	1	3/3	2/2	0/2	deterministic	chosen_row	[62, 73]	[88, 102]	0				
+retained-controls	ticket-before	supplied or replay	1	3/3	2/2	0/2	deterministic	input_row	[26, 53]	[42, 53]	0				
+verified-controls	auction-after	supplied or replay	1	3/3	2/2	0/2	deterministic	chosen_row	[62, 73]	[86, 104]	0				
+verified-controls	auction-before	supplied or replay	1	3/3	2/2	0/2	deterministic	input_row	[41, 82]	[67, 82]	0				
+verified-controls	device-after	supplied or replay	1	3/3	2/2	0/2	deterministic	chosen_row	[49, 51]	[81, 88]	0				
+verified-controls	device-before	supplied or replay	1	3/3	2/2	0/2	deterministic	input_row	[27, 47]	[40, 47]	0				
+verified-controls	lab-numeric	supplied or replay	1	3/3	2/2	0/2	deterministic				0				
+verified-controls	lab-position	supplied or replay	1	3/3	2/2	0/2	deterministic				0				
+verified-controls	parcel-numeric	supplied or replay	1	3/3	2/2	0/2	deterministic				0				
+verified-controls	parcel-position	supplied or replay	1	3/3	2/2	0/2	deterministic				0				
+verified-controls	ticket-after	supplied or replay	1	3/3	2/2	0/2	deterministic	chosen_row	[62, 73]	[88, 102]	0				
+verified-controls	ticket-before	supplied or replay	1	3/3	2/2	0/2	deterministic	input_row	[26, 53]	[42, 53]	0				
+swapped	auction-after	supplied or replay	0	-	-	-	clarify				0				If the chosen row fails the condition on status, should the program use another matching row or omit the group?
+swapped	auction-before	supplied or replay	0	-	-	-	clarify				0				If the chosen row fails the condition on status, should the program use another matching row or omit the group?
+swapped	device-after	supplied or replay	0	-	-	-	clarify				0				If the chosen row fails the condition on reading, should the program use another matching row or omit the group?
+swapped	device-before	supplied or replay	0	-	-	-	clarify				0				If the chosen row fails the condition on reading, should the program use another matching row or omit the group?
+swapped	ticket-after	supplied or replay	0	-	-	-	clarify				0				If the chosen row fails the condition on status, should the program use another matching row or omit the group?
+swapped	ticket-before	supplied or replay	0	-	-	-	clarify				0				If the chosen row fails the condition on status, should the program use another matching row or omit the group?
+retained-swaps	auction-after	supplied or replay	0	-	-	-	clarify				0				If the chosen row fails the condition on status, should the program use another matching row or omit the group?
+retained-swaps	auction-before	supplied or replay	0	-	-	-	clarify				0				If the chosen row fails the condition on status, should the program use another matching row or omit the group?
+retained-swaps	device-after	supplied or replay	0	-	-	-	clarify				0				If the chosen row fails the condition on reading, should the program use another matching row or omit the group?
+retained-swaps	device-before	supplied or replay	0	-	-	-	clarify				0				If the chosen row fails the condition on reading, should the program use another matching row or omit the group?
+retained-swaps	ticket-after	supplied or replay	0	-	-	-	clarify				0				If the chosen row fails the condition on status, should the program use another matching row or omit the group?
+retained-swaps	ticket-before	supplied or replay	0	-	-	-	clarify				0				If the chosen row fails the condition on status, should the program use another matching row or omit the group?
+verified-swaps	auction-after	supplied or replay	0	-	-	-	clarify				0				If the chosen row fails the condition on status, should the program use another matching row or omit the group?
+verified-swaps	auction-before	supplied or replay	0	-	-	-	clarify				0				If the chosen row fails the condition on status, should the program use another matching row or omit the group?
+verified-swaps	device-after	supplied or replay	0	-	-	-	clarify				0				If the chosen row fails the condition on reading, should the program use another matching row or omit the group?
+verified-swaps	device-before	supplied or replay	0	-	-	-	clarify				0				If the chosen row fails the condition on reading, should the program use another matching row or omit the group?
+verified-swaps	ticket-after	supplied or replay	0	-	-	-	clarify				0				If the chosen row fails the condition on status, should the program use another matching row or omit the group?
+verified-swaps	ticket-before	supplied or replay	0	-	-	-	clarify				0				If the chosen row fails the condition on status, should the program use another matching row or omit the group?
+archived-previous	ticket-after	supplied or replay	0	2/3	0/2	2/2	editor_disabled				0				
+archived-strict	ticket-after	supplied or replay	0	-	-	-	invalid_interpretation				0				
+guard-replay	auction-after	supplied or replay	0	-	-	-	invalid_interpretation				0				Predicate subject or test is absent as whole words in the source quote
+guard-replay	auction-before	supplied or replay	0	-	-	-	invalid_interpretation				0				Repeated evidence quote needs an occurrence at /winner
+guard-replay	ticket-after	supplied or replay	1	3/3	2/2	0/2	deterministic	chosen_row	[62, 73]	[88, 102]	0				
+guard-replay	ticket-before	supplied or replay	0	-	-	-	invalid_interpretation				0				Predicate subject or test is absent as whole words in the source quote
+attachment-replay	auction-before	supplied or replay	1	3/3	2/2	0/2	deterministic	input_row	[62, 82]	[74, 82]	0				
+verified-luna-replay	auction-after	supplied or replay	1	3/3	2/2	0/2	deterministic	chosen_row	[62, 73]	[86, 104]	0				
+verified-luna-replay	auction-before	supplied or replay	1	3/3	2/2	0/2	deterministic	input_row	[62, 82]	[67, 82]	0				
+verified-luna-replay	device-after	supplied or replay	1	3/3	2/2	0/2	deterministic	chosen_row	[49, 51]	[60, 88]	0				
+verified-luna-replay	device-before	supplied or replay	1	3/3	2/2	0/2	deterministic	input_row	[27, 47]	[32, 47]	0				
+verified-luna-replay	ticket-after	supplied or replay	1	3/3	2/2	0/2	deterministic	chosen_row	[62, 73]	[88, 102]	0				
+verified-luna-replay	ticket-before	supplied or replay	1	3/3	2/2	0/2	deterministic	input_row	[26, 53]	[42, 53]	0				
+verified-hosted-replay	auction-before	supplied or replay	0	-	-	-	invalid_interpretation				0				Repeated evidence quote needs an occurrence at /winner
+verified-hosted-replay	device-after	supplied or replay	1	3/3	2/2	0/2	deterministic	chosen_row	[49, 51]	[60, 88]	0				
+verified-hosted-replay	device-before	supplied or replay	1	3/3	2/2	0/2	deterministic	input_row	[27, 47]	[32, 47]	0				
+verified-hosted-replay	ticket-after	supplied or replay	1	3/3	2/2	0/2	deterministic	chosen_row	[62, 73]	[88, 102]	0				
+verified-hosted-replay	ticket-before	supplied or replay	0	-	-	-	invalid_interpretation				0				Predicate subject or test is absent as whole words in the source quote
+historical	H001	fresh English	0	-	-	-	invalid_interpretation				13	aihorde/Qwen/Qwen3.8-Flash-Next			Predicate subject or test is absent as whole words in the source quote
+historical	H004	fresh English	1	3/3	2/2	-	deterministic				13	aihorde/Qwen/Qwen3.8-Flash-Next			
+historical	H054	fresh English	1	3/3	2/2	-	deterministic				12	aihorde/Qwen/Qwen3.8-Flash-Next			

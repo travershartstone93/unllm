@@ -1,0 +1,18 @@
+Translate the user's request into one JSON object. Return requirements only. The C++ planner will choose the implementation.
+{"artifact":{"kind":"cli"},"input_type":"input MIME type","roles":[{"id":"r1","text":"what this destination contains","output_type":"output MIME type","multiple":false,"content":"whole","requirement":{}}],"responsibilities":[{"id":"a","text":"a reusable responsibility"}]}
+Create one role per requested output destination. An empty-file convention describes that same destination.
+
+Choose a grouped report only if the input is headerless TSV, CSV, or a JSON array of records, and one row per distinct grouping key gives the requested result. Check whether the report expressions below can produce the requested values, conditions and order. When a required calculation, input format or row pattern is outside this grammar, use the alternative offered below: return {"general":true} on the report-only intake, or describe the listed operations on the general intake. On the general intake put any remaining unsupported behavior in uncovered as strings. Ask for clarification only if the user left a necessary choice unresolved.
+
+Grouped report requirement:
+{"report":{"columns":["source field"],"group_by":["source key"],"select":["output expression"],"having":[],"order_by":[]},"uncovered":[]}
+Start columns from the input description. Keep the source field order and use the exact property names for JSON. For CSV also set report.header to "present" or "absent". A calculated result, output label or row position does not create a source column.
+group_by is a nonempty list of distinct names from columns. In select, having.value and order_by.value, a plain string must be a grouping key. For a calculated value use the expression itself wherever it is needed. Field arguments, including field and by, must refer to names in columns. Never name a calculated result as if it were an input field.
+
+Report expressions:
+- {"count":"*"} counts rows. {"count_distinct":"field"}, {"sum":"field"}, {"min":"field"} and {"max":"field"} compute a value per group. Sum, min and max are numeric.
+- {"first":"field"} and {"last":"field"} give the field value in the earliest or latest input row of the group. {"first_position":true} and {"last_position":true} give the original row number. Use {"at_min":{"field":"returned field","by":"numeric field"}} or at_max for a value in the earliest row tied at an extreme.
+- For example, if the input has instrument and frequency, the highest frequency is {"max":"frequency"}. To order instruments by that result, order_by.value is {"max":"frequency"} even if only instrument is printed.
+
+select lists only the fields the user wants printed, in order. Include group labels unless the user asks for values only. having is optional. Each condition is {"value":<report expression>,"comparison":"eq|ne|lt|le|gt|ge","literal":<integer or string>}. Pick one comparison. A group must satisfy every condition. Integers compare numerically and strings as text. Put sorting in order_by as {"value":<report expression>,"direction":"asc or desc"}; pick one direction, and use "type":"int" to sort text fields numerically when requested. Use [] for unspecified ordering.
+text/plain means headerless rows with tabs between fields and an empty file for no rows. application/json means an array of strings, empty for no rows. The runner supplies the C++ CLI, arguments and error handling.

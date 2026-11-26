@@ -6,6 +6,7 @@ import json
 import statistics
 from pathlib import Path
 from fixtures import HERE
+from run import final_development_checks
 
 def fraction(bits):
     return f"{sum(bits.values())}/{len(bits)}" if bits else '—'
@@ -113,10 +114,8 @@ def text_results(raw):
         # Only associate a final-stage development verdict with the same final binary.
         # A failed edit build deletes the binary and yields no held checks.
         if r['held'] and all(r['held'].values()):
-            for stage in ('edit','fixit','initial'):
-                if stage in r['checks']:
-                    if all(r['checks'][stage].values()): behavioral.append(r)
-                    break
+            checks=final_development_checks(r['checks'],r['pipeline_verdict'] or {})
+            if checks and all(checks.values()): behavioral.append(r)
     msg=['# Hard end-user benchmark results','',f'{done}/100 production attempts finished. {held_correct} verified deliveries, of which {clean} passed on the first build. {invoked} attempts requested a hosted edit.','',
          f'Of {len(deliveries)} accepted programs, {held_wrong} failed a withheld check. First builds passing all three development fixtures: {first_checks}. Final candidates passing all five fixtures: {len(behavioral)}, including candidates the pipeline withheld.','',
          '| Outcome | Requests |','|---|---:|']
@@ -124,9 +123,10 @@ def text_results(raw):
     msg+=['','| Workflow | Finished | Verified first build | Verified after edit | Other verified | Withheld by pipeline | Wrong deliveries |','|---|---:|---:|---:|---:|---:|---:|']
     for fam in dict.fromkeys(t['family'] for t in gold):
         f=[r for r in detail if r['family']==fam]; c=collections.Counter(r['result'] for r in f)
-        msg+=[f"| {fam} | {len(f)} | {c['passed_first_build']} | {c['passed_after_edit']} | {c['passed_package']+c['passed_compiler_fix']} | {c['withheld']} | {c['wrong_delivery']} |"]
+        msg+=[f"| {fam} | {len(f)} | {c['passed_first_build']} | {c['passed_after_edit']} | {c['passed_package']+c['passed_compiler_fix']+c['passed_projection_repair']} | {c['withheld']} | {c['wrong_delivery']} |"]
     withheld=[r for r in behavioral if r['result']=='withheld']
-    msg+=['',f"Of the candidates that passed all five fixtures, {len(withheld)} were withheld because the runner still recorded unverified requirements. {sum(not r['editor'] for r in withheld)} of those had already passed on the first build. The hosted interpretation stage returned a JSON object on {sum(r['interpretation_received'] for r in detail)}/{done} finished attempts."]
+    initial_passes=sum(bool(r['initial']) and all(r['initial'].values()) for r in withheld)
+    msg+=['',f"Of the candidates that passed all five fixtures, {len(withheld)} were withheld because the runner still recorded unverified requirements. {initial_passes} of those had already passed on the first build. The hosted interpretation stage returned a JSON object on {sum(r['interpretation_received'] for r in detail)}/{done} finished attempts."]
     if detail:
         msg+=['',f"Median end-to-end time for a finished attempt was {statistics.median(r['seconds'] for r in detail):.1f} seconds. Token fields and the fraction of attempts reporting usage are recorded in the ledger."]
     verified_edits=[r for r in detail if r['result']=='passed_after_edit']

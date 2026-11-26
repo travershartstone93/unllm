@@ -89,7 +89,7 @@ def execute(req, arm, work, supplied=None):
         h=dest/'held'; h.mkdir()
         check=subprocess.run([suite,prog,h,'held'],env=env,capture_output=True,text=True,timeout=45,check=True)
         obj=json.loads(check.stdout); write(dest/'held.json',obj); held=scores(obj)
-    checks_final=next((checks[k] for k in ('edit','fixit','initial') if k in checks),{})
+    checks_final=historical.final_development_checks(checks,result)
     if held and not checks_final:
         checks_final=next((v for k,v in checks.items() if k.startswith('arch-') and all(v.values())),{})
     five=bool(held and checks_final and all(held.values()) and all(checks_final.values()))
@@ -112,6 +112,8 @@ def execute(req, arm, work, supplied=None):
         gaps=em.get('gaps'),uncovered=[p.get('uncovered') for p in em.get('providers',[]) if p.get('uncovered')],
         edit_reply=get(out/'calls/edit/response.json',{}).get('functions',[]) if isinstance(get(out/'calls/edit/response.json',{}),dict) else [],
         interpreter=(out/'calls/interpret/response.json').resolve().parent.name if resp else None)
+    if 'projection' in checks:
+        saved['projection']=checks['projection']
     # Keep individual traces on disk; summarize model identity and repair volume in the receipt.
     for stage in ('interpret','edit'):
         f=out/'calls'/stage/'response.json'

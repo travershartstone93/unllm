@@ -30,6 +30,13 @@ def dump(path,data):
     tmp=path.with_suffix('.tmp')
     tmp.write_text(json.dumps(data,indent=2)+'\n'); tmp.replace(path)
 
+def final_development_checks(checks, verdict):
+    """Return the checks for the retained binary. Rejected repair attempts stay separate."""
+    stage = verdict.get('candidate_stage') or verdict.get('completed_at')
+    if stage == 'projection_repair':
+        return checks.get('projection', {})
+    return next((checks[k] for k in ('edit', 'fixit', 'initial') if k in checks), {})
+
 def environment():
     env=os.environ.copy()
     for k in list(env):
@@ -42,7 +49,8 @@ def environment():
 
 def observed_calls(run):
     calls=[]
-    for model_file in sorted(run.glob('calls/*/attempts/*/model.txt')):
+    files=run.glob('calls/*/attempts/*/model.txt')
+    for model_file in sorted(files,key=lambda p:(p.parents[2].name,int(p.parent.name))):
         attempt=model_file.parent
         events=attempt/'events.jsonl'
         tokens=[]
@@ -60,7 +68,7 @@ def observed_calls(run):
                           errors=errors,tokens=tokens))
     return calls
 
-def execute(t,out,env):
+def execute(t,out,env,suite=HERE/'check.py'):
     case=out/t['id']; receipt=case/'receipt.json'
     if receipt.exists(): return read(receipt)
     run=case/'run'
@@ -88,7 +96,7 @@ def execute(t,out,env):
         (case/'english.txt').write_text(t['prompt']+'\n')
         begin=stamp(); start=time.monotonic()
         with (case/'runner.log').open('w') as log:
-            p=subprocess.Popen([RUNNER,case/'english.txt',run,HERE/'check.py'],env=env,stdin=subprocess.DEVNULL,
+            p=subprocess.Popen([RUNNER,case/'english.txt',run,suite],env=env,stdin=subprocess.DEVNULL,
                                stdout=log,stderr=log,start_new_session=True)
             try: rc=p.wait(timeout=BUDGET)
             except subprocess.TimeoutExpired:
@@ -112,7 +120,7 @@ def execute(t,out,env):
         h=case/'held'; h.mkdir(exist_ok=True)
         hs=read(case/'held-checks.json')
         if hs is None:
-            chk=subprocess.run([HERE/'check.py',candidate,h,'held'],env=env,capture_output=True,text=True,timeout=40)
+            chk=subprocess.run([suite,candidate,h,'held'],env=env,capture_output=True,text=True,timeout=40)
             if chk.returncode: raise RuntimeError(chk.stderr)
             hs=json.loads(chk.stdout); dump(case/'held-checks.json',hs)
         held=scores(hs)
@@ -123,6 +131,7 @@ def execute(t,out,env):
         elif editor: category='passed_after_edit'
         elif stage=='official_arch': category='passed_package'
         elif stage=='compiler_fixit': category='passed_compiler_fix'
+        elif stage=='projection_repair': category='passed_projection_repair'
         else: category='passed_first_build'
     elif stage=='requires_verification': category='withheld'
     elif stage=='clarify': category='clarification'

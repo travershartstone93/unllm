@@ -1,0 +1,15 @@
+request	reviewed_recipe_normal_entry	same_recipe_supplied_all_five	original_outstanding	best_known_route_missing_before_report_filter	best_known_route_hidden_by_report_filter	best_known_route_admitted_by_general_validator	distinct_passing_recipes_audited
+H003	invalid_interpretation	True	1		group_rows,select_group_row	False	1
+H009	invalid_interpretation	True	0		group_rows,select_group_row	False	1
+H017	invalid_interpretation	True	0	report_fields	group_rows,select_group_row	False	1
+H035	invalid_interpretation	True	0	annotate_group_measure,order_records	group_rows,select_group_row	False	1
+H063	deterministic	True	1	filter_records,report_fields		True	1
+H068	deterministic	True	3	filter_records,report_fields		True	1
+H073	deterministic	True	3	filter_membership		True	1
+H079	deterministic	True	0			True	1
+H081	deterministic	True	0		aggregate_groups,group_rows	False	3
+H082	deterministic	True	0		aggregate_groups,group_rows	False	3
+H094	invalid_interpretation	True	1	filter_records,interval_endpoints,previous_field,report_fields,running_total	aggregate_groups,group_rows	False	1
+H095	invalid_interpretation	True	1	filter_records,report_fields	group_rows,select_group_row	False	1
+H099	invalid_interpretation	True	1	filter_records	aggregate_groups,group_rows	False	1
+H100	invalid_interpretation	True	2	filter_records,interval_endpoints,report_fields,running_total	group_rows,select_group_row	False	1

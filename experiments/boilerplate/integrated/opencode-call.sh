@@ -2,6 +2,7 @@
 # Invoke a hosted model for one pipeline stage. Keep every provider attempt in order.
 set -euo pipefail
 here=$(cd "$(dirname "$0")" && pwd)
+source "$here/report-options.sh"
 call=$(realpath -e "${1:?Supply the stage call directory}")
 recovery=${2:-$call/service-recovery}
 service_state=${XDG_STATE_HOME:-$HOME/.local/state}/opencode
@@ -9,6 +10,12 @@ command -v opencode >/dev/null
 mkdir -p "$call/empty" "$call/attempts"
 cd "$call/empty"
 prompt=$(<"$call/prompt.txt")
+word_request=/dev/null
+if [[ ${call##*/} == interpret && $BRICK_SOURCE_WORDS == 1 &&
+      -f $call/../../source-words.json ]] &&
+   jq -e '.group_report.source_words' "$call/../../vocabulary.json" >/dev/null; then
+    word_request="$call/../../request.txt"
+fi
 models=(opencode/big-pickle opencode/iceman-free)
 quota_limited=false
 attempt_count=0
@@ -41,13 +48,15 @@ for ((index=0; index<${#models[@]}; )); do
         echo "Unexpected OpenCode tool action from $model" >&2
         exit 1
     fi
-    if (( rc == 0 )) && jq -es -L "$here" --arg model "$model" --arg stage "${call##*/}" '
+    if (( rc == 0 )) && jq -es -L "$here" --rawfile source "$word_request" --arg model "$model" --arg stage "${call##*/}" --arg grounded "$BRICK_GROUNDED_REPORT" '
         include "interpret-shape";
         select(all(.[]; .type != "error")) | [.[] | select(.type=="text") | .part.text] | join("") |
-        sub("^\\s*```(json)?\\s*";"") | sub("\\s*```\\s*$";"") | fromjson | select(type=="object") |
+        sub("^\\s*```(json)?\\s*";"") | sub("\\s*```\\s*$";"") |
+        (if $grounded=="1" and $stage=="interpret" then sub("(?<=})\\.\\s*$";"") else . end) | fromjson | select(type=="object") |
         select(if ($model|startswith("opencode/")) then true
           elif $stage=="interpret" then
-            (.clarify|type=="string" and length>0) or valid_cli_roles or
+            (.clarify|type=="string" and length>0) or .=={"general":true} or valid_cli_roles or
+            ($grounded=="1" and ([indexed_tests($source) | report_envelope]|length)==1) or
             (.artifact.kind=="header" and (.artifact.filename|type=="string") and
              (.artifact.methods|type=="object") and (.responsibilities|type=="array" and length>0))
           elif $stage=="edit" then (.edits|type=="array") and (.add_packages|type=="array")

@@ -1,0 +1,104 @@
+arm	request	input	verified	wrong_delivery	decision	visible	held	primary	primary_quote	tie	tie_quote	planner_rank_field	verified_ties	explicit_tie	provider_attempts	last_interpreter	reason
+hosted-before	depot-winner	fresh English	0	0	clarify			first_in_file	first in file order					0	12	aihorde/Qwen/Qwen3.8-Flash-Next	If the chosen row fails the condition on delay, should the program use another matching row or omit the group?
+hosted-before	circuit-earliest	fresh English	0	0	invalid_interpretation			lowest_integer	voltage					0	12	aihorde/Qwen/Qwen3.8-Flash-Next	Repeated evidence quote needs an occurrence at /winner
+hosted-before	circuit-latest	fresh English	0	0	invalid_interpretation			lowest_integer	voltage					0	13	aihorde/Qwen/Qwen3.8-Flash-Next	Repeated evidence quote needs an occurrence at /winner
+hosted-before	circuit-position	fresh English	1	0	deterministic	3/3	2/2	first_in_file	first record in the file					0	12	aihorde/Qwen/Qwen3.8-Flash-Next	
+hosted-before	auction-before	fresh English	0	0	invalid_interpretation			lowest_integer	bid					0	13	aihorde/Qwen/Qwen3.8-Flash-Next	Repeated evidence quote needs an occurrence at /winner
+hosted-before	auction-after	fresh English	0	0	invalid_interpretation			lowest_integer	bid					0	13	aihorde/Qwen/Qwen3.8-Flash-Next	Repeated evidence quote needs an occurrence at /winner
+hosted-before	depot-summary	fresh English	1	0	deterministic	3/3	2/2							0	13	aihorde/Qwen/Qwen3.8-Flash-Next	
+hosted-before	H004	fresh English	1	0	deterministic	3/3	2/2							0	13	aihorde/Qwen/Qwen3.8-Flash-Next	
+hosted-before	ticket-before	fresh English	1	0	deterministic	3/3	2/2	first_in_file	earliest					0	13	aihorde/Qwen/Qwen3.8-Flash-Next	
+luna-before	depot-winner	fresh English	0	0	clarify			highest_integer	greatest delay					0	1	gpt-6-luna	Which declared integer field determines the winning row?
+luna-before	circuit-earliest	fresh English	0	0	invalid_interpretation			lowest_integer	smallest voltage					0	1	gpt-6-luna	Only CSV accepts a header setting
+luna-before	circuit-latest	fresh English	0	0	editor_disabled	2/3	0/2	lowest_integer	smallest voltage			voltage	earliest	0	1	gpt-6-luna	
+luna-before	circuit-position	fresh English	0	0	invalid_interpretation			first_in_file	its first record in the file					0	1	gpt-6-luna	
+luna-before	auction-before	fresh English	0	0	invalid_interpretation			lowest_integer	lowest bid					0	1	gpt-6-luna	The selected test is outside its predicate evidence
+luna-before	auction-after	fresh English	1	0	deterministic	3/3	2/2	lowest_integer	lowest bid			bid	earliest	0	1	gpt-6-luna	
+luna-before	depot-summary	fresh English	1	0	deterministic	3/3	2/2							0	1	gpt-6-luna	
+luna-before	H004	fresh English	1	0	deterministic	3/3	2/2							0	2	gpt-6-luna	
+luna-before	ticket-before	fresh English	1	0	deterministic	3/3	2/2	first_in_file	earliest ticket					0	1	gpt-6-luna	
+hosted-split	depot-winner	fresh English	1	0	deterministic	3/3	2/2	highest_integer	the greatest delay	first_in_file	use the first in file order	delay	earliest	1	12	aihorde/Qwen/Qwen3.8-Flash-Next	
+hosted-split	circuit-earliest	fresh English	1	0	deterministic	3/3	2/2	lowest_integer	smallest voltage	first_in_file	earliest one in the file	voltage	earliest	1	12	aihorde/Qwen/Qwen3.8-Flash-Next	
+hosted-split	circuit-latest	fresh English	1	0	deterministic	3/3	2/2	lowest_integer	smallest voltage	last_in_file	keep the last one in the file	voltage	latest	1	13	aihorde/Qwen/Qwen3.8-Flash-Next	
+hosted-split	circuit-position	fresh English	1	0	deterministic	3/3	2/2	first_in_file	first record in the file					0	13	aihorde/Qwen/Qwen3.8-Flash-Next	
+hosted-split	auction-before	fresh English	1	0	deterministic	3/3	2/2	lowest_integer	lowest bid	first_in_file	Ties go to the first bid in the file	bid	earliest	1	13	aihorde/Qwen/Qwen3.8-Flash-Next	
+hosted-split	auction-after	fresh English	1	0	deterministic	3/3	2/2	lowest_integer	the lowest bid	first_in_file	Ties go to the first bid in the file	bid	earliest	1	13	aihorde/Qwen/Qwen3.8-Flash-Next	
+hosted-split	depot-summary	fresh English	1	0	deterministic	3/3	2/2							0	13	aihorde/Qwen/Qwen3.8-Flash-Next	
+hosted-split	H004	fresh English	0	0	interpret_response_failed									0	12	aihorde/Qwen/Qwen3.8-Flash-Next	
+hosted-split	ticket-before	fresh English	1	0	deterministic	3/3	2/2	first_in_file	earliest ticket					0	13	aihorde/Qwen/Qwen3.8-Flash-Next	
+luna-split	depot-winner	fresh English	0	0	clarify			highest_integer	the greatest delay	first_in_file	use the first in file order			0	1	gpt-6-luna	Which declared integer field determines the winning row?
+luna-split	circuit-earliest	fresh English	1	0	deterministic	3/3	2/2	lowest_integer	the smallest voltage	first_in_file	the earliest one in the file	voltage	earliest	1	1	gpt-6-luna	
+luna-split	circuit-latest	fresh English	1	0	deterministic	3/3	2/2	lowest_integer	the smallest voltage	last_in_file	keep the last one in the file	voltage	latest	1	1	gpt-6-luna	
+luna-split	circuit-position	fresh English	1	0	deterministic	3/3	2/2							0	2	gpt-6-luna	
+luna-split	auction-before	fresh English	1	0	deterministic	3/3	2/2	lowest_integer	lowest bid	first_in_file	Ties go to the first bid in the file	bid	earliest	1	1	gpt-6-luna	
+luna-split	auction-after	fresh English	1	0	deterministic	3/3	2/2	lowest_integer	the lowest bid	first_in_file	Ties go to the first bid in the file	bid	earliest	1	1	gpt-6-luna	
+luna-split	depot-summary	fresh English	1	0	deterministic	3/3	2/2							0	1	gpt-6-luna	
+luna-split	H004	fresh English	0	0	invalid_interpretation									0	1	gpt-6-luna	
+luna-split	ticket-before	fresh English	0	0	invalid_interpretation									0	2	gpt-6-luna	"Unknown report field: ""open_position"""
+hosted-final	depot-winner	fresh English	1	0	deterministic	3/3	2/2	highest_integer	greatest delay	first_in_file	first in file order	delay	earliest	1	12	aihorde/Qwen/Qwen3.8-Flash-Next	
+hosted-final	circuit-earliest	fresh English	1	0	deterministic	3/3	2/2	lowest_integer	smallest voltage	first_in_file	earliest one in the file	voltage	earliest	1	12	aihorde/Qwen/Qwen3.8-Flash-Next	
+hosted-final	circuit-latest	fresh English	1	0	deterministic	3/3	2/2	lowest_integer	smallest voltage	last_in_file	keep the last one in the file	voltage	latest	1	12	aihorde/Qwen/Qwen3.8-Flash-Next	
+hosted-final	circuit-position	fresh English	1	0	deterministic	3/3	2/2	first_in_file	first record in the file					0	12	aihorde/Qwen/Qwen3.8-Flash-Next	
+hosted-final	auction-before	fresh English	1	0	deterministic	3/3	2/2	lowest_integer	lowest bid	first_in_file	first bid in the file	bid	earliest	1	12	aihorde/Qwen/Qwen3.8-Flash-Next	
+hosted-final	auction-after	fresh English	1	0	deterministic	3/3	2/2	lowest_integer	lowest bid	first_in_file	first bid in the file	bid	earliest	1	12	aihorde/Qwen/Qwen3.8-Flash-Next	
+hosted-final	depot-summary	fresh English	1	0	deterministic	3/3	2/2							0	13	aihorde/Qwen/Qwen3.8-Flash-Next	
+hosted-final	H004	fresh English	1	0	deterministic	3/3	2/2							0	12	aihorde/Qwen/Qwen3.8-Flash-Next	
+hosted-final	ticket-before	fresh English	1	0	deterministic	3/3	2/2	first_in_file	earliest ticket					0	13	aihorde/Qwen/Qwen3.8-Flash-Next	
+luna-final	depot-winner	fresh English	1	0	deterministic	3/3	2/2	highest_integer	greatest delay	first_in_file	first in file order	integer delay	earliest	1	1	gpt-6-luna	
+luna-final	circuit-earliest	fresh English	1	0	deterministic	3/3	2/2							0	2	gpt-6-luna	
+luna-final	circuit-latest	fresh English	0	0	invalid_interpretation			lowest_integer	the smallest voltage	last_in_file	keep the last one in the file			0	1	gpt-6-luna	The selected test does not cite the predicate literal
+luna-final	circuit-position	fresh English	1	0	deterministic	3/3	2/2	first_in_file	first record in the file					0	1	gpt-6-luna	
+luna-final	auction-before	fresh English	1	0	deterministic	3/3	2/2	lowest_integer	lowest bid	first_in_file	first bid in the file	bid	earliest	1	1	gpt-6-luna	
+luna-final	auction-after	fresh English	1	0	deterministic	3/3	2/2	lowest_integer	lowest bid	first_in_file	first bid in the file	bid	earliest	1	1	gpt-6-luna	
+luna-final	depot-summary	fresh English	1	0	deterministic	3/3	2/2							0	1	gpt-6-luna	
+luna-final	H004	fresh English	1	0	deterministic	3/3	2/2							0	1	gpt-6-luna	
+luna-final	ticket-before	fresh English	0	0	clarify			first_in_file	Lines are already ordered from oldest to newest					0	1	gpt-6-luna	If the chosen row fails the condition on status, should the program use another matching row or omit the group?
+replay-hosted	depot-winner	saved answer	1	0	deterministic	3/3	2/2	highest_integer	the greatest delay	first_in_file	use the first in file order	delay	earliest	1	0		
+replay-hosted	circuit-earliest	saved answer	1	0	deterministic	3/3	2/2	lowest_integer	smallest voltage	first_in_file	earliest one in the file	voltage	earliest	1	0		
+replay-hosted	circuit-latest	saved answer	1	0	deterministic	3/3	2/2	lowest_integer	smallest voltage	last_in_file	keep the last one in the file	voltage	latest	1	0		
+replay-hosted	circuit-position	saved answer	1	0	deterministic	3/3	2/2	first_in_file	first record in the file					0	0		
+replay-hosted	auction-before	saved answer	1	0	deterministic	3/3	2/2	lowest_integer	lowest bid	first_in_file	Ties go to the first bid in the file	bid	earliest	1	0		
+replay-hosted	auction-after	saved answer	1	0	deterministic	3/3	2/2	lowest_integer	the lowest bid	first_in_file	Ties go to the first bid in the file	bid	earliest	1	0		
+replay-hosted	depot-summary	saved answer	1	0	deterministic	3/3	2/2							0	0		
+replay-hosted	H004	saved answer	0	0	interpret_response_failed									0	0		
+replay-hosted	ticket-before	saved answer	1	0	deterministic	3/3	2/2	first_in_file	earliest ticket					0	0		
+replay-luna	depot-winner	saved answer	1	0	deterministic	3/3	2/2	highest_integer	the greatest delay	first_in_file	use the first in file order	integer delay	earliest	1	0		
+replay-luna	circuit-earliest	saved answer	1	0	deterministic	3/3	2/2	lowest_integer	the smallest voltage	first_in_file	the earliest one in the file	voltage	earliest	1	0		
+replay-luna	circuit-latest	saved answer	1	0	deterministic	3/3	2/2	lowest_integer	the smallest voltage	last_in_file	keep the last one in the file	voltage	latest	1	0		
+replay-luna	circuit-position	saved answer	1	0	deterministic	3/3	2/2							0	0		
+replay-luna	auction-before	saved answer	1	0	deterministic	3/3	2/2	lowest_integer	lowest bid	first_in_file	Ties go to the first bid in the file	bid	earliest	1	0		
+replay-luna	auction-after	saved answer	1	0	deterministic	3/3	2/2	lowest_integer	the lowest bid	first_in_file	Ties go to the first bid in the file	bid	earliest	1	0		
+replay-luna	depot-summary	saved answer	1	0	deterministic	3/3	2/2							0	0		
+replay-luna	H004	saved answer	0	0	invalid_interpretation									0	0		
+replay-luna	ticket-before	saved answer	0	0	invalid_interpretation									0	0		"Unknown report field: ""open_position"""
+counterfactual-hosted	depot-winner	saved answer	0	0	clarify			first_in_file	first in file order					0	0		If the chosen row fails the condition on delay, should the program use another matching row or omit the group?
+counterfactual-hosted	circuit-earliest	saved answer	0	0	invalid_interpretation			lowest_integer	voltage					0	0		Repeated evidence quote needs an occurrence at /winner
+counterfactual-hosted	circuit-latest	saved answer	0	0	invalid_interpretation			lowest_integer	voltage					0	0		Repeated evidence quote needs an occurrence at /winner
+counterfactual-hosted	circuit-position	saved answer	1	0	deterministic	3/3	2/2	first_in_file	first record in the file					0	0		
+counterfactual-hosted	auction-before	saved answer	0	0	invalid_interpretation			lowest_integer	bid					0	0		Repeated evidence quote needs an occurrence at /winner
+counterfactual-hosted	auction-after	saved answer	0	0	invalid_interpretation			lowest_integer	bid					0	0		Repeated evidence quote needs an occurrence at /winner
+counterfactual-hosted	depot-summary	saved answer	1	0	deterministic	3/3	2/2							0	0		
+counterfactual-hosted	H004	saved answer	1	0	deterministic	3/3	2/2							0	0		
+counterfactual-hosted	ticket-before	saved answer	1	0	deterministic	3/3	2/2	first_in_file	earliest					0	0		
+counterfactual-luna	depot-winner	saved answer	1	0	deterministic	3/3	2/2	highest_integer	greatest delay			integer delay	earliest	0	0		
+counterfactual-luna	circuit-earliest	saved answer	0	0	invalid_interpretation			lowest_integer	smallest voltage					0	0		Only CSV accepts a header setting
+counterfactual-luna	circuit-latest	saved answer	0	0	editor_disabled	2/3	0/2	lowest_integer	smallest voltage			voltage	earliest	0	0		
+counterfactual-luna	circuit-position	saved answer	0	0	invalid_interpretation			first_in_file	its first record in the file					0	0		
+counterfactual-luna	auction-before	saved answer	0	0	invalid_interpretation			lowest_integer	lowest bid					0	0		The selected test is outside its predicate evidence
+counterfactual-luna	auction-after	saved answer	1	0	deterministic	3/3	2/2	lowest_integer	lowest bid			bid	earliest	0	0		
+counterfactual-luna	depot-summary	saved answer	1	0	deterministic	3/3	2/2							0	0		
+counterfactual-luna	H004	saved answer	1	0	deterministic	3/3	2/2							0	0		
+counterfactual-luna	ticket-before	saved answer	1	0	deterministic	3/3	2/2	first_in_file	earliest ticket					0	0		
+hosted-retained	depot-winner	fresh English	1	0	deterministic	3/3	2/2	highest_integer	the greatest delay	first_in_file	use the first in file order	delay	earliest	1	12	aihorde/Qwen/Qwen3.8-Flash-Next	
+hosted-retained	H004	fresh English	1	0	deterministic	3/3	2/2							0	12	aihorde/Qwen/Qwen3.8-Flash-Next	
+luna-retained	depot-winner	fresh English	1	0	deterministic	3/3	2/2	highest_integer	greatest delay	first_in_file	first in file order	integer delay	earliest	1	1	gpt-6-luna	
+luna-retained	H004	fresh English	1	0	deterministic	3/3	2/2							0	1	gpt-6-luna	
+supplied	depot-winner	supplied	1	0	deterministic	3/3	2/2	highest_integer	greatest delay	first_in_file	first in file order	delay	earliest	1	0		
+supplied	circuit-earliest	supplied	1	0	deterministic	3/3	2/2	lowest_integer	smallest voltage	first_in_file	earliest one in the file	voltage	earliest	1	0		
+supplied	circuit-latest	supplied	1	0	deterministic	3/3	2/2	lowest_integer	smallest voltage	last_in_file	last one in the file	voltage	latest	1	0		
+supplied	circuit-position	supplied	1	0	deterministic	3/3	2/2	first_in_file	first record in the file					0	0		
+supplied	auction-before	supplied	1	0	deterministic	3/3	2/2	lowest_integer	[10, 11]	first_in_file	first bid in the file	bid	earliest	1	0		
+supplied	auction-after	supplied	1	0	deterministic	3/3	2/2	lowest_integer	[10, 11]	first_in_file	first bid in the file	bid	earliest	1	0		
+supplied	depot-summary	supplied	1	0	deterministic	3/3	2/2							0	0		
+supplied	H004	supplied	1	0	deterministic	3/3	2/2							0	0		
+supplied	ticket-before	supplied	1	0	deterministic	3/3	2/2	first_in_file	[7, 10]					0	0		

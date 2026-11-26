@@ -1,0 +1,101 @@
+id	old_mixed	old_mixed_editor	old_mixed_interpreter	old_saved_interpretation_luna_edit	old_fresh_luna	new_luna	original_exit	lost_or_gained	native_error_originally_stopped_edit	new_saved_interpretation_reopened_edit
+H001	passed_after_edit	opencode/big-pickle	opencode/big-pickle	after_edit	passed_after_edit	unresolved	edited_build_failed	lost	no	unresolved
+H002	passed_after_edit	opencode/big-pickle	opencode/big-pickle	verified_after_edit	withheld	unresolved	invalid_interpretation	lost	yes	after_edit
+H003	unsolved		aihorde/Qwen/Qwen3.8-Flash-Next	unsolved	passed_after_edit	unresolved	invalid_interpretation	neither	yes	verified_after_edit
+H004	passed_after_edit	aihorde/Qwen/Qwen3.8-Flash-Next	aihorde/Qwen/Qwen3.8-Flash-Next	after_edit	passed_after_edit	verified_first_build	deterministic	retained	no	verified_first_build
+H005	passed_after_edit	aihorde/Qwen/Qwen3.8-Flash-Next	aihorde/Qwen/Qwen3.8-Flash-Next	verified_after_edit	passed_after_edit	verified_after_edit	model_edit	retained	no	verified_after_edit
+H006	unsolved	aihorde/Qwen/Qwen3.8-Flash-Next	aihorde/Qwen/Qwen3.8-Flash-Next	after_edit	clarification	unresolved	edited_checks_failed	neither	no	unresolved
+H007	unsolved		aihorde/Qwen/Qwen3.8-Flash-Next	unsolved	unsolved	unresolved	invalid_interpretation	neither	yes	after_edit
+H008	unsolved		aihorde/Qwen/Qwen3.8-Flash-Next	unsolved	unsolved	unresolved	edited_checks_failed	neither	no	unresolved
+H009	unsolved		aihorde/Qwen/Qwen3.8-Flash-Next	unsolved	passed_after_edit	unresolved	invalid_interpretation	neither	yes	verified_after_edit
+H010	withheld	aihorde/Qwen/Qwen3.8-Flash-Next	aihorde/Qwen/Qwen3.8-Flash-Next	requires_verification	withheld	verified_first_build	deterministic	gained	no	verified_first_build
+H011	passed_after_edit	opencode/big-pickle	opencode/big-pickle	edit_response_failed	unsolved	unresolved	invalid_interpretation	lost	yes	after_edit
+H012	passed_after_edit	opencode/big-pickle	opencode/big-pickle	edit_response_failed	clarification	unresolved	editor_returned_invalid_patch	lost	no	unresolved
+H013	passed_after_edit	aihorde/Qwen/Qwen3.8-Flash-Next	aihorde/Qwen/Qwen3.8-Flash-Next	after_edit	unsolved	unresolved	edited_checks_failed	lost	no	unresolved
+H014	passed_after_edit	aihorde/Qwen/Qwen3.8-Flash-Next	aihorde/Qwen/Qwen3.8-Flash-Next	after_edit	unsolved	unresolved	edited_build_failed	lost	no	unresolved
+H015	wrong_delivery	aihorde/Qwen/Qwen3.8-Flash-Next	aihorde/Qwen/Qwen3.8-Flash-Next	failed_withheld	clarification	unresolved	invalid_interpretation	neither	yes	failed_withheld
+H016	unsolved	aihorde/Qwen/Qwen3.8-Flash-Next	aihorde/Qwen/Qwen3.8-Flash-Next	requires_verification	clarification	unresolved	edited_checks_failed	neither	no	unresolved
+H017	wrong_delivery	aihorde/Qwen/Qwen3.8-Flash-Next	aihorde/Qwen/Qwen3.8-Flash-Next	after_edit	unsolved	unresolved	invalid_interpretation	neither	yes	failed_withheld
+H018	unsolved	aihorde/Qwen/Qwen3.8-Flash-Next	aihorde/Qwen/Qwen3.8-Flash-Next	after_edit	unsolved	unresolved	invalid_interpretation	neither	yes	after_edit
+H019	wrong_delivery	aihorde/Qwen/Qwen3.8-Flash-Next	aihorde/Qwen/Qwen3.8-Flash-Next	failed_withheld	passed_after_edit	withheld_by_runner	requires_verification	neither	no	withheld_by_runner
+H020	wrong_delivery	aihorde/Qwen/Qwen3.8-Flash-Next	aihorde/Qwen/Qwen3.8-Flash-Next	after_edit	clarification	unresolved	invalid_interpretation	neither	yes	after_edit
+H021	unsolved		opencode/big-pickle	unsolved	passed_after_edit	unresolved	edited_checks_failed	neither	no	unresolved
+H022	passed_after_edit	opencode/big-pickle	opencode/big-pickle	after_edit	passed_after_edit	unresolved	invalid_interpretation	lost	yes	verified_after_edit
+H023	unsolved	aihorde/Qwen/Qwen3.8-Flash-Next	aihorde/Qwen/Qwen3.8-Flash-Next	after_edit	unsolved	unresolved	invalid_interpretation	neither	yes	after_edit
+H024	passed_after_edit	aihorde/Qwen/Qwen3.8-Flash-Next	aihorde/Qwen/Qwen3.8-Flash-Next	verified_after_edit	clarification	unresolved	edited_build_failed	lost	no	unresolved
+H025	passed_after_edit	aihorde/Qwen/Qwen3.8-Flash-Next	aihorde/Qwen/Qwen3.8-Flash-Next	verified_after_edit	clarification	verified_after_edit	model_edit	retained	no	verified_after_edit
+H026	passed_after_edit	aihorde/Qwen/Qwen3.8-Flash-Next	aihorde/Qwen/Qwen3.8-Flash-Next	verified_after_edit	unsolved	no_usable_model_response	interpret_response_failed	lost	no	no_usable_model_response
+H027	passed_after_edit	aihorde/Qwen/Qwen3.8-Flash-Next	aihorde/Qwen/Qwen3.8-Flash-Next	after_edit	passed_after_edit	unresolved	edited_checks_failed	lost	no	unresolved
+H028	passed_after_edit	aihorde/Qwen/Qwen3.8-Flash-Next	aihorde/Qwen/Qwen3.8-Flash-Next	after_edit	unsolved	unresolved	edited_build_failed	lost	no	unresolved
+H029	unsolved	aihorde/Qwen/Qwen3.8-Flash-Next	aihorde/Qwen/Qwen3.8-Flash-Next	after_edit	withheld	unresolved	edited_checks_failed	neither	no	unresolved
+H030	passed_after_edit	aihorde/Qwen/Qwen3.8-Flash-Next	aihorde/Qwen/Qwen3.8-Flash-Next	edit_response_failed	clarification	unresolved	edited_checks_failed	lost	no	unresolved
+H031	passed_after_edit	opencode/big-pickle	opencode/big-pickle	after_edit	unsolved	unresolved	edited_checks_failed	lost	no	unresolved
+H032	passed_after_edit	opencode/big-pickle	opencode/big-pickle	verified_after_edit	passed_after_edit	verified_first_build	deterministic	retained	no	verified_first_build
+H033	passed_after_edit	aihorde/Qwen/Qwen3.8-Flash-Next	aihorde/Qwen/Qwen3.8-Flash-Next	verified_after_edit	unsolved	unresolved	edited_build_failed	lost	no	unresolved
+H034	unsolved	aihorde/Qwen/Qwen3.8-Flash-Next	aihorde/Qwen/Qwen3.8-Flash-Next	verified_after_edit	clarification	clarification	clarify	neither	no	clarification
+H035	unsolved	aihorde/Qwen/Qwen3.8-Flash-Next	aihorde/Qwen/Qwen3.8-Flash-Next	after_edit	unsolved	unresolved	invalid_interpretation	neither	yes	verified_after_edit
+H036	unsolved	aihorde/Qwen/Qwen3.8-Flash-Next	aihorde/Qwen/Qwen3.8-Flash-Next	after_edit	clarification	unresolved	invalid_interpretation	neither	yes	after_edit
+H037	unsolved	aihorde/Qwen/Qwen3.8-Flash-Next	aihorde/Qwen/Qwen3.8-Flash-Next	after_edit	unsolved	unresolved	edited_checks_failed	neither	no	unresolved
+H038	unsolved	aihorde/Qwen/Qwen3.8-Flash-Next	aihorde/Qwen/Qwen3.8-Flash-Next	after_edit	unsolved	withheld_by_runner	requires_verification	neither	no	withheld_by_runner
+H039	passed_after_edit	aihorde/Qwen/Qwen3.8-Flash-Next	aihorde/Qwen/Qwen3.8-Flash-Next	after_edit	passed_after_edit	unresolved	edited_build_failed	lost	no	unresolved
+H040	passed_after_edit	aihorde/Qwen/Qwen3.8-Flash-Next	aihorde/Qwen/Qwen3.8-Flash-Next	verified_after_edit	no_usable_hosted_response	verified_first_build	deterministic	retained	no	verified_first_build
+H041	withheld	opencode/big-pickle	opencode/big-pickle	requires_verification	unsolved	unresolved	edited_checks_failed	neither	no	unresolved
+H042	passed_after_edit	opencode/big-pickle	opencode/big-pickle	edit_response_failed	unsolved	unresolved	invalid_interpretation	lost	yes	after_edit
+H043	unsolved	aihorde/Qwen/Qwen3.8-Flash-Next	aihorde/Qwen/Qwen3.8-Flash-Next	verified_after_edit	clarification	unresolved	edited_checks_failed	neither	no	unresolved
+H044	passed_after_edit	aihorde/Qwen/Qwen3.8-Flash-Next	aihorde/Qwen/Qwen3.8-Flash-Next	after_edit	unsolved	unresolved	edited_build_failed	lost	no	unresolved
+H045	unsolved	aihorde/Qwen/Qwen3.8-Flash-Next	aihorde/Qwen/Qwen3.8-Flash-Next	after_edit	clarification	no_usable_model_response	interpret_response_failed	neither	no	no_usable_model_response
+H046	unsolved	aihorde/Qwen/Qwen3.8-Flash-Next	aihorde/Qwen/Qwen3.8-Flash-Next	after_edit	no_usable_hosted_response	unresolved	edited_checks_failed	neither	no	unresolved
+H047	withheld	aihorde/Qwen/Qwen3.8-Flash-Next	aihorde/Qwen/Qwen3.8-Flash-Next	requires_verification	passed_after_edit	unresolved	edited_build_failed	neither	no	unresolved
+H048	no_usable_hosted_response		aihorde/Qwen/Qwen3.8-Flash-Next	after_edit	unsolved	withheld_by_runner	requires_verification	neither	no	withheld_by_runner
+H049	passed_after_edit	aihorde/Qwen/Qwen3.8-Flash-Next	aihorde/Qwen/Qwen3.8-Flash-Next	verified_after_edit	unsolved	withheld_by_runner	requires_verification	lost	no	withheld_by_runner
+H050	passed_after_edit	aihorde/Qwen/Qwen3.8-Flash-Next	aihorde/Qwen/Qwen3.8-Flash-Next	verified_after_edit	unsolved	withheld_by_runner	requires_verification	lost	no	withheld_by_runner
+H051	withheld	opencode/big-pickle	opencode/big-pickle	after_edit	withheld	unresolved	edited_checks_failed	neither	no	unresolved
+H052	no_usable_hosted_response			no_usable_hosted_response	unsolved	unresolved	edited_build_failed	neither	no	unresolved
+H053	unsolved		aihorde/Qwen/Qwen3.8-Flash-Next	unsolved	unsolved	unresolved	edited_build_failed	neither	no	unresolved
+H054	unsolved	aihorde/Qwen/Qwen3.8-Flash-Next	aihorde/Qwen/Qwen3.8-Flash-Next	verified_after_edit	clarification	unresolved	edited_build_failed	neither	no	unresolved
+H055	withheld	aihorde/Qwen/Qwen3.8-Flash-Next	aihorde/Qwen/Qwen3.8-Flash-Next	requires_verification	unsolved	no_usable_model_response	edit_response_failed	neither	no	no_usable_model_response
+H056	passed_after_edit	aihorde/Qwen/Qwen3.8-Flash-Next	aihorde/Qwen/Qwen3.8-Flash-Next	verified_after_edit	unsolved	no_usable_model_response	edit_response_failed	lost	no	no_usable_model_response
+H057	withheld	aihorde/Qwen/Qwen3.8-Flash-Next	aihorde/Qwen/Qwen3.8-Flash-Next	requires_verification	passed_after_edit	unresolved	invalid_interpretation	neither	yes	invalid_edit
+H058	withheld	aihorde/Qwen/Qwen3.8-Flash-Next	aihorde/Qwen/Qwen3.8-Flash-Next	requires_verification	unsolved	unresolved	edited_build_failed	neither	no	unresolved
+H059	unsolved	aihorde/Qwen/Qwen3.8-Flash-Next	aihorde/Qwen/Qwen3.8-Flash-Next	invalid_edit	clarification	withheld_by_runner	requires_verification	neither	no	withheld_by_runner
+H060	no_usable_hosted_response		aihorde/Qwen/Qwen3.8-Flash-Next	verified_after_edit	unsolved	unresolved	edited_build_failed	neither	no	unresolved
+H061	withheld	opencode/big-pickle	opencode/big-pickle	requires_verification	unsolved	unresolved	invalid_interpretation	neither	yes	verified_after_edit
+H062	no_usable_hosted_response			no_usable_hosted_response	withheld	no_usable_model_response	interpret_response_failed	neither	no	no_usable_model_response
+H063	passed_after_edit	aihorde/Qwen/Qwen3.8-Flash-Next	aihorde/Qwen/Qwen3.8-Flash-Next	verified_after_edit	unsolved	unresolved	invalid_interpretation	lost	yes	verified_after_edit
+H064	unsolved	aihorde/Qwen/Qwen3.8-Flash-Next	aihorde/Qwen/Qwen3.8-Flash-Next	after_edit	passed_after_edit	verified_after_edit	model_edit	gained	no	verified_after_edit
+H065	no_usable_hosted_response		aihorde/Qwen/Qwen3.8-Flash-Next	requires_verification	passed_after_edit	verified_after_edit	model_edit	gained	no	verified_after_edit
+H066	unsolved	aihorde/Qwen/Qwen3.8-Flash-Next	aihorde/Qwen/Qwen3.8-Flash-Next	after_edit	passed_after_edit	unresolved	invalid_interpretation	neither	yes	verified_after_edit
+H067	withheld	aihorde/Qwen/Qwen3.8-Flash-Next	aihorde/Qwen/Qwen3.8-Flash-Next	requires_verification	clarification	unresolved	edited_build_failed	neither	no	unresolved
+H068	withheld	aihorde/Qwen/Qwen3.8-Flash-Next	aihorde/Qwen/Qwen3.8-Flash-Next	after_edit	withheld	unresolved	invalid_interpretation	neither	yes	verified_after_edit
+H069	withheld	aihorde/Qwen/Qwen3.8-Flash-Next	aihorde/Qwen/Qwen3.8-Flash-Next	after_edit	unsolved	unresolved	invalid_interpretation	neither	yes	verified_after_edit
+H070	no_usable_hosted_response		aihorde/Qwen/Qwen3.8-Flash-Next	requires_verification	withheld	unresolved	edited_checks_failed	neither	no	unresolved
+H071	withheld		opencode/big-pickle	withheld	withheld	unresolved	edited_checks_failed	neither	no	unresolved
+H072	withheld	aihorde/Qwen/Qwen3.8-Flash-Next	opencode/big-pickle	requires_verification	withheld	unresolved	edited_checks_failed	neither	no	unresolved
+H073	passed_after_edit	aihorde/Qwen/Qwen3.8-Flash-Next	aihorde/Qwen/Qwen3.8-Flash-Next	verified_after_edit	unsolved	unresolved	invalid_interpretation	lost	yes	verified_after_edit
+H074	unsolved	aihorde/Qwen/Qwen3.8-Flash-Next	aihorde/Qwen/Qwen3.8-Flash-Next	requires_verification	withheld	no_usable_model_response	interpret_response_failed	neither	no	no_usable_model_response
+H075	unsolved	aihorde/Qwen/Qwen3.8-Flash-Next	aihorde/Qwen/Qwen3.8-Flash-Next	after_edit	passed_after_edit	unresolved	edited_checks_failed	neither	no	unresolved
+H076	unsolved	aihorde/Qwen/Qwen3.8-Flash-Next	aihorde/Qwen/Qwen3.8-Flash-Next	requires_verification	passed_after_edit	unresolved	edited_build_failed	neither	no	unresolved
+H077	unsolved	aihorde/Qwen/Qwen3.8-Flash-Next	aihorde/Qwen/Qwen3.8-Flash-Next	after_edit	passed_after_edit	unresolved	edited_checks_failed	neither	no	unresolved
+H078	unsolved	aihorde/Qwen/Qwen3.8-Flash-Next	aihorde/Qwen/Qwen3.8-Flash-Next	requires_verification	passed_after_edit	unresolved	edited_build_failed	neither	no	unresolved
+H079	unsolved	aihorde/Qwen/Qwen3.8-Flash-Next	aihorde/Qwen/Qwen3.8-Flash-Next	after_edit	passed_after_edit	unresolved	invalid_interpretation	neither	yes	verified_after_edit
+H080	passed_after_edit	aihorde/Qwen/Qwen3.8-Flash-Next	aihorde/Qwen/Qwen3.8-Flash-Next	verified_after_edit	passed_after_edit	unresolved	edited_build_failed	lost	no	unresolved
+H081	passed_after_edit	opencode/big-pickle	opencode/big-pickle	verified_after_edit	unsolved	unresolved	invalid_interpretation	lost	yes	after_edit
+H082	passed_after_edit	ovhcloud/gpt-oss-120b	opencode/big-pickle	verified_after_edit	passed_after_edit	unresolved	invalid_interpretation	lost	yes	verified_after_edit
+H083	unsolved		aihorde/Qwen/Qwen3.8-Flash-Next	unsolved	passed_after_edit	verified_after_edit	model_edit	gained	no	verified_after_edit
+H084	passed_after_edit	aihorde/Qwen/Qwen3.8-Flash-Next	aihorde/Qwen/Qwen3.8-Flash-Next	verified_after_edit	passed_after_edit	verified_first_build	deterministic	retained	no	verified_first_build
+H085	unsolved	aihorde/Qwen/Qwen3.8-Flash-Next	aihorde/Qwen/Qwen3.8-Flash-Next	after_edit	unsolved	unresolved	invalid_interpretation	neither	no	unresolved
+H086	unsolved	aihorde/Qwen/Qwen3.8-Flash-Next	aihorde/Qwen/Qwen3.8-Flash-Next	after_edit	no_usable_hosted_response	unresolved	invalid_interpretation	neither	no	unresolved
+H087	unsolved	aihorde/Qwen/Qwen3.8-Flash-Next	aihorde/Qwen/Qwen3.8-Flash-Next	invalid_edit	no_usable_hosted_response	clarification	clarify	neither	no	clarification
+H088	passed_after_edit	aihorde/Qwen/Qwen3.8-Flash-Next	aihorde/Qwen/Qwen3.8-Flash-Next	verified_after_edit	passed_after_edit	withheld_by_runner	requires_verification	lost	no	withheld_by_runner
+H089	unsolved	aihorde/Qwen/Qwen3.8-Flash-Next	aihorde/Qwen/Qwen3.8-Flash-Next	after_edit	unsolved	unresolved	edited_checks_failed	neither	no	unresolved
+H090	passed_after_edit	aihorde/Qwen/Qwen3.8-Flash-Next	aihorde/Qwen/Qwen3.8-Flash-Next	after_edit	unsolved	verified_first_build	deterministic	retained	no	verified_first_build
+H091	unsolved	opencode/big-pickle	opencode/big-pickle	after_edit	passed_after_edit	unresolved	invalid_interpretation	neither	no	unresolved
+H092	unsolved	opencode/big-pickle	opencode/big-pickle	verified_after_edit	unsolved	unresolved	edited_build_failed	neither	no	unresolved
+H093	passed_after_edit	aihorde/Qwen/Qwen3.8-Flash-Next	aihorde/Qwen/Qwen3.8-Flash-Next	verified_after_edit	no_usable_hosted_response	unresolved	invalid_interpretation	lost	yes	verified_after_edit
+H094	passed_after_edit	aihorde/Qwen/Qwen3.8-Flash-Next	aihorde/Qwen/Qwen3.8-Flash-Next	after_edit	unsolved	unresolved	invalid_interpretation	lost	yes	after_edit
+H095	passed_after_edit	aihorde/Qwen/Qwen3.8-Flash-Next	aihorde/Qwen/Qwen3.8-Flash-Next	verified_after_edit	unsolved	unresolved	invalid_interpretation	lost	yes	verified_after_edit
+H096	passed_after_edit	aihorde/Qwen/Qwen3.8-Flash-Next	aihorde/Qwen/Qwen3.8-Flash-Next	after_edit	unsolved	unresolved	edited_build_failed	lost	no	unresolved
+H097	passed_after_edit	aihorde/Qwen/Qwen3.8-Flash-Next	aihorde/Qwen/Qwen3.8-Flash-Next	verified_after_edit	unsolved	unresolved	invalid_interpretation	lost	yes	after_edit
+H098	unsolved	aihorde/Qwen/Qwen3.8-Flash-Next	aihorde/Qwen/Qwen3.8-Flash-Next	after_edit	clarification	withheld_by_runner	requires_verification	neither	no	withheld_by_runner
+H099	unsolved	aihorde/Qwen/Qwen3.8-Flash-Next	aihorde/Qwen/Qwen3.8-Flash-Next	after_edit	clarification	unresolved	invalid_interpretation	neither	yes	verified_after_edit
+H100	passed_after_edit	aihorde/Qwen/Qwen3.8-Flash-Next	aihorde/Qwen/Qwen3.8-Flash-Next	verified_after_edit	unsolved	unresolved	invalid_interpretation	lost	yes	after_edit

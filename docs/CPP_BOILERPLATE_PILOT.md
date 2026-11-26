@@ -10,6 +10,8 @@ The B30 pilot has a 100-card catalog and can emit multi-operation CLIs and a sin
 
 Keep Big Pickle for English interpretation and as the fallback editor. Keep the deterministic picker, planner, emitter and compiler checks in the working pipeline. Research on replacing the hosted interpreter and editor is parked.
 
+The integrated runner now sends supported grouped reports through the grounded interpreter and native planner by default. The planner handles minimum and maximum ranking, file-position ties, and conditions on either the candidate rows or the winner. The current reliability test combines those choices in new English requests and checks the generated programs against withheld inputs. [Development plan](GROUNDED_CONSTRUCTION_PLAN.md) · [Default pipeline and transfer results](EXPERIMENT_LOG.md#b61--default-report-pipeline-and-eligibility-transfer)
+
 Establish a baseline on a frozen set of multi-step requests from different domains. Include programs where one result feeds two later operations, programs with multiple outputs, and a case with a missing capability. Check the outputs and error behavior independently. For each request, record whether the first build passes, whether a hosted edit was needed, edit tokens including failed attempts, and whether the final program passes. Use the recurring failures to choose the next change to brick coverage, planning or emission. Rerun the same requests and check transfer on fresh combinations. Count a reduction in edits as progress only alongside maintained or improved correct delivery.
 
 ## Next milestones for offline English interpretation

@@ -1,0 +1,136 @@
+{
+  "parcel": {
+    "requests": {
+      "parcel-position": "For each depot, give the label of the first parcel scanned. Use the order of entries in the file. Input is headerless TSV. The columns in order are depot (text), label (text), fee (integer), mass (integer). Write a reusable C++ CLI taking the input path and output path. Write depot and label, alphabetically by depot, as headerless tab-separated text. For empty input write an empty file.",
+      "parcel-numeric": "For each depot, give the label of the parcel with the lowest fee. For equal fees choose the first parcel scanned. Input is headerless TSV. The columns in order are depot (text), label (text), fee (integer), mass (integer). Write a reusable C++ CLI taking the input path and output path. Write depot and label, alphabetically by depot, as headerless tab-separated text. For empty input write an empty file."
+    },
+    "fixtures": [
+      {
+        "split": "development",
+        "name": "ordinary",
+        "input": "Z\tz1\t10\t90\nA\ta1\t3\t40\nZ\tz2\t2\t50\nA\ta2\t-4\t60\nZ\tz3\t5\t10\n",
+        "position": [
+          "A\ta1",
+          "Z\tz1"
+        ],
+        "numeric": [
+          "A\ta2",
+          "Z\tz2"
+        ]
+      },
+      {
+        "split": "development",
+        "name": "ties",
+        "input": "C\tc1\t8\t100\nD\td1\t-8\t1\nC\tc2\t8\t3\nD\td2\t-8\t30\n",
+        "position": [
+          "C\tc1",
+          "D\td1"
+        ],
+        "numeric": [
+          "C\tc1",
+          "D\td1"
+        ]
+      },
+      {
+        "split": "development",
+        "name": "empty",
+        "input": "",
+        "position": [],
+        "numeric": []
+      },
+      {
+        "split": "withheld",
+        "name": "negatives",
+        "input": "P\tp1\t-10\t5\nM\tm1\t2\t0\nP\tp2\t-20\t7\nM\tm2\t10\t7\nM\tm3\t3\t100\n",
+        "position": [
+          "M\tm1",
+          "P\tp1"
+        ],
+        "numeric": [
+          "M\tm1",
+          "P\tp2"
+        ]
+      },
+      {
+        "split": "withheld",
+        "name": "permuted",
+        "input": "N\tr4\t8\t0\nA\tq9\t10\t0\nN\tr1\t12\t1\nA\tq2\t-2\t15\nN\tr2\t-1\t22\nA\tq3\t10\t100\n",
+        "position": [
+          "A\tq9",
+          "N\tr4"
+        ],
+        "numeric": [
+          "A\tq2",
+          "N\tr2"
+        ]
+      }
+    ]
+  },
+  "lab": {
+    "requests": {
+      "lab-position": "For each tray, return the vial recorded last in the file. Input is headerless TSV. The columns in order are tray (text), exposure (integer), vial (text), signal (integer). Write a reusable C++ CLI taking the input path and output path. Write tray and vial, alphabetically by tray, as headerless tab-separated text. For empty input write an empty file.",
+      "lab-numeric": "For each tray, return the vial with the greatest signal. When readings tie, keep the one encountered first. Input is headerless TSV. The columns in order are tray (text), exposure (integer), vial (text), signal (integer). Write a reusable C++ CLI taking the input path and output path. Write tray and vial, alphabetically by tray, as headerless tab-separated text. For empty input write an empty file."
+    },
+    "fixtures": [
+      {
+        "split": "development",
+        "name": "ordinary",
+        "input": "Z\t90\tz1\t10\nA\t40\ta1\t3\nZ\t50\tz2\t2\nA\t60\ta2\t-4\nZ\t10\tz3\t5\n",
+        "position": [
+          "A\ta2",
+          "Z\tz3"
+        ],
+        "numeric": [
+          "A\ta1",
+          "Z\tz1"
+        ]
+      },
+      {
+        "split": "development",
+        "name": "ties",
+        "input": "C\t100\tc1\t8\nD\t1\td1\t-8\nC\t3\tc2\t8\nD\t30\td2\t-8\n",
+        "position": [
+          "C\tc2",
+          "D\td2"
+        ],
+        "numeric": [
+          "C\tc1",
+          "D\td1"
+        ]
+      },
+      {
+        "split": "development",
+        "name": "empty",
+        "input": "",
+        "position": [],
+        "numeric": []
+      },
+      {
+        "split": "withheld",
+        "name": "negatives",
+        "input": "P\t5\tp1\t-10\nM\t0\tm1\t2\nP\t7\tp2\t-20\nM\t7\tm2\t10\nM\t100\tm3\t3\n",
+        "position": [
+          "M\tm3",
+          "P\tp2"
+        ],
+        "numeric": [
+          "M\tm2",
+          "P\tp1"
+        ]
+      },
+      {
+        "split": "withheld",
+        "name": "permuted",
+        "input": "N\t0\tr4\t8\nA\t0\tq9\t10\nN\t1\tr1\t12\nA\t15\tq2\t-2\nN\t22\tr2\t-1\nA\t100\tq3\t10\n",
+        "position": [
+          "A\tq3",
+          "N\tr2"
+        ],
+        "numeric": [
+          "A\tq9",
+          "N\tr1"
+        ]
+      }
+    ]
+  }
+}

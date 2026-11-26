@@ -1,0 +1,34 @@
+arm	request	input	verdict	development	withheld	transport_attempts	responding_models	detail
+acceptance	H054	fresh English	passed_first_build	3/3	2/2	13	aihorde/Qwen/Qwen3.8-Flash-Next	deterministic
+acceptance	H079	fresh English	passed_first_build	3/3	2/2	13	aihorde/Qwen/Qwen3.8-Flash-Next	deterministic
+baseline	H079	fresh English	no_usable_hosted_response	-	-	1	-	interpret_response_failed
+candidate	H079	fresh English	no_usable_hosted_response	-	-	1	-	interpret_response_failed
+data-controls	H013	fresh English	unsolved	-	-	1	gpt-6-luna	Expected nonempty string: header
+data-controls	H040	fresh English	passed_first_build	3/3	2/2	1	gpt-6-luna	deterministic
+direct-reports	H001	fresh English	unsolved	-	-	1	gpt-6-luna	invalid_interpretation
+direct-reports	H004	fresh English	unsolved	0/3	0/2	2	gpt-6-luna,gpt-6-luna	test sandbox missing linked runtime (exit 127)
+direct-reports	H021	fresh English	unsolved	0/3	0/2	1	gpt-6-luna	test sandbox missing linked runtime (exit 127)
+frozen-default	H054	fresh English	passed_first_build	3/3	2/2	13	aihorde/Qwen/Qwen3.8-Flash-Next	deterministic
+frozen-default	H079	fresh English	passed_first_build	3/3	2/2	13	aihorde/Qwen/Qwen3.8-Flash-Next	deterministic
+hosted-default	H079	fresh English	unsolved	-	-	13	aihorde/Qwen/Qwen3.8-Flash-Next	Expected nonempty string: direction
+normal-zip	H054	fresh English	unsolved	-	-	13	aihorde/Qwen/Qwen3.8-Flash-Next	Repeated evidence quote needs an occurrence at /select/1
+release-default	H079	fresh English	passed_first_build	3/3	2/2	13	aihorde/Qwen/Qwen3.8-Flash-Next	deterministic
+release-luna	H001	fresh English	passed_first_build	3/3	2/2	1	gpt-6-luna	deterministic
+release-luna	H004	fresh English	clarification	-	-	1	gpt-6-luna	Which input format and reader should the CLI use? The available formats do not include headerless TSV, and no readers are listed.
+release-luna	H054	fresh English	no_usable_hosted_response	-	-	1	-	interpret_response_failed
+release-luna	H079	fresh English	passed_first_build	3/3	2/2	1	gpt-6-luna	deterministic
+transfer-reader	H054	fresh English	unsolved	-	-	1	gpt-6-luna	Unsupported grouped report input
+v2-bookmarks	H079	fresh English	unsolved	-	-	1	gpt-6-luna	Unknown field: first_position
+v2-table	H001	fresh English	unsolved	0/3	0/2	2	gpt-6-luna,gpt-6-luna	test sandbox missing linked runtime (exit 127)
+v2-table	H004	fresh English	unsolved	0/3	0/2	2	gpt-6-luna,gpt-6-luna	test sandbox missing linked runtime (exit 127)
+v2-zip	H054	fresh English	unsolved	0/3	0/2	1	gpt-6-luna	test sandbox missing linked runtime (exit 127)
+v3-direct	H001	fresh English	unsolved	1/3	0/2	1	gpt-6-luna	editor_disabled
+v3-direct	H004	fresh English	passed_first_build	3/3	2/2	1	gpt-6-luna	deterministic
+v3-uri	H079	fresh English	no_usable_hosted_response	-	-	1	-	interpret_response_failed
+v3-zip	H054	fresh English	passed_first_build	3/3	2/2	1	gpt-6-luna	deterministic
+control-csv-header	scope-pair	saved/supplied	deterministic	3/3	2/2	0	-	deterministic
+control-luna-punctuation	H079	saved/supplied	deterministic	3/3	2/2	0	-	deterministic
+control-post-selection	scope-pair	saved/supplied	deterministic	3/3	2/2	0	-	deterministic
+control-zip-context	H054	saved/supplied	deterministic	3/3	2/2	0	-	deterministic
+scope-after	scope-pair	fresh English	clarify	-	-	1	gpt-6-luna	clarify
+scope-before	scope-pair	fresh English	deterministic	3/3	2/2	1	gpt-6-luna	deterministic

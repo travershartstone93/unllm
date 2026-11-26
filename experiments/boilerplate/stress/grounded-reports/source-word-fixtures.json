@@ -1,0 +1,59 @@
+{
+  "requests": {
+    "kiln-before": "Give me the first accepted batch from each kiln, even if earlier batches were rejected. The kiln log is headerless TSV with columns kiln, batch and verdict, in firing order. Write kiln and batch, separated by a tab, one line per kiln in alphabetical kiln order, without a header. Make a reusable C++ CLI taking input and output paths. Empty input gives an empty file.",
+    "kiln-after": "Look up the first batch from each kiln. List that batch only when its verdict is accepted. The kiln log is headerless TSV with columns kiln, batch and verdict, in firing order. Write kiln and batch, separated by a tab, one line per kiln in alphabetical kiln order, without a header. Make a reusable C++ CLI taking input and output paths. Empty input gives an empty file."
+  },
+  "fixtures": [
+    {
+      "split": "development",
+      "name": "mixed",
+      "source": "K2\tB\trejected\nK1\tC\taccepted\nK2\tD\taccepted\n",
+      "before": [
+        "K1\tC",
+        "K2\tD"
+      ],
+      "after": [
+        "K1\tC"
+      ]
+    },
+    {
+      "split": "development",
+      "name": "all",
+      "source": "K7\tX\trejected\nK8\tA\taccepted\nK8\tB\taccepted\n",
+      "before": [
+        "K8\tA"
+      ],
+      "after": [
+        "K8\tA"
+      ]
+    },
+    {
+      "split": "development",
+      "name": "empty",
+      "source": "",
+      "before": [],
+      "after": []
+    },
+    {
+      "split": "withheld",
+      "name": "earlier",
+      "source": "East\tP\trejected\nWest\tQ\trejected\nEast\tR\taccepted\n",
+      "before": [
+        "East\tR"
+      ],
+      "after": []
+    },
+    {
+      "split": "withheld",
+      "name": "reordered",
+      "source": "Y\tA\taccepted\nX\tA\trejected\nY\tC\trejected\nX\tB\taccepted\n",
+      "before": [
+        "X\tB",
+        "Y\tA"
+      ],
+      "after": [
+        "Y\tA"
+      ]
+    }
+  ]
+}

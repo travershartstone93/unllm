@@ -1,0 +1,87 @@
+{
+  "uri_records": {
+    "call": "brick_miner::shared::uri_records",
+    "input": "text/uri-list",
+    "description": "Absolute URIs in encounter order, including duplicates. Blank lines and # comment lines are skipped. LF and CRLF are accepted. Original URI spelling is retained.",
+    "fields": {
+      "original": {
+        "meaning": "original URI spelling",
+        "domain": "text"
+      },
+      "scheme": {
+        "meaning": "URI scheme",
+        "case": "lowercase",
+        "domain": "text"
+      },
+      "host": {
+        "meaning": "host name",
+        "case": "lowercase",
+        "domain": "text"
+      },
+      "base": {
+        "meaning": "original URI without the fragment",
+        "domain": "text"
+      },
+      "has_fragment": {
+        "meaning": "fragment present as 1 or absent as 0",
+        "domain": "integer"
+      }
+    }
+  },
+  "zip_file_records": {
+    "call": "brick_miner::shared::zip_file_records",
+    "input": "application/zip",
+    "description": "Regular ZIP members in archive encounter order. Directory entries are skipped.",
+    "fields": {
+      "path": {
+        "meaning": "member path",
+        "domain": "text"
+      },
+      "size": {
+        "meaning": "uncompressed size in bytes",
+        "domain": "integer"
+      },
+      "parent": {
+        "meaning": "parent directory, dot for root",
+        "domain": "text"
+      },
+      "base": {
+        "meaning": "member filename",
+        "domain": "text"
+      },
+      "top": {
+        "meaning": "first directory or dot for root",
+        "domain": "text"
+      },
+      "depth": {
+        "meaning": "number of parent components",
+        "domain": "integer"
+      },
+      "ext": {
+        "meaning": "last filename suffix without dot",
+        "case": "lowercase",
+        "domain": "text"
+      },
+      "payload": {
+        "meaning": "exact member bytes encoded as hex",
+        "domain": "text"
+      },
+      "folded_base": {
+        "meaning": "member filename",
+        "case": "lowercase",
+        "domain": "text"
+      },
+      "hidden_name": {
+        "meaning": "filename begins with dot as 1 or 0",
+        "domain": "integer"
+      },
+      "hidden_parent": {
+        "meaning": "a parent begins with dot as 1 or 0",
+        "domain": "integer"
+      }
+    },
+    "parameter_prefixes": [
+      "component="
+    ]
+  }
+}

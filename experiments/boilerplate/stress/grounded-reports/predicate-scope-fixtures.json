@@ -1,0 +1,60 @@
+{
+  "requests": {
+    "auction-before": "For each auction, return the bidder with the lowest bid among bids marked eligible. Read headerless TSV. The columns are auction (text), bidder (text), bid (integer), status (text). Write auction and bidder as headerless tab-separated text in alphabetical auction order. Write a reusable C++ CLI with input and output paths. Ties go to the first bid in the file. Empty input produces empty output.",
+    "auction-after": "For each auction, find the bidder with the lowest bid. Report that bidder only if its status is eligible. Read headerless TSV. The columns are auction (text), bidder (text), bid (integer), status (text). Write auction and bidder as headerless tab-separated text in alphabetical auction order. Write a reusable C++ CLI with input and output paths. Ties go to the first bid in the file. Empty input produces empty output."
+  },
+  "fixtures": [
+    {
+      "split": "development",
+      "name": "mixed",
+      "input": "B\tb1\t3\teligible\nA\ta1\t4\teligible\nB\tb2\t-1\tout\nA\ta2\t6\tout\n",
+      "eligible_before": [
+        "A\ta1",
+        "B\tb1"
+      ],
+      "eligible_after": [
+        "A\ta1"
+      ]
+    },
+    {
+      "split": "development",
+      "name": "ties",
+      "input": "X\tx1\t1\tout\nX\tx2\t1\teligible\nZ\tz1\t5\tout\n",
+      "eligible_before": [
+        "X\tx2"
+      ],
+      "eligible_after": []
+    },
+    {
+      "split": "development",
+      "name": "empty",
+      "input": "",
+      "eligible_before": [],
+      "eligible_after": []
+    },
+    {
+      "split": "withheld",
+      "name": "reversed",
+      "input": "X\tx2\t1\teligible\nB\tb9\t-4\tout\nX\tx1\t1\tout\nB\tb2\t-3\teligible\n",
+      "eligible_before": [
+        "B\tb2",
+        "X\tx2"
+      ],
+      "eligible_after": [
+        "X\tx2"
+      ]
+    },
+    {
+      "split": "withheld",
+      "name": "later",
+      "input": "Q\tq4\t5\tout\nP\tp1\t3\teligible\nQ\tq8\t9\teligible\nP\tp5\t2\teligible\n",
+      "eligible_before": [
+        "P\tp5",
+        "Q\tq8"
+      ],
+      "eligible_after": [
+        "P\tp5"
+      ]
+    }
+  ]
+}

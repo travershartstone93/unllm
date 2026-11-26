@@ -1,0 +1,15 @@
+{
+  "requests": {
+    "earliest": "For each circuit list the probe with the smallest voltage. When several probes share that voltage use the earliest one in the file.",
+    "latest": "If the minimum is shared, keep the last one in the file. For each circuit list the probe with the smallest voltage.",
+    "position": "For each circuit list the probe from its first record in the file, regardless of voltage."
+  },
+  "common": "Input is headerless TSV with columns circuit, probe, integer voltage. Write circuit and probe as headerless tab-separated text in alphabetical circuit order. Empty input produces an empty file. Build a reusable C++ CLI taking input and output paths.",
+  "fixtures": [
+    {"split":"development","name":"ties","source":"Z\tA\t12\nP\tL\t-2\nZ\tB\t1\nZ\tC\t1\nP\tM\t-7\nP\tN\t-7\n","earliest":["P\tM","Z\tB"],"latest":["P\tN","Z\tC"],"position":["P\tL","Z\tA"]},
+    {"split":"development","name":"unique","source":"B\tX\t8\nB\tY\t-3\nB\tZ\t12\n","earliest":["B\tY"],"latest":["B\tY"],"position":["B\tX"]},
+    {"split":"development","name":"empty","source":"","earliest":[],"latest":[],"position":[]},
+    {"split":"withheld","name":"reordered","source":"Z\tA\t12\nP\tL\t-2\nZ\tC\t1\nP\tN\t-7\nZ\tB\t1\nP\tM\t-7\n","earliest":["P\tN","Z\tC"],"latest":["P\tM","Z\tB"],"position":["P\tL","Z\tA"]},
+    {"split":"withheld","name":"interleaved","source":"C\tU\t9\nA\tI\t14\nC\tV\t-10\nA\tJ\t-2\nC\tW\t-3\nA\tK\t-2\nC\tT\t-10\n","earliest":["A\tJ","C\tV"],"latest":["A\tK","C\tT"],"position":["A\tI","C\tU"]}
+  ]
+}

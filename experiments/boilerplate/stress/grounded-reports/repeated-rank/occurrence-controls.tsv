@@ -1,0 +1,8 @@
+interpreter	case	quote	primary_occurrence	tie_occurrence	primary_checks	tie_checks	shared_executable_sha256
+hosted	basin-min-first	minimum salinity	1	2	5/5	5/5	6f36c5060ce8f33078cba6576b8bcd5d624bd67305df392858f2072db1c094f9
+hosted	relay-eligible-first	shortest elapsed time	1	2	5/5	5/5	f0f123ab4c6f45deb8f1767983f01bb82662c81e7fd46f58adc3caf775047ffc
+hosted	seed-winner-last	the highest yield	1	2	5/5	5/5	82e70ea24860560117442675c8423a6a8c640a8552a9d3cd513ac5266835fd1e
+luna	basin-min-first	minimum salinity	1	2	5/5	5/5	6f36c5060ce8f33078cba6576b8bcd5d624bd67305df392858f2072db1c094f9
+luna	basin-min-last	minimum salinity	2	1	5/5	5/5	effe5652aadc54009c7b6339bf5a19c15489e756e41fb8dc488b03caac434313
+luna	relay-eligible-first	shortest elapsed time	1	2	5/5	5/5	f0f123ab4c6f45deb8f1767983f01bb82662c81e7fd46f58adc3caf775047ffc
+luna	seed-winner-last	highest yield	1	2	5/5	5/5	82e70ea24860560117442675c8423a6a8c640a8552a9d3cd513ac5266835fd1e

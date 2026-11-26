@@ -13,6 +13,7 @@ The repository contains the runner, planner, picker source and test protocols. T
 | `$CORPUS_ROOT/experiments/boilerplate-B27/replay-tools/brick-picker` | Native picker binary. It can also be built from the [picker source](../experiments/boilerplate/picker/README.md). |
 | `$HOME/.local/share/unllm-models/bge-small-en-v1.5` | BGE encoder weights, tokenizer data and configuration for the picker. |
 | `.state/n16-bridge-8zw8jB/tools/ewt.udpipe` under the checkout | English UDPipe model for annotating each output role. Set `UDPIPE_MODEL` to its actual path. |
+| UDPipe development headers and library | The native planner can reuse the picker's English model for repeated ranking citations. Set `UDPIPE_ROOT` to the distribution with `src_lib_only/udpipe.h` and `src/libudpipe.a` before configuring CMake, or supply `UDPIPE_INCLUDE_DIR` and `UDPIPE_LIBRARY`. Set `UDPIPE_MODEL` at runtime and `-DUDPIPE_TEST_MODEL=/path/to/ewt.udpipe` to exercise these controls in CTest. Builds without the library still accept explicit occurrence numbers and word ranges. |
 
 Use the [native build guide](UPGRADE.md#reproduce-installation-and-checks) to configure the symbolic build on Linux. The pilot also uses OpenCode for hosted interpretation and optional editing, curl for fallback providers, Bash, jq, the SQLite FTS5 CLI, pkg-config, Clang and a C++17 compiler. The BGE picker needs ONNX Runtime. The converter fixtures use Bubblewrap, Poppler utilities and Python with Pillow. The JPG converter links Leptonica. The PDF text and picture converter uses Poppler C++/GLib, GDK, GdkPixbuf, GIO and Cairo.
 
@@ -57,15 +58,11 @@ cat "$work/run/result.json"
 
 On acceptance, `$work/run/project/converter` takes an input JPG and a fresh destination PDF path. For PDF text and JPEG extraction, use that task’s English request and `CHECK_CASE=B`. The evaluator chooses the fixtures. `BRICK_EDITOR=off` measures assembly with editing disabled. [Runner stages and provider order](../experiments/boilerplate/integrated/README.md)
 
-## Use the staged DuckDB row bricks
+## Active row-report bundle
 
-After setting the pilot environment above, select the 104-card bundle for the shell running the pilot.
+The research USB's `boilerplate/active` link selects the 127-card bundle used for the ranking and eligibility trials. The runner discovers its pkg-config files and DuckDB runtime. Keep that bundle mounted when running generated programs. The editor and the row-report features use their production defaults when their environment overrides are unset.
 
-```sh
-export BRICK_COMPONENT_CATALOG="$CORPUS_ROOT/experiments/brick-miner/mined-rows-3ej65t4_/run-1/bundle"
-```
-
-The runner finds the bundle's pkg-config files automatically. Generated executables link to its DuckDB runtime, so the bundle must remain accessible when running them. Unset `BRICK_COMPONENT_CATALOG` to return to the active USB release.
+To reproduce this setup on another copy of the corpus, select the bundle at `experiments/brick-miner/shared-needs-ot7p54bf/run-1/decisions/bundle` under `CORPUS_ROOT`. Its `SHA256SUMS` file has SHA-256 `e4564e3079f0b32b3379a411b170ce9af61ec80ab7938b6a974e724abd538328`. Use `BRICK_COMPONENT_CATALOG` for a one-run override. The previous default is at `experiments/boilerplate-B32-FObAiR/release-101`. [Runner setup](../experiments/boilerplate/integrated/README.md)
 
 ## Pilot evidence on disk
 
@@ -80,3 +77,21 @@ The [experiment log](EXPERIMENT_LOG.md) records results in Git. Some entries als
 The KDevelop survey used the host’s installed templates under `/usr/share/kdevappwizard/templates`.
 
 The separate reference-pack benchmark kept its full question sets and answer transcripts under `~/Downloads/unllm-corpus-sources/bench/audit/`. The two runs summarized in the [pack evaluation](PACKS.md#reference-pack-evaluation) are `cli-corpus50b-before.jsonl` and `cli-corpus50b-after-resident.jsonl`, both scored against `corpus50b.tsv`.
+
+## Run an eligibility transfer request
+
+After setting the corpus and tool paths above, run one frozen English request through the default pipeline. The acceptance runner reads three visible fixtures. The last command scores the resulting executable on the two withheld fixtures.
+
+```sh
+export TRANSFER_CASE=studio-eligible-first
+suite="$PWD/experiments/boilerplate/stress/grounded-reports"
+work=$(mktemp -d)
+jq -ej --arg id "$TRANSFER_CASE" '.cases[$id].request' "$suite/eligibility-transfer.json" > "$work/request.txt"
+experiments/boilerplate/integrated/run.sh "$work/request.txt" "$work/run" "$suite/transfer-check.py"
+cat "$work/run/result.json"
+if [ -x "$work/run/project/converter" ]; then
+  mkdir "$work/held"
+  BRICK_COMPONENT_CATALOG="$CORPUS_ROOT/boilerplate/active" \
+    "$suite/transfer-check.py" "$work/run/project/converter" "$work/held" held
+fi
+```

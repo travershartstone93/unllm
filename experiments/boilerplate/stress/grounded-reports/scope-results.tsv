@@ -1,0 +1,61 @@
+run	intake	request	stage	verified_delivery	development	withheld	checked_row_expressions	hosted_attempts	reported_input_tokens_including_cached	reported_output_tokens	detail
+baseline	fresh Luna / phase 1	device-after	deterministic	1	3/3	2/2	0	2	33358	170	General fallback.
+baseline	fresh Luna / phase 1	device-before	deterministic	1	3/3	2/2	0	1	15902	233	
+baseline	fresh Luna / phase 1	ticket-after	editor_disabled	0	1/3	0/2	0	1	15910	217	Executable failed fixtures
+baseline	fresh Luna / phase 1	ticket-before	interpret_response_failed	0	-	-	0	1	15908	217	invalid_json_object
+candidate	fresh Luna / value conditions	device-after	clarify	0	-	-	0	1	16000	18	Which published reader should interpret the TSV input?
+candidate	fresh Luna / value conditions	device-before	clarify	0	-	-	0	1	15999	23	Which reading should determine the last reading below 3 for each device?
+candidate	fresh Luna / value conditions	ticket-after	deterministic	1	3/3	2/2	1	1	16007	211	
+candidate	fresh Luna / value conditions	ticket-before	clarify	0	-	-	0	1	16005	34	Which input format should the CLI use? The request specifies headerless TSV, but the available formats list does not include TSV.
+direct-table	fresh Luna / labeled readers	device-after	invalid_interpretation	0	-	-	0	1	16102	284	Repeated evidence quote needs an occurrence at /select/1
+direct-table	fresh Luna / labeled readers	device-before	deterministic	1	3/3	2/2	1	1	16101	212	
+direct-table	fresh Luna / labeled readers	ticket-after	deterministic	1	3/3	2/2	1	1	16109	212	
+direct-table	fresh Luna / labeled readers	ticket-before	deterministic	1	3/3	2/2	1	1	16107	212	
+final	fresh Luna / labeled readers and span resolver	device-after	deterministic	1	3/3	2/2	1	1	16102	220	
+final	fresh Luna / labeled readers and span resolver	device-before	interpret_response_failed	0	-	-	0	1	16101	238	invalid_json_object
+final	fresh Luna / labeled readers and span resolver	ticket-after	editor_disabled	0	0/3	0/2	0	2	33569	195	General fallback. Executable failed fixtures
+final	fresh Luna / labeled readers and span resolver	ticket-before	invalid_interpretation	0	-	-	0	2	33587	190	"General fallback. Unknown report field: ""position"""
+retained	fresh Luna / restored phase 1 prompt	device-after	deterministic	1	3/3	2/2	0	2	33358	172	General fallback.
+retained	fresh Luna / restored phase 1 prompt	device-before	deterministic	1	3/3	2/2	1	1	15902	621	
+retained	fresh Luna / restored phase 1 prompt	ticket-after	deterministic	1	3/3	2/2	1	1	15910	394	
+retained	fresh Luna / restored phase 1 prompt	ticket-before	editor_disabled	0	1/3	0/2	1	1	15908	217	Executable failed fixtures
+release	fresh Luna / final native checks, phase 1 prompt	device-after	deterministic	1	3/3	2/2	1	1	15901	217	
+release	fresh Luna / final native checks, phase 1 prompt	device-before	deterministic	1	3/3	2/2	1	1	15900	212	
+release	fresh Luna / final native checks, phase 1 prompt	ticket-after	deterministic	1	3/3	2/2	1	1	15908	447	
+release	fresh Luna / final native checks, phase 1 prompt	ticket-before	editor_disabled	0	1/3	0/2	1	1	15906	218	Executable failed fixtures
+same-answer	replay labeled-reader answers	device-after	deterministic	1	3/3	2/2	1	0			
+same-answer	replay labeled-reader answers	device-before	deterministic	1	3/3	2/2	1	0			
+same-answer	replay labeled-reader answers	ticket-after	deterministic	1	3/3	2/2	1	0			
+same-answer	replay labeled-reader answers	ticket-before	deterministic	1	3/3	2/2	1	0			
+prior-successes	replay phase 1 successes	device-after	deterministic	1	3/3	2/2	0	0			General fallback.
+prior-successes	replay phase 1 successes	device-before	deterministic	1	3/3	2/2	1	0			
+frozen-retained	replay restored-prompt answers with final native checks	device-after	deterministic	1	3/3	2/2	1	0			General fallback.
+frozen-retained	replay restored-prompt answers with final native checks	device-before	deterministic	1	3/3	2/2	1	0			
+frozen-retained	replay restored-prompt answers with final native checks	ticket-after	deterministic	1	3/3	2/2	1	0			
+frozen-retained	replay restored-prompt answers with final native checks	ticket-before	editor_disabled	0	0/3	0/2	0	0			Rejected generated row plan: Numeric ranking of f3 conflicts with its required text value open
+final-controls	supplied goal / final native checks	device-after	deterministic	1	3/3	2/2	1	0			
+final-controls	supplied goal / final native checks	device-before	deterministic	1	3/3	2/2	1	0			
+final-controls	supplied goal / final native checks	ticket-after	deterministic	1	3/3	2/2	1	0			
+final-controls	supplied goal / final native checks	ticket-before	deterministic	1	3/3	2/2	1	0			
+final-controls	supplied goal / final native checks	tie	deterministic	1	3/3	2/2	1	0			
+final-controls	supplied goal / final native checks	wrong-scope	editor_disabled	0	2/3	0/2	1	0			Executable failed fixtures
+final-secondary-order	supplied goal / final native checks	sorted	deterministic	1	3/3	2/2	1	0			
+controls	supplied goal	device-after	deterministic	1	3/3	2/2	1	0			
+controls	supplied goal	device-before	deterministic	1	3/3	2/2	1	0			
+controls	supplied goal	ticket-after	deterministic	1	3/3	2/2	1	0			
+controls	supplied goal	ticket-before	deterministic	1	3/3	2/2	1	0			
+controls	supplied goal	tie	deterministic	1	3/3	2/2	1	0			
+controls	supplied goal	wrong-scope	editor_disabled	0	2/3	0/2	1	0			Executable failed fixtures
+secondary-order	supplied goal	sorted	deterministic	1	3/3	2/2	1	0			
+reader-regression	fresh hosted / value conditions	H054	deterministic	1	3/3	2/2	0	13			
+reader-regression	fresh hosted / value conditions	H079	deterministic	1	3/3	2/2	0	13			
+final-readers	fresh hosted / labeled readers	H054	deterministic	1	3/3	2/2	0	13			
+final-readers	fresh hosted / labeled readers	H079	deterministic	1	3/3	2/2	0	13			
+release-readers	fresh hosted / labeled readers and span resolver	H054	deterministic	1	3/3	2/2	0	13			
+release-readers	fresh hosted / labeled readers and span resolver	H079	deterministic	1	3/3	2/2	0	13			
+prior-programs	fresh hosted / historical programs	H001	deterministic	1	3/3	2/2	1	13			
+prior-programs	fresh hosted / historical programs	H006	invalid_interpretation	0	-	-	0	13			An unaggregated report field must be a grouping key; An unaggregated report field must be a grouping key
+retained-readers	fresh hosted / restored phase 1 prompt	H054	deterministic	1	3/3	2/2	0	13			
+retained-readers	fresh hosted / restored phase 1 prompt	H079	deterministic	1	3/3	2/2	0	13			
+shipped-readers	fresh hosted / final native checks, phase 1 prompt	H054	deterministic	1	3/3	2/2	0	13			
+shipped-readers	fresh hosted / final native checks, phase 1 prompt	H079	deterministic	1	3/3	2/2	0	13			

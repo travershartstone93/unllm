@@ -7,6 +7,7 @@ from pathlib import Path
 import subprocess
 import tempfile
 from fixtures import HERE, load_tasks
+from run import final_development_checks
 
 def main():
     ap=argparse.ArgumentParser()
@@ -32,10 +33,8 @@ def main():
             # Some invalid interpretations have a built project that was subsequently
             # rejected. The retained program still has an independent replay verdict.
             assert r['held']==checks['held'],r['id']
-            for stage in ('edit','fixit','initial'):
-                if stage in r['checks']:
-                    assert r['checks'][stage]==checks['development'],r['id']
-                    break
+            actual=final_development_checks(r['checks'],r.get('pipeline_verdict') or {})
+            if actual: assert actual==checks['development'],r['id']
             scores.append(dict(id=r['id'],sha256=hashlib.sha256(binary.read_bytes()).hexdigest(),**checks))
     result=dict(finished=len(rows),replayed_binaries=len(scores),
                 passed_all_five=sum(all(b['development'].values()) and all(b['held'].values()) for b in scores),binaries=scores)

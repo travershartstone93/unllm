@@ -1,0 +1,49 @@
+arm	request	last_interpreter_attempt	result	reason	raw_winner	raw_tie	raw_scope	first_build_checks	held_checks	editor_used
+hosted-transfer	studio-eligible-first	aihorde/Qwen/Qwen3.8-Flash-Next	clarify	If the chosen row fails the condition on clearance, should the program use another matching row or omit the group?	highest_integer	first_in_file	omit_group			false
+hosted-transfer	studio-eligible-last	aihorde/Qwen/Qwen3.8-Flash-Next	clarify	If the chosen row fails the condition on clearance, should the program use another matching row or omit the group?	highest_integer	last_in_file	omit_group			false
+hosted-transfer	studio-winner-first	aihorde/Qwen/Qwen3.8-Flash-Next	clarify	Which occurrence describes the row being tested?	highest_integer	first_in_file	omit_group			false
+hosted-transfer	studio-winner-last	aihorde/Qwen/Qwen3.8-Flash-Next	clarify	If the chosen row fails the condition on clearance, should the program use another matching row or omit the group?	highest_integer	last_in_file	omit_group			false
+hosted-transfer	wetland-eligible-first	aihorde/Qwen/Qwen3.8-Flash-Next	clarify	If the chosen row fails the condition on seal, should the program use another matching row or omit the group?	lowest_integer	first_in_file	omit_group			false
+hosted-transfer	wetland-eligible-last	aihorde/Qwen/Qwen3.8-Flash-Next	clarify	If the chosen row fails the condition on seal, should the program use another matching row or omit the group?	lowest_integer	last_in_file	omit_group			false
+hosted-transfer	wetland-winner-first	aihorde/Qwen/Qwen3.8-Flash-Next	clarify	If the chosen row fails the condition on seal, should the program use another matching row or omit the group?	lowest_integer	first_in_file	omit_group			false
+hosted-transfer	wetland-winner-last	aihorde/Qwen/Qwen3.8-Flash-Next	clarify	If the chosen row fails the condition on seal, should the program use another matching row or omit the group?	lowest_integer	last_in_file	omit_group			false
+luna-transfer	studio-eligible-first	gpt-6-luna	clarify	If the chosen row fails the condition on clearance, should the program use another matching row or omit the group?	highest_integer	first_in_file	use_alternative			false
+luna-transfer	studio-eligible-last	gpt-6-luna	invalid_interpretation	Predicate subject or test is absent as whole words in the source quote	highest_integer	last_in_file	use_alternative			false
+luna-transfer	studio-winner-first	gpt-6-luna	clarify	Which occurrence describes the row being tested?	highest_integer	first_in_file	omit_group			false
+luna-transfer	studio-winner-last	gpt-6-luna	invalid_interpretation	The selected test does not cite the predicate literal	highest_integer	last_in_file	omit_group			false
+luna-transfer	wetland-eligible-first	gpt-6-luna	clarify	If the chosen row fails the condition on seal, should the program use another matching row or omit the group?	lowest_integer	first_in_file	use_alternative			false
+luna-transfer	wetland-eligible-last	gpt-6-luna	clarify	If the chosen row fails the condition on seal, should the program use another matching row or omit the group?	lowest_integer	last_in_file	use_alternative			false
+luna-transfer	wetland-winner-first	gpt-6-luna	clarify	If the chosen row fails the condition on seal, should the program use another matching row or omit the group?	lowest_integer	first_in_file	omit_group			false
+luna-transfer	wetland-winner-last	gpt-6-luna	invalid_interpretation		lowest_integer	last_in_file	omit_group			false
+supplied-operations	studio-eligible-first		deterministic					3/3	2/2	false
+supplied-operations	studio-eligible-last		deterministic					3/3	2/2	false
+supplied-operations	studio-winner-first		deterministic					3/3	2/2	false
+supplied-operations	studio-winner-last		deterministic					3/3	2/2	false
+supplied-operations	wetland-eligible-first		deterministic					3/3	2/2	false
+supplied-operations	wetland-eligible-last		deterministic					3/3	2/2	false
+supplied-operations	wetland-winner-first		deterministic					3/3	2/2	false
+supplied-operations	wetland-winner-last		deterministic					3/3	2/2	false
+default-replays	H004		deterministic					3/3	2/2	false
+default-replays	depot-winner		deterministic		highest_integer	first_in_file		3/3	2/2	false
+controls-default	H004	aihorde/Qwen/Qwen3.8-Flash-Next	interpret_response_failed							false
+controls-default	depot-winner	aihorde/Qwen/Qwen3.8-Flash-Next	clarify	Which named field supplies the integer ranking value?	highest_integer	first_in_file				false
+controls-default	jpg	aihorde/Qwen/Qwen3.8-Flash-Next	deterministic					3/3		false
+scope-control-luna	studio-eligible-first		clarify	Which named field supplies the integer ranking value?						false
+scope-control-luna	studio-eligible-last		clarify	Which declared integer field determines the winning row?						false
+scope-control-luna	studio-winner-first		clarify	Which declared integer field determines the winning row?						false
+scope-control-luna	studio-winner-last		deterministic					3/3	2/2	false
+scope-control-luna	wetland-eligible-first		clarify	Which named field supplies the integer ranking value?						false
+scope-control-luna	wetland-eligible-last		deterministic					3/3	2/2	false
+scope-control-luna	wetland-winner-first		deterministic					3/3	2/2	false
+rank-scope-control-luna	studio-eligible-first		deterministic					3/3	2/2	false
+rank-scope-control-luna	studio-eligible-last		deterministic					3/3	2/2	false
+rank-scope-control-luna	studio-winner-first		deterministic					3/3	2/2	false
+rank-scope-control-luna	wetland-eligible-first		deterministic					3/3	2/2	false
+scope-control-hosted	studio-eligible-first		editor_disabled					1/3	0/2	false
+scope-control-hosted	studio-eligible-last		clarify	Is the ranking field cut a signed integer?						false
+scope-control-hosted	studio-winner-first		clarify	Is the ranking field cut a signed integer?						false
+scope-control-hosted	studio-winner-last		deterministic					3/3	2/2	false
+scope-control-hosted	wetland-eligible-first		editor_disabled					1/3	0/2	false
+scope-control-hosted	wetland-eligible-last		editor_disabled					1/3	0/2	false
+scope-control-hosted	wetland-winner-first		deterministic					3/3	2/2	false
+scope-control-hosted	wetland-winner-last		deterministic					3/3	2/2	false

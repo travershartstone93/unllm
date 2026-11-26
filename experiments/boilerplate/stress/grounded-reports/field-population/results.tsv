@@ -1,0 +1,267 @@
+arm	interpreter	suite	request	result	last_interpreter_attempt	candidate_count	passing_masks	editor_used	initial_checks	held_checks	correct_delivery	wrong_delivery	diagnosis	artifact
+before	hosted	original	H004	interpret_response_failed	aihorde/Qwen/Qwen3.8-Flash-Next			0			0	0		hosted-before/H004
+before	hosted	original	auction-after	deterministic	aihorde/Qwen/Qwen3.8-Flash-Next			0	YYY	YY	1	0		hosted-before/auction-after
+before	hosted	original	auction-before	deterministic	aihorde/Qwen/Qwen3.8-Flash-Next			0	YYY	YY	1	0		hosted-before/auction-before
+before	hosted	original	circuit-earliest	deterministic	aihorde/Qwen/Qwen3.8-Flash-Next			0	YYY	YY	1	0		hosted-before/circuit-earliest
+before	hosted	original	circuit-latest	deterministic	aihorde/Qwen/Qwen3.8-Flash-Next			0	YYY	YY	1	0		hosted-before/circuit-latest
+before	hosted	original	circuit-position	deterministic	aihorde/Qwen/Qwen3.8-Flash-Next			0	YYY	YY	1	0		hosted-before/circuit-position
+before	hosted	original	depot-summary	deterministic	aihorde/Qwen/Qwen3.8-Flash-Next			0	YYY	YY	1	0		hosted-before/depot-summary
+before	hosted	original	depot-winner	deterministic	aihorde/Qwen/Qwen3.8-Flash-Next			0	YYY	YY	1	0		hosted-before/depot-winner
+before	hosted	original	ticket-before	deterministic	aihorde/Qwen/Qwen3.8-Flash-Next			0	YYY	YY	1	0		hosted-before/ticket-before
+before	hosted	b61	studio-eligible-first	clarify	aihorde/Qwen/Qwen3.8-Flash-Next			0			0	0	"{""r1"": ""If the chosen row fails the condition on clearance, should the program use another matching row or omit the group?""}"	/run/media/whisper/UNLLM_CORPUS/unllm/experiments/default-transfer-3IdpkvsU/hosted-transfer/studio-eligible-first
+before	hosted	b61	studio-eligible-last	clarify	aihorde/Qwen/Qwen3.8-Flash-Next			0			0	0	"{""r1"": ""If the chosen row fails the condition on clearance, should the program use another matching row or omit the group?""}"	/run/media/whisper/UNLLM_CORPUS/unllm/experiments/default-transfer-3IdpkvsU/hosted-transfer/studio-eligible-last
+before	hosted	b61	studio-winner-first	clarify	aihorde/Qwen/Qwen3.8-Flash-Next			0			0	0	"{""r1"": ""Which occurrence describes the row being tested?""}"	/run/media/whisper/UNLLM_CORPUS/unllm/experiments/default-transfer-3IdpkvsU/hosted-transfer/studio-winner-first
+before	hosted	b61	studio-winner-last	clarify	aihorde/Qwen/Qwen3.8-Flash-Next			0			0	0	"{""r1"": ""If the chosen row fails the condition on clearance, should the program use another matching row or omit the group?""}"	/run/media/whisper/UNLLM_CORPUS/unllm/experiments/default-transfer-3IdpkvsU/hosted-transfer/studio-winner-last
+before	hosted	b61	wetland-eligible-first	clarify	aihorde/Qwen/Qwen3.8-Flash-Next			0			0	0	"{""r1"": ""If the chosen row fails the condition on seal, should the program use another matching row or omit the group?""}"	/run/media/whisper/UNLLM_CORPUS/unllm/experiments/default-transfer-3IdpkvsU/hosted-transfer/wetland-eligible-first
+before	hosted	b61	wetland-eligible-last	clarify	aihorde/Qwen/Qwen3.8-Flash-Next			0			0	0	"{""r1"": ""If the chosen row fails the condition on seal, should the program use another matching row or omit the group?""}"	/run/media/whisper/UNLLM_CORPUS/unllm/experiments/default-transfer-3IdpkvsU/hosted-transfer/wetland-eligible-last
+before	hosted	b61	wetland-winner-first	clarify	aihorde/Qwen/Qwen3.8-Flash-Next			0			0	0	"{""r1"": ""If the chosen row fails the condition on seal, should the program use another matching row or omit the group?""}"	/run/media/whisper/UNLLM_CORPUS/unllm/experiments/default-transfer-3IdpkvsU/hosted-transfer/wetland-winner-first
+before	hosted	b61	wetland-winner-last	clarify	aihorde/Qwen/Qwen3.8-Flash-Next			0			0	0	"{""r1"": ""If the chosen row fails the condition on seal, should the program use another matching row or omit the group?""}"	/run/media/whisper/UNLLM_CORPUS/unllm/experiments/default-transfer-3IdpkvsU/hosted-transfer/wetland-winner-last
+before	hosted	fresh	relay-eligible-first	invalid_interpretation	aihorde/Qwen/Qwen3.8-Flash-Next			0			0	0	"{""r1"": ""Repeated evidence quote needs an occurrence at /winner""}"	hosted-before-fresh/relay-eligible-first
+before	hosted	fresh	relay-winner-first	deterministic				0	YYY	YY	1	0		hosted-before-harness/relay-winner-first
+before	hosted	fresh	seed-eligible-last	interpret_response_failed	aihorde/Qwen/Qwen3.8-Flash-Next			0			0	0		hosted-before-fresh/seed-eligible-last
+before	hosted	fresh	seed-winner-last	clarify	aihorde/Qwen/Qwen3.8-Flash-Next			0			0	0	"{""r1"": ""Which clause states what happens when the chosen row fails the condition?""}"	hosted-before-fresh/seed-winner-last
+before	hosted	confirmation	gallery-eligible-first	interpret_response_failed	aihorde/Qwen/Qwen3.8-Flash-Next			0			0	0		hosted-before-confirm/gallery-eligible-first
+before	hosted	confirmation	gallery-winner-first	interpret_response_failed	aihorde/Qwen/Qwen3.8-Flash-Next			0			0	0		hosted-before-confirm/gallery-winner-first
+before	hosted	confirmation	platform-eligible-last	clarify	aihorde/Qwen/Qwen3.8-Flash-Next			0			0	0	"{""r1"": ""If the chosen row fails the condition on service, should the program use another matching row or omit the group?""}"	hosted-before-confirm/platform-eligible-last
+before	hosted	confirmation	platform-winner-last	clarify	aihorde/Qwen/Qwen3.8-Flash-Next			0			0	0	"{""r1"": ""Which clause states what happens when the chosen row fails the condition?""}"	hosted-before-confirm/platform-winner-last
+before	hosted	reserved	orchard-eligible-first	clarify	aihorde/Qwen/Qwen3.8-Flash-Next			0			0	0	"{""r1"": ""If the chosen row fails the condition on label, should the program use another matching row or omit the group?""}"	hosted-before-reserved/orchard-eligible-first
+before	hosted	reserved	orchard-winner-first	invalid_interpretation	aihorde/Qwen/Qwen3.8-Flash-Next			0			0	0	"{""r1"": ""Repeated evidence quote needs an occurrence at /winner""}"	hosted-before-reserved/orchard-winner-first
+before	hosted	reserved	vault-eligible-last	interpret_response_failed	aihorde/Qwen/Qwen3.8-Flash-Next			0			0	0		hosted-before-reserved/vault-eligible-last
+before	hosted	reserved	vault-winner-last	invalid_interpretation	aihorde/Qwen/Qwen3.8-Flash-Next			0			0	0	"{""r1"": ""Repeated evidence quote needs an occurrence at /winner""}"	hosted-before-reserved/vault-winner-last
+after	hosted	original	H004	deterministic	aihorde/Qwen/Qwen3.8-Flash-Next			0	YYY	YY	1	0		hosted-after/H004
+after	hosted	original	auction-after	deterministic	aihorde/Qwen/Qwen3.8-Flash-Next	2	[0]	0	YYY	YY	1	0		hosted-after/auction-after
+after	hosted	original	auction-before	interpret_response_failed	aihorde/Qwen/Qwen3.8-Flash-Next			0			0	0		hosted-after/auction-before
+after	hosted	original	circuit-earliest	deterministic	aihorde/Qwen/Qwen3.8-Flash-Next			0	YYY	YY	1	0		hosted-after/circuit-earliest
+after	hosted	original	circuit-latest	deterministic	aihorde/Qwen/Qwen3.8-Flash-Next			0	YYY	YY	1	0		hosted-after/circuit-latest
+after	hosted	original	circuit-position	deterministic	aihorde/Qwen/Qwen3.8-Flash-Next			0	YYY	YY	1	0		hosted-after/circuit-position
+after	hosted	original	depot-summary	deterministic	aihorde/Qwen/Qwen3.8-Flash-Next			0	YYY	YY	1	0		hosted-after/depot-summary
+after	hosted	original	depot-winner	deterministic	aihorde/Qwen/Qwen3.8-Flash-Next			0	YYY	YY	1	0		hosted-after/depot-winner
+after	hosted	original	ticket-before	interpret_response_failed	aihorde/Qwen/Qwen3.8-Flash-Next			0			0	0		hosted-after/ticket-before
+after	hosted	b61	studio-eligible-first	deterministic	opencode/deepseek-v4.1-flash-free	2	[0]	0	YYY	YY	1	0		hosted-after/studio-eligible-first
+after	hosted	b61	studio-eligible-last	clarify	aihorde/Qwen/Qwen3.8-Flash-Next			0			0	0	"{""r1"": ""Which integer field does the ranking phrase refer to?""}"	hosted-after/studio-eligible-last
+after	hosted	b61	studio-winner-first	clarify	aihorde/Qwen/Qwen3.8-Flash-Next			0			0	0	"{""r1"": ""Which integer field does the ranking phrase refer to?""}"	hosted-after/studio-winner-first
+after	hosted	b61	studio-winner-last	invalid_interpretation	aihorde/Qwen/Qwen3.8-Flash-Next			0			0	0	"{""r1"": ""The selected test does not cite the predicate literal""}"	hosted-after/studio-winner-last
+after	hosted	b61	wetland-eligible-first	interpret_response_failed	aihorde/Qwen/Qwen3.8-Flash-Next			0			0	0		hosted-after/wetland-eligible-first
+after	hosted	b61	wetland-eligible-last	interpret_response_failed	aihorde/Qwen/Qwen3.8-Flash-Next			0			0	0		hosted-after/wetland-eligible-last
+after	hosted	b61	wetland-winner-first	deterministic	aihorde/Qwen/Qwen3.8-Flash-Next	2	[0]	0	YYY	YY	1	0		hosted-after/wetland-winner-first
+after	hosted	b61	wetland-winner-last	deterministic	aihorde/Qwen/Qwen3.8-Flash-Next	2	[0]	0	YYY	YY	1	0		hosted-after/wetland-winner-last
+after	hosted	fresh	relay-eligible-first	interpret_response_failed	aihorde/Qwen/Qwen3.8-Flash-Next			0			0	0		hosted-after/relay-eligible-first
+after	hosted	fresh	relay-winner-first	deterministic	aihorde/Qwen/Qwen3.8-Flash-Next	2	[0]	0	YYY	YY	1	0		hosted-after/relay-winner-first
+after	hosted	fresh	seed-eligible-last	deterministic	aihorde/Qwen/Qwen3.8-Flash-Next	2	[0]	0	YYY	YY	1	0		hosted-after/seed-eligible-last
+after	hosted	fresh	seed-winner-last	deterministic	aihorde/Qwen/Qwen3.8-Flash-Next	2	[0]	0	YYY	YY	1	0		hosted-after/seed-winner-last
+final	hosted	original	H004	interpret_response_failed	aihorde/Qwen/Qwen3.8-Flash-Next			0			0	0		hosted-final/H004
+final	hosted	original	auction-after	deterministic	aihorde/Qwen/Qwen3.8-Flash-Next	2	[0]	0	YYY	YY	1	0		hosted-final/auction-after
+final	hosted	original	auction-before	interpret_response_failed	aihorde/Qwen/Qwen3.8-Flash-Next			0			0	0		hosted-final/auction-before
+final	hosted	original	circuit-earliest	deterministic	aihorde/Qwen/Qwen3.8-Flash-Next			0	YYY	YY	1	0		hosted-final/circuit-earliest
+final	hosted	original	circuit-latest	deterministic	aihorde/Qwen/Qwen3.8-Flash-Next			0	YYY	YY	1	0		hosted-final/circuit-latest
+final	hosted	original	circuit-position	deterministic	aihorde/Qwen/Qwen3.8-Flash-Next			0	YYY	YY	1	0		hosted-final/circuit-position
+final	hosted	original	depot-summary	deterministic	aihorde/Qwen/Qwen3.8-Flash-Next			0	YYY	YY	1	0		hosted-final/depot-summary
+final	hosted	original	depot-winner	deterministic	aihorde/Qwen/Qwen3.8-Flash-Next			0	YYY	YY	1	0		hosted-final/depot-winner
+final	hosted	original	ticket-before	interpret_response_failed	aihorde/Qwen/Qwen3.8-Flash-Next			0			0	0		hosted-final/ticket-before
+final	hosted	b61	studio-eligible-first	deterministic	aihorde/Qwen/Qwen3.8-Flash-Next	2	[0]	0	YYY	YY	1	0		hosted-final/studio-eligible-first
+final	hosted	b61	studio-eligible-last	clarify	aihorde/Qwen/Qwen3.8-Flash-Next			0			0	0	"{""r1"": ""Which integer field does the ranking phrase refer to?""}"	hosted-final/studio-eligible-last
+final	hosted	b61	studio-winner-first	clarify	aihorde/Qwen/Qwen3.8-Flash-Next			0			0	0	"{""r1"": ""Which integer field does the ranking phrase refer to?""}"	hosted-final/studio-winner-first
+final	hosted	b61	studio-winner-last	invalid_interpretation	aihorde/Qwen/Qwen3.8-Flash-Next			0			0	0	"{""r1"": ""The selected test does not cite the predicate literal""}"	hosted-final/studio-winner-last
+final	hosted	b61	wetland-eligible-first	interpret_response_failed	aihorde/Qwen/Qwen3.8-Flash-Next			0			0	0		hosted-final/wetland-eligible-first
+final	hosted	b61	wetland-eligible-last	deterministic	aihorde/Qwen/Qwen3.8-Flash-Next	2	[0]	0	YYY	YY	1	0		hosted-final/wetland-eligible-last
+final	hosted	b61	wetland-winner-first	deterministic	aihorde/Qwen/Qwen3.8-Flash-Next	2	[0]	0	YYY	YY	1	0		hosted-final/wetland-winner-first
+final	hosted	b61	wetland-winner-last	deterministic	aihorde/Qwen/Qwen3.8-Flash-Next	2	[0]	0	YYY	YY	1	0		hosted-final/wetland-winner-last
+final	hosted	fresh	relay-eligible-first	interpret_response_failed	aihorde/Qwen/Qwen3.8-Flash-Next			0			0	0		hosted-final/relay-eligible-first
+final	hosted	fresh	relay-winner-first	deterministic	aihorde/Qwen/Qwen3.8-Flash-Next	2	[0]	0	YYY	YY	1	0		hosted-final/relay-winner-first
+final	hosted	fresh	seed-eligible-last	deterministic	aihorde/Qwen/Qwen3.8-Flash-Next	2	[0]	0	YYY	YY	1	0		hosted-final/seed-eligible-last
+final	hosted	fresh	seed-winner-last	deterministic	aihorde/Qwen/Qwen3.8-Flash-Next	2	[0]	0	YYY	YY	1	0		hosted-final/seed-winner-last
+final	hosted	confirmation	gallery-eligible-first	deterministic	aihorde/Qwen/Qwen3.8-Flash-Next	2	[0]	0	YYY	YY	1	0		hosted-final/gallery-eligible-first
+final	hosted	confirmation	gallery-winner-first	invalid_interpretation	aihorde/Qwen/Qwen3.8-Flash-Next			0			0	0	"{""r1"": ""Repeated evidence quote needs an occurrence at /winner""}"	hosted-final/gallery-winner-first
+final	hosted	confirmation	platform-eligible-last	deterministic	aihorde/Qwen/Qwen3.8-Flash-Next	2	[0]	0	YYY	YY	1	0		hosted-final/platform-eligible-last
+final	hosted	confirmation	platform-winner-last	deterministic	aihorde/Qwen/Qwen3.8-Flash-Next	2	[0]	0	YYY	YY	1	0		hosted-final/platform-winner-last
+retained	hosted	original	H004	interpret_response_failed	aihorde/Qwen/Qwen3.8-Flash-Next			0			0	0		hosted-retained/H004
+retained	hosted	original	auction-after	deterministic	aihorde/Qwen/Qwen3.8-Flash-Next			0	YYY	YY	1	0		hosted-retained/auction-after
+retained	hosted	original	auction-before	interpret_response_failed	aihorde/Qwen/Qwen3.8-Flash-Next			0			0	0		hosted-retained/auction-before
+retained	hosted	original	circuit-earliest	deterministic	aihorde/Qwen/Qwen3.8-Flash-Next			0	YYY	YY	1	0		hosted-retained/circuit-earliest
+retained	hosted	original	circuit-latest	deterministic	aihorde/Qwen/Qwen3.8-Flash-Next			0	YYY	YY	1	0		hosted-retained/circuit-latest
+retained	hosted	original	circuit-position	deterministic	aihorde/Qwen/Qwen3.8-Flash-Next			0	YYY	YY	1	0		hosted-retained/circuit-position
+retained	hosted	original	depot-summary	deterministic	aihorde/Qwen/Qwen3.8-Flash-Next			0	YYY	YY	1	0		hosted-retained/depot-summary
+retained	hosted	original	depot-winner	deterministic	aihorde/Qwen/Qwen3.8-Flash-Next			0	YYY	YY	1	0		hosted-retained/depot-winner
+retained	hosted	original	ticket-before	deterministic	aihorde/Qwen/Qwen3.8-Flash-Next			0	YYY	YY	1	0		hosted-retained/ticket-before
+retained	hosted	b61	studio-eligible-first	deterministic	aihorde/Qwen/Qwen3.8-Flash-Next	2	[0]	0	YYY	YY	1	0		hosted-retained/studio-eligible-first
+retained	hosted	b61	studio-eligible-last	population_resolution	aihorde/Qwen/Qwen3.8-Flash-Next	2	[1]	0	NNY	YY	1	0		hosted-retained/studio-eligible-last
+retained	hosted	b61	studio-winner-first	clarify	aihorde/Qwen/Qwen3.8-Flash-Next			0			0	0	"{""r1"": ""Is the ranking field cut a signed integer?""}"	hosted-retained/studio-winner-first
+retained	hosted	b61	studio-winner-last	invalid_interpretation	aihorde/Qwen/Qwen3.8-Flash-Next			0			0	0	"{""r1"": ""The selected test does not cite the predicate literal""}"	hosted-retained/studio-winner-last
+retained	hosted	b61	wetland-eligible-first	population_resolution	aihorde/Qwen/Qwen3.8-Flash-Next	2	[1]	0	NNY	YY	1	0		hosted-retained/wetland-eligible-first
+retained	hosted	b61	wetland-eligible-last	population_resolution	aihorde/Qwen/Qwen3.8-Flash-Next	2	[1]	0	NNY	YY	1	0		hosted-retained/wetland-eligible-last
+retained	hosted	b61	wetland-winner-first	deterministic	aihorde/Qwen/Qwen3.8-Flash-Next	2	[0]	0	YYY	YY	1	0		hosted-retained/wetland-winner-first
+retained	hosted	b61	wetland-winner-last	deterministic	aihorde/Qwen/Qwen3.8-Flash-Next	2	[0]	0	YYY	YY	1	0		hosted-retained/wetland-winner-last
+retained	hosted	fresh	relay-eligible-first	invalid_interpretation	aihorde/Qwen/Qwen3.8-Flash-Next			0			0	0	"{""r1"": ""Repeated evidence quote needs an occurrence at /winner""}"	hosted-retained/relay-eligible-first
+retained	hosted	fresh	relay-winner-first	deterministic	aihorde/Qwen/Qwen3.8-Flash-Next			0	YYY	YY	1	0		hosted-retained/relay-winner-first
+retained	hosted	fresh	seed-eligible-last	deterministic	aihorde/Qwen/Qwen3.8-Flash-Next	2	[0]	0	YYY	YY	1	0		hosted-retained/seed-eligible-last
+retained	hosted	fresh	seed-winner-last	invalid_interpretation	aihorde/Qwen/Qwen3.8-Flash-Next			0			0	0	"{""r1"": ""Repeated evidence quote needs an occurrence at /winner""}"	hosted-retained/seed-winner-last
+retained	hosted	confirmation	gallery-eligible-first	population_resolution	aihorde/Qwen/Qwen3.8-Flash-Next	2	[1]	0	NNY	YY	1	0		hosted-retained/gallery-eligible-first
+retained	hosted	confirmation	gallery-winner-first	deterministic	aihorde/Qwen/Qwen3.8-Flash-Next			0	YYY	YY	1	0		hosted-retained/gallery-winner-first
+retained	hosted	confirmation	platform-eligible-last	deterministic	aihorde/Qwen/Qwen3.8-Flash-Next	2	[0]	0	YYY	YY	1	0		hosted-retained/platform-eligible-last
+retained	hosted	confirmation	platform-winner-last	deterministic	aihorde/Qwen/Qwen3.8-Flash-Next	2	[0]	0	YYY	YY	1	0		hosted-retained/platform-winner-last
+retained	hosted	reserved	orchard-eligible-first	deterministic	aihorde/Qwen/Qwen3.8-Flash-Next	2	[0]	0	YYY	YY	1	0		hosted-retained-reserved/orchard-eligible-first
+retained	hosted	reserved	orchard-winner-first	invalid_interpretation	aihorde/Qwen/Qwen3.8-Flash-Next			0			0	0	"{""r1"": ""Repeated evidence quote needs an occurrence at /winner""}"	hosted-retained-reserved/orchard-winner-first
+retained	hosted	reserved	vault-eligible-last	deterministic	aihorde/Qwen/Qwen3.8-Flash-Next	2	[0]	0	YYY	YY	1	0		hosted-retained-reserved/vault-eligible-last
+retained	hosted	reserved	vault-winner-last	invalid_interpretation	aihorde/Qwen/Qwen3.8-Flash-Next			0			0	0	"{""r1"": ""Repeated evidence quote needs an occurrence at /winner""}"	hosted-retained-reserved/vault-winner-last
+retained-replay	hosted	original	H004	interpret_response_failed				0			0	0		hosted-retained-replay/H004
+retained-replay	hosted	original	auction-after	deterministic				0	YYY	YY	1	0		hosted-retained-replay/auction-after
+retained-replay	hosted	original	auction-before	deterministic				0	YYY	YY	1	0		hosted-retained-replay/auction-before
+retained-replay	hosted	original	circuit-earliest	deterministic				0	YYY	YY	1	0		hosted-retained-replay/circuit-earliest
+retained-replay	hosted	original	circuit-latest	deterministic				0	YYY	YY	1	0		hosted-retained-replay/circuit-latest
+retained-replay	hosted	original	circuit-position	deterministic				0	YYY	YY	1	0		hosted-retained-replay/circuit-position
+retained-replay	hosted	original	depot-summary	deterministic				0	YYY	YY	1	0		hosted-retained-replay/depot-summary
+retained-replay	hosted	original	depot-winner	deterministic				0	YYY	YY	1	0		hosted-retained-replay/depot-winner
+retained-replay	hosted	original	ticket-before	deterministic				0	YYY	YY	1	0		hosted-retained-replay/ticket-before
+retained-replay	hosted	b61	studio-eligible-first	population_resolution		2	[1]	0	NNY	YY	1	0		hosted-retained-replay/studio-eligible-first
+retained-replay	hosted	b61	studio-eligible-last	clarify				0			0	0	"{""r1"": ""Is the ranking field cut a signed integer?""}"	hosted-retained-replay/studio-eligible-last
+retained-replay	hosted	b61	studio-winner-first	clarify				0			0	0	"{""r1"": ""Is the ranking field cut a signed integer?""}"	hosted-retained-replay/studio-winner-first
+retained-replay	hosted	b61	studio-winner-last	invalid_interpretation				0			0	0	"{""r1"": ""The selected test does not cite the predicate literal""}"	hosted-retained-replay/studio-winner-last
+retained-replay	hosted	b61	wetland-eligible-first	population_resolution		2	[1]	0	NNY	YY	1	0		hosted-retained-replay/wetland-eligible-first
+retained-replay	hosted	b61	wetland-eligible-last	population_resolution		2	[1]	0	NNY	YY	1	0		hosted-retained-replay/wetland-eligible-last
+retained-replay	hosted	b61	wetland-winner-first	deterministic		2	[0]	0	YYY	YY	1	0		hosted-retained-replay/wetland-winner-first
+retained-replay	hosted	b61	wetland-winner-last	deterministic		2	[0]	0	YYY	YY	1	0		hosted-retained-replay/wetland-winner-last
+retained-replay	hosted	fresh	relay-eligible-first	invalid_interpretation				0			0	0	"{""r1"": ""Repeated evidence quote needs an occurrence at /winner""}"	hosted-retained-replay/relay-eligible-first
+retained-replay	hosted	fresh	relay-winner-first	deterministic				0	YYY	YY	1	0		hosted-retained-replay/relay-winner-first
+retained-replay	hosted	fresh	seed-eligible-last	interpret_response_failed				0			0	0		hosted-retained-replay/seed-eligible-last
+retained-replay	hosted	fresh	seed-winner-last	deterministic		2	[0]	0	YYY	YY	1	0		hosted-retained-replay/seed-winner-last
+retained-replay	hosted	confirmation	gallery-eligible-first	interpret_response_failed				0			0	0		hosted-retained-replay/gallery-eligible-first
+retained-replay	hosted	confirmation	gallery-winner-first	interpret_response_failed				0			0	0		hosted-retained-replay/gallery-winner-first
+retained-replay	hosted	confirmation	platform-eligible-last	deterministic		2	[0]	0	YYY	YY	1	0		hosted-retained-replay/platform-eligible-last
+retained-replay	hosted	confirmation	platform-winner-last	deterministic		2	[0]	0	YYY	YY	1	0		hosted-retained-replay/platform-winner-last
+retained-replay	hosted	reserved	orchard-eligible-first	deterministic		2	[0]	0	YYY	YY	1	0		hosted-retained-replay-reserved/orchard-eligible-first
+retained-replay	hosted	reserved	orchard-winner-first	invalid_interpretation				0			0	0	"{""r1"": ""Repeated evidence quote needs an occurrence at /winner""}"	hosted-retained-replay-reserved/orchard-winner-first
+retained-replay	hosted	reserved	vault-eligible-last	interpret_response_failed				0			0	0		hosted-retained-replay-reserved/vault-eligible-last
+retained-replay	hosted	reserved	vault-winner-last	invalid_interpretation				0			0	0	"{""r1"": ""Repeated evidence quote needs an occurrence at /winner""}"	hosted-retained-replay-reserved/vault-winner-last
+before	luna	original	H004	deterministic	gpt-6-luna			0	YYY	YY	1	0		luna-before/H004
+before	luna	original	auction-after	deterministic	gpt-6-luna			0	YYY	YY	1	0		luna-before/auction-after
+before	luna	original	auction-before	deterministic	gpt-6-luna			0	YYY	YY	1	0		luna-before/auction-before
+before	luna	original	circuit-earliest	deterministic	gpt-6-luna			0	YYY	YY	1	0		luna-before/circuit-earliest
+before	luna	original	circuit-latest	deterministic	gpt-6-luna			0	YYY	YY	1	0		luna-before/circuit-latest
+before	luna	original	circuit-position	invalid_interpretation	gpt-6-luna			0			0	0	"{""r1"": ""The selected test is outside its predicate evidence""}"	luna-before/circuit-position
+before	luna	original	depot-summary	deterministic	gpt-6-luna			0	YYY	YY	1	0		luna-before/depot-summary
+before	luna	original	depot-winner	deterministic	gpt-6-luna			0	YYY	YY	1	0		luna-before/depot-winner
+before	luna	original	ticket-before	invalid_interpretation	gpt-6-luna			0			0	0		luna-before/ticket-before
+before	luna	b61	studio-eligible-first	clarify	gpt-6-luna			0			0	0	"{""r1"": ""If the chosen row fails the condition on clearance, should the program use another matching row or omit the group?""}"	/run/media/whisper/UNLLM_CORPUS/unllm/experiments/default-transfer-3IdpkvsU/luna-transfer/studio-eligible-first
+before	luna	b61	studio-eligible-last	invalid_interpretation	gpt-6-luna			0			0	0	"{""r1"": ""Predicate subject or test is absent as whole words in the source quote""}"	/run/media/whisper/UNLLM_CORPUS/unllm/experiments/default-transfer-3IdpkvsU/luna-transfer/studio-eligible-last
+before	luna	b61	studio-winner-first	clarify	gpt-6-luna			0			0	0	"{""r1"": ""Which occurrence describes the row being tested?""}"	/run/media/whisper/UNLLM_CORPUS/unllm/experiments/default-transfer-3IdpkvsU/luna-transfer/studio-winner-first
+before	luna	b61	studio-winner-last	invalid_interpretation	gpt-6-luna			0			0	0	"{""r1"": ""The selected test does not cite the predicate literal""}"	/run/media/whisper/UNLLM_CORPUS/unllm/experiments/default-transfer-3IdpkvsU/luna-transfer/studio-winner-last
+before	luna	b61	wetland-eligible-first	clarify	gpt-6-luna			0			0	0	"{""r1"": ""If the chosen row fails the condition on seal, should the program use another matching row or omit the group?""}"	/run/media/whisper/UNLLM_CORPUS/unllm/experiments/default-transfer-3IdpkvsU/luna-transfer/wetland-eligible-first
+before	luna	b61	wetland-eligible-last	clarify	gpt-6-luna			0			0	0	"{""r1"": ""If the chosen row fails the condition on seal, should the program use another matching row or omit the group?""}"	/run/media/whisper/UNLLM_CORPUS/unllm/experiments/default-transfer-3IdpkvsU/luna-transfer/wetland-eligible-last
+before	luna	b61	wetland-winner-first	clarify	gpt-6-luna			0			0	0	"{""r1"": ""If the chosen row fails the condition on seal, should the program use another matching row or omit the group?""}"	/run/media/whisper/UNLLM_CORPUS/unllm/experiments/default-transfer-3IdpkvsU/luna-transfer/wetland-winner-first
+before	luna	b61	wetland-winner-last	invalid_interpretation	gpt-6-luna			0			0	0		/run/media/whisper/UNLLM_CORPUS/unllm/experiments/default-transfer-3IdpkvsU/luna-transfer/wetland-winner-last
+before	luna	fresh	relay-eligible-first	clarify	gpt-6-luna			0			0	0	"{""r1"": ""If the chosen row fails the condition on review, should the program use another matching row or omit the group?""}"	luna-before/relay-eligible-first
+before	luna	fresh	relay-winner-first	deterministic				0	YYY	YY	1	0		luna-before-harness/relay-winner-first
+before	luna	fresh	seed-eligible-last	clarify	gpt-6-luna			0			0	0	"{""r1"": ""If the chosen row fails the condition on grade, should the program use another matching row or omit the group?""}"	luna-before/seed-eligible-last
+before	luna	fresh	seed-winner-last	invalid_interpretation	gpt-6-luna			0			0	0	"{""r1"": ""Repeated evidence quote needs an occurrence at /winner""}"	luna-before/seed-winner-last
+before	luna	confirmation	gallery-eligible-first	invalid_interpretation	gpt-6-luna			0			0	0	"{""r1"": ""No linked source phrase identifies the subject of the predicate""}"	luna-before-confirm/gallery-eligible-first
+before	luna	confirmation	gallery-winner-first	invalid_interpretation	gpt-6-luna			0			0	0	"{""r1"": ""The selected test is outside its predicate evidence""}"	luna-before-confirm/gallery-winner-first
+before	luna	confirmation	platform-eligible-last	clarify	gpt-6-luna			0			0	0	The request gives two selection rules: the opening asks for the shortest-delay train overall, while the next sentence asks for one train per platform. Should the CLI select one train overall or one train per platform?	luna-before-confirm/platform-eligible-last
+before	luna	confirmation	platform-winner-last	clarify	gpt-6-luna			0			0	0	"{""r1"": ""Which clause states what happens when the chosen row fails the condition?""}"	luna-before-confirm/platform-winner-last
+before	luna	reserved	orchard-eligible-first	invalid_interpretation	gpt-6-luna			0			0	0		luna-before-reserved/orchard-eligible-first
+before	luna	reserved	orchard-winner-first	deterministic	gpt-6-luna			0	YYY	YY	1	0		luna-before-reserved/orchard-winner-first
+before	luna	reserved	vault-eligible-last	invalid_interpretation	gpt-6-luna			0			0	0	"{""r1"": ""Predicate subject or test is absent as whole words in the source quote""}"	luna-before-reserved/vault-eligible-last
+before	luna	reserved	vault-winner-last	deterministic	gpt-6-luna			0	YYY	YY	1	0		luna-before-reserved/vault-winner-last
+after	luna	original	H004	deterministic	gpt-6-luna			0	YYY	YY	1	0		luna-after/H004
+after	luna	original	auction-after	deterministic	gpt-6-luna	2	[0]	0	YYY	YY	1	0		luna-after/auction-after
+after	luna	original	auction-before	invalid_interpretation	gpt-6-luna			0			0	0		luna-after/auction-before
+after	luna	original	circuit-earliest	deterministic	gpt-6-luna			0	YYY	YY	1	0		luna-after/circuit-earliest
+after	luna	original	circuit-latest	deterministic	gpt-6-luna			0	YYY	YY	1	0		luna-after/circuit-latest
+after	luna	original	circuit-position	deterministic	gpt-6-luna			0	YYY	YY	1	0		luna-after/circuit-position
+after	luna	original	depot-summary	deterministic	gpt-6-luna			0	YYY	YY	1	0		luna-after/depot-summary
+after	luna	original	depot-winner	deterministic	gpt-6-luna			0	YYY	YY	1	0		luna-after/depot-winner
+after	luna	original	ticket-before	invalid_interpretation	gpt-6-luna			0			0	0		luna-after/ticket-before
+after	luna	b61	studio-eligible-first	deterministic	gpt-6-luna	2	[0]	0	YYY	YY	1	0		luna-after/studio-eligible-first
+after	luna	b61	studio-eligible-last	clarify	gpt-6-luna			0			0	0	Should the approved condition restrict which cuts compete, so a disqualified winner is replaced by another approved cut? The request says “longest among the approved ones,” which suggests yes, but the separate “Ignore everything except…” wording could also describe filtering the chosen winner.	luna-after/studio-eligible-last
+after	luna	b61	studio-winner-first	clarify	gpt-6-luna			0	NYY	YN	0	0	Should the program print the studio as a column or use it only for sorting?	luna-after/studio-winner-first
+after	luna	b61	studio-winner-last	invalid_interpretation	gpt-6-luna			0			0	0	"{""r1"": ""The selected test does not cite the predicate literal""}"	luna-after/studio-winner-last
+after	luna	b61	wetland-eligible-first	after_edit	gpt-6-luna			1	NNY	NN	0	0		luna-after/wetland-eligible-first
+after	luna	b61	wetland-eligible-last	invalid_interpretation	gpt-6-luna			0			0	0		luna-after/wetland-eligible-last
+after	luna	b61	wetland-winner-first	invalid_interpretation	gpt-6-luna			0			0	0		luna-after/wetland-winner-first
+after	luna	b61	wetland-winner-last	deterministic	gpt-6-luna	2	[0]	0	YYY	YY	1	0		luna-after/wetland-winner-last
+after	luna	fresh	relay-eligible-first	deterministic	gpt-6-luna	2	[0]	0	YYY	YY	1	0		luna-after/relay-eligible-first
+after	luna	fresh	relay-winner-first	requires_verification	gpt-6-luna			1	NYY	YY	0	0	"[{""slot"": 0, ""uncovered"": [""For each heat, choose the team on the earliest input row among entries tied for minimum elapsed time; omit the entire heat if that winning row's review value is not official.""]}]"	luna-after/relay-winner-first
+after	luna	fresh	seed-eligible-last	interpret_response_failed	gpt-6-luna			0			0	0		luna-after/seed-eligible-last
+after	luna	fresh	seed-winner-last	interpret_response_failed	gpt-6-luna			0			0	0		luna-after/seed-winner-last
+final	luna	original	H004	deterministic	gpt-6-luna			0	YYY	YY	1	0		luna-final/H004
+final	luna	original	auction-after	invalid_interpretation	gpt-6-luna			0			0	0		luna-final/auction-after
+final	luna	original	auction-before	deterministic	gpt-6-luna	2	[0]	0	YYY	YY	1	0		luna-final/auction-before
+final	luna	original	circuit-earliest	interpret_response_failed	gpt-6-luna			0			0	0		luna-final/circuit-earliest
+final	luna	original	circuit-latest	deterministic	gpt-6-luna			0	YYY	YY	1	0		luna-final/circuit-latest
+final	luna	original	circuit-position	deterministic	gpt-6-luna			0	YYY	YY	1	0		luna-final/circuit-position
+final	luna	original	depot-summary	invalid_interpretation	gpt-6-luna			0			0	0		luna-final/depot-summary
+final	luna	original	depot-winner	deterministic	gpt-6-luna			0	YYY	YY	1	0		luna-final/depot-winner
+final	luna	original	ticket-before	invalid_interpretation	gpt-6-luna			0			0	0		luna-final/ticket-before
+final	luna	b61	studio-eligible-first	deterministic	gpt-6-luna	2	[0]	0	YYY	YY	1	0		luna-final/studio-eligible-first
+final	luna	b61	studio-eligible-last	invalid_interpretation	gpt-6-luna			0			0	0		luna-final/studio-eligible-last
+final	luna	b61	studio-winner-first	deterministic	gpt-6-luna	2	[0]	0	YYY	YY	1	0		luna-final/studio-winner-first
+final	luna	b61	studio-winner-last	interpret_response_failed	gpt-6-luna			0			0	0		luna-final/studio-winner-last
+final	luna	b61	wetland-eligible-first	deterministic	gpt-6-luna	2	[0]	0	YYY	YY	1	0		luna-final/wetland-eligible-first
+final	luna	b61	wetland-eligible-last	interpret_response_failed	gpt-6-luna			0			0	0		luna-final/wetland-eligible-last
+final	luna	b61	wetland-winner-first	deterministic	gpt-6-luna	2	[0]	0	YYY	YY	1	0		luna-final/wetland-winner-first
+final	luna	b61	wetland-winner-last	deterministic	gpt-6-luna	2	[0]	0	YYY	YY	1	0		luna-final/wetland-winner-last
+final	luna	fresh	relay-eligible-first	interpret_response_failed	gpt-6-luna			0			0	0		luna-final/relay-eligible-first
+final	luna	fresh	relay-winner-first	invalid_interpretation	gpt-6-luna			0			0	0		luna-final/relay-winner-first
+final	luna	fresh	seed-eligible-last	invalid_interpretation	gpt-6-luna			0			0	0		luna-final/seed-eligible-last
+final	luna	fresh	seed-winner-last	deterministic	gpt-6-luna	2	[0]	0	YYY	YY	1	0		luna-final/seed-winner-last
+final	luna	confirmation	gallery-eligible-first	invalid_interpretation	gpt-6-luna			0			0	0		luna-final/gallery-eligible-first
+final	luna	confirmation	gallery-winner-first	invalid_interpretation	gpt-6-luna			0			0	0	"{""r1"": ""Missing source quote at /group_by/0""}"	luna-final/gallery-winner-first
+final	luna	confirmation	platform-eligible-last	deterministic	gpt-6-luna	2	[0]	0	YYY	YY	1	0		luna-final/platform-eligible-last
+final	luna	confirmation	platform-winner-last	deterministic	gpt-6-luna	2	[0]	0	YYY	YY	1	0		luna-final/platform-winner-last
+retained	luna	original	H004	deterministic	gpt-6-luna			0	YYY	YY	1	0		luna-retained/H004
+retained	luna	original	auction-after	deterministic	gpt-6-luna			0	YYY	YY	1	0		luna-retained/auction-after
+retained	luna	original	auction-before	deterministic	gpt-6-luna			0	YYY	YY	1	0		luna-retained/auction-before
+retained	luna	original	circuit-earliest	deterministic	gpt-6-luna			0	YYY	YY	1	0		luna-retained/circuit-earliest
+retained	luna	original	circuit-latest	deterministic	gpt-6-luna			0	YYY	YY	1	0		luna-retained/circuit-latest
+retained	luna	original	circuit-position	deterministic	gpt-6-luna			0	YYY	YY	1	0		luna-retained/circuit-position
+retained	luna	original	depot-summary	deterministic	gpt-6-luna			0	YYY	YY	1	0		luna-retained/depot-summary
+retained	luna	original	depot-winner	deterministic	gpt-6-luna			0	YYY	YY	1	0		luna-retained/depot-winner
+retained	luna	original	ticket-before	deterministic	gpt-6-luna			0	YYY	YY	1	0		luna-retained/ticket-before
+retained	luna	b61	studio-eligible-first	deterministic	gpt-6-luna	2	[0]	0	YYY	YY	1	0		luna-retained/studio-eligible-first
+retained	luna	b61	studio-eligible-last	clarify	gpt-6-luna			0	NNY	NN	0	0	Should the program print the studio as a column or use it only for sorting?	luna-retained/studio-eligible-last
+retained	luna	b61	studio-winner-first	deterministic	gpt-6-luna	2	[0]	0	YYY	YY	1	0		luna-retained/studio-winner-first
+retained	luna	b61	studio-winner-last	invalid_interpretation	gpt-6-luna			0			0	0	"{""r1"": ""The selected test does not cite the predicate literal""}"	luna-retained/studio-winner-last
+retained	luna	b61	wetland-eligible-first	deterministic	gpt-6-luna	2	[0]	0	YYY	YY	1	0		luna-retained/wetland-eligible-first
+retained	luna	b61	wetland-eligible-last	deterministic	gpt-6-luna	2	[0]	0	YYY	YY	1	0		luna-retained/wetland-eligible-last
+retained	luna	b61	wetland-winner-first	deterministic	gpt-6-luna	2	[0]	0	YYY	YY	1	0		luna-retained/wetland-winner-first
+retained	luna	b61	wetland-winner-last	deterministic	gpt-6-luna	2	[0]	0	YYY	YY	1	0		luna-retained/wetland-winner-last
+retained	luna	fresh	relay-eligible-first	invalid_interpretation	gpt-6-luna			0			0	0	"{""r1"": ""Repeated evidence quote needs an occurrence at /winner""}"	luna-retained/relay-eligible-first
+retained	luna	fresh	relay-winner-first	deterministic	gpt-6-luna			0	YYY	YY	1	0		luna-retained/relay-winner-first
+retained	luna	fresh	seed-eligible-last	deterministic	gpt-6-luna	2	[0]	0	YYY	YY	1	0		luna-retained/seed-eligible-last
+retained	luna	fresh	seed-winner-last	invalid_interpretation	gpt-6-luna			0			0	0	"{""r1"": ""Repeated evidence quote needs an occurrence at /winner""}"	luna-retained/seed-winner-last
+retained	luna	confirmation	gallery-eligible-first	deterministic	gpt-6-luna	2	[0]	0	YYY	YY	1	0		luna-retained/gallery-eligible-first
+retained	luna	confirmation	gallery-winner-first	invalid_interpretation	gpt-6-luna			0			0	0	"{""r1"": ""Repeated evidence quote needs an occurrence at /group_by/0""}"	luna-retained/gallery-winner-first
+retained	luna	confirmation	platform-eligible-last	population_resolution	gpt-6-luna	2	[1]	0	NNY	YY	1	0		luna-retained/platform-eligible-last
+retained	luna	confirmation	platform-winner-last	deterministic	gpt-6-luna	2	[0]	0	YYY	YY	1	0		luna-retained/platform-winner-last
+retained	luna	reserved	orchard-eligible-first	deterministic	gpt-6-luna	2	[0]	0	YYY	YY	1	0		luna-retained-reserved/orchard-eligible-first
+retained	luna	reserved	orchard-winner-first	interpret_response_failed	gpt-6-luna			0			0	0		luna-retained-reserved/orchard-winner-first
+retained	luna	reserved	vault-eligible-last	deterministic	gpt-6-luna	2	[0]	0	YYY	YY	1	0		luna-retained-reserved/vault-eligible-last
+retained	luna	reserved	vault-winner-last	invalid_interpretation	gpt-6-luna			0			0	0	"{""r1"": ""Repeated evidence quote needs an occurrence at /winner""}"	luna-retained-reserved/vault-winner-last
+retained-replay	luna	original	H004	deterministic				0	YYY	YY	1	0		luna-retained-replay/H004
+retained-replay	luna	original	auction-after	deterministic				0	YYY	YY	1	0		luna-retained-replay/auction-after
+retained-replay	luna	original	auction-before	deterministic				0	YYY	YY	1	0		luna-retained-replay/auction-before
+retained-replay	luna	original	circuit-earliest	deterministic				0	YYY	YY	1	0		luna-retained-replay/circuit-earliest
+retained-replay	luna	original	circuit-latest	deterministic				0	YYY	YY	1	0		luna-retained-replay/circuit-latest
+retained-replay	luna	original	circuit-position	invalid_interpretation				0			0	0	"{""r1"": ""The selected test does not cite the predicate literal""}"	luna-retained-replay/circuit-position
+retained-replay	luna	original	depot-summary	deterministic				0	YYY	YY	1	0		luna-retained-replay/depot-summary
+retained-replay	luna	original	depot-winner	deterministic				0	YYY	YY	1	0		luna-retained-replay/depot-winner
+retained-replay	luna	original	ticket-before	invalid_interpretation				0			0	0		luna-retained-replay/ticket-before
+retained-replay	luna	b61	studio-eligible-first	deterministic		2	[0]	0	YYY	YY	1	0		luna-retained-replay/studio-eligible-first
+retained-replay	luna	b61	studio-eligible-last	deterministic		2	[0]	0	YYY	YY	1	0		luna-retained-replay/studio-eligible-last
+retained-replay	luna	b61	studio-winner-first	deterministic		2	[0]	0	YYY	YY	1	0		luna-retained-replay/studio-winner-first
+retained-replay	luna	b61	studio-winner-last	invalid_interpretation				0			0	0	"{""r1"": ""The selected test does not cite the predicate literal""}"	luna-retained-replay/studio-winner-last
+retained-replay	luna	b61	wetland-eligible-first	deterministic		2	[0]	0	YYY	YY	1	0		luna-retained-replay/wetland-eligible-first
+retained-replay	luna	b61	wetland-eligible-last	deterministic		2	[0]	0	YYY	YY	1	0		luna-retained-replay/wetland-eligible-last
+retained-replay	luna	b61	wetland-winner-first	deterministic		2	[0]	0	YYY	YY	1	0		luna-retained-replay/wetland-winner-first
+retained-replay	luna	b61	wetland-winner-last	deterministic		2	[0]	0	YYY	YY	1	0		luna-retained-replay/wetland-winner-last
+retained-replay	luna	fresh	relay-eligible-first	deterministic		2	[0]	0	YYY	YY	1	0		luna-retained-replay/relay-eligible-first
+retained-replay	luna	fresh	relay-winner-first	deterministic				0	YYY	YY	1	0		luna-retained-replay/relay-winner-first
+retained-replay	luna	fresh	seed-eligible-last	deterministic		2	[0]	0	YYY	YY	1	0		luna-retained-replay/seed-eligible-last
+retained-replay	luna	fresh	seed-winner-last	invalid_interpretation				0			0	0	"{""r1"": ""Repeated evidence quote needs an occurrence at /winner""}"	luna-retained-replay/seed-winner-last
+retained-replay	luna	confirmation	gallery-eligible-first	deterministic		2	[0]	0	YYY	YY	1	0		luna-retained-replay/gallery-eligible-first
+retained-replay	luna	confirmation	gallery-winner-first	deterministic		2	[0]	0	YYY	YY	1	0		luna-retained-replay/gallery-winner-first
+retained-replay	luna	confirmation	platform-eligible-last	clarify				0			0	0	The request gives two selection rules: the opening asks for the shortest-delay train overall, while the next sentence asks for one train per platform. Should the CLI select one train overall or one train per platform?	luna-retained-replay/platform-eligible-last
+retained-replay	luna	confirmation	platform-winner-last	deterministic		2	[0]	0	YYY	YY	1	0		luna-retained-replay/platform-winner-last
+retained-replay	luna	reserved	orchard-eligible-first	deterministic		2	[0]	0	YYY	YY	1	0		luna-retained-replay-reserved/orchard-eligible-first
+retained-replay	luna	reserved	orchard-winner-first	deterministic				0	YYY	YY	1	0		luna-retained-replay-reserved/orchard-winner-first
+retained-replay	luna	reserved	vault-eligible-last	deterministic		2	[0]	0	YYY	YY	1	0		luna-retained-replay-reserved/vault-eligible-last
+retained-replay	luna	reserved	vault-winner-last	deterministic				0	YYY	YY	1	0		luna-retained-replay-reserved/vault-winner-last

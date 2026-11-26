@@ -9,7 +9,7 @@ pkg_check_modules(MPFR REQUIRED IMPORTED_TARGET mpfr)
 pkg_check_modules(GMP REQUIRED IMPORTED_TARGET gmp)
 pkg_check_modules(CURL REQUIRED IMPORTED_TARGET libcurl)
 find_library(MPFR_NATIVE_LIBRARY NAMES mpfr REQUIRED)
-find_package(ICU REQUIRED COMPONENTS uc)
+find_package(ICU REQUIRED COMPONENTS uc i18n)
 find_package(OpenSSL REQUIRED COMPONENTS Crypto)
 find_package(Threads REQUIRED)
 find_package(SQLite3 REQUIRED)
@@ -342,12 +342,48 @@ add_executable(algorithm_goal_probe EXCLUDE_FROM_ALL
   "${ALGORITHM_DIR}/goal_selection/probe.cpp")
 target_link_libraries(algorithm_goal_probe PRIVATE unllm_native_core)
 
-add_executable(brick-provider-plan "${UNLLM_ROOT}/experiments/boilerplate/integrated/provider_emit.cpp")
+add_library(brick_report_rows STATIC
+  "${UNLLM_ROOT}/experiments/boilerplate/integrated/group_report.cpp"
+  "${UNLLM_ROOT}/experiments/boilerplate/integrated/row_semantics.cpp")
+target_link_libraries(brick_report_rows PUBLIC unllm_native_core)
+add_executable(brick_row_semantics_tests "${UNLLM_ROOT}/experiments/boilerplate/integrated/test-row-semantics.cpp")
+target_link_libraries(brick_row_semantics_tests PRIVATE brick_report_rows)
+add_test(NAME brick_row_semantics COMMAND brick_row_semantics_tests)
+add_executable(brick-provider-plan
+  "${UNLLM_ROOT}/experiments/boilerplate/integrated/provider_emit.cpp"
+  "${UNLLM_ROOT}/experiments/boilerplate/integrated/report_goal.cpp"
+  "${UNLLM_ROOT}/experiments/boilerplate/integrated/rank_reference.cpp"
+  "${UNLLM_ROOT}/experiments/boilerplate/integrated/rank_coverage.cpp"
+  "${UNLLM_ROOT}/experiments/boilerplate/integrated/row_choice.cpp"
+  "${UNLLM_ROOT}/experiments/boilerplate/integrated/predicate_scope.cpp"
+  "${UNLLM_ROOT}/experiments/boilerplate/integrated/source_words.cpp"
+  "${UNLLM_ROOT}/experiments/boilerplate/integrated/projection_repair.cpp")
 target_include_directories(brick-provider-plan PRIVATE "${UNLLM_ROOT}/src/symbolic")
-target_link_libraries(brick-provider-plan PRIVATE unllm_native_core)
+target_link_libraries(brick-provider-plan PRIVATE brick_report_rows ICU::i18n)
+# The picker already uses UDPipe. A native-only build can still plan reports
+# from explicit citations when the optional parser development files are absent.
+set(UDPIPE_ROOT "$ENV{UDPIPE_ROOT}" CACHE PATH "UDPipe distribution directory")
+set(udpipe_pilot "${UNLLM_ROOT}/.state/n16-bridge-8zw8jB/tools/udpipe-1.4.0")
+find_path(UDPIPE_INCLUDE_DIR udpipe.h HINTS "${UDPIPE_ROOT}/src_lib_only" "${udpipe_pilot}/src_lib_only")
+find_library(UDPIPE_LIBRARY udpipe HINTS "${UDPIPE_ROOT}/src" "${udpipe_pilot}/src")
+if(UDPIPE_INCLUDE_DIR AND UDPIPE_LIBRARY)
+  target_include_directories(brick-provider-plan SYSTEM PRIVATE "${UDPIPE_INCLUDE_DIR}")
+  target_link_libraries(brick-provider-plan PRIVATE "${UDPIPE_LIBRARY}" Threads::Threads)
+  target_compile_definitions(brick-provider-plan PRIVATE UNLLM_RANK_UDPIPE=1)
+endif()
 add_dependencies(brick-provider-plan unllm_logic_worker)
 add_test(NAME brick_provider_composition COMMAND bash "${UNLLM_ROOT}/experiments/boilerplate/integrated/test-provider-plan.sh"
   "$<TARGET_FILE:brick-provider-plan>" "${UNLLM_ROOT}" "$<TARGET_FILE:unllm_logic_worker>")
+if(UDPIPE_INCLUDE_DIR AND UDPIPE_LIBRARY)
+  set(UDPIPE_TEST_MODEL "$ENV{UDPIPE_MODEL}" CACHE FILEPATH "English UDPipe model for planner tests")
+  if(NOT UDPIPE_TEST_MODEL AND EXISTS "${udpipe_pilot}/../ewt.udpipe")
+    set(UDPIPE_TEST_MODEL "${udpipe_pilot}/../ewt.udpipe")
+  endif()
+  if(EXISTS "${UDPIPE_TEST_MODEL}")
+    set_tests_properties(brick_provider_composition PROPERTIES
+      ENVIRONMENT "UDPIPE_MODEL=${UDPIPE_TEST_MODEL};TEST_RANK_REFERENCES=1")
+  endif()
+endif()
 add_executable(brick-header-emit "${UNLLM_ROOT}/experiments/boilerplate/integrated/header_emit.cpp")
 target_include_directories(brick-header-emit PRIVATE "${UNLLM_ROOT}/src/symbolic")
 target_link_libraries(brick-header-emit PRIVATE unllm_native_core)

@@ -1,0 +1,303 @@
+{
+  "protocol": "Four reserved email-style paraphrases from a separate local writer. One author-supplied sentence disambiguates which batches compete. The author supplied the IO contract. Both TSV layouts differ from development. Frozen after implementation and before any submission.",
+  "cases": {
+    "orchard-eligible-first": {
+      "request": "Subject: Request for a Reusable Report – Orchards and Batch Selection  \n\nDear [Programmer's Name],  \n\nI’d like to request a reusable report that follows this logic:  \n\nWithin each orchard, identify the batch with the minimum acidity. In cases where multiple entries tie for the lowest acidity, select the one that appears first in file order.  \n\nThe output should include only entries labeled \"export\". The report must print the orchard and batch name, and must be sorted by orchard.  \n\nPlease ensure the column and status names are preserved in the output.  \n\nThank you for your support.  \n\nBest regards,  \n[Your Name] Only export batches enter the comparison.\nInput is a headerless TSV with columns batch, orchard, label, integer acidity. The label values are export and domestic. Write orchard and batch as headerless tab-separated text in alphabetical orchard order. Empty input produces an empty file. Make this a reusable C++ CLI with the input and output paths as arguments.\n",
+      "layout": [
+        1,
+        0,
+        3,
+        2
+      ],
+      "scope": "eligible",
+      "tie": "first",
+      "extreme": "min",
+      "accepted": "export",
+      "rejected": "domestic"
+    },
+    "orchard-winner-first": {
+      "request": "Subject: Request for Reusable Report – Orchard Batch Selection Logic  \n\nDear [Programmer's Name],  \n\nCould you please develop a reusable report that implements the following logic?  \n\nFor each orchard, identify the batch with the minimum acidity across all entries. If multiple batches tie for that minimum acidity, select the one that appears first in file order. Include the orchard and batch only if the selected batch has a label export; otherwise, exclude the entire orchard from output. Finally, sort the results by orchard.  \n\nPlease preserve the column names \"orchard\" and \"batch\" in the output.  \n\nThank you for your support.  \n\nBest regards,  \n[Your Name]\nInput is a headerless TSV with columns batch, orchard, label, integer acidity. The label values are export and domestic. Write orchard and batch as headerless tab-separated text in alphabetical orchard order. Empty input produces an empty file. Make this a reusable C++ CLI with the input and output paths as arguments.\n",
+      "layout": [
+        1,
+        0,
+        3,
+        2
+      ],
+      "scope": "winner",
+      "tie": "first",
+      "extreme": "min",
+      "accepted": "export",
+      "rejected": "domestic"
+    },
+    "vault-eligible-last": {
+      "request": "Subject: Request for a Reusable Report – Filter and Select by Inspection Status and Mass  \n\nHi [Programmer's Name],  \n\nCould you please develop a reusable report that filters data to include only entries where inspection passed?  \n\nWithin each vault, identify the crate with the maximum mass among the filtered entries. In case of ties in mass, the entry that appears later in the file order should be selected.  \n\nThe output should display the vault and crate names, sorted by vault.  \n\nPlease preserve the column and status names as specified.  \n\nThanks for your help!\nInput is a headerless TSV with columns inspection, integer mass, vault, crate. The inspection values are passed and pending. Write vault and crate as headerless tab-separated text in alphabetical vault order. Empty input produces an empty file. Make this a reusable C++ CLI with the input and output paths as arguments.\n",
+      "layout": [
+        3,
+        2,
+        0,
+        1
+      ],
+      "scope": "eligible",
+      "tie": "last",
+      "extreme": "max",
+      "accepted": "passed",
+      "rejected": "pending"
+    },
+    "vault-winner-last": {
+      "request": "Subject: Request for Reusable Report – Vault and Crate Selection Logic  \n\nDear [Programmer's Name],  \n\nCould you please develop a reusable report that implements the following logic?  \n\nFor each vault, identify the crate with the maximum mass across all entries. Among entries tied for that maximum mass, the one that appears later in file order should be selected. Only include the vault and its corresponding crate if the selected crate has passed inspection; otherwise, exclude the vault entirely.  \n\nThe output should display the vault and crate, sorted by vault.  \n\nPlease preserve the column names \"vault\" and \"crate\" in the output.  \n\nThank you for your support.  \n\nBest regards,  \n[Your Name]\nInput is a headerless TSV with columns inspection, integer mass, vault, crate. The inspection values are passed and pending. Write vault and crate as headerless tab-separated text in alphabetical vault order. Empty input produces an empty file. Make this a reusable C++ CLI with the input and output paths as arguments.\n",
+      "layout": [
+        3,
+        2,
+        0,
+        1
+      ],
+      "scope": "winner",
+      "tie": "last",
+      "extreme": "max",
+      "accepted": "passed",
+      "rejected": "pending"
+    }
+  },
+  "fixtures": [
+    {
+      "name": "ties-and-ineligible",
+      "split": "visible",
+      "rows": [
+        [
+          "B",
+          "plain",
+          4,
+          true
+        ],
+        [
+          "A",
+          "red",
+          7,
+          true
+        ],
+        [
+          "A",
+          "blue",
+          7,
+          true
+        ],
+        [
+          "C",
+          "hidden",
+          8,
+          false
+        ],
+        [
+          "B",
+          "blocked",
+          6,
+          false
+        ]
+      ]
+    },
+    {
+      "name": "shuffled",
+      "split": "visible",
+      "rows": [
+        [
+          "Q",
+          "void",
+          30,
+          false
+        ],
+        [
+          "P",
+          "v1",
+          9,
+          true
+        ],
+        [
+          "Q",
+          "alt",
+          20,
+          true
+        ],
+        [
+          "P",
+          "void",
+          9,
+          false
+        ],
+        [
+          "P",
+          "v2",
+          9,
+          true
+        ],
+        [
+          "R",
+          "n",
+          0,
+          false
+        ],
+        [
+          "S",
+          "single",
+          1,
+          true
+        ]
+      ]
+    },
+    {
+      "name": "empty",
+      "split": "visible",
+      "rows": []
+    },
+    {
+      "name": "interleaved-groups",
+      "split": "held",
+      "rows": [
+        [
+          "G2",
+          "bad",
+          12,
+          false
+        ],
+        [
+          "G1",
+          "opener",
+          11,
+          false
+        ],
+        [
+          "G4",
+          "u",
+          20,
+          false
+        ],
+        [
+          "G1",
+          "r1",
+          11,
+          true
+        ],
+        [
+          "G3",
+          "p",
+          5,
+          true
+        ],
+        [
+          "G1",
+          "r2",
+          11,
+          true
+        ],
+        [
+          "G2",
+          "fallback",
+          8,
+          true
+        ],
+        [
+          "G3",
+          "q",
+          5,
+          true
+        ],
+        [
+          "G3",
+          "closer",
+          5,
+          false
+        ],
+        [
+          "G4",
+          "v",
+          10,
+          false
+        ],
+        [
+          "G5",
+          "x",
+          10,
+          true
+        ],
+        [
+          "G5",
+          "y",
+          2,
+          true
+        ],
+        [
+          "A",
+          "one",
+          2,
+          true
+        ],
+        [
+          "A",
+          "two",
+          19,
+          false
+        ],
+        [
+          "A",
+          "three",
+          2,
+          true
+        ],
+        [
+          "B",
+          "four",
+          19,
+          true
+        ],
+        [
+          "B",
+          "five",
+          19,
+          false
+        ],
+        [
+          "B",
+          "six",
+          19,
+          true
+        ]
+      ]
+    },
+    {
+      "name": "all-input-orders",
+      "split": "held",
+      "permutations": true,
+      "rows": [
+        [
+          "A",
+          "violet",
+          10,
+          true
+        ],
+        [
+          "A",
+          "orange",
+          10,
+          true
+        ],
+        [
+          "A",
+          "blocked",
+          10,
+          false
+        ],
+        [
+          "A",
+          "lower",
+          4,
+          true
+        ],
+        [
+          "A",
+          "low-blocked",
+          9,
+          false
+        ]
+      ]
+    }
+  ]
+}

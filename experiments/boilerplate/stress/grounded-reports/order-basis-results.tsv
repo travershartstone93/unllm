@@ -1,0 +1,141 @@
+run	request	verified_first_build	development	withheld	stage	accepted_form	bound_order	bound_integer_field	order_matches_expected	real_interpreter_attempts	responding_interpreter	reported_input_tokens	reported_output_tokens	detail
+baseline	device-after	1	3/3	2/2	deterministic	goal	last_in_file		1	1	gpt-6-luna	15903	219	
+baseline	device-before	0	2/3	0/2	editor_disabled	general fallback	last_in_file		1	2	gpt-6-luna + gpt-6-luna	33356	172	
+baseline	lab-numeric	0	0/3	0/2	editor_disabled	goal	highest_integer	signal	1	1	gpt-6-luna	15909	258	
+baseline	lab-position	1	3/3	2/2	deterministic	goal	last_in_file		1	1	gpt-6-luna	15898	193	
+baseline	parcel-numeric	1	3/3	2/2	deterministic	goal	lowest_integer	fee	1	1	gpt-6-luna	15911	203	
+baseline	parcel-position	1	3/3	2/2	deterministic	goal	first_in_file		1	1	gpt-6-luna	15907	191	
+baseline	ticket-after	0	-	-	invalid_interpretation	goal				1	gpt-6-luna	15910	218	"Unknown report field: ""first_position"""
+baseline	ticket-before	0	-	-	clarify					1	gpt-6-luna	15908	19	Should the report include teams with no open tickets?
+choice	device-after	1	3/3	2/2	deterministic	general fallback	last_in_file		1	2	gpt-6-luna + gpt-6-luna	33516	184	
+choice	device-before	0	2/3	0/2	editor_disabled	general fallback	last_in_file		1	2	gpt-6-luna + gpt-6-luna	33514	178	
+choice	lab-numeric	0	-	-	invalid_interpretation	goal				1	gpt-6-luna	16069	266	
+choice	lab-position	1	3/3	2/2	deterministic	goal	last_in_file		1	1	gpt-6-luna	16058	213	
+choice	parcel-numeric	1	3/3	2/2	deterministic	goal	lowest_integer	fee	1	1	gpt-6-luna	16071	207	
+choice	parcel-position	1	3/3	2/2	deterministic	goal	first_in_file		1	1	gpt-6-luna	16067	215	
+choice	ticket-after	0	0/3	0/2	editor_disabled	goal	first_in_file		1	1	gpt-6-luna	16070	232	
+choice	ticket-before	0	-	-	invalid_interpretation	general fallback				2	gpt-6-luna + gpt-6-luna	33548	229	"Unknown report field: ""open_position"""
+contextual	device-after	0	-	-	invalid_interpretation					1	gpt-6-luna	15881	240	
+contextual	device-before	0	-	-	invalid_interpretation					1	gpt-6-luna	15880	237	
+contextual	lab-numeric	0	-	-	invalid_interpretation	goal				1	gpt-6-luna	15887	202	Evidence points outside a goal clause: /winner/highest_integer
+contextual	lab-position	0	-	-	interpret_response_failed					1		15876	204	
+contextual	parcel-numeric	0	-	-	interpret_response_failed					1		15889	226	
+contextual	parcel-position	1	3/3	2/2	deterministic	goal	first_in_file		1	1	gpt-6-luna	15885	202	
+contextual	ticket-after	0	-	-	interpret_response_failed					1		15888	226	
+contextual	ticket-before	0	-	-	invalid_interpretation	goal				1	gpt-6-luna	15886	219	Repeated evidence quote needs an occurrence at /select/1
+compact	device-after	1	3/3	2/2	deterministic	goal	last_in_file		1	1	gpt-6-luna	16376	217	
+compact	device-before	1	3/3	2/2	deterministic	goal	last_in_file		1	1	gpt-6-luna	16375	210	
+compact	lab-numeric	1	3/3	2/2	deterministic	row_report	highest_integer	signal	1	1	gpt-6-luna	15444	113	
+compact	lab-position	1	3/3	2/2	deterministic	general fallback	last_in_file		1	2	gpt-6-luna + gpt-6-luna	32904	158	
+compact	parcel-numeric	1	3/3	2/2	deterministic	general fallback	lowest_integer	fee	1	2	gpt-6-luna + gpt-6-luna	33845	171	
+compact	parcel-position	1	3/3	2/2	deterministic	row_report	first_in_file		1	1	gpt-6-luna	16380	179	
+compact	ticket-after	0	-	-	invalid_interpretation	goal				1	gpt-6-luna	16383	224	Missing source quote at /select/0
+compact	ticket-before	0	-	-	invalid_interpretation	general fallback				2	gpt-6-luna + gpt-6-luna	33861	174	"Unknown report field: ""position"""
+compact-repeat	device-after	1	3/3	2/2	deterministic	goal	last_in_file		1	1	gpt-6-luna	16378	217	
+compact-repeat	device-before	1	3/3	2/2	deterministic	goal	last_in_file		1	1	gpt-6-luna	16377	210	
+compact-repeat	lab-numeric	1	3/3	2/2	deterministic	row_report	highest_integer	signal	1	1	gpt-6-luna	16384	113	
+compact-repeat	lab-position	1	3/3	2/2	deterministic	row_report	last_in_file		1	1	gpt-6-luna	16373	117	
+compact-repeat	parcel-numeric	1	3/3	2/2	deterministic	goal	lowest_integer	fee	1	1	gpt-6-luna	16386	205	
+compact-repeat	parcel-position	1	3/3	2/2	deterministic	general fallback	first_in_file		1	2	gpt-6-luna + gpt-6-luna	33861	157	
+compact-repeat	ticket-after	1	3/3	2/2	deterministic	row_report	first_in_file		1	1	gpt-6-luna	16385	138	
+compact-repeat	ticket-before	1	3/3	2/2	deterministic	goal	first_in_file		1	1	gpt-6-luna	16383	214	
+hosted-baseline	device-after	1	3/3	2/2	deterministic	goal	last_in_file		1	12	aihorde/Qwen/Qwen3.8-Flash-Next			
+hosted-baseline	device-before	1	3/3	2/2	deterministic	goal	last_in_file		1	12	aihorde/Qwen/Qwen3.8-Flash-Next			
+hosted-baseline	lab-numeric	1	3/3	2/2	deterministic	goal	highest_integer	signal	1	1	opencode/big-pickle	5288	218	
+hosted-baseline	lab-position	1	3/3	2/2	deterministic	goal	last_in_file		1	1	opencode/big-pickle	7581	209	
+hosted-baseline	parcel-numeric	1	3/3	2/2	deterministic	goal	lowest_integer	fee	1	6	opencode/hy4-flash-free	7340	213	
+hosted-baseline	parcel-position	1	3/3	2/2	deterministic	goal	first_in_file		1	11	opencode/tidepool-alpha-free	5575	188	
+hosted-baseline	ticket-after	0	-	-	invalid_interpretation	goal				12	aihorde/Qwen/Qwen3.8-Flash-Next			An unaggregated report field must be a grouping key
+hosted-baseline	ticket-before	1	3/3	2/2	deterministic	goal	first_in_file		1	13	aihorde/Qwen/Qwen3.8-Flash-Next			
+hosted-contextual	device-after	0	-	-	invalid_interpretation	goal				12	aihorde/Qwen/Qwen3.8-Flash-Next			Repeated evidence quote needs an occurrence at /winner
+hosted-contextual	device-before	0	-	-	invalid_interpretation	goal				12	aihorde/Qwen/Qwen3.8-Flash-Next			Evidence points outside a goal clause: /winner/last_in_file
+hosted-contextual	lab-numeric	0	-	-	interpret_response_failed					1		9880	78	
+hosted-contextual	lab-position	1	3/3	2/2	deterministic	goal	last_in_file		1	1	opencode/big-pickle	5261	216	
+hosted-contextual	parcel-numeric	0	-	-	invalid_interpretation	goal				1	opencode/big-pickle	5122	385	Conflicting winner evidence
+hosted-contextual	parcel-position	1	3/3	2/2	deterministic	goal	first_in_file		1	1	opencode/big-pickle	7829	221	
+hosted-contextual	ticket-after	0	-	-	invalid_interpretation	goal				12	aihorde/Qwen/Qwen3.8-Flash-Next			Evidence points outside a goal clause: /winner/first_in_file
+hosted-contextual	ticket-before	0	-	-	invalid_interpretation	goal				13	aihorde/Qwen/Qwen3.8-Flash-Next			Evidence points outside a goal clause: /winner/first_in_file
+hosted-compact	device-after	1	3/3	2/2	deterministic	row_report	last_in_file		1	1	opencode/big-pickle	9359	145	
+hosted-compact	device-before	1	3/3	2/2	deterministic	row_report	last_in_file		1	1	opencode/big-pickle	5776	148	
+hosted-compact	lab-numeric	1	3/3	2/2	deterministic	row_report	highest_integer	signal	1	1	opencode/big-pickle	8086	129	
+hosted-compact	lab-position	1	3/3	2/2	deterministic	row_report	last_in_file		1	1	opencode/big-pickle	10379	132	
+hosted-compact	parcel-numeric	1	3/3	2/2	deterministic	row_report	lowest_integer	fee	1	1	opencode/big-pickle	7319	121	
+hosted-compact	parcel-position	1	3/3	2/2	deterministic	row_report	first_in_file		1	1	opencode/big-pickle	5779	121	
+hosted-compact	ticket-after	1	3/3	2/2	deterministic	row_report	first_in_file		1	1	opencode/big-pickle	8084	143	
+hosted-compact	ticket-before	1	3/3	2/2	deterministic	row_report	first_in_file		1	1	opencode/big-pickle	8084	149	
+hosted-compact-repeat	device-after	1	3/3	2/2	deterministic	row_report	last_in_file		1	1	opencode/big-pickle	5611	264	
+hosted-compact-repeat	device-before	1	3/3	2/2	deterministic	row_report	last_in_file		1	1	opencode/big-pickle	5778	146	
+hosted-compact-repeat	lab-numeric	0	-	-	clarify	row_report				1	opencode/big-pickle	10136	133	Which one of the named columns determines the winning row?
+hosted-compact-repeat	lab-position	1	3/3	2/2	deterministic	row_report	last_in_file		1	1	opencode/big-pickle	3046	127	
+hosted-compact-repeat	parcel-numeric	1	3/3	2/2	deterministic	row_report	lowest_integer	fee	1	1	opencode/big-pickle	8089	124	
+hosted-compact-repeat	parcel-position	1	3/3	2/2	deterministic	row_report	first_in_file		1	1	opencode/big-pickle	4245	132	
+hosted-compact-repeat	ticket-after	1	3/3	2/2	deterministic	row_report	first_in_file		1	1	opencode/big-pickle	10134	147	
+hosted-compact-repeat	ticket-before	1	3/3	2/2	deterministic	row_report	first_in_file		1	1	opencode/big-pickle	5782	144	
+hosted-baseline-final	device-after	1	3/3	2/2	deterministic	goal	last_in_file		1	1	opencode/big-pickle	5136	382	
+hosted-baseline-final	device-before	1	3/3	2/2	deterministic	goal	last_in_file		1	1	opencode/big-pickle	7332	217	
+hosted-baseline-final	lab-numeric	1	3/3	2/2	deterministic	goal	highest_integer	signal	1	12	aihorde/Qwen/Qwen3.8-Flash-Next			
+hosted-baseline-final	lab-position	1	3/3	2/2	deterministic	goal	last_in_file		1	12	aihorde/Qwen/Qwen3.8-Flash-Next			
+hosted-baseline-final	parcel-numeric	0	-	-	interpret_response_failed					12				
+hosted-baseline-final	parcel-position	0	-	-	invalid_interpretation	goal				1	opencode/big-pickle	5799	211	
+hosted-baseline-final	ticket-after	1	3/3	2/2	deterministic	goal	first_in_file		1	1	opencode/big-pickle	7336	230	
+hosted-baseline-final	ticket-before	1	3/3	2/2	deterministic	goal	first_in_file		1	1	opencode/big-pickle	9640	223	
+hosted-compact-final	device-after	1	3/3	2/2	deterministic	row_report	last_in_file		1	1	opencode/big-pickle	10385	148	
+hosted-compact-final	device-before	1	3/3	2/2	deterministic	row_report	last_in_file		1	1	opencode/big-pickle	12434	141	
+hosted-compact-final	lab-numeric	1	3/3	2/2	deterministic	row_report	highest_integer	signal	1	12	aihorde/Qwen/Qwen3.8-Flash-Next			
+hosted-compact-final	lab-position	1	3/3	2/2	deterministic	row_report	last_in_file		1	12	aihorde/Qwen/Qwen3.8-Flash-Next			
+hosted-compact-final	parcel-numeric	1	3/3	2/2	deterministic	row_report	lowest_integer	fee	1	1	opencode/big-pickle	10649	124	
+hosted-compact-final	parcel-position	1	3/3	2/2	deterministic	row_report	first_in_file		1	1	opencode/big-pickle	3055	220	
+hosted-compact-final	ticket-after	1	3/3	2/2	deterministic	row_report	first_in_file		1	1	opencode/big-pickle	10134	144	
+hosted-compact-final	ticket-before	1	3/3	2/2	deterministic	row_report	first_in_file		1	1	opencode/big-pickle	7574	147	
+hosted-compact-release	device-after	0	-	-	invalid_interpretation	row_report				12	aihorde/Qwen/Qwen3.8-Flash-Next			Repeated evidence quote needs an occurrence at /winner
+hosted-compact-release	device-before	1	3/3	2/2	deterministic	row_report	last_in_file		1	12	aihorde/Qwen/Qwen3.8-Flash-Next			
+hosted-compact-release	lab-numeric	1	3/3	2/2	deterministic	row_report	highest_integer	signal	1	12	aihorde/Qwen/Qwen3.8-Flash-Next			
+hosted-compact-release	lab-position	1	3/3	2/2	deterministic	row_report	last_in_file		1	13	aihorde/Qwen/Qwen3.8-Flash-Next			
+hosted-compact-release	parcel-numeric	1	3/3	2/2	deterministic	goal	lowest_integer	fee	1	12	aihorde/Qwen/Qwen3.8-Flash-Next			
+hosted-compact-release	parcel-position	1	3/3	2/2	deterministic	goal	first_in_file		1	12	aihorde/Qwen/Qwen3.8-Flash-Next			
+hosted-compact-release	ticket-after	0	2/3	0/2	editor_disabled	row_report	first_in_file		1	12	aihorde/Qwen/Qwen3.8-Flash-Next			
+hosted-compact-release	ticket-before	1	3/3	2/2	deterministic	row_report	first_in_file		1	13	aihorde/Qwen/Qwen3.8-Flash-Next			
+hosted-compact-qualified	device-after	1	3/3	2/2	deterministic	row_report	last_in_file		1	12	aihorde/Qwen/Qwen3.8-Flash-Next			
+hosted-compact-qualified	device-before	1	3/3	2/2	deterministic	row_report	last_in_file		1	12	aihorde/Qwen/Qwen3.8-Flash-Next			
+hosted-compact-qualified	lab-numeric	0	-	-	interpret_response_failed					12				
+hosted-compact-qualified	lab-position	0	-	-	interpret_response_failed					12				
+hosted-compact-qualified	parcel-numeric	1	3/3	2/2	deterministic	row_report	lowest_integer	fee	1	12	aihorde/Qwen/Qwen3.8-Flash-Next			
+hosted-compact-qualified	parcel-position	1	3/3	2/2	deterministic	row_report	first_in_file		1	12	aihorde/Qwen/Qwen3.8-Flash-Next			
+hosted-compact-qualified	ticket-after	0	2/3	0/2	editor_disabled	row_report	first_in_file		1	12	aihorde/Qwen/Qwen3.8-Flash-Next			
+hosted-compact-qualified	ticket-before	1	3/3	2/2	deterministic	row_report	first_in_file		1	13	aihorde/Qwen/Qwen3.8-Flash-Next			
+compact-qualified	device-after	1	3/3	2/2	deterministic	row_report	last_in_file		1	1	gpt-6-luna	16378	143	
+compact-qualified	device-before	0	-	-	invalid_interpretation					1	gpt-6-luna	16377	246	
+compact-qualified	lab-numeric	1	3/3	2/2	deterministic	goal	highest_integer	signal	1	1	gpt-6-luna	16384	205	
+compact-qualified	lab-position	1	3/3	2/2	deterministic	general fallback	last_in_file		1	2	gpt-6-luna + gpt-6-luna	33846	183	
+compact-qualified	parcel-numeric	1	3/3	2/2	deterministic	goal	lowest_integer	fee	1	1	gpt-6-luna	16386	200	
+compact-qualified	parcel-position	1	3/3	2/2	deterministic	goal	first_in_file		1	1	gpt-6-luna	16382	191	
+compact-qualified	ticket-after	0	2/3	0/2	editor_disabled	row_report	first_in_file		1	1	gpt-6-luna	16385	136	
+compact-qualified	ticket-before	0	0/3	0/2	editor_disabled	goal				1	gpt-6-luna	16383	226	Rejected generated row plan: Numeric ranking of f3 conflicts with its required text value open
+references	device-after	1	3/3	2/2	deterministic	goal	last_in_file		1	0				
+references	device-before	1	3/3	2/2	deterministic	goal	last_in_file		1	0				
+references	lab-numeric	1	3/3	2/2	deterministic	goal	highest_integer	signal	1	0				
+references	lab-position	1	3/3	2/2	deterministic	goal	last_in_file		1	0				
+references	parcel-numeric	1	3/3	2/2	deterministic	goal	lowest_integer	fee	1	0				
+references	parcel-position	1	3/3	2/2	deterministic	goal	first_in_file		1	0				
+references	ticket-after	1	3/3	2/2	deterministic	goal	first_in_file		1	0				
+references	ticket-before	1	3/3	2/2	deterministic	goal	first_in_file		1	0				
+alternative-rank	lab-numeric	0	1/3	0/2	editor_disabled	goal	highest_integer	exposure	0	0				
+alternative-rank	parcel-numeric	0	1/3	0/2	editor_disabled	goal	lowest_integer	mass	0	0				
+same-answer	device-after	1	3/3	2/2	deterministic	row_report	last_in_file		1	0				
+same-answer	device-before	1	3/3	2/2	deterministic	row_report	last_in_file		1	0				
+same-answer	lab-numeric	1	3/3	2/2	deterministic	row_report	highest_integer	signal	1	0				
+same-answer	lab-position	1	3/3	2/2	deterministic	row_report	last_in_file		1	0				
+same-answer	parcel-numeric	1	3/3	2/2	deterministic	row_report	lowest_integer	fee	1	0				
+same-answer	parcel-position	1	3/3	2/2	deterministic	row_report	first_in_file		1	0				
+same-answer	ticket-after	1	3/3	2/2	deterministic	row_report	first_in_file		1	0				
+same-answer	ticket-before	1	3/3	2/2	deterministic	row_report	first_in_file		1	0				
+anchor-replay	device-after	1	3/3	2/2	deterministic	row_report	last_in_file		1	0				
+anchor-replay	ticket-after	0	2/3	0/2	editor_disabled	row_report	first_in_file		1	0				
+readers	H054	1	3/3	2/2	deterministic	goal				13	aihorde/Qwen/Qwen3.8-Flash-Next			
+readers	H079	1	3/3	2/2	deterministic	goal				13	aihorde/Qwen/Qwen3.8-Flash-Next			
+compact-readers	H054	1	3/3	2/2	deterministic	goal				1	opencode/big-pickle	6001	205	
+compact-readers	H079	0	-	-	invalid_interpretation					1	opencode/big-pickle	7480	189	
+final-readers	H054	1	3/3	2/2	deterministic	goal				1	opencode/big-pickle	5507	202	
+final-readers	H079	1	3/3	2/2	deterministic	goal				1	opencode/big-pickle	5449	170	
+qualified-readers	H054	1	3/3	2/2	deterministic	goal				13	aihorde/Qwen/Qwen3.8-Flash-Next			
+qualified-readers	H079	0	-	-	interpret_response_failed					13				

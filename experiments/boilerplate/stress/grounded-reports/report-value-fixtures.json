@@ -1,0 +1,13 @@
+{
+  "requests": {
+    "summary": "For each depot, report the number of different carriers and the greatest delay. Read a headerless TSV in column order: carrier, integer delay, depot. Write depot, carrier count and maximum delay, separated by tabs without a header; sort the depots alphabetically. Empty input produces an empty file. Make a reusable C++ CLI taking input and output paths.",
+    "winner": "For each depot, report the carrier with the greatest delay. If several deliveries have the same delay, use the first in file order. Read a headerless TSV in column order: carrier, integer delay, depot. Write depot and carrier, separated by a tab without a header; sort the depots alphabetically. Empty input produces an empty file. Make a reusable C++ CLI taking input and output paths."
+  },
+  "fixtures": [
+    {"split":"development","name":"repeated","source":"Oak\t2\tWest\nBee\t-9\tEast\nFox\t11\tWest\nFox\t7\tWest\n","summary":["East\t1\t-9","West\t2\t11"],"winner":["East\tBee","West\tFox"]},
+    {"split":"development","name":"tied","source":"Ivy\t-4\tNorth\nAsh\t-4\tNorth\nIvy\t-10\tNorth\n","summary":["North\t2\t-4"],"winner":["North\tIvy"]},
+    {"split":"development","name":"empty","source":"","summary":[],"winner":[]},
+    {"split":"withheld","name":"reordered","source":"Fin\t3\tB\nElm\t10\tA\nOak\t3\tB\nBee\t2\tA\nElm\t11\tA\n","summary":["A\t2\t11","B\t2\t3"],"winner":["A\tElm","B\tFin"]},
+    {"split":"withheld","name":"negative","source":"Bee\t-12\tHill\nOak\t-7\tHill\nBee\t-11\tHill\nBee\t0\tDale\n","summary":["Dale\t1\t0","Hill\t2\t-7"],"winner":["Dale\tBee","Hill\tOak"]}
+  ]
+}

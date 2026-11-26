@@ -4,7 +4,7 @@ set -euo pipefail
 here=$(cd "$(dirname "$0")" && pwd)
 schema=$(mktemp)
 trap 'rm -f -- "$schema"' EXIT
-jq --slurpfile row_contracts "$here/row-outcomes.json" -f "$here/public-contracts.jq" "$1" > "$schema"
+bash "$here/effective-contracts.sh" "$1" > "$schema"
 request=$2
 if ! jq -e 'has("base_outcomes")' "$schema" >/dev/null; then
     jq --rawfile request "$request" -c '{profile:(if ((.public_sequence // [])|length)>0 or ([$request|ascii_downcase|scan("[a-z0-9]+")]|any(.=="hpp" or .=="hh" or .=="class" or .=="library")) then "sequence" else "single" end),formats:([.providers[]|.from,.to|select(startswith("in:") or startswith("out:"))|sub("^[^:]+:";"")]|unique),outcomes}' "$schema"
@@ -36,6 +36,7 @@ jq -nr --slurpfile schema "$1" --rawfile request "$request" '
  (if $compact then .base_outcomes elif ($entry|length)>0 then ($entry+$explicit|unique)
   else (.base_outcomes+$hits+$related|unique) end) as $ranked | ($ranked+$sequence) as $selected |
  {profile:(if $compact and ($sequence|length)==0 then "single" else "sequence" end),
+  format_hints:([$words[] | . as $word | $s.format_terms[$word] | strings] | unique),
   formats:(if $compact then $base[0].providers else .providers end |
            [.[]|.from,.to|select(startswith("in:") or startswith("out:"))|sub("^[^:]+:";"")]|unique),
   outcomes:(.outcomes|with_entries(select(.key as $k|$selected|index($k))))}'

@@ -1,0 +1,279 @@
+{
+  "protocol": "B62 held wording frozen before implementation. Four Qwen paraphrases of author-supplied semantic briefs, with an implementer-supplied I/O contract. This is within-family transfer. Fixture oracle unchanged from B61.",
+  "cases": {
+    "gallery-eligible-first": {
+      "request": "What we want is the gallery and exhibit with the most visitors—only for entries where the permit is valid. Within each gallery, pick the exhibit that has the highest number of visitors. If two entries tie for the most visitors, go with the one that comes first in the file. Then, list the results by gallery.\nInput is a headerless TSV with columns gallery, exhibit, integer visitors, permit. The last column contains valid or revoked. Write gallery and exhibit separated by a tab, with no header, in alphabetical gallery order. Empty input produces an empty file. Build a reusable C++ CLI accepting input and output paths.\n",
+      "accepted": "valid",
+      "rejected": "revoked",
+      "extreme": "max",
+      "scope": "eligible",
+      "tie": "first"
+    },
+    "gallery-winner-first": {
+      "request": "What we want is to show the gallery and exhibit that had the most visitors across all entries—only if that exhibit has a valid permit. If it doesn’t, skip the whole gallery. In case multiple entries tie for most visitors, the one that comes first in file order wins. Output the gallery and exhibit, sorted by gallery.\nInput is a headerless TSV with columns gallery, exhibit, integer visitors, permit. The last column contains valid or revoked. Write gallery and exhibit separated by a tab, with no header, in alphabetical gallery order. Empty input produces an empty file. Build a reusable C++ CLI accepting input and output paths.\n",
+      "accepted": "valid",
+      "rejected": "revoked",
+      "extreme": "max",
+      "scope": "winner",
+      "tie": "first"
+    },
+    "platform-eligible-last": {
+      "request": "We want the platform and train with the shortest delay, but only for services that are actually running. Within each platform, pick the train with the smallest delay—break ties by choosing the one that appears later in the file. Output just the platform and train, sorted by platform.\nInput is a headerless TSV with columns platform, train, integer delay, service. The last column contains running or cancelled. Write platform and train separated by a tab, with no header, in alphabetical platform order. Empty input produces an empty file. Build a reusable C++ CLI accepting input and output paths.\n",
+      "accepted": "running",
+      "rejected": "cancelled",
+      "extreme": "min",
+      "scope": "eligible",
+      "tie": "last"
+    },
+    "platform-winner-last": {
+      "request": "What we want is a clean list of platform and train—sorted by platform. For each platform, pick the train with the smallest delay across all entries. If that train has service running, show it. If not, skip the whole platform. In case of ties in delay, go with the one that appears later in the file. Keep the column and status names as is.\nInput is a headerless TSV with columns platform, train, integer delay, service. The last column contains running or cancelled. Write platform and train separated by a tab, with no header, in alphabetical platform order. Empty input produces an empty file. Build a reusable C++ CLI accepting input and output paths.\n",
+      "accepted": "running",
+      "rejected": "cancelled",
+      "extreme": "min",
+      "scope": "winner",
+      "tie": "last"
+    }
+  },
+  "fixtures": [
+    {
+      "name": "ties-and-ineligible",
+      "split": "visible",
+      "rows": [
+        [
+          "B",
+          "plain",
+          4,
+          true
+        ],
+        [
+          "A",
+          "red",
+          7,
+          true
+        ],
+        [
+          "A",
+          "blue",
+          7,
+          true
+        ],
+        [
+          "C",
+          "hidden",
+          8,
+          false
+        ],
+        [
+          "B",
+          "blocked",
+          6,
+          false
+        ]
+      ]
+    },
+    {
+      "name": "shuffled",
+      "split": "visible",
+      "rows": [
+        [
+          "Q",
+          "void",
+          30,
+          false
+        ],
+        [
+          "P",
+          "v1",
+          9,
+          true
+        ],
+        [
+          "Q",
+          "alt",
+          20,
+          true
+        ],
+        [
+          "P",
+          "void",
+          9,
+          false
+        ],
+        [
+          "P",
+          "v2",
+          9,
+          true
+        ],
+        [
+          "R",
+          "n",
+          0,
+          false
+        ],
+        [
+          "S",
+          "single",
+          1,
+          true
+        ]
+      ]
+    },
+    {
+      "name": "empty",
+      "split": "visible",
+      "rows": []
+    },
+    {
+      "name": "interleaved-groups",
+      "split": "held",
+      "rows": [
+        [
+          "G2",
+          "bad",
+          12,
+          false
+        ],
+        [
+          "G1",
+          "opener",
+          11,
+          false
+        ],
+        [
+          "G4",
+          "u",
+          20,
+          false
+        ],
+        [
+          "G1",
+          "r1",
+          11,
+          true
+        ],
+        [
+          "G3",
+          "p",
+          5,
+          true
+        ],
+        [
+          "G1",
+          "r2",
+          11,
+          true
+        ],
+        [
+          "G2",
+          "fallback",
+          8,
+          true
+        ],
+        [
+          "G3",
+          "q",
+          5,
+          true
+        ],
+        [
+          "G3",
+          "closer",
+          5,
+          false
+        ],
+        [
+          "G4",
+          "v",
+          10,
+          false
+        ],
+        [
+          "G5",
+          "x",
+          10,
+          true
+        ],
+        [
+          "G5",
+          "y",
+          2,
+          true
+        ],
+        [
+          "A",
+          "one",
+          2,
+          true
+        ],
+        [
+          "A",
+          "two",
+          19,
+          false
+        ],
+        [
+          "A",
+          "three",
+          2,
+          true
+        ],
+        [
+          "B",
+          "four",
+          19,
+          true
+        ],
+        [
+          "B",
+          "five",
+          19,
+          false
+        ],
+        [
+          "B",
+          "six",
+          19,
+          true
+        ]
+      ]
+    },
+    {
+      "name": "all-input-orders",
+      "split": "held",
+      "permutations": true,
+      "rows": [
+        [
+          "A",
+          "violet",
+          10,
+          true
+        ],
+        [
+          "A",
+          "orange",
+          10,
+          true
+        ],
+        [
+          "A",
+          "blocked",
+          10,
+          false
+        ],
+        [
+          "A",
+          "lower",
+          4,
+          true
+        ],
+        [
+          "A",
+          "low-blocked",
+          9,
+          false
+        ]
+      ]
+    }
+  ]
+}

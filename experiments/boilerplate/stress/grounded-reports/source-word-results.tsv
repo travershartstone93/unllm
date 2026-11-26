@@ -1,0 +1,118 @@
+arm	request	input	verified	development	withheld	opposite_withheld	decision	target	reference_bytes	test_bytes	selected_test_ids	selected_test_text	provider_attempts	responding_models	reported_input_tokens	reported_output_tokens	detail
+hosted-quote	auction-after	fresh English	0	-	-	-	interpret_response_failed						12				
+hosted-quote	auction-before	fresh English	0	-	-	-	invalid_interpretation						13	aihorde/Qwen/Qwen3.8-Flash-Next			Repeated evidence quote needs an occurrence at /winner
+hosted-quote	device-after	fresh English	1	3/3	2/2	-	deterministic	chosen_row	[49, 51]	[60, 88]		that last reading is below 3	12	aihorde/Qwen/Qwen3.8-Flash-Next			
+hosted-quote	device-before	fresh English	1	3/3	2/2	-	deterministic	input_row	[27, 47]	[32, 47]		reading below 3	13	aihorde/Qwen/Qwen3.8-Flash-Next			
+hosted-quote	kiln-after	fresh English	1	3/3	2/2	-	deterministic	chosen_row	[45, 55]	[66, 89]		its verdict is accepted	12	aihorde/Qwen/Qwen3.8-Flash-Next			
+hosted-quote	kiln-before	fresh English	0	-	-	-	invalid_interpretation						13	aihorde/Qwen/Qwen3.8-Flash-Next			Predicate subject or test is absent as whole words in the source quote
+hosted-quote	ticket-after	fresh English	1	3/3	2/2	-	deterministic	chosen_row	[62, 73]	[84, 102]		its status is open	12	aihorde/Qwen/Qwen3.8-Flash-Next			
+hosted-quote	ticket-before	fresh English	0	-	-	-	invalid_interpretation						13	aihorde/Qwen/Qwen3.8-Flash-Next			Predicate subject or test is absent as whole words in the source quote
+luna-quote	auction-after	fresh English	1	3/3	2/2	-	deterministic	chosen_row	[62, 73]	[82, 104]		its status is eligible	1	gpt-6-luna	15899	162	
+luna-quote	auction-before	fresh English	1	3/3	2/2	-	deterministic	input_row	[62, 82]	[67, 82]		marked eligible	1	gpt-6-luna	15893	158	
+luna-quote	device-after	fresh English	1	3/3	2/2	-	deterministic	chosen_row	[49, 51]	[60, 88]		that last reading is below 3	1	gpt-6-luna	15893	180	
+luna-quote	device-before	fresh English	1	3/3	2/2	-	deterministic	input_row	[23, 47]	[32, 47]		reading below 3	1	gpt-6-luna	15892	184	
+luna-quote	kiln-after	fresh English	0	-	-	-	invalid_interpretation						2	gpt-6-luna,gpt-6-luna	32693	201	"Unknown report field: ""first_position"""
+luna-quote	kiln-before	fresh English	0	-	-	-	invalid_interpretation						1	gpt-6-luna	15889	163	
+luna-quote	ticket-after	fresh English	1	3/3	2/2	-	deterministic	chosen_row	[62, 73]	[88, 102]		status is open	1	gpt-6-luna	15900	168	
+luna-quote	ticket-before	fresh English	1	3/3	2/2	-	deterministic	input_row	[26, 53]	[42, 53]		marked open	1	gpt-6-luna	15898	156	
+hosted-indexed	auction-after	fresh English	0	-	-	-	interpret_response_failed						13				
+hosted-indexed	auction-before	fresh English	0	-	-	-	interpret_response_failed						13				
+hosted-indexed	device-after	fresh English	0	-	-	-	interpret_response_failed						13				
+hosted-indexed	device-before	fresh English	0	-	-	-	interpret_response_failed						13				
+hosted-indexed	kiln-after	fresh English	0	-	-	-	interpret_response_failed						12				
+hosted-indexed	kiln-before	fresh English	0	-	-	-	interpret_response_failed						12				
+hosted-indexed	ticket-after	fresh English	0	-	-	-	interpret_response_failed						12				
+hosted-indexed	ticket-before	fresh English	0	-	-	-	interpret_response_failed						12				
+luna-indexed	auction-after	fresh English	0	2/3	2/2	-	editor_disabled						2	gpt-6-luna,gpt-6-luna	33738	204	
+luna-indexed	auction-before	fresh English	0	-	-	-	invalid_interpretation						1	gpt-6-luna	16248	222	
+luna-indexed	device-after	fresh English	0	-	-	-	invalid_interpretation						1	gpt-6-luna	16237	154	
+luna-indexed	device-before	fresh English	0	-	-	-	invalid_interpretation						1	gpt-6-luna	16231	148	
+luna-indexed	kiln-after	fresh English	0	-	-	-	clarify						1	gpt-6-luna	16231	38	Should a kiln be omitted when its first batch’s verdict is not accepted, or should the report use the first accepted batch for that kiln instead?
+luna-indexed	kiln-before	fresh English	0	-	-	-	invalid_interpretation						1	gpt-6-luna	16223	173	
+luna-indexed	ticket-after	fresh English	0	-	-	-	clarify						1	gpt-6-luna	16275	328	If the chosen row fails the condition on status, should the program use another matching row or omit the group?
+luna-indexed	ticket-before	fresh English	0	-	-	-	invalid_interpretation						2	gpt-6-luna,gpt-6-luna	33747	199	"Unknown report field: ""open_position"""
+hosted-targeted	auction-after	fresh English	0	-	-	-	invalid_interpretation						13	aihorde/Qwen/Qwen3.8-Flash-Next			Repeated evidence quote needs an occurrence at /winner
+hosted-targeted	auction-before	fresh English	0	-	-	-	invalid_interpretation						12	aihorde/Qwen/Qwen3.8-Flash-Next			Repeated evidence quote needs an occurrence at /winner
+hosted-targeted	device-after	fresh English	1	3/3	2/2	-	deterministic	chosen_row	[49, 51]	[78, 88]	[17, 19]	is below 3	12	aihorde/Qwen/Qwen3.8-Flash-Next			
+hosted-targeted	device-before	fresh English	0	-	-	-	clarify						12	aihorde/Qwen/Qwen3.8-Flash-Next			If the chosen row fails the condition on reading, should the program use another matching row or omit the group?
+hosted-targeted	kiln-after	fresh English	1	3/3	2/2	-	deterministic	chosen_row	[45, 55]	[78, 89]	[17, 18]	is accepted	12	aihorde/Qwen/Qwen3.8-Flash-Next			
+hosted-targeted	kiln-before	fresh English	1	3/3	2/2	-	deterministic	input_row	[8, 32]	[18, 26]	[5, 5]	accepted	13	aihorde/Qwen/Qwen3.8-Flash-Next			
+hosted-targeted	ticket-after	fresh English	1	3/3	2/2	-	deterministic	chosen_row	[62, 73]	[95, 102]	[19, 20]	is open	12	aihorde/Qwen/Qwen3.8-Flash-Next			
+hosted-targeted	ticket-before	fresh English	0	-	-	-	invalid_interpretation						12	aihorde/Qwen/Qwen3.8-Flash-Next			No quoted chosen-row expression identifies the subject of the predicate
+luna-targeted	auction-after	fresh English	0	-	-	-	invalid_interpretation						1	gpt-6-luna	16398	455	
+luna-targeted	auction-before	fresh English	0	-	-	-	clarify						1	gpt-6-luna	16369	161	If the chosen row fails the condition on status, should the program use another matching row or omit the group?
+luna-targeted	device-after	fresh English	1	3/3	2/2	-	deterministic	chosen_row	[49, 51]	[81, 88]	[18, 19]	below 3	1	gpt-6-luna	16358	176	
+luna-targeted	device-before	fresh English	0	-	-	-	invalid_interpretation						1	gpt-6-luna	16352	172	The selected test is outside its predicate evidence
+luna-targeted	kiln-after	fresh English	1	3/3	2/2	-	deterministic	chosen_row	[45, 55]	[70, 89]	[16, 18]	verdict is accepted	1	gpt-6-luna	16352	172	
+luna-targeted	kiln-before	fresh English	1	3/3	2/2	-	deterministic	input_row	[12, 32]	[18, 26]		accepted	1	gpt-6-luna	16344	171	
+luna-targeted	ticket-after	fresh English	1	3/3	2/2	-	deterministic	chosen_row	[62, 73]	[88, 102]	[18, 20]	status is open	1	gpt-6-luna	16396	269	
+luna-targeted	ticket-before	fresh English	0	-	-	-	clarify						1	gpt-6-luna	16386	176	If the chosen row fails the condition on status, should the program use another matching row or omit the group?
+hosted-release	auction-after	fresh English	0	-	-	-	invalid_interpretation						12	aihorde/Qwen/Qwen3.8-Flash-Next			Repeated evidence quote needs an occurrence at /winner
+hosted-release	auction-before	fresh English	0	-	-	-	invalid_interpretation						13	aihorde/Qwen/Qwen3.8-Flash-Next			Predicate subject or test is absent as whole words in the source quote
+hosted-release	device-after	fresh English	1	3/3	2/2	-	deterministic	chosen_row	[49, 51]	[78, 88]	[17, 19]	is below 3	13	aihorde/Qwen/Qwen3.8-Flash-Next			
+hosted-release	device-before	fresh English	1	3/3	2/2	-	deterministic	input_row	[27, 47]	[40, 47]		below 3	12	aihorde/Qwen/Qwen3.8-Flash-Next			
+hosted-release	kiln-after	fresh English	1	3/3	2/2	-	deterministic	chosen_row	[45, 55]	[78, 89]	[17, 18]	is accepted	12	aihorde/Qwen/Qwen3.8-Flash-Next			
+hosted-release	kiln-before	fresh English	1	3/3	2/2	-	deterministic	input_row	[8, 32]	[18, 26]	[5, 5]	accepted	13	aihorde/Qwen/Qwen3.8-Flash-Next			
+hosted-release	ticket-after	fresh English	1	3/3	2/2	-	deterministic	chosen_row	[62, 73]	[84, 102]		its status is open	12	aihorde/Qwen/Qwen3.8-Flash-Next			
+hosted-release	ticket-before	fresh English	0	-	-	-	invalid_interpretation						12	aihorde/Qwen/Qwen3.8-Flash-Next			Predicate subject or test is absent as whole words in the source quote
+luna-release	auction-after	fresh English	1	3/3	2/2	-	deterministic	chosen_row	[62, 73]	[86, 104]	[19, 21]	status is eligible	1	gpt-6-luna	16396	159	
+luna-release	auction-before	fresh English	1	3/3	2/2	-	deterministic	input_row	[25, 82]	[67, 82]	[14, 15]	marked eligible	1	gpt-6-luna	16367	163	
+luna-release	device-after	fresh English	1	3/3	2/2	-	deterministic	chosen_row	[49, 51]	[81, 88]	[18, 19]	below 3	1	gpt-6-luna	16356	176	
+luna-release	device-before	fresh English	0	-	-	-	clarify						1	gpt-6-luna	16350	186	If the chosen row fails the condition on reading, should the program use another matching row or omit the group?
+luna-release	kiln-after	fresh English	1	3/3	2/2	-	deterministic	chosen_row	[45, 55]	[70, 89]	[16, 18]	verdict is accepted	1	gpt-6-luna	16350	176	
+luna-release	kiln-before	fresh English	1	3/3	2/2	-	deterministic	input_row	[12, 32]	[18, 26]	[5, 5]	accepted	1	gpt-6-luna	16342	160	
+luna-release	ticket-after	fresh English	1	3/3	2/2	-	deterministic	chosen_row	[62, 73]	[88, 102]	[18, 20]	status is open	1	gpt-6-luna	16394	170	
+luna-release	ticket-before	fresh English	0	-	-	-	clarify						1	gpt-6-luna	16384	279	If the chosen row fails the condition on status, should the program use another matching row or omit the group?
+hosted-wire	auction-after	fresh English	0	-	-	-	invalid_interpretation						12	aihorde/Qwen/Qwen3.8-Flash-Next			Repeated evidence quote needs an occurrence at /winner
+hosted-wire	auction-before	fresh English	1	3/3	2/2	-	deterministic	input_row	[62, 82]	[67, 82]	[14, 15]	marked eligible	12	aihorde/Qwen/Qwen3.8-Flash-Next			
+hosted-wire	device-after	fresh English	1	3/3	2/2	-	deterministic	chosen_row	[49, 51]	[78, 88]	[17, 19]	is below 3	12	aihorde/Qwen/Qwen3.8-Flash-Next			
+hosted-wire	device-before	fresh English	1	3/3	2/2	-	deterministic	input_row	[23, 47]	[40, 47]		below 3	12	aihorde/Qwen/Qwen3.8-Flash-Next			
+hosted-wire	kiln-after	fresh English	1	3/3	2/2	-	deterministic	chosen_row	[45, 55]	[66, 89]	[15, 18]	its verdict is accepted	12	aihorde/Qwen/Qwen3.8-Flash-Next			
+hosted-wire	kiln-before	fresh English	1	3/3	2/2	-	deterministic	input_row	[8, 32]	[18, 26]	[5, 5]	accepted	13	aihorde/Qwen/Qwen3.8-Flash-Next			
+hosted-wire	ticket-after	fresh English	1	3/3	2/2	-	deterministic	chosen_row	[62, 73]	[84, 102]	[17, 20]	its status is open	12	aihorde/Qwen/Qwen3.8-Flash-Next			
+hosted-wire	ticket-before	fresh English	1	3/3	2/2	-	deterministic	input_row	[22, 53]	[42, 53]	[9, 10]	marked open	12	aihorde/Qwen/Qwen3.8-Flash-Next			
+luna-wire	auction-after	fresh English	1	3/3	2/2	-	deterministic	chosen_row	[62, 73]	[86, 104]	[19, 21]	status is eligible	1	gpt-6-luna	16396	159	
+luna-wire	auction-before	fresh English	1	3/3	2/2	-	deterministic	input_row	[41, 82]	[74, 82]	[15, 15]	eligible	1	gpt-6-luna	16367	173	
+luna-wire	device-after	fresh English	1	3/3	2/2	-	deterministic	chosen_row	[49, 51]	[81, 88]	[18, 19]	below 3	1	gpt-6-luna	16356	176	
+luna-wire	device-before	fresh English	0	-	-	-	interpret_response_failed						1		16350	349	invalid_json_object
+luna-wire	kiln-after	fresh English	1	3/3	2/2	-	deterministic	chosen_row	[45, 55]	[81, 89]	[18, 18]	accepted	1	gpt-6-luna	16350	178	
+luna-wire	kiln-before	fresh English	1	3/3	2/2	-	deterministic	input_row	[12, 32]	[18, 32]	[5, 6]	accepted batch	1	gpt-6-luna	16342	167	
+luna-wire	ticket-after	fresh English	1	3/3	2/2	-	deterministic	chosen_row	[62, 73]	[88, 102]	[18, 20]	status is open	1	gpt-6-luna	16394	338	
+luna-wire	ticket-before	fresh English	0	-	-	-	clarify						1	gpt-6-luna	16384	175	If the chosen row fails the condition on status, should the program use another matching row or omit the group?
+supplied	auction-after	supplied or replay	1	3/3	2/2	0/2	deterministic	chosen_row	[62, 73]	[86, 104]	[19, 21]	status is eligible	0				
+supplied	auction-before	supplied or replay	1	3/3	2/2	0/2	deterministic	input_row	[41, 82]	[67, 82]	[14, 15]	marked eligible	0				
+supplied	device-after	supplied or replay	1	3/3	2/2	0/2	deterministic	chosen_row	[49, 51]	[81, 88]	[18, 19]	below 3	0				
+supplied	device-before	supplied or replay	1	3/3	2/2	0/2	deterministic	input_row	[27, 47]	[40, 47]	[9, 10]	below 3	0				
+supplied	kiln-after	supplied or replay	1	3/3	2/2	0/2	deterministic	chosen_row	[45, 55]	[70, 89]	[16, 18]	verdict is accepted	0				
+supplied	kiln-before	supplied or replay	1	3/3	2/2	0/2	deterministic	input_row	[12, 32]	[18, 26]	[5, 5]	accepted	0				
+supplied	ticket-after	supplied or replay	1	3/3	2/2	0/2	deterministic	chosen_row	[62, 73]	[88, 102]	[18, 20]	status is open	0				
+supplied	ticket-before	supplied or replay	1	3/3	2/2	0/2	deterministic	input_row	[26, 53]	[42, 53]	[9, 10]	marked open	0				
+swapped	auction-after	supplied or replay	0	-	-	-	clarify						0				If the chosen row fails the condition on status, should the program use another matching row or omit the group?
+swapped	auction-before	supplied or replay	0	-	-	-	clarify						0				If the chosen row fails the condition on status, should the program use another matching row or omit the group?
+swapped	device-after	supplied or replay	0	-	-	-	clarify						0				If the chosen row fails the condition on reading, should the program use another matching row or omit the group?
+swapped	device-before	supplied or replay	0	-	-	-	clarify						0				If the chosen row fails the condition on reading, should the program use another matching row or omit the group?
+swapped	ticket-after	supplied or replay	0	-	-	-	clarify						0				If the chosen row fails the condition on status, should the program use another matching row or omit the group?
+swapped	ticket-before	supplied or replay	0	-	-	-	clarify						0				If the chosen row fails the condition on status, should the program use another matching row or omit the group?
+archived-change	ticket-before	supplied or replay	1	3/3	2/2	0/2	deterministic	input_row	[26, 53]	[42, 53]	[9, 10]	marked open	0				
+release-swaps	auction-after	supplied or replay	0	-	-	-	clarify						0				If the chosen row fails the condition on status, should the program use another matching row or omit the group?
+release-swaps	auction-before	supplied or replay	0	-	-	-	clarify						0				If the chosen row fails the condition on status, should the program use another matching row or omit the group?
+release-swaps	device-after	supplied or replay	0	-	-	-	clarify						0				If the chosen row fails the condition on reading, should the program use another matching row or omit the group?
+release-swaps	device-before	supplied or replay	0	-	-	-	clarify						0				If the chosen row fails the condition on reading, should the program use another matching row or omit the group?
+release-swaps	ticket-after	supplied or replay	0	-	-	-	clarify						0				If the chosen row fails the condition on status, should the program use another matching row or omit the group?
+release-swaps	ticket-before	supplied or replay	0	-	-	-	clarify						0				If the chosen row fails the condition on status, should the program use another matching row or omit the group?
+same-hosted-targeted	ticket-before	supplied or replay	1	3/3	2/2	0/2	deterministic	input_row	[22, 53]	[42, 53]	[9, 10]	marked open	0				
+same-hosted-release	ticket-before	supplied or replay	1	3/3	2/2	0/2	deterministic	input_row	[22, 53]	[42, 53]	[9, 10]	marked open	0				
+release-controls	auction-after	supplied or replay	1	3/3	2/2	0/2	deterministic	chosen_row	[62, 73]	[86, 104]	[19, 21]	status is eligible	0				
+release-controls	auction-before	supplied or replay	1	3/3	2/2	0/2	deterministic	input_row	[41, 82]	[67, 82]	[14, 15]	marked eligible	0				
+release-controls	device-after	supplied or replay	1	3/3	2/2	0/2	deterministic	chosen_row	[49, 51]	[81, 88]	[18, 19]	below 3	0				
+release-controls	device-before	supplied or replay	1	3/3	2/2	0/2	deterministic	input_row	[27, 47]	[40, 47]	[9, 10]	below 3	0				
+release-controls	kiln-after	supplied or replay	1	3/3	2/2	0/2	deterministic	chosen_row	[45, 55]	[70, 89]	[16, 18]	verdict is accepted	0				
+release-controls	kiln-before	supplied or replay	1	3/3	2/2	0/2	deterministic	input_row	[12, 32]	[18, 26]	[5, 5]	accepted	0				
+release-controls	ticket-after	supplied or replay	1	3/3	2/2	0/2	deterministic	chosen_row	[62, 73]	[88, 102]	[18, 20]	status is open	0				
+release-controls	ticket-before	supplied or replay	1	3/3	2/2	0/2	deterministic	input_row	[26, 53]	[42, 53]	[9, 10]	marked open	0				
+historical	H001	fresh English	0	-	-	-	clarify						13	aihorde/Qwen/Qwen3.8-Flash-Next			If the chosen row fails the condition on integer on-hand quantity, should the program use another matching row or omit the group?
+historical	H004	fresh English	0	-	-	-	clarify						13	aihorde/Qwen/Qwen3.8-Flash-Next			Which declared integer field determines the winning row?
+historical	H054	fresh English	1	3/3	2/2	-	deterministic						13	aihorde/Qwen/Qwen3.8-Flash-Next			
+historical-quote	H001	fresh English	0	-	-	-	interpret_response_failed						13				
+historical-quote	H004	fresh English	1	3/3	2/2	-	deterministic						13	aihorde/Qwen/Qwen3.8-Flash-Next			
+historical-quote	H054	fresh English	1	3/3	2/2	-	deterministic						13	aihorde/Qwen/Qwen3.8-Flash-Next			

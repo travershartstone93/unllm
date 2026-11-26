@@ -1,5 +1,7 @@
-// Requirements contain no provider names or call order. Only trusted bundle
-// metadata supplies C++ types, functions, and headers.
+// Only trusted bundle metadata supplies C++ types, functions, and headers.
+#include "group_report.h"
+#include "report_goal.h"
+#include "source_words.h"
 #include "provider_plan.h"
 #include <algorithm>
 #include <charconv>
@@ -117,7 +119,7 @@ std::string value_type(const Json &schema, const std::string &port) {
 Json plan_role(const Json &schema, const std::set<std::string> &available,
                const std::set<std::string> &preferred, const Json &requirements,
                const Json &role, const std::string &mime, std::size_t slot,
-               NativeEngine &engine) {
+               NativeEngine &engine, const std::string &request) {
   auto residual = requirements["uncovered"].clone();
   if (!residual.is_array())
     throw Unsupported("Expected uncovered requirements");
@@ -125,7 +127,28 @@ Json plan_role(const Json &schema, const std::set<std::string> &available,
     if (!item.is_string() || item.text().empty())
       throw Unsupported("Invalid uncovered requirement");
   auto sequence = requirements["operations"];
-  if (sequence.null()) {
+  BoundReport bound;
+  Json verified_rows;
+  if (requirements.contains("goal")) {
+    try {
+      fields_only(requirements, {"goal", "runtime", "uncovered"});
+      bound = bind_report_goal(requirements["goal"], mime, required_text(role, "output_type"),
+                               request, schema, available);
+      sequence = bound.operations;
+    } catch (const Unsupported &error) {
+      throw InvalidParameter(error.what());
+    }
+  } else if (requirements.contains("report")) {
+    try {
+      fields_only(requirements, {"report", "runtime", "uncovered", "operations"});
+      if (!sequence.null() && !(sequence.is_array() && !sequence.size()))
+        throw Unsupported("A report cannot also prescribe operations");
+      sequence = plan_group_report(requirements["report"], mime,
+                                   required_text(role, "output_type"), verified_rows);
+    } catch (const Unsupported &error) {
+      throw InvalidParameter(error.what());
+    }
+  } else if (sequence.null()) {
     sequence = Json::array();
     sequence.push(requirements);
   } else if (requirements.contains("outcome") &&
@@ -166,6 +189,7 @@ Json plan_role(const Json &schema, const std::set<std::string> &available,
                                ", received " + params[key].dump());
       }
     }
+    bool rejected_selector = false, bound_implementation = false;
     for (auto p : schema["providers"].items()) {
       auto id = required_text(p, "id"), owner = required_text(p, "brick");
       auto from = required_text(p, "from"), to = required_text(p, "to"),
@@ -176,17 +200,27 @@ Json plan_role(const Json &schema, const std::set<std::string> &available,
         continue;
       if (behavior.empty() ? i != 0 : behavior != effect)
         continue;
+      if (!behavior.empty() && i == 0 && !bound.reader_id.empty() && id != bound.reader_id)
+        continue;
       bool eligible = true;
       for (auto &[key, v] : p["when"].members())
         if (!args.contains(key) || args.at(key) != v.text())
           eligible = false;
       if (!eligible)
         continue;
+      if (p["row_source"].is_object() &&
+          !reader_accepts_fields(p["row_source"], params["fields"].text())) {
+        rejected_selector = true;
+        continue;
+      }
+      if (!behavior.empty()) bound_implementation = true;
       if (sequence.size() > 1 && !behavior.empty())
         id = "op_" + std::to_string(i) + "_" + id;
       catalog.push_back({id, from, to, behavior, preferred.contains(owner), i});
       descriptors.emplace(id, Binding{p, args});
     }
+    if (rejected_selector && !bound_implementation)
+      throw InvalidParameter("Unsupported selector for " + effect + ": " + params["fields"].dump());
   }
   auto plan = checked_port_plan(catalog, input, output, effects, engine,
                                 after_ms(15000));
@@ -261,19 +295,35 @@ Json plan_role(const Json &schema, const std::set<std::string> &available,
       "status",
       Json::string(holes.size() || residual.size() ? "partial" : "complete"));
   result.set("plan", plan);
+  if (requirements.contains("goal"))
+    result.set("grounding", bound.trace);
+  if (!verified_rows.null())
+    result.set("verified_row_expression", verified_rows);
+  if (requirements.contains("report") || requirements.contains("goal"))
+    result.set("planned_operations", sequence);
   return result;
 }
 } // namespace
 int main(int argc, char **argv) try {
-  if (argc != 9 && argc != 10)
+  if (argc == 3 && std::string_view(argv[1]) == "source-words") {
+    const auto request = read_file(argv[2]);
+    std::cout << SourceWords(request).table().dump() << '\n';
+    return 0;
+  }
+  if (argc == 5 && std::string_view(argv[1]) == "check-projection") {
+    std::cout << check_projection(load(argv[2]), load(argv[3]), load(argv[4])).dump() << '\n';
+    return 0;
+  }
+  if (argc < 9 || argc > 11)
     throw std::runtime_error(
         "Usage: brick-provider-plan ROOT WORKER CONTRACTS COMPONENTS PICKS "
-        "SPEC ROUTE REQUIREMENTS [RUNTIME]");
+        "SPEC ROUTE REQUIREMENTS [RUNTIME [ENGLISH_REQUEST]]");
   NativeEngine engine(argv[1], argv[2]);
   auto schema = load(argv[3]), components = load(argv[4]),
        selected = load(argv[5]);
   auto spec = load(argv[6]), route = load(argv[7]), requests = load(argv[8]);
-  auto runtime = argc == 10 ? load(argv[9]) : Json::object();
+  auto runtime = argc >= 10 ? load(argv[9]) : Json::object();
+  auto request = argc == 11 ? read_file(argv[10]) : std::string{};
   std::set<std::string> available, preferred;
   for (auto c : components.items())
     available.insert(required_text(c, "id"));
@@ -281,7 +331,7 @@ int main(int argc, char **argv) try {
     preferred.insert(required_text(c, "id"));
   auto result = Json::object(), providers = Json::array(),
        gaps = Json::object();
-  auto issues = Json::object();
+  auto issues = Json::object(), clarifications = Json::object(), goal_gaps = Json::object();
   auto roles = spec["roles"];
   for (std::size_t i = 0; i < roles.size(); ++i) {
     auto role = roles.at(i), row = route["rows"].at(i);
@@ -315,18 +365,27 @@ int main(int argc, char **argv) try {
       }
       requirement.set("uncovered", residual);
       auto provider = plan_role(schema, available, preferred, requirement, role,
-                                required_text(spec, "input_type"), i, engine);
+                                required_text(spec, "input_type"), i, engine, request);
       provider.set("runtime", recognized);
       providers.push(provider);
+    } catch (const Ambiguous &e) {
+      if (!requests[id].contains("goal")) throw;
+      clarifications.set(id, Json::string(e.what()));
+    } catch (const GoalGap &e) {
+      goal_gaps.set(id, Json::string(e.what()));
+      gaps.set(id, Json::string(e.what()));
     } catch (const InvalidParameter &e) {
       issues.set(id, Json::string(e.what()));
       gaps.set(id, Json::string(e.what()));
     } catch (const Unsupported &e) {
       gaps.set(id, Json::string(e.what()));
+      if (requests[id].contains("goal")) goal_gaps.set(id, Json::string(e.what()));
     }
   }
   if (issues.size())
     result.set("interpretation_errors", issues);
+  if (clarifications.size()) result.set("clarifications", clarifications);
+  if (goal_gaps.size()) result.set("unresolved_goals", goal_gaps);
   result.set("providers", providers);
   result.set("gaps", gaps);
   std::cout << result.dump() << '\n';

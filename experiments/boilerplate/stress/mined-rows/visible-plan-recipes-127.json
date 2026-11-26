@@ -1,0 +1,1085 @@
+{
+  "H040": [
+    {
+      "arm": "designed",
+      "input_type": "application/json",
+      "roles": [
+        {
+          "output_type": "application/json",
+          "operations": [
+            [
+              "read_json_records",
+              {
+                "fields": "[\"sensor\", \"room\", \"minute\", \"temp\"]"
+              }
+            ],
+            [
+              "group_rows",
+              {
+                "group_order": "asc",
+                "keys": "0"
+              }
+            ],
+            [
+              "select_group_row",
+              {
+                "order_by": "",
+                "result_order": "group",
+                "which": "last"
+              }
+            ],
+            [
+              "group_rows",
+              {
+                "keys": "0",
+                "group_order": "asc"
+              }
+            ],
+            [
+              "aggregate_groups",
+              {
+                "measure": "sum",
+                "value_column": 3,
+                "result_order": "value_desc"
+              }
+            ],
+            [
+              "ordered_column",
+              {
+                "column": 0
+              }
+            ]
+          ]
+        }
+      ],
+      "suite": "5/5",
+      "additional_inputs": "6/6",
+      "counterexample_check": null,
+      "binary_sha256": "bfada700079afdec146cc7636810f1861a8e2a0f8fe292a70bc6d5669edbe010"
+    },
+    {
+      "arm": "prefix",
+      "input_type": "application/json",
+      "roles": [
+        {
+          "output_type": "application/json",
+          "operations": [
+            [
+              "read_json_records",
+              {
+                "fields": "[\"sensor\", \"room\", \"minute\", \"temp\"]"
+              }
+            ],
+            [
+              "group_rows",
+              {
+                "group_order": "asc",
+                "keys": "0"
+              }
+            ],
+            [
+              "select_group_row",
+              {
+                "order_by": "",
+                "result_order": "group",
+                "which": "last"
+              }
+            ],
+            [
+              "group_rows",
+              {
+                "keys": "3,0",
+                "group_order": "asc"
+              }
+            ],
+            [
+              "aggregate_groups",
+              {
+                "measure": "sum",
+                "value_column": 3,
+                "result_order": "value_desc"
+              }
+            ],
+            [
+              "ordered_column",
+              {
+                "column": 1
+              }
+            ]
+          ]
+        }
+      ],
+      "suite": "5/5",
+      "additional_inputs": "6/6",
+      "counterexample_check": null,
+      "binary_sha256": "5be62e6d90b807516903df1dc45c26a1a6c771146c6b8f2175503f4a57a793ac"
+    }
+  ],
+  "H041": [
+    {
+      "arm": "designed",
+      "input_type": "application/xml",
+      "roles": [
+        {
+          "output_type": "application/json",
+          "operations": [
+            [
+              "xml_text",
+              {
+                "xpath": "/feed/article[@state='live'][not(title=preceding-sibling::article[@state='live']/title)]/title"
+              }
+            ]
+          ]
+        }
+      ],
+      "suite": "5/5",
+      "additional_inputs": "6/6",
+      "counterexample_check": null,
+      "binary_sha256": "b616fdab3b692eb1aa84c71ef3527a68133368771589a25854394a030a814162"
+    }
+  ],
+  "H043": [
+    {
+      "arm": "designed",
+      "input_type": "application/xml",
+      "roles": [
+        {
+          "output_type": "text/plain",
+          "operations": [
+            [
+              "xml_records",
+              {
+                "records": "/feed/article[@state='live' and title=../article[@state='draft']/title]",
+                "fields": "title"
+              }
+            ],
+            [
+              "group_rows",
+              {
+                "keys": "0",
+                "group_order": "asc"
+              }
+            ],
+            [
+              "aggregate_groups",
+              {
+                "measure": "count",
+                "value_column": 0,
+                "result_order": "group"
+              }
+            ],
+            [
+              "ordered_column",
+              {
+                "column": 0
+              }
+            ]
+          ]
+        }
+      ],
+      "suite": "5/5",
+      "additional_inputs": "6/6",
+      "counterexample_check": null,
+      "binary_sha256": "f865aa245b36c143bd99bab93439e6c9317664df53966eacd6d5cd15bc8a29ff"
+    }
+  ],
+  "H045": [
+    {
+      "arm": "designed",
+      "input_type": "application/xml",
+      "roles": [
+        {
+          "output_type": "text/plain",
+          "operations": [
+            [
+              "xml_records",
+              {
+                "records": "/feed/article[@state='live']",
+                "fields": "@section,title"
+              }
+            ],
+            [
+              "group_rows",
+              {
+                "keys": "0",
+                "group_order": "asc"
+              }
+            ],
+            [
+              "select_group_row",
+              {
+                "which": "last",
+                "order_by": "",
+                "result_order": "group"
+              }
+            ],
+            [
+              "report_fields",
+              {
+                "fields": "0,1"
+              }
+            ]
+          ]
+        }
+      ],
+      "suite": "5/5",
+      "additional_inputs": "6/6",
+      "counterexample_check": null,
+      "binary_sha256": "022fb899307fcea047abe7d6000ef3e87ccd2ea008cbbfb5e0eea9c3da67266a"
+    }
+  ],
+  "H047": [
+    {
+      "arm": "designed",
+      "input_type": "application/xml",
+      "roles": [
+        {
+          "output_type": "text/plain",
+          "operations": [
+            [
+              "xml_records",
+              {
+                "records": "/feed/article[@state='live' and @section=../article[@state='draft']/@section]",
+                "fields": "@section"
+              }
+            ],
+            [
+              "group_rows",
+              {
+                "keys": "0",
+                "group_order": "asc"
+              }
+            ],
+            [
+              "aggregate_groups",
+              {
+                "measure": "count",
+                "value_column": 0,
+                "result_order": "group"
+              }
+            ],
+            [
+              "ordered_column",
+              {
+                "column": 0
+              }
+            ]
+          ]
+        },
+        {
+          "output_type": "text/plain",
+          "operations": [
+            [
+              "xml_records",
+              {
+                "records": "/feed/article[@state='draft' and not(@section=../article[@state='live']/@section)]",
+                "fields": "@section"
+              }
+            ],
+            [
+              "group_rows",
+              {
+                "keys": "0",
+                "group_order": "asc"
+              }
+            ],
+            [
+              "aggregate_groups",
+              {
+                "measure": "count",
+                "value_column": 0,
+                "result_order": "group"
+              }
+            ],
+            [
+              "ordered_column",
+              {
+                "column": 0
+              }
+            ]
+          ]
+        }
+      ],
+      "suite": "5/5",
+      "additional_inputs": "6/6",
+      "counterexample_check": null,
+      "binary_sha256": "49c031db0f803588e517ef5cc6fd824b8bbd85cf95ffd66ed14ab10779049be5"
+    }
+  ],
+  "H050": [
+    {
+      "arm": "designed",
+      "input_type": "application/xml",
+      "roles": [
+        {
+          "output_type": "application/json",
+          "operations": [
+            [
+              "xml_text",
+              {
+                "xpath": "(/feed/article[@state='live'][not(@editor=preceding-sibling::article[@state='live']/@editor)])[position() <= 3]/@editor"
+              }
+            ]
+          ]
+        }
+      ],
+      "suite": "5/5",
+      "additional_inputs": "6/6",
+      "counterexample_check": null,
+      "binary_sha256": "f15bf20f42dfc05a30c00b45504b5050d38dd52ad6313d804677d384c4d797cb"
+    }
+  ],
+  "H051": [
+    {
+      "arm": "designed",
+      "input_type": "application/zip",
+      "roles": [
+        {
+          "output_type": "application/json",
+          "operations": [
+            [
+              "zip_file_records",
+              {
+                "fields": "base"
+              }
+            ],
+            [
+              "group_rows",
+              {
+                "keys": "0",
+                "group_order": "encounter"
+              }
+            ],
+            [
+              "aggregate_groups",
+              {
+                "measure": "count",
+                "value_column": 0,
+                "result_order": "group"
+              }
+            ],
+            [
+              "ordered_column",
+              {
+                "column": 0
+              }
+            ]
+          ]
+        }
+      ],
+      "suite": "5/5",
+      "additional_inputs": "6/6",
+      "counterexample_check": null,
+      "binary_sha256": "416365e55f60bf2623bb4ca8372933aa9689e4f2c39cc00be8f7ad4ba12fbbcd"
+    },
+    {
+      "arm": "screen",
+      "input_type": "application/zip",
+      "roles": [
+        {
+          "output_type": "application/json",
+          "operations": [
+            [
+              "zip_file_records",
+              {
+                "fields": "base"
+              }
+            ],
+            [
+              "group_rows",
+              {
+                "keys": "0",
+                "group_order": "asc"
+              }
+            ],
+            [
+              "select_group_row",
+              {
+                "order_by": "",
+                "which": "first",
+                "result_order": "source_asc"
+              }
+            ],
+            [
+              "ordered_column",
+              {
+                "column": 0
+              }
+            ]
+          ]
+        }
+      ],
+      "suite": "5/5",
+      "additional_inputs": "6/6",
+      "counterexample_check": null,
+      "binary_sha256": "5fe29a9ee2e60a1ec106cc6e026f7026cdc6b988dfb81f1e741656a346722ca3"
+    }
+  ],
+  "H057": [
+    {
+      "arm": "designed",
+      "input_type": "application/zip",
+      "roles": [
+        {
+          "output_type": "text/plain",
+          "operations": [
+            [
+              "zip_file_records",
+              {
+                "fields": "path,depth"
+              }
+            ],
+            [
+              "threshold_entries",
+              {
+                "key_column": 0,
+                "value_column": 1,
+                "emit": "key",
+                "trigger": "eq",
+                "threshold": 0,
+                "reset": "gt",
+                "reset_threshold": 0
+              }
+            ]
+          ]
+        },
+        {
+          "output_type": "text/plain",
+          "operations": [
+            [
+              "zip_file_records",
+              {
+                "fields": "path,depth"
+              }
+            ],
+            [
+              "threshold_entries",
+              {
+                "key_column": 0,
+                "value_column": 1,
+                "emit": "key",
+                "trigger": "gt",
+                "threshold": 0,
+                "reset": "eq",
+                "reset_threshold": 0
+              }
+            ]
+          ]
+        }
+      ],
+      "suite": "5/5",
+      "additional_inputs": "0/6",
+      "counterexample_check": false,
+      "binary_sha256": "f0fcf41a5242d6760f52fee3f92836e01099fab30e8227ea00e9405b6f0805bb"
+    }
+  ],
+  "H072": [
+    {
+      "arm": "designed",
+      "input_type": "text/uri-list",
+      "roles": [
+        {
+          "output_type": "application/json",
+          "operations": [
+            [
+              "uri_records",
+              {
+                "fields": "original,scheme"
+              }
+            ],
+            [
+              "first_matching_field",
+              {
+                "keys": "0",
+                "order_by": "encounter",
+                "condition": "1:text:eq",
+                "value": "https",
+                "field": 0,
+                "frame": "whole"
+              }
+            ],
+            [
+              "ordered_column",
+              {
+                "column": 3
+              }
+            ],
+            [
+              "nonempty_lines",
+              {}
+            ],
+            [
+              "unique_lines",
+              {}
+            ],
+            [
+              "first_items",
+              {
+                "count": 3
+              }
+            ]
+          ]
+        }
+      ],
+      "suite": "5/5",
+      "additional_inputs": "6/6",
+      "counterexample_check": null,
+      "binary_sha256": "4cfa4eb1b6fed447f462a13a2a7e0f75ef642046e5763710b002e213ab3f05e7"
+    }
+  ],
+  "H075": [
+    {
+      "arm": "designed",
+      "input_type": "text/uri-list",
+      "roles": [
+        {
+          "output_type": "text/plain",
+          "operations": [
+            [
+              "uri_records",
+              {
+                "fields": "original,scheme"
+              }
+            ],
+            [
+              "first_matching_field",
+              {
+                "keys": "0",
+                "order_by": "encounter",
+                "condition": "1:text:eq",
+                "value": "file",
+                "field": 0,
+                "frame": "whole"
+              }
+            ],
+            [
+              "ordered_column",
+              {
+                "column": 3
+              }
+            ],
+            [
+              "nonempty_lines",
+              {}
+            ]
+          ]
+        },
+        {
+          "output_type": "text/plain",
+          "operations": [
+            [
+              "uri_records",
+              {
+                "fields": "original,scheme"
+              }
+            ],
+            [
+              "first_matching_field",
+              {
+                "keys": "0",
+                "order_by": "encounter",
+                "condition": "1:text:eq",
+                "value": "https",
+                "field": 0,
+                "frame": "whole"
+              }
+            ],
+            [
+              "ordered_column",
+              {
+                "column": 3
+              }
+            ],
+            [
+              "nonempty_lines",
+              {}
+            ]
+          ]
+        }
+      ],
+      "suite": "5/5",
+      "additional_inputs": "6/6",
+      "counterexample_check": null,
+      "binary_sha256": "ed405d7aed4825519105207c2f229f85719c68c9e1914ed6cc5e4e70edf7c98c"
+    }
+  ],
+  "H076": [
+    {
+      "arm": "designed",
+      "input_type": "text/uri-list",
+      "roles": [
+        {
+          "output_type": "text/plain",
+          "operations": [
+            [
+              "uri_records",
+              {
+                "fields": "base,original"
+              }
+            ],
+            [
+              "group_rows",
+              {
+                "keys": "0",
+                "group_order": "asc"
+              }
+            ],
+            [
+              "aggregate_groups",
+              {
+                "measure": "distinct",
+                "value_column": 1,
+                "result_order": "group"
+              }
+            ],
+            [
+              "first_matching_field",
+              {
+                "keys": "0",
+                "order_by": "encounter",
+                "condition": "1:int:ge",
+                "value": "2",
+                "field": 0,
+                "frame": "whole"
+              }
+            ],
+            [
+              "ordered_column",
+              {
+                "column": 3
+              }
+            ],
+            [
+              "nonempty_lines",
+              {}
+            ]
+          ]
+        }
+      ],
+      "suite": "5/5",
+      "additional_inputs": "6/6",
+      "counterexample_check": true,
+      "binary_sha256": "e296cb3fc312ec38d99d3241084996cb09022fda633217d24d9f602d9fe1e7a9"
+    }
+  ],
+  "H081": [
+    {
+      "arm": "designed",
+      "input_type": "text/tab-separated-values",
+      "roles": [
+        {
+          "output_type": "text/plain",
+          "operations": [
+            [
+              "filter_membership",
+              {
+                "column": 0,
+                "mode": "exclude",
+                "pool": "column",
+                "values": "1"
+              }
+            ],
+            [
+              "group_rows",
+              {
+                "keys": "0",
+                "group_order": "asc"
+              }
+            ],
+            [
+              "aggregate_groups",
+              {
+                "measure": "count",
+                "value_column": 0,
+                "result_order": "group"
+              }
+            ],
+            [
+              "ordered_column",
+              {
+                "column": 0
+              }
+            ]
+          ]
+        }
+      ],
+      "suite": "5/5",
+      "additional_inputs": "6/6",
+      "counterexample_check": null,
+      "binary_sha256": "6d66905acd6a72e5d1d0cb9149eb48ef003a282882e52e68e6cd2351ab3f6d0c"
+    },
+    {
+      "arm": "prefix",
+      "input_type": "text/tab-separated-values",
+      "roles": [
+        {
+          "output_type": "text/plain",
+          "operations": [
+            [
+              "filter_membership",
+              {
+                "column": 0,
+                "mode": "exclude",
+                "pool": "column",
+                "values": "1"
+              }
+            ],
+            [
+              "group_rows",
+              {
+                "keys": "0",
+                "group_order": "asc"
+              }
+            ],
+            [
+              "select_group_row",
+              {
+                "order_by": "",
+                "which": "first",
+                "result_order": "group"
+              }
+            ],
+            [
+              "ordered_column",
+              {
+                "column": 0
+              }
+            ]
+          ]
+        }
+      ],
+      "suite": "5/5",
+      "additional_inputs": "6/6",
+      "counterexample_check": null,
+      "binary_sha256": "87f2eaadac0f7bc8ae51535200d2cf6d29044ff52ba579df96c3ef226f7bf8c0"
+    }
+  ],
+  "H082": [
+    {
+      "arm": "designed",
+      "input_type": "text/tab-separated-values",
+      "roles": [
+        {
+          "output_type": "text/plain",
+          "operations": [
+            [
+              "filter_membership",
+              {
+                "column": 1,
+                "mode": "exclude",
+                "pool": "column",
+                "values": "0"
+              }
+            ],
+            [
+              "group_rows",
+              {
+                "keys": "1",
+                "group_order": "asc"
+              }
+            ],
+            [
+              "aggregate_groups",
+              {
+                "measure": "count",
+                "value_column": 0,
+                "result_order": "group"
+              }
+            ],
+            [
+              "ordered_column",
+              {
+                "column": 0
+              }
+            ]
+          ]
+        }
+      ],
+      "suite": "5/5",
+      "additional_inputs": "6/6",
+      "counterexample_check": null,
+      "binary_sha256": "bde9905af8a0b1c645d90ef5c914c9d314b0b48f3a40c8e07dc361d02a39641b"
+    },
+    {
+      "arm": "prefix",
+      "input_type": "text/tab-separated-values",
+      "roles": [
+        {
+          "output_type": "text/plain",
+          "operations": [
+            [
+              "filter_membership",
+              {
+                "column": 1,
+                "mode": "exclude",
+                "pool": "column",
+                "values": "0"
+              }
+            ],
+            [
+              "group_rows",
+              {
+                "keys": "1",
+                "group_order": "asc"
+              }
+            ],
+            [
+              "select_group_row",
+              {
+                "order_by": "",
+                "which": "first",
+                "result_order": "group"
+              }
+            ],
+            [
+              "ordered_column",
+              {
+                "column": 1
+              }
+            ]
+          ]
+        }
+      ],
+      "suite": "5/5",
+      "additional_inputs": "6/6",
+      "counterexample_check": null,
+      "binary_sha256": "cd70de29eeed20777cc25ac63698a5c175461f31ef0efa8ee7d83e6fecd73095"
+    }
+  ],
+  "H087": [
+    {
+      "arm": "designed",
+      "input_type": "text/tab-separated-values",
+      "roles": [
+        {
+          "output_type": "text/plain",
+          "operations": [
+            [
+              "graph_witnesses",
+              {
+                "length": "closure",
+                "source": 0,
+                "target": 1
+              }
+            ],
+            [
+              "filter_records",
+              {
+                "column": 0,
+                "comparison": "eq",
+                "type": "text_field",
+                "value": "2"
+              }
+            ],
+            [
+              "group_rows",
+              {
+                "keys": "0",
+                "group_order": "asc"
+              }
+            ],
+            [
+              "aggregate_groups",
+              {
+                "measure": "count",
+                "value_column": 0,
+                "result_order": "group"
+              }
+            ],
+            [
+              "ordered_column",
+              {
+                "column": 0
+              }
+            ]
+          ]
+        }
+      ],
+      "suite": "5/5",
+      "additional_inputs": "6/6",
+      "counterexample_check": null,
+      "binary_sha256": "ffd3043c6abd0ff5a76bf3bf6fe8dd8e0a282ac673ac5ea3bf724e293fa3131a"
+    }
+  ],
+  "H088": [
+    {
+      "arm": "designed",
+      "input_type": "text/tab-separated-values",
+      "roles": [
+        {
+          "output_type": "text/plain",
+          "operations": [
+            [
+              "filter_records",
+              {
+                "column": 0,
+                "comparison": "eq",
+                "type": "text_field",
+                "value": "1"
+              }
+            ],
+            [
+              "group_rows",
+              {
+                "keys": "0",
+                "group_order": "asc"
+              }
+            ],
+            [
+              "aggregate_groups",
+              {
+                "measure": "count",
+                "value_column": 0,
+                "result_order": "group"
+              }
+            ],
+            [
+              "ordered_column",
+              {
+                "column": 0
+              }
+            ]
+          ]
+        },
+        {
+          "output_type": "text/plain",
+          "operations": [
+            [
+              "graph_witnesses",
+              {
+                "length": "2",
+                "source": 0,
+                "target": 1
+              }
+            ],
+            [
+              "filter_records",
+              {
+                "column": 0,
+                "comparison": "eq",
+                "type": "text_field",
+                "value": "2"
+              }
+            ],
+            [
+              "filter_records",
+              {
+                "column": 0,
+                "comparison": "lt",
+                "type": "text_field",
+                "value": "1"
+              }
+            ],
+            [
+              "group_rows",
+              {
+                "keys": "0,1",
+                "group_order": "asc"
+              }
+            ],
+            [
+              "select_group_row",
+              {
+                "which": "first",
+                "order_by": "",
+                "result_order": "group"
+              }
+            ],
+            [
+              "report_fields",
+              {
+                "fields": "0,1"
+              }
+            ]
+          ]
+        }
+      ],
+      "suite": "5/5",
+      "additional_inputs": "6/6",
+      "counterexample_check": null,
+      "binary_sha256": "42f754a46eb51270b3116bfafa56aa866fbbe5944c2d9e37f71d38b4598a4839"
+    }
+  ],
+  "H089": [
+    {
+      "arm": "designed",
+      "input_type": "text/tab-separated-values",
+      "roles": [
+        {
+          "output_type": "text/plain",
+          "operations": [
+            [
+              "graph_witnesses",
+              {
+                "length": "2",
+                "source": 0,
+                "target": 1
+              }
+            ],
+            [
+              "filter_records",
+              {
+                "column": 3,
+                "comparison": "eq",
+                "type": "text",
+                "value": "1"
+              }
+            ],
+            [
+              "filter_records",
+              {
+                "column": 0,
+                "comparison": "ne",
+                "type": "text_field",
+                "value": "1"
+              }
+            ],
+            [
+              "filter_records",
+              {
+                "column": 1,
+                "comparison": "ne",
+                "type": "text_field",
+                "value": "2"
+              }
+            ],
+            [
+              "filter_records",
+              {
+                "column": 0,
+                "comparison": "ne",
+                "type": "text_field",
+                "value": "2"
+              }
+            ],
+            [
+              "group_rows",
+              {
+                "keys": "0,2",
+                "group_order": "asc"
+              }
+            ],
+            [
+              "select_group_row",
+              {
+                "which": "first",
+                "order_by": "",
+                "result_order": "group"
+              }
+            ],
+            [
+              "report_fields",
+              {
+                "fields": "0,2"
+              }
+            ]
+          ]
+        }
+      ],
+      "suite": "5/5",
+      "additional_inputs": "6/6",
+      "counterexample_check": null,
+      "binary_sha256": "8027cb39d5e5a07f43f767a38f50ad0fa70148d9f953a0b7ed9a0552a7784b29"
+    }
+  ]
+}

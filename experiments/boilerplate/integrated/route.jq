@@ -5,7 +5,8 @@ def compatible($r; $input):
 [.roles[] as $r |
   $selection[0].bindings[$r.id] as $id |
   ($spec.requirements[$r.id] // $r.requirement // {}) as $requirements |
-  (if $id != null then
+  (if ($requirements | type=="object" and (has("report") or has("goal"))) then []
+   elif $id != null then
      [$id | select($adapters[0][.] | compatible($r; $spec.input_type))]
    elif ($requirements | all(.[]; . == null or . == [] or . == {})) then
      [$adapters[0] | to_entries[] | select(.value | compatible($r; $spec.input_type)) | .key]
