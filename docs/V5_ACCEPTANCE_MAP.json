@@ -411,6 +411,14 @@
       "sha256": "7eabcd70c2a4998b48c4263aa2cbf4e679874d703477aed5d824afd97efd2bf6"
     },
     {
+      "id": "t8-h1b-file-value-replay",
+      "kind": "development",
+      "path": "docs/evidence/v5-harness/t8-h1b-file-value-replay.json",
+      "store": "repo",
+      "check": "Clean replay of the complete approved file-to-string cohort, archived file readback and independent direct and ordinary probes",
+      "sha256": "5cfa511e511c290b38ba15a03e7771144da33003efeedec446b657b5846770c5"
+    },
+    {
       "id": "planning",
       "kind": "development",
       "path": "docs/evidence/v5-h2/fixed-sequences.json",
@@ -863,10 +871,11 @@
             "t8-h1b-full-inventory-baseline",
             "t8-h1b-full-inventory-dispatch",
             "t8-h1b-source-oracle-audit",
-            "t8-h1b-pending-source-review"
+            "t8-h1b-pending-source-review",
+            "t8-h1b-file-value-replay"
           ],
-          "assessment": "The replayed dispatcher staged one of 78 active rows using inherited evidence, set aside 76 and flagged one for lineage review. The shared harness independently read back all 28 pending source review records. Seventeen have historical examples and six fit one parameter-free file-to-sequence profile. The frozen registry has zero exact callable approvals or qualification routes for those 28. The XML guard remains review-only.",
-          "next": "Replay the reusable file-to-sequence qualifier on approved controls from different sources. Preserve explicit pending dispositions until exact scope and independent behavior checks support admission."
+          "assessment": "The replayed dispatcher staged one of 78 active rows using inherited evidence, set aside 76 and flagged one for lineage review. All 28 pending source reviews were read back. The reusable file-to-strings qualifier matched five approved bindings across TAR, ZIP and JSON. Clean replay and 40 independent fresh direct and ordinary checks passed. The pending bindings and integer result route still lack approval or qualification.",
+          "next": "Verify the review-bundle admission gate on the frozen cohort before execution. Preserve exact scope, require independent behavior checks and prove the numeric writer route separately."
         },
         {
           "id": "H1b.activation",

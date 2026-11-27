@@ -1,0 +1,125 @@
+{
+  "scope": "Whole pinned approved-strings control cohort, clean replay, archived file readback and independent fresh ordinary and direct probes.",
+  "artifact_manifest_relative_to_corpus": "experiments/v5-file-value-control-JDJeRZNy/SHA256SUMS",
+  "artifact_manifest_sha256": "1f45301dbad2e79ec49eddfe71a976192bbdb0dbd12774167019de9355eccfb0",
+  "miner_commit": "345c4fd4ac025a85be4e89186635e8f3d6a6ae0b",
+  "clean_rebuilt_tool_sha256": "4e31cc79fdf92e9453ee1267576ec034c84c909ebfaf0bd63cfa5186ff1dc2e6",
+  "staged_catalog_sha256": "6f61746dd99d14505eae2ad5717f27d2cde4a72e27147fcee445ae6e61d56fe6",
+  "regular_parent_sha256": "d15aee96917ff440f58f76270e3ca48575268dcfcf2bce951805c865aae3af63",
+  "direct_client_sha256": "456358231a2bac19bf6f7e6b450a6b4a438568f1e09638a171127f156fda6e38",
+  "writer_scope": {
+    "binding_id": "write_texts",
+    "contract_sha256": "bc2c3b5431f83b792b081f59538eabd2c6df6013f271f5912ab1222b7903510d",
+    "disposition": "scoped evidence reconciled",
+    "domain_sha256": "4d01bbacf25491279a70e7c7f485e0c25167e36c744d4a7f5f319f0d22146e3a",
+    "logical_id": "ba603f4b118df87818796c411abf9b85ad057208c64516b0c4d5403b1e6314c4",
+    "record_scope": {
+      "all_of": [
+        {
+          "id": "valid_utf8",
+          "value": true
+        },
+        {
+          "id": "max_bytes_inclusive",
+          "value": 2147483647
+        }
+      ],
+      "argument_index": 1,
+      "argument_type": "const std::vector<std::string>&",
+      "quantifier": "each_record"
+    }
+  },
+  "primary_miner_run": "v5-file-value-replay-XXjnoPd5",
+  "miner_repeat_run": "v5-file-value-replay-XXmcpwdq",
+  "main_clean_replay_run": "v5-file-value-replay-XXWrb0F7",
+  "replay_receipt_sha256": "ddacd626a3a2b820896450908092efc210dff5110908ac90b7596739a0e7d5bc",
+  "all_three_receipts_and_fixture_hashes_identical": true,
+  "shared_review": {
+    "bindings": 5,
+    "direct_cases": 44,
+    "ordinary_checks": 88,
+    "writer_scope_checks": 31,
+    "exact_cuts": 5,
+    "all_files_match": true,
+    "all_archived_cases_match": true
+  },
+  "archived_direct_processes_per_case": 2,
+  "archived_sibling_refusals": 2,
+  "distinct_retained_capabilities": 3,
+  "fresh_direct": {
+    "matched_direct_total": 20,
+    "matched_direct_bindings": 5,
+    "deterministic_within_case": true
+  },
+  "fresh_ordinary": {
+    "ordinary_bindings": 5,
+    "ordinary_fresh_total": 20,
+    "missing_input_passes": 10,
+    "program_hashes": [
+      {
+        "binding": "archive_files",
+        "program_sha256": "ab426dbdd697c078bb44a0cd6f1b00859c431526229f23d49aaf5f011e9bf560"
+      },
+      {
+        "binding": "archive_files_zip",
+        "program_sha256": "ab426dbdd697c078bb44a0cd6f1b00859c431526229f23d49aaf5f011e9bf560"
+      },
+      {
+        "binding": "archive_members",
+        "program_sha256": "8baac7a9f8075e43f2ec8cee05dd23621519f2bcd8a3cca6c4486d24fec83bd7"
+      },
+      {
+        "binding": "archive_members_zip",
+        "program_sha256": "8baac7a9f8075e43f2ec8cee05dd23621519f2bcd8a3cca6c4486d24fec83bd7"
+      },
+      {
+        "binding": "object_keys",
+        "program_sha256": "e40f841c0b9d555bd5fa941321eccdc93a634aa0a2f0aff3655aed2e75888013"
+      }
+    ]
+  },
+  "fresh_direct_builds_equal_to_miner": [
+    {
+      "binding": "archive_files",
+      "expected_and_observed_program_sha256": "1008ceb6b59faac02883bf7d39204bca4bddc3c4ab9eefd048c63173516e5313",
+      "matched": true
+    },
+    {
+      "binding": "archive_files_zip",
+      "expected_and_observed_program_sha256": "1008ceb6b59faac02883bf7d39204bca4bddc3c4ab9eefd048c63173516e5313",
+      "matched": true
+    },
+    {
+      "binding": "archive_members",
+      "expected_and_observed_program_sha256": "9433b3f9676eab649f18965d5f21f168063bf3dd84d409196587dff308274615",
+      "matched": true
+    },
+    {
+      "binding": "archive_members_zip",
+      "expected_and_observed_program_sha256": "9433b3f9676eab649f18965d5f21f168063bf3dd84d409196587dff308274615",
+      "matched": true
+    },
+    {
+      "binding": "object_keys",
+      "expected_and_observed_program_sha256": "dc04e4a18616bdfff52434deb9a340f5aca7d51ea67bc338d1ac1f5c16cff133",
+      "matched": true
+    }
+  ],
+  "fresh_exact_removals": 5,
+  "fresh_sibling_refusals": 2,
+  "current_qualified_file_to_integers_controls": 0,
+  "membership_receipt_sha256": "8a136891ff8a8d35f7d17228b04f2222343b69ada03cd859bd315634321860b8",
+  "native_regressions_passed": [
+    "first_party_source_language",
+    "v5_acceptance_status",
+    "v5_bounded_composition",
+    "v5_test_harness_protocol",
+    "brick_provider_composition"
+  ],
+  "clean_build_wall_seconds": 27.788,
+  "clean_replay_wall_seconds": 82.629,
+  "agent_fixture_and_review_effort": "unmeasured",
+  "new_qualifications": 0,
+  "new_admissions": 0,
+  "production_activation": false
+}
