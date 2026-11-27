@@ -291,6 +291,14 @@
       "sha256": "8db5c154b79ad02d4384675290d6191de0fbd986cc2ad20b301e0408cfee5fab"
     },
     {
+      "id": "t8-gzip-trim-baseline",
+      "kind": "development",
+      "path": "docs/evidence/v5-harness/t8-gzip-trim-baseline.json",
+      "store": "repo",
+      "check": "Pinned gzip trimming build, exact decoded-text removal and held file behavior",
+      "sha256": "f5421e03d9acc937fdad02afd389bc0ce876f4969ee4eb10fac3f1896ec55a6b"
+    },
+    {
       "id": "planning",
       "kind": "development",
       "path": "docs/evidence/v5-h2/fixed-sequences.json",
@@ -720,10 +728,11 @@
             "t8-archive-listing-baseline",
             "t8-archive-alias-qualified",
             "t8-archive-alias-projection",
-            "t8-text-trim-intake"
+            "t8-text-trim-intake",
+            "t8-gzip-trim-baseline"
           ],
-          "assessment": "The shared batch delivers the fixed lexical path, directory listing and text trimming goals. All four ZIP and TAR routes pass held checks and resolve to the same exact bindings across SQLite, Tantivy and Soufflé. Each view rejects cross-port contract substitution. Shared acquisition qualification preserves the held behavior and refuses rehashed altered observations.",
-          "next": "Freeze a compressed-text trimming task and establish the ordinary build baseline for the miner's decoded_text qualification."
+          "assessment": "The shared batch delivers the fixed lexical path, directory listing and text trimming goals. All four ZIP and TAR routes pass held checks and resolve to the same exact bindings across SQLite, Tantivy and Soufflé. The raw gzip trim build passes held checks and exact decoded_text removal leaves a single conversion gap. Shared acquisition qualification preserves the held behavior and refuses rehashed altered observations.",
+          "next": "Prepare exact qualification intake for decoded_text as a typed conversion and compare its sealed stage against the frozen gzip baseline."
         },
         {
           "id": "H1b.activation",

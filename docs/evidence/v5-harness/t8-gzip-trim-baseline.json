@@ -1,0 +1,43 @@
+{
+  "scope": "Fixed gzip-to-JSON trimming goal, ordinary raw build and exact conversion removal",
+  "artifact_manifest_relative_to_corpus": "experiments/v5-gzip-trim-baseline-HZLPvomx/SHA256SUMS",
+  "artifact_manifest_sha256": "adcdb5e31ac8668f6daf7388a9eaa1e30742106bc2c97e0aae7d573eb2d386bc",
+  "artifact_pins_verified": 179,
+  "comparison_sha256": "eeb89f995879affd2ee21cce730a4941bbd7f471e2666bbb5ddd64174a445d02",
+  "miner_preflight_checkpoint": "33f7ba9",
+  "parent_sha256": "d15aee96917ff440f58f76270e3ca48575268dcfcf2bce951805c865aae3af63",
+  "goal_sha256": "e27ebd86bd3d38445be99bf27824e90ae188f2773f05e3d38857599778561e5c",
+  "public_oracle_sha256": "803c5cc57b2eb979e8602587b75e375f606e032732e4f814d42b61738336d5a3",
+  "held_oracle_sha256": "e2ef67c6b461542a4ea509b91e65ce4c7d72074df8d8903bef5e69e8e1a057f7",
+  "planner_sha256": "123bad0734486d710b669dd7f9f2dfdb0920209f6bb57dd7ea6cbae1980427b8",
+  "raw_build": {
+    "route": ["gzip_intermediate", "decoded_text", "trim_lines", "write_texts"],
+    "emission_sha256": "c6c5e5303bcb702f7eb67bba6b0fe8d1bd01c5902ebabb8874ca32a08fe19d42",
+    "emission_identical_to_miner_preflight": true,
+    "source_sha256": "37219402f9227f5636db8d701e6f762583503b2f0b737b4f91711a2ee4784cda",
+    "program_sha256": "96ec289384559985a1b8174c1ed15f96bf21386b92eda39e20c68464aefca0cd",
+    "verdicts_sha256": "4be303e68e638cc703356b24f04afd2f16ae5537343773c6a39b20140756c30a",
+    "public_success_checks_per_program": 6,
+    "held_success_checks_per_program": 6,
+    "held_failure_checks_per_program": 6,
+    "destination_states": ["absent", "existing"],
+    "all_checked_destination_and_cleanup_conditions_passed": true,
+    "repeat_emission_program_and_verdicts_identical": true
+  },
+  "removals": {
+    "decoded_text": {
+      "status": "partial",
+      "emission_sha256": "e6512c3e0dbccb4789a20f55f07498e6f3d46afb488662ae959f3cf0aa76f80c",
+      "single_gap": {"from": "decoded_bytes", "to": "strings"},
+      "surviving_bindings": ["gzip_intermediate", "trim_lines", "write_texts"]
+    },
+    "gzip_intermediate": "no_chain",
+    "trim_lines": "no_chain"
+  },
+  "stage_admission_tested": false,
+  "runtime_generative_calls": 0,
+  "disposable_programs_released": 2,
+  "regressions": {"ctests_passed": 5},
+  "active_manifest_sha256": "e4564e3079f0b32b3379a411b170ce9af61ec80ab7938b6a974e724abd538328",
+  "production_activation": false
+}

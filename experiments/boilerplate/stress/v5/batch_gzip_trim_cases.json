@@ -1,0 +1,5 @@
+[
+  {"members": [""], "expected": []},
+  {"members": ["  North  Bay \n  \nWEST \n  North  Bay \n"], "expected": ["North  Bay", "", "WEST", "North  Bay"]},
+  {"members": [" loading ", "  queue   ", "\ncleared \n"], "expected": ["loading   queue", "cleared"]}
+]

@@ -1,0 +1,18 @@
+{
+  "input_type": "application/gzip",
+  "roles": [
+    {
+      "id": "r",
+      "content": "whole",
+      "multiple": false,
+      "output_type": "application/json",
+      "requirement": {
+        "operations": [
+          {"outcome": "original_bytes", "parameters": {}},
+          {"outcome": "trim_lines", "parameters": {}}
+        ],
+        "uncovered": []
+      }
+    }
+  ]
+}
