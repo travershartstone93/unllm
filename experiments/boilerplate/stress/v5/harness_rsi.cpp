@@ -1,4 +1,5 @@
 #include "harness_rsi.h"
+#include "harness_rsi_replay.h"
 #include <algorithm>
 #include <array>
 #include <map>
@@ -183,7 +184,7 @@ Json check_comparison(Audit &audit, const fs::path &public_root, const Pins &pub
 }
 
 Json inspect(const fs::path &source, const fs::path &corpus, const Json &registration,
-             Deadline deadline, Json &resolved) {
+             Deadline deadline, Json &resolved, RsiReplay *replay) {
   Audit audit(deadline);
   const auto baseline_pin = pin(registration["inputs"], "baseline_sha256");
   const auto baseline = Json::parse(audit.read(source, rsi_baseline, baseline_pin, 64 * 1024));
@@ -288,23 +289,34 @@ Json inspect(const fs::path &source, const fs::path &corpus, const Json &registr
   report.set("causal_replay", trace);
   report.set("patch_sha256", Json::string(diff));
   report.set("external_scaffolding", baseline["common_codex_scaffold"]);
+  if (replay) {
+    const auto wall = count(baseline["common_codex_scaffold"], "outer_isolated_limit_seconds");
+    check(wall > 0 && wall <= 210, "Invalid archived RSI arm deadline");
+    *replay = {main_root, corpus / relative_path(catalog_path), local, toolchain, wall};
+  }
   return report;
 }
 } // namespace
 
-Json audit_rsi(const Json &test, const fs::path &source, const fs::path &corpus, const fs::path &work,
-               const fs::path &package, int wall_ms, int output_bytes) {
+Json run_rsi(const Json &test, const fs::path &source, const fs::path &corpus, const fs::path &work,
+             const fs::path &package, int wall_ms, int output_bytes) {
   const auto start = Clock::now();
   auto result = Json::object(), inputs = Json::object(), artifacts = Json::object();
   std::string status = "infrastructure_error", failure = "pinned_rsi_evidence_unavailable";
   try {
     check(fs::create_directory(work), "RSI evidence audit directory already exists");
     check(package.empty() && !corpus.empty(), "RSI evidence audit requires --fixtures CORPUS_MOUNT and uses the recorded catalog");
-    const auto observations = inspect(source, fs::canonical(corpus), test, start + std::chrono::milliseconds(wall_ms), inputs);
+    const bool live = test["runner"].text() == "main.rsi_replay";
+    const auto deadline = start + std::chrono::milliseconds(wall_ms);
+    RsiReplay replay;
+    auto observations = inspect(source, fs::canonical(corpus), test, deadline, inputs, live ? &replay : nullptr);
+    if (live)
+      observations = replay_rsi(replay, test["inputs"], observations, source, work, deadline, output_bytes, inputs, artifacts);
     const auto bytes = canonical(observations);
     if (bytes.size() > static_cast<std::size_t>(output_bytes)) throw ResourceLimit("RSI audit output exceeds its budget");
-    save(work / "audit.json", bytes);
-    artifacts.set("audit.json", Json::string(sha256(bytes)));
+    const auto report = live ? "replay.json" : "audit.json";
+    save(work / report, bytes);
+    artifacts.set(report, Json::string(sha256(bytes)));
     result.set("observations", observations);
     status = "pass_verified";
     failure.clear();
@@ -315,6 +327,10 @@ Json audit_rsi(const Json &test, const fs::path &source, const fs::path &corpus,
   } catch (const ResourceLimit &error) {
     status = "budget_exhausted";
     failure = "read_or_output_budget";
+    result.set("diagnostic", Json::string(error.what()));
+  } catch (const RsiReplayMismatch &error) {
+    status = "verification_failure";
+    failure = "public_rsi_replay_mismatch";
     result.set("diagnostic", Json::string(error.what()));
   } catch (const std::exception &error) {
     result.set("diagnostic", Json::string(error.what()));

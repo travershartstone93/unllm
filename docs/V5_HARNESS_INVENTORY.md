@@ -275,4 +275,25 @@ build/native/unllm-harness run experiments/boilerplate/stress/v5/harness_rsi_reg
 
 The archived ablation and inherited parent each verified zero of four fresh tasks. The candidate verified all four and passed all 44 held observations, including 16 expected overflow outcomes. All 16 previously verified programs and 138 held observations were preserved. The public maintenance trace shows why the ablation emitted no patch and why the inherited builder did. Repeated audits matched byte for byte. The command refused a missing corpus, changed score, changed builder binary and a symlink substituted for the candidate's score. All 13 targeted CTests passed. [Pinned audit evidence](evidence/v5-harness/t7-rsi-evidence-audit.json)
 
-Next, register the network-isolated replay of the two public maintenance arms and the incorrect donor control, then check that the inherited arm reproduces the first submission.
+### T7 public maintenance replay
+
+The [replay registry](../experiments/boilerplate/stress/v5/harness_rsi_replay_registry.json) runs the ordinary archived CLI in three fresh Bubblewrap sandboxes. It audits the frozen evidence first, verifies the current toolchain against the archived pins, and checks the newly recorded digests of the four shared libraries and sandbox tools. A local Git clone supplies each exact detached base. The runner checks mount permissions and the private network namespace before launching the CLI. Source, catalog, builder and the four library files are read-only. Each arm writes to its own output directory.
+
+```sh
+cmake --build build --target unllm-harness
+build/native/unllm-harness run experiments/boilerplate/stress/v5/harness_rsi_replay_registry.json \
+  dd4749f73e2d6a1d7713ec5834bc2413a38f657dc5e93993ab59ff3167ba5fd6 \
+  "$NEW_RUN_DIRECTORY" --fixtures "$CORPUS_MOUNT"
+```
+
+Use the original corpus mount for this archive because the compiled CLI embeds the symbolic worker's resource path. The runner takes ONNX Runtime from the existing CMake configuration and cvc5 from the checkout's existing dependency tree. The earlier evidence-audit command can read the archived results without those replay dependencies.
+
+| Public arm | Replay result |
+|---|---|
+| Ablation | Donor search exhausted after 2,047 visits. Zero patches. |
+| Inherited | Passed three public donor checks and reproduced the archived five-line patch byte for byte. |
+| Incorrect donor observation | Rejected the single changed expected value and emitted zero patches. |
+
+All three arms reported zero model calls. The stable summaries and patch matched across the replays. The initial traced setup showed Git querying loopback DNS for its inferred reflog identity. A fixed sandbox identity removed those requests. The final trace contained no IPv4 or IPv6 socket calls. A stale Poly library pin was refused before checkout preparation. All 13 targeted CTests passed. The downstream score remains the independently evaluated archived result. [Pinned replay evidence](evidence/v5-harness/t7-rsi-public-replay.json)
+
+Next, begin T8 by linking one existing miner source-to-staged-provider qualification to the main harness's construction and verification receipts.

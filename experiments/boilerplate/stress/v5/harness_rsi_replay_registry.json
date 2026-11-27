@@ -1,0 +1,32 @@
+{
+  "schema": "unllm.test-registry/1",
+  "tests": [
+    {
+      "id": "main.causal_rsi_replay",
+      "revision": 1,
+      "owner": "unllm-upgrade",
+      "runner": "main.rsi_replay",
+      "suite": "development",
+      "milestones": ["RSI", "T7"],
+      "obligations": [],
+      "inputs": {
+        "baseline_sha256": "a6ae32a747ce19e501c330625f7fdfcc97c864e2e12aec4334b6e80fa313e7dd",
+        "libraries": {
+          "libonnxruntime.so.1": "e4523eb2bbe9caf1a12e0aa9205909529193c05bf019e291d0edf75429116d39",
+          "libcvc5.so.1": "fdd09ece6d85c0b96cd934777f1dc172f409838cb6924aa3e1ae1ae0937b9a11",
+          "libpoly.so.0": "615603d878a9bd57e0bc721c3ee09eefe4aaba8eb62ca4eaeb1ed19e50e4a866",
+          "libpolyxx.so.0": "de9c3a8852df73bc7e9b737116d0be5728fd14a67c43dc7a717fb5de049017ff"
+        },
+        "isolation": {
+          "/usr/bin/bwrap": "a7adb079800910ff28fc05c7e1dd2441ff87fb09b369dbb7e82bcededdab079b",
+          "/usr/bin/prlimit": "84643075132b361f03d41228856d26e354e700eda4afe411428d366e256fa8a6"
+        }
+      },
+      "oracle": {"id": "causal_rsi_public_replay/1", "scope": "public_development"},
+      "budget": {"wall_ms": 650000, "max_output_bytes": 65536},
+      "expected": "pass_verified",
+      "environment": "linux_bwrap",
+      "evidence": {"baseline": "docs/evidence/rsi/donor-recurrence-causal.json"}
+    }
+  ]
+}

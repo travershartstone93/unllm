@@ -33,7 +33,7 @@ void expect_case(const ProcessResult &child, const fs::path &run,
 } // namespace
 
 int main(int argc, char **argv) try {
-  check(argc == 4, "Usage: v5-test-harness-checks HARNESS REGISTRY RSI_REGISTRY");
+  check(argc == 5, "Usage: v5-test-harness-checks HARNESS REGISTRY RSI_REGISTRY REPLAY_REGISTRY");
   const auto harness = fs::canonical(argv[1]), original = fs::canonical(argv[2]);
   const auto pin = sha256(read_file(original));
   auto pattern = (fs::canonical(fs::temp_directory_path()) / "v5-harness-check-XXXXXXXX").string();
@@ -99,6 +99,13 @@ int main(int argc, char **argv) try {
   const auto private_request = invocation(bad, sha256(injected), work / "untrusted-rsi", rsi_id);
   check(private_request.exit_code == 2 && private_request.err.find("evaluator_workspace") != std::string::npos &&
             !fs::exists(work / "untrusted-rsi"), "RSI runner accepted an evaluator workspace");
+
+  const auto replay = fs::canonical(argv[4]);
+  const std::string replay_id = "main.causal_rsi_replay";
+  const auto absent_replay = work / "absent-replay-corpus";
+  expect_case(invocation(replay, sha256(read_file(replay)), absent_replay, replay_id), absent_replay, replay_id,
+              2, -1, "infrastructure_error", "pinned_rsi_evidence_unavailable");
+  check(!fs::exists(absent_replay / replay_id / "checkouts"), "RSI replay staged a checkout before pin validation");
 
   fs::remove_all(work);
   return 0;

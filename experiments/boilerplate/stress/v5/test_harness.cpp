@@ -26,7 +26,7 @@ struct DeviceUnavailable : std::runtime_error {
 };
 
 enum class Runner { citations, prefix, history, dashboard, linux_dashboard, nvidia_dashboard, nvidia_live, language, generated_sequence,
-                    semantic_refusal, typed_wire_refusal, rsi_evidence };
+                    semantic_refusal, typed_wire_refusal, rsi_evidence, rsi_replay };
 
 struct Test {
   Json spec;
@@ -92,6 +92,20 @@ Runner parse_runner(const Json &entry) {
     (void)pin(inputs, "baseline_sha256");
     check(entry["evidence"]["baseline"].text() == rsi_baseline, "Unsupported RSI evidence baseline");
     return Runner::rsi_evidence;
+  }
+  if (name == "main.rsi_replay") {
+    expect_oracle("causal_rsi_public_replay/1");
+    fields_only(inputs, {"baseline_sha256", "libraries", "isolation"});
+    (void)pin(inputs, "baseline_sha256");
+    const auto libraries = inputs["libraries"], isolation = inputs["isolation"];
+    fields_only(libraries, {"libonnxruntime.so.1", "libcvc5.so.1", "libpoly.so.0", "libpolyxx.so.0"});
+    for (const auto *file : {"libonnxruntime.so.1", "libcvc5.so.1", "libpoly.so.0", "libpolyxx.so.0"})
+      (void)pin(libraries, file);
+    fields_only(isolation, {"/usr/bin/bwrap", "/usr/bin/prlimit"});
+    (void)pin(isolation, "/usr/bin/bwrap");
+    (void)pin(isolation, "/usr/bin/prlimit");
+    check(entry["evidence"]["baseline"].text() == rsi_baseline, "Unsupported RSI replay baseline");
+    return Runner::rsi_replay;
   }
   if (name == "main.goal_citations") {
     expect_oracle("goal_citation_checks");
@@ -212,7 +226,7 @@ std::vector<Test> registry(const std::string &bytes) {
     (void)required_text(entry["evidence"], "baseline");
     const auto budget = entry["budget"];
     fields_only(budget, {"wall_ms", "max_output_bytes"});
-    tests.push_back({entry, id, runner, positive(budget, "wall_ms", 180000),
+    tests.push_back({entry, id, runner, positive(budget, "wall_ms", runner == Runner::rsi_replay ? 650000 : 180000),
                      positive(budget, "max_output_bytes", 2 * 1024 * 1024)});
   }
   return tests;
@@ -386,7 +400,8 @@ Args prepare(const Test &test, const fs::path &bin, const fs::path &work,
   case Runner::language:
     return {bin / "unllm-language-check", "source", source};
   case Runner::rsi_evidence:
-    throw Unsupported("RSI evidence audit does not launch a runner");
+  case Runner::rsi_replay:
+    throw Unsupported("RSI has its own archive preflight and sandbox");
   }
   throw Unsupported("Unavailable runner");
 }
@@ -801,8 +816,8 @@ Json verify_refusal(const fs::path &work, const Json &inputs, int exit_code,
 
 Json run_test(const Test &test, const fs::path &bin, const fs::path &work,
               const fs::path &selected_package, const fs::path &capture) {
-  if (test.runner == Runner::rsi_evidence)
-    return audit_rsi(test.spec, source, capture, work, selected_package, test.wall_ms, test.output_bytes);
+  if (test.runner == Runner::rsi_evidence || test.runner == Runner::rsi_replay)
+    return run_rsi(test.spec, source, capture, work, selected_package, test.wall_ms, test.output_bytes);
   const auto start = Clock::now();
   auto result = Json::object(), inputs = Json::object(), artifacts = Json::object();
   std::string status = "infrastructure_error", failure = "runner_unavailable", detail;

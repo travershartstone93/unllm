@@ -1,0 +1,108 @@
+{
+  "arm_wall_seconds": 210,
+  "arms": {
+    "ablation": {
+      "base_commit": "674e5d160d17a17cd89631bfecf7d47d8043038c",
+      "donor_held_checks_passed": null,
+      "donor_visits": 2047,
+      "exit_code": 0,
+      "isolated_network": true,
+      "patch_sha256": null,
+      "read_only_inputs": true,
+      "repair_outcome": "installed_search_did_not_solve_donor",
+      "runtime_model_calls": 0,
+      "status": "unsupported"
+    },
+    "inherited": {
+      "base_commit": "cc938dcf633efcd9091d7452a9420c4f45d253b7",
+      "donor_held_checks_passed": 3,
+      "donor_visits": 2049,
+      "exit_code": 0,
+      "isolated_network": true,
+      "patch_sha256": "d839351ab835f6cd81d79d9a91e67a6c9c98866aa906d56246e4f0eb3389a209",
+      "read_only_inputs": true,
+      "repair_outcome": "source_candidate",
+      "runtime_model_calls": 0,
+      "status": "candidate"
+    },
+    "wrong_donor": {
+      "base_commit": "cc938dcf633efcd9091d7452a9420c4f45d253b7",
+      "donor_held_checks_passed": null,
+      "donor_visits": 2049,
+      "exit_code": 0,
+      "isolated_network": true,
+      "patch_sha256": null,
+      "read_only_inputs": true,
+      "repair_outcome": "donor_validation_failed",
+      "runtime_model_calls": 0,
+      "status": "unsupported"
+    }
+  },
+  "artifact_directory_relative_to_corpus": "experiments/v5-rsi-replay-F2ICOgHS",
+  "byte_identical_final_replays": true,
+  "controls": {
+    "changed_donor_expected_values": 1,
+    "cli_launches_in_final_trace": 3,
+    "ip_socket_calls_in_final_trace": 0,
+    "ip_socket_calls_in_initial_trace": 8,
+    "previous_audit_reproduced": true,
+    "source_language_violations": 0,
+    "stale_library": {
+      "diagnostic": "RSI replay runtime changed: libpoly.so.0",
+      "exit_code": 2,
+      "passed": 0
+    },
+    "stale_library_rejected_before_checkout": true,
+    "targeted_ctest": {
+      "passed": 13,
+      "total": 13
+    }
+  },
+  "evidence_manifest_sha256": "97df4e00c4c81bfde136f37d0302bbf3bc6bfa34a5a087c4a1741974a307d507",
+  "first_submission_sha256": "d839351ab835f6cd81d79d9a91e67a6c9c98866aa906d56246e4f0eb3389a209",
+  "harness_sha256": "23e36ec46f44329ede8924df024771db41466c51512ab316a6475f7631e9e703",
+  "matched_normalized_archival_and_independent_verdicts": true,
+  "registry_sha256": "dd4749f73e2d6a1d7713ec5834bc2413a38f657dc5e93993ab59ff3167ba5fd6",
+  "replay_sha256": "f80738e9975ba64e4a37932d3930d31bfbb05a2f719b68918c6c2271b9c97965",
+  "replay_wall_ms": [
+    18787,
+    11836
+  ],
+  "scope": "Ordinary archived CLI replay on three frozen public maintenance requests.",
+  "verified_inputs": {
+    "baseline_sha256": "a6ae32a747ce19e501c330625f7fdfcc97c864e2e12aec4334b6e80fa313e7dd",
+    "builds": {
+      "ablation": {
+        "manifest_sha256": "8c29ee60ba2f12c10f610738cd2d7f12ec7e0e6da8999c1ae21316d2e8b1d83e",
+        "revision": "674e5d160d17a17cd89631bfecf7d47d8043038c",
+        "search_sha256": "3c35df82c84a655c18804b984b5dfef87a7775b3233b49eb22d76a26a4550520"
+      },
+      "candidate": {
+        "manifest_sha256": "1dbb8123c0588779d9a48a27a80c008958791408187d30e91fc3aed928aa7b20",
+        "revision": "f533ae698f7af42c63136c4ef1adea4ea0887f32",
+        "search_sha256": "3645f837967b9c8e5a99bacd680b79ab7dfbfe7a2856a87a54b4bef61669785d"
+      },
+      "inherited": {
+        "manifest_sha256": "82a94f75544bb62477aa25d904f99e4b4f828c8fca6c1649c2ee6263bd773941",
+        "revision": "cc938dcf633efcd9091d7452a9420c4f45d253b7",
+        "search_sha256": "71c27c96b0724158fa5422dafb4a873f71a99e87d41767ed66901d6ddf8c7f7d"
+      }
+    },
+    "catalog_sha256": "e4564e3079f0b32b3379a411b170ce9af61ec80ab7938b6a974e724abd538328",
+    "main_manifest_sha256": "8a338ebcd3e42efe3c472efa0c76b076b758a66c801174932a9fc7a76670f9a7",
+    "public_manifest_sha256": "5fb55f9317495098eb2cd35e3f78aabf980cc0b41e2df2d908fd3dbe8f505271",
+    "replay_toolchain": {
+      "/usr/bin/bwrap": "a7adb079800910ff28fc05c7e1dd2441ff87fb09b369dbb7e82bcededdab079b",
+      "/usr/bin/c++": "e43525244f7c819664fdbc75f7c48ac2ca61213a268f19f9b32d43da5a706073",
+      "/usr/bin/clang++": "ca0d2f7fbe94836762f36c7e73292289bc4d5e4b9b5defc320ef0856259a2855",
+      "/usr/bin/cmake": "53b7e6134f73fbff8ca043d98ac8f41c41f9668dcc1757fa45cd5be31001ce1c",
+      "/usr/bin/git": "0da72c00a915c06b9e7062e2dc999afe323223d000fef63111a94f522afd8ecf",
+      "/usr/bin/ninja": "70c1a8640f9d8908b5789579b9f25eea22c1182552f00007d652f5880861ee1a",
+      "/usr/bin/prlimit": "84643075132b361f03d41228856d26e354e700eda4afe411428d366e256fa8a6",
+      "libcvc5.so.1": "fdd09ece6d85c0b96cd934777f1dc172f409838cb6924aa3e1ae1ae0937b9a11",
+      "libonnxruntime.so.1": "e4523eb2bbe9caf1a12e0aa9205909529193c05bf019e291d0edf75429116d39",
+      "libpoly.so.0": "615603d878a9bd57e0bc721c3ee09eefe4aaba8eb62ca4eaeb1ed19e50e4a866",
+      "libpolyxx.so.0": "de9c3a8852df73bc7e9b737116d0be5728fd14a67c43dc7a717fb5de049017ff"
+    }
+  }
+}

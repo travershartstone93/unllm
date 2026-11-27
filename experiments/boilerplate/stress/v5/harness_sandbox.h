@@ -4,16 +4,20 @@
 namespace v5 {
 inline const fs::path sandbox_tool = "/usr/bin/bwrap";
 
+inline Args harness_sandbox_base() {
+  return {sandbox_tool, "--unshare-all", "--die-with-parent", "--new-session", "--clearenv",
+          "--setenv", "PATH", "/usr/bin", "--setenv", "LANG", "C.UTF-8",
+          "--setenv", "HOME", "/tmp", "--setenv", "TMPDIR", "/tmp", "--ro-bind", "/usr", "/usr",
+          "--symlink", "usr/bin", "/bin", "--symlink", "usr/lib", "/lib",
+          "--symlink", "usr/lib", "/lib64", "--proc", "/proc", "--dev", "/dev",
+          "--size", "268435456", "--tmpfs", "/tmp"};
+}
+
 inline Args harness_sandbox(const Args &command, const fs::path &source,
                             const fs::path &bin, const fs::path &work,
                             const fs::path &package, const std::vector<fs::path> &inputs = {},
                             const std::vector<fs::path> &devices = {}) {
-  Args args{sandbox_tool, "--unshare-all", "--die-with-parent", "--new-session", "--clearenv",
-            "--setenv", "PATH", "/usr/bin", "--setenv", "LANG", "C.UTF-8",
-            "--setenv", "HOME", "/tmp", "--setenv", "TMPDIR", "/tmp", "--ro-bind", "/usr", "/usr",
-            "--symlink", "usr/bin", "/bin", "--symlink", "usr/lib", "/lib",
-            "--symlink", "usr/lib", "/lib64", "--proc", "/proc", "--dev", "/dev",
-            "--size", "268435456", "--tmpfs", "/tmp"};
+  auto args = harness_sandbox_base();
   auto bind = [&](const char *flag, const fs::path &path) {
     args.insert(args.end(), {flag, path, path});
   };
