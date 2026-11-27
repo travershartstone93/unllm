@@ -253,15 +253,19 @@ Json inspect(const Json &draft, const char *approval_path) {
 
 int main(int argc, char **argv) try {
   if (argc >= 2 && std::string_view(argv[1]) == "--discover") {
-    if (argc != 7)
-      throw Unsupported("usage: v5-goal-draft --discover PACKAGE PIN QUESTIONS.json DRAFT.json SELECTION.json");
+    if (argc != 7 && argc != 9)
+      throw Unsupported("usage: v5-goal-draft --discover PACKAGE PIN QUESTIONS.json DRAFT.json SELECTION.json [LINKS.json LINK_PIN]");
     auto selection = Json::parse(read_file(argv[6], 8192));
-    auto result = experiment::discover(argv[2], argv[3], selection);
     const auto registry_bytes = read_file(argv[4], 65536);
+    const auto registry = Json::parse(registry_bytes);
     const auto draft = Json::parse(read_file(argv[5], 512 * 1024));
     // Discovery receives no control over question applicability or approval.
-    auto guidance = experiment::guide_draft(Json::parse(registry_bytes), draft, nullptr);
-    result.set("question_registry_sha256", Json::string(sha256(registry_bytes)));
+    auto guidance = experiment::guide_draft(registry, draft, nullptr);
+    auto registry_pin = sha256(registry_bytes);
+    const experiment::FeatureLinkRequest links{argc == 9 ? argv[7] : "",
+        argc == 9 ? argv[8] : "", registry_pin, registry, guidance};
+    auto result = experiment::discover(argv[2], argv[3], selection, argc == 9 ? &links : nullptr);
+    result.set("question_registry_sha256", Json::string(registry_pin));
     result.set("guidance", guidance);
     std::cout << canonical(result) << '\n';
     return 0;

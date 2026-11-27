@@ -20,7 +20,8 @@ void check_field_path(const Json &path) {
                 key.text().find('\0') == std::string::npos,
             "Invalid question field path");
   auto top = path.at(0).text();
-  require(top != "schema" && top != "program", "A question cannot change the native profile");
+  require(top != "schema" && top != "program" && top != "outcome",
+          "A question cannot change the native profile");
 }
 
 Json field_parent(Json goal, const Json &path) {
@@ -71,9 +72,9 @@ std::map<std::string, Json> descriptors(const Json &registry) {
     required_text(entry, "prompt");
     required_text(entry, "help");
     const auto profile = entry["profile"];
-    fields_only(profile, {"schema", "program"});
+    fields_only(profile, {"schema", "program", "outcome"});
     require(profile.size() == 1, "Expected one native profile selector");
-    required_text(profile, profile.contains("schema") ? "schema" : "program");
+    required_text(profile, profile.members().front().first);
     check_field_path(entry["path"]);
 
     const auto widget = required_text(entry, "widget");
@@ -97,6 +98,11 @@ std::map<std::string, Json> descriptors(const Json &registry) {
                 "Duplicate question option");
         required_text(option, "label");
       }
+    } else if (type == "text") {
+      fields_only(answer, {"type", "max_bytes"});
+      require(widget == "text" && answer["max_bytes"].is_integer() &&
+                  answer["max_bytes"].integer() > 0 && answer["max_bytes"].integer() <= 512,
+              "Expected a bounded literal text field");
     } else {
       throw Unsupported("Unsupported question answer type: " + type);
     }
@@ -139,6 +145,13 @@ Json answer_value(const Json &answer, const Json &domain) {
     require(value.is_integer() && value.integer() >= domain["minimum"].integer() &&
                 required_text(answer, "unit") == domain["unit"].text(),
             "Answer needs an in-domain integer in the displayed unit");
+    return value;
+  }
+  if (domain["type"].text() == "text") {
+    require(value.is_string() && !answer.contains("unit") &&
+                value.text().size() <= std::size_t(domain["max_bytes"].integer()),
+            "Answer needs literal text within the displayed byte limit");
+    (void)key(value.text()); // Check UTF-8 without changing the literal.
     return value;
   }
   require(value.is_string() && !answer.contains("unit"), "Answer needs a displayed option value");

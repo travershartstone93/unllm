@@ -1253,6 +1253,10 @@ On one independently frozen dialogue, all eight edits passed, all six stale-answ
 
 The read-only staged projection yielded 12 category cards and 24 memberships across 12 distinct row capabilities and one class type. Eighteen public controls passed, including duplicate-provider counts, unrelated facets, paging and mismatched stage inputs. All 15 independent selections matched their expected results and the direct guidance receipt. Both ordinary builds of the valid no-match draft passed independent execution. The custom draft kept both unsupported obligations and withheld approval. The current stage carries application label hints, so the view reports catalog-to-question links as unassessed. [Results and controls](V5_RECONCILIATION.md#h5b-provisional-category-view)
 
+### V5 H5b reviewed feature link
+
+One reviewed staged feature now points to its exact typed field and question. All 24 public C++ observations passed, including eight rejected sidecars. Twelve other provider and class identities stayed unassessed. Three literal answers kept their exact bytes, and each revised draft still withheld approval. Separate H3 inputs using two of those values reproduced the prior binaries and passed ten file checks. Nine protected CTests passed and the previous category report reproduced. The scope is discovery and guided input on one staged provider. [Results and controls](V5_RECONCILIATION.md#h5b-reviewed-feature-link)
+
 ### V5 H5 P7 maintenance routing and old-catalog rerun
 
 The ordinary CLI found the public seeded source fault, searched the pinned 84-component view and emitted the same native compiler repair twice. The first diff passed the normal build, both protected CTests, six independent runtime probes and GPT review. The buildable faulty control failed three probes. The separate rerun of the original dashboard issue reached source inspection and lookup but could not construct a behavioral patch. Both the original and the rerun scored 0/1. The active catalog still has the old pin, so H6 has no promoted pair. [Evidence and replay](V5_RECONCILIATION.md#h5-p7-maintenance-routing-and-old-catalog-rerun)

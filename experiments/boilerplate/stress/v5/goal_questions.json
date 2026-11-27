@@ -51,6 +51,17 @@
         "when": {"path": ["reduce"], "equals": "sum"},
         "otherwise": "identity"
       }
+    },
+    {
+      "id": "stream.literal_prefix.v1",
+      "version": 1,
+      "profile": {"outcome": "prefixed_lines"},
+      "path": ["parameters", "prefix"],
+      "prompt": "What exact text should matching lines start with?",
+      "help": "Case and spaces matter. An empty prefix matches every line.",
+      "widget": "text",
+      "required": true,
+      "answer": {"type": "text", "max_bytes": 512}
     }
   ]
 }

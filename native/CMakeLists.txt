@@ -610,6 +610,9 @@ add_executable(v5-goal-draft EXCLUDE_FROM_ALL "${V5_DIR}/goal_draft.cpp"
 target_include_directories(v5-goal-draft PRIVATE "${UNLLM_ROOT}/src/symbolic"
   "${UNLLM_ROOT}/experiments/boilerplate/integrated")
 target_link_libraries(v5-goal-draft PRIVATE v5-goal-citation-support ${SQLITE_TARGET} Qt6::Core)
+add_executable(v5-feature-link-checks EXCLUDE_FROM_ALL "${V5_DIR}/feature_link_checks.cpp")
+target_link_libraries(v5-feature-link-checks PRIVATE v5-transfer-support)
+add_dependencies(v5-feature-link-checks v5-goal-draft)
 
 add_library(v5-sequence-evidence STATIC EXCLUDE_FROM_ALL "${V5_DIR}/sequence_evidence.cpp")
 target_link_libraries(v5-sequence-evidence PUBLIC v5-transfer-support)

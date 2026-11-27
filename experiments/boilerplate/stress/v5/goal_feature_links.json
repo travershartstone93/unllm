@@ -1,0 +1,23 @@
+{
+  "schema": "unllm.feature-links/1",
+  "generation_sha256": "d15aee96917ff440f58f76270e3ca48575268dcfcf2bce951805c865aae3af63",
+  "question_registry_sha256": "3b32b23351d8f6eff117c05df67ec916bbf7f874cab7ff5d226c6c8262978caa",
+  "links": [
+    {
+      "provider_id": "x16",
+      "capability_id": "prefixed_lines",
+      "contract_digest": "f388d5b49e27792d3b72cbe2fe2845d789f655910e7053724923fc723ce4178d",
+      "question_id": "stream.literal_prefix.v1",
+      "descriptor_sha256": "e8fe598a825f22ed5aeec59badf72b4a1081a885431f98a4474cf7c814ff8177",
+      "path": [
+        "parameters",
+        "prefix"
+      ],
+      "parameter_type": "text",
+      "evidence": {
+        "independent": "evidence/standalone.json#prefixed_lines",
+        "integration": "evidence/integration.json#prefixed_lines"
+      }
+    }
+  ]
+}

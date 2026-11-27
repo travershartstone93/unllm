@@ -67,11 +67,15 @@ Rows read_rows(sqlite3 *db, const char *sql) {
 struct Record {
   std::string provider, kind, id, level, description, digest;
   Texts applications;
-  Json technical_path;
+  Json technical_path, parameters, qualification;
 };
 
-std::vector<Record> records(const std::filesystem::path &package,
-                            const std::string &pin) {
+struct Catalog {
+  Json files;
+  std::vector<Record> records;
+};
+
+Catalog records(const std::filesystem::path &package, const std::string &pin) {
   const auto manifest = v5::pinned_json(package / "manifest.json", pin);
   require(manifest["schema"].text() == "unllm.staged-acquisition/1" &&
               manifest["status"].text() == "local staged review" &&
@@ -105,7 +109,8 @@ std::vector<Record> records(const std::filesystem::path &package,
         expected_facets.emplace(provider, "technical_hierarchy", part);
       result.push_back({provider, row ? "row" : "class", id, level,
                         required_text(record, "description"), digest(record), std::move(labels),
-                        record["facets"]["technical_hierarchy"]});
+                        record["facets"]["technical_hierarchy"],
+                        record["interface"]["parameters"], record["qualification"]});
     }
   };
   load(read("contracts.json"), true);
@@ -128,7 +133,70 @@ std::vector<Record> records(const std::filesystem::path &package,
               expected_facets,
           "Facet projection differs from canonical records");
   std::ranges::sort(result, {}, &Record::provider);
-  return result;
+  return {files, std::move(result)};
+}
+
+using Links = std::map<std::string, Json>;
+
+Links reviewed_links(const std::filesystem::path &package, const std::string &generation,
+                     const Catalog &catalog, const FeatureLinkRequest &input) {
+  const auto doc = v5::pinned_json(input.path, input.pin);
+  fields_only(doc, {"schema", "generation_sha256", "question_registry_sha256", "links"});
+  require(doc["schema"].text() == "unllm.feature-links/1" &&
+              doc["generation_sha256"].text() == generation &&
+              doc["question_registry_sha256"].text() == input.registry_sha256,
+          "Feature links belong to a different generation or question registry");
+  const auto entries = doc["links"];
+  require(entries.is_array() && entries.size() <= catalog.records.size(),
+          "Invalid feature link inventory");
+  std::map<std::string, const Record *> by_provider;
+  for (const auto &record : catalog.records) by_provider.emplace(record.provider, &record);
+  std::map<std::string, Json> questions;
+  for (const auto &question : input.registry["questions"].items())
+    questions.emplace(required_text(question, "id"), question);
+  v5::PinnedEvidence evidence(package, catalog.files);
+  Links links;
+  for (auto link : entries.items()) {
+    fields_only(link, {"provider_id", "capability_id", "contract_digest", "question_id",
+                       "descriptor_sha256", "path", "parameter_type", "evidence"});
+    const auto provider = required_text(link, "provider_id");
+    auto found = by_provider.find(provider);
+    require(found != by_provider.end(), "Feature link has no qualified provider");
+    const auto &record = *found->second;
+    require(record.kind == "row" && link["capability_id"].text() == record.id &&
+                link["contract_digest"].text() == record.digest,
+            "Feature link differs from the exact provider contract");
+    const auto question_id = required_text(link, "question_id");
+    auto q = questions.find(question_id);
+    require(q != questions.end() && link["descriptor_sha256"].text() == digest(q->second),
+            "Feature link differs from the exact question descriptor");
+    const auto &question = q->second;
+    const auto path = link["path"];
+    const auto profile = question["profile"];
+    require(profile.size() == 1 && profile["outcome"].text() == record.id &&
+                path.is_array() && path.size() == 2 && path.at(0).text() == "parameters" &&
+                path.at(1).is_string() && canonical(path) == canonical(question["path"]) &&
+                link["parameter_type"].text() == "text" &&
+                question["answer"]["type"].text() == "text" &&
+                record.parameters[path.at(1).text()].text() == "text",
+            "Feature link is outside the reviewed role-parameter scope");
+    const auto refs = link["evidence"];
+    fields_only(refs, {"independent", "integration"});
+    for (const auto *role : {"independent", "integration"}) {
+      const auto ref = required_text(refs, role);
+      require(ref == required_text(record.qualification, role),
+              "Feature evidence differs from the provider qualification");
+      evidence.check_reference(ref);
+    }
+    const auto pending = input.guidance["question"];
+    link.set("status", Json::string("reviewed"));
+    link.set("draft_question_matches", Json::boolean(
+        input.guidance["status"].text() == "question" &&
+        pending["descriptor"]["id"].text() == question_id &&
+        pending["descriptor_sha256"].text() == link["descriptor_sha256"].text()));
+    require(links.emplace(provider, link).second, "Repeated feature link for provider");
+  }
+  return links;
 }
 
 using Feature = std::pair<std::string, std::string>;
@@ -156,7 +224,7 @@ struct Match {
   std::set<Feature> matching;
 };
 
-Json summarize(const Match &match) {
+Json summarize(const Match &match, const Links *links) {
   auto card = Json::object(), labels = Json::array(), members = Json::array();
   auto row_count = 0, class_count = 0;
   for (const auto &label : match.card.labels) labels.push(Json::string(label));
@@ -173,6 +241,11 @@ Json summarize(const Match &match) {
       item.set("qualification", Json::string(record->level));
       item.set("description", Json::string(record->description));
       item.set("technical_path", record->technical_path);
+      if (links) {
+        auto found = links->find(record->provider);
+        item.set("feature_link", found == links->end()
+                                    ? Json::parse(R"({"status":"unassessed"})") : found->second);
+      }
       evidence.push(item);
     }
     member.set("kind", Json::string(feature.first));
@@ -196,7 +269,7 @@ Json summarize(const Match &match) {
 } // namespace
 
 Json discover(const std::filesystem::path &package, const std::string &pin,
-              const Json &selection) {
+              const Json &selection, const FeatureLinkRequest *link_request) {
   fields_only(selection, {"query", "category_id", "offset", "limit"});
   const auto query_text = selection["query"].text();
   require(!selection.contains("query") ||
@@ -210,7 +283,20 @@ Json discover(const std::filesystem::path &package, const std::string &pin,
   const auto query = terms(query_text);
   const auto query_key = key(query_text);
   const bool browse = query_key.empty();
-  const auto all = records(package, pin);
+  const auto catalog = records(package, pin);
+  const auto &all = catalog.records;
+  Links links;
+  const char *link_status = "unassessed";
+  std::string link_error;
+  if (link_request) {
+    try {
+      links = reviewed_links(package, pin, catalog, *link_request);
+      if (!links.empty()) link_status = "reviewed";
+    } catch (const std::runtime_error &error) {
+      link_status = "quarantined";
+      link_error = error.what();
+    }
+  }
   std::map<std::string, Card> cards;
   std::set<Feature> subjects;
   int unclassified = 0;
@@ -262,7 +348,7 @@ Json discover(const std::filesystem::path &package, const std::string &pin,
   });
   auto page = Json::array();
   for (auto i = std::size_t(offset); i < order.size() && page.size() < std::size_t(limit); ++i)
-    page.push(summarize(*order[i]));
+    page.push(summarize(*order[i], link_request ? &links : nullptr));
   auto report = Json::object();
   report.set("schema", Json::string("unllm.provisional-category-view/1"));
   report.set("generation_sha256", Json::string(pin));
@@ -277,7 +363,11 @@ Json discover(const std::filesystem::path &package, const std::string &pin,
   report.set("categories", page);
   report.set("alternative_paths", Json::parse(R"(["custom","not_sure"])"));
   report.set("application_feasibility", Json::string("unassessed"));
-  report.set("catalog_question_links", Json::string("unassessed"));
+  report.set("catalog_question_links", Json::string(link_status));
+  if (link_request) {
+    report.set("feature_links_sha256", Json::string(link_request->pin));
+    if (!link_error.empty()) report.set("feature_links_diagnostic", Json::string(link_error));
+  }
   return report;
 }
 } // namespace unllm::native::experiment

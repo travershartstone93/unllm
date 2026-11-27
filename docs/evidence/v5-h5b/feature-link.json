@@ -1,0 +1,91 @@
+{
+  "artifacts_sha256": {
+    "assembly/receipt.json": "5c36aea8259719afe668e1f26c4e7382a692203d4dd87b024a95aa2a2ee3a232",
+    "checks/receipt.json": "31d5f94b3861fa0b7ef0edf415e19486b5ec9dabe32fe03f375c4b65ec8f85d6",
+    "feature-links.trace": "e5117c3435dadaa596a747efe9fce241c36e4f3f4c512d4a434a2a7b831cc6ac",
+    "former-overview.json": "cbd54d938932d5de389e469c3e0634bb3c58ce5c51cb049e5ec7653134db225e",
+    "regressions.log": "2bf98ca07aa4ca13b724dbe499f22419f0543aef9dda88e9001677b45a90f7c3",
+    "v5-feature-link-checks": "88cd88de3c03a5a32a321682027745ee5cc8cbc6c952a6ce2dac6e555c047045",
+    "v5-goal-draft": "57ce8ddb546440efca14bd0bc58c53a149c7db2deab136f5a3a3d9cc34ec3b51"
+  },
+  "development": {
+    "application_feasibility": "unassessed",
+    "byte_identical_browse_replay": true,
+    "corpus_activation": false,
+    "incomplete_drafts_blocked": 3,
+    "invalid_answers_rejected": 3,
+    "invalid_sidecars_quarantined": 8,
+    "literal_answers_preserved": 3,
+    "observations_passed": 24,
+    "observed_network_syscalls_in_link_check": 0,
+    "other_providers_unassessed": 12,
+    "protected_ctest_passed": 9
+  },
+  "independent": {
+    "prior_contract_evidence": "docs/evidence/v5-h1/prefix-consumer.json",
+    "reason": "evaluator unavailable",
+    "status": "unscored"
+  },
+  "inputs_sha256": {
+    "feature-links.json": "76372e65a2490ac784dd4c964ff814419ae798286f366fca3e3a075f0dec808d",
+    "goal_questions.json": "3b32b23351d8f6eff117c05df67ec916bbf7f874cab7ff5d226c6c8262978caa",
+    "h3_configuration_cases.json": "4f0c0f0afa0d7a019a13cb016a9c808675eaffba2243c560afe0c7e390df8963",
+    "prefix.draft.json": "c33cbe8004688830a4817e4ae803f4391b23a5f14e3d60729b7755896bc2e0c2",
+    "prefix.selection.json": "5c18eede0a5088805593c95a4b6eaa7413a3aeaebffdfe41c6740ba64be68484",
+    "prior/dashboard.open.json": "8f46e1f38cbbb4e87a7e8db9051c158a4d6dad2709b1c28301a22b6af7490e22"
+  },
+  "milestone": "H5b",
+  "prior_browse_relative_to_corpus": "experiments/v5-h5b-category-view-1SU7fCy5",
+  "replay": {
+    "build": [
+      "cmake",
+      "--build",
+      "build",
+      "--target",
+      "v5-feature-link-checks",
+      "v5-assembly-trial"
+    ],
+    "configuration": [
+      "build/native/v5-assembly-trial",
+      "--configuration-trial",
+      "PACKAGE",
+      "STAGE_PIN",
+      "NEW_DIR"
+    ],
+    "feature": [
+      "build/native/v5-feature-link-checks",
+      "PACKAGE",
+      "STAGE_PIN",
+      "build/native/v5-goal-draft",
+      "experiments/boilerplate/stress/v5/goal_questions.json",
+      "experiments/boilerplate/stress/v5/goal_feature_links.json",
+      "SIDECAR_PIN",
+      "RUN/prefix.draft.json",
+      "PRIOR/dashboard.open.json",
+      "experiments/boilerplate/stress/v5/h3_configuration_cases.json",
+      "NEW_DIR"
+    ],
+    "regression_names": "native_mrs|native_semantics|native_program|native_symbolic_worker|native_grounding|algorithm_ir_cpp|algorithm_search|first_party_source_language|v5_application_goal_citations"
+  },
+  "run_relative_to_corpus": "experiments/v5-h5b-feature-links-Asl2k4uL",
+  "schema": "unllm.feature-link-checkpoint/1",
+  "scope": "one detached reviewed feature link and one explicit literal-text question on the pinned staged package",
+  "separate_h3_replay": {
+    "checks_passed": 10,
+    "flow": "separate supplied typed goals, no draft export",
+    "guided_values_equal_to_h3_values": [
+      "empty",
+      "literal"
+    ],
+    "invalid_configurations_rejected": 3,
+    "matched_prior_executables": true,
+    "program_sha256": {
+      "empty": "e79b4a339631e2c16f8897e9f7ce97e6c74aecc2cbfb021ff51fe7c66ad0551e",
+      "literal": "44d826d741080282e8eb39dd34f4746eb6b85d21dea922bba25ce9f743276187"
+    },
+    "runner_sha256": "e627bf176a45b90b91e1c38d9c91b0ea2a1df8773700b28015b1bf1645c05082"
+  },
+  "source_parent": "b3a1dc7",
+  "stage_relative_to_corpus": "experiments/brick-miner/v5-queue-XXH5XMi9/stage/package",
+  "stage_sha256": "d15aee96917ff440f58f76270e3ca48575268dcfcf2bce951805c865aae3af63"
+}
