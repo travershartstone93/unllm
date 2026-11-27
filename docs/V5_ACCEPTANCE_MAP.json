@@ -355,6 +355,14 @@
       "sha256": "9538097ed7a78d3adc77c6eea968adb5bb9e1047794670406002e46b8ecad45c"
     },
     {
+      "id": "t8-h1b-cross-family-stage",
+      "kind": "development",
+      "path": "docs/evidence/v5-harness/t8-h1b-cross-family-stage.json",
+      "store": "repo",
+      "check": "Four staged JSON and prerequisite admissions with clean and restarted rebuild parity, ordinary planner delivery and protected rollback",
+      "sha256": "3e2fe46937be329cd245622fe94a2e7c86b5d6df1b93cea38b6be687ef64d016"
+    },
+    {
       "id": "planning",
       "kind": "development",
       "path": "docs/evidence/v5-h2/fixed-sequences.json",
@@ -758,9 +766,10 @@
             "t8-h1b-trim-successor",
             "t8-h1b-path-batch",
             "t8-h1b-directory-batch",
-            "t8-h1b-archive-catalog"
+            "t8-h1b-archive-catalog",
+            "t8-h1b-cross-family-stage"
           ],
-          "assessment": "All 105 active binding revisions match the ledger. The isolated archive candidate exposes 19 through compatibility lookup and four through opt-in qualified lookup. Another 54 have detached-only evidence and 28 remain pending."
+          "assessment": "All 105 active binding revisions match the ledger. The isolated cross-family candidate exposes 19 through compatibility lookup and eight through opt-in qualified lookup. Another 50 have detached-only evidence and 28 remain pending."
         },
         {
           "id": "H1b.enrichment",
@@ -797,10 +806,11 @@
             "t8-h1b-path-batch",
             "t8-h1b-directory-batch",
             "t8-h1b-archive-catalog",
-            "t8-h1b-cross-family-consumer"
+            "t8-h1b-cross-family-consumer",
+            "t8-h1b-cross-family-stage"
           ],
-          "assessment": "The eight-binding cross-family consumer rehearsal passed 17 file checks per arm and seven exact removals. The most recent miner candidate verified here is the four-binding archive view. Its clean repeat matches the independently reconstructed view, all 40 ordinary checks pass and all 108 compatibility probes match the directory predecessor.",
-          "next": "Verify the registry-driven JSON and prerequisite batch through the same exact-binding view and reconcile both views against the full ledger."
+          "assessment": "The staged JSON and prerequisite batch adds four exact bindings. All eight opt-in bindings agree across live projections after clean and restarted staging. Four programs pass 17 file checks and seven removal controls. The 40 archive checks and 108 compatibility probes match the predecessor.",
+          "next": "Verify typed XPath and input-domain evidence for the next four XML reader bindings before staging them."
         },
         {
           "id": "H1b.activation",
@@ -816,9 +826,10 @@
             "t8-h1b-trim-successor",
             "t8-h1b-path-batch",
             "t8-h1b-directory-batch",
-            "t8-h1b-archive-catalog"
+            "t8-h1b-archive-catalog",
+            "t8-h1b-cross-family-stage"
           ],
-          "assessment": "The opt-in archive candidate preserved H010 and the in-flight checksum through private rollback. All seven B63 outcomes matched the legacy baseline. The full H1b migration and production review remain open.",
+          "assessment": "The staged JSON and prerequisite candidate preserved H010 and the in-flight checksum through private rollback. All seven B63 outcomes matched the legacy baseline. The full H1b migration and production review remain open.",
           "next": "Complete the remaining enrichment and obtain reviewed approval for an exact eligible production generation."
         }
       ]
