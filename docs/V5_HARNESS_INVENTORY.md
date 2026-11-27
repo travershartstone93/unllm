@@ -602,3 +602,19 @@ The archived direct test used 1.232 CPU seconds in the dedicated worker and 1.36
 The miner verifier was rebuilt from its sealed source revision and ran inside a network-isolated sandbox with read-only package inputs. The sealed and historical packages passed, as did a formatting-only repack with fresh hashes. Each admitted control returned 13 capabilities. The sealed and formatting-only responses matched byte for byte.
 
 The verifier refused the miner's archived altered JSON result and an independently edited result from the other destination state. It also refused a direct case with its observation and expected value edited together. That copy used the miner's canonical receipt hash in the matching integration reference and kept the packaged oracle intact. Removing the required shared qualification marker produced a separate refusal. File hashes agreed with each supplied manifest before verification. All three targeted tests passed. [Independent verification evidence](evidence/v5-harness/t8-shared-evidence-refusal.json)
+
+### T8 qualified normalization replay
+
+The matched normalization overlay adds only the sealed `x30/normalize_paths` qualification to the previous two path stages. Qualified search receives the original public goal and budget. A second arm reads the byte-identical x30 stage from the miner's clean run.
+
+```sh
+cases=experiments/boilerplate/stress/v5
+pkg="$CORPUS_MOUNT/unllm/experiments/brick-miner/v5-queue-XXH5XMi9/stage/package"
+pin=d15aee96917ff440f58f76270e3ca48575268dcfcf2bce951805c865aae3af63
+LC_ALL=C build/native/v5-compose-lines search "$pkg" "$pin" \
+  "$cases/batch_path_normalization_goal.json" "$RUN/qualified" --depth 1 --budget 64 \
+  --detached "$cases/detached_path_normalization_overlay.json" \
+  --detached-sha ff5d6ff68bf1c00f9c769426494c672206cf22eadb891e0c061c80e62ec6104e --corpus "$CORPUS_MOUNT"
+```
+
+Both stages built the same program on the first attempt and passed three public and four private checks each. They reproduced the raw baseline source and executable digests. Exact removal restored the previous candidate pool and refusal. The stem and extension goals retained their previous selection, source, binary and public outputs with x30 present. All five targeted tests passed. This verifies one additional retained qualification in the shared path profile. The production pin stayed fixed. [Matched evidence](evidence/v5-harness/t8-normalization-qualified.json)

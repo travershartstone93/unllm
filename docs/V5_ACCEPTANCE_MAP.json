@@ -243,6 +243,14 @@
       "sha256": "0b43d0d6a31c00eb92737dd54592c271ca747cbf3a84f439aaa0be58e5d6237b"
     },
     {
+      "id": "t8-normalization-qualified",
+      "kind": "development",
+      "path": "docs/evidence/v5-harness/t8-normalization-qualified.json",
+      "store": "repo",
+      "check": "Qualified lexical normalization replay with held verification and exact removal",
+      "sha256": "3ad54e38a65667aae47e8836d7f5d89a1bc7d941a010264b9d9c8996235ab317"
+    },
+    {
       "id": "planning",
       "kind": "development",
       "path": "docs/evidence/v5-h2/fixed-sequences.json",
@@ -666,10 +674,11 @@
             "t8-acquired-intake",
             "t8-normalization-baseline",
             "t8-acquisition-worker-comparison",
-            "t8-shared-evidence-refusal"
+            "t8-shared-evidence-refusal",
+            "t8-normalization-qualified"
           ],
-          "assessment": "The registry-driven path batch exposed two retained transforms with consistent projections and exact removal. Shared acquisition qualification preserved the executable and held checks, and the rebuilt verifier rejected altered observations after rehashing. The new normalization stage is available for shared intake evaluation.",
-          "next": "Replay lexical normalization on the sealed qualification with the frozen public goal, private checks and exact removal."
+          "assessment": "The shared path batch now delivers the frozen lexical normalization goal alongside the prior stem and extension goals. Exact removal restores the normalization refusal. Shared acquisition qualification preserved the executable and held checks, and the rebuilt verifier rejected altered observations after rehashing.",
+          "next": "Freeze independent directory-tree checks and the ordinary planner baseline for file, directory and symbolic-link listing."
         },
         {
           "id": "H1b.activation",
