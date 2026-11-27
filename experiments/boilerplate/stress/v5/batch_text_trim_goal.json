@@ -1,0 +1,16 @@
+{
+  "version": 1,
+  "input": "strings",
+  "output": "strings",
+  "examples": [
+    {"input": [], "output": []},
+    {
+      "input": ["  west bay ", "  ", "  west bay ", "east  bay", "", " 04"],
+      "output": ["west bay", "", "west bay", "east  bay", "", "04"]
+    },
+    {
+      "input": [" lane  7  ", "ready", "  ../parts//bolt", "! ", "  "],
+      "output": ["lane  7", "ready", "../parts//bolt", "!", ""]
+    }
+  ]
+}

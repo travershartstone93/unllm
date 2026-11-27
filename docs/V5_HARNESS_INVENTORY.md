@@ -672,3 +672,23 @@ build/native/v5-binding-projection-trial "$CORPUS_MOUNT" \
 ```
 
 SQLite and Soufflé resolved the same four effect and port pairs. Tantivy returned the expected identities for archive, regular-member and ZIP queries. Each exact deletion left three identities available across all views. Joining by component alone produced four false routes. All three consumers rejected a rehashed TAR row with its ZIP sibling's contract digest. The repeat and four historical receipts matched byte for byte, and five targeted CTests passed. [Pinned projections and refusal controls](evidence/v5-harness/t8-archive-alias-projection.json)
+
+### T8 qualified text trimming
+
+The fixed goal gives qualified search three printable-ASCII examples. The file oracle is authored separately from the miner's fixtures and runs only after emission. The held checks cover edge whitespace, embedded NUL, retained non-ASCII whitespace, interior whitespace and a final record without a newline. Each available program is run with both an absent and an existing destination, including missing-input refusal checks.
+
+```sh
+cmake --build build --target v5-compose-lines
+cases=experiments/boilerplate/stress/v5
+pkg="$CORPUS_MOUNT/unllm/experiments/brick-miner/v5-queue-XXH5XMi9/stage/package"
+pin=d15aee96917ff440f58f76270e3ca48575268dcfcf2bce951805c865aae3af63
+printf '%s\n' '{"output_type":"application/json","preferred_writer":"write_texts","max_writer_attempts":1}' > "$RUN/delivery.json"
+LC_ALL=C build/native/v5-compose-lines search "$pkg" "$pin" \
+  "$cases/batch_text_trim_goal.json" "$RUN/baseline" --depth 1 --budget 64 --delivery "$RUN/delivery.json"
+LC_ALL=C build/native/v5-compose-lines search "$pkg" "$pin" \
+  "$cases/batch_text_trim_goal.json" "$RUN/qualified" --depth 1 --budget 64 --delivery "$RUN/delivery.json" \
+  --detached "$cases/detached_text_trim_overlay.json" \
+  --detached-sha bc4d7cc1395a71568d9cf765a8c8f7ac2a417d25e7e9859515ac4c1184376899 --corpus "$CORPUS_MOUNT"
+```
+
+The baseline tried six candidates and exited 2 with `no_match_within_scope`. Both copies of the stage selected `read_lines → trim_lines → write_texts` and built on the first attempt. Each passed six public executions, eight held executions and two missing-input checks. The raw planner control passed the same checks and produced identical source and executable bytes with the same library order. Removing `trim_lines` restored the baseline candidate pool and refusal. Five regression tests passed. [Pinned evidence](evidence/v5-harness/t8-text-trim-intake.json)
