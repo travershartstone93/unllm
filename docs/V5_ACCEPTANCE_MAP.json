@@ -163,6 +163,14 @@
       "sha256": "3befd97ba69634ce4cd00ea49a4b8c89b1d8a8ed899d6da96297e905d396cb20"
     },
     {
+      "id": "t8-x09-qualified-writer",
+      "kind": "development",
+      "path": "docs/evidence/v5-harness/t8-x09-qualified-writer.json",
+      "store": "repo",
+      "check": "Three x09 binding projections, ordinary file construction and exact removal controls",
+      "sha256": "4bb98730d691788f4a2dd87e441c0dc91c2a44fecb5aadb3ee6dd8be6deabdd0"
+    },
+    {
       "id": "planning",
       "kind": "development",
       "path": "docs/evidence/v5-h2/fixed-sequences.json",
@@ -576,10 +584,11 @@
             "t8-projection",
             "t8-batch",
             "t8-x09-binding-admission",
-            "t8-x09-projection-parity"
+            "t8-x09-projection-parity",
+            "t8-x09-qualified-writer"
           ],
-          "assessment": "T8 verified recovery and incremental projection parity on scoped stages. SQLite, Tantivy and Soufflé agreed on two qualified x09 identities. A component-keyed join produced two false port pairings in the control.",
-          "next": "Add the qualified x09 writer to the private binding view and verify a complete three-binding program. Continue retained and archival enrichment before candidate review."
+          "assessment": "T8 verified recovery and incremental projection parity on scoped stages. Three x09 bindings agreed across SQLite, Tantivy and Soufflé and built one verified file program with exact removal controls.",
+          "next": "Verify same-effect reversal bindings with distinct ports on x10. Continue retained and archival enrichment before candidate review."
         },
         {
           "id": "H1b.activation",
@@ -593,7 +602,7 @@
             "t8-b63-catalog-replay"
           ],
           "assessment": "The private trials preserved H010 and in-flight checksum assembly through rollback. Seven B63 cases matched across the two generations. The candidate remains isolated.",
-          "next": "Extend the private binding-level projection past two bindings, then complete enrichment and protected checks for an eligible production candidate."
+          "next": "Extend the private binding-level projection to same-effect bindings, then complete enrichment and protected checks for an eligible production candidate."
         }
       ]
     },

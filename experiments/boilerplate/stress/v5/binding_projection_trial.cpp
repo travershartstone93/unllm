@@ -69,8 +69,16 @@ void commands(sqlite3 *db, const char *sql) {
     throw std::runtime_error(sqlite3_errmsg(db));
 }
 
+struct ContractSwap {
+  std::string binding, digest;
+};
+
+std::string projected_contract(const Json &row, const ContractSwap &swap) {
+  return row["binding_id"].text() == swap.binding ? swap.digest : required_text(row, "contract_sha256");
+}
+
 void make_pack(const fs::path &pack, const fs::path &template_db, const Rows &rows,
-               const Json &descriptions, const std::string &wrong_reader_contract) {
+               const Json &descriptions, const ContractSwap &swap) {
   check(fs::create_directory(pack) && fs::copy_file(template_db, pack / "shard-000.sqlite"), "Use a fresh search pack");
   sqlite3 *handle = nullptr;
   const auto rc = sqlite3_open_v2((pack / "shard-000.sqlite").c_str(), &handle, SQLITE_OPEN_READWRITE, nullptr);
@@ -85,14 +93,12 @@ void make_pack(const fs::path &pack, const fs::path &template_db, const Rows &ro
   for (const auto &row : rows) {
     ++id;
     const auto name = required_text(row, "binding_id");
-    const auto contract = name == "read_lines" && !wrong_reader_contract.empty()
-                              ? wrong_reader_contract : required_text(row, "contract_sha256");
     auto doc = prepare(db.get(), "INSERT INTO docs(doc_id,title,url,author,license) VALUES(?,?,?,'','')");
     auto text = prepare(db.get(), "INSERT INTO passages(pid,role,text,doc_id,section,ord) VALUES(?,'body',?,?,'contract',0)");
     check(sqlite3_bind_int(doc.get(), 1, id) == SQLITE_OK && sqlite3_bind_int(text.get(), 1, id + 100) == SQLITE_OK &&
               sqlite3_bind_int(text.get(), 3, id) == SQLITE_OK, "Cannot bind search document");
     bind_text(doc, 2, name);
-    bind_text(doc, 3, target(row, contract));
+    bind_text(doc, 3, target(row, projected_contract(row, swap)));
     bind_text(text, 2, required_text(descriptions, name));
     check(sqlite3_step(doc.get()) == SQLITE_DONE && sqlite3_step(text.get()) == SQLITE_DONE,
           "Cannot write binding search document");
@@ -169,15 +175,14 @@ Json array(const Lines &lines) {
   return list;
 }
 
-Json deduce(const fs::path &work, const Rows &rows, const std::string &wrong_reader_contract) {
+Json deduce(const fs::path &work, const Rows &rows, const ContractSwap &swap) {
   check(fs::create_directory(work), "Use a fresh Soufflé directory");
   std::string binding, ports, qualification;
   Lines expected, compatible, correct_ports;
   for (const auto &row : rows) {
     binding += line(row, {"logical_id", "component_id", "binding_id"}) + "\n";
     ports += line(row, {"logical_id", "from", "to"}) + "\n";
-    const auto contract = row["binding_id"].text() == "read_lines" && !wrong_reader_contract.empty()
-                              ? wrong_reader_contract : required_text(row, "contract_sha256");
+    const auto contract = projected_contract(row, swap);
     qualification += line(row, {"logical_id", "binding_sha256"}) + "\t" + contract + "\tordinary-emission-tested\n";
     expected.insert(line(row, {"logical_id", "component_id", "binding_id", "from", "to", "binding_sha256", "contract_sha256"}));
     correct_ports.insert(line(row, {"binding_id", "from", "to"}));
@@ -241,19 +246,40 @@ int main(int argc, char **argv) try {
       sorter = contract;
   check(record_hash(reader) == proof["reader"]["contract_sha256"].text() &&
             record_hash(sorter) == proof["sorter"]["contract_sha256"].text(), "Search text came from a different contract");
-  const auto descriptions = object({{"read_lines", reader["description"]}, {"sort_lines", sorter["description"]}});
+  auto descriptions = object({{"read_lines", reader["description"]}, {"sort_lines", sorter["description"]}});
   const std::string shard_name = "packs/brickcontracts/shard-000.sqlite";
   const auto template_db = catalog / shard_name;
   check(pin(template_db) == required_text(parent["files"], shard_name), "Search shard template pin changed");
   const auto reader_id = identity(proof["reader"]), sorter_id = identity(proof["sorter"]);
-  const Rows expected{reader_id, sorter_id};
+  const bool with_writer = proof["writer"].is_object();
+  Rows expected{reader_id, sorter_id};
+  if (with_writer) {
+    const auto writer_fixture = read_file(fixtures / "binding_writer_cases.json");
+    check(sha256(writer_fixture) == proof["writer_fixture_sha256"].text(), "Writer qualification fixture changed");
+    const auto info = Json::parse(writer_fixture)["writer_stage"];
+    const auto root = corpus / required_text(info, "path");
+    const auto manifest = pinned_json(root / "manifest.json", required_text(proof, "writer_stage_sha256"));
+    check(manifest["catalog_sha256"].text() == proof["parent_sha256"].text() &&
+              manifest["binding_id"].text() == proof["writer"]["logical_id"].text(),
+          "Writer qualification is outside the reviewed generation");
+    const auto writer = pinned_json(root / "contract.json", required_text(manifest["files"], "contract.json"));
+    check(record_hash(writer) == proof["writer"]["contract_sha256"].text(), "Writer description came from another contract");
+    descriptions.set("write_lines", writer["description"]);
+    expected.push_back(identity(proof["writer"]));
+  }
   const auto queries = fixture["queries"];
-  check(queries.is_object() && queries.size() == 4, "Wrong frozen search-query set");
+  check(queries.is_object() && queries.size() == (with_writer ? 5 : 4), "Wrong frozen search-query set");
 
+  const std::vector<std::tuple<std::string, std::string, std::string>> trials{
+      {"both", "bindings.sqlite", ""}, {"without_reader", "without-read_lines.sqlite", "read_lines"},
+      {"without_sorter", "without-sort_lines.sqlite", "sort_lines"},
+      {"without_writer", "without-write_lines.sqlite", "write_lines"}};
   auto arms = Json::object();
-  for (const auto &[name, file, want] : {std::tuple{"both", "bindings.sqlite", expected},
-           {"without_reader", "without-read_lines.sqlite", Rows{sorter_id}},
-           {"without_sorter", "without-sort_lines.sqlite", Rows{reader_id}}}) {
+  for (const auto &[name, file, removed] : trials) {
+    if (!with_writer && name == "without_writer") continue;
+    Rows want;
+    for (const auto &row : expected)
+      if (row["binding_id"].text() != removed) want.push_back(row);
     const auto db_pin = required_text(fixture["inputs"], name);
     const auto rows = read_sqlite(prior / file, db_pin, want);
     const auto dir = work / name;
@@ -264,7 +290,7 @@ int main(int argc, char **argv) try {
     build_index(pack);
     const auto lexical = search_bindings(pack, shard_pin, rows, queries);
     const auto logic = deduce(dir / "logic", rows, {});
-    check(logic["legacy_false_routes"].size() == (rows.size() == 2 ? 2 : 0),
+    check(logic["legacy_false_routes"].size() == rows.size() * (rows.size() - 1),
           "Same-component join did not expose the expected false port pairings");
     arms.set(name, object({{"sqlite_sha256", Json::string(db_pin)}, {"lexical_shard_sha256", Json::string(shard_pin)},
                           {"tantivy", lexical}, {"souffle", logic}}));
@@ -272,18 +298,18 @@ int main(int argc, char **argv) try {
 
   const auto wrong = work / "swapped";
   check(fs::create_directory(wrong), "Cannot create control output");
-  const auto wrong_contract = required_text(sorter_id, "contract_sha256");
-  make_pack(wrong / "pack", template_db, expected, descriptions, wrong_contract);
+  const ContractSwap swap{with_writer ? "write_lines" : "read_lines", required_text(sorter_id, "contract_sha256")};
+  make_pack(wrong / "pack", template_db, expected, descriptions, swap);
   const auto wrong_shard = pin(wrong / "pack/shard-000.sqlite");
   check(wrong_shard != arms["both"]["lexical_shard_sha256"].text(), "Search mutation did not change shard bytes");
   build_index(wrong / "pack");
   refuse([&] { (void)search_bindings(wrong / "pack", wrong_shard, expected, queries); },
          "Tantivy result identity differs from SQLite");
-  refuse([&] { (void)deduce(wrong / "logic", expected, wrong_contract); },
+  refuse([&] { (void)deduce(wrong / "logic", expected, swap); },
          "Soufflé binding identity differs from SQLite");
   const auto active_pin = pin(corpus / "boilerplate/active/SHA256SUMS");
   check(active_pin == proof["active_sha256"].text(), "Production catalog differs from the admission baseline");
-  const auto result = object({{"schema", Json::string("unllm.private-binding-projection/1")},
+  auto result = object({{"schema", Json::string("unllm.private-binding-projection/1")},
                               {"fixture_sha256", Json::string(sha256(input))},
                               {"admission_sha256", Json::string(proof_pin)},
                               {"rules_sha256", Json::string(pin(fixtures / "binding_projection_rules.dl"))},
@@ -292,10 +318,11 @@ int main(int argc, char **argv) try {
                               {"swapped_shard_sha256", Json::string(wrong_shard)},
                               {"active_sha256", Json::string(active_pin)},
                               {"production_activation", Json::boolean(false)}});
+  if (with_writer) result.set("swapped_binding", Json::string(swap.binding));
   save(work / "receipt.json", canonical(result) + "\n");
   flush_job_path(work / "receipt.json");
   flush_job_path(work, true);
-  std::cout << "Both bindings round-tripped through SQLite, Tantivy and Soufflé\n";
+  std::cout << (with_writer ? "Three" : "Both") << " bindings round-tripped through SQLite, Tantivy and Soufflé\n";
   return 0;
 } catch (const std::exception &error) {
   std::cerr << error.what() << '\n';

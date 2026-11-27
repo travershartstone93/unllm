@@ -21,7 +21,8 @@ Json emit_requirements(const fs::path &bundle, const fs::path &bin,
                        const Json &candidates,
                        const std::string &excluded_binding = {},
                        const std::string &required_writer = {},
-                       bool integration_ir = false);
+                       bool integration_ir = false,
+                       bool use_legacy_connectors = true);
 void compile(
     const fs::path &bundle, const fs::path &dir, const Json &plan,
     const std::string &driver =

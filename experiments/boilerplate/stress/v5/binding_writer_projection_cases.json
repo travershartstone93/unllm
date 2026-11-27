@@ -1,0 +1,24 @@
+{
+  "schema": "unllm.binding-projection-cases/1",
+  "admission_run": "experiments/v5-x09-writer-evidence-gmcKtp9k-checked",
+  "admission_receipt_sha256": "a65b19e6d9b5611de128733090668aa9239555aca9f18a62d3fe4d88c0b1a9be",
+  "inputs": {
+    "both": "f252a6b8b4ed7e01471927019a0bbd332a11641692829d1a3aabc2cda2f942b4",
+    "without_reader": "65563a986ced22d87181815305a207711d2e517751d5433a6355f264417d7d2e",
+    "without_sorter": "52238a356b537579d30447949be89e7984b458c329a329237d1d89694ade4062",
+    "without_writer": "84d8b934fcf077d7bb33d91e42ae696cb6d701bd96b3725b2462cc16af6c59a3"
+  },
+  "tools": {
+    "tantivy_index": "2aa7bddfaabc8a5a26740f808b62d30eaa2d65784f26d794e26b5ea39679380a",
+    "tantivy_search": "4ff7b707889ab46f8be9f1972e18d24dce3cf924fd3e67cad0045dbc2b98dce5",
+    "souffle_launcher": "43a52ebcd2b53134455156794816dcb52b69a0405ed2abc1212a92a2b0b66d57",
+    "souffle": "e8e4d8bff0b8377d2d42ae30886121a61061ec0c8bb948f1f5129e09aecfa9a1"
+  },
+  "queries": {
+    "separated": ["read_lines"],
+    "bytewise": ["sort_lines"],
+    "named": ["write_lines"],
+    "strings": ["read_lines", "sort_lines", "write_lines"],
+    "unmatchedword": []
+  }
+}

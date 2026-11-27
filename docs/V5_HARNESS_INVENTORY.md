@@ -440,4 +440,23 @@ The trial deliberately assigned different passage and document IDs. This exposed
 
 Removing either SQLite row removed only that binding from both readers. Rebuilding the lexical shard and recomputing the Soufflé output with the sorter's contract assigned to the reader caused both consumers to reject the result. Both verified receipts matched byte for byte. The earlier admission, queue recovery, batch and clean/incremental projection observations reproduced. All 15 targeted CTests passed. These are private projections of two bindings and the production catalog kept its pin. [Pinned projection evidence](evidence/v5-harness/t8-x09-projection-parity.json)
 
-Next, add the separately qualified `write_lines` binding to the same private view and verify the complete three-binding program with exact removals.
+### T8 three qualified bindings on component x09
+
+The writer trial joins the detached `write_lines` contract to the same parent and checks its SQLite identity, source header, nine direct cases and eight ordinary integration cases. It admits `read_lines`, `sort_lines` and `write_lines` to the private view. The ordinary planner receives only the three selected rows in this run.
+
+```sh
+cmake --build build --target v5-binding-admission-trial v5-binding-projection-trial
+build/native/v5-binding-admission-trial "$CORPUS_MOUNT" \
+  experiments/boilerplate/stress/v5/binding_admission_cases.json "$NEW_RUN_DIRECTORY" \
+  experiments/boilerplate/stress/v5/binding_writer_cases.json
+build/native/v5-binding-projection-trial "$CORPUS_MOUNT" \
+  experiments/boilerplate/stress/v5/binding_writer_projection_cases.json "$NEW_PROJECTION_DIRECTORY"
+```
+
+The projection command uses the retained admission receipt and its individually pinned reduced databases. Each directory argument must be new and directly below the corpus `unllm/experiments` directory.
+
+The compiler produced the same source and executable as the earlier run with a legacy writer. All five byte fixtures passed with both absent and existing destinations. Missing input preserved both destination states. A destination directory retained its original member on writer failure. Exact removal left two sibling bindings visible in SQLite, Tantivy and Soufflé. The ordinary planner returned a file-to-records gap without the reader, no sort chain without the sorter, and a records-to-file gap without the writer. No removal produced a complete plan.
+
+The three exact contracts agreed across all projections. A component-keyed join produced six false port pairings. Both readers rejected a rebuilt projection that assigned the sorter contract to the writer. A stale writer manifest and a qualification from a different reviewed parent were refused before planning. The repeated three-binding receipts and the earlier two-binding and queue-recovery receipts matched byte for byte. All 15 targeted CTests passed. The production catalog kept its pin. [Pinned writer evidence](evidence/v5-harness/t8-x09-qualified-writer.json)
+
+Next, test the x10 reversal bindings. They share both a component and an effect, with different input and output ports for strings and nested groups.

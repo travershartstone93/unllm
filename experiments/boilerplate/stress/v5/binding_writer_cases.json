@@ -1,0 +1,7 @@
+{
+  "schema": "unllm.binding-writer-cases/1",
+  "writer_stage": {
+    "path": "experiments/brick-miner/v5-writer-XXdWY2it/stage",
+    "sha256": "0e0bfbb5626a8caffd0f5c7391b09912e21217d53cc02a0062020c4d25f07b3c"
+  }
+}

@@ -47,7 +47,8 @@ Json emit_requirements(const fs::path &bundle, const fs::path &bin,
                        const Json &candidates,
                        const std::string &excluded_binding,
                        const std::string &required_writer,
-                       bool integration_ir) {
+                       bool integration_ir,
+                       bool use_legacy_connectors) {
   const fs::path repo = UNLLM_SOURCE_DIR;
   auto goals = Json::object();
   goals.set("r", goal);
@@ -62,11 +63,12 @@ Json emit_requirements(const fs::path &bundle, const fs::path &bin,
   // A writer-specific trial keeps the upstream catalog intact.
   auto catalog = Json::parse(read_file(bundle / "providers/contracts.json"));
   auto providers = Json::array();
-  for (auto &row : catalog["providers"].items())
-    if (row["effect"].null() && row["id"].text() != excluded_binding &&
-        (required_writer.empty() || row["to"].text() != "out:" + output ||
-         row["id"].text() == required_writer))
-      providers.push(row);
+  if (use_legacy_connectors)
+    for (auto &row : catalog["providers"].items())
+      if (row["effect"].null() && row["id"].text() != excluded_binding &&
+          (required_writer.empty() || row["to"].text() != "out:" + output ||
+           row["id"].text() == required_writer))
+        providers.push(row);
   for (auto &row : candidates.items())
     providers.push(row);
   catalog.set("providers", providers);

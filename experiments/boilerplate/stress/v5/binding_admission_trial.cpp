@@ -37,6 +37,17 @@ Package open_package(const fs::path &corpus, const Json &ref) {
   return {root, pinned_json(root / "manifest.json", required_text(ref, "sha256"))};
 }
 
+void verify_qualification(const Package &stage, const std::string &parent_pin, const std::string &active_pin) {
+  check(stage.manifest["schema"].text() == "unllm.binding-qualification-stage/1" &&
+            stage.manifest["catalog_sha256"].text() == parent_pin, "Wrong reviewed stage parent");
+  check(stage.manifest["active_manifest_sha256"].text() == active_pin, "Active baseline differs from qualification");
+  for (const auto &[file, pin] : stage.manifest["files"].members()) {
+    const auto member = stage.root / file;
+    check(fs::canonical(member) == member && fs::is_regular_file(member) && file_pin(member) == pin.text(),
+          "Detached qualification artifact mismatch: " + file);
+  }
+}
+
 Json exact_row(const Json &rows, const std::string &field, const std::string &value) {
   Json result;
   for (const auto &row : rows.items()) {
@@ -137,17 +148,17 @@ bool included(const Json &steps, const char *id) {
 }
 
 Json selected_plan(const fs::path &bundle, const fs::path &bin, const fs::path &work,
-                   const Json &reader, const Json &sorter) {
+                   const Json &selected, bool qualified_writer) {
   check(fs::create_directory(work), "Use a fresh plan directory");
-  auto selected = Json::array();
-  for (const auto &row : {reader, sorter})
-    if (!row.null()) selected.push(row);
   save(work / "selected.json", canonical(selected));
   const auto goal = Json::parse(R"({"outcome":"sort_lines","parameters":{},"uncovered":[]})");
-  // Select the reader through the reviewed view. Disable the same reader in
-  // the default effect-free connector pool so removal cannot silently fall back.
+  // The three-binding trial passes every connector explicitly. The frozen
+  // two-binding trial still supplies its writer through the legacy path.
   const auto result = emit_requirements(bundle, bin, work, "text/plain", "text/plain", goal,
-                                        selected, "read_lines", "write_lines");
+                                        selected, "read_lines", "write_lines", false, !qualified_writer);
+  if (qualified_writer)
+    check(canonical(Json::parse(read_file(work / "contracts.json"))["providers"]) == canonical(selected),
+          "Planner received a connector outside the qualified projection");
   const auto plans = result["providers"];
   check(plans.is_array() && plans.size() <= 1, "Unexpected planner result");
   if (plans.size() == 1) return plans.at(0);
@@ -177,10 +188,33 @@ void check_missing_file(const fs::path &program, const fs::path &bin, const fs::
                                                  {"initial_destination_present", Json::boolean(existing)},
                                                  {"destination_preserved", Json::boolean(true)}})) + "\n");
 }
+
+void check_writer(const fs::path &program, const fs::path &bin, const fs::path &work,
+                  const fs::path &input, const std::string &expected, bool directory) {
+  fs::create_directory(work);
+  const auto output = work / "result";
+  if (directory) {
+    fs::create_directory(output);
+    save(output / "member", "sentinel\n");
+  } else {
+    save(output, "sentinel\n");
+  }
+  const auto command = harness_sandbox({program, input, output}, source, bin, work, {}, {program, input});
+  const auto result = Process(command).finish(after_ms(10000));
+  if (directory)
+    check(result.exit_code == 1 && fs::is_directory(output) && read_file(output / "member") == "sentinel\n",
+          "Writer failure changed the destination directory");
+  else
+    check(result.exit_code == 0 && read_file(output) == expected, "Writer failed to replace the existing file");
+  save(work / "verdict.json", canonical(object({{"exit_code", Json::number(result.exit_code)},
+                                                {"destination_is_directory", Json::boolean(directory)},
+                                                {"result_sha256", Json::string(file_pin(directory ? output / "member" : output))}})) + "\n");
+}
 } // namespace
 
 int main(int argc, char **argv) try {
-  check(argc == 4, "Usage: v5-binding-admission-trial CORPUS_MOUNT FIXTURE NEW_DIRECTORY");
+  check(argc == 4 || argc == 5, "Usage: v5-binding-admission-trial CORPUS_MOUNT FIXTURE NEW_DIRECTORY [WRITER_FIXTURE]");
+  const bool qualified_writer = argc == 5;
   const auto corpus = fs::canonical(argv[1]) / "unllm";
   const auto work = fs::absolute(argv[3]).lexically_normal();
   check(fs::canonical(work.parent_path()) == corpus / "experiments" && fs::create_directory(work),
@@ -193,18 +227,11 @@ int main(int argc, char **argv) try {
   const auto parent_pin = required_text(fixture["catalog"], "sha256");
   const auto bundle = parent.root / "bundle";
   verify_bundle(parent.root, parent_pin);
-  check(parent.manifest["schema"].text() == "unllm.staged-acquisition/1" &&
-            detached.manifest["schema"].text() == "unllm.binding-qualification-stage/1" &&
-            detached.manifest["catalog_sha256"].text() == parent_pin, "Wrong reviewed stage parent");
+  check(parent.manifest["schema"].text() == "unllm.staged-acquisition/1", "Expected a regular catalog");
   const auto active = corpus / "boilerplate/active";
   const auto active_target = fs::read_symlink(active);
   const auto active_pin = file_pin(active / "SHA256SUMS");
-  check(detached.manifest["active_manifest_sha256"].text() == active_pin, "Active baseline differs from qualification");
-  for (const auto &[file, pin] : detached.manifest["files"].members()) {
-    const auto member = detached.root / file;
-    check(fs::canonical(member) == member && fs::is_regular_file(member) && file_pin(member) == pin.text(),
-          "Detached qualification artifact mismatch: " + file);
-  }
+  verify_qualification(detached, parent_pin, active_pin);
   const auto rows = parent.json("bundle/providers/contracts.json")["providers"];
   const auto read_row = exact_row(rows, "id", "read_lines"), sort_row = exact_row(rows, "id", "sort_lines");
   const auto sorter = binding_record(parent, sort_row, exact_row(parent.json("contracts.json"), "provider_id", "x09"));
@@ -233,6 +260,39 @@ int main(int argc, char **argv) try {
   PinnedDatabase detached_projection(reader_db, detached.pin("bindings.sqlite"));
   check(lookup(detached_projection.get(), reader["key"], reader), "Detached reader is absent from its projection");
 
+  Json writer, raw_writer, writer_ref;
+  std::string writer_fixture_pin;
+  if (qualified_writer) {
+    const auto bytes = read_file(argv[4], 65536);
+    writer_fixture_pin = sha256(bytes);
+    const auto spec = Json::parse(bytes);
+    check(spec["schema"].text() == "unllm.binding-writer-cases/1", "Wrong writer fixture");
+    writer_ref = spec["writer_stage"];
+    const auto stage = open_package(corpus, writer_ref);
+    verify_qualification(stage, parent_pin, active_pin);
+    raw_writer = exact_row(rows, "id", "write_lines");
+    writer = binding_record(parent, raw_writer, stage.json("contract.json"));
+    const auto payload = stage.json("payload.json");
+    check(writer["effect"].null() && writer["header_sha256"].text() == sorter["header_sha256"].text() &&
+              writer["header_sha256"].text() == stage.pin("original/headers/text_ops.hpp") &&
+              writer["contract_sha256"].text() == stage.pin("contract.json") &&
+              writer["logical_id"].text() == stage.manifest["binding_id"].text() &&
+              payload["schema"].text() == "unllm.staged-binding-qualifications/1" &&
+              payload["qualified_logical_id"].text() == writer["logical_id"].text() &&
+              payload["catalog_sha256"].text() == parent_pin && payload["contract_file"].text() == "contract.json" &&
+              payload["bindings"].size() == 2 &&
+              canonical(exact_row(payload["bindings"], "logical_id", writer["logical_id"].text())) == canonical(writer) &&
+              canonical(exact_row(payload["bindings"], "logical_id", sorter["logical_id"].text())) == canonical(sorter) &&
+              stage.json("tested-programs.json")["verdict"].text() == "passed" &&
+              stage.json("standalone.json")["cases"].size() == 9 &&
+              stage.json("integration.json")["staged"]["cases"].size() == 8,
+          "Writer qualification does not match its parent row and sorter sibling");
+    PinnedDatabase proof(stage.root / "bindings.sqlite", stage.pin("bindings.sqlite"));
+    check(lookup(proof.get(), writer["key"], writer) && lookup(proof.get(), sorter["key"], sorter),
+          "Detached writer identity is absent from its projection");
+  }
+  const std::vector<std::pair<Json, Json>> bindings{{reader, read_row}, {sorter, sort_row}, {writer, raw_writer}};
+
   const auto v1 = parent.root / "contracts.sqlite";
   check(file_pin(v1) == parent.pin("contracts.sqlite"), "Parent projection differs from its manifest");
   {
@@ -245,6 +305,7 @@ int main(int argc, char **argv) try {
   {
     auto db = writable_copy(reader_db, index);
     insert_binding(db.get(), sorter);
+    if (qualified_writer) insert_binding(db.get(), writer);
   }
   const auto projection_pin = file_pin(index);
   PinnedDatabase both(index, projection_pin);
@@ -276,9 +337,10 @@ int main(int argc, char **argv) try {
 
   const auto bin = fs::canonical("/proc/self/exe").parent_path();
   const auto from_projection = [&](sqlite3 *db, const fs::path &dir) {
-    const auto read = lookup(db, reader["key"], reader) ? read_row : Json{};
-    const auto sort = lookup(db, sorter["key"], sorter) ? sort_row : Json{};
-    return selected_plan(bundle, bin, dir, read, sort);
+    auto selected = Json::array();
+    for (const auto &[record, raw] : bindings)
+      if (!record.null() && lookup(db, record["key"], record)) selected.push(raw);
+    return selected_plan(bundle, bin, dir, selected, qualified_writer);
   };
   const auto program_dir = work / "combined";
   const auto plan = from_projection(both.get(), program_dir);
@@ -287,9 +349,9 @@ int main(int argc, char **argv) try {
   for (const auto &step : steps.items()) chain.push(step["provider"]);
   check(plan["status"].text() == "complete" &&
             canonical(chain) == R"(["read_lines","sort_lines","write_lines"])" &&
-            plan["typed_gaps"].size() == 0, "Ordinary planner did not use both exact bindings");
+            plan["typed_gaps"].size() == 0, "Ordinary planner did not use the exact binding chain");
 
-  auto ablation = [&](const Json &removed, const Json &retained) {
+  auto ablation = [&](const Json &removed) {
     const auto name = required_text(removed["key"], "binding_id");
     const auto db_path = work / ("without-" + name + ".sqlite");
     {
@@ -299,8 +361,11 @@ int main(int argc, char **argv) try {
       check(sqlite3_step(erase.get()) == SQLITE_DONE && sqlite3_changes(db.get()) == 1, "Exact removal failed");
     }
     PinnedDatabase projection(db_path, file_pin(db_path));
-    check(!lookup(projection.get(), removed["key"], removed) &&
-              lookup(projection.get(), retained["key"], retained), "Removing a binding also removed its sibling");
+    for (const auto &[record, raw] : bindings)
+      if (!record.null())
+        check(lookup(projection.get(), record["key"], record) ==
+                  (record["logical_id"].text() != removed["logical_id"].text()),
+              "Exact binding removal affected a sibling");
     const auto branch = work / ("without-" + name);
     const auto result = from_projection(projection.get(), branch);
     const auto used = result["plan"]["steps"];
@@ -309,7 +374,7 @@ int main(int argc, char **argv) try {
     return object({{"status", result["status"]}, {"steps", used}, {"gaps", result["typed_gaps"]},
                    {"diagnostic", result["gap"]}});
   };
-  const auto no_reader = ablation(reader, sorter), no_sorter = ablation(sorter, reader);
+  const auto no_reader = ablation(reader), no_sorter = ablation(sorter);
   check(included(no_reader["steps"], "sort_lines") && no_reader["gaps"].size() == 1 &&
             no_reader["gaps"].at(0)["from"].text() == "in:text/plain" &&
             no_reader["gaps"].at(0)["to"].text() == "strings",
@@ -318,6 +383,14 @@ int main(int argc, char **argv) try {
             no_sorter["diagnostic"].text().find("No provider chain for requested outcomes:") == 0 &&
             no_sorter["diagnostic"].text().find("\"outcome\":\"sort_lines\"") != std::string::npos,
         "With the sorter removed the requested outcome should be unresolved");
+  Json no_writer;
+  if (qualified_writer) {
+    no_writer = ablation(writer);
+    check(included(no_writer["steps"], "read_lines") && included(no_writer["steps"], "sort_lines") &&
+              no_writer["gaps"].size() == 1 && no_writer["gaps"].at(0)["from"].text() == "strings" &&
+              no_writer["gaps"].at(0)["to"].text() == "out:text/plain",
+          "With the writer removed the reader and sorter should reach a typed sink gap");
+  }
 
   compile(bundle, program_dir, plan);
   auto observations = Json::array();
@@ -333,7 +406,10 @@ int main(int argc, char **argv) try {
     check(output == expected, "Byte fixture failed: " + probe["id"].text());
     observations.push(object({{"case", probe["id"]}, {"input_sha256", Json::string(sha256(input))},
                               {"output_sha256", Json::string(sha256(output))}}));
+    if (qualified_writer)
+      check_writer(program, bin, work / ("replace-" + std::to_string(i)), dir / "input", expected, false);
   }
+  if (qualified_writer) check_writer(program, bin, work / "output-directory", work / "probe-1/input", "", true);
   check_missing_file(program, bin, work / "missing-new", false);
   check_missing_file(program, bin, work / "missing-existing", true);
   check(fs::read_symlink(active) == active_target && file_pin(active / "SHA256SUMS") == active_pin,
@@ -354,11 +430,23 @@ int main(int argc, char **argv) try {
                          {"program_sha256", Json::string(file_pin(program))},
                          {"probes", observations}, {"missing_file_states_preserved", Json::number(2)},
                          {"production_activation", Json::boolean(false)}});
+  if (qualified_writer) {
+    receipt.set("writer", writer);
+    receipt.set("writer_stage_sha256", writer_ref["sha256"]);
+    receipt.set("writer_fixture_sha256", Json::string(writer_fixture_pin));
+    receipt.set("without_writer", no_writer);
+    receipt.set("legacy_connectors_used", Json::boolean(false));
+    receipt.set("existing_files_replaced", Json::number(probes.size()));
+    receipt.set("output_directory_preserved_on_failure", Json::boolean(true));
+  }
   save(work / "receipt.json", canonical(receipt) + "\n");
   flush_job_path(work / "receipt.json");
   flush_job_path(work, true);
   check(fs::remove(program), "Disposable trial program was not released");
-  std::cout << "Two exact x09 bindings selected; five byte checks and two file-state checks passed\n";
+  if (qualified_writer)
+    std::cout << "Three exact x09 bindings selected; thirteen byte and file-state checks passed\n";
+  else
+    std::cout << "Two exact x09 bindings selected; five byte checks and two file-state checks passed\n";
   return 0;
 } catch (const std::exception &error) {
   std::cerr << error.what() << '\n';
