@@ -1,0 +1,24 @@
+{
+  "schema": "unllm.test-registry/1",
+  "tests": [
+    {
+      "id": "main.offscreen_dashboard",
+      "revision": 1,
+      "owner": "unllm-upgrade",
+      "runner": "main.offscreen_dashboard",
+      "suite": "development",
+      "milestones": ["H4", "T5"],
+      "obligations": [],
+      "inputs": {
+        "goal_sha256": "78331b192a384b3b8583917c4b4b90b4f74272bb4c27837f2d1ac85a6b103dcf",
+        "oracle_sha256": "003ecc0ad720a2769ae89e20c37b253de843653e7977ae43751a0efa68083e13",
+        "fontconfig_sha256": "a028d1cdce272c6adaa41060339fe38bbef98515fc5c50435be736edddd95eab"
+      },
+      "oracle": {"id": "simulated_dashboard_traces", "scope": "public_development"},
+      "budget": {"wall_ms": 180000, "max_output_bytes": 1048576},
+      "expected": "pass_verified",
+      "environment": "linux_bwrap",
+      "evidence": {"baseline": "docs/evidence/v5-h4/qt-dashboard.json"}
+    }
+  ]
+}

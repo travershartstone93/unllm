@@ -17,7 +17,7 @@ struct InputError : std::runtime_error {
   using std::runtime_error::runtime_error;
 };
 
-enum class Runner { citations, prefix, history, language, generated_sequence, semantic_refusal, typed_wire_refusal };
+enum class Runner { citations, prefix, history, dashboard, language, generated_sequence, semantic_refusal, typed_wire_refusal };
 
 struct Test {
   Json spec;
@@ -104,6 +104,14 @@ Runner parse_runner(const Json &entry) {
     (void)pin(inputs, "goals_sha256");
     (void)pin(inputs, "oracle_sha256");
     return Runner::history;
+  }
+  if (name == "main.offscreen_dashboard") {
+    expect_oracle("simulated_dashboard_traces");
+    fields_only(inputs, {"goal_sha256", "oracle_sha256", "fontconfig_sha256"});
+    (void)pin(inputs, "goal_sha256");
+    (void)pin(inputs, "oracle_sha256");
+    (void)pin(inputs, "fontconfig_sha256");
+    return Runner::dashboard;
   }
   if (name == "main.language") {
     expect_oracle("python_host_source_gate");
@@ -240,6 +248,11 @@ Args prepare(const Test &test, const fs::path &bin, const fs::path &work,
     verify_file(inputs, "oracle_sha256", fixtures / "monitor/oracle.json", pins);
     verify_file(inputs, "goals_sha256", fixtures / "monitor/goals.json", pins);
     return {bin / "v5-monitor-trial", pin(pins, "oracle_sha256"), work / "trial"};
+  case Runner::dashboard:
+    verify_file(inputs, "goal_sha256", fixtures / "monitor/dashboard-goal.json", pins);
+    verify_file(inputs, "oracle_sha256", fixtures / "monitor/dashboard-oracle.json", pins);
+    verify_file(inputs, "fontconfig_sha256", fixtures / "monitor/offscreen-fonts.conf", pins);
+    return {bin / "v5-dashboard-trial", pin(pins, "oracle_sha256"), work / "trial"};
   case Runner::language:
     return {bin / "unllm-language-check", "source", source};
   }
@@ -338,6 +351,78 @@ Json select_changes(const std::string &base, const std::vector<Test> &tests,
   return report;
 }
 
+Json verify_dashboard(const fs::path &work, const Json &inputs, const Json &result, Json &artifacts) {
+  check(result["schema"].text() == "unllm.simulated-dashboard-trial/1" &&
+            result["goal_sha256"].text() == inputs["goal_sha256"].text() &&
+            result["oracle_sha256"].text() == inputs["oracle_sha256"].text(),
+        "Incomplete or stale dashboard receipt");
+  const auto goal = Json::parse(read_file(fixtures / "monitor/dashboard-goal.json"));
+  const auto oracle = Json::parse(read_file(fixtures / "monitor/dashboard-oracle.json"));
+  const auto cases = oracle["cases"], checks = result["checks"], mutants = result["mutants"];
+  check(cases.is_array() && cases.size() == 2 && checks.is_object() && checks.size() == cases.size() &&
+            mutants.is_object() && mutants.size() == 5, "Incomplete dashboard traces or mutant inventory");
+
+  auto read_json = [&](const fs::path &path) { return Json::parse(diagnostic_artifact(work, path, artifacts)); };
+  auto traces = Json::object();
+  auto verify_arm = [&](const fs::path &dir, std::string_view defect, const Json &program_pin) {
+    const auto manifest = read_json(dir / "manifest.json");
+    const auto construction = read_json(dir / "construction.json");
+    const auto sources = manifest["sources"];
+    check(manifest["schema"].text() == "unllm.simulated-dashboard-build/1" &&
+              manifest["defect"].text() == defect && manifest["goal_sha256"].text() == digest(goal) &&
+              manifest["construction_sha256"].text() == digest(construction) &&
+              canonical(construction["goal"]) == canonical(goal) && sources.is_object() && sources.size() == 6 &&
+              pin(manifest, "program_sha256") == program_pin.text(), "Unbound dashboard build manifest");
+    if (defect.empty())
+      check(canonical(manifest) == canonical(result["build"]), "Dashboard build differs from trial receipt");
+    artifact(artifacts, work, dir / "program", program_pin);
+    for (const auto *name : {"core.cpp", "core.h", "dashboard.cpp", "dashboard.h", "dashboard_simulation.cpp", "main.cpp"}) {
+      (void)pin(sources, name);
+      artifact(artifacts, work, dir / name, sources[name]);
+    }
+    auto witnesses = Json::array();
+    for (const auto &row : cases.items()) {
+      const auto name = required_text(row, "name");
+      check(name == "separate-series-and-close" || name == "close-before-first-tick", "Unknown offscreen trace");
+      const auto case_dir = dir / "checks" / name;
+      check(canonical(read_json(case_dir / "input.json")) == canonical(row["input"]),
+            "Dashboard input differs from the pinned trace: " + name);
+      const auto actual = read_json(case_dir / "output/observed.json");
+      const bool matched = canonical(actual) == canonical(row["expected"]);
+      if (!matched) witnesses.push(Json::string(name));
+      if (defect.empty()) {
+        check(matched && checks[name].is_boolean() && checks[name].flag(), "Failed offscreen dashboard trace: " + name);
+        auto observation = Json::object();
+        observation.set("timer_callbacks", Json::number(actual["ticks"].size()));
+        observation.set("units", actual["units"]);
+        observation.set("graph_ink", actual["graph_ink"]);
+        observation.set("closed", actual["closed"]);
+        traces.set(name, observation);
+      }
+    }
+    return witnesses;
+  };
+
+  (void)verify_arm("trial/dashboard", "", result["build"]["program_sha256"]);
+  check(traces.size() == cases.size(), "Duplicate offscreen dashboard trace");
+  auto detected = Json::object();
+  for (const auto *name : {"wrong-series", "wrong-memory-unit", "drop-memory-display-update",
+                           "admit-invalid-memory", "leave-timer-running"}) {
+    const auto mutant = mutants[name];
+    const auto witnesses = verify_arm(fs::path("trial/mutants") / name, name, mutant["program_sha256"]);
+    check(witnesses.size() > 0 && canonical(witnesses) == canonical(mutant["witnesses"]),
+          "Dashboard mutant witness differs from the trial receipt: " + std::string(name));
+    detected.set(name, witnesses);
+  }
+  auto observed = Json::object();
+  observed.set("platform", Json::string("qt_offscreen"));
+  observed.set("qt_widgets", Json::string(required_text(result, "qt_widgets")));
+  observed.set("traces", traces);
+  observed.set("mutant_witnesses", detected);
+  observed.set("application_delivered", Json::boolean(false));
+  return observed;
+}
+
 Json verify(const Test &test, const fs::path &work, const Json &inputs,
             const ProcessResult &process, Json &artifacts) {
   auto observed = Json::object();
@@ -356,7 +441,9 @@ Json verify(const Test &test, const fs::path &work, const Json &inputs,
 
   const fs::path receipt = "trial/receipt.json";
   const auto result = Json::parse(read_file(work / receipt));
-  if (test.runner == Runner::generated_sequence) {
+  if (test.runner == Runner::dashboard) {
+    observed = verify_dashboard(work, inputs, result, artifacts);
+  } else if (test.runner == Runner::generated_sequence) {
     check(result["schema"].text() == "unllm.sequence-generation-receipt/1" &&
               result["catalog_sha256"].text() == inputs["catalog_sha256"].text() &&
               result["fixture_sha256"].text() == inputs["fixture_sha256"].text(),

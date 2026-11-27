@@ -1,0 +1,133 @@
+{
+  "archive": "unllm/experiments/v5-h4-dashboard-d4tbQ8aK/final",
+  "archive_parity": {
+    "observations_per_replay": 12,
+    "programs_per_replay": 6,
+    "replays": 3
+  },
+  "archived_receipt_sha256": "8057b02ee6725650f035ec9634b570231b7b93e170f31054c4b5382c22b0f515",
+  "artifact_sha256": {
+    "archive-comparison.txt": "9510ea0592d5b38780a095216feb7d639f197f924e80b9018c779fe92342bd59",
+    "build-with-font-cache.log": "b8e723bd0e9d59ae718bd88f973b19c3fc9fc4d130571940c273f7318f9a96c8",
+    "build.log": "0e6c1eddc9f066540a7cfecb3a3adb019f181c2387f1cdd08babd414de5d6f06",
+    "controlled-font-probe/fonts.conf": "a028d1cdce272c6adaa41060339fe38bbef98515fc5c50435be736edddd95eab",
+    "controlled-font-probe/observed.json": "51e1c92aae32f91b0520acde739878ee228313ee6706e311568eae0f49441e23",
+    "controlled-font-probe/stderr": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+    "ctest.log": "2c90282aeaa4968ffa13921d7456ec948159d69833fd77d437a56504f08fd7a0",
+    "direct-fixed/receipt.json": "8057b02ee6725650f035ec9634b570231b7b93e170f31054c4b5382c22b0f515",
+    "direct.stderr": "0d41d809e5350bbe336cf8adce84ef9c4f6f1f2fa3162d8e9e42dad0be138bf1",
+    "direct/dashboard/checks/separate-series-and-close/input.json": "39f36cf5ca16f81f933e94b6933924449992dadadac613519b54976bc0ead107",
+    "direct/dashboard/manifest.json": "91aac13fe65eef2ff7276236d0c23f90badc314dac773e133cbb096f88de3920",
+    "language.stderr": "2428d51196ca95e485f0c4712601a2c87b0250bd6ee8b9fcde28e7c45eca3eb5",
+    "language.stdout": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+    "observations.sha256": "3f3d3d06fcb55a44a95ba240e032646ec20237333468c8df5d98028cf8a86d9e",
+    "registered/main.offscreen_dashboard/trial/receipt.json": "8057b02ee6725650f035ec9634b570231b7b93e170f31054c4b5382c22b0f515",
+    "registered/receipt.json": "a8600e53409d9610302d2180486632bbfe597756a69ff7138c044f18b0e2f707",
+    "repeat/main.offscreen_dashboard/trial/receipt.json": "8057b02ee6725650f035ec9634b570231b7b93e170f31054c4b5382c22b0f515",
+    "repeat/receipt.json": "d7f2177ed713a7b1852189378c9a71662e927c4a2f12b537883b48170ad34cac",
+    "stale-fontconfig_sha256.json": "ddef3dfecfb10a8cc812fbeeab1b3471a238f9dfca89c9e2f8df2c13ec6929d9",
+    "stale-fontconfig_sha256/receipt.json": "910c9963fff8ff9975de65d72b61a6958d788a871d2405a00e35972a799d1c8a",
+    "stale-goal_sha256.json": "6685d1edcad331c5b75acea118c77242ee202d186edc0b639797f69e3f93c4d2",
+    "stale-goal_sha256/receipt.json": "a00e4c060585a47b31af226d8b8836f856160ccce5fed0f853921d1d1092c02d",
+    "stale-oracle_sha256.json": "635d54f4e8cd49e4716d4e9ffce3792fc8b884d5afd34ef01a88dcf4baf97d60",
+    "stale-oracle_sha256/receipt.json": "a73b96cb5378e4fa105431faa2758f104e38b879593432a7d4eac38375c33831",
+    "system-fonts.sha256": "dbf0f32cbda878ab07a9fca7787feb188f474750e32348d25863141f79ed3abf",
+    "tool-sha256sums": "e1f8a030af448cdce70bb4154cc2724de2b072f06df568acdae1a97bd2820e44"
+  },
+  "controls": {
+    "pinned_input_refusals": [
+      "goal_sha256",
+      "oracle_sha256",
+      "fontconfig_sha256"
+    ],
+    "refusal_child_started": false,
+    "source_language_violations": 0,
+    "targeted_ctest": {
+      "passed": 11,
+      "total": 11
+    }
+  },
+  "evidence_sha256": "2bcc76c3a1d04c1bc00545bc2ef5e59d39ef340eff138e9b5fa1360003f75ad7",
+  "first_attempt": {
+    "diagnosis": "Fontconfig lacked a configuration and writable cache",
+    "event": "simulation deadline",
+    "exit": 1,
+    "private_cache_reproduced_archived_observation": true,
+    "same_archived_program_and_input": true
+  },
+  "observations": {
+    "application_delivered": false,
+    "mutant_witnesses": {
+      "admit-invalid-memory": [
+        "separate-series-and-close"
+      ],
+      "drop-memory-display-update": [
+        "separate-series-and-close"
+      ],
+      "leave-timer-running": [
+        "separate-series-and-close",
+        "close-before-first-tick"
+      ],
+      "wrong-memory-unit": [
+        "separate-series-and-close",
+        "close-before-first-tick"
+      ],
+      "wrong-series": [
+        "separate-series-and-close"
+      ]
+    },
+    "platform": "qt_offscreen",
+    "qt_widgets": "6.12.0\n",
+    "traces": {
+      "close-before-first-tick": {
+        "closed": {
+          "cpu_reads": 0,
+          "memory_reads": 0,
+          "post_close_callback": false,
+          "timer_running": false
+        },
+        "graph_ink": [
+          false,
+          false
+        ],
+        "timer_callbacks": 0,
+        "units": [
+          "percent_basis_points",
+          "bytes"
+        ]
+      },
+      "separate-series-and-close": {
+        "closed": {
+          "cpu_reads": 5,
+          "memory_reads": 5,
+          "post_close_callback": false,
+          "timer_running": false
+        },
+        "graph_ink": [
+          true,
+          true
+        ],
+        "timer_callbacks": 7,
+        "units": [
+          "percent_basis_points",
+          "bytes"
+        ]
+      }
+    }
+  },
+  "qt_widgets": "6.12.0\n",
+  "registered_elapsed_ms": [
+    88207,
+    131321
+  ],
+  "registry_sha256": "12102e1063b3efe9218b229ee87fd13ca8bb9aa42678cf9ade124917a2426425",
+  "resolved_inputs": {
+    "fontconfig_sha256": "a028d1cdce272c6adaa41060339fe38bbef98515fc5c50435be736edddd95eab",
+    "goal_sha256": "78331b192a384b3b8583917c4b4b90b4f74272bb4c27837f2d1ac85a6b103dcf",
+    "oracle_sha256": "003ecc0ad720a2769ae89e20c37b253de843653e7977ae43751a0efa68083e13",
+    "runner_binary_sha256": "50f9f6eab108e450bf75c258802d69a5d19816ce00edca38b1bf51e2353e5d1f"
+  },
+  "run_directory": "unllm/experiments/v5-harness-dashboard-kPrCpRas",
+  "schema": "unllm.v5-harness-dashboard-evidence/1",
+  "source_base": "ccba529d8af91ef83348a71ce042fefe3de9831f"
+}

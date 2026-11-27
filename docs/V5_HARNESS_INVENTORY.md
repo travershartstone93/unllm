@@ -172,3 +172,20 @@ build/native/unllm-harness run experiments/boilerplate/stress/v5/harness_sort_re
 ```
 
 This measures ascending byte order and record multiplicity on the bounded ASCII file domain. Next, begin T5 by registering the existing offscreen Qt dashboard's metric-routing and shutdown checks.
+
+## T5 offscreen Qt dashboard
+
+The [dashboard registry](../experiments/boilerplate/stress/v5/harness_dashboard_registry.json) runs the existing H4 trial with its pinned typed goal and two scripted traces. The trial builds the ordinary simulated dashboard and five compiled controls. The outer harness reads all 12 raw observations, compares each with the frozen oracle, and checks the reported mutation witnesses against those comparisons. It binds each trace to its input file and each program to its build manifest and source hashes.
+
+The first replay stopped at the simulation deadline. Fontconfig lacked a configuration and writable cache inside the Qt sandbox. The emitted binary and input matched the archived copies. Running that same binary and input with an explicit font configuration and a private cache reproduced the archived output byte for byte. The registered trial pins that configuration and retains the read-only system font directory and private cache in the sandbox.
+
+```sh
+cmake --build build --target v5-harness-pilot
+build/native/unllm-harness run experiments/boilerplate/stress/v5/harness_dashboard_registry.json \
+  12102e1063b3efe9218b229ee87fd13ca8bb9aa42678cf9ade124917a2426425 \
+  "$NEW_RUN_DIRECTORY"
+```
+
+The populated trace delivered seven timer callbacks, displayed both graphs in their declared units and stopped with five reads per source. Closing before the first tick left both graphs empty and both read counts at zero. Both traces ended with the timer stopped and no post-close callback. The five compiled defects covered metric routing, unit labels, plot updates, invalid samples and timer shutdown. The direct replay and both registry runs matched the archived receipt, all 12 raw observations, and all six programs and manifests byte for byte. Stale goal, oracle and font configuration pins were each refused before launch. All 11 targeted CTests passed. [Pinned evidence](evidence/v5-harness/t5-offscreen-dashboard.json)
+
+This pilot uses real Qt widgets with simulated readings. The next T5 test registers the existing Linux dashboard's live procfs probe and its frozen and missing-input controls.
