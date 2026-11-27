@@ -1,3 +1,4 @@
+#include "binding_qualification.h"
 #include "job_files.h"
 #include "package_record.h"
 #include "projection_readback.h"
@@ -180,9 +181,16 @@ Json array(const Lines &lines) {
   return list;
 }
 
-Json deduce(const fs::path &work, const Rows &rows, const ContractSwap &swap) {
+Lines effect_requests(const Rows &rows) {
+  Lines requests;
+  for (const auto &row : rows)
+    if (row.contains("effect")) requests.insert(line(row, {"effect", "from", "to"}));
+  return requests;
+}
+
+Json deduce(const fs::path &work, const Rows &rows, const ContractSwap &swap, const Lines &requests) {
   check(fs::create_directory(work), "Use a fresh Soufflé directory");
-  const bool named_effect = !rows.empty() && rows.front().contains("effect");
+  const bool named_effect = !requests.empty();
   std::string binding, ports, qualification, effects;
   Lines expected, compatible, correct_ports, expected_effects;
   for (const auto &row : rows) {
@@ -194,7 +202,8 @@ Json deduce(const fs::path &work, const Rows &rows, const ContractSwap &swap) {
     correct_ports.insert(line(row, {"binding_id", "from", "to"}));
     if (named_effect) {
       effects += line(row, {"logical_id", "effect"}) + "\n";
-      expected_effects.insert(line(row, {"effect", "from", "to", "logical_id", "binding_sha256", "contract_sha256"}));
+      if (requests.contains(line(row, {"effect", "from", "to"})))
+        expected_effects.insert(line(row, {"effect", "from", "to", "logical_id", "binding_sha256", "contract_sha256"}));
     }
     for (const auto &other : rows)
       if (row["component_id"].text() == other["component_id"].text())
@@ -205,7 +214,9 @@ Json deduce(const fs::path &work, const Rows &rows, const ContractSwap &swap) {
   save(work / "Qualification.facts", qualification);
   if (named_effect) {
     save(work / "NamedEffect.facts", effects);
-    save(work / "EffectRequest.facts", "reverse_order\tstrings\tstrings\nreverse_order\tlayers\tlayers\n");
+    std::string request_facts;
+    for (const auto &request : requests) request_facts += request + "\n";
+    save(work / "EffectRequest.facts", request_facts);
   }
   const auto rules = named_effect ? "binding_effect_projection_rules.dl" : "binding_projection_rules.dl";
   run({source / ".deps/bin/souffle", "-F", work, "-D", work, fixtures / rules});
@@ -219,7 +230,7 @@ Json deduce(const fs::path &work, const Rows &rows, const ContractSwap &swap) {
   auto report = object({{"qualified", array(exact)}, {"legacy_false_routes", array(false_routes)}});
   if (named_effect) {
     const auto resolved = read_relation(work / "ResolvedEffect.csv");
-    check(resolved == expected_effects, "Soufflé same-effect routing differs from the SQLite port signatures");
+    check(resolved == expected_effects, "Soufflé effect routing differs from the SQLite port signatures");
     report.set("resolved_effect", array(resolved));
   }
   return report;
@@ -234,6 +245,113 @@ void refuse(const std::function<void()> &attempt, const std::string &diagnostic)
   }
   check(false, "Projection accepted a swapped binding contract");
 }
+
+Json project_arm(const fs::path &dir, const fs::path &template_db, const fs::path &input_db,
+                 const std::string &db_pin, const Rows &expected, const Json &descriptions, const Json &queries,
+                 const Lines &requests) {
+  const auto rows = read_sqlite(input_db, db_pin, expected);
+  check(fs::create_directory(dir), "Cannot create arm output");
+  const auto pack = dir / "pack";
+  make_pack(pack, template_db, rows, descriptions, {});
+  const auto shard_pin = pin(pack / "shard-000.sqlite");
+  build_index(pack);
+  auto lexical = search_bindings(pack, shard_pin, rows, queries);
+  const auto logic = deduce(dir / "logic", rows, {}, requests);
+  return object({{"sqlite_sha256", Json::string(db_pin)}, {"lexical_shard_sha256", Json::string(shard_pin)},
+                 {"tantivy", lexical}, {"souffle", logic}});
+}
+
+std::string project_swap(const fs::path &wrong, const fs::path &template_db, const Rows &expected, const Json &descriptions,
+                         const Json &queries, const Lines &requests, const ContractSwap &swap, const Json &unmodified_shard) {
+  check(fs::create_directory(wrong), "Cannot create control output");
+  make_pack(wrong / "pack", template_db, expected, descriptions, swap);
+  const auto wrong_shard = pin(wrong / "pack/shard-000.sqlite");
+  check(wrong_shard != unmodified_shard.text(), "Search mutation did not change shard bytes");
+  build_index(wrong / "pack");
+  refuse([&] { (void)search_bindings(wrong / "pack", wrong_shard, expected, queries); },
+         "Tantivy result identity differs from SQLite");
+  refuse([&] { (void)deduce(wrong / "logic", expected, swap, requests); },
+         "Soufflé binding identity differs from SQLite");
+  return wrong_shard;
+}
+
+Json detached_projection(const fs::path &corpus, const fs::path &work, const Json &fixture,
+                         const fs::path &prior, const Json &proof) {
+  using namespace v5::binding_admission;
+  const auto spec = fixture["admission_fixture"];
+  const auto spec_pin = required_text(spec, "sha256");
+  const auto admission = pinned_json(corpus / required_text(spec, "path"), spec_pin);
+  const auto programs = proof["programs"], removals = proof["removals"], transforms = admission["transforms"];
+  const auto parent_pin = required_text(admission["catalog"], "sha256");
+  const auto active_pin = pin(corpus / "boilerplate/active/SHA256SUMS");
+  check(proof["schema"].text() == "unllm.private-transform-admission/1" &&
+            proof["fixture_sha256"].text() == spec_pin && proof["parent_sha256"].text() == parent_pin &&
+            proof["active_sha256"].text() == active_pin &&
+            admission["schema"].text() == "unllm.binding-transform-cases/1" &&
+            programs.is_array() && programs.size() == 2 && removals.is_array() && removals.size() == programs.size() &&
+            transforms.is_array() && transforms.size() == programs.size(), "Unbound detached transform admission proof");
+  const auto catalog = open_package(corpus, admission["catalog"]);
+  const auto rows = catalog.json("bundle/providers/contracts.json")["providers"];
+  const std::string shard_name = "packs/brickcontracts/shard-000.sqlite";
+  const auto template_db = catalog.root / shard_name;
+  check(pin(template_db) == catalog.pin(shard_name), "Search shard template pin changed");
+
+  auto descriptions = Json::object();
+  Rows expected;
+  for (std::size_t i = 0; i < programs.size(); ++i) {
+    const auto input = transforms.at(i), program = programs.at(i);
+    const auto name = required_text(input, "binding");
+    const auto stage = open_package(corpus, input["stage"]);
+    const auto record = qualified_transform(catalog, stage, exact_row(rows, "id", name), parent_pin, active_pin);
+    check(canonical(program["binding"]) == canonical(record) &&
+              program["stage_sha256"].text() == required_text(input["stage"], "sha256") &&
+              !descriptions.contains(name), "Admission proof differs from the exact detached binding");
+    descriptions.set(name, stage.json("contract.json")["description"]);
+    auto row = identity(record);
+    row.set("effect", record["effect"]);
+    expected.push_back(row);
+  }
+  std::sort(expected.begin(), expected.end(), [](const Json &a, const Json &b) {
+    return a["binding_id"].text() < b["binding_id"].text();
+  });
+  const auto queries = fixture["queries"];
+  check(queries.is_object() && queries.size() >= 3 && queries.size() <= 16, "Invalid detached search queries");
+  const auto requests = effect_requests(expected);
+  auto arms = Json::object();
+  arms.set("both", project_arm(work / "both", template_db, prior / "bindings.sqlite",
+                                required_text(proof, "projection_sha256"), expected, descriptions, queries, requests));
+  for (std::size_t i = 0; i < programs.size(); ++i) {
+    const auto control = removals.at(i);
+    const auto removed = programs.at(i)["binding"]["key"], retained = programs.at(1 - i)["binding"]["key"];
+    check(canonical(removed) == canonical(control["removed"]) && canonical(retained) == canonical(control["surviving"]) &&
+              control["target_status"].text() == "no_chain", "Unbound detached removal proof");
+    const auto name = required_text(removed, "binding_id");
+    Rows remaining;
+    for (const auto &row : expected)
+      if (row["binding_id"].text() != name) remaining.push_back(row);
+    const auto arm = "without_" + name;
+    arms.set(arm, project_arm(work / arm, template_db, prior / ("without-" + std::to_string(i) + ".sqlite"),
+                               required_text(control, "sqlite_sha256"), remaining, descriptions, queries, requests));
+  }
+  const ContractSwap swap{required_text(expected.front(), "binding_id"), required_text(expected.back(), "contract_sha256")};
+  const auto wrong_shard = project_swap(work / "swapped", template_db, expected, descriptions, queries, requests, swap,
+                                        arms["both"]["lexical_shard_sha256"]);
+  check(pin(corpus / "boilerplate/active/SHA256SUMS") == active_pin, "Production catalog changed during projection");
+  return binding_admission::object({{"schema", Json::string("unllm.detached-binding-projection/1")},
+                                    {"active_sha256", Json::string(active_pin)}, {"arms", arms},
+                                    {"effect_rules_sha256", Json::string(pin(fixtures / "binding_effect_projection_rules.dl"))},
+                                    {"swapped_binding", Json::string(swap.binding)},
+                                    {"swapped_shard_sha256", Json::string(wrong_shard)},
+                                    {"swap_refused_by_tantivy_consumer", Json::boolean(true)},
+                                    {"swap_refused_by_souffle_consumer", Json::boolean(true)},
+                                    {"production_activation", Json::boolean(false)}});
+}
+
+void save_receipt(const fs::path &work, const Json &result) {
+  save(work / "receipt.json", canonical(result) + "\n");
+  flush_job_path(work / "receipt.json");
+  flush_job_path(work, true);
+}
 } // namespace
 
 int main(int argc, char **argv) try {
@@ -243,7 +361,8 @@ int main(int argc, char **argv) try {
         "Use a fresh projection directory on the corpus volume");
   const auto input = read_file(argv[2], 65536);
   const auto fixture = Json::parse(input), tools = fixture["tools"];
-  check(fixture["schema"].text() == "unllm.binding-projection-cases/1" &&
+  const bool detached_pair = fixture["schema"].text() == "unllm.detached-projection-cases/1";
+  check((detached_pair || fixture["schema"].text() == "unllm.binding-projection-cases/1") &&
             pin(UNLLM_V5_INDEXER) == required_text(tools, "tantivy_index") &&
             UNLLM_V5_SEARCH_SHA256 == required_text(tools, "tantivy_search") &&
             pin(source / ".deps/bin/souffle") == required_text(tools, "souffle_launcher") &&
@@ -252,6 +371,15 @@ int main(int argc, char **argv) try {
   check(prior.parent_path() == corpus / "experiments", "Admission receipt is outside the corpus archive");
   const auto proof_pin = required_text(fixture, "admission_receipt_sha256");
   const auto proof = pinned_json(prior / "receipt.json", proof_pin);
+  if (detached_pair) {
+    auto result = detached_projection(corpus, work, fixture, prior, proof);
+    result.set("fixture_sha256", Json::string(sha256(input)));
+    result.set("admission_sha256", Json::string(proof_pin));
+    result.set("rules_sha256", Json::string(pin(fixtures / "binding_projection_rules.dl")));
+    save_receipt(work, result);
+    std::cout << "Both detached bindings agreed across SQLite, Tantivy and Soufflé\n";
+    return 0;
+  }
   const bool reversal = proof["schema"].text() == "unllm.private-reversal-admission/1";
   check((reversal || proof["schema"].text() == "unllm.private-binding-admission/1") &&
             proof["projection_sha256"].text() == fixture["inputs"]["both"].text(), "Unbound admission proof");
@@ -300,6 +428,7 @@ int main(int argc, char **argv) try {
   }
   const auto queries = fixture["queries"];
   check(queries.is_object() && queries.size() == (with_writer ? 5 : 4), "Wrong frozen search-query set");
+  const auto requests = effect_requests(expected);
 
   const std::vector<std::tuple<std::string, std::string, std::string>> trials = reversal
       ? std::vector<std::tuple<std::string, std::string, std::string>>{
@@ -316,32 +445,15 @@ int main(int argc, char **argv) try {
     for (const auto &row : expected)
       if (row["binding_id"].text() != removed) want.push_back(row);
     const auto db_pin = required_text(fixture["inputs"], name);
-    const auto rows = read_sqlite(prior / file, db_pin, want);
-    const auto dir = work / name;
-    check(fs::create_directory(dir), "Cannot create arm output");
-    const auto pack = dir / "pack";
-    make_pack(pack, template_db, rows, descriptions, {});
-    const auto shard_pin = pin(pack / "shard-000.sqlite");
-    build_index(pack);
-    const auto lexical = search_bindings(pack, shard_pin, rows, queries);
-    const auto logic = deduce(dir / "logic", rows, {});
-    check(logic["legacy_false_routes"].size() == rows.size() * (rows.size() - 1),
+    const auto arm = project_arm(work / name, template_db, prior / file, db_pin, want, descriptions, queries, requests);
+    check(arm["souffle"]["legacy_false_routes"].size() == want.size() * (want.size() - 1),
           "Same-component join did not expose the expected false port pairings");
-    arms.set(name, object({{"sqlite_sha256", Json::string(db_pin)}, {"lexical_shard_sha256", Json::string(shard_pin)},
-                          {"tantivy", lexical}, {"souffle", logic}}));
+    arms.set(name, arm);
   }
 
-  const auto wrong = work / "swapped";
-  check(fs::create_directory(wrong), "Cannot create control output");
   const ContractSwap swap{with_writer ? "write_lines" : detached_name, required_text(sorter_id, "contract_sha256")};
-  make_pack(wrong / "pack", template_db, expected, descriptions, swap);
-  const auto wrong_shard = pin(wrong / "pack/shard-000.sqlite");
-  check(wrong_shard != arms["both"]["lexical_shard_sha256"].text(), "Search mutation did not change shard bytes");
-  build_index(wrong / "pack");
-  refuse([&] { (void)search_bindings(wrong / "pack", wrong_shard, expected, queries); },
-         "Tantivy result identity differs from SQLite");
-  refuse([&] { (void)deduce(wrong / "logic", expected, swap); },
-         "Soufflé binding identity differs from SQLite");
+  const auto wrong_shard = project_swap(work / "swapped", template_db, expected, descriptions, queries, requests, swap,
+                                        arms["both"]["lexical_shard_sha256"]);
   const auto active_pin = pin(corpus / "boilerplate/active/SHA256SUMS");
   check(active_pin == proof["active_sha256"].text(), "Production catalog differs from the admission baseline");
   auto result = object({{"schema", Json::string("unllm.private-binding-projection/1")},
@@ -358,9 +470,7 @@ int main(int argc, char **argv) try {
     result.set("effect_rules_sha256", Json::string(pin(fixtures / "binding_effect_projection_rules.dl")));
     result.set("swapped_binding", Json::string(swap.binding));
   }
-  save(work / "receipt.json", canonical(result) + "\n");
-  flush_job_path(work / "receipt.json");
-  flush_job_path(work, true);
+  save_receipt(work, result);
   std::cout << (with_writer ? "Three" : "Both") << " bindings round-tripped through SQLite, Tantivy and Soufflé\n";
   return 0;
 } catch (const std::exception &error) {

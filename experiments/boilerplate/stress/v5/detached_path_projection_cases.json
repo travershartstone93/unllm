@@ -1,0 +1,21 @@
+{
+  "schema": "unllm.detached-projection-cases/1",
+  "admission_run": "experiments/v5-miner-path-projection-ZfohCP7R-admission",
+  "admission_receipt_sha256": "4e4a85ca019d073eaff4dbe8584aacd32d3951a34743ae12ce6a159cb8055811",
+  "admission_fixture": {
+    "path": "experiments/v5-miner-path-projection-ZfohCP7R/admission.json",
+    "sha256": "44a58ee80f53ba4742a9737eef661175e5aeb18b80ca55bffb79bae37d8fd209"
+  },
+  "tools": {
+    "tantivy_index": "2aa7bddfaabc8a5a26740f808b62d30eaa2d65784f26d794e26b5ea39679380a",
+    "tantivy_search": "4ff7b707889ab46f8be9f1972e18d24dce3cf924fd3e67cad0045dbc2b98dce5",
+    "souffle_launcher": "43a52ebcd2b53134455156794816dcb52b69a0405ed2abc1212a92a2b0b66d57",
+    "souffle": "e8e4d8bff0b8377d2d42ae30886121a61061ec0c8bb948f1f5129e09aecfa9a1"
+  },
+  "queries": {
+    "dot": ["extensions"],
+    "directory": ["filename_stems"],
+    "extension": ["extensions", "filename_stems"],
+    "unmatchedword": []
+  }
+}

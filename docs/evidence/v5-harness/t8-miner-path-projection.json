@@ -1,0 +1,35 @@
+{
+  "scope": "Private SQLite, Tantivy and Soufflé agreement for the two qualified retained path bindings",
+  "fixture": "experiments/boilerplate/stress/v5/detached_path_projection_cases.json",
+  "fixture_sha256": "88eb21c698f7542b66cd3fdf172f9c8f0ad538896015ce47c5aedd417161e67b",
+  "runner_sha256": "f4bf7c965ebbd1d5e85b550a97b90646625bd733eadbec80862c005f670ef02f",
+  "admission_sha256": "4e4a85ca019d073eaff4dbe8584aacd32d3951a34743ae12ce6a159cb8055811",
+  "parent_sha256": "d15aee96917ff440f58f76270e3ca48575268dcfcf2bce951805c865aae3af63",
+  "projection_receipt_sha256": "6e998c5bbfd343351ad09ceeadefad32ddc63cf8b2ca2c23288a4f628f78e3ec",
+  "artifact_manifest_relative_to_corpus": "experiments/v5-miner-path-projection-ZfohCP7R/SHA256SUMS",
+  "artifact_manifest_sha256": "4b958001055d5f2e18b36c498ba1f672ffa58c90067878e95d1be2156cd09f17",
+  "artifact_pins_verified": 177,
+  "byte_identical_receipt_on_repeat": true,
+  "bindings": [
+    {
+      "binding": "x27/filename_stems",
+      "stage_sha256": "314b1daa60f44995443088d95506366ba92c7de8efd4aeaef4f7d1d617af0ebb"
+    },
+    {
+      "binding": "x28/extensions",
+      "stage_sha256": "7f9be06b80f97f08e65c2b9ba3d8b34dcb4a3e7cf1482b901eb89738a5330e88"
+    }
+  ],
+  "full_projection_rows": 2,
+  "isolated_removals_verified": 2,
+  "tantivy_queries_per_arm": 4,
+  "souffle_effect_requests_per_arm": 2,
+  "swapped_contract_rejected_by": ["SQLite identity readback", "Tantivy result join", "Soufflé binding readback"],
+  "stale_receipt_refused": true,
+  "regressions": {
+    "ctests_passed": 15,
+    "byte_identical_projection_receipts": ["x09 two bindings", "x09 three bindings", "x10 same-effect reversal"]
+  },
+  "active_manifest_sha256": "e4564e3079f0b32b3379a411b170ce9af61ec80ab7938b6a974e724abd538328",
+  "production_activation": false
+}

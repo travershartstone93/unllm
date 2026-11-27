@@ -531,3 +531,15 @@ LC_ALL=C build/native/v5-compose-lines search "$pkg" "$pin" \
 The parent reproduced both refusals and the overlay delivered both goals on the first build. The clean and resumed stages produced identical programs and six public plus six private observations per arm. Removing either binding made its goal unresolved while the other remained eligible. A stale overlay pin, duplicate binding, rejected result and pending binding were refused before probing. Both earlier path and reversal receipts reproduced. All 15 targeted CTests passed. [Matched evidence](evidence/v5-harness/t8-miner-path-search.json)
 
 The miner inventoried ten retained bindings. Four had evidence, two qualified through the shared worker and four remain pending. One seeded rejection exercised the failure path. The resumed commands took 42.705 seconds excluding build, with 17.662 summed worker CPU seconds. The evidence leaves human setup and review time unavailable. This batch added no distinct acquired capability. The two public bindings test shared qualification and integration. Transfer to a member withheld until the worker is frozen remains open.
+
+### T8 path-batch projection agreement
+
+The projection trial reopens both sealed miner stages and joins their canonical contracts to the planner receipt and to the private SQLite rows. It builds an actual Tantivy index from the contract descriptions and evaluates the same two effect-and-port requests in Soufflé in every arm. The admission fixture takes its checks from the frozen path goals and its stage identities from the batch overlay.
+
+```sh
+cmake --build build --target v5-binding-projection-trial
+build/native/v5-binding-projection-trial "$CORPUS_MOUNT" \
+  experiments/boilerplate/stress/v5/detached_path_projection_cases.json "$NEW_RUN_DIRECTORY"
+```
+
+The three projections reported two exact identities together and one after each exact removal. The retained row kept its effect, ports and contract digest in both removal arms. Each reader rejected a sibling's contract digest attached to the correct binding key. The SQLite negative used recomputed file and receipt pins, so the refusal reached identity validation. A stale receipt pin also failed. Both runs reproduced the projection receipt and the earlier x09 and x10 receipts reproduced byte for byte. The production manifest retained its pin. [Projection evidence](evidence/v5-harness/t8-miner-path-projection.json)

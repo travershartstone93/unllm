@@ -203,6 +203,14 @@
       "sha256": "5464740412c3ce0c8d90295c756a74e691cd2a7b2a0fc218b218de187982c2e4"
     },
     {
+      "id": "t8-miner-path-projection",
+      "kind": "development",
+      "path": "docs/evidence/v5-harness/t8-miner-path-projection.json",
+      "store": "repo",
+      "check": "Synchronized private projection and exact-removal controls for the registry-driven path batch",
+      "sha256": "288d0df65e0d0283d65d375e5712d75bd0e7bfc1c8270000e0e8c296b4f6c540"
+    },
+    {
       "id": "planning",
       "kind": "development",
       "path": "docs/evidence/v5-h2/fixed-sequences.json",
@@ -621,10 +629,11 @@
             "t8-x10-same-effect",
             "t8-batch-intake-baseline",
             "t8-detached-path-controls",
-            "t8-miner-path-search"
+            "t8-miner-path-search",
+            "t8-miner-path-projection"
           ],
-          "assessment": "The private x09 and x10 trials verified binding identity through SQLite, Tantivy, Soufflé and ordinary build. The shared path batch exposed two retained transforms to ordinary fixed-goal search and improved first builds from zero of two to two of two on its public goals. Four inventoried bindings remain pending.",
-          "next": "Check synchronized lexical, structured and deductive projections for the batch. Score acquisition-fed and unseen eligible members separately, with measured setup and review effort."
+          "assessment": "The first registry-driven backfill batch exposed two retained path transforms to ordinary fixed-goal search. SQLite, Tantivy and Soufflé agreed on both identities and on both exact removals in the private exchange. Four inventoried bindings remain pending.",
+          "next": "Freeze independent intake and behavior checks for the acquisition-fed pilot. Score acquisition-fed and unseen eligible members separately, with measured setup and review effort."
         },
         {
           "id": "H1b.activation",
