@@ -311,4 +311,21 @@ Use `experiments/brick-miner/v5-queue-XXhWsRsj/stage/package` under the corpus's
 
 The archived miner checkpoints for extraction and standalone qualification record 2.51 CPU seconds and 3.05 summed wall seconds, with zero downloaded bytes. These timings cover one local requalification. The main-side replay stayed on the staged package throughout.
 
-Next, register the miner's interrupted-queue receipt and compare the recovered package's projections against the clean generation.
+### T8 interrupted queue and clean catalog comparison
+
+The [recovery registry](../experiments/boilerplate/stress/v5/harness_miner_recovery_registry.json) binds the archived interruption receipt to both immutable SQLite ledgers and the package hashes recorded by their publication checkpoints. The main harness rechecks every completed checkpoint tree and the release receipts for 29 programs. The clean ledger has 18 committed attempts. The interrupted ledger has 19 attempts for the same 18 jobs. Only `extract-composition` retried, and its second attempt committed.
+
+```sh
+cmake --build build --target v5-harness-pilot
+build/native/unllm-harness run experiments/boilerplate/stress/v5/harness_miner_recovery_registry.json \
+  e8a556f704e966caf84478f423e3a866c1a08dd40779dda7779a1e2db853d87b \
+  "$NEW_RUN_DIRECTORY" --fixtures "$CORPUS_MOUNT"
+```
+
+This replay uses the existing Tantivy reference library and the pinned Soufflé tools. Each archived catalog contains 1,221 pinned files, with 1,212 byte-identical between them. Only the acquisition receipt and Tantivy metadata or segment files differed. The harness opens private copies of the indexes because the reader opens a lock file. Both archived stages remain read-only.
+
+The top result agreed for all seven frozen lexical queries, and a fresh Soufflé run agreed on all five derived relations. The ordinary SQLite planner selected `line_xxh32` in both catalogs. The compiled programs had the same digest and passed five public checks each. Separate runs through the source-to-construction handoff confirmed the raw inputs and outputs. The paired run's comparison receipts reproduced byte for byte. A stale queue pin was refused before launch, and an altered checkpoint payload stopped before construction. All 13 targeted CTests passed. [Pinned comparison evidence](evidence/v5-harness/t8-queue-recovery-parity.json)
+
+The timings cover completed workers in these archived runs. The interrupted attempt's cost is unavailable. The two archives use the same recorded configuration and local cached sources.
+
+Next, measure a bounded incremental enrichment update against a clean rebuild of the same staged catalog and compare projection contents and worker cost.

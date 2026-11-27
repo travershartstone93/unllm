@@ -5,6 +5,7 @@
 #include "harness_rsi.h"
 #include "harness_sandbox.h"
 #include "harness_status.h"
+#include "miner_recovery_inputs.h"
 #include <algorithm>
 #include <iostream>
 #include <map>
@@ -27,7 +28,7 @@ struct DeviceUnavailable : std::runtime_error {
 };
 
 enum class Runner { citations, prefix, history, dashboard, linux_dashboard, nvidia_dashboard, nvidia_live, language, generated_sequence,
-                    semantic_refusal, typed_wire_refusal, rsi_evidence, rsi_replay, miner_measurement };
+                    semantic_refusal, typed_wire_refusal, rsi_evidence, rsi_replay, miner_measurement, miner_recovery };
 
 struct Test {
   Json spec;
@@ -95,6 +96,25 @@ Runner parse_runner(const Json &entry) {
     for (const auto *key : {"source_id", "source_evidence", "provider_id", "binding_id"})
       (void)required_text(inputs, key);
     return Runner::miner_measurement;
+  }
+  if (name == "main.miner_recovery") {
+    expect_oracle("miner_queue_projection_parity/1");
+    fields_only(inputs, {"recovery", "recovered", "clean", "fixture_sha256", "deduction_tools"});
+    (void)pin(inputs, "fixture_sha256");
+    fields_only(inputs["recovery"], {"run", "sha256"});
+    (void)miner_run({}, inputs["recovery"], "v5-recovery-");
+    (void)pin(inputs["recovery"], "sha256");
+    for (const auto *arm : {"recovered", "clean"}) {
+      fields_only(inputs[arm], {"run", "queue_sha256", "catalog_sha256"});
+      (void)miner_run({}, inputs[arm], "v5-queue-");
+      (void)pin(inputs[arm], "queue_sha256");
+      (void)pin(inputs[arm], "catalog_sha256");
+    }
+    const auto tools = inputs["deduction_tools"];
+    fields_only(tools, {".deps/bin/souffle", ".deps/native/usr/bin/souffle"});
+    (void)pin(tools, ".deps/bin/souffle");
+    (void)pin(tools, ".deps/native/usr/bin/souffle");
+    return Runner::miner_recovery;
   }
   if (name == "main.rsi_evidence") {
     expect_oracle("causal_rsi_public_receipts/1");
@@ -339,6 +359,12 @@ Args prepare(const Test &test, const fs::path &bin, const fs::path &work,
              const fs::path &package, Json &inputs, const fs::path &capture = {}) {
   const auto pins = test.spec["inputs"];
   switch (test.runner) {
+  case Runner::miner_recovery: {
+    const auto path = fixtures / "hash_transfer.json";
+    verify_file(inputs, "fixture_sha256", path, pins);
+    save(work / "recovery-inputs.json", canonical(pins));
+    return {bin / "v5-miner-recovery-check", capture, work / "recovery-inputs.json", path, work / "trial"};
+  }
   case Runner::miner_measurement: {
     if (package.empty()) throw InputError(test.id + " requires --package");
     const auto path = fixtures / "hash_transfer.json";
@@ -736,7 +762,23 @@ Json verify(const Test &test, const fs::path &work, const Json &inputs,
 
   const fs::path receipt = "trial/receipt.json";
   const auto result = Json::parse(read_file(work / receipt));
-  if (test.runner == Runner::dashboard) {
+  if (test.runner == Runner::miner_recovery) {
+    const auto pins = test.spec["inputs"];
+    check(result["schema"].text() == "unllm.miner-recovery-comparison/1" &&
+              result["recovery_sha256"].text() == pins["recovery"]["sha256"].text() &&
+              result["recovered_catalog_sha256"].text() == pins["recovered"]["catalog_sha256"].text() &&
+              result["clean_catalog_sha256"].text() == pins["clean"]["catalog_sha256"].text(), "Unbound paired miner receipt");
+    for (const auto *arm : {"recovered", "clean"}) {
+      const fs::path dir = fs::path("trial") / arm;
+      check(canonical(Json::parse(read_file(work / dir / "observed.json"))) == canonical(result["matched_observations"]),
+            "Miner arm observations differ from the paired receipt");
+      artifact(artifacts, work, dir / "observed.json");
+      artifact(artifacts, work, dir / "transfer/summary.json");
+      artifact(artifacts, work, dir / "transfer/0/build/decision.json");
+    }
+    artifact(artifacts, work, "recovery-inputs.json");
+    observed = result;
+  } else if (test.runner == Runner::dashboard) {
     observed = verify_dashboard(work, inputs, result, artifacts);
   } else if (test.runner == Runner::linux_dashboard) {
     observed = verify_linux_dashboard(work, inputs, result, artifacts);
@@ -858,6 +900,24 @@ Json run_test(const Test &test, const fs::path &bin, const fs::path &work,
                               test.runner == Runner::typed_wire_refusal || test.runner == Runner::miner_measurement;
     const auto package = uses_package ? selected_package : fs::path{};
     std::vector<fs::path> mounts, devices;
+    if (test.runner == Runner::miner_recovery) {
+      if (capture.empty() || !selected_package.empty()) throw InputError("Miner recovery requires --fixtures CORPUS_MOUNT");
+      const auto pins = test.spec["inputs"];
+      const auto receipt = miner_run(capture, pins["recovery"], "v5-recovery-") / "recovery.json";
+      std::error_code ec;
+      if (fs::canonical(receipt, ec) != receipt || ec) throw InputError("Missing or redirected miner recovery receipt");
+      verify_file(inputs, "sha256", receipt, pins["recovery"]);
+      mounts.push_back(receipt);
+      for (const auto *arm : {"recovered", "clean"}) {
+        const auto root = miner_run(capture, pins[arm], "v5-queue-");
+        if (fs::canonical(root, ec) != root || ec) throw InputError("Missing or redirected miner queue");
+        auto resolved = Json::object();
+        verify_file(resolved, "queue_sha256", root / "queue.sqlite", pins[arm]);
+        verify_file(resolved, "catalog_sha256", root / "stage/package/manifest.json", pins[arm]);
+        inputs.set(arm, resolved);
+        mounts.push_back(root);
+      }
+    }
     if (test.runner == Runner::linux_dashboard || test.runner == Runner::nvidia_dashboard)
       mounts = verify_procfs_capture(capture, test.spec["inputs"], inputs);
     if (test.runner == Runner::nvidia_live) {

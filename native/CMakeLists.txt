@@ -658,12 +658,24 @@ target_link_libraries(unllm-harness PRIVATE v5-transfer-support)
 add_dependencies(unllm-harness v5-goal-citation-checks unllm-language-check)
 add_custom_target(v5-harness-pilot DEPENDS unllm-harness v5-assembly-trial v5-monitor-trial
   v5-semantic-build v5-compose-lines v5-sequence-verify v5-measurement-transfer)
+if(EXISTS "${UNLLM_TANTIVY_REFERENCE_DIR}/libunllm_search.a")
+  set(V5_RECOVERY_SEARCH "${UNLLM_TANTIVY_REFERENCE_DIR}/libunllm_search.a")
+  set_property(DIRECTORY APPEND PROPERTY CMAKE_CONFIGURE_DEPENDS "${V5_RECOVERY_SEARCH}")
+  file(SHA256 "${V5_RECOVERY_SEARCH}" V5_RECOVERY_SEARCH_SHA256)
+  add_executable(v5-miner-recovery-check EXCLUDE_FROM_ALL "${V5_DIR}/miner_recovery_check.cpp")
+  target_compile_definitions(v5-miner-recovery-check PRIVATE UNLLM_V5_RECOVERY_SEARCH_SHA256="${V5_RECOVERY_SEARCH_SHA256}")
+  target_link_libraries(v5-miner-recovery-check PRIVATE v5-transfer-support "${V5_RECOVERY_SEARCH}"
+    ${SQLITE_TARGET} Qt6::Core ${CMAKE_DL_LIBS} Threads::Threads m)
+  add_dependencies(v5-miner-recovery-check v5-measurement-transfer)
+  add_dependencies(v5-harness-pilot v5-miner-recovery-check)
+endif()
 add_executable(v5-test-harness-checks "${V5_DIR}/test_harness_checks.cpp")
 target_link_libraries(v5-test-harness-checks PRIVATE v5-transfer-support)
 add_dependencies(v5-test-harness-checks unllm-harness)
 add_test(NAME v5_test_harness_protocol COMMAND v5-test-harness-checks
   "$<TARGET_FILE:unllm-harness>" "${V5_DIR}/harness_registry.json" "${V5_DIR}/harness_rsi_registry.json"
-  "${V5_DIR}/harness_rsi_replay_registry.json" "${V5_DIR}/harness_miner_handoff_registry.json")
+  "${V5_DIR}/harness_rsi_replay_registry.json" "${V5_DIR}/harness_miner_handoff_registry.json"
+  "${V5_DIR}/harness_miner_recovery_registry.json")
 set_tests_properties(v5_test_harness_protocol PROPERTIES TIMEOUT 100)
 add_executable(v5-acceptance-status-checks "${V5_DIR}/harness_status_checks.cpp")
 target_link_libraries(v5-acceptance-status-checks PRIVATE v5-transfer-support)

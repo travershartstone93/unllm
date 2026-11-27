@@ -33,7 +33,7 @@ void expect_case(const ProcessResult &child, const fs::path &run,
 } // namespace
 
 int main(int argc, char **argv) try {
-  check(argc == 6, "Usage: v5-test-harness-checks HARNESS REGISTRY RSI_REGISTRY REPLAY_REGISTRY MINER_REGISTRY");
+  check(argc == 7, "Usage: v5-test-harness-checks HARNESS REGISTRY RSI_REGISTRY REPLAY_REGISTRY MINER_REGISTRY RECOVERY_REGISTRY");
   const auto harness = fs::canonical(argv[1]), original = fs::canonical(argv[2]);
   const auto pin = sha256(read_file(original));
   auto pattern = (fs::canonical(fs::temp_directory_path()) / "v5-harness-check-XXXXXXXX").string();
@@ -113,6 +113,15 @@ int main(int argc, char **argv) try {
   expect_case(invocation(miner, sha256(read_file(miner)), absent_package, miner_case), absent_package, miner_case,
               2, -1, "infrastructure_error", "pinned_input_unavailable");
   check(!fs::exists(absent_package / miner_case / "trial"), "Miner transfer ran without a staged package");
+
+  auto crossed = Json::parse(read_file(fs::canonical(argv[6])));
+  crossed["tests"].at(0)["inputs"]["recovered"].set("run", Json::string("v5-queue-../private"));
+  const auto crossed_bytes = canonical(crossed);
+  save(bad, crossed_bytes);
+  const auto escaped_recovery = work / "escaped-recovery";
+  const auto escape = invocation(bad, sha256(crossed_bytes), escaped_recovery, "main.miner_queue_projection_parity");
+  check(escape.exit_code == 2 && escape.err.find("Invalid miner archive run name") != std::string::npos &&
+            !fs::exists(escaped_recovery), "Miner recovery registry accepted a path outside the archive");
 
   fs::remove_all(work);
   return 0;

@@ -1,0 +1,122 @@
+{
+  "archive_pins": {
+    "clean": {
+      "catalog_sha256": "49a17105512a405ad0f56e6a6cda8045a7a2317c2fbdf48fed50864be8104fa1",
+      "queue_sha256": "5337bbd6d9416688405e159cdbb4edfa601ff61284148a536506a336a3bfe006"
+    },
+    "fixture_sha256": "9eeb4de1af79f03f9580d83bdb57e047a3d6f14b3116375c5f8a28f1781e8223",
+    "recovered": {
+      "catalog_sha256": "83f1bc1008b1883463749144fd3beabb4d3b1016d4575014a62febbf164a1aa3",
+      "queue_sha256": "525243e20afdf0616f1fe81af851697bc01a0c1b6c08e88ba3f68df95121ffb6"
+    },
+    "runner_binary_sha256": "22ba4427cf6068e8cc0bdd55d618721ee681952cd2cd94ffeb80bf2cd9250b78",
+    "sha256": "be395f80fd9eab03f96037fd5711e2595212df3a1ca24fbe90a208eecfb45e2d"
+  },
+  "artifact_directory_relative_to_corpus": "experiments/v5-miner-recovery-harness-fyw9UG85",
+  "controls": {
+    "altered_checkpoint": {
+      "child_launched": true,
+      "exit_code": 2,
+      "failure_class": "runner_failure_unlocalized",
+      "passed": 0
+    },
+    "altered_checkpoint_failed_at": "extract-api",
+    "archive_path_escape_refused": true,
+    "byte_identical_paired_receipts": true,
+    "independent_serial_handoff_both_passed": true,
+    "source_language_violations": 0,
+    "stale_queue_pin": {
+      "child_launched": false,
+      "exit_code": 2,
+      "failure_class": "pinned_input_unavailable",
+      "passed": 0
+    },
+    "targeted_ctest": {
+      "passed": 13,
+      "total": 13
+    }
+  },
+  "evidence_manifest_sha256": "10e8e509038db26769baeb38ca467aa61b0d4d953a010411467697ec6a51f564",
+  "harness_sha256": "f18e97b72521c77b45ec75a9c6e807a0a952d798bb987a93c5bdfefa07cafb57",
+  "parity": {
+    "activation_performed": false,
+    "clean_worker_cost": {
+      "completed_worker_cpu_seconds": 48.49416,
+      "completed_worker_summed_wall_seconds": 52.33972591,
+      "config_sha256": "168bd98b244db817ffd2d393d78c3d93294ee1f668a81ca15601f6660ba8c439",
+      "download_bytes": 0
+    },
+    "files": {
+      "acquisition_receipt_changed": true,
+      "clean_files": 1221,
+      "identical_files": 1212,
+      "recovered_files": 1221,
+      "tantivy_file_changes": {
+        "packs/brickcontracts/tantivy/.managed.json": "changed",
+        "packs/brickcontracts/tantivy/1af72f502c694e7686ef384b9d4f2cc7.fast": "recovered_only",
+        "packs/brickcontracts/tantivy/1af72f502c694e7686ef384b9d4f2cc7.fieldnorm": "recovered_only",
+        "packs/brickcontracts/tantivy/1af72f502c694e7686ef384b9d4f2cc7.idx": "recovered_only",
+        "packs/brickcontracts/tantivy/1af72f502c694e7686ef384b9d4f2cc7.pos": "recovered_only",
+        "packs/brickcontracts/tantivy/1af72f502c694e7686ef384b9d4f2cc7.store": "recovered_only",
+        "packs/brickcontracts/tantivy/1af72f502c694e7686ef384b9d4f2cc7.term": "recovered_only",
+        "packs/brickcontracts/tantivy/215da4e149e0422d9b0910bc2359ed8a.fast": "clean_only",
+        "packs/brickcontracts/tantivy/215da4e149e0422d9b0910bc2359ed8a.fieldnorm": "clean_only",
+        "packs/brickcontracts/tantivy/215da4e149e0422d9b0910bc2359ed8a.idx": "clean_only",
+        "packs/brickcontracts/tantivy/215da4e149e0422d9b0910bc2359ed8a.pos": "clean_only",
+        "packs/brickcontracts/tantivy/215da4e149e0422d9b0910bc2359ed8a.store": "clean_only",
+        "packs/brickcontracts/tantivy/215da4e149e0422d9b0910bc2359ed8a.term": "clean_only",
+        "packs/brickcontracts/tantivy/meta.json": "changed"
+      }
+    },
+    "jobs": 18,
+    "recovered_attempts": 19,
+    "recovered_released_bytes": 18115856,
+    "recovered_worker_cost": {
+      "completed_worker_cpu_seconds": 37.574479999999994,
+      "completed_worker_summed_wall_seconds": 39.872400907,
+      "config_sha256": "168bd98b244db817ffd2d393d78c3d93294ee1f668a81ca15601f6660ba8c439",
+      "download_bytes": 0
+    },
+    "retained_program_digest_map_sha256": "c1f12d4f0934a1cdf99514f1c3daec48d074684ad4fb977c0cf06c905c78db71",
+    "retained_program_digests": 29,
+    "retried": [
+      "extract-composition"
+    ]
+  },
+  "recovery_receipt_sha256": "be395f80fd9eab03f96037fd5711e2595212df3a1ca24fbe90a208eecfb45e2d",
+  "registry_sha256": "e8a556f704e966caf84478f423e3a866c1a08dd40779dda7779a1e2db853d87b",
+  "results": {
+    "checks_passed_per_catalog": 5,
+    "program_sha256": "d5f715c090439e4e8985a63d5364cd6d11467f93d7ac30f456d13bb2765d02a6",
+    "selected_binding": "line_xxh32",
+    "souffle_relation_rows": {
+      "MeasuredOutput": 2,
+      "Observed": 24,
+      "ObservedEvent": 4,
+      "TestedMethod": 6,
+      "TestedTransform": 6
+    },
+    "tantivy_top_titles": {
+      "checksum": "line_xxh32",
+      "digit": "number_option_prefix",
+      "dimensionless": "item_count",
+      "multiplicity": "reverse_record_bytes",
+      "octet": "byte_lengths",
+      "oldest": "u84",
+      "rearm": "threshold_entries"
+    },
+    "task_sha256": "c8bf9af9817aa001bed9e47078e27d1154be169b63a4cd659e8a9c6983cc32b1"
+  },
+  "scope": "Archived staged miner recovery, fresh projection queries and fixed public program replay.",
+  "timing": {
+    "paired_receipt_elapsed_ms": [
+      8148,
+      6654
+    ],
+    "scope": "The paired receipt includes ledger and projection auditing. The separate handoff runs each check the public construction and raw file outputs.",
+    "serial_handoff_elapsed_ms": {
+      "clean": 2356,
+      "recovered": 2229
+    }
+  }
+}
