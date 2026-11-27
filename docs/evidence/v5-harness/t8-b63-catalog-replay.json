@@ -1,0 +1,184 @@
+{
+  "artifact_directory_relative_to_corpus": "experiments/v5-b63-catalog-evidence-JiGOBCiT",
+  "candidate_manifest_sha256": "d15aee96917ff440f58f76270e3ca48575268dcfcf2bce951805c865aae3af63",
+  "case_manifest_sha256": "bf5235c3f746e4f56a6544918de550bfd0bd1935fa5c61229da4994a278fccb6",
+  "evidence_manifest_sha256": "eaf1eae56a953f4622fb81300d2e526c01556b9a9f1e691725edfeb6acc2a435",
+  "historical_baseline_executables": {
+    "checked": 5,
+    "matching": 5
+  },
+  "invented_uri_historical": {
+    "current_stage": "invalid_interpretation",
+    "historical_delivered": false,
+    "historical_stage": "editor_disabled"
+  },
+  "observations": [
+    {
+      "grounding": {
+        "bricks": [
+          "miner_aggregate_groups",
+          "miner_group_rows",
+          "miner_report_fields",
+          "miner_zip_file_records",
+          "x09"
+        ],
+        "fields": [
+          "top",
+          "size"
+        ],
+        "source": "zip_file_records"
+      },
+      "id": "archive-reader",
+      "prior_bundle_program": "e2e706458ba914d4b9223a86e18b19266a7ff3f1c95ee5e5ea788715a96db8bd",
+      "source_sha256": "0204a5b923e5ffb069815ccada4bf4a5ea39687ac52fb4e0dcc2fa59034a9471",
+      "stage": "deterministic",
+      "staged_bundle_program": "798e91ccc8b73f39bf8c17d03191d9f0260994de620a989b88f9d22558a172f4",
+      "verified_outputs": 5
+    },
+    {
+      "grounding": {
+        "bricks": [
+          "miner_aggregate_groups",
+          "miner_annotate_group_measure",
+          "miner_group_rows",
+          "miner_order_records",
+          "miner_rank_records",
+          "miner_report_fields",
+          "miner_uri_records",
+          "x09"
+        ],
+        "fields": [
+          "scheme"
+        ],
+        "source": "uri_records"
+      },
+      "id": "bookmark-reader",
+      "prior_bundle_program": "7500900469d22e4cc8138ebc1c62d5eaefc2715da8ee6634cc40e7068432a76f",
+      "source_sha256": "0204a5b923e5ffb069815ccada4bf4a5ea39687ac52fb4e0dcc2fa59034a9471",
+      "stage": "deterministic",
+      "staged_bundle_program": "8196018b25127fe484a19360c9135580e586e38e86ca19af1c1be6a2dd65ed92",
+      "verified_outputs": 5
+    },
+    {
+      "grounding": null,
+      "id": "invented-uri-field",
+      "prior_bundle_program": null,
+      "source_sha256": null,
+      "stage": "invalid_interpretation",
+      "staged_bundle_program": null,
+      "verified_outputs": 0
+    },
+    {
+      "grounding": {
+        "bricks": [
+          "miner_filter_records",
+          "miner_group_rows",
+          "miner_report_fields",
+          "miner_select_group_row",
+          "t80",
+          "x09"
+        ],
+        "source": "text/tab-separated-values",
+        "winner": {
+          "byte_end": 247,
+          "byte_start": 232,
+          "located_by": "rank_and_tie_sentences",
+          "path": "/winner",
+          "quote": "minimum acidity",
+          "tie_reference_end": 316,
+          "tie_reference_start": 301
+        }
+      },
+      "id": "orchard-hosted",
+      "prior_bundle_program": "5d780404405aa2a78d7c4650b63c7726d0ab32440bf559304b05dc1ca9e7f204",
+      "source_sha256": "0204a5b923e5ffb069815ccada4bf4a5ea39687ac52fb4e0dcc2fa59034a9471",
+      "stage": "deterministic",
+      "staged_bundle_program": "f9cdeb773e7b25abe5afd0a81344ef4aa207e4210fec88c446157e006c05e778",
+      "verified_outputs": 5
+    },
+    {
+      "grounding": null,
+      "id": "studio-refusal",
+      "prior_bundle_program": null,
+      "source_sha256": null,
+      "stage": "invalid_interpretation",
+      "staged_bundle_program": null,
+      "verified_outputs": 0
+    },
+    {
+      "grounding": {
+        "bricks": [
+          "miner_filter_records",
+          "miner_group_rows",
+          "miner_report_fields",
+          "miner_select_group_row",
+          "t80",
+          "x09"
+        ],
+        "source": "text/tab-separated-values",
+        "winner": {
+          "byte_end": 244,
+          "byte_start": 232,
+          "located_by": "rank_and_tie_sentences",
+          "path": "/winner",
+          "quote": "maximum mass",
+          "tie_reference_end": 305,
+          "tie_reference_start": 293
+        }
+      },
+      "id": "vault-hosted",
+      "prior_bundle_program": "625d004aea05e9d10d7c94330cf3a65bce124fb51abff1114bd9fe3f80e87c10",
+      "source_sha256": "0204a5b923e5ffb069815ccada4bf4a5ea39687ac52fb4e0dcc2fa59034a9471",
+      "stage": "deterministic",
+      "staged_bundle_program": "ef17fa9cbfd81d37398bfd0adbfd7167a1de070962d73a3319bcedee707653ed",
+      "verified_outputs": 5
+    },
+    {
+      "grounding": {
+        "bricks": [
+          "miner_filter_records",
+          "miner_group_rows",
+          "miner_report_fields",
+          "miner_select_group_row",
+          "t80",
+          "x09"
+        ],
+        "source": "text/tab-separated-values",
+        "winner": {
+          "byte_end": 244,
+          "byte_start": 232,
+          "located_by": "rank_and_tie_sentences",
+          "path": "/winner",
+          "quote": "maximum mass",
+          "tie_reference_end": 305,
+          "tie_reference_start": 293
+        }
+      },
+      "id": "vault-luna",
+      "prior_bundle_program": "625d004aea05e9d10d7c94330cf3a65bce124fb51abff1114bd9fe3f80e87c10",
+      "source_sha256": "0204a5b923e5ffb069815ccada4bf4a5ea39687ac52fb4e0dcc2fa59034a9471",
+      "stage": "deterministic",
+      "staged_bundle_program": "ef17fa9cbfd81d37398bfd0adbfd7167a1de070962d73a3319bcedee707653ed",
+      "verified_outputs": 5
+    }
+  ],
+  "production_activation": false,
+  "recovered_prior_snapshot_receipt": true,
+  "refusal_diagnostics": {
+    "invented-uri-field": "Unsupported selector for uri_records: \"scheme_lower\"",
+    "studio-refusal": "The selected test does not cite the predicate literal"
+  },
+  "repeat_byte_identical": true,
+  "restored_bundle_sha256": "e4564e3079f0b32b3379a411b170ce9af61ec80ab7938b6a974e724abd538328",
+  "runner_sha256": "7fe820cd4f96e693aaa5b4fa2a235e5e69f68ed7a4f43c63a6f21e0e37c726f5",
+  "scope": "Paired private catalog replay of seven protected B63 ranking and reader cases. Archived interpretations and public historical oracles.",
+  "score_per_generation": {
+    "delivered": 5,
+    "fixture_checks_passed": 25,
+    "prebuild_refusals": 2
+  },
+  "targeted_ctest": {
+    "passed": 15,
+    "total": 15
+  }
+}

@@ -1,0 +1,122 @@
+{
+  "schema": "unllm.catalog-protected-replay/1",
+  "cases": [
+    {
+      "id": "orchard-hosted",
+      "checker_case": "orchard-winner-first",
+      "oracle": "group_report",
+      "expected": "deterministic",
+      "kind": "rank",
+      "request": {
+        "path": "experiments/rank-consensus-3Qnpe9f2/default/hosted-after-replay/orchard-winner-first/run/request.txt",
+        "sha256": "1515038f43900b8f4605962a27a51f9b897deb1a11fb9e2c9035fb4c7e2d78d5"
+      },
+      "interpretation": {
+        "path": "experiments/rank-consensus-3Qnpe9f2/default/hosted-after-replay/orchard-winner-first/run/calls/interpret/raw-response.json",
+        "sha256": "20d559742b5bd3fbbe3d11182d72a9f717206bcaec6016078fbdbc03640433e6"
+      },
+      "grounding_source": "text/tab-separated-values"
+    },
+    {
+      "id": "vault-hosted",
+      "checker_case": "vault-winner-last",
+      "oracle": "group_report",
+      "expected": "deterministic",
+      "kind": "rank",
+      "request": {
+        "path": "experiments/rank-consensus-3Qnpe9f2/default/hosted-after-replay/vault-winner-last/run/request.txt",
+        "sha256": "396507cc900acece5831e8f9f056c7c99632f98bda3f3dfc73234bd1000bed17"
+      },
+      "interpretation": {
+        "path": "experiments/rank-consensus-3Qnpe9f2/default/hosted-after-replay/vault-winner-last/run/calls/interpret/raw-response.json",
+        "sha256": "0b34022a9ece70a28925435cc16f4669d2fb542920488a317f9c35f837a28262"
+      },
+      "grounding_source": "text/tab-separated-values"
+    },
+    {
+      "id": "vault-luna",
+      "checker_case": "vault-winner-last",
+      "oracle": "group_report",
+      "expected": "deterministic",
+      "kind": "rank",
+      "request": {
+        "path": "experiments/rank-consensus-3Qnpe9f2/default/luna-after-replay/vault-winner-last/run/request.txt",
+        "sha256": "396507cc900acece5831e8f9f056c7c99632f98bda3f3dfc73234bd1000bed17"
+      },
+      "interpretation": {
+        "path": "experiments/rank-consensus-3Qnpe9f2/default/luna-after-replay/vault-winner-last/run/calls/interpret/raw-response.json",
+        "sha256": "8defcef160981c41bc364b5946066a04030707da4c7eb0e0e6aec1c9a6518482"
+      },
+      "grounding_source": "text/tab-separated-values"
+    },
+    {
+      "id": "studio-refusal",
+      "checker_case": "studio-winner-last",
+      "oracle": "group_report",
+      "expected": "invalid_interpretation",
+      "kind": "rank",
+      "request": {
+        "path": "experiments/rank-consensus-3Qnpe9f2/hosted-after-replay/studio-winner-last/run/request.txt",
+        "sha256": "d7b37ec9d3393d07697ca5fd3c66e8e837f8f0d5cb36135175b1c03296b89df4"
+      },
+      "interpretation": {
+        "path": "experiments/rank-consensus-3Qnpe9f2/hosted-after-replay/studio-winner-last/run/calls/interpret/raw-response.json",
+        "sha256": "200a04c1545e1aa616fc9cf891a69e1602b96446b071d6585422f70b3caf29a5"
+      }
+    },
+    {
+      "id": "bookmark-reader",
+      "checker_case": "H079",
+      "oracle": "end_user",
+      "expected": "deterministic",
+      "kind": "reader",
+      "request": {
+        "path": "experiments/order-basis-EzE3DnDq/final-readers/H079/run/request.txt",
+        "sha256": "fb71216beb909695fc6ef5c21dfd5f1726d86e1f0ec271e0eaf5e2f718f320c8"
+      },
+      "interpretation": {
+        "path": "experiments/order-basis-EzE3DnDq/final-readers/H079/run/calls/interpret/raw-response.json",
+        "sha256": "49ad0706a1d08c9ef8152d087d9d422ab9202498e476300c4a5f4acbecaba3a8"
+      },
+      "grounding_source": "uri_records",
+      "reader_fields": [
+        "scheme"
+      ]
+    },
+    {
+      "id": "archive-reader",
+      "checker_case": "H054",
+      "oracle": "end_user",
+      "expected": "deterministic",
+      "kind": "reader",
+      "request": {
+        "path": "experiments/order-basis-EzE3DnDq/final-readers/H054/run/request.txt",
+        "sha256": "490ab63aaad8be0deae7225a39e20ae6db4447990e6ca639b8399a26773e212f"
+      },
+      "interpretation": {
+        "path": "experiments/order-basis-EzE3DnDq/final-readers/H054/run/calls/interpret/raw-response.json",
+        "sha256": "57c3d366e8ecfedb1bbfe45ba06591510327bcd685bf11251624a31d19c42c69"
+      },
+      "grounding_source": "zip_file_records",
+      "reader_fields": [
+        "top",
+        "size"
+      ]
+    },
+    {
+      "id": "invented-uri-field",
+      "checker_case": "H079",
+      "oracle": "end_user",
+      "expected": "invalid_interpretation",
+      "kind": "reader",
+      "request": {
+        "path": "experiments/prompt-fields-eqg6cGuO/source-attribution/h079-operation-boundaries/invented-reader-field-staged/H079/run/request.txt",
+        "sha256": "fb71216beb909695fc6ef5c21dfd5f1726d86e1f0ec271e0eaf5e2f718f320c8"
+      },
+      "interpretation": {
+        "path": "experiments/prompt-fields-eqg6cGuO/source-attribution/h079-operation-boundaries/invented-reader-field-staged/H079/run/calls/interpret/response.json",
+        "sha256": "b81b36507b292551339671b2d5f6a5647e1bae83a93c6506c40a06bb82324eac"
+      }
+    }
+  ]
+}

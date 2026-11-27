@@ -6,6 +6,7 @@
 #include <csignal>
 #include <functional>
 #include <iostream>
+#include <set>
 #include <sys/wait.h>
 #include <thread>
 
@@ -143,9 +144,61 @@ void interrupt_before_switch(const PrivateCatalog &live, const Catalog &baseline
         "Interrupted publication changed the selected catalog");
 }
 
+Json report_grounding(const Json &test, const fs::path &run_dir, const std::string &request) {
+  const auto emission = Json::parse(read_file(run_dir / "components/emission.json"));
+  const auto providers = emission["providers"];
+  check(providers.size() == 1 && providers.at(0)["status"].text() == "complete",
+        "Expected a complete one-output protected report");
+  const auto report = providers.at(0)["grounding"];
+  check(report["source"].text() == required_text(test, "grounding_source"), "Wrong grounded report source");
+  auto trace = Json::object();
+  trace.set("source", report["source"]);
+  trace.set("bricks", providers.at(0)["bricks"]);
+  if (test["kind"].text() == "reader") {
+    auto fields = Json::array();
+    for (const auto &field : report["layout"].items())
+      fields.push(Json::string(required_text(field, "name")));
+    check(canonical(fields) == canonical(test["reader_fields"]), "Wrong reader column layout");
+    trace.set("fields", fields);
+  } else {
+    unsigned matches = 0;
+    for (const auto &record : report["evidence"].items()) {
+      if (record["path"].text() != "/winner" ||
+          record["located_by"].text() != "rank_and_tie_sentences")
+        continue;
+      const auto quote = required_text(record, "quote");
+      auto bound = [&](const char *start, const char *end) {
+        const auto begin = record[start].integer(-1), limit = record[end].integer(-1);
+        return begin >= 0 && limit > begin && static_cast<std::size_t>(limit) <= request.size() &&
+               request.substr(begin, limit - begin) == quote;
+      };
+      check(bound("byte_start", "byte_end") && bound("tie_reference_start", "tie_reference_end") &&
+                record["byte_start"].integer() != record["tie_reference_start"].integer(),
+            "Ranking evidence spans do not match the protected request");
+      trace.set("winner", record);
+      ++matches;
+    }
+    check(matches == 1, "Expected one grounded pair of rank and tie citations");
+  }
+  return trace;
+}
+
+Json report_outputs(const fs::path &work) {
+  auto result = Json::object();
+  for (const auto *span : {"run/check-initial", "held"}) {
+    for (const auto &entry : fs::recursive_directory_iterator(work / span)) {
+      const auto parent = entry.path().parent_path().filename();
+      if (entry.is_regular_file() && (parent == "out" || parent == "output"))
+        result.set(entry.path().lexically_relative(work).string(), Json::string(hash_file(entry.path())));
+    }
+  }
+  check(result.size() == 5, "Expected five protected output files");
+  return result;
+}
+
 Json run_protected(const fs::path &root, const fs::path &work, const fs::path &corpus,
                    const fs::path &models, const Catalog &expected, const std::string &case_id,
-                   bool frozen_snapshot) {
+                   bool frozen_snapshot, const Json &test = {}) {
   const fs::path source = UNLLM_SOURCE_DIR;
   const fs::path stress = source / "experiments/boilerplate/stress";
   const fs::path bin = fs::canonical("/proc/self/exe").parent_path();
@@ -153,12 +206,23 @@ Json run_protected(const fs::path &root, const fs::path &work, const fs::path &c
   check(selected == expected.bundle && fs::create_directory(work), "Unexpected protected replay catalog or output");
   const auto picker = corpus / "experiments/boilerplate-B27/replay-tools/brick-picker";
   const auto runtime = selected / "runtime/duckdb/lib";
-  const auto suite = bin / "brick-end-user-check";
+  const auto grouped = test["oracle"].text() == "group_report";
+  const auto suite = bin / (grouped ? "brick-report-check" : "brick-end-user-check");
+  const auto &inputs = test.null() ? root : work;
+  if (!test.null()) {
+    for (const auto &[key, name] : {std::pair{"request", "request.txt"}, {"interpretation", "offline-spec.json"}}) {
+      const auto ref = test[key];
+      const auto bytes = read_file(corpus / relative_path(required_text(ref, "path")), 65536);
+      check(sha256(bytes) == required_text(ref, "sha256"), "Protected report input digest changed");
+      save(work / name, bytes);
+    }
+  }
   Args replay{"env", "CORPUS_ROOT=" + root.string(), "PICKER=" + picker.string(),
               "UDPIPE_MODEL=" + (source / ".state/n16-bridge-8zw8jB/tools/ewt.udpipe").string(),
               "EMBEDDER=" + (source / "build/unllm_meaning").string(), "BGE_DIR=" + models.string(),
               "B42_RUNTIME=" + runtime.string(), "ARCH_PROGRAM_CATALOG=off", "BRICK_EDITOR=off",
-              "OFFLINE_SPEC=" + (root / "offline-spec.json").string(), "HARD_CASE=" + case_id,
+              "OFFLINE_SPEC=" + (inputs / "offline-spec.json").string(),
+              (grouped ? "TRANSFER_CASE=" : "HARD_CASE=") + case_id,
               "XDG_STATE_HOME=" + (work / "state").string(), "OMP_NUM_THREADS=1", "OPENBLAS_NUM_THREADS=1",
               "PATH=" + (stress / "offline-pipeline").string() + ":" + (stress / "mined-rows/transport").string() + ":/usr/bin"};
   if (frozen_snapshot)
@@ -171,25 +235,46 @@ Json run_protected(const fs::path &root, const fs::path &work, const fs::path &c
   auto invoke = [&](const Args &task, const char *log) {
     auto result = Process(harness_sandbox(task, source, bin, work, {}, mounts)).finish(after_ms(90000));
     save(work / log, result.err);
-    check(result.exit_code == 0, std::string("Protected replay failed: ") + log);
-    return result.out;
+    return result;
   };
   auto command = replay;
-  command.insert(command.end(), {stress / "../integrated/run.sh", root / "request.txt", run_dir, suite});
-  (void)invoke(command, "runner.stderr");
+  command.insert(command.end(), {stress / "../integrated/run.sh", inputs / "request.txt", run_dir, suite});
+  const auto execution = invoke(command, "runner.stderr");
   const auto load = [&](const char *name) { return Json::parse(read_file(run_dir / name)); };
   const auto config = load("planning-config.json"), result = load("result.json");
   check(config["catalog"].text() == selected.string() && config["manifest"].text() == expected.pin &&
-            result["passed"].flag() && result["completed_at"].text() == "deterministic" &&
+            result["passed"].is_boolean() && result["stage5_used"].is_boolean() &&
             !result["stage5_used"].flag(), "Ordinary runner did not deliver on the selected catalog");
+  const auto raw = "calls/interpret/raw-response.json";
+  const auto response = fs::is_regular_file(run_dir / raw) ? raw : "calls/interpret/response.json";
   check(read_file(run_dir / "calls/interpret/transport.log") == "offline-spec-replay\n" &&
-            canonical(load("calls/interpret/response.json")) ==
-                canonical(Json::parse(read_file(root / "offline-spec.json"))),
+            canonical(load(response)) == canonical(Json::parse(read_file(inputs / "offline-spec.json"))),
         "Ordinary runner did not use the frozen interpretation");
   const auto program = run_dir / "project/converter";
+  auto summary = Json::object();
+  summary.set("bundle_sha256", config["manifest"]);
+  summary.set("runtime_model_calls", Json::number(0));
+  const auto stage = required_text(result, "completed_at");
+  if (!test.null()) {
+    check(config["grounded_reports"].text() == "1" && config["rank_ties"].flag(), "B63 report settings changed");
+    summary.set("stage", Json::string(stage));
+    summary.set("passed", result["passed"]);
+    summary.set("exit_code", Json::number(execution.exit_code));
+    summary.set("frozen_request_sha256", test["request"]["sha256"]);
+    summary.set("frozen_interpretation_sha256", test["interpretation"]["sha256"]);
+  }
+  if (!result["passed"].flag()) {
+    check(!test.null() && stage == "invalid_interpretation" && execution.exit_code == 2 &&
+              !fs::exists(program) && !fs::exists(run_dir / "initial-checks.json"),
+          "Protected replay stopped outside the bounded intake refusal: " + stage);
+    return summary;
+  }
+  check(stage == "deterministic" && execution.exit_code == 0, "Expected a verified first build: " + stage);
   command = replay;
   command.insert(command.end(), {suite, program, work / "held", "held"});
-  const auto held = invoke(command, "held.stderr");
+  const auto checked = invoke(command, "held.stderr");
+  check(checked.exit_code == 0, "Protected held checks did not run");
+  const auto held = checked.out;
   save(work / "held.json", held);
   const auto require_success = [](const Json &checks, std::size_t count) {
     const auto rows = checks["checks"];
@@ -200,14 +285,91 @@ Json run_protected(const fs::path &root, const fs::path &work, const fs::path &c
   const auto initial = load("initial-checks.json"), withheld = Json::parse(held);
   require_success(initial, 3);
   require_success(withheld, 2);
-  auto summary = Json::object();
-  summary.set("bundle_sha256", config["manifest"]);
   summary.set("source_sha256", Json::string(hash_file(run_dir / "project/converter.cpp")));
   summary.set("program_sha256", Json::string(hash_file(program)));
   summary.set("initial", initial);
   summary.set("held", withheld);
-  summary.set("runtime_model_calls", Json::number(0));
+  if (!test.null()) {
+    summary.set("grounding", report_grounding(test, run_dir, read_file(inputs / "request.txt")));
+    summary.set("outputs", report_outputs(work));
+  }
   return summary;
+}
+
+bool replay_reports(const Json &fixture, const std::string &fixture_pin, const PrivateCatalog &live,
+                    const Catalog &baseline, const Catalog &candidate,
+                    const std::function<Catalog()> &prepare, const fs::path &root,
+                    const fs::path &work, const fs::path &corpus, const fs::path &models) {
+  const auto cases = fixture["cases"];
+  check(cases.is_array() && cases.size() > 0 && cases.size() <= 12, "Invalid protected case count");
+  std::set<std::string> ids;
+  for (const auto &test : cases.items()) {
+    const auto id = required_text(test, "id");
+    check(id.find_first_not_of("abcdefghijklmnopqrstuvwxyz0123456789-") == id.npos && ids.insert(id).second &&
+              (test["oracle"].text() == "group_report" || test["oracle"].text() == "end_user") &&
+              (test["kind"].text() == "rank" || test["kind"].text() == "reader") &&
+              (test["expected"].text() == "deterministic" || test["expected"].text() == "invalid_interpretation"),
+          "Invalid protected report case: " + id);
+  }
+  auto arm = [&](const char *name, const Catalog &selected) {
+    auto scores = Json::object();
+    const auto output = work / name;
+    fs::create_directory(output);
+    for (const auto &test : cases.items()) {
+      const auto id = test["id"].text();
+      try {
+        scores.set(id, run_protected(root, output / id, corpus, models, selected,
+                                     required_text(test, "checker_case"), true, test));
+      } catch (const std::exception &error) {
+        auto failure = Json::object();
+        failure.set("error", Json::string(error.what()));
+        scores.set(id, failure);
+      }
+    }
+    return scores;
+  };
+  const auto before = arm("before", live.snapshot(baseline, candidate));
+  live.select(baseline, prepare);
+  const auto after = arm("activated", live.snapshot(baseline, candidate));
+  live.select(candidate, [&] {
+    verify_bundle_files(baseline.bundle, baseline.pin);
+    return baseline;
+  });
+  const auto restored = live.snapshot(baseline, candidate);
+  check(restored.bundle == baseline.bundle, "Private report replay failed to roll back");
+
+  auto differences = Json::array();
+  for (const auto &test : cases.items()) {
+    const auto id = test["id"].text();
+    auto left = before[id].clone(), right = after[id].clone();
+    check(!left.null() && !right.null(), "Missing protected replay result");
+    const bool historical = left["stage"].text() == test["expected"].text();
+    for (auto key : {"bundle_sha256", "program_sha256"}) {
+      left.erase(key);
+      right.erase(key);
+    }
+    if (!historical || canonical(left) != canonical(right))
+      differences.push(Json::string(id));
+  }
+  auto report = Json::object();
+  report.set("schema", Json::string("unllm.private-catalog-protected-replay/1"));
+  report.set("case_manifest_sha256", Json::string(fixture_pin));
+  report.set("catalog_manifest_sha256", Json::string(candidate.manifest_pin));
+  report.set("before", before);
+  report.set("activated", after);
+  report.set("differences", differences);
+  report.set("restored_bundle_sha256", Json::string(restored.pin));
+  report.set("production_activation", Json::boolean(false));
+  save(work / "receipt.json", canonical(report) + "\n");
+  flush_job_path(work / "receipt.json");
+  flush_job_path(work, true);
+  if (differences.size() == 0)
+    for (auto name : {"before", "activated"})
+      for (const auto &test : cases.items())
+        if (test["expected"].text() == "deterministic")
+          check(fs::remove(work / name / test["id"].text() / "run/project/converter"),
+                "Disposable report binary was not released");
+  return differences.size() == 0;
 }
 
 ProcessResult consume_snapshot(const Args &command, const fs::path &bin, const fs::path &work,
@@ -261,7 +423,7 @@ void refuse_mixed_projection(const Catalog &selected, const Catalog &earlier, co
 
 int main(int argc, char **argv) try {
   check(argc == 5 || argc == 6,
-        "Usage: v5-catalog-publication-trial CORPUS_MOUNT FIXTURE BGE_DIR NEW_DIR [SNAPSHOT_FIXTURE]");
+        "Usage: v5-catalog-publication-trial CORPUS_MOUNT FIXTURE BGE_DIR NEW_DIR [SNAPSHOT_OR_REPORT_FIXTURE]");
   const auto corpus = fs::canonical(argv[1]) / "unllm", models = fs::canonical(argv[3]);
   const auto fixture_bytes = read_file(argv[2], 65536);
   const auto fixture = Json::parse(fixture_bytes);
@@ -289,6 +451,18 @@ int main(int argc, char **argv) try {
   for (const auto *name : {"boilerplate-B16", "boilerplate-B19"})
     fs::create_directory_symlink(corpus / "experiments" / name, root / "experiments" / name);
   const PrivateCatalog live(root / "boilerplate", baseline, projected);
+  if (projected) {
+    const auto bytes = read_file(argv[5], 65536);
+    const auto extra = Json::parse(bytes);
+    if (extra["schema"].text() == "unllm.catalog-protected-replay/1") {
+      const auto matched = replay_reports(extra, sha256(bytes), live, baseline, candidate, prepare,
+                                          root, output, corpus, models);
+      check(fs::read_symlink(baseline_link) == original_target &&
+                hash_file(baseline_link / "SHA256SUMS") == baseline.pin,
+            "Production catalog changed during protected replay");
+      return matched ? 0 : 2;
+    }
+  }
   auto current = [&] { return live.snapshot(baseline, candidate); };
   fs::path measurement;
   Catalog earlier;

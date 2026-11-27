@@ -395,4 +395,19 @@ The activated snapshot selected `line_xxh32` and ran the emitted program on five
 
 Two final trials reproduced the receipts byte for byte, and the original publication receipt still reproduced. All 14 targeted CTests passed. The production catalog stayed on its pinned baseline. [Pinned snapshot evidence](evidence/v5-harness/t8-catalog-snapshot.json)
 
-Next, expand the protected replay to the B63 ranking-citation and reader-grounding cases on both private generations. Compare their rejection behavior and verified output before advancing the activation gate.
+### T8 protected B63 reports across catalog generations
+
+The report fixture pins seven archived request and interpretation pairs. Three B63 ranking cases exercise distinct primary and tie citation spans. H079 and H054 exercise the URI and ZIP readers. The studio ranking interpretation and the historical invented URI field exercise pre-build refusals. Both arms use the same ordinary runner, B63 defaults and independent executable checkers. SQLite supplies the report oracle, and both held checks run after acceptance. The experiment uses fixed responses, with networking and the editor disabled.
+
+```sh
+cmake --build build --target v5-catalog-publication-trial
+build/native/v5-catalog-publication-trial "$CORPUS_MOUNT" \
+  experiments/boilerplate/stress/v5/catalog_publication_fixture.json "$BGE_DIR" "$NEW_RUN_DIRECTORY" \
+  experiments/boilerplate/stress/v5/catalog_b63_cases.json
+```
+
+Both generations delivered five programs, passed all 25 fixture checks, and refused two cases before compilation. The five delivered sources, output files, rank spans and reader layouts matched across generations. The baseline also reproduced all five archived executable hashes. The two refusals had matching provider-planning diagnostics. The studio test lacked a cited predicate literal. The URI reader rejected `scheme_lower`, which the historical run had accepted into a candidate that failed its checks.
+
+The second paired run reproduced the receipt byte for byte. The earlier catalog snapshot receipt reproduced, and all 15 targeted CTests passed. The original private pointer was restored and the live production pointer kept its pin. [Pinned report replay evidence](evidence/v5-harness/t8-b63-catalog-replay.json)
+
+Next, test admitting the independently qualified `read_lines` binding beside `sort_lines` in a private catalog. Both share component x09, so the experiment must keep their contracts and selection evidence distinct.
