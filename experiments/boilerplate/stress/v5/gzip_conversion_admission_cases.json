@@ -1,0 +1,22 @@
+{
+  "schema": "unllm.conversion-admission-cases/1",
+  "catalog": {
+    "path": "experiments/brick-miner/v5-queue-XXH5XMi9/stage/package",
+    "sha256": "d15aee96917ff440f58f76270e3ca48575268dcfcf2bce951805c865aae3af63"
+  },
+  "baseline": {
+    "path": "experiments/v5-gzip-trim-baseline-HZLPvomx",
+    "sha256": "adcdb5e31ac8668f6daf7388a9eaa1e30742106bc2c97e0aae7d573eb2d386bc",
+    "comparison_sha256": "eeb89f995879affd2ee21cce730a4941bbd7f471e2666bbb5ddd64174a445d02",
+    "emission_sha256": "c6c5e5303bcb702f7eb67bba6b0fe8d1bd01c5902ebabb8874ca32a08fe19d42",
+    "goal_sha256": "e27ebd86bd3d38445be99bf27824e90ae188f2773f05e3d38857599778561e5c"
+  },
+  "decoder_stage": {
+    "path": "experiments/brick-miner/v5-backfill-XXBMd0QA/qualify-decoded_text/stage",
+    "sha256": "f24fee61417e1a3d40996c84ebded215a4bca1fe90536ef84459e2975fc22563"
+  },
+  "reader_stage": {
+    "path": "experiments/brick-miner/v5-read-lines-XXGYMeD0/stage",
+    "sha256": "9f96dcae0c9b6e6744ed9b3c4c7944858b3585652b5c10bad3411f7157e064e6"
+  }
+}

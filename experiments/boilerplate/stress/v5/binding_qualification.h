@@ -60,6 +60,9 @@ inline Json binding_record(const Package &parent, const Json &raw, const Json &c
   const auto face = contract["interface"];
   const auto level = contract["qualification"]["level"];
   const auto header = std::string("headers/") + required_text(raw, "header");
+  const auto args = raw["args"];
+  const bool no_args = (args.is_array() && args.size() == 0) ||
+                       (raw["effect"].null() && !raw.contains("args"));
   check(contract["provider_id"].text() == required_text(raw, "brick") &&
             contract["schema"].text() == "unllm.brick-contract/1" &&
             contract["capability_id"].text() == raw["effect"].text(id) && level.text() == "ordinary-emission-tested" &&
@@ -67,7 +70,7 @@ inline Json binding_record(const Package &parent, const Json &raw, const Json &c
             face["structural_input"].text() == raw["from"].text() &&
             face["structural_output"].text() == raw["to"].text() &&
             face["parameters"].is_object() && face["parameters"].size() == 0 &&
-            raw["args"].is_array() && raw["args"].size() == 0 &&
+            no_args &&
             contract["source"]["header"].text() == header &&
             contract["source"]["implementation_sha256"].text() == parent.pin("bundle/" + header) &&
             file_pin(parent.root / "bundle" / header) == parent.pin("bundle/" + header),
@@ -141,14 +144,14 @@ inline bool lookup(sqlite3 *db, const Json &key, const Json &expected) {
   return true;
 }
 
-inline Json qualified_transform(const Package &parent, const Package &stage, const Json &raw,
-                         const std::string &parent_pin, const std::string &active_pin) {
+inline Json qualified_binding(const Package &parent, const Package &stage, const Json &raw,
+                              const std::string &parent_pin, const std::string &active_pin) {
   verify_qualification(stage, parent_pin, active_pin);
   const auto record = binding_record(parent, raw, stage.json("contract.json"));
   const auto id = required_text(record, "logical_id");
   const auto payload = stage.json("payload.json");
   const auto tested = stage.json("tested-programs.json");
-  check(record["effect"].is_string() && id == stage.manifest["binding_id"].text() &&
+  check(id == stage.manifest["binding_id"].text() &&
             record["contract_sha256"].text() == stage.pin("contract.json") &&
             record["header_sha256"].text() == stage.pin("original/headers/" + required_text(record, "header")) &&
             payload["schema"].text() == "unllm.staged-binding-qualifications/1" &&
@@ -161,10 +164,16 @@ inline Json qualified_transform(const Package &parent, const Package &stage, con
             tested["standalone_sha256"].text() == stage.pin("standalone.json") &&
             tested["environment_sha256"].text() == stage.pin("environment.json") &&
             tested["spec_sha256"].text() == stage.pin("spec.json"),
-        "Detached qualification does not match the exact transform: " + required_text(raw, "id"));
+        "Detached qualification does not match the exact binding: " + required_text(raw, "id"));
   PinnedDatabase proof(stage.root / "bindings.sqlite", stage.pin("bindings.sqlite"));
-  check(lookup(proof.get(), record["key"], record), "Detached transform is absent from its projection");
+  check(lookup(proof.get(), record["key"], record), "Detached binding is absent from its projection");
   return record;
+}
+
+inline Json qualified_transform(const Package &parent, const Package &stage, const Json &raw,
+                               const std::string &parent_pin, const std::string &active_pin) {
+  check(raw["effect"].is_string(), "Detached transform requires a named effect");
+  return qualified_binding(parent, stage, raw, parent_pin, active_pin);
 }
 
 } // namespace v5::binding_admission

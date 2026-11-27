@@ -698,3 +698,15 @@ The baseline tried six candidates and exited 2 with `no_match_within_scope`. Bot
 The fixed structured goal requests original bytes from gzip followed by edge-whitespace trimming into a JSON array. The ordinary native planner joins `gzip_intermediate → decoded_text → trim_lines → write_texts` on the pinned catalog. The raw baseline and repeat reproduce the miner's preflight emission byte for byte. Each executable passed six public and twelve held checks across two destination states. The checks cover concatenated gzip members split inside a record, UTF-8 and embedded NUL, a damaged later member CRC, a truncated trailer and a missing input. Every failure preserved the initial destination state, and every run released the temporary decoded file.
 
 To repeat the planner control, use the pinned catalog and the frozen goal with `brick-provider-plan ROOT WORKER CONTRACTS COMPONENTS PICKS SPEC ROUTE REQUIREMENTS`. Use the archived inputs named `contracts.json`, `picks.json`, `response.json`, `route.json` and `requirements.json` under each arm in the comparison manifest. The `without-decoder` arm excludes only `decoded_text` and produces one `decoded_bytes → strings` gap with gzip expansion, trimming and the writer still present. Removing the expander or the trim yields no chain. The comparison establishes the runtime baseline for qualifying the conversion. Its results cover decoder failures before the destination writer runs. Five regression tests passed. [Frozen cases and comparison](evidence/v5-harness/t8-gzip-trim-baseline.json)
+
+### T8 qualified admission of the gzip conversion
+
+The private intake validates the detached contract, raw provider row and SQLite identity before passing the conversion to the ordinary planner. It preserves the absent legacy outcome and still verifies zero callable parameters through the contract. The same-component plain reader is present as a separate binding with a different input port. Gzip expansion and the writer use pinned parent rows.
+
+```sh
+cmake --build build --target v5-conversion-admission-trial
+LC_ALL=C build/native/v5-conversion-admission-trial "$CORPUS_MOUNT" \
+  experiments/boilerplate/stress/v5/gzip_conversion_admission_cases.json "$RUN"
+```
+
+Both sealed stages produced the frozen plan and source. Using the baseline library order reproduced its exact executable, and each copy passed all 18 frozen file checks. Removing only `decoded_text` restored the single typed gap and kept the plain reader in the projection. Supplying the plain reader's authentic stage for the conversion was refused before planning. Five targeted tests and three historical admission and projection replays passed. [Pinned qualified replay](evidence/v5-harness/t8-gzip-conversion-admission.json)
