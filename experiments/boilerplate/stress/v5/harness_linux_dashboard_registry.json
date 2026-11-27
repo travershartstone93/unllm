@@ -1,0 +1,24 @@
+{
+  "schema": "unllm.test-registry/1",
+  "tests": [
+    {
+      "id": "main.linux_dashboard",
+      "revision": 1,
+      "owner": "unllm-upgrade",
+      "runner": "main.linux_dashboard",
+      "suite": "development",
+      "milestones": ["H4", "T5"],
+      "obligations": [],
+      "inputs": {
+        "goal_sha256": "8c7bef9e392bd9cdcff4d936cebcba006818f319bd30fd7a66bd7f609cc24d91",
+        "capture_sha256": "39352fbeb8f6319d3923c179b4a835c33311155e5038ab97214840d649f88b21",
+        "fontconfig_sha256": "a028d1cdce272c6adaa41060339fe38bbef98515fc5c50435be736edddd95eab"
+      },
+      "oracle": {"id": "linux_procfs_dashboard_traces", "scope": "public_development"},
+      "budget": {"wall_ms": 120000, "max_output_bytes": 1048576},
+      "expected": "pass_verified",
+      "environment": "linux_bwrap",
+      "evidence": {"baseline": "docs/evidence/v5-h4/live-dashboard.json"}
+    }
+  ]
+}

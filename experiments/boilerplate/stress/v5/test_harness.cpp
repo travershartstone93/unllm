@@ -1,3 +1,4 @@
+#include "dashboard_procfs_checks.h"
 #include "harness_comparison.h"
 #include "harness_diagnostics.h"
 #include "harness_sandbox.h"
@@ -5,6 +6,7 @@
 #include <iostream>
 #include <map>
 #include <set>
+#include <sstream>
 #include <sys/utsname.h>
 
 namespace {
@@ -17,7 +19,8 @@ struct InputError : std::runtime_error {
   using std::runtime_error::runtime_error;
 };
 
-enum class Runner { citations, prefix, history, dashboard, language, generated_sequence, semantic_refusal, typed_wire_refusal };
+enum class Runner { citations, prefix, history, dashboard, linux_dashboard, language, generated_sequence,
+                    semantic_refusal, typed_wire_refusal };
 
 struct Test {
   Json spec;
@@ -113,6 +116,12 @@ Runner parse_runner(const Json &entry) {
     (void)pin(inputs, "fontconfig_sha256");
     return Runner::dashboard;
   }
+  if (name == "main.linux_dashboard") {
+    expect_oracle("linux_procfs_dashboard_traces");
+    fields_only(inputs, {"goal_sha256", "capture_sha256", "fontconfig_sha256"});
+    for (const auto *key : {"goal_sha256", "capture_sha256", "fontconfig_sha256"}) (void)pin(inputs, key);
+    return Runner::linux_dashboard;
+  }
   if (name == "main.language") {
     expect_oracle("python_host_source_gate");
     fields_only(inputs, {});
@@ -196,8 +205,38 @@ void artifact(Json &artifacts, const fs::path &work, const fs::path &relative,
   artifacts.set(relative.string(), Json::string(actual));
 }
 
+std::vector<fs::path> verify_procfs_capture(const fs::path &capture, const Json &pins, Json &inputs) {
+  if (capture.empty()) throw InputError("Linux dashboard requires --fixtures CAPTURE_DIR");
+  const auto manifest = capture / "SHA256SUMS";
+  if (!fs::is_regular_file(fs::symlink_status(manifest))) throw InputError("Invalid procfs capture manifest");
+  const auto bytes = read_file(manifest, 4096);
+  const auto digest = sha256(bytes);
+  inputs.set("capture_sha256", Json::string(digest));
+  if (digest != pin(pins, "capture_sha256")) throw InputError("Procfs capture manifest digest mismatch");
+  std::set<std::string> pending{"stat-0", "stat-1", "meminfo", "kernel", "expected-cpu", "expected-memory"};
+  auto members = Json::object();
+  std::vector<fs::path> mounts{manifest};
+  std::istringstream lines(bytes);
+  for (std::string line; std::getline(lines, line);) {
+    if (line.size() <= 66 || line.substr(64, 2) != "  " || !pending.erase(line.substr(66)))
+      throw InputError("Unexpected procfs capture member");
+    const auto name = line.substr(66);
+    const auto path = capture / name;
+    if (!fs::is_regular_file(fs::symlink_status(path)) || sha256(read_file(path, 65536)) != line.substr(0, 64))
+      throw InputError("Procfs capture member digest mismatch: " + name);
+    mounts.push_back(path);
+    members.set(name, Json::string(line.substr(0, 64)));
+  }
+  if (!pending.empty()) throw InputError("Incomplete procfs capture inventory");
+  const auto memory = Json::parse(read_file(capture / "expected-memory", 65536));
+  if (!memory.is_integer() || memory.integer() <= 0) throw InputError("Invalid frozen memory reference");
+  inputs.set("capture_members", members);
+  inputs.set("frozen_memory_bytes", memory);
+  return mounts;
+}
+
 Args prepare(const Test &test, const fs::path &bin, const fs::path &work,
-             const fs::path &package, Json &inputs) {
+             const fs::path &package, Json &inputs, const fs::path &capture = {}) {
   const auto pins = test.spec["inputs"];
   switch (test.runner) {
   case Runner::citations: {
@@ -253,6 +292,11 @@ Args prepare(const Test &test, const fs::path &bin, const fs::path &work,
     verify_file(inputs, "oracle_sha256", fixtures / "monitor/dashboard-oracle.json", pins);
     verify_file(inputs, "fontconfig_sha256", fixtures / "monitor/offscreen-fonts.conf", pins);
     return {bin / "v5-dashboard-trial", pin(pins, "oracle_sha256"), work / "trial"};
+  case Runner::linux_dashboard:
+    verify_file(inputs, "goal_sha256", fixtures / "monitor/linux-dashboard-goal.json", pins);
+    verify_file(inputs, "fontconfig_sha256", fixtures / "monitor/offscreen-fonts.conf", pins);
+    return {bin / "v5-dashboard-trial", "--linux-trial", pin(pins, "goal_sha256"), capture,
+            pin(pins, "capture_sha256"), work / "trial"};
   case Runner::language:
     return {bin / "unllm-language-check", "source", source};
   }
@@ -351,6 +395,29 @@ Json select_changes(const std::string &base, const std::vector<Test> &tests,
   return report;
 }
 
+Json read_dashboard_build(const fs::path &work, const fs::path &dir, const Json &goal, Json &artifacts) {
+  const auto manifest = Json::parse(diagnostic_artifact(work, dir / "manifest.json", artifacts));
+  const auto construction = Json::parse(diagnostic_artifact(work, dir / "construction.json", artifacts));
+  const auto sources = manifest["sources"];
+  check(manifest["goal_sha256"].text() == digest(goal) &&
+            manifest["construction_sha256"].text() == digest(construction) &&
+            canonical(construction["goal"]) == canonical(goal) && sources.is_object(),
+        "Unbound dashboard build manifest");
+  (void)pin(manifest, "program_sha256");
+  artifact(artifacts, work, dir / "program", manifest["program_sha256"]);
+  Args expected{"core.cpp", "core.h", "dashboard.cpp", "dashboard.h", "main.cpp"};
+  if (goal["schema"].text() == "unllm.linux-dashboard-goal/1")
+    expected.insert(expected.end(), {"linux_dashboard.cpp", "linux_dashboard.h", "linux_metrics.cpp", "linux_metrics.h"});
+  else
+    expected.push_back("dashboard_simulation.cpp");
+  check(sources.size() == expected.size(), "Unexpected dashboard build source inventory");
+  for (const auto &name : expected) {
+    (void)pin(sources, name);
+    artifact(artifacts, work, dir / name, sources[name]);
+  }
+  return manifest;
+}
+
 Json verify_dashboard(const fs::path &work, const Json &inputs, const Json &result, Json &artifacts) {
   check(result["schema"].text() == "unllm.simulated-dashboard-trial/1" &&
             result["goal_sha256"].text() == inputs["goal_sha256"].text() &&
@@ -365,21 +432,12 @@ Json verify_dashboard(const fs::path &work, const Json &inputs, const Json &resu
   auto read_json = [&](const fs::path &path) { return Json::parse(diagnostic_artifact(work, path, artifacts)); };
   auto traces = Json::object();
   auto verify_arm = [&](const fs::path &dir, std::string_view defect, const Json &program_pin) {
-    const auto manifest = read_json(dir / "manifest.json");
-    const auto construction = read_json(dir / "construction.json");
-    const auto sources = manifest["sources"];
+    const auto manifest = read_dashboard_build(work, dir, goal, artifacts);
     check(manifest["schema"].text() == "unllm.simulated-dashboard-build/1" &&
-              manifest["defect"].text() == defect && manifest["goal_sha256"].text() == digest(goal) &&
-              manifest["construction_sha256"].text() == digest(construction) &&
-              canonical(construction["goal"]) == canonical(goal) && sources.is_object() && sources.size() == 6 &&
-              pin(manifest, "program_sha256") == program_pin.text(), "Unbound dashboard build manifest");
+              manifest["defect"].text() == defect &&
+              manifest["program_sha256"].text() == program_pin.text(), "Unbound simulated dashboard build");
     if (defect.empty())
       check(canonical(manifest) == canonical(result["build"]), "Dashboard build differs from trial receipt");
-    artifact(artifacts, work, dir / "program", program_pin);
-    for (const auto *name : {"core.cpp", "core.h", "dashboard.cpp", "dashboard.h", "dashboard_simulation.cpp", "main.cpp"}) {
-      (void)pin(sources, name);
-      artifact(artifacts, work, dir / name, sources[name]);
-    }
     auto witnesses = Json::array();
     for (const auto &row : cases.items()) {
       const auto name = required_text(row, "name");
@@ -423,6 +481,34 @@ Json verify_dashboard(const fs::path &work, const Json &inputs, const Json &resu
   return observed;
 }
 
+Json verify_linux_dashboard(const fs::path &work, const Json &inputs, const Json &result, Json &artifacts) {
+  const auto probes = result["probes"];
+  check(result["schema"].text() == "unllm.linux-dashboard-trial/1" &&
+            result["goal_sha256"].text() == inputs["goal_sha256"].text() &&
+            result["capture_sha256"].text() == inputs["capture_sha256"].text() &&
+            probes.is_object() && probes.size() == 3, "Incomplete or stale Linux dashboard receipt");
+  const auto goal = Json::parse(read_file(fixtures / "monitor/linux-dashboard-goal.json"));
+  const auto build = read_dashboard_build(work, "trial/dashboard", goal, artifacts);
+  check(build["schema"].text() == "unllm.linux-dashboard-build/1" &&
+            canonical(build) == canonical(result["build"]), "Unbound Linux dashboard build");
+  const auto config = admit_dashboard(goal, DashboardTarget::procfs);
+  auto checked = Json::object();
+  for (const auto &name : {"live", "frozen", "missing_memory"}) {
+    const std::string_view arm(name);
+    const auto dir = fs::path("trial") / (arm == "missing_memory" ? "missing-memory" : name);
+    const auto actual = Json::parse(diagnostic_artifact(work, dir / "observed.json", artifacts));
+    const auto summary = check_linux(actual, config, arm == "live", arm == "frozen" ? inputs["frozen_memory_bytes"] : Json{});
+    check(canonical(summary) == canonical(probes[name]), "Linux dashboard probe receipt differs from raw trace");
+    checked.set(name, summary);
+  }
+  auto observed = Json::object();
+  observed.set("platform", Json::string("qt_offscreen"));
+  observed.set("qt_widgets", Json::string(required_text(result, "qt_widgets")));
+  observed.set("procfs_probes", checked);
+  observed.set("application_delivered", Json::boolean(false));
+  return observed;
+}
+
 Json verify(const Test &test, const fs::path &work, const Json &inputs,
             const ProcessResult &process, Json &artifacts) {
   auto observed = Json::object();
@@ -443,6 +529,8 @@ Json verify(const Test &test, const fs::path &work, const Json &inputs,
   const auto result = Json::parse(read_file(work / receipt));
   if (test.runner == Runner::dashboard) {
     observed = verify_dashboard(work, inputs, result, artifacts);
+  } else if (test.runner == Runner::linux_dashboard) {
+    observed = verify_linux_dashboard(work, inputs, result, artifacts);
   } else if (test.runner == Runner::generated_sequence) {
     check(result["schema"].text() == "unllm.sequence-generation-receipt/1" &&
               result["catalog_sha256"].text() == inputs["catalog_sha256"].text() &&
@@ -545,7 +633,7 @@ Json verify_refusal(const fs::path &work, const Json &inputs, int exit_code,
 }
 
 Json run_test(const Test &test, const fs::path &bin, const fs::path &work,
-              const fs::path &selected_package) {
+              const fs::path &selected_package, const fs::path &capture) {
   const auto start = Clock::now();
   auto result = Json::object(), inputs = Json::object(), artifacts = Json::object();
   std::string status = "infrastructure_error", failure = "runner_unavailable", detail;
@@ -556,9 +644,11 @@ Json run_test(const Test &test, const fs::path &bin, const fs::path &work,
                               test.runner == Runner::semantic_refusal ||
                               test.runner == Runner::typed_wire_refusal;
     const auto package = uses_package ? selected_package : fs::path{};
-    const auto command = prepare(test, bin, work, package, inputs);
+    const auto mounts = test.runner == Runner::linux_dashboard
+        ? verify_procfs_capture(capture, test.spec["inputs"], inputs) : std::vector<fs::path>{};
+    const auto command = prepare(test, bin, work, package, inputs, capture);
     inputs.set("runner_binary_sha256", Json::string(file_sha(command.front())));
-    const auto argv = harness_sandbox(command, source, bin, work, package);
+    const auto argv = harness_sandbox(command, source, bin, work, package, mounts);
     auto invocation = Json::array();
     for (const auto &arg : argv) invocation.push(Json::string(arg));
     result.set("argv", invocation);
@@ -638,18 +728,19 @@ Json run_test(const Test &test, const fs::path &bin, const fs::path &work,
 int main(int argc, char **argv) try {
   if (argc >= 2 && std::string_view(argv[1]) == "compare")
     return compare_prerequisites(argc, argv, source);
-  check(argc >= 5 && std::string_view(argv[1]) == "run" && argc <= 9 && argc % 2 == 1,
-        "Usage: unllm-harness run REGISTRY REGISTRY_SHA256 NEW_DIR [--package PACKAGE] [--test ID | --changed-from COMMIT]");
+  check(argc >= 5 && std::string_view(argv[1]) == "run" && argc <= 11 && argc % 2 == 1,
+        "Usage: unllm-harness run REGISTRY REGISTRY_SHA256 NEW_DIR [--package PACKAGE] [--fixtures CAPTURE_DIR] [--test ID | --changed-from COMMIT]");
   const auto registry_file = fs::canonical(argv[2]);
   const auto bytes = read_file(registry_file, 1024 * 1024);
   const auto registry_sha = sha256(bytes);
   check(registry_sha == argv[3], "Test registry digest mismatch");
   const auto tests = registry(bytes);
-  fs::path package;
+  fs::path package, capture;
   std::string id, base;
   for (int i = 5; i < argc; i += 2) {
     const std::string_view option = argv[i];
     if (option == "--package" && package.empty()) package = fs::weakly_canonical(argv[i + 1]);
+    else if (option == "--fixtures" && capture.empty()) capture = fs::weakly_canonical(argv[i + 1]);
     else if (option == "--test" && id.empty()) id = argv[i + 1];
     else if (option == "--changed-from" && base.empty()) base = argv[i + 1];
     else throw Unsupported("Invalid test harness argument");
@@ -687,7 +778,7 @@ int main(int argc, char **argv) try {
   bool infra = false;
   for (const auto &test : tests) {
     if ((!id.empty() && test.id != id) || (!base.empty() && !selected.contains(test.id))) continue;
-    const auto result = run_test(test, bin, work / test.id, package);
+    const auto result = run_test(test, bin, work / test.id, package, capture);
     const auto status = required_text(result, "status");
     if (status == test.spec["expected"].text()) ++passed;
     else ++failed;

@@ -1,0 +1,145 @@
+{
+  "archive": "unllm/experiments/v5-h4-live-dashboard-k1IqaYnT/first",
+  "archived_receipt_sha256": "64d83eaffda22f30535500d0d15a402df5dc87821567456479bd998331b75a84",
+  "artifact_sha256": {
+    "archive-comparison.txt": "ebe3e99abd62c92d12bbb29d7582f808230108a78ef14e85c69f25098f1ca314",
+    "build-final.log": "4521be03c980f98f68202a7a2e25f22784b218546d1efe0b5106dba4c0dd1050",
+    "build.log": "97264e1483eef2b7952aa87efd41c60004bbd7b942eeebad169aa9b69bec386b",
+    "ctest.log": "a26c5f30e8494737bf7321c8bf5d08768d0330116cd36449d6815083cfa72f61",
+    "frozen-memory-independent.txt": "c5c9ea4b894e8c718f36e8b7ce0fc387a287d70e462cda2e2c2dc11eb7251fd7",
+    "language.stderr": "2428d51196ca95e485f0c4712601a2c87b0250bd6ee8b9fcde28e7c45eca3eb5",
+    "language.stdout": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+    "no-capture/receipt.json": "f62f2dbb2ec600515e161a46c62bf9db253da6eeb23d4e40ec6b813435d8fac7",
+    "nvidia-regression/receipt.json": "53c4eaa06d52016c394c21ce3a8cb2a7b154e2125aecbaa42aae53d792ae7383",
+    "open-traced/main.linux_dashboard/trial/dashboard/manifest.json": "babb88c0aa67679123914fb3eaf3d60bab4dffc9ecbc5bdd9532f39a5b2f989b",
+    "open-traced/main.linux_dashboard/trial/frozen/observed.json": "2ac2d55b905fd9ef1ed187203a41ce655472d2fd241da5514ea7e7bbc97b9488",
+    "open-traced/main.linux_dashboard/trial/live/observed.json": "b719d0d9320babb799a1d3b2d3bbc4c8bcbd2f565b1461b3b5ef9ecd55d3eb6c",
+    "open-traced/main.linux_dashboard/trial/missing-memory/observed.json": "db268c9ca6023f1e1595d5c0f82b0a606aca4740fc6535dbaacafb368a15916e",
+    "open-traced/main.linux_dashboard/trial/receipt.json": "64d83eaffda22f30535500d0d15a402df5dc87821567456479bd998331b75a84",
+    "open-traced/receipt.json": "46669e487268c2c5e055f4cdf550e4597121c7e42dfb4458c0ae9bb9ab0400b4",
+    "pre-adapter/receipt.json": "64d83eaffda22f30535500d0d15a402df5dc87821567456479bd998331b75a84",
+    "procfs-mounts.trace": "7191637b27ee76c1b21325ff43d65dc863c51524f4a6138ba7419d8b8e8f89f8",
+    "procfs-opens.trace": "6d1502816a803f0638bca1456bdac6126d96e99c3e58e97d323b5674998dd5b4",
+    "procfs-source-paths.trace": "4a3811efe2d3664b6a8ec265f6767880b2f7469b18c362fa75edf30129073654",
+    "registered/main.linux_dashboard/trial/dashboard/manifest.json": "babb88c0aa67679123914fb3eaf3d60bab4dffc9ecbc5bdd9532f39a5b2f989b",
+    "registered/main.linux_dashboard/trial/frozen/observed.json": "6edfe7807abd5d430edf72db5aacdec243812f112f3922992d9493aee550e4eb",
+    "registered/main.linux_dashboard/trial/live/observed.json": "d4163b68ec7d48f722391ab246532ee1c466cc39e77d4aa2df3cb6ed2c523c76",
+    "registered/main.linux_dashboard/trial/missing-memory/observed.json": "db268c9ca6023f1e1595d5c0f82b0a606aca4740fc6535dbaacafb368a15916e",
+    "registered/main.linux_dashboard/trial/receipt.json": "64d83eaffda22f30535500d0d15a402df5dc87821567456479bd998331b75a84",
+    "registered/receipt.json": "f885f10fe89c201fc6dbd31e9536e6866729f51f6a93e968d324b4de0447aaed",
+    "simulated-regression/main.offscreen_dashboard/trial/receipt.json": "8057b02ee6725650f035ec9634b570231b7b93e170f31054c4b5382c22b0f515",
+    "simulated-regression/receipt.json": "e1d6eda1fda248634c58ef21ad4112f2e0e850a6e0345d9c88ca96e1e8497327",
+    "tampered-capture/meminfo": "f58433a92a6e9f0a3f265f46aef1361e1edb5480d6cada16f773824fc1a80388",
+    "tampered/receipt.json": "068616289982dc39d9db0963c556d775c1b99cc2a9e5f3e4f20608c7e49f1edd",
+    "tool-sha256sums": "7357a551a20a5b2e2f59135f07d5b89ebe8c33efed8329a191cf46a9a91aa5d5",
+    "traced/main.linux_dashboard/trial/dashboard/manifest.json": "babb88c0aa67679123914fb3eaf3d60bab4dffc9ecbc5bdd9532f39a5b2f989b",
+    "traced/main.linux_dashboard/trial/frozen/observed.json": "d98d34931aabdb92bd998b3eb14c8b1ebbb36a1b4d19adcb1817ee8e5e62dc02",
+    "traced/main.linux_dashboard/trial/live/observed.json": "bec6b86c93b2b7714e41dded90fb77f50c28aecabc57385cdd7c02f8b9ade925",
+    "traced/main.linux_dashboard/trial/missing-memory/observed.json": "db268c9ca6023f1e1595d5c0f82b0a606aca4740fc6535dbaacafb368a15916e",
+    "traced/main.linux_dashboard/trial/receipt.json": "64d83eaffda22f30535500d0d15a402df5dc87821567456479bd998331b75a84",
+    "traced/receipt.json": "800d36582fbc244c5d6575a228a8fe295cdcab988a2389fed2c64d5f247d8027",
+    "unknown-member-registry.json": "54564ff20f29817801f1ef5794f6f822e3b3b67f0d8ab167e69c101b73e7dd57",
+    "unknown-member/SHA256SUMS": "ec901fee0e65a83c974a1eec9325716f2e3db2e0fd4b7bf547daa39b35274305",
+    "unregistered-member/receipt.json": "8560f096d74411523b31e4d5b6ed6020e64ee88faf716775ba01bf57d8f54cea"
+  },
+  "build": {
+    "construction_sha256": "e67a818940511e003e4431c0101b1ddf893623c6211ef07f18bba2e136fbeec3",
+    "goal_sha256": "69459006ddae3c6a1ec6a6860d0b5b772b3729a96b4ce6631dd687de732838ef",
+    "program_sha256": "5f4076b5c1e4dd6298cd7eace424f3cbd2c7a6064d11d708d01b4808f0307840",
+    "schema": "unllm.linux-dashboard-build/1",
+    "sources": {
+      "core.cpp": "e9795e4440e1cb0712e41e460e184093ec1c7604f49aef7fff2be09bee074016",
+      "core.h": "0daf87ab4c35f8e36178fd1829d72388bf12246f0ad00c3af62957465d7bc76f",
+      "dashboard.cpp": "936aea89c0ac7b40dd977704bc1c19bea6e7b4f78b636afc50d521f05fecc42b",
+      "dashboard.h": "38b1b18eceab10504ffe8626af93dcbae0a745224a0abe918f22de78019313a8",
+      "linux_dashboard.cpp": "3e475e26e36e0e541c3958cb2f960802bb38cdb5622a2ce2446836a5c9e5b79d",
+      "linux_dashboard.h": "8a99a8aa5ddbcafe50231319e76e4fb0aa92979edf4fd548887c0000036fc383",
+      "linux_metrics.cpp": "4c00d8c5973cf6ee3467244195d4b010847fb941d1a7507d93ae4aacc6b97e45",
+      "linux_metrics.h": "6a1d0a1b929dda3336464c9538bf706bb15cf6281b2a25de105f000fad84cb94",
+      "main.cpp": "5f4dd465f2626e7184fa3d5cf69352f667bc1c5a271e36e5fbc7106e61573127"
+    }
+  },
+  "controls": {
+    "archived_nvidia_query_double_matched": true,
+    "archived_simulated_dashboard_matched": true,
+    "frozen_memory_bytes_independently_matched": true,
+    "refused_before_launch": [
+      "missing capture",
+      "changed meminfo",
+      "unlisted member with re-pinned manifest"
+    ],
+    "source_language_violations": 0,
+    "targeted_ctest": {
+      "passed": 11,
+      "total": 11
+    }
+  },
+  "evidence_sha256": "c4955b1d7302cf94d1367474e04ad6d06f30e2be0c84f52cfc5d735ab13fa573",
+  "file_open_trace": {
+    "frozen_source": "pinned stat-0 and meminfo",
+    "live_source": "Linux procfs",
+    "missing_memory_enoent": 4
+  },
+  "normalized_summary_matched_with_same_build": 3,
+  "probes": {
+    "frozen": {
+      "closed_cleanly": true,
+      "cpu_plotted": 0,
+      "memory_plotted": 4,
+      "reads": [
+        4,
+        4
+      ],
+      "rendered": [
+        false,
+        true
+      ]
+    },
+    "live": {
+      "closed_cleanly": true,
+      "cpu_plotted": 3,
+      "memory_plotted": 4,
+      "reads": [
+        4,
+        4
+      ],
+      "rendered": [
+        true,
+        true
+      ]
+    },
+    "missing_memory": {
+      "closed_cleanly": true,
+      "cpu_plotted": 0,
+      "memory_plotted": 0,
+      "reads": [
+        4,
+        4
+      ],
+      "rendered": [
+        false,
+        false
+      ]
+    }
+  },
+  "qt_widgets": "6.12.0\n",
+  "registry_sha256": "f83e5b17c8b171436ae65995e340caa57706cd7d8f8f554e00bd5ec84e2c1b67",
+  "resolved_inputs": {
+    "capture_members": {
+      "expected-cpu": "0906e8951d93b2c6f94c7158b38236255bcbd8c886e3aa797c14b3c86492d0b1",
+      "expected-memory": "c5c9ea4b894e8c718f36e8b7ce0fc387a287d70e462cda2e2c2dc11eb7251fd7",
+      "kernel": "a613c6bf18f9352cb5e00002ab7a1345f0c2b9018801b1e44d4401323dea8129",
+      "meminfo": "ddd07eb8081dc64a3bd0501c2467f72b82e22de73642a3e4612642353b6edef3",
+      "stat-0": "5b685394aecc5016d673fdc842d1def009ab6798c65706fb05344cbdf957943c",
+      "stat-1": "d14b77c50706c78adbe2948b6fde5c5ff8e45d15128b225ff36ff441a9db32a6"
+    },
+    "capture_sha256": "39352fbeb8f6319d3923c179b4a835c33311155e5038ab97214840d649f88b21",
+    "fontconfig_sha256": "a028d1cdce272c6adaa41060339fe38bbef98515fc5c50435be736edddd95eab",
+    "frozen_memory_bytes": 4030357504,
+    "goal_sha256": "8c7bef9e392bd9cdcff4d936cebcba006818f319bd30fd7a66bd7f609cc24d91",
+    "runner_binary_sha256": "dd69f3538ef2219dcb1a8f31ce249d88b7bec5e388054065b3124b17ad8d7293"
+  },
+  "run_directory": "unllm/experiments/v5-harness-linux-dashboard-x6ZdqtWz",
+  "schema": "unllm.v5-harness-linux-dashboard-evidence/1",
+  "source_base": "2e9df844731d3a0eaf562257e90039951f0a1af3"
+}

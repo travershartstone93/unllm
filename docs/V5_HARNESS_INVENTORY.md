@@ -189,3 +189,26 @@ build/native/unllm-harness run experiments/boilerplate/stress/v5/harness_dashboa
 The populated trace delivered seven timer callbacks, displayed both graphs in their declared units and stopped with five reads per source. Closing before the first tick left both graphs empty and both read counts at zero. Both traces ended with the timer stopped and no post-close callback. The five compiled defects covered metric routing, unit labels, plot updates, invalid samples and timer shutdown. The direct replay and both registry runs matched the archived receipt, all 12 raw observations, and all six programs and manifests byte for byte. Stale goal, oracle and font configuration pins were each refused before launch. All 11 targeted CTests passed. [Pinned evidence](evidence/v5-harness/t5-offscreen-dashboard.json)
 
 This pilot uses real Qt widgets with simulated readings. The next T5 test registers the existing Linux dashboard's live procfs probe and its frozen and missing-input controls.
+
+### T5 Linux procfs dashboard
+
+The [Linux registry](../experiments/boilerplate/stress/v5/harness_linux_dashboard_registry.json) runs the H4 CPU and memory dashboard trial through the same Qt offscreen sandbox. The harness verifies the external capture's manifest and six file hashes before launch and mounts only the pinned files. It applies the existing procfs oracle to the raw widget observations and binds the results to the executable and source manifest.
+
+| Input | CPU points | Memory points | Rendered graphs |
+|---|---:|---:|---|
+| Live procfs | 3 | 4 | CPU and memory |
+| Frozen counters and memory | 0 | 4 | Memory |
+| Frozen counters, absent memory | 0 | 0 | Neither |
+
+Every frozen memory point was `4030357504` bytes, independently reproduced from the captured `MemTotal` and `MemAvailable` fields. The live CPU series skipped its warm-up poll. Every probe retained the same four reads per source across window close, with the timer stopped and no post-close callback. The file-open trace distinguished the actual procfs records from the frozen files and recorded four `ENOENT` results for the missing memory file.
+
+Three registered runs reproduced the archived summary, build manifest and executable. The raw timestamps and live values were checked under their own rules. The simulated dashboard and offline NVIDIA query-double receipts also matched their archives. Missing capture, altered `meminfo` and an unexpected file in a re-pinned manifest were refused before launching the trial. All 11 targeted CTests passed. [Pinned evidence](evidence/v5-harness/t5-linux-dashboard.json)
+
+```sh
+cmake --build build --target v5-harness-pilot
+build/native/unllm-harness run experiments/boilerplate/stress/v5/harness_linux_dashboard_registry.json \
+  f83e5b17c8b171436ae65995e340caa57706cd7d8f8f554e00bd5ec84e2c1b67 \
+  "$NEW_RUN_DIRECTORY" --fixtures "$PINNED_PROCFS_CAPTURE"
+```
+
+Use `experiments/v5-h4-linux-metrics-IrFhGeYJ/capture` under the corpus root for `PINNED_PROCFS_CAPTURE`. This exercises genuine Linux telemetry through offscreen widgets. Next, register the H4 NVIDIA query-double and live-device probes with explicit hardware availability.
