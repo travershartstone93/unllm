@@ -1,0 +1,89 @@
+{
+  "artifact_sha256": {
+    "ctest.log": "c6b864325e443c22ee8cfc10e7b196b66205154387bdf5a69e13db2feedfd06c",
+    "full-first/receipt.json": "dcb06a53bc2c42cfc79cd75c1ca57db15d4931ecf53443d5161883e8c20f23a6",
+    "full-repeat/receipt.json": "a41c2d702a0e1e6830be2d2383ee9ba71720d1f5d2f32fc3500571d6efa888d3",
+    "missing-stage/receipt.json": "f24fc64606cae2759ec615b4fc8ab7fd9f6fef8443b1e079c55cd52a6c0a3cd4",
+    "read-only-control.stderr": "ea3ace616af439da8ca76f567b0d6812f3de42242c13c102515b3642c87f7ccb",
+    "repeat.trace": "74bf49344c672cd4a18080591a953f65be95d8faf2f7241aa1fec527dfcebc5f",
+    "timeout/receipt.json": "fd817cdccb92f13b282f100cd49a1d9399ec10cb1ea94e9999219f1446617c0a"
+  },
+  "catalog_manifest": "d15aee96917ff440f58f76270e3ca48575268dcfcf2bce951805c865aae3af63",
+  "controls": {
+    "canary_excluded_after_launcher": true,
+    "ctest_passed": 10,
+    "ipv4_or_ipv6_socket_attempts": 0,
+    "missing_stage": {
+      "exit_code": 2,
+      "failure_class": "pinned_input_unavailable",
+      "status": "infrastructure_error"
+    },
+    "one_ms_deadline": {
+      "exit_code": 1,
+      "failure_class": "wall_budget",
+      "status": "timeout"
+    },
+    "read_only_mount_refused_write": true
+  },
+  "harness_sha256": "9ada9c433ccf62e08232880309bc2d11c174c8d34bde31ec7c82c1b359f7f62a",
+  "independence": "public fixture checks",
+  "milestone": "T1",
+  "miner_registry_revision": "70ee58a",
+  "registry_sha256": "4b7fa556b93f19c4c82e6512b4c5ee01c48e82e0849dc5e26cd9222105f1ad16",
+  "repeat": {
+    "child_receipts_match_prior": true,
+    "matches_except": [
+      "results[].elapsed_ms",
+      "results[].argv"
+    ]
+  },
+  "run_relative_to_corpus": "experiments/v5-harness-t1-z4IPIts5",
+  "schema": "unllm.harness-pilot-checkpoint/1",
+  "scope": "public development across three real native test layers and compliance",
+  "source_parent": "4a3c19c715ae492eaf40b8b2011b1bd37be1dd17",
+  "verdicts": [
+    {
+      "exit_code": 0,
+      "failure_class": null,
+      "id": "main.goal_citations",
+      "observations": {
+        "cases": 13
+      },
+      "status": "pass_verified"
+    },
+    {
+      "exit_code": 0,
+      "failure_class": null,
+      "id": "main.typed_prefix",
+      "observations": {
+        "expected_refusals": 3,
+        "file_checks": 10
+      },
+      "status": "pass_verified"
+    },
+    {
+      "exit_code": 0,
+      "failure_class": null,
+      "id": "main.sampled_history",
+      "observations": {
+        "mutants_rejected": 6,
+        "transcripts": 6
+      },
+      "status": "pass_verified"
+    },
+    {
+      "exit_code": 0,
+      "failure_class": null,
+      "id": "main.language",
+      "observations": {},
+      "status": "pass_verified"
+    },
+    {
+      "exit_code": 3,
+      "failure_class": "oracle_mismatch",
+      "id": "main.citation_wrong_offset",
+      "observations": null,
+      "status": "verification_failure"
+    }
+  ]
+}

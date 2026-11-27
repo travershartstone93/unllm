@@ -1,0 +1,60 @@
+{
+  "schema": "unllm.test-registry/1",
+  "tests": [
+    {
+      "id": "main.goal_citations", "revision": 1, "owner": "unllm-upgrade",
+      "runner": "main.goal_citations", "suite": "development",
+      "milestones": ["H5a"], "obligations": [],
+      "inputs": {"fixture": "goal_citations", "fixture_sha256": "f978edc3add84a7d423c35be61490b836685eb9617b18a98dce2ceecc1c3913a"},
+      "oracle": {"id": "goal_citation_checks", "scope": "public_development"},
+      "budget": {"wall_ms": 30000, "max_output_bytes": 1048576},
+      "expected": "pass_verified", "environment": "linux_bwrap",
+      "evidence": {"baseline": "v5_application_goal_citations"}
+    },
+    {
+      "id": "main.typed_prefix", "revision": 1, "owner": "unllm-upgrade",
+      "runner": "main.typed_prefix", "suite": "development",
+      "milestones": ["H3a"], "obligations": [],
+      "inputs": {
+        "catalog_sha256": "d15aee96917ff440f58f76270e3ca48575268dcfcf2bce951805c865aae3af63",
+        "fixture_sha256": "4f0c0f0afa0d7a019a13cb016a9c808675eaffba2243c560afe0c7e390df8963"
+      },
+      "oracle": {"id": "h3_configuration_checks", "scope": "public_development"},
+      "budget": {"wall_ms": 90000, "max_output_bytes": 1048576},
+      "expected": "pass_verified", "environment": "linux_bwrap",
+      "evidence": {"baseline": "docs/evidence/v5-h3/typed-configuration.json"}
+    },
+    {
+      "id": "main.sampled_history", "revision": 1, "owner": "unllm-upgrade",
+      "runner": "main.sampled_history", "suite": "development",
+      "milestones": ["H4"], "obligations": [],
+      "inputs": {
+        "goals_sha256": "e2a85f3ed8a604fcc9cee9f89821246a5996fd19f3e12034380c1d1c3ef17b31",
+        "oracle_sha256": "d8e57778477e2f12c57cef24161e050e9ee7e89ffd7e94287b6ac9c5e92d11d2"
+      },
+      "oracle": {"id": "sampled_history_transcripts", "scope": "public_development"},
+      "budget": {"wall_ms": 90000, "max_output_bytes": 1048576},
+      "expected": "pass_verified", "environment": "linux_bwrap",
+      "evidence": {"baseline": "docs/evidence/v5-h4/sampled-history.json"}
+    },
+    {
+      "id": "main.language", "revision": 1, "owner": "unllm-upgrade",
+      "runner": "main.language", "suite": "development",
+      "milestones": ["T1"], "obligations": [], "inputs": {},
+      "oracle": {"id": "python_host_source_gate", "scope": "public_development"},
+      "budget": {"wall_ms": 30000, "max_output_bytes": 1048576},
+      "expected": "pass_verified", "environment": "linux_bwrap",
+      "evidence": {"baseline": "first_party_source_language"}
+    },
+    {
+      "id": "main.citation_wrong_offset", "revision": 1, "owner": "unllm-upgrade",
+      "runner": "main.goal_citations", "suite": "negative_control",
+      "milestones": ["T1"], "obligations": [],
+      "inputs": {"fixture": "citation_wrong_offset", "fixture_sha256": "90b6dbf82c796d5b5e0862a3d4a6c7ed5e5d0b0ba38316013fdef79ba6104b83"},
+      "oracle": {"id": "goal_citation_checks", "scope": "public_development"},
+      "budget": {"wall_ms": 30000, "max_output_bytes": 1048576},
+      "expected": "pass_verified", "environment": "linux_bwrap",
+      "evidence": {"baseline": "main.goal_citations"}
+    }
+  ]
+}

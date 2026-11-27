@@ -1257,6 +1257,10 @@ The read-only staged projection yielded 12 category cards and 24 memberships acr
 
 One reviewed staged feature now points to its exact typed field and question. All 24 public C++ observations passed, including eight rejected sidecars. Twelve other provider and class identities stayed unassessed. Three literal answers kept their exact bytes, and each revised draft still withheld approval. Separate H3 inputs using two of those values reproduced the prior binaries and passed ten file checks. Nine protected CTests passed and the previous category report reproduced. The scope is discovery and guided input on one staged provider. [Results and controls](V5_RECONCILIATION.md#h5b-reviewed-feature-link)
 
+### V5 T1 native testing harness
+
+Two runs of one pinned registry produced four development passes and the same seeded `oracle_mismatch`. The formal-goal and monitor receipts matched earlier runs on the current builder. The native test confirms that an incorrect assertion fails the suite and that invalid or stale registry input cannot invoke a runner. All ten targeted CTests passed. Missing input and timeout controls recorded separate failure classes. [Replay and receipt pins](V5_HARNESS_INVENTORY.md#t1-native-command)
+
 ### V5 H5 P7 maintenance routing and old-catalog rerun
 
 The ordinary CLI found the public seeded source fault, searched the pinned 84-component view and emitted the same native compiler repair twice. The first diff passed the normal build, both protected CTests, six independent runtime probes and GPT review. The buildable faulty control failed three probes. The separate rerun of the original dashboard issue reached source inspection and lookup but could not construct a behavioral patch. Both the original and the rerun scored 0/1. The active catalog still has the old pin, so H6 has no promoted pair. [Evidence and replay](V5_RECONCILIATION.md#h5-p7-maintenance-routing-and-old-catalog-rerun)

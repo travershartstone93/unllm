@@ -27,4 +27,21 @@ This inventory covers the first candidates. Next inventory the protected report,
 
 Main and miner agreed on the initial `unllm.test-registry/1` envelope with versioned entries, reviewed native runner IDs, owner, suite, V5 obligations, pinned structured inputs, oracle scope, environment, budget and current evidence. A case can expect successful execution or an explicit refusal. The corresponding `unllm.test-receipt/1` records resolved pins, status and exit code, failure class, elapsed time and artifact digests. Fixed adapters dispatch approved native programs through bounded `Process` or the existing native miner host. They preserve CTest and the existing receipts. Arbitrary commands and candidate-supplied expectations are outside the interface. The independent evaluator keeps private cases, expected outputs and promotion authority, with commitments and aggregate results available to both repositories.
 
-T1 starts with goal citations, typed prefix configuration and sampled history. Add a seeded failing witness and make the native tool report the verdict without manual output inspection. Include a language check and register the miner entries against the same interface. Publish the input-specific schema after these adapters prove the wire format and replay the existing baselines. The initial inventory grants no H gate completion or independent evaluation credit.
+## T1 native command
+
+The [development registry](../experiments/boilerplate/stress/v5/harness_registry.json) has five pinned entries. The native CLI uses fixed handlers for goal citations, typed prefix configuration, sampled history and the source-language scan. The negative control changes a single expected UTF-8 byte offset while leaving the request and native implementation intact. The citation checker reports a distinct assertion exit for that mismatch. The same command publishes the per-entry verdicts, child exits, resolved inputs and artifact digests in `receipt.json` and on stdout. It returns `0` on success, `1` for a nonpassing case and `2` for an infrastructure or registry failure. Use `--test ID` to run one entry.
+
+The replay uses the existing Linux Bubblewrap route. Each entry receives a clean environment, read-only source and fixtures, a private network namespace and its own writable directory. The typed-prefix entry alone receives the explicit staged package. A wall deadline, output cap and file-size limit apply. Combined memory and process quotas, interruption recovery, and cache semantics belong to later slices.
+
+```sh
+cmake -S . -B build
+cmake --build build --target v5-harness-pilot v5-test-harness-checks
+ctest --test-dir build -R '^v5_test_harness_protocol$' --output-on-failure
+build/native/unllm-harness run experiments/boilerplate/stress/v5/harness_registry.json \
+  4b7fa556b93f19c4c82e6512b4c5ee01c48e82e0849dc5e26cd9222105f1ad16 \
+  "$NEW_RUN_DIRECTORY" --package "$PINNED_STAGE_PACKAGE"
+```
+
+Use a new run directory on the experiment volume and the pinned `d15aee96` package. The full registry returns `1` because it includes the seeded mismatch. Both full runs passed the four development entries and reported the same `oracle_mismatch`. The replay matched the existing typed-prefix and current monitor receipts byte for byte. Nine established CTests and the new protocol CTest passed. The protocol check exercised valid and failing child verdicts, a wrong registry hash, a stale fixture, a supplied command, an unknown oracle and a reused output directory. Separate controls distinctively classified a missing stage and an expired deadline. The traced run observed no IPv4 or IPv6 socket attempts, and the environment canary reached only the harness and sandbox launchers. A disposable read-only mount rejected file creation. [Pinned receipts and scope](evidence/v5-harness/t1.json)
+
+Brick-miner's inventory at `70ee58a` uses the shared envelope and carries seven miner-owned entries. Its first native runtime adapter is being checked separately. The main pilots use public development oracles and confer no held-out acceptance or H gate credit. T2 will extend explicit failure reporting to native construction stages, starting with a frozen missing-provider control.

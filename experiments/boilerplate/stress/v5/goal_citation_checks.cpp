@@ -2,6 +2,11 @@
 #include "unllm/symbolic/process.h"
 #include <iostream>
 using namespace unllm::native;
+namespace {
+struct CitationMismatch : std::runtime_error {
+  using std::runtime_error::runtime_error;
+};
+}
 int main(int argc, char **argv) try {
   if (argc != 3)
     throw Unsupported("Usage: goal-citation-checks COMMAND FIXTURES");
@@ -21,25 +26,30 @@ int main(int argc, char **argv) try {
     Process child({argv[1]});
     child.write(canonical(input), deadline);
     auto p = child.finish(deadline);
+    if (p.exit_code != 0 && p.exit_code != 2)
+      throw std::runtime_error(name + " citation runner failed: " + p.err);
     auto got = Json::parse(p.out);
     if (p.exit_code != (status == "located" ? 0 : 2) ||
         got["status"].text() != status || !got["admitted"].is_boolean() ||
         got["admitted"].flag())
-      throw Unsupported(name + " unexpected result: " + p.out);
+      throw CitationMismatch(name + " unexpected result: " + p.out);
     if (c.contains("unquoted") &&
         got["unquoted"].size() != size_t(c["unquoted"].integer()))
-      throw Unsupported(name + " incorrect unquoted regions");
+      throw CitationMismatch(name + " incorrect unquoted regions");
     if (c.contains("span")) {
       auto want = c["span"];
       auto found = got["locations"][want["id"].text()];
       if (canonical(found["begin"]) != canonical(want["begin"]) ||
           canonical(found["end"]) != canonical(want["end"]))
-        throw Unsupported(name + " bad UTF-8 offsets: " + p.out);
+        throw CitationMismatch(name + " bad UTF-8 offsets: " + p.out);
     }
     results.set(name, got);
   }
   std::cout << canonical(results) << '\n';
   return 0;
+} catch (const CitationMismatch &e) {
+  std::cerr << e.what() << '\n';
+  return 3;
 } catch (const std::exception &e) {
   std::cerr << e.what() << '\n';
   return 1;

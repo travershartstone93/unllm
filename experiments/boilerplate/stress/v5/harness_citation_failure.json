@@ -1,0 +1,16 @@
+{
+  "protocol": "unllm.goal-citation-development/1",
+  "cases": [
+    {
+      "name": "seeded-incorrect-source-offset",
+      "text": "Keep café. Save 🦊.",
+      "requirements": [
+        {"id": "R1", "text": "Keep café", "quote": "Keep café."},
+        {"id": "R2", "text": "Save fox", "quote": "Save 🦊."}
+      ],
+      "status": "located",
+      "unquoted": 0,
+      "span": {"id": "R2", "begin": 13, "end": 22}
+    }
+  ]
+}
