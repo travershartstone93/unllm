@@ -331,6 +331,14 @@
       "sha256": "746b83fa7f074763b1daaaafd94e234acd3037eaee91b5343802d0b305db88bc"
     },
     {
+      "id": "t8-h1b-directory-batch",
+      "kind": "development",
+      "path": "docs/evidence/v5-harness/t8-h1b-directory-batch.json",
+      "store": "repo",
+      "check": "Four cumulative directory imports with exact qualified lookup, frozen filesystem checks and protected replay",
+      "sha256": "df2a0ae79631fe1c6ff92cae77df396f0f717b3c795df65ea9fe142fada5ed3b"
+    },
+    {
       "id": "planning",
       "kind": "development",
       "path": "docs/evidence/v5-h2/fixed-sequences.json",
@@ -732,9 +740,10 @@
             "active",
             "t8-h1b-candidate-preflight",
             "t8-h1b-trim-successor",
-            "t8-h1b-path-batch"
+            "t8-h1b-path-batch",
+            "t8-h1b-directory-batch"
           ],
-          "assessment": "All 105 active binding revisions match the ledger. The cumulative path candidate admits 15, records 62 as detached-only and excludes 28 pending qualification."
+          "assessment": "All 105 active binding revisions match the ledger. The cumulative directory candidate admits 19, records 58 as detached-only and excludes 28 pending qualification."
         },
         {
           "id": "H1b.enrichment",
@@ -768,10 +777,11 @@
             "t8-gzip-conversion-admission",
             "t8-h1b-candidate-preflight",
             "t8-h1b-trim-successor",
-            "t8-h1b-path-batch"
+            "t8-h1b-path-batch",
+            "t8-h1b-directory-batch"
           ],
-          "assessment": "The cumulative candidate imports the five retained path bindings with pinned lineage. Clean and incremental rebuilds agree. All five build through exact qualified lookup within the existing budget, and protected builds pass.",
-          "next": "Verify the cumulative directory-reader batch by exact input port and reproduce its independently checked filesystem behavior."
+          "assessment": "The cumulative candidate imports four retained directory readers with pinned lineage. Clean and incremental rebuilds agree, all four pass exact-port admission and frozen filesystem checks, and protected builds pass.",
+          "next": "Verify a versioned exact-binding catalog view for the ZIP and TAR sibling ports while preserving the existing component-keyed reader."
         },
         {
           "id": "H1b.activation",
@@ -785,9 +795,10 @@
             "t8-b63-catalog-replay",
             "t8-h1b-candidate-preflight",
             "t8-h1b-trim-successor",
-            "t8-h1b-path-batch"
+            "t8-h1b-path-batch",
+            "t8-h1b-directory-batch"
           ],
-          "assessment": "The cumulative path candidate preserved H010 and the in-flight checksum through private rollback. All seven B63 outcomes matched the legacy baseline. The full H1b migration and production review remain open.",
+          "assessment": "The cumulative directory candidate preserved H010 and the in-flight checksum through private rollback. All seven B63 outcomes matched the legacy baseline. The full H1b migration and production review remain open.",
           "next": "Complete the remaining enrichment and obtain reviewed approval for an exact eligible production generation."
         }
       ]

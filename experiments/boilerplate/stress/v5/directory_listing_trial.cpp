@@ -103,9 +103,8 @@ Json cases_for(const fs::path &program, const fs::path &work, const fs::path &co
   return observations;
 }
 
-Json evaluate(const fs::path &bundle, const fs::path &bin, const fs::path &dir, const fs::path &corpus,
-              const Json &row, const Json &pool, bool available,
-              const Json &public_cases, const Json &private_cases) {
+Json listing_plan(const fs::path &bundle, const fs::path &bin, const fs::path &dir,
+                  const Json &row, const Json &pool, bool available) {
   check(fs::create_directories(dir), "Use a fresh planner output directory");
   const auto effect = required_text(row, "effect"), port = required_text(row, "from");
   const auto goal = object({{"outcome", row["effect"]}, {"parameters", Json::object()}, {"uncovered", Json::array()}});
@@ -123,14 +122,48 @@ Json evaluate(const fs::path &bundle, const fs::path &bin, const fs::path &dir, 
             steps.at(0)["from"].text() == port && steps.at(0)["to"].text() == "strings" &&
             steps.at(1)["provider"].text() == "write_texts" && plan["typed_gaps"].size() == 0,
         "Wrong listing binding or destination in the plan: " + effect);
+  return plan;
+}
+
+Json evaluate(const fs::path &bundle, const fs::path &bin, const fs::path &dir, const fs::path &corpus,
+              const Json &row, const Json &pool, bool available,
+              const Json &public_cases, const Json &private_cases) {
+  const auto plan = listing_plan(bundle, bin, dir, row, pool, available);
+  if (!available) return plan;
+  const auto effect = required_text(row, "effect");
   compile(bundle, dir, plan);
   const auto program = dir / "program";
-  auto receipt = object({{"status", Json::string("built")}, {"steps", steps},
+  auto receipt = object({{"status", Json::string("built")}, {"steps", plan["plan"]["steps"]},
                          {"program_sha256", Json::string(file_pin(program))},
                          {"source_sha256", Json::string(file_pin(dir / "component.hpp"))},
                          {"public_cases", cases_for(program, dir / "public", corpus, public_cases, effect)}});
   if (!private_cases.null()) receipt.set("private_cases", cases_for(program, dir / "private", corpus, private_cases, effect));
   return receipt;
+}
+
+Json regular_removals(const fs::path &bundle, const fs::path &bin, const fs::path &work,
+                      const Json &rows, const Json &qualified, const Json &results,
+                      const std::set<std::string> &admitted) {
+  auto removals = Json::object();
+  for (const auto &id : admitted) {
+    auto reduced = Json::array();
+    for (const auto &row : qualified.items())
+      if (row["id"].text() != id) reduced.push(row);
+    const auto dir = work / "removals" / id;
+    const auto blocked = listing_plan(bundle, bin, dir / id, exact_row(rows, "id", id), reduced, false);
+    auto survivors = Json::array();
+    for (const auto &sibling : admitted) {
+      if (sibling == id) continue;
+      const auto replay = listing_plan(bundle, bin, dir / sibling, exact_row(rows, "id", sibling), reduced, true);
+      const auto prior = results[sibling]["qualified"];
+      check(canonical(replay["plan"]["steps"]) == canonical(prior["steps"]) &&
+                sha256(required_text(replay, "source")) == prior["source_sha256"].text(),
+            "Removing " + id + " changed sibling plan " + sibling);
+      survivors.push(Json::string(sibling));
+    }
+    removals.set(id, object({{"blocked", blocked}, {"survivors", survivors}}));
+  }
+  return removals;
 }
 } // namespace
 
@@ -142,6 +175,11 @@ int main(int argc, char **argv) try {
   const auto fixture = Json::parse(read_file(argv[2], 65536));
   const bool archive_trial = fixture["schema"].text() == "unllm.archive-listing-cases/1";
   check(archive_trial || fixture["schema"].text() == "unllm.directory-listing-cases/1", "Wrong listing fixture schema");
+  const auto qualification_source = fixture.contains("qualification_source")
+      ? required_text(fixture, "qualification_source") : "detached";
+  const bool regular = qualification_source == "catalog";
+  check((regular || qualification_source == "detached") &&
+            (!regular || fixture["qualifications"].size() == 0), "Select one listing qualification source");
   const auto parent = open_package(corpus, fixture["catalog"]);
   const auto parent_pin = required_text(fixture["catalog"], "sha256");
   verify_bundle(parent.root, parent_pin);
@@ -149,6 +187,7 @@ int main(int argc, char **argv) try {
   const auto active = corpus / "boilerplate/active/SHA256SUMS";
   const auto active_pin = file_pin(active);
   const auto bundle = parent.root / "bundle";
+  const auto bin = fs::canonical("/proc/self/exe").parent_path();
   const auto rows = parent.json("bundle/providers/contracts.json")["providers"];
   const auto writer = exact_row(rows, "id", "write_texts");
   auto raw = Json::array(), qualified = Json::array(), records = Json::array();
@@ -176,7 +215,26 @@ int main(int argc, char **argv) try {
     records.push(object({{"stage_sha256", ref["sha256"]}, {"record", record}}));
     qualified.push(row);
   }
-  const auto bin = fs::canonical("/proc/self/exe").parent_path();
+  if (regular) {
+    check(parent.manifest["baseline_sha256"].text() == active_pin, "Catalog belongs to a different active baseline");
+    const auto contracts = parent.json("contracts.json");
+    for (const auto &id : goals) {
+      const auto row = exact_row(rows, "id", id);
+      const auto hits = Json::parse(run({bin / "v5-contract-lookup", parent.root, parent_pin,
+                                         required_text(row, "from"), "strings", "--binding", id,
+                                         "postconditions", "invariants"}));
+      check(hits.is_array() && hits.size() <= 1, "Ambiguous exact listing lookup: " + id);
+      if (hits.size() == 0) continue;
+      check(canonical(hits.at(0)) == canonical(row), "Exact listing lookup returned different bytes: " + id);
+      const auto contract = exact_row(contracts, "provider_id", required_text(row, "brick"));
+      check(contract["claims"]["postconditions"]["status"].text() == "observed" &&
+                contract["claims"]["invariants"]["status"].text() == "observed",
+            "Listing qualification disagrees with its projected claims: " + id);
+      records.push(object({{"stage_sha256", Json::string(parent_pin)}, {"record", binding_record(parent, row, contract)}}));
+      admitted.insert(id);
+      qualified.push(row);
+    }
+  }
   const auto public_cases = fixture["cases"], private_cases = argc == 5 ? Json::parse(read_file(argv[4], 65536)) : Json{};
   auto results = Json::object();
   std::vector<fs::path> releases;
@@ -193,10 +251,14 @@ int main(int argc, char **argv) try {
     results.set(id, object({{"raw", raw_result}, {"qualified", qualified_result}}));
   }
   check(file_pin(active) == active_pin, "Active generation changed during the directory control");
-  const auto receipt = object({{"schema", Json::string(archive_trial ? "unllm.archive-listing-trial/1" : "unllm.directory-listing-trial/1")},
+  auto receipt = object({{"schema", Json::string(archive_trial ? "unllm.archive-listing-trial/1" : "unllm.directory-listing-trial/1")},
                                {"fixture_sha256", Json::string(file_pin(argv[2]))}, {"parent_sha256", Json::string(parent_pin)},
                                {"held_fixture_sha256", argc == 5 ? Json::string(file_pin(argv[4])) : Json{}},
                                {"active_sha256", Json::string(active_pin)}, {"admitted", records}, {"results", results}});
+  if (regular) {
+    receipt.set("qualification_source", Json::string(qualification_source));
+    receipt.set("removals", regular_removals(bundle, bin, work, rows, qualified, results, admitted));
+  }
   save(work / "receipt.json", canonical(receipt) + "\n");
   flush_job_path(work / "receipt.json");
   flush_job_path(work, true);

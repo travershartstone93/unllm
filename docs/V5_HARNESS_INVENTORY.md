@@ -735,3 +735,9 @@ build/native/v5-compose-lines search "$PACKAGE" "$MANIFEST_SHA256" \
 ```
 
 Exact lookup applies the nominated binding ID, typed ports and observed properties before the result limit. It is a qualified build input supplied by the experimenter. Broad lookup still refuses more than eight candidates. Exact probes of all 108 raw rows returned only the 18 admitted bindings. The five paths built on the first attempt and matched earlier executable bytes. The controls refused all five on the parent and after exact exclusion. All 15 public and 16 held file checks passed, along with the B63, H010 and checksum replays and five targeted regression tests. [Batch evidence](evidence/v5-harness/t8-h1b-path-batch.json)
+
+### T8 cumulative directory imports through regular lookup
+
+Candidate `61620977` adds four readers from the exact directory input port. `v5-directory-listing-trial` can now use `qualification_source: "catalog"` with a regular pinned candidate. Its reader lookup requires the exact binding, port and observed claims. The existing JSON writer supplies the destination. The fixture and held oracle are the same as in the earlier detached replay.
+
+The candidate built all four readers and reproduced the same source, executable bytes and 24 filesystem verdicts. The parent exposed none of the four readers through regular qualified lookup. Each removal blocked its own route and preserved the other three plans. The clean stage repeated the results. All 108 exact lookups, both rebuild orders, the protected B63, H010 and checksum cases, and five targeted tests passed. The older detached directory and archive receipts reproduced byte for byte. [Cumulative directory evidence](evidence/v5-harness/t8-h1b-directory-batch.json)

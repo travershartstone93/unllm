@@ -542,7 +542,7 @@ add_dependencies(v5-conversion-admission-trial brick-provider-plan unllm_logic_w
 add_executable(v5-directory-listing-trial EXCLUDE_FROM_ALL "${V5_DIR}/directory_listing_trial.cpp")
 target_compile_definitions(v5-directory-listing-trial PRIVATE QT_NO_KEYWORDS)
 target_link_libraries(v5-directory-listing-trial PRIVATE v5-transfer-support ${SQLITE_TARGET} Qt6::Core)
-add_dependencies(v5-directory-listing-trial brick-provider-plan unllm_logic_worker)
+add_dependencies(v5-directory-listing-trial v5-contract-lookup brick-provider-plan unllm_logic_worker)
 
 add_executable(v5-sequence-profile EXCLUDE_FROM_ALL "${V5_DIR}/sequence_profile.cpp")
 target_link_libraries(v5-sequence-profile PRIVATE v5-transfer-support)
