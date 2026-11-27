@@ -307,6 +307,14 @@
       "sha256": "5993b67a1e2eba6a63f1c35b816382d6d3446b2b8133ce7de4109f343b13971b"
     },
     {
+      "id": "t8-h1b-candidate-preflight",
+      "kind": "development",
+      "path": "docs/evidence/v5-harness/t8-h1b-candidate-preflight.json",
+      "store": "repo",
+      "check": "Exact catalog membership, index rebuild parity and protected builds on one isolated candidate",
+      "sha256": "c50c227e038acbdb9193297f09d76618d499d7ac1d85563b7d8e4b3e665ab1cb"
+    },
+    {
       "id": "planning",
       "kind": "development",
       "path": "docs/evidence/v5-h2/fixed-sequences.json",
@@ -705,9 +713,10 @@
           "state": "satisfied",
           "requirement": "Account for exact active legacy binding revisions.",
           "evidence": [
-            "active"
+            "active",
+            "t8-h1b-candidate-preflight"
           ],
-          "assessment": "All 105 rows are accounted for at the frozen miner revision. Nine have regular staged evidence, 49 have current-parent detached evidence and 47 are pending."
+          "assessment": "All 105 active binding revisions match the ledger. Nine are admitted in the bounded candidate, 68 have detached evidence and 28 are pending qualification."
         },
         {
           "id": "H1b.enrichment",
@@ -738,10 +747,11 @@
             "t8-archive-alias-projection",
             "t8-text-trim-intake",
             "t8-gzip-trim-baseline",
-            "t8-gzip-conversion-admission"
+            "t8-gzip-conversion-admission",
+            "t8-h1b-candidate-preflight"
           ],
-          "assessment": "The shared batch delivers the fixed lexical path, directory listing and text trimming goals. All four ZIP and TAR routes pass held checks and resolve to the same exact bindings across SQLite, Tantivy and Soufflé. Qualified decoded_text intake reproduces the frozen gzip build and held checks. Exact conversion removal leaves the typed gap and retains the plain reader. Shared acquisition qualification preserves the held behavior and refuses rehashed altered observations.",
-          "next": "Assess one isolated candidate generation against the full ledger, synchronized projections, pending-binding exclusion and protected delivery before review."
+          "assessment": "The bounded candidate has matching SQLite, Tantivy and Soufflé views under clean and incremental rebuilds. Ordinary verified lookup admits its twelve bindings and excludes every pending and detached-only active binding. The exact candidate passed the protected build replay.",
+          "next": "Review the bounded candidate. Any successor that incorporates detached qualifications must reconcile their exact source and scope evidence and pass the same preflight."
         },
         {
           "id": "H1b.activation",
@@ -752,10 +762,11 @@
             "baseline",
             "t8-private-publication",
             "t8-catalog-snapshot",
-            "t8-b63-catalog-replay"
+            "t8-b63-catalog-replay",
+            "t8-h1b-candidate-preflight"
           ],
-          "assessment": "The private trials preserved H010 and in-flight checksum assembly through rollback. Seven B63 cases matched across the two generations. The candidate remains isolated.",
-          "next": "Evaluate verified registry-driven batch output through ordinary intake, then complete enrichment and protected checks for an eligible production candidate."
+          "assessment": "The exact bounded candidate preserved H010 and in-flight checksum assembly through private rollback. All seven B63 outcomes matched the legacy baseline. The full H1b migration and production review remain open.",
+          "next": "Complete the remaining enrichment and obtain reviewed approval for an exact eligible production generation."
         }
       ]
     },

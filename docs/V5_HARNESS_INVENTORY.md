@@ -710,3 +710,9 @@ LC_ALL=C build/native/v5-conversion-admission-trial "$CORPUS_MOUNT" \
 ```
 
 Both sealed stages produced the frozen plan and source. Using the baseline library order reproduced its exact executable, and each copy passed all 18 frozen file checks. Removing only `decoded_text` restored the single typed gap and kept the plain reader in the projection. Supplying the plain reader's authentic stage for the conversion was refused before planning. Five targeted tests and three historical admission and projection replays passed. [Pinned qualified replay](evidence/v5-harness/t8-gzip-conversion-admission.json)
+
+### T8 review preflight on one isolated catalog
+
+The miner and main checked the same `d15aee96` package. Main recomputed the row, header and binding revision hashes for all 105 active legacy bindings and joined the miner's dispositions to the live SQLite, Tantivy and Soufflé audit. The package exposes nine of those bindings, three package-only bindings and one class. The 68 detached-only and 28 pending bindings stay outside its verified lookup. The ordinary typed reader matched the approved population across all 47 port pairs, including the same-effect `threshold_keys` and `threshold_rows` distinction.
+
+The archived `batch.json`, `delta.json` and `delta-clean.json` reproduce the projection checks through `v5-miner-recovery-check --batch` and `v5-miner-projection-delta`. The delta from `162704a6` changes the qualification of `x16/prefixed_lines`. Clean and incremental rebuilds agree, and both orders reject repeated changesets. The same candidate and its legacy parent matched all seven B63 outcomes, including 25 file checks per arm and two refusals. The private snapshot replay passed H010, the checksum transfer, mixed-projection refusal and rollback. This package is ready for bounded review. H1b's full migration and production approval remain open. [Pinned preflight](evidence/v5-harness/t8-h1b-candidate-preflight.json)

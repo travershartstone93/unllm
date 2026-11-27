@@ -1,0 +1,51 @@
+{
+  "scope": "Review preflight for the isolated regular V5 catalog and its declared verified bindings",
+  "candidate_manifest_relative_to_corpus": "experiments/brick-miner/v5-queue-XXH5XMi9/stage/package/manifest.json",
+  "candidate_manifest_sha256": "d15aee96917ff440f58f76270e3ca48575268dcfcf2bce951805c865aae3af63",
+  "artifact_manifest_relative_to_corpus": "experiments/v5-h1b-preflight-FJ6hv0EA/SHA256SUMS",
+  "artifact_manifest_sha256": "48b8775172b3a1595f1b4af87f14ce02d71c5efc1a6180d88481a05087e70f7a",
+  "artifact_pins_verified": 142,
+  "candidate_file_pins_verified": 1225,
+  "miner_preflight_sha256": "6e907823ed46dd6d92dd6643fe4ae009af4f978cbdb2544026e48f9a9fd34822",
+  "active_reconciliation_sha256": "945e92213e9236a6e68c0b76cbd1439024dbf46941f51abd11e459e4aa12a962",
+  "membership": {
+    "active_exact_revisions_checked": 105,
+    "verified_active_bindings": 9,
+    "verified_package_only_bindings": 3,
+    "verified_library_classes": 1,
+    "pending_bindings_excluded": 28,
+    "detached_only_bindings_excluded": 68,
+    "ordinary_typed_lookup_port_pairs_checked": 47,
+    "ordinary_typed_lookup_returned_only_verified_bindings": true,
+    "threshold_keys_visible_threshold_rows_excluded": true,
+    "miner_and_main_membership_match": true,
+    "membership_receipt_sha256": "b8c3f8373b4d47547ab5523c7c9556d4f1dad6453a6234b70ccbfa951a4acc89"
+  },
+  "projection_parity": {
+    "twelve_bindings_and_one_class_agree": true,
+    "batch_audit_sha256": "7d6f694c74bdb19253a68b63c8ba250db3d2fcd56a40c7ea47a19d02bd8f55c9",
+    "delta_parent_sha256": "162704a6d532a566f4c9bef717a1700399bb25ec2db86b4e83f2cb4c05999cdf",
+    "delta_binding": "x16/prefixed_lines",
+    "incremental_first_sha256": "1e679124cd125add03e25d8c4a4585613f09cb774f7b660f93da32539c4eccf5",
+    "clean_first_sha256": "56280f3fbdf9474ddc1423adee0858dbfdd9f59f5e20a45ef6b1251e151f2507",
+    "clean_and_incremental_observations_and_changesets_agree": true,
+    "duplicate_changesets_refused": true
+  },
+  "protected": {
+    "b63_receipt_sha256": "2625ec4ba8a8811933e080e21ccd8d461fb9b0e2a0d028918d234bf54ae391f7",
+    "b63_cases_matched": 7,
+    "b63_deliveries_per_arm": 5,
+    "b63_file_checks_per_arm": 25,
+    "b63_refusals_per_arm": 2,
+    "snapshot_receipt_sha256": "fb41d38d98c2ff815fafe60817d633fb5e270ef73e7f913166d2dfbd41bf3e09",
+    "h010_checks_per_arm": 5,
+    "checksum_checks_per_candidate_view": 5,
+    "private_activation_and_rollback_passed": true,
+    "mixed_projection_refused_before_build": true,
+    "runtime_generative_calls": 0
+  },
+  "regressions": {"ctests_passed": 5},
+  "bounded_candidate_ready_for_review": true,
+  "active_manifest_sha256": "e4564e3079f0b32b3379a411b170ce9af61ec80ab7938b6a974e724abd538328",
+  "production_activation": false
+}
