@@ -1265,6 +1265,10 @@ Two runs of one pinned registry produced four development passes and the same se
 
 The native harness verified four refusals twice. It distinguished a scoped direct provider miss, a typed planning hole after selection, an unsupported role and a clarification. Zero programs were delivered by these diagnostic cases. A false expected stage failed verification. On the older H1 package the protected measurement suite reproduced its original receipt. On the current stage the two positive programs retained their digests and passed 12 file checks. An extra qualified checksum provider changed the ports-only candidate-set control on that stage. [Replay and receipt pins](V5_HARNESS_INVENTORY.md#t2-construction-diagnostics)
 
+### V5 T2 compile-boundary diagnostic and C++ header staging
+
+The harness joined the completed plan to the compiler's exit `1`, `app.cpp:26` and the mapped type mismatch. The seeded arm produced four provider objects and no app object or executable. Both valid programs passed 16/16 checks. Expecting a different line failed verification. The C++ header staging port reproduced the previous dependency files, headers, receipts and binaries. The traced replay had zero shell or script executions. Ten targeted CTests passed. [Replay and receipt pins](V5_HARNESS_INVENTORY.md#t2-compile-boundary-diagnostic-and-c-header-staging)
+
 ### V5 H5 P7 maintenance routing and old-catalog rerun
 
 The ordinary CLI found the public seeded source fault, searched the pinned 84-component view and emitted the same native compiler repair twice. The first diff passed the normal build, both protected CTests, six independent runtime probes and GPT review. The buildable faulty control failed three probes. The separate rerun of the original dashboard issue reached source inspection and lookup but could not construct a behavioral patch. Both the original and the rerun scored 0/1. The active catalog still has the old pin, so H6 has no promoted pair. [Evidence and replay](V5_RECONCILIATION.md#h5-p7-maintenance-routing-and-old-catalog-rerun)

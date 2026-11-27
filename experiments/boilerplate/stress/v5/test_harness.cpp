@@ -15,7 +15,7 @@ struct InputError : std::runtime_error {
   using std::runtime_error::runtime_error;
 };
 
-enum class Runner { citations, prefix, history, language, semantic_refusal };
+enum class Runner { citations, prefix, history, language, semantic_refusal, typed_wire_refusal };
 
 struct Test {
   Json spec;
@@ -99,6 +99,16 @@ Runner parse_runner(const Json &entry) {
               kind == "unsupported_semantics" || kind == "clarify", "Unsupported expected diagnostic kind");
     return Runner::semantic_refusal;
   }
+  if (name == "main.typed_wire_refusal") {
+    expect_oracle("typed_measurement_checks");
+    fields_only(inputs, {"catalog_sha256", "goal_sha256", "byte_fixture_sha256",
+                         "checksum_fixture_sha256", "runtime_header_sha256"});
+    for (const auto *field : {"catalog_sha256", "goal_sha256", "byte_fixture_sha256",
+                              "checksum_fixture_sha256", "runtime_header_sha256"})
+      (void)pin(inputs, field);
+    (void)positive(oracle, "source_line", 1000000);
+    return Runner::typed_wire_refusal;
+  }
   throw Unsupported("Unknown native runner: " + name);
 }
 
@@ -119,21 +129,23 @@ std::vector<Test> registry(const std::string &bytes) {
               ids.insert(id).second, "Invalid or duplicate test identifier");
     (void)positive(entry, "revision", 1000000);
     const auto suite = required_text(entry, "suite");
-    const bool refusal = entry["runner"].text() == "main.semantic_refusal";
+    const auto runner = parse_runner(entry);
+    const bool refusal = runner == Runner::semantic_refusal || runner == Runner::typed_wire_refusal;
     check(entry["owner"].text() == "unllm-upgrade" && entry["environment"].text() == "linux_bwrap" &&
               entry["expected"].text() == (refusal ? "expected_refusal" : "pass_verified") &&
               (suite == "development" || suite == "negative_control"),
           "Unsupported test owner, environment, expected outcome or suite");
     string_array(entry["milestones"]);
     string_array(entry["obligations"]);
-    if (refusal) fields_only(entry["oracle"], {"id", "scope", "kind"});
+    if (runner == Runner::semantic_refusal) fields_only(entry["oracle"], {"id", "scope", "kind"});
+    else if (runner == Runner::typed_wire_refusal) fields_only(entry["oracle"], {"id", "scope", "source_line"});
     else fields_only(entry["oracle"], {"id", "scope"});
     check(entry["oracle"]["scope"].text() == "public_development", "Unsupported oracle scope");
     fields_only(entry["evidence"], {"baseline"});
     (void)required_text(entry["evidence"], "baseline");
     const auto budget = entry["budget"];
     fields_only(budget, {"wall_ms", "max_output_bytes"});
-    tests.push_back({entry, id, parse_runner(entry), positive(budget, "wall_ms", 180000),
+    tests.push_back({entry, id, runner, positive(budget, "wall_ms", 180000),
                      positive(budget, "max_output_bytes", 2 * 1024 * 1024)});
   }
   return tests;
@@ -187,10 +199,9 @@ Args prepare(const Test &test, const fs::path &bin, const fs::path &work,
     return {bin / "v5-goal-citation-checks", bin / "v5-goal-citations", path};
   }
   case Runner::prefix:
+  case Runner::typed_wire_refusal:
   case Runner::semantic_refusal: {
-    if (package.empty()) throw InputError(test.runner == Runner::prefix
-                                            ? "Typed prefix requires --package"
-                                            : "Semantic refusal requires --package");
+    if (package.empty()) throw InputError(test.id + " requires --package");
     verify_file(inputs, "catalog_sha256", package / "manifest.json", pins);
     inputs.set("provider_planner_sha256", Json::string(file_sha(bin / "brick-provider-plan")));
     inputs.set("logic_worker_sha256", Json::string(file_sha(bin / "unllm_logic_worker")));
@@ -198,6 +209,13 @@ Args prepare(const Test &test, const fs::path &bin, const fs::path &work,
     if (test.runner == Runner::prefix) {
       verify_file(inputs, "fixture_sha256", fixtures / "h3_configuration_cases.json", pins);
       return {bin / "v5-assembly-trial", "--configuration-trial", package, catalog, work / "trial"};
+    }
+    if (test.runner == Runner::typed_wire_refusal) {
+      verify_file(inputs, "goal_sha256", fixtures / "h3_assembly_goal.json", pins);
+      verify_file(inputs, "byte_fixture_sha256", fixtures / "measurement_cases.json", pins);
+      verify_file(inputs, "checksum_fixture_sha256", fixtures / "hash_transfer.json", pins);
+      verify_file(inputs, "runtime_header_sha256", fixtures / "measurement_values.hpp", pins);
+      return {bin / "v5-assembly-trial", "--typed-trial", package, catalog, work / "trial"};
     }
     const auto path = fixtures / "harness_semantic_cases.json";
     verify_file(inputs, "fixture_sha256", path, pins);
@@ -284,11 +302,7 @@ Json verify(const Test &test, const fs::path &work, const Json &inputs,
 Json verify_refusal(const fs::path &work, const Json &inputs, int exit_code,
                     Json &artifacts) {
   auto read_artifact = [&](const fs::path &relative) {
-    check(fs::is_regular_file(fs::symlink_status(work / relative)),
-          "Invalid diagnostic artifact: " + relative.string());
-    const auto bytes = read_file(work / relative);
-    artifacts.set(relative.string(), Json::string(sha256(bytes)));
-    return Json::parse(bytes);
+    return Json::parse(diagnostic_artifact(work, relative, artifacts));
   };
   const auto task = read_artifact("task.json");
   const auto decision = read_artifact("trial/decision.json");
@@ -309,7 +323,8 @@ Json run_test(const Test &test, const fs::path &bin, const fs::path &work,
   Json exit;
   try {
     check(fs::create_directory(work), "Test directory already exists");
-    const bool uses_package = test.runner == Runner::prefix || test.runner == Runner::semantic_refusal;
+    const bool uses_package = test.runner == Runner::prefix || test.runner == Runner::semantic_refusal ||
+                              test.runner == Runner::typed_wire_refusal;
     const auto package = uses_package ? selected_package : fs::path{};
     const auto command = prepare(test, bin, work, package, inputs);
     inputs.set("runner_binary_sha256", Json::string(file_sha(command.front())));
@@ -323,7 +338,17 @@ Json run_test(const Test &test, const fs::path &bin, const fs::path &work,
     save(work / "stderr", process.err);
     artifact(artifacts, work, "stdout");
     artifact(artifacts, work, "stderr");
-    if (test.runner == Runner::semantic_refusal) {
+    auto record_refusal = [&](const Json &observed, bool matches) {
+      result.set("observations", observed);
+      status = matches ? "expected_refusal" : "verification_failure";
+      failure = matches ? "" : "diagnostic_mismatch";
+    };
+    if (test.runner == Runner::typed_wire_refusal && process.exit_code == 0) {
+      status = "verification_failure";
+      failure = "invalid_diagnostic_evidence";
+      const auto observed = check_typed_compile_refusal(work, inputs, artifacts);
+      record_refusal(observed, observed["source_map"]["line"].integer() == test.spec["oracle"]["source_line"].integer());
+    } else if (test.runner == Runner::semantic_refusal) {
       if (process.exit_code == 0) {
         status = "verification_failure";
         failure = "unexpected_success";
@@ -331,13 +356,7 @@ Json run_test(const Test &test, const fs::path &bin, const fs::path &work,
         status = "verification_failure";
         failure = "invalid_diagnostic_evidence";
         const auto observed = verify_refusal(work, inputs, process.exit_code, artifacts);
-        result.set("observations", observed);
-        if (observed["diagnosis"]["kind"].text() == test.spec["oracle"]["kind"].text()) {
-          status = "expected_refusal";
-          failure.clear();
-        } else {
-          failure = "diagnostic_mismatch";
-        }
+        record_refusal(observed, observed["diagnosis"]["kind"].text() == test.spec["oracle"]["kind"].text());
       } else {
         failure = "diagnostic_evidence_unavailable";
       }

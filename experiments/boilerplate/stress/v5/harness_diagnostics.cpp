@@ -1,7 +1,17 @@
 #include "harness_diagnostics.h"
 #include "capability_gap.h"
+#include "measurement_diagnostic.h"
 
 namespace v5 {
+std::string diagnostic_artifact(const fs::path &work, const fs::path &relative,
+                                Json &artifacts) {
+  check(fs::is_regular_file(fs::symlink_status(work / relative)),
+        "Invalid diagnostic artifact: " + relative.string());
+  auto bytes = read_file(work / relative);
+  artifacts.set(relative.string(), Json::string(sha256(bytes)));
+  return bytes;
+}
+
 Json check_semantic_refusal(const Json &task, const std::string &catalog,
                            int exit_code, const Json &decision, const Json &gap,
                            const Json &emission) {
@@ -72,5 +82,84 @@ Json check_semantic_refusal(const Json &task, const std::string &catalog,
   result.set("obligation_ids", gap["obligation_ids"]);
   result.set("application_delivered", Json::boolean(false));
   return result;
+}
+
+Json check_typed_compile_refusal(const fs::path &work, const Json &inputs,
+                                 Json &artifacts) {
+  auto read = [&](const fs::path &relative) {
+    return Json::parse(diagnostic_artifact(work, relative, artifacts));
+  };
+  const auto trial = read("trial/receipt.json");
+  check(trial["schema"].text() == "unllm.typed-measurement-trial/1", "Unknown measurement trial receipt");
+  for (const auto *key : {"catalog_sha256", "byte_fixture_sha256", "checksum_fixture_sha256"})
+    check(required_text(trial, key) == required_text(inputs, key), "Measurement receipt pin mismatch");
+
+  const auto emission = read("trial/byte-plan/emission.json");
+  const auto providers = emission["providers"];
+  check(providers.is_array() && providers.size() == 1, "Wrong-wire trial has no unique plan");
+  const auto plan = providers.at(0), ir = plan["integration_ir"], wrong = trial["wrong_edge"];
+  check(plan["status"].text() == "complete" && plan["plan"]["status"].text() == "complete" &&
+            plan["plan"]["holes"].is_array() && !plan["plan"]["holes"].size() &&
+            plan["typed_gaps"].is_array() && !plan["typed_gaps"].size() &&
+            plan["uncovered"].is_array() && !plan["uncovered"].size() && ir.is_object() &&
+            digest(ir) == required_text(wrong, "integration_ir_sha256") &&
+            wrong["runtime_header_sha256"].text() == inputs["runtime_header_sha256"].text() &&
+            wrong["integration_ir_sha256"].text() == trial["bytes"]["integration_ir_sha256"].text(),
+        "Compilation result is not attached to the complete byte-length plan");
+
+  const fs::path project = "trial/wrong-edge/project";
+  const auto map = read(project / "source-map.json");
+  check(map["file"].text() == "app.cpp" && map["lowering"].text() == "measurement_to_json" &&
+            canonical(map) == canonical(wrong["source_map"]) &&
+            canonical(read(project / "manifest.json")) == canonical(wrong),
+        "Wrong-edge source map does not belong to the trial");
+  const auto source = diagnostic_artifact(work, project / "app.cpp", artifacts);
+  const auto sarif = diagnostic_artifact(work, project / "diagnostics.sarif", artifacts);
+  const auto compiler = read(project / "compiler-result.json");
+  check(compiler["schema"].text() == "unllm.cpp-compile-observation/1" &&
+            compiler["source"].text() == "app.cpp" && compiler["exit_code"].is_integer() &&
+            compiler["exit_code"].integer() == 1 && compiler["source_sha256"].text() == sha256(source) &&
+            compiler["diagnostic_sha256"].text() == sha256(sarif), "Missing bound compiler refusal");
+
+  const auto produced = map["producer"]["port"], required = map["consumer"]["required_port"];
+  const auto steps = ir["steps"];
+  check(steps.is_array() && steps.size() >= 2, "Wrong-wire plan is missing typed steps");
+  const auto origin = steps.at(steps.size() - 2), destination = steps.at(steps.size() - 1);
+  check(produced["binding"].text() == origin["id"].text() && produced["provider"].text() == origin["brick"].text() &&
+            map["consumer"]["binding"].text() == destination["id"].text() &&
+            map["consumer"]["component"].text() == destination["brick"].text() &&
+            canonical(produced) == canonical(trial["bytes"]["source_map"]["producer"]["port"]) &&
+            canonical(required) == canonical(trial["checksum"]["source_map"]["consumer"]["required_port"]) &&
+            required_text(produced, "role") != required_text(required, "role"),
+        "Source map changed the planned measurement binding");
+  const auto mapped = map_measurement_errors(map, Json::parse(sarif), sha256(source));
+  check(canonical(mapped) == canonical(wrong["mapped_errors"]) &&
+            wrong["stale_source_map"].text() == "rejected", "Compiler location differs from the checked source map");
+
+  for (const auto *name : {"app.o", "link.log", "program"})
+    check(fs::symlink_status(work / project / name).type() == fs::file_type::not_found,
+          "Wrong-wire trial crossed the compile boundary");
+  for (std::size_t i = 0; i < steps.size(); ++i)
+    check(fs::is_regular_file(fs::symlink_status(work / project / ("step_" + std::to_string(i) + ".o"))),
+          "Wrong-wire trial did not compile all provider objects");
+  check(trial["byte_checks"].size() == 6 && trial["checksum_checks"].size() == 10,
+        "Incomplete positive measurement controls");
+  for (const auto *name : {"bytes", "checksum"}) {
+    const auto binary = fs::path("trial") / name / "project/program";
+    check(sha256(diagnostic_artifact(work, binary, artifacts)) == required_text(trial[name], "binary_sha256"),
+          "Measurement control binary differs from its receipt");
+  }
+
+  auto observed = Json::object();
+  observed.set("first_failed_stage", Json::string("cpp_compile"));
+  observed.set("observed_status", Json::string("construction_failure"));
+  observed.set("kind", Json::string("typed_wire_mismatch"));
+  observed.set("compiler_exit_code", compiler["exit_code"]);
+  observed.set("source_map", map);
+  observed.set("compiled_provider_objects", Json::number(steps.size()));
+  observed.set("mapped_errors", Json::number(mapped.size()));
+  observed.set("companion_checks", Json::number(16));
+  observed.set("application_delivered", Json::boolean(false));
+  return observed;
 }
 } // namespace v5

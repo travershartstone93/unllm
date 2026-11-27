@@ -1,0 +1,21 @@
+{
+  "schema": "unllm.test-registry/1",
+  "tests": [
+    {
+      "id": "main.typed_wire_refusal", "revision": 1, "owner": "unllm-upgrade",
+      "runner": "main.typed_wire_refusal", "suite": "negative_control",
+      "milestones": ["T2", "H3a"], "obligations": [],
+      "inputs": {
+        "catalog_sha256": "d15aee96917ff440f58f76270e3ca48575268dcfcf2bce951805c865aae3af63",
+        "goal_sha256": "92914626a8c846afd609f01dd47f3e990cb7bed3b1d284f6c14ae804c502f0e3",
+        "checksum_fixture_sha256": "9eeb4de1af79f03f9580d83bdb57e047a3d6f14b3116375c5f8a28f1781e8223",
+        "byte_fixture_sha256": "d06bdf18a3f862ae9fd947fe441fec900da24073de6f3f95de7db4c326e89e3e",
+        "runtime_header_sha256": "4a7ca7e5b431680c9a3f6ea052550da93394a7c062010c8e2c4bfe81af56ff7e"
+      },
+      "oracle": {"id": "typed_measurement_checks", "scope": "public_development", "source_line": 26},
+      "budget": {"wall_ms": 90000, "max_output_bytes": 1048576},
+      "expected": "expected_refusal", "environment": "linux_bwrap",
+      "evidence": {"baseline": "docs/evidence/v5-h3/typed-measurement.json"}
+    }
+  ]
+}

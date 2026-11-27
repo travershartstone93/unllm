@@ -1,0 +1,97 @@
+{
+  "artifact_sha256": {
+    "baseline.log": "af63933511f212a59a29a02c530908def18e44328175e8defca38ffbfb6f4cee",
+    "ctest.log": "a0fa98220705ac58174554a76eaed1726386392e7accb352a400e9f832687799",
+    "first/receipt.json": "f8b88c818a398f4137caba74a5817cbb8151a42b72dc7bb5d830a28c47a5b93f",
+    "legacy-baseline/receipt.json": "329607804d0f55e12825c127bdb7ba438ade7360824e8267d564f4506f5b066e",
+    "multifile/project/manifest.json": "2a2beda252e62b65a5e3bc3c91b783f4d8c5ab9ad48cddef0781b8013aec4b98",
+    "multifile/receipt.json": "6d12517901f7a6b22fbaf1240615da281c726727a59365fae4edf3b8005f5669",
+    "native-baseline/receipt.json": "329607804d0f55e12825c127bdb7ba438ade7360824e8267d564f4506f5b066e",
+    "repeat.trace": "1dede21b3e5edf09899c75ac3e2a039e53c63dab622dca7bf9a4c5c5eb0e5a70",
+    "repeat/receipt.json": "08af4325a9bee44c136724810eadd9e94d3c7fafc1a3a294c7b7c4bbe7440db2",
+    "stale-goal/receipt.json": "aee59ab48c45503d9022b359f7dc68e1e7c8e64be7baa5e6c69d78dd71d70b68",
+    "t1-regression/receipt.json": "5e6668cf76ab8d20cda6019e88bd7d5b9d6cf693bf6de25c5017a8f575ebde36",
+    "t2-regression-affinity.stderr": "d044e567b3b30d2e4843b42f44bcca7bdd57b9bd98cab3a59eadb6162c8c8ace",
+    "t2-regression/receipt.json": "80cd5a798746950c74dca192ed26a11115868d25b0abd33563ced85c312de13e",
+    "wrong-line/receipt.json": "643cbb198762f30584842edf366b951f228e3873ce9bfd5353285e2ce1a2b74c"
+  },
+  "controls": {
+    "ctest_passed": 10,
+    "rejected_arm_app_object": false,
+    "rejected_arm_executable": false,
+    "rejected_arm_link": false,
+    "stale_goal": {
+      "child_launched": false,
+      "exit_code": 2,
+      "failure_class": "pinned_input_unavailable",
+      "status": "infrastructure_error"
+    },
+    "stale_source_map": "rejected",
+    "t1_verdict_and_child_artifact_parity": true,
+    "t2_semantic_verdict_and_child_artifact_parity": true,
+    "wrong_expected_line": {
+      "exit_code": 1,
+      "failure_class": "diagnostic_mismatch",
+      "reported_line": 26,
+      "status": "verification_failure"
+    }
+  },
+  "harness_sha256": "1d4c57fc2fafc2a7ecf1c9fa3737368ad622f90b0a58651e6de3ee5045ff4a71",
+  "milestone": "T2",
+  "registry_sha256": "3e81b67dc185dca09107c57aa66ccb16d1e31241e93b96416cb01ed87b3ff604",
+  "repeat": {
+    "generated_app_source_and_companion_binaries_match": true,
+    "ipv4_or_ipv6_socket_attempts": 0,
+    "normalized_sarif_matches": true,
+    "raw_artifact_differences": [
+      "diagnostics.sarif",
+      "compiler-result.json"
+    ],
+    "same_observations": true,
+    "sarif_normalized_difference_fields": [
+      "PWD base URI",
+      "compiler working directory",
+      "start/end timestamp",
+      "temporary assembly argument"
+    ],
+    "shell_or_script_execs": 0
+  },
+  "resolved_inputs": {
+    "byte_fixture_sha256": "d06bdf18a3f862ae9fd947fe441fec900da24073de6f3f95de7db4c326e89e3e",
+    "catalog_sha256": "d15aee96917ff440f58f76270e3ca48575268dcfcf2bce951805c865aae3af63",
+    "checksum_fixture_sha256": "9eeb4de1af79f03f9580d83bdb57e047a3d6f14b3116375c5f8a28f1781e8223",
+    "goal_sha256": "92914626a8c846afd609f01dd47f3e990cb7bed3b1d284f6c14ae804c502f0e3",
+    "logic_worker_sha256": "fd4fa25f543f9e425ae85ab6c442ecccc13564328f11527ddab97cbdde8de78c",
+    "provider_planner_sha256": "123bad0734486d710b669dd7f9f2dfdb0920209f6bb57dd7ea6cbae1980427b8",
+    "runner_binary_sha256": "b342d45a61eb4696731c32a373a7100693b2fe84f770a5150fb3fd429936e186",
+    "runtime_header_sha256": "4a7ca7e5b431680c9a3f6ea052550da93394a7c062010c8e2c4bfe81af56ff7e"
+  },
+  "run_relative_to_corpus": "experiments/v5-harness-t2-build-cqgjU7DB",
+  "schema": "unllm.harness-diagnostic-checkpoint/1",
+  "scope": "seeded compiler refusal after a complete typed plan and native staging",
+  "shell_stage_migration": {
+    "default_multifile_receipt_and_manifest_byte_identical": true,
+    "dependency_inventory_and_staged_headers_byte_identical": true,
+    "initial_environment_failure": "legacy header stager needs /bin/bash",
+    "legacy_retry_reproduces_archived_receipt": true,
+    "native_typed_run_without_bin_symlink_passed": true,
+    "remaining_active_shell_caller": "experiments/boilerplate/integrated/provider-stage.sh",
+    "typed_measurement_receipt_byte_identical": true,
+    "typed_prefix_receipt_byte_identical": true
+  },
+  "source_parent": "54d4a7e3563ae35febaeaca2487e813233587ed0",
+  "verdict": {
+    "application_delivered": false,
+    "companion_checks": 16,
+    "compiled_provider_objects": 4,
+    "compiler_exit": 1,
+    "file": "app.cpp",
+    "kind": "typed_wire_mismatch",
+    "line": 26,
+    "mapped_errors": 1,
+    "observed_outcome": "construction_failure",
+    "stage": "cpp_compile",
+    "status": "expected_refusal",
+    "trial_runner_exit": 0
+  }
+}

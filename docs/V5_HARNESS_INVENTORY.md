@@ -68,4 +68,19 @@ build/native/unllm-harness run experiments/boilerplate/stress/v5/harness_semanti
   "$NEW_RUN_DIRECTORY" --package "$PINNED_STAGE_PACKAGE"
 ```
 
-This slice covers the named semantic intake and construction refusals within the direct-binding pilot. Next, connect the existing seeded wrong-wire compiler check so emission failures can be distinguished from typed planning holes and behavioral oracle failures.
+### T2 compile-boundary diagnostic and C++ header staging
+
+The [wrong-wire registry](../experiments/boilerplate/stress/v5/harness_compile_registry.json) pins the existing H3a measurement trial and its expected error line. The harness joins the complete byte-length plan to generated `app.cpp`, the source map and the GCC SARIF error. It checks that the four provider objects compiled, the app compiler exited `1`, and the app object, link log and executable are absent. The two valid companion programs passed 16/16 behavioral checks. The seeded arm received an `expected_refusal` verdict and delivered zero programs. A control expecting line 27 failed and still showed the actual error at line 26. A stale goal digest stopped before the trial process launched.
+
+The first sandbox replay exposed an active dependency on `stage-headers.sh` before compilation. The assembly runner now stages the headers in C++. It uses GCC dependency discovery, the existing dependency parser and the catalog's pinned file hashes. The legacy path and the native path produced byte-identical dependency inventories, staged headers and H3 trial receipts. The default multi-file and typed-prefix receipts also reproduced. The traced harness run showed zero script or shell executions and zero IP socket attempts. The integrated legacy provider-stage caller still uses the shell helper and remains a separate migration target.
+
+Two harness runs reproduced the verdict, mapped error and companion binaries. Raw SARIF contains run-local directory, time and compiler temporary-file fields. Both originals and the digest-bound compiler observations are preserved. The original T1 and T2 registries reproduced their verdicts, and all ten targeted CTests passed. This completes the scoped T2 diagnostic pilot across intake, provider lookup, planning, compilation and oracle mismatch. [Pinned evidence and controls](evidence/v5-harness/t2-compile-boundary.json)
+
+```sh
+cmake --build build --target v5-harness-pilot
+build/native/unllm-harness run experiments/boilerplate/stress/v5/harness_compile_registry.json \
+  3e81b67dc185dca09107c57aa66ccb16d1e31241e93b96416cb01ed87b3ff604 \
+  "$NEW_RUN_DIRECTORY" --package "$PINNED_STAGE_PACKAGE"
+```
+
+T3 starts by reproducing an existing matched H2b search comparison through the harness. Freeze the catalog, requests, budgets and verdicts before comparing planner arms.

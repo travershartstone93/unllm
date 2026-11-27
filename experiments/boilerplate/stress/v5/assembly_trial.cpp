@@ -1,7 +1,9 @@
 #include "assembly_build.h"
 #include "assembly_emit.h"
+#include "assembly_headers.h"
 #include "dependency_search.h"
 #include "emission_ledger.h"
+#include "measurement_diagnostic.h"
 #include "package_record.h"
 #include "project_revision.h"
 #include <charconv>
@@ -123,17 +125,22 @@ Json stage_source(const fs::path &pkg, const Json &manifest,
   fs::create_directory(dir / "components");
   save(dir / "components/helpers.json", canonical(selected));
   save(dir / "components/emission.json", canonical(planned));
-  run({repo / "experiments/boilerplate/integrated/stage-headers.sh", bundle},
-      dir);
+  const auto sources = assembly_header_sources(bundle, dir / "components", selected, planned);
   auto inventory = Json::object();
-  std::istringstream deps(read_file(dir / "components/header-deps.txt"));
   std::set<fs::path> staged;
-  for (std::string source; deps >> source;) {
+  for (const auto &source : sources) {
     const auto tail = source.substr(source.find('/') + 1);
     const auto path = dir / "bricks" / tail;
-    const auto hash = sha256(read_file(path));
+    const auto bytes = read_file(bundle / source);
+    const auto hash = sha256(bytes);
     check(hash == required_text(manifest["files"], "bundle/" + source),
           "Staged source is not byte-identical to the pinned header");
+    if (fs::exists(path)) {
+      check(read_file(path) == bytes, "Conflicting staged header: " + tail);
+    } else {
+      fs::create_directories(path.parent_path());
+      save(path, bytes);
+    }
     auto entry = Json::object();
     entry.set("staged", Json::string("bricks/" + tail));
     entry.set("sha256", Json::string(hash));
@@ -405,46 +412,12 @@ MeasurementType lower_type(const Json &port) {
   throw Unsupported("No C++ lowering for the admitted measurement");
 }
 
-Json mapped_error(const fs::path &dir, const Json &map, const Json &errors) {
-  const auto file = required_text(map, "file");
-  check(sha256(read_file(dir / file)) == required_text(map, "file_sha256"),
-        "Source map does not apply to the generated file");
-  check(errors["version"].text() == "2.1.0" && errors["runs"].is_array() &&
-            errors["runs"].size() == 1,
-        "Expected one GCC SARIF diagnostic run");
-  const auto results = errors["runs"].at(0)["results"];
-  check(results.is_array(), "Expected structured compiler results");
-  Json mapped = Json::array();
-  for (auto diagnostic : results.items()) {
-    if (diagnostic["level"].text() != "error")
-      continue;
-    const auto locations = diagnostic["locations"];
-    check(locations.size() && locations.is_array(),
-          "Compiler error has no source location");
-    const auto site = locations.at(0)["physicalLocation"];
-    const auto message = required_text(diagnostic["message"], "text");
-    check(site["artifactLocation"]["uri"].text() == file &&
-              site["region"]["startLine"].integer() == map["line"].integer() &&
-              message.find(map["producer"]["port"]["role"].text()) !=
-                  std::string::npos &&
-              message.find(map["consumer"]["required_port"]["role"].text()) !=
-                  std::string::npos,
-          "Unexpected compiler error at the typed measurement connection");
-    auto item = map.clone();
-    item.set("diagnostic", diagnostic);
-    mapped.push(item);
-  }
-  check(mapped.size() > 0,
-        "No compiler error at the typed measurement connection");
-  return mapped;
-}
-
-void check_stale_map(const fs::path &project, const Json &map,
-                     const Json &errors) {
+void check_stale_map(const Json &map, const Json &errors,
+                     const std::string &source_sha256) {
   auto stale = map.clone();
   stale.set("file_sha256", Json::string(std::string(64, '0')));
   try {
-    mapped_error(project, stale, errors);
+    map_measurement_errors(stale, errors, source_sha256);
   } catch (const std::runtime_error &error) {
     check(std::string(error.what()) ==
               "Source map does not apply to the generated file",
@@ -519,11 +492,19 @@ Json typed_build(const fs::path &pkg, const Json &manifest,
         "app.cpp", "app.o",
         {"-fdiagnostics-format=sarif-stderr", "-fdiagnostics-color=never"});
     save(project / "diagnostics.sarif", result.err);
+    auto observation = Json::object();
+    observation.set("schema", Json::string("unllm.cpp-compile-observation/1"));
+    observation.set("source", Json::string("app.cpp"));
+    const auto source_sha256 = sha256(read_file(project / "app.cpp"));
+    observation.set("source_sha256", Json::string(source_sha256));
+    observation.set("diagnostic_sha256", Json::string(sha256(result.err)));
+    observation.set("exit_code", Json::number(result.exit_code));
+    save(project / "compiler-result.json", canonical(observation));
     check(result.exit_code == 1 && !fs::exists(project / "app.o"),
           "Compiler did not reject the invalid measurement connection");
     const auto errors = Json::parse(result.err);
-    const auto mapped = mapped_error(project, map, errors);
-    check_stale_map(project, map, errors);
+    const auto mapped = map_measurement_errors(map, errors, source_sha256);
+    check_stale_map(map, errors, source_sha256);
     record.set("mapped_errors", mapped);
     record.set("stale_source_map", Json::string("rejected"));
   } else {
