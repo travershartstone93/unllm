@@ -315,6 +315,14 @@
       "sha256": "c50c227e038acbdb9193297f09d76618d499d7ac1d85563b7d8e4b3e665ab1cb"
     },
     {
+      "id": "t8-h1b-trim-successor",
+      "kind": "development",
+      "path": "docs/evidence/v5-harness/t8-h1b-trim-successor.json",
+      "store": "repo",
+      "check": "Retained trim lineage, matched ordinary construction, synchronized projections and protected successor replay",
+      "sha256": "8bd8767ed957c4f094603b8bf9657526fa0c915c650cfc74e9b6fb9085a15d85"
+    },
+    {
       "id": "planning",
       "kind": "development",
       "path": "docs/evidence/v5-h2/fixed-sequences.json",
@@ -714,9 +722,10 @@
           "requirement": "Account for exact active legacy binding revisions.",
           "evidence": [
             "active",
-            "t8-h1b-candidate-preflight"
+            "t8-h1b-candidate-preflight",
+            "t8-h1b-trim-successor"
           ],
-          "assessment": "All 105 active binding revisions match the ledger. Nine are admitted in the bounded candidate, 68 have detached evidence and 28 are pending qualification."
+          "assessment": "All 105 active binding revisions match the ledger. The trim successor admits ten, records 67 as detached-only and excludes 28 pending qualification."
         },
         {
           "id": "H1b.enrichment",
@@ -748,10 +757,11 @@
             "t8-text-trim-intake",
             "t8-gzip-trim-baseline",
             "t8-gzip-conversion-admission",
-            "t8-h1b-candidate-preflight"
+            "t8-h1b-candidate-preflight",
+            "t8-h1b-trim-successor"
           ],
-          "assessment": "The bounded candidate has matching SQLite, Tantivy and Soufflé views under clean and incremental rebuilds. Ordinary verified lookup admits its twelve bindings and excludes every pending and detached-only active binding. The exact candidate passed the protected build replay.",
-          "next": "Review the bounded candidate. Any successor that incorporates detached qualifications must reconcile their exact source and scope evidence and pass the same preflight."
+          "assessment": "The trim successor imports one detached qualification with pinned source and test lineage. All 13 verified bindings have matching SQLite, Tantivy and Soufflé views under clean and incremental rebuilds. Ordinary trim construction and protected builds pass.",
+          "next": "Extend the existing preflight to compare a batch of retained imports and exercise exact qualified lookup with the larger candidate set."
         },
         {
           "id": "H1b.activation",
@@ -763,9 +773,10 @@
             "t8-private-publication",
             "t8-catalog-snapshot",
             "t8-b63-catalog-replay",
-            "t8-h1b-candidate-preflight"
+            "t8-h1b-candidate-preflight",
+            "t8-h1b-trim-successor"
           ],
-          "assessment": "The exact bounded candidate preserved H010 and in-flight checksum assembly through private rollback. All seven B63 outcomes matched the legacy baseline. The full H1b migration and production review remain open.",
+          "assessment": "The bounded candidate and trim successor both preserved H010 and the in-flight checksum through private rollback. All seven B63 outcomes matched the legacy baseline. The full H1b migration and production review remain open.",
           "next": "Complete the remaining enrichment and obtain reviewed approval for an exact eligible production generation."
         }
       ]
