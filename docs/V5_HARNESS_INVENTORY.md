@@ -114,4 +114,17 @@ The live SIGTERM control stopped the candidate after the first reference arm com
 
 A changed artifact, changed comparison budget, changed executable digest and second writer were refused. Removing the public receipt from the completed clean run let the harness rebuild it byte for byte from SQLite. The traced readback launched no planner and retained the original 12 attempt records. SQLite integrity checks passed for the clean, cancelled and hard-stop journals. All 11 targeted CTests and the protected H3 compiler-cancellation replay passed. [Pinned recovery evidence](evidence/v5-harness/t3-comparison-recovery.json)
 
-To resume, append `--resume` to the original comparison command with its original `RUN_DIR`. Each replayed arm runs under the configured per-arm budget. This slice covers the registered environment and the initialized comparison journal. Next, use the pinned input and artifact relationships to select affected protected tests and verify the selection against a full run.
+To resume, append `--resume` to the original comparison command with its original `RUN_DIR`. Each replayed arm runs under the configured per-arm budget. This slice covers the registered environment and the initialized comparison journal.
+
+### T3 change-based test selection
+
+Append `--changed-from FULL_GIT_COMMIT` to the normal T1 command to select development tests against that commit. The harness compares pinned registry entries, maps changes to the registered citation, typed-prefix and sampled-history fixtures, and always runs the source-language check and known negative control. A change outside the map or a changed test roster runs the whole supplied registry. A missing pinned input selects its test so the ordinary runner records the infrastructure failure. The receipt records the base commit, registry digest, changed paths and a reason for each case.
+
+| Matched run | Full registry | Selected run | Nonpassing cases in both |
+|---|---:|---:|---|
+| Original inputs | 5 | 2 | Existing wrong-offset control |
+| Wrong-offset fixture assigned to the protected citation entry | 5 | 3 | Existing wrong-offset control and the protected citation entry |
+
+Each executed verdict matched its counterpart in the full run, including the checker exit and resolved input digests. The full seeded run changed one protected verdict. The two successful construction tests retained their observed behavior and executable hashes. A synthetic base with different citation fixture bytes selected the citation checker. Using a base that predates the selector as an unmapped source change ran all five cases. Omitting the catalog recorded an infrastructure failure before the typed-prefix child started. A symbolic Git revision was refused. All 11 targeted CTests passed. [Matched runs and control pins](evidence/v5-harness/t3-change-selection.json)
+
+The injected regression changed the oracle fixture assigned to a test. The binary, catalog, toolchain and host were shared between selected and full runs. The selector covers this checkout and registry, with tool existence and declared input preflight. Use a full run for changes to toolchain, host or dependencies outside Git, and for promotion. Skipped tests receive no passing verdict. The next slice is T4. Reuse the independent sequence verifier to register a bounded seeded generator and verify that replay catches a behavior-changing mutant.

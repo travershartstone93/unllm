@@ -1,0 +1,85 @@
+{
+  "artifact_sha256": {
+    "absent-package/receipt.json": "951536e8d60d0e68c53c2243d50f4fa17cac26050269e0f40bb92c099b7e52d5",
+    "clean-full/receipt.json": "fd0a061889e760a0e906590652325f467f6f6deea79d3fb87e424dbf8456043a",
+    "clean-parity.json": "a0719ae1388bcf14220cf39c7dd7ed1ced74c0277085733b2218fff0b7f99ed9",
+    "clean-selected/receipt.json": "ff3287bc333b3933044e5da36abee328c8559bf82214345796015f78f186689e",
+    "ctest.log": "afd9540771065bfa517e787607bde8efadf8c4d94426bc82fdd383cda7a6fac1",
+    "direct-fixture-base.txt": "7db3b04f0d32746511fe69258340ee6be43b46482a4c125d906790b65423c120",
+    "direct-fixture-commit.txt": "cd855d1572b17f44ed2a5d5445f12eb6a36fd4443695ebab18855224fef02074",
+    "direct-fixture/receipt.json": "5cc4c9230905f8d0410b8494ff176fc8f8e1957c34e51ee6b1e8a19ad1fbed0e",
+    "initial-worktree.txt": "95e77ce681435f2dddc5e5b2181787bbe0f1738c7406f8924a5f06620965a0cb",
+    "input-sha256sums": "6ada58730a5cfee404859ea2ba8541dd5cbd846ca4094f548c78dbba5d7ae9a2",
+    "prior-fixture.json": "c9e0ec7b056703e6cb2451a2cf0971f4dd193472a3c4e488d70800f994781dd4",
+    "seeded-full/receipt.json": "3abde89ec7d706b58c0cc1f83b3766ebf2e4e4a7474235939cc97d5488a3e4e2",
+    "seeded-only-verdict-change.json": "a17fcf0a2f50e2d495e4f90ce263410edc183add6c62699a2facbccf60410f74",
+    "seeded-parity.json": "9557891c55ff5ab991f5bce87b435f9e27f5ae1d9f3d090d61f29c3a9c182859",
+    "seeded-selected/receipt.json": "755f93153176ec29359cb71b0a4833ee4478202ec6efc4679307224650b5e542",
+    "seeded.json": "df10788fa153f634165f149dc7082381730f7aa8b3d433946b5682a42d55afe3",
+    "symbolic.stderr": "b20e3f0c441543562ba06370846ea287f4f61465f0ce23a2dab607a073ee8163",
+    "unknown-fallback/receipt.json": "b00bbf60c7cd2e9dd344d8b3c0564dfbebff2efcd750c2a7372192e813bc01c6"
+  },
+  "base_registry_sha256": "4b7fa556b93f19c4c82e6512b4c5ee01c48e82e0849dc5e26cd9222105f1ad16",
+  "candidate_registry_sha256": "df10788fa153f634165f149dc7082381730f7aa8b3d433946b5682a42d55afe3",
+  "catalog_sha256": "d15aee96917ff440f58f76270e3ca48575268dcfcf2bce951805c865aae3af63",
+  "checkout_paths": [
+    "AGENTS.md"
+  ],
+  "clean": {
+    "full_count": 5,
+    "full_failures": [
+      "main.citation_wrong_offset"
+    ],
+    "matching_verdicts": 2,
+    "selected_count": 2,
+    "selected_failures": [
+      "main.citation_wrong_offset"
+    ]
+  },
+  "controls": {
+    "absent_package": {
+      "child_started": false,
+      "exit": 2,
+      "status": "infrastructure_error",
+      "test": "main.typed_prefix"
+    },
+    "direct_fixture": {
+      "base_commit": "121c1bb3015889f5036be2237e036557cd8df22a",
+      "reason": "direct_fixture_changed",
+      "status": "pass_verified"
+    },
+    "seeded_change": "Only the positive citation entry used the archived wrong-offset fixture",
+    "symbolic_revision_refused_before_reserving_directory": true,
+    "targeted_ctests": {
+      "passed": 11,
+      "total": 11
+    },
+    "unknown": {
+      "base_commit": "29febb52934fd5493b4cb125dd8617cc73177181",
+      "executed": 5,
+      "full_suite_fallback": true,
+      "unmapped_paths": [
+        "experiments/boilerplate/stress/v5/test_harness.cpp",
+        "experiments/boilerplate/stress/v5/test_harness_checks.cpp"
+      ]
+    }
+  },
+  "evidence_sha256": "e73519825c837b915a66982db4a9edf3e28d4dccb1cd8977d6fc78304a98d9da",
+  "harness_sha256": "aeb95c815b29e302bc968ea7f9239cfcbc3b9268309c61f4f10fc28fbe130128",
+  "run_directory": "unllm/experiments/v5-harness-selection-QOhH3fJB",
+  "schema": "unllm.v5-harness-selection-evidence/1",
+  "seeded": {
+    "full_count": 5,
+    "full_failures": [
+      "main.goal_citations",
+      "main.citation_wrong_offset"
+    ],
+    "matching_verdicts": 3,
+    "selected_count": 3,
+    "selected_failures": [
+      "main.goal_citations",
+      "main.citation_wrong_offset"
+    ]
+  },
+  "source_commit": "241a4f7ff48d9c350d6f99e80048839a17976757"
+}
