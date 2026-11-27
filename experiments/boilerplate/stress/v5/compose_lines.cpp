@@ -7,6 +7,7 @@
 #include <algorithm>
 #include <charconv>
 #include <iostream>
+#include <map>
 #include <set>
 #include <sstream>
 using namespace v5;
@@ -114,8 +115,9 @@ Json add_detached(Json &pool, const fs::path &corpus, const fs::path &pkg,
   const auto active_pin = file_pin(corpus / "boilerplate/active/SHA256SUMS");
   const Package parent{pkg, manifest};
   const auto rows = parent.json("bundle/providers/contracts.json")["providers"];
+  std::map<std::string, std::string> regular;
+  for (const auto &row : pool.items()) regular.emplace(required_text(row, "id"), digest(row));
   std::set<std::string> seen;
-  for (const auto &row : pool.items()) seen.insert(required_text(row, "id"));
   auto audited = Json::array();
   for (const auto &ref : stages.items()) {
     const auto stage = open_package(corpus, ref);
@@ -132,9 +134,17 @@ Json add_detached(Json &pool, const fs::path &corpus, const fs::path &pkg,
               claims["postconditions"]["status"].text() == "observed" &&
               seen.insert(id).second, "Unsupported or duplicate detached sequence binding: " + id);
     const bool included = id != excluded;
-    if (included) pool.push(row);
-    audited.push(object({{"binding", record}, {"stage_sha256", ref["sha256"]},
-                         {"included", Json::boolean(included)}}));
+    auto audit = object({{"binding", record}, {"stage_sha256", ref["sha256"]},
+                         {"included", Json::boolean(included)}});
+    const auto existing = regular.find(id);
+    if (existing != regular.end()) {
+      check(existing->second == record["binding_sha256"].text(),
+            "Detached qualification differs from the regular binding: " + id);
+      audit.set("already_qualified", Json::boolean(true));
+    } else if (included) {
+      pool.push(row);
+    }
+    audited.push(audit);
   }
   check(file_pin(corpus / "boilerplate/active/SHA256SUMS") == active_pin,
         "Active catalog changed during detached admission");

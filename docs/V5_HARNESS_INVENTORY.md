@@ -543,3 +543,21 @@ build/native/v5-binding-projection-trial "$CORPUS_MOUNT" \
 ```
 
 The three projections reported two exact identities together and one after each exact removal. The retained row kept its effect, ports and contract digest in both removal arms. Each reader rejected a sibling's contract digest attached to the correct binding key. The SQLite negative used recomputed file and receipt pins, so the refusal reached identity validation. A stale receipt pin also failed. Both runs reproduced the projection receipt and the earlier x09 and x10 receipts reproduced byte for byte. The production manifest retained its pin. [Projection evidence](evidence/v5-harness/t8-miner-path-projection.json)
+
+### T8 ordinary intake for an acquisition-fed qualification
+
+The shared miner worker requalified an existing adapter for `std::reverse`. Main rechecked all parent and detached manifest members and joined the extraction receipt to the pinned adapter bytes. The active catalog's ordinary planner returned `Unknown observable outcome: reverse_record_bytes`. The regular staged catalog and the same catalog with the detached qualification each built the frozen byte-reversal goal on the first attempt. The overlay recorded the qualification as additional evidence for the existing raw binding. The candidate pool, emitted C++ and executable matched byte for byte. [Acquisition-fed evidence](evidence/v5-harness/t8-acquired-intake.json)
+
+```sh
+cmake --build build --target v5-compose-lines
+cases=experiments/boilerplate/stress/v5
+pkg="$CORPUS_MOUNT/unllm/experiments/brick-miner/v5-queue-XX2UYv4y/stage/package"
+pin=320f4495d86882a7b331753bd31d35eea92893bfd0782121f49a132ab0ca899f
+printf '%s\n' '{"output_type":"application/json","preferred_writer":"write_texts","max_writer_attempts":1}' > "$RUN/delivery.json"
+LC_ALL=C build/native/v5-compose-lines search "$pkg" "$pin" \
+  "$cases/acquired_byte_reversal_goal.json" "$RUN/overlay" --depth 1 --budget 64 \
+  --delivery "$RUN/delivery.json" --detached "$cases/acquired_byte_reversal_overlay.json" \
+  --detached-sha 1784daf5091dd7e3b4e712c6a936d4b9119da516a1eb5eb5b10df7681c9365b9 --corpus "$CORPUS_MOUNT"
+```
+
+Each staged arm passed three public checks and six held checks, including embedded NUL and missing-input destination preservation. Exact removal produced no matching program. Repeating the same overlay stage was refused and ordinary replay reproduced both frozen path decisions. The miner's clean retry reproduced the sealed qualification and the seeded identity-oracle refusal. A changed extraction symbol left the binding explicitly pending. The batch recorded one acquired adapter requalified and zero distinct new capabilities. Its startup and resume took 25.156 seconds excluding build. Human setup and review time remain unmeasured.

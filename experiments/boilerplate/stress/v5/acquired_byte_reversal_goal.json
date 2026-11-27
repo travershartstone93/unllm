@@ -1,0 +1,16 @@
+{
+  "version": 1,
+  "input": "strings",
+  "output": "strings",
+  "examples": [
+    {"input": [], "output": []},
+    {
+      "input": ["pack-27", "alpha::z", "z", "", "alpha::z", "b a"],
+      "output": ["72-kcap", "z::ahpla", "z", "", "z::ahpla", "a b"]
+    },
+    {
+      "input": [" x", "ab/c:1", "aBC", "level", "r--PQ", "x "],
+      "output": ["x ", "1:c/ba", "CBa", "level", "QP--r", " x"]
+    }
+  ]
+}

@@ -211,6 +211,14 @@
       "sha256": "288d0df65e0d0283d65d375e5712d75bd0e7bfc1c8270000e0e8c296b4f6c540"
     },
     {
+      "id": "t8-acquired-intake",
+      "kind": "development",
+      "path": "docs/evidence/v5-harness/t8-acquired-intake.json",
+      "store": "repo",
+      "check": "Acquisition-fed requalification provenance, regular versus detached ordinary intake and private behavior checks",
+      "sha256": "d71611e82a467aff1ae56c25a06b4a403c77b54424729fd69fe17b21b2d43078"
+    },
+    {
       "id": "planning",
       "kind": "development",
       "path": "docs/evidence/v5-h2/fixed-sequences.json",
@@ -630,10 +638,11 @@
             "t8-batch-intake-baseline",
             "t8-detached-path-controls",
             "t8-miner-path-search",
-            "t8-miner-path-projection"
+            "t8-miner-path-projection",
+            "t8-acquired-intake"
           ],
-          "assessment": "The first registry-driven backfill batch exposed two retained path transforms to ordinary fixed-goal search. SQLite, Tantivy and Soufflé agreed on both identities and on both exact removals in the private exchange. Four inventoried bindings remain pending.",
-          "next": "Freeze independent intake and behavior checks for the acquisition-fed pilot. Score acquisition-fed and unseen eligible members separately, with measured setup and review effort."
+          "assessment": "The registry-driven backfill batch exposed two retained path transforms with consistent projections and exact removal. The acquisition-fed worker requalified an existing adapter with identical ordinary build and private behavior. Distinct new capability yield is zero for this pilot.",
+          "next": "Freeze the independent checks for pending lexical path normalization. Then compare shared qualification before acquisition publication and record reviewer effort, eligible transfer and distinct new capability yield."
         },
         {
           "id": "H1b.activation",
