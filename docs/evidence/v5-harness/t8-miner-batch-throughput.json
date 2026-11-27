@@ -1,0 +1,177 @@
+{
+  "archived_worker_cost": {
+    "admitted_row_bindings_per_summed_worker_wall_minute": 6.915234274565642,
+    "admitted_row_bindings_per_worker_cpu_minute": 7.346000811141326,
+    "completed_worker_cpu_seconds": 98.01251300000004,
+    "completed_worker_summed_wall_seconds": 104.117947623,
+    "config_sha256": "fc3c500bc6ad9cce81f063fc357740275ce73f99313cb51b7895682dc77c9880",
+    "download_bytes": 0,
+    "integration_cpu_seconds": 79.04670000000002,
+    "largest_process_rss_kib": 317100,
+    "peak_sampled_run_disk_bytes": 145440199
+  },
+  "artifact_directory_relative_to_corpus": "experiments/v5-miner-batch-4PTkzvzo",
+  "audit_elapsed_ms": [
+    2149,
+    2497
+  ],
+  "batch": {
+    "activation_performed": false,
+    "application_delivered": false,
+    "checked_stage_files": 1225,
+    "completed_jobs": 18,
+    "library_classes": 1,
+    "released_program_digests": 55,
+    "row_bindings": 12
+  },
+  "bindings": [
+    {
+      "binding": "number_option_prefix",
+      "capability": "number_option_prefix",
+      "contract_sha256": "a55b0f16a5aa5f0f1aeafa5ef27468eab8ae3f12864f98722f176fb25234c4dc",
+      "kind": "row",
+      "provider": "miner_number_option_prefix"
+    },
+    {
+      "binding": "reverse_record_bytes",
+      "capability": "reverse_record_bytes",
+      "contract_sha256": "b371fe6c934cfdbc01408275b79b8b2c9314d5065c7d8498c634a1adfedb5a04",
+      "kind": "row",
+      "provider": "miner_reverse_record_bytes"
+    },
+    {
+      "binding": "threshold_keys",
+      "capability": "threshold_entries",
+      "contract_sha256": "f53857953e8540e17d57e221b0a51cc206e3bdce5a2caeb41883acbf72f63484",
+      "kind": "row",
+      "provider": "k42"
+    },
+    {
+      "binding": "byte_lengths",
+      "capability": "byte_lengths",
+      "contract_sha256": "e632d38fc295fc7643f794e30f724d1c30036d0977a9f99279798980a5032a9b",
+      "kind": "row",
+      "provider": "x19"
+    },
+    {
+      "binding": "item_count",
+      "capability": "item_count",
+      "contract_sha256": "33ebde5395d11e21a650ccf27ea4a689e51668d368c37562f4b17903b9743f46",
+      "kind": "row",
+      "provider": "x20"
+    },
+    {
+      "binding": "line_xxh32",
+      "capability": "line_xxh32",
+      "contract_sha256": "7c89d96a45964b8981314238bdd0e8596e49e453db03ea64f597442ff806713f",
+      "kind": "row",
+      "provider": "miner_line_xxh32"
+    },
+    {
+      "binding": "sort_lines",
+      "capability": "sort_lines",
+      "contract_sha256": "daac60f18d7a3b194390e329ff699a7020cafccbc9f791ce2e3d47e607d512a9",
+      "kind": "row",
+      "provider": "x09"
+    },
+    {
+      "binding": "reverse_order",
+      "capability": "reverse_order",
+      "contract_sha256": "8d299074b05d6fcd6b1b1d32e75db06b337879d2c8b39de610c413920c58973d",
+      "kind": "row",
+      "provider": "x10"
+    },
+    {
+      "binding": "unique_lines",
+      "capability": "unique_lines",
+      "contract_sha256": "746764620d790576ca75377217e1c3aafbb4f53cc94336faffda90fcbbe09ba0",
+      "kind": "row",
+      "provider": "x11"
+    },
+    {
+      "binding": "adjacent_unique",
+      "capability": "adjacent_unique",
+      "contract_sha256": "d542a9bee264cdde927048968ebbca6f67a462e9002a8e6da52954090e849907",
+      "kind": "row",
+      "provider": "x12"
+    },
+    {
+      "binding": "nonempty_lines",
+      "capability": "nonempty_lines",
+      "contract_sha256": "339e802b985f298f9870c940be65e8cff0684ca594ad14de0222600c8b796fb2",
+      "kind": "row",
+      "provider": "x14"
+    },
+    {
+      "binding": "prefixed_lines",
+      "capability": "prefixed_lines",
+      "contract_sha256": "6f05a44149b0aad859a4d066f1dcedae08861893fa558a223f3796580fa13333",
+      "kind": "row",
+      "provider": "x16"
+    },
+    {
+      "capability": "u84",
+      "contract_sha256": "0d32b12a2d2d1e78ff57b394f32e1c168f38c0199eda438f0fc5638d7f6b6a43",
+      "kind": "class",
+      "provider": "u84"
+    }
+  ],
+  "controls": {
+    "miner_verifier_agreed_on_all_capability_ids": true,
+    "queue_recovery_receipt_reproduced": true,
+    "rehashed_embedded_nul": {
+      "child_exit_code": 1,
+      "diagnostic": "Unexpected NUL in projected text",
+      "exit_code": 2,
+      "failure_class": "runner_failure_unlocalized"
+    },
+    "rehashed_wrong_unit": {
+      "child_exit_code": 1,
+      "diagnostic": "Batch SQLite projection mismatch for SELECT * FROM semantic_port",
+      "exit_code": 2,
+      "failure_class": "runner_failure_unlocalized"
+    },
+    "source_language_violations": 0,
+    "targeted_ctest": {
+      "passed": 13,
+      "total": 13
+    },
+    "trial_receipts_byte_identical": true
+  },
+  "evidence_manifest_filename": "SHA256SUMS.final",
+  "evidence_manifest_sha256": "bf7011488a7b603c5b9c44d336a7894e1239b2aeed0512ff7da91814bbecb2d9",
+  "harness_sha256": "47a8c1a37a83f38de154e5ddb5175de93c34cfe06b1a2802ef751a1ef9cfc393",
+  "inputs": {
+    "batch": {
+      "catalog_sha256": "d15aee96917ff440f58f76270e3ca48575268dcfcf2bce951805c865aae3af63",
+      "queue_sha256": "aa90ab37f70a8a70a39634798d680db634c376eea9032e9e73b11dcef9b5a241"
+    },
+    "runner_binary_sha256": "71cf9ecfdc1a081c1a795fb717a5aaac8e092a414bd8d5f166a15656008b53d5"
+  },
+  "projections": {
+    "souffle_relation_rows": {
+      "MeasuredOutput": 2,
+      "Observed": 48,
+      "ObservedEvent": 4,
+      "TestedMethod": 6,
+      "TestedTransform": 12
+    },
+    "tantivy_top_titles": {
+      "ascending": "sort_lines",
+      "beginning": "prefixed_lines",
+      "checksum": "line_xxh32",
+      "digit": "number_option_prefix",
+      "dimensionless": "item_count",
+      "maximal": "adjacent_unique",
+      "multiplicity": "reverse_record_bytes",
+      "occurrence": "unique_lines",
+      "octet": "byte_lengths",
+      "oldest": "u84",
+      "outer": "reverse_order",
+      "rearm": "threshold_entries",
+      "whitespace": "nonempty_lines"
+    }
+  },
+  "registry_sha256": "83bef3596e04b32afd64348be3216d2ace21ce7e24981fe9298c2d23b0d2f14d",
+  "scope": "Consumer-side audit of one reviewed isolated stage and recorded cost of completed local miner jobs. Human effort was unmeasured."
+}

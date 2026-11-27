@@ -343,4 +343,19 @@ The runner uses the existing Tantivy tools and SQLite session support. The SQLit
 
 Four measured pairs alternated the arm order. Generating and applying the two SQLite changesets took 18–38 ms versus 14–23 ms for clean reloads. The clean SQLite arm was faster in each pair when changeset generation was included. Summed wall time for all measured phases ranged from 80–177 ms incremental and 156–167 ms clean. Both arms used full Tantivy and Soufflé regeneration. The small pilot establishes parity and gives no consistent overall speed advantage for the incremental path.
 
-Next, measure qualification throughput on a larger reviewed miner batch and check each admitted binding across the lexical, structured and deductive projections.
+### T8 qualification throughput and batch coverage
+
+The [batch registry](../experiments/boilerplate/stress/v5/harness_miner_batch_registry.json) audits the larger reviewed stage that includes `prefixed_lines`. It checks the 1,225 package pins against the stage checkpoint, reconciles all 18 committed jobs and verifies the release records for 55 program digests. The native miner verifier independently returned the same admitted set.
+
+```sh
+cmake --build build --target v5-harness-pilot
+build/native/unllm-harness run experiments/boilerplate/stress/v5/harness_miner_batch_registry.json \
+  83bef3596e04b32afd64348be3216d2ace21ce7e24981fe9298c2d23b0d2f14d \
+  "$NEW_RUN_DIRECTORY" --fixtures "$CORPUS_MOUNT"
+```
+
+The runner joined all 12 row capabilities to their exact executable bindings and both semantic ports in SQLite. It also checked the class declaration and method/value-type rows for `u84`. The 13 actual Tantivy top hits covered the admitted entries, and fresh Soufflé evaluation matched all 12 tested transforms and six class method/type pairs. The binding report records `threshold_keys` as the qualified binding for the `threshold_entries` capability. Two private controls recomputed the database, package and ledger pins after changing the x16 output unit and appending a NUL-delimited suffix to the x19 output role, respectively. The audit rejected both altered rows. Repeated audit receipts were byte-identical, the earlier recovery receipt reproduced and all 13 targeted CTests passed. [Pinned batch evidence](evidence/v5-harness/t8-miner-batch-throughput.json)
+
+The archived workers used 98.01 CPU seconds and 104.12 summed wall seconds, with zero downloaded bytes. That is 7.35 admitted row bindings per CPU minute for this local batch. Ordinary integration used 79.05 CPU seconds. The class is counted separately, and the record covers completed worker jobs with human time unmeasured. The comparison uses an isolated staged catalog.
+
+Next, reconcile the T8 results with the V5 acceptance map and rerun the native status audit for H1b and H6.

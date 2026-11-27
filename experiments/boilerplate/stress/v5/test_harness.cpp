@@ -29,7 +29,7 @@ struct DeviceUnavailable : std::runtime_error {
 
 enum class Runner { citations, prefix, history, dashboard, linux_dashboard, nvidia_dashboard, nvidia_live, language, generated_sequence,
                     semantic_refusal, typed_wire_refusal, rsi_evidence, rsi_replay, miner_measurement, miner_recovery,
-                    miner_projection_delta };
+                    miner_projection_delta, miner_batch };
 
 struct Test {
   Json spec;
@@ -98,14 +98,19 @@ Runner parse_runner(const Json &entry) {
       (void)required_text(inputs, key);
     return Runner::miner_measurement;
   }
-  if (name == "main.miner_recovery") {
-    expect_oracle("miner_queue_projection_parity/1");
-    fields_only(inputs, {"recovery", "recovered", "clean", "fixture_sha256", "deduction_tools"});
-    (void)pin(inputs, "fixture_sha256");
-    fields_only(inputs["recovery"], {"run", "sha256"});
-    (void)miner_run({}, inputs["recovery"], "v5-recovery-");
-    (void)pin(inputs["recovery"], "sha256");
-    for (const auto *arm : {"recovered", "clean"}) {
+  if (name == "main.miner_recovery" || name == "main.miner_batch") {
+    const bool batch = name == "main.miner_batch";
+    expect_oracle(batch ? "miner_batch_projection_audit/1" : "miner_queue_projection_parity/1");
+    if (batch) {
+      fields_only(inputs, {"batch", "deduction_tools"});
+    } else {
+      fields_only(inputs, {"recovery", "recovered", "clean", "fixture_sha256", "deduction_tools"});
+      (void)pin(inputs, "fixture_sha256");
+      fields_only(inputs["recovery"], {"run", "sha256"});
+      (void)miner_run({}, inputs["recovery"], "v5-recovery-");
+      (void)pin(inputs["recovery"], "sha256");
+    }
+    for (const auto &arm : batch ? Args{"batch"} : Args{"recovered", "clean"}) {
       fields_only(inputs[arm], {"run", "queue_sha256", "catalog_sha256"});
       (void)miner_run({}, inputs[arm], "v5-queue-");
       (void)pin(inputs[arm], "queue_sha256");
@@ -115,7 +120,7 @@ Runner parse_runner(const Json &entry) {
     fields_only(tools, {".deps/bin/souffle", ".deps/native/usr/bin/souffle"});
     (void)pin(tools, ".deps/bin/souffle");
     (void)pin(tools, ".deps/native/usr/bin/souffle");
-    return Runner::miner_recovery;
+    return batch ? Runner::miner_batch : Runner::miner_recovery;
   }
   if (name == "main.miner_projection_delta") {
     expect_oracle("miner_projection_delta_parity/1");
@@ -375,6 +380,9 @@ Args prepare(const Test &test, const fs::path &bin, const fs::path &work,
              const fs::path &package, Json &inputs, const fs::path &capture = {}) {
   const auto pins = test.spec["inputs"];
   switch (test.runner) {
+  case Runner::miner_batch:
+    save(work / "batch-inputs.json", canonical(pins));
+    return {bin / "v5-miner-recovery-check", capture, work / "batch-inputs.json", "--batch", work / "trial"};
   case Runner::miner_projection_delta:
     save(work / "projection-inputs.json", canonical(pins));
     return {bin / "v5-miner-projection-delta", capture, work / "projection-inputs.json", work / "trial"};
@@ -781,7 +789,17 @@ Json verify(const Test &test, const fs::path &work, const Json &inputs,
 
   const fs::path receipt = "trial/receipt.json";
   const auto result = Json::parse(read_file(work / receipt));
-  if (test.runner == Runner::miner_projection_delta) {
+  if (test.runner == Runner::miner_batch) {
+    const auto pins = test.spec["inputs"]["batch"];
+    check(result["schema"].text() == "unllm.miner-batch-projection-audit/1" &&
+              result["catalog_sha256"].text() == pins["catalog_sha256"].text() &&
+              static_cast<int64_t>(result["bindings"].size()) == result["row_bindings"].integer() + result["library_classes"].integer() &&
+              result["bindings"].size() == result["tantivy"].size(), "Incomplete or unbound miner batch receipt");
+    artifact(artifacts, work, "batch-inputs.json");
+    for (const auto *relation : {"Observed", "ObservedEvent", "TestedMethod", "TestedTransform", "MeasuredOutput"})
+      artifact(artifacts, work, fs::path("trial/deduced") / (std::string(relation) + ".csv"));
+    observed = result;
+  } else if (test.runner == Runner::miner_projection_delta) {
     const auto pins = test.spec["inputs"];
     check(result["schema"].text() == "unllm.miner-projection-delta/1" &&
               result["parent_sha256"].text() == pins["parent"]["catalog_sha256"].text() &&
@@ -948,15 +966,18 @@ Json run_test(const Test &test, const fs::path &bin, const fs::path &work,
         mounts.push_back(root);
       }
     }
-    if (test.runner == Runner::miner_recovery) {
-      if (capture.empty() || !selected_package.empty()) throw InputError("Miner recovery requires --fixtures CORPUS_MOUNT");
+    if (test.runner == Runner::miner_recovery || test.runner == Runner::miner_batch) {
+      if (capture.empty() || !selected_package.empty()) throw InputError("Miner archive check requires --fixtures CORPUS_MOUNT");
       const auto pins = test.spec["inputs"];
-      const auto receipt = miner_run(capture, pins["recovery"], "v5-recovery-") / "recovery.json";
+      const bool batch = test.runner == Runner::miner_batch;
       std::error_code ec;
-      if (fs::canonical(receipt, ec) != receipt || ec) throw InputError("Missing or redirected miner recovery receipt");
-      verify_file(inputs, "sha256", receipt, pins["recovery"]);
-      mounts.push_back(receipt);
-      for (const auto *arm : {"recovered", "clean"}) {
+      if (!batch) {
+        const auto receipt = miner_run(capture, pins["recovery"], "v5-recovery-") / "recovery.json";
+        if (fs::canonical(receipt, ec) != receipt || ec) throw InputError("Missing or redirected miner recovery receipt");
+        verify_file(inputs, "sha256", receipt, pins["recovery"]);
+        mounts.push_back(receipt);
+      }
+      for (const auto &arm : batch ? Args{"batch"} : Args{"recovered", "clean"}) {
         const auto root = miner_run(capture, pins[arm], "v5-queue-");
         if (fs::canonical(root, ec) != root || ec) throw InputError("Missing or redirected miner queue");
         auto resolved = Json::object();

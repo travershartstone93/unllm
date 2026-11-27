@@ -1,3 +1,4 @@
+#include "miner_batch_projection.h"
 #include "miner_recovery_inputs.h"
 #include "package_record.h"
 #include "projection_readback.h"
@@ -41,6 +42,7 @@ struct Archive {
   fs::path package;
   std::string pin;
   Json files, jobs, dependencies, attempts, streams, programs, projection, costs;
+  Json worker_resources = Json::object();
   int64_t released = 0;
 };
 
@@ -119,6 +121,7 @@ Archive verify_archive(const fs::path &root, const Json &pins) {
     cpu += resources["cpu_seconds"].real();
     wall += resources["wall_seconds"].real();
     downloads += resources["download_bytes"].integer();
+    result.worker_resources.set(name, resources);
     check(!fs::exists(output / ".test-programs"), "Disposable program directory survived the checkpoint");
     if (files.contains("tested-programs.json")) {
       auto release = pinned_json(output / "tested-programs.json", files["tested-programs.json"].text());
@@ -232,21 +235,78 @@ Json transfer(const Archive &archive, const fs::path &fixture, const fs::path &w
   result.set("program", summary["programs"].at(0));
   return result;
 }
+
+void check_deduction_tools(const Json &pins) {
+  const fs::path source = UNLLM_SOURCE_DIR;
+  for (const auto *path : {".deps/bin/souffle", ".deps/native/usr/bin/souffle"})
+    check(hash_file(source / path) == required_text(pins, path), "Stale deduction tool");
+}
+
+void verify_batch(const fs::path &corpus, const Json &inputs, const fs::path &work) {
+  const auto pins = inputs["batch"];
+  check_deduction_tools(inputs["deduction_tools"]);
+  const auto archive = verify_archive(miner_run(corpus, pins, "v5-queue-"), pins);
+  check(archive.projection["query_library"].text() == UNLLM_V5_RECOVERY_SEARCH_SHA256, "Unexpected batch search reader");
+  for (const auto &[job, attempts] : archive.attempts.members())
+    check(canonical(attempts) == R"(["committed"])", "The archived clean batch includes retries: " + job);
+  check(fs::create_directory(work), "Use a fresh batch verification directory");
+  const auto lexical = search_results(archive, work), logic = logic_results(archive, work);
+  const auto bindings = verify_batch_bindings(archive.package, archive.files, lexical, logic);
+
+  std::size_t rows = 0;
+  for (const auto &binding : bindings.items()) rows += binding["kind"].text() == "row";
+  const auto cpu = archive.costs["completed_worker_cpu_seconds"].real();
+  const auto wall = archive.costs["completed_worker_summed_wall_seconds"].real();
+  check(cpu > 0 && wall > 0, "Missing batch worker cost");
+  int64_t peak_rss = 0, peak_disk = 0;
+  for (const auto &[phase, resources] : archive.worker_resources.members()) {
+    check(resources["largest_process_rss_kib"].is_integer() && resources["sampled_run_disk_bytes"].is_integer(),
+          "Missing batch resource peak: " + phase);
+    peak_rss = std::max(peak_rss, resources["largest_process_rss_kib"].integer());
+    peak_disk = std::max(peak_disk, resources["sampled_run_disk_bytes"].integer());
+  }
+  auto cost = archive.costs.clone();
+  cost.set("largest_process_rss_kib", Json::number(peak_rss));
+  cost.set("peak_sampled_run_disk_bytes", Json::number(peak_disk));
+  cost.set("integration_cpu_seconds", archive.worker_resources["integration"]["cpu_seconds"]);
+  cost.set("admitted_row_bindings_per_worker_cpu_minute", Json::real(60.0 * rows / cpu));
+  cost.set("admitted_row_bindings_per_summed_worker_wall_minute", Json::real(60.0 * rows / wall));
+  auto report = Json::object();
+  report.set("schema", Json::string("unllm.miner-batch-projection-audit/1"));
+  report.set("catalog_sha256", Json::string(archive.pin));
+  report.set("checked_stage_files", Json::number(archive.files.size()));
+  report.set("completed_jobs", Json::number(archive.jobs.size()));
+  report.set("released_program_digests", Json::number(archive.programs.size()));
+  report.set("row_bindings", Json::number(rows));
+  report.set("library_classes", Json::number(bindings.size() - rows));
+  report.set("bindings", bindings);
+  report.set("tantivy", lexical);
+  report.set("souffle", logic);
+  report.set("archived_worker_cost", cost);
+  report.set("worker_resources", archive.worker_resources);
+  report.set("activation_performed", Json::boolean(false));
+  report.set("application_delivered", Json::boolean(false));
+  save(work / "receipt.json", canonical(report));
+  std::cout << "Archived batch, binding identities and projections agree\n";
+}
 } // namespace
 
 int main(int argc, char **argv) try {
-  check(argc == 5, "Usage: v5-miner-recovery-check CORPUS_MOUNT INPUTS FIXTURE NEW_DIR");
-  const auto corpus = fs::canonical(argv[1]), fixture = fs::canonical(argv[3]), work = fs::path(argv[4]);
+  check(argc == 5, "Usage: v5-miner-recovery-check CORPUS_MOUNT INPUTS FIXTURE|--batch NEW_DIR");
+  const auto corpus = fs::canonical(argv[1]), work = fs::path(argv[4]);
   const auto inputs = Json::parse(read_file(argv[2], 65536));
+  if (std::string_view(argv[3]) == "--batch") {
+    verify_batch(corpus, inputs, work);
+    return 0;
+  }
+  const auto fixture = fs::canonical(argv[3]);
   const auto receipt_pin = required_text(inputs["recovery"], "sha256");
   const auto receipt = pinned_json(miner_run(corpus, inputs["recovery"], "v5-recovery-") / "recovery.json", receipt_pin);
   const auto recovered_root = miner_run(corpus, inputs["recovered"], "v5-queue-"), clean_root = miner_run(corpus, inputs["clean"], "v5-queue-");
   check(recovered_root != clean_root && fs::path(required_text(receipt, "queue")).filename() == recovered_root.filename() &&
             receipt["manifest_sha256"].text() == required_text(inputs["recovered"], "catalog_sha256"), "Unbound interrupted queue receipt");
   check(hash_file(fixture) == required_text(inputs, "fixture_sha256"), "Stale public recovery fixture");
-  const fs::path source = UNLLM_SOURCE_DIR;
-  for (const auto *path : {".deps/bin/souffle", ".deps/native/usr/bin/souffle"})
-    check(hash_file(source / path) == required_text(inputs["deduction_tools"], path), "Stale deduction tool");
+  check_deduction_tools(inputs["deduction_tools"]);
   const auto recovered = verify_archive(recovered_root, inputs["recovered"]), clean = verify_archive(clean_root, inputs["clean"]);
   const auto same = [](const Json &a, const Json &b) { return canonical(a) == canonical(b); };
   check(same(recovered.jobs, clean.jobs) && same(recovered.dependencies, clean.dependencies) &&
