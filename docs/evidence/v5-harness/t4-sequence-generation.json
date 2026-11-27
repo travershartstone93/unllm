@@ -1,0 +1,121 @@
+{
+  "adequacy_control": {
+    "exit": 3,
+    "mutant_mismatches": 0,
+    "reference_passed": 7,
+    "seed": 41
+  },
+  "alternate": {
+    "inputs_sha256": "66d2df22a5864b748d5ab55505bf53d24c3a3f42719ee7841505da03b6b248d2",
+    "mutant_mismatches": 24,
+    "reference_passed": 30,
+    "same_binaries": true,
+    "seed": 991
+  },
+  "artifact_sha256": {
+    "alternate-seed.json": "4acd73700ec3331804a3d26909485aa95ee1c997418a57f6a07c6816e0ba8e02",
+    "alternate/receipt.json": "fe86d34286c710341871a7dd743a4fc41ecbec690ed086bdd7a6730f19c13b6b",
+    "count-overflow.json": "536364e9271dfdf5d3e54a6d007d07df24c909637f1ae3a0f66f069d401963b2",
+    "ctest.log": "acbb387222585e90427b6ddff249226634dfd23e736347f1ca50885571033f91",
+    "direct/inputs.json": "d69e25c1bdc5a50065d17ebcee997e93cd226feec717fc5c187532788b1d9408",
+    "direct/mutant/component.hpp": "890cb5c0e85032dbf4572a634f2e272645fd34cc853bd20efe760878578ea407",
+    "direct/receipt.json": "2a1979e87dadaaba6c280e318b588f8c51a81e4a2dfd5606481446ec8001cc48",
+    "direct/reference/component.hpp": "8c00aed52369d0af3b925a42a08c5265b80ed39cd244973784b994a8307abee3",
+    "direct/reference/emission.json": "cc0d486c91720b7513eec4f730025137b481f12c221d678a062e046f5c41256a",
+    "direct/reference/main.cpp": "406815df3d674e6ee32ae548c24cd0ebe241e41eb51509f895b1bdcb1331a639",
+    "grounding-base.txt": "b9ef30da744b1079c18ca9de079abd54ad716ca0482d52f0dfcc6c11c15b5d41",
+    "grounding-current-after-parent.exit": "aa67a169b0bba217aa0aa88a65346920c84c42447c36ba5f7ea65f422c1fe5d8",
+    "grounding-current-after-parent.log": "c8454141626c705131a85a0b6729475b4692da208d738cc3a049e87a70ed0637",
+    "grounding-current-direct.exit": "4355a46b19d348dc2f57c046f8ef63d4538ebb936000f3c9ee954a27460dd865",
+    "grounding-current-direct.log": "885de80b29f216f6db97430b409c3ac2f6dd158bdc6eb81283c05d97f9edaad8",
+    "grounding-parent-ctest.exit": "aa67a169b0bba217aa0aa88a65346920c84c42447c36ba5f7ea65f422c1fe5d8",
+    "grounding-parent-ctest.log": "d5154d17cc1a5ee278d773f533a563093d7d22894d11e05e52a1c553354d0681",
+    "grounding-parent.exit": "9a271f2a916b0b6ee6cecb2426f0b3206ef074578be55d9bc94f6f3fe3ab86aa",
+    "grounding-parent.log": "f5f1d3726852ca2ed8647bec2ee16efbf1130ddf786840236b39692134e0826a",
+    "grounding-preexisting-executable.txt": "07265ab8be19b898ec9c26fd9933ce659d64e0edfb40247b5ba38f0e345df406",
+    "grounding-retry.log": "cb8577191a67d6c8cc53d49a7ff2d26aa3ff4cbf310dcf64b6992cd6e1660877",
+    "grounding-tool-sha256sums": "e0dd7ce50dbc254af26d0e9609e8ed924d482e92b33bf8aab1ee21d00e77394e",
+    "legacy-accepted/summary.json": "8f2d1ff760144315c6bac72b6dfd97ab22cf33bd424920287e496e4029555f5b",
+    "legacy-executable-digests.json": "2c4ff14141b76fc2604355156f855eae1cb8c5b7e2f46066d4b75b4db75ebee1",
+    "legacy.stderr": "8065a81dd420ef8fee3740ced1a15cc9bdae258ba3067f9a9fdf73515d682930",
+    "minimal-witness-check.txt": "9f756a9e71f45f9063672f19b720e05d545d58c87d74c2a163a2baf10e6b6375",
+    "mutation.diff": "ea0d14ac65ca904904a265961a829df17fde177586aa7f7dbc78d27e5e54f98f",
+    "over-budget.stderr": "466647b6a4a961084341009efbb5dcfb327dc5ef0c1a737d5e3c24836fced8cf",
+    "pre-t4-ctest/CTestTestfile.cmake": "b2458d3690cf7d5fc5fde3c1163dc6303f5e6f86bda4b52033d79b0225d22077",
+    "registered/main.generated_sequence/trial/receipt.json": "2a1979e87dadaaba6c280e318b588f8c51a81e4a2dfd5606481446ec8001cc48",
+    "registered/receipt.json": "ec9c0047c4c0f0ceda0234528a4da7cb3ad15f9b9bbfea09d6e5660a26892dab",
+    "repeat/main.generated_sequence/trial/receipt.json": "2a1979e87dadaaba6c280e318b588f8c51a81e4a2dfd5606481446ec8001cc48",
+    "repeat/receipt.json": "f21ef19a874456a5e4ceecec85b2f391eb5fcede9bdbcb5a0efc2bc9a3622499",
+    "short-seed.cpp": "bf760a9a39be430622dea8f150ff3ea3dbee6e5d0db2e322d2dec1e864b5373c",
+    "short-seed.json": "4a4b2b44e6aa9d6103b6b55cf8012c8df8d3a9dd4c5b55ceda88e77f56aba239",
+    "short-seed.sha": "01bbd019a28d051d842b68d3549e0d13a17d49eaf005969bfad470f069d919a2",
+    "source-language.stderr": "2428d51196ca95e485f0c4712601a2c87b0250bd6ee8b9fcde28e7c45eca3eb5",
+    "survivor.exit": "1121cfccd5913f0a63fec40a6ffd44ea64f9dc135c66634ba001d10bcf4302a2",
+    "survivor/receipt.json": "c92efe83251fa3722d780154338595204ac89485fea2cd6213d975658a5dabc8",
+    "t1-parity.json": "a17fcf0a2f50e2d495e4f90ce263410edc183add6c62699a2facbccf60410f74",
+    "t1/receipt.json": "dd8a1e6d778df60949534933613ec04ab05ac5c75630d9041539566810b5198e",
+    "tool-sha256sums": "bf96f5856467ae72f68cce5ffc89e55a20caa098a7c5606f5de3fee75247ef04",
+    "wrong-pin.stderr": "8f037a67e5d8f3f388943733101a10c847a13e252a3793e4344c3c37f16ed295"
+  },
+  "catalog_sha256": "d15aee96917ff440f58f76270e3ca48575268dcfcf2bce951805c865aae3af63",
+  "evidence_sha256": "7bf58df08550eae30ae949c761df61351b1669722961fb8f7a32604fdcd77043",
+  "fixture_sha256": "cfddc0700e52ec0989612cabb2b9ad027baf268964a913632e5feb6747ec9ff0",
+  "generator": "bounded-ascii-duplicates/1",
+  "legacy": {
+    "archived_summary_match": true,
+    "evidence_controls": 8,
+    "fresh_transfers": 12,
+    "wrong_provider_substitutions_rejected": 132
+  },
+  "oracle": "first-occurrence/1",
+  "protected_registry": {
+    "known_negative": 1,
+    "matching_case_verdicts": 5,
+    "pass_verified": 4
+  },
+  "refused_stale_fixture_and_unbounded_count_before_launch": true,
+  "registry_sha256": "7152bc76a8d97c910fd2334f9d1324699e7ae8251fb8fa792921f76839c7021d",
+  "run_directory": "unllm/experiments/v5-harness-generated-sequence-BrRjbgYI",
+  "schema": "unllm.v5-harness-sequence-evidence/1",
+  "seeded": {
+    "binary_sha256": {
+      "mutant": "f8ad798591feb0af3b462490c8d03fb79824fb02dbed112bb446cef385839081",
+      "reference": "57ed7beadfd067009f018feaa0111f80148e6ab0b0632316d7bc19d36661d4aa"
+    },
+    "boundary": 6,
+    "first_counterexample_index": 6,
+    "generated": 24,
+    "inputs_sha256": "d69e25c1bdc5a50065d17ebcee997e93cd226feec717fc5c187532788b1d9408",
+    "matching_receipts": 3,
+    "minimal_counterexample": {
+      "deletion_attempts": 47,
+      "expected": [
+        "",
+        "_"
+      ],
+      "input": [
+        "",
+        "_",
+        ""
+      ],
+      "matched": false,
+      "observed": [
+        "",
+        "_",
+        ""
+      ]
+    },
+    "mutant_mismatches": 22,
+    "reference_passed": 30,
+    "seed": 173
+  },
+  "source_base": "cd249a323aec5cb1056e82224936cce0d3c74989",
+  "targeted_ctest": {
+    "current_direct_exit": 1,
+    "failed": "native_grounding",
+    "parent_direct_exit": 0,
+    "passed": 10,
+    "same_case_timed_out_on_parent_and_current_ctest": "known_reordered_coordination",
+    "total": 11
+  }
+}

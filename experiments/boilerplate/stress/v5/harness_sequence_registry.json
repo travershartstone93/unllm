@@ -1,0 +1,23 @@
+{
+  "schema": "unllm.test-registry/1",
+  "tests": [
+    {
+      "id": "main.generated_sequence",
+      "revision": 1,
+      "owner": "unllm-upgrade",
+      "runner": "main.generated_sequence",
+      "suite": "development",
+      "milestones": ["T4"],
+      "obligations": [],
+      "inputs": {
+        "catalog_sha256": "d15aee96917ff440f58f76270e3ca48575268dcfcf2bce951805c865aae3af63",
+        "fixture_sha256": "cfddc0700e52ec0989612cabb2b9ad027baf268964a913632e5feb6747ec9ff0"
+      },
+      "oracle": {"id": "first-occurrence/1", "scope": "public_development"},
+      "budget": {"wall_ms": 120000, "max_output_bytes": 1048576},
+      "expected": "pass_verified",
+      "environment": "linux_bwrap",
+      "evidence": {"baseline": "docs/evidence/v5-h1/sequence.json"}
+    }
+  ]
+}

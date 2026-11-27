@@ -1,0 +1,8 @@
+{
+  "schema": "unllm.sequence-generation/1",
+  "family": "unllm.ascii-lines/1",
+  "generator": "bounded-ascii-duplicates/1",
+  "oracle": "first-occurrence/1",
+  "seed": 173,
+  "count": 24
+}

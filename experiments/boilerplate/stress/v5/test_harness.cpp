@@ -17,7 +17,7 @@ struct InputError : std::runtime_error {
   using std::runtime_error::runtime_error;
 };
 
-enum class Runner { citations, prefix, history, language, semantic_refusal, typed_wire_refusal };
+enum class Runner { citations, prefix, history, language, generated_sequence, semantic_refusal, typed_wire_refusal };
 
 struct Test {
   Json spec;
@@ -77,6 +77,13 @@ Runner parse_runner(const Json &entry) {
     (void)pin(inputs, "fixture_sha256");
     (void)pin(inputs, "catalog_sha256");
     return Runner::prefix;
+  }
+  if (name == "main.generated_sequence") {
+    expect_oracle("first-occurrence/1");
+    fields_only(inputs, {"fixture_sha256", "catalog_sha256"});
+    (void)pin(inputs, "fixture_sha256");
+    (void)pin(inputs, "catalog_sha256");
+    return Runner::generated_sequence;
   }
   if (name == "main.sampled_history") {
     expect_oracle("sampled_history_transcripts");
@@ -179,6 +186,7 @@ Args prepare(const Test &test, const fs::path &bin, const fs::path &work,
     return {bin / "v5-goal-citation-checks", bin / "v5-goal-citations", path};
   }
   case Runner::prefix:
+  case Runner::generated_sequence:
   case Runner::typed_wire_refusal:
   case Runner::semantic_refusal: {
     if (package.empty()) throw InputError(test.id + " requires --package");
@@ -186,6 +194,12 @@ Args prepare(const Test &test, const fs::path &bin, const fs::path &work,
     inputs.set("provider_planner_sha256", Json::string(file_sha(bin / "brick-provider-plan")));
     inputs.set("logic_worker_sha256", Json::string(file_sha(bin / "unllm_logic_worker")));
     const auto catalog = required_text(inputs, "catalog_sha256");
+    if (test.runner == Runner::generated_sequence) {
+      const auto fixture = fixtures / "harness_sequence_cases.json";
+      verify_file(inputs, "fixture_sha256", fixture, pins);
+      return {bin / "v5-sequence-verify", "--generated", package, catalog, fixture,
+              pin(pins, "fixture_sha256"), work / "trial"};
+    }
     if (test.runner == Runner::prefix) {
       verify_file(inputs, "fixture_sha256", fixtures / "h3_configuration_cases.json", pins);
       return {bin / "v5-assembly-trial", "--configuration-trial", package, catalog, work / "trial"};
@@ -329,7 +343,29 @@ Json verify(const Test &test, const fs::path &work, const Json &inputs,
 
   const fs::path receipt = "trial/receipt.json";
   const auto result = Json::parse(read_file(work / receipt));
-  if (test.runner == Runner::prefix) {
+  if (test.runner == Runner::generated_sequence) {
+    check(result["schema"].text() == "unllm.sequence-generation-receipt/1" &&
+              result["catalog_sha256"].text() == inputs["catalog_sha256"].text() &&
+              result["fixture_sha256"].text() == inputs["fixture_sha256"].text(),
+          "Incomplete or stale sequence verification receipt");
+    const auto checks = result["checks"], configuration = result["configuration"],
+               witness = result["minimal_counterexample"];
+    const auto generated = positive(configuration, "count", 64);
+    check(checks.is_array() && checks.size() == static_cast<std::size_t>(generated + 6) &&
+              result["reference_passed"].integer() == static_cast<int64_t>(checks.size()) &&
+              result["mutant_mismatches"].integer() > 0 && witness["matched"].is_boolean() &&
+              !witness["matched"].flag(), "Missing sequence or mutation checks");
+    artifact(artifacts, work, "trial/inputs.json", result["inputs_sha256"]);
+    for (const std::string name : {"reference", "mutant"}) {
+      (void)pin(result["binaries"], name);
+      artifact(artifacts, work, fs::path("trial") / name / "program", result["binaries"][name]);
+    }
+    observed.set("seed", configuration["seed"]);
+    observed.set("file_checks", result["reference_passed"]);
+    observed.set("mutant_mismatches", result["mutant_mismatches"]);
+    observed.set("minimal_counterexample", witness);
+    observed.set("application_delivered", Json::boolean(false));
+  } else if (test.runner == Runner::prefix) {
     check(result["schema"].text() == "unllm.typed-configuration-trial/1" &&
               result["catalog_sha256"].text() == inputs["catalog_sha256"].text() &&
               result["fixture_sha256"].text() == inputs["fixture_sha256"].text() &&
@@ -395,7 +431,8 @@ Json run_test(const Test &test, const fs::path &bin, const fs::path &work,
   Json exit;
   try {
     check(fs::create_directory(work), "Test directory already exists");
-    const bool uses_package = test.runner == Runner::prefix || test.runner == Runner::semantic_refusal ||
+    const bool uses_package = test.runner == Runner::prefix || test.runner == Runner::generated_sequence ||
+                              test.runner == Runner::semantic_refusal ||
                               test.runner == Runner::typed_wire_refusal;
     const auto package = uses_package ? selected_package : fs::path{};
     const auto command = prepare(test, bin, work, package, inputs);
@@ -437,6 +474,10 @@ Json run_test(const Test &test, const fs::path &bin, const fs::path &work,
       result.set("observations", verify(test, work, inputs, process, artifacts));
       status = "pass_verified";
       failure.clear();
+    } else if (test.runner == Runner::generated_sequence && process.exit_code == 3) {
+      status = "verification_failure";
+      failure = "sequence_oracle_mismatch";
+      artifact(artifacts, work, "trial/receipt.json");
     } else if (test.runner == Runner::citations && process.exit_code == 3) {
       status = "verification_failure";
       failure = "oracle_mismatch";

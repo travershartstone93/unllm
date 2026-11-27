@@ -540,7 +540,8 @@ target_link_libraries(v5-sequence-lookup PRIVATE unllm_native_core ${SQLITE_TARG
 add_executable(v5-sequence-build EXCLUDE_FROM_ALL "${V5_DIR}/sequence_build.cpp")
 target_link_libraries(v5-sequence-build PRIVATE v5-transfer-support)
 add_dependencies(v5-sequence-build v5-sequence-lookup brick-provider-plan unllm_logic_worker)
-add_executable(v5-sequence-verify EXCLUDE_FROM_ALL "${V5_DIR}/sequence_verify.cpp")
+add_executable(v5-sequence-verify EXCLUDE_FROM_ALL "${V5_DIR}/sequence_verify.cpp"
+  "${V5_DIR}/generated_sequence.cpp")
 target_link_libraries(v5-sequence-verify PRIVATE v5-transfer-support)
 add_dependencies(v5-sequence-verify v5-sequence-build)
 
@@ -654,7 +655,7 @@ add_executable(unllm-harness "${V5_DIR}/test_harness.cpp" "${V5_DIR}/harness_dia
 target_link_libraries(unllm-harness PRIVATE v5-transfer-support)
 add_dependencies(unllm-harness v5-goal-citation-checks unllm-language-check)
 add_custom_target(v5-harness-pilot DEPENDS unllm-harness v5-assembly-trial v5-monitor-trial
-  v5-semantic-build v5-compose-lines)
+  v5-semantic-build v5-compose-lines v5-sequence-verify)
 add_executable(v5-test-harness-checks "${V5_DIR}/test_harness_checks.cpp")
 target_link_libraries(v5-test-harness-checks PRIVATE v5-transfer-support)
 add_dependencies(v5-test-harness-checks unllm-harness)

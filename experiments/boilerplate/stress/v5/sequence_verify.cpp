@@ -1,6 +1,7 @@
 // Development oracle: the lookup subprocess receives examples only. Expected
 // identities and fresh transfer outputs are available exclusively to this
 // verifier.
+#include "generated_sequence.h"
 #include "sequence_domain.h"
 #include "transfer_support.h"
 #include <iostream>
@@ -22,6 +23,8 @@ Json list(std::initializer_list<Json> values) {
 }
 } // namespace
 int main(int argc, char **argv) try {
+  if (argc > 1 && std::string_view(argv[1]) == "--generated")
+    return verify_generated_sequence(argc, argv);
   check(argc == 7, "Usage: v5-sequence-verify PACKAGE PACKAGE_SHA SQLITE "
                    "SQLITE_SHA CASES NEW_DIRECTORY");
   const auto pkg = fs::canonical(argv[1]), bundle = pkg / "bundle",

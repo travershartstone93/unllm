@@ -128,3 +128,26 @@ Append `--changed-from FULL_GIT_COMMIT` to the normal T1 command to select devel
 Each executed verdict matched its counterpart in the full run, including the checker exit and resolved input digests. The full seeded run changed one protected verdict. The two successful construction tests retained their observed behavior and executable hashes. A synthetic base with different citation fixture bytes selected the citation checker. Using a base that predates the selector as an unmapped source change ran all five cases. Omitting the catalog recorded an infrastructure failure before the typed-prefix child started. A symbolic Git revision was refused. All 11 targeted CTests passed. [Matched runs and control pins](evidence/v5-harness/t3-change-selection.json)
 
 The injected regression changed the oracle fixture assigned to a test. The binary, catalog, toolchain and host were shared between selected and full runs. The selector covers this checkout and registry, with tool existence and declared input preflight. Use a full run for changes to toolchain, host or dependencies outside Git, and for promotion. Skipped tests receive no passing verdict. The next slice is T4. Reuse the independent sequence verifier to register a bounded seeded generator and verify that replay catches a behavior-changing mutant.
+
+## T4 seeded sequence oracle
+
+The [sequence registry](../experiments/boilerplate/stress/v5/harness_sequence_registry.json) uses the existing sequence verifier, native provider planner and file sandbox. Its [configuration](../experiments/boilerplate/stress/v5/harness_sequence_cases.json) pins `bounded-ascii-duplicates/1`, the `first-occurrence/1` oracle, seed 173 and 24 generated cases. The generator uses `std::mt19937` with explicit integer modulus and six fixed boundary cases. It exercises the existing ASCII line-list domain, including empty inputs, empty records, whitespace, case and both size bounds. The independent oracle derives each surviving record by searching its earlier input positions. The planner receives the qualified binding. Each executable receives only its input file and an output path. The harness keeps the expected and observed arrays in the verifier receipt.
+
+| Check | Result |
+|---|---:|
+| Emitted program, seed 173 | 30/30 pass |
+| Adjacent-only mutant on the six fixed boundaries | 6/6 match the oracle |
+| Adjacent-only mutant on 24 seed-173 cases | 22 mismatches |
+| Emitted program, seed 991 | 30/30 pass |
+| Adjacent-only mutant on 24 seed-991 cases | 24 mismatches |
+
+One emitted call changed from global first-occurrence filtering to filtering consecutive duplicates. Both programs compiled through the same path. The verifier reduced the first seeded failure by deleting records. The smallest witness under single-record deletion was `["", "_", ""]`, which should produce `["", "_"]`. The direct run and both registered runs produced byte-identical generated inputs and verifier receipts with the same executable hashes. Changing the seed changed the generated inputs and preserved both executable hashes. A one-case seed containing only a singleton left the mutant undetected and returned the verification-failure exit. A stale fixture pin and a count above 64 were refused before reserving an output directory. [Receipts, mutation and source pins](evidence/v5-harness/t4-sequence-generation.json)
+
+```sh
+cmake --build build --target v5-harness-pilot
+build/native/unllm-harness run experiments/boilerplate/stress/v5/harness_sequence_registry.json \
+  7152bc76a8d97c910fd2334f9d1324699e7ae8251fb8fa792921f76839c7021d \
+  "$NEW_RUN_DIRECTORY" --package "$PINNED_STAGE_PACKAGE"
+```
+
+This is public development evidence for one qualified transform and one compiled mutant. The legacy sequence verifier reproduced its archived summary with 12 transfers, 132 rejected substitutions and eight evidence controls. The T1 registry reproduced all five verdicts and its program hashes. Ten of 11 targeted CTests passed. `native_grounding` timed out in ACE. A matched CTest rerun on the pre-T4 checkout timed out on the same `known_reordered_coordination` request as the current checkout, using the same executable, input fixture and grammar bytes. The direct pre-T4 run passed and the direct current run timed out on another request. The logs retain the timing variation. Next, register a second oracle on the same input family to check sort order and record multiplicity independently.
