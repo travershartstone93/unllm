@@ -1,0 +1,137 @@
+{
+  "scope": "Source and oracle discovery for the 28 active rows with no qualification evidence, from the frozen 78-row H1b remainder.",
+  "artifact_manifest_relative_to_corpus": "experiments/v5-h1b-source-oracle-verify-OjQ5SwmU/SHA256SUMS",
+  "artifact_manifest_sha256": "001f4c9ae898740fe6bf2f001814949d84f4873045abca995f4bbbe202ecb1dc",
+  "miner_source_commit": "b73ba49228e5e30668b59a74caa8335fdf9d726b",
+  "released_miner_tool_sha256": "9d112eb21194a05b37ae7135f3c3b0436469afa41d3fe09dc9a804996c7df809",
+  "clean_rebuilt_tool_sha256": "68579cfea927a28d6b162bdb74a6564f93fe07da0f9a0e348f21538dd79b8d8e",
+  "catalog_sha256": "91639372081a6a180266b0b7ca20c0df6906a96b53676bf7776fa222ec1f7cfc",
+  "regular_parent_sha256": "d15aee96917ff440f58f76270e3ca48575268dcfcf2bce951805c865aae3af63",
+  "inventory_sha256": "4e8bfa2e8e8ea71bd999e7fb795360b1c42b3fa2bfa79ce2dfa0cbe7326ec4f0",
+  "registry_sha256": "cba301c77a5a51e01b7ba30edcb4c48cc6d4fb16a223dd0fe80209d676bd2d48",
+  "full_remaining_active_cohort": 78,
+  "source_discovery_receipt_sha256": "63ea529ebf6bcaad4a7ad40adb5f6e5120636d78a0a63ce0da8f55f18d760dbd",
+  "clean_replay_matches_both_miner_receipts": true,
+  "counts": {
+    "archived_composed_file_inputs": 1,
+    "archived_exact_file_inputs": 16,
+    "archived_examples": 17,
+    "archived_expected_values": 10,
+    "archived_named_tests": 7,
+    "archived_parameter_free_value_examples": 6,
+    "callable_listed": 0,
+    "direct_job": 0,
+    "exact_declaration": 17,
+    "exact_reusable_profile": 0,
+    "exact_source_bytes": 24,
+    "pending": 28,
+    "exact_git_header_leads_outside_frozen_archive_registry": 4
+  },
+  "independent_comparison": {
+    "pending_bindings_verified": 28,
+    "all_source_member_joins_match": true,
+    "all_oracle_joins_match": true,
+    "parameter_free_value_leads_match": true,
+    "all_execution_flags_false": true
+  },
+  "local_git_header_leads": [
+    {
+      "binding_id": "reconcile",
+      "expected_header_sha256": "e1f224b41c16e8baf92b69ed7c165c88abbb9083e437d83f572fbf8c9e892748",
+      "exact_repository_files": [
+        {
+          "repository": "unllm-upgrade",
+          "revision": "31567c03eee4585ecb8f627e3d4cf3b44c1a17b1",
+          "path": "experiments/boilerplate/component-trial/providers/pairs_provider.hpp",
+          "header": "pairs_provider.hpp",
+          "sha256": "e1f224b41c16e8baf92b69ed7c165c88abbb9083e437d83f572fbf8c9e892748"
+        }
+      ]
+    },
+    {
+      "binding_id": "inflate",
+      "expected_header_sha256": "f594e8a7995aed3ca72331c922da29728e2973430a957eb882368461ae0687f3",
+      "exact_repository_files": [
+        {
+          "repository": "unllm-upgrade",
+          "revision": "31567c03eee4585ecb8f627e3d4cf3b44c1a17b1",
+          "path": "experiments/boilerplate/component-trial/include/gzip_stream.hpp",
+          "header": "gzip_stream.hpp",
+          "sha256": "f594e8a7995aed3ca72331c922da29728e2973430a957eb882368461ae0687f3"
+        }
+      ]
+    },
+    {
+      "binding_id": "gzip_intermediate",
+      "expected_header_sha256": "04d7fc31b24f9a6ff2f5da2963030a27d0d378c29732d346b187c148c1eb13dc",
+      "exact_repository_files": [
+        {
+          "repository": "unllm-upgrade",
+          "revision": "31567c03eee4585ecb8f627e3d4cf3b44c1a17b1",
+          "path": "experiments/boilerplate/component-trial/expanded/expand_temp.hpp",
+          "header": "expand_temp.hpp",
+          "sha256": "04d7fc31b24f9a6ff2f5da2963030a27d0d378c29732d346b187c148c1eb13dc"
+        }
+      ]
+    },
+    {
+      "binding_id": "flatten_row_groups",
+      "expected_header_sha256": "f6448c600580105663e9964667d08a3f9c2e51b1cfe966060eb40da6d7bdba97",
+      "exact_repository_files": [
+        {
+          "repository": "brick miner",
+          "revision": "644a2765374df23e1354e18a2f24194c8e861768",
+          "path": "row-ops/mined/include/miner_group_rows.hpp",
+          "header": "miner_group_rows.hpp",
+          "sha256": "f6448c600580105663e9964667d08a3f9c2e51b1cfe966060eb40da6d7bdba97"
+        }
+      ]
+    }
+  ],
+  "parameter_free_value_leads": [
+    "archive_directories",
+    "archive_sizes",
+    "archive_symlinks",
+    "database_tables",
+    "database_views",
+    "integrity_check"
+  ],
+  "composed_input_examples": [
+    {
+      "binding": "store_text_rows",
+      "input_type": "text/plain",
+      "reader": "read_lines"
+    }
+  ],
+  "omitted_row_control": {
+    "omitted_row_inventory_sha256": "e7821ad4db40bd666994d933942651d7311432552391d560bf8e1ad7db7bd0d8",
+    "exit_code": 1,
+    "diagnostic": "H1b dispatch cohort differs from the exact active review"
+  },
+  "membership_replay": {
+    "candidate_sha256": "6f61746dd99d14505eae2ad5717f27d2cde4a72e27147fcee445ae6e61d56fe6",
+    "receipt_sha256": "8a136891ff8a8d35f7d17228b04f2222343b69ada03cd859bd315634321860b8",
+    "active_rows": 105,
+    "counts": {
+      "detached-evidence-only": 49,
+      "earlier-parent-evidence": 0,
+      "imported-active": 10,
+      "pending-qualification": 28,
+      "qualified-opt-in": 9,
+      "regular-stage-active": 9
+    }
+  },
+  "native_regressions_passed": [
+    "first_party_source_language",
+    "v5_acceptance_status",
+    "v5_bounded_composition",
+    "v5_test_harness_protocol",
+    "brick_provider_composition"
+  ],
+  "clean_build_wall_seconds": 30.162,
+  "clean_audit_wall_seconds": 13.909,
+  "agent_and_historical_authoring_effort": "unmeasured",
+  "providers_executed": 0,
+  "bindings_staged": 0,
+  "production_activation": false
+}

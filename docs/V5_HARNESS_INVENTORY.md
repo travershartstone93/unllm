@@ -822,3 +822,31 @@ Main rebuilt miner commit `644a276` in a clean checkout and ran `--dispatch-acti
 `named_lists` staged with zero fresh per-binding edits. It reused a hand-authored fixture and existing qualification, so the count staged without inherited authored evidence is zero. `nested_lists` needs a verified link between the archived source receipt and its approved direct job. The run made zero binding-specific edits. The shared dispatcher, command setup and independent harness are agent work. Historical and current agent effort in hours is unmeasured. The clean build and dispatch took 30.904 and 21.357 seconds respectively.
 
 The largest set-aside was missing qualification evidence for 28 bindings. The other 48 comprise 19 domain scopes, 10 typed parameter scopes, nine structural bindings, seven selector scopes, two aliases and one record scope. The shared harness verified all 105 active rows on the successor. Ordinary construction passed five archived cases for `named_lists`, and exact removal blocked it. All seven B63 outcomes, H010, the checksum cases and private rollback passed. Twenty-eight active rows are staged. H1b still requires qualification or documented dispositions for the remaining active and archived inventory, scoped admission paths and reviewed activation. [Dispatch, harness and protected receipts](evidence/v5-harness/t8-h1b-full-inventory-dispatch.json)
+
+### T8 source and oracle audit for all pending active bindings
+
+The clean build of miner commit `b73ba49` reproduced the two sealed source discovery receipts byte for byte. The native command revisited the exact 28 bindings with missing qualification evidence in the frozen 78-row cohort. Main independently matched all 28 binding revisions and checked each archived example against the original declaration and input bytes. A rehashed inventory with one row omitted was refused.
+
+| Evidence found | Bindings |
+| --- | ---: |
+| Exact header bytes in a pinned source archive | 24 |
+| Exact header bytes located in pinned local Git revisions only | 4 |
+| Exact historical declaration and example | 17 |
+| Exact approved callable, direct qualification job or reusable qualification profile in the frozen registry | 0 |
+
+Sixteen examples supply a matching file input. The `store_text_rows` example needs the existing `read_lines` input adapter. Ten examples specify expected values and seven name assertions. Six of the expected-value examples accept a direct file input and need no arguments. These are historical test leads. Independent qualification still needs reviewed source and callable scope and a separate behavioral check. The four Git matches identify headers for `reconcile`, `inflate`, `gzip_intermediate` and `flatten_row_groups`. Their closure and callable review are pending.
+
+```sh
+# In a clean checkout of brick-miner at b73ba49
+make -j6 .build/v5-inventory
+miner_runs="$CORPUS_MOUNT/unllm/experiments/brick-miner"
+frozen="$miner_runs/v5-h1b-full-inventory-baseline-JD2n3Ktj"
+.build/v5-inventory --discover-pending-sources \
+  "$miner_runs/v5-queue-XXRgVqOQ/stage/package" \
+  91639372081a6a180266b0b7ca20c0df6906a96b53676bf7776fa222ec1f7cfc \
+  "$miner_runs/v5-queue-XXH5XMi9/stage/package" \
+  "$frozen/inventory.json" 4e8bfa2e8e8ea71bd999e7fb795360b1c42b3fa2bfa79ce2dfa0cbe7326ec4f0 \
+  --source-registry "$frozen/registry.json" cba301c77a5a51e01b7ba30edcb4c48cc6d4fb16a223dd0fe80209d676bd2d48
+```
+
+The audit ran zero target callables and staged zero bindings. The shared membership harness reproduced the previous 105-row verdict on the unchanged candidate. Five native regression suites passed. Historical fixture authoring effort and current review effort are unmeasured. The next automation input is an itemized source and oracle review bundle for the 28, with the six direct value examples supplying an initial reusable qualification cohort once authorized. [Replay and independent evidence](evidence/v5-harness/t8-h1b-source-oracle-audit.json)

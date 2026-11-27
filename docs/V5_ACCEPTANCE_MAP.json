@@ -395,6 +395,14 @@
       "sha256": "fba307824ed7976e5e4f0fe8e1a2fdf2a57950bcbcb4a16d7b269f36c3b2c85c"
     },
     {
+      "id": "t8-h1b-source-oracle-audit",
+      "kind": "development",
+      "path": "docs/evidence/v5-harness/t8-h1b-source-oracle-audit.json",
+      "store": "repo",
+      "check": "Clean replay and independent source and historical oracle audit of all 28 active rows missing qualification",
+      "sha256": "5ff28602916ab79b6f54ad5bdae71932feda402716a878f0c4c16c4abc7d944b"
+    },
+    {
       "id": "planning",
       "kind": "development",
       "path": "docs/evidence/v5-h2/fixed-sequences.json",
@@ -845,10 +853,11 @@
             "t8-h1b-xml-selector-preflight",
             "t8-h1b-xml-snapshot-guard",
             "t8-h1b-full-inventory-baseline",
-            "t8-h1b-full-inventory-dispatch"
+            "t8-h1b-full-inventory-dispatch",
+            "t8-h1b-source-oracle-audit"
           ],
-          "assessment": "The independently replayed dispatcher processed all 78 remaining active rows. It staged one using inherited authored evidence, set aside 76 with explicit reasons, and flagged one for direct-job lineage review. The isolated XML guard passed and currently carries review-only evidence.",
-          "next": "Audit source and oracle coverage across all 28 bindings with no qualification evidence, then replay the reusable qualification path on the supported cohort without selecting families by hand."
+          "assessment": "The replayed dispatcher staged one of 78 active rows using inherited evidence, set aside 76 and flagged one for lineage review. The source audit located exact headers for all 28 rows that lack qualification and matched 17 historical examples. The frozen registry has zero exact callable approvals or qualification routes for those 28. The XML guard remains review-only.",
+          "next": "Verify an itemized source and oracle review bundle for all 28. After scope approval, replay the reusable qualifier on the parameter-free direct examples while the remaining bindings retain explicit dispositions."
         },
         {
           "id": "H1b.activation",
