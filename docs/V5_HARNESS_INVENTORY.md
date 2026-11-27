@@ -873,3 +873,19 @@ The miner's native `--replay-file-values` command selected every eligible parame
 Main authored separate TAR, ZIP and JSON fixtures and ran the ordinary planner and assembly path on every eligible binding. All 20 file checks passed. An independently rebuilt copy of the shared client matched all five binary digests and passed 20 fresh direct checks. Control inputs distinguished all archive members from regular files for both archive types. Missing input left the destination absent or preserved its original bytes. The unchanged staged candidate reproduced the shared membership verdict, and five native regression suites passed.
 
 The string profile uses an existing scoped JSON writer. The qualified view has no approved file-to-integer-sequence control, so the integer lead still needs a verified numeric route. New qualifications and catalog admissions were zero. Next, test admission from the review bundles before any candidate can run. [Replay and fresh checks](evidence/v5-harness/t8-h1b-file-value-replay.json)
+
+### T8 file-value admission before compilation
+
+The native `--review-file-value-admission` command consumed the frozen retained review and the separate fresh source screening. It deferred all 28 retained bindings and the one fresh candidate. Main joined every disposition to the ordinary catalog's exact raw binding and independently reproduced the two missing edges for the fresh integer-count goal. The retained routes break down as follows.
+
+| Route | Bindings | Direct archived value examples |
+| --- | ---: | ---: |
+| Parameter-free string sequence | 9 | 5 |
+| Parameter-free integer sequence | 2 | 1 |
+| Requires parameter or guard support | 6 | 4 |
+| Requires a file input companion | 4 | 0 |
+| Other output type | 7 | 0 |
+
+The first retained run rejected the authentic review after rebuilding two Tantivy query helpers. The repaired gate checks the pinned catalog and cohort, exact binding identities and canonical discovery evidence before any candidate work. Git provenance is checked against the externally pinned lead file and original Git objects. The fresh path binds its gap edges to the admitted typed goal. The original full projection preflight remains available separately.
+
+Clean checkout replay reproduced both receipts byte for byte. All 13 refusal controls passed, including rehashed fragments that invented approval, altered fixture provenance, swapped Git source or notice metadata, omitted a row, or proposed an unrelated fresh edge. Process traces for both accepted review inputs, both clean repeats and all refusal controls contained no compiler or candidate process. Shared membership and source readback matched the prior receipts. Five native regression suites passed. Every candidate remains deferred. Next, reuse the signed 64-bit JSON writer evidence in the approved measured-output controls. [Admission and execution traces](evidence/v5-harness/t8-h1b-file-value-admission.json)

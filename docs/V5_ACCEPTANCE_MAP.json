@@ -419,6 +419,14 @@
       "sha256": "5cfa511e511c290b38ba15a03e7771144da33003efeedec446b657b5846770c5"
     },
     {
+      "id": "t8-h1b-file-value-admission",
+      "kind": "development",
+      "path": "docs/evidence/v5-harness/t8-h1b-file-value-admission.json",
+      "store": "repo",
+      "check": "Clean retained and fresh admission replay, exact route and provenance readback, and independently traced refusal before compilation",
+      "sha256": "4ec28693f0a218a93882288ae7cc3c8b346b295d3fb4e785dd55a9abbc312d41"
+    },
+    {
       "id": "planning",
       "kind": "development",
       "path": "docs/evidence/v5-h2/fixed-sequences.json",
@@ -872,10 +880,11 @@
             "t8-h1b-full-inventory-dispatch",
             "t8-h1b-source-oracle-audit",
             "t8-h1b-pending-source-review",
-            "t8-h1b-file-value-replay"
+            "t8-h1b-file-value-replay",
+            "t8-h1b-file-value-admission"
           ],
-          "assessment": "The replayed dispatcher staged one of 78 active rows using inherited evidence, set aside 76 and flagged one for lineage review. All 28 pending source reviews were read back. The reusable file-to-strings qualifier matched five approved bindings across TAR, ZIP and JSON. Clean replay and 40 independent fresh direct and ordinary checks passed. The pending bindings and integer result route still lack approval or qualification.",
-          "next": "Verify the review-bundle admission gate on the frozen cohort before execution. Preserve exact scope, require independent behavior checks and prove the numeric writer route separately."
+          "assessment": "The replayed dispatcher staged one of 78 active rows using inherited evidence, set aside 76 and flagged one for lineage review. The file-to-strings qualifier reproduced five approved bindings. Admission readback deferred all 28 retained rows and one fresh lead. Seventeen final traces confirm zero compiler launches or candidate executions, and 13 scope and provenance controls were refused.",
+          "next": "Reuse the scoped signed 64-bit writer evidence on approved measured-output controls. Preserve pending admission and require independent behavior checks for any new callable."
         },
         {
           "id": "H1b.activation",

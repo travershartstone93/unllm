@@ -1,0 +1,183 @@
+{
+  "scope": "Independent clean replay and process tracing of the file-value admission gate on the complete pending cohort and fresh screening.",
+  "artifact_manifest_relative_to_corpus": "experiments/v5-h1b-admission-verify-GM6GkC3n/SHA256SUMS",
+  "artifact_manifest_sha256": "97e1fc2c87fccc0d3334586d0cf410fb5cd31cc5e0bf5bdfe5674d4a39303438",
+  "miner_commit": "e4b3a2a76c5415a42d8d7c50b9b8f88877500400",
+  "clean_rebuild_binary_sha256": "19ee814cfae981e79e45e7c555434af062dc3d08b4ad84151062a8d861ff4445",
+  "control_binary_sha256": "9a450465109a97d2dcfdefb3598362dab2e87ebf5c2c9ea616ce61633b295243",
+  "retained": {
+    "clean_run": "v5-file-value-admission-XXbcAbux",
+    "input_sha256": "bb959f7fb3ea6eb263df4400f99102abc95b32aa1ca407e792798828cff82ca1",
+    "catalog_sha256": "91639372081a6a180266b0b7ca20c0df6906a96b53676bf7776fa222ec1f7cfc",
+    "receipt_sha256": "c508c54ba4a89135793c481cd75240027579b0bb5a0e157aa726a75b135bd8e1",
+    "matched_every_exact_binding_and_disposition": true,
+    "counts": {
+      "authorized": 0,
+      "automatically_deferred": 28,
+      "by_route": {
+        "outside_file_value_output_scope": 7,
+        "requires_file_input_companion": 4,
+        "requires_integer_sequence_delivery": 2,
+        "requires_parameter_or_guard_support": 6,
+        "string_sequence": 9
+      },
+      "direct_executions": 0,
+      "direct_value_fixtures_by_route": {
+        "requires_integer_sequence_delivery": 1,
+        "requires_parameter_or_guard_support": 4,
+        "string_sequence": 5
+      },
+      "distinct_capabilities_acquired": 0,
+      "examined": 28,
+      "ordinary_executions": 0,
+      "reader_compilations": 0,
+      "staged_bindings": 0
+    }
+  },
+  "fresh": {
+    "clean_run": "v5-file-value-admission-XXihHMrf",
+    "input_sha256": "647f98bb8b8ad63d6f64911a31623193815f68a4ddbb02222558dab9bcc8a754",
+    "catalog_sha256": "6f61746dd99d14505eae2ad5717f27d2cde4a72e27147fcee445ae6e61d56fe6",
+    "receipt_sha256": "4696b6300a930cbdbe88b19a34044d49d8ad6030fba7cdb68215cf79f89c9fa1",
+    "matched_admitted_goal_edges": true,
+    "missing_edges": [
+      {
+        "from": "in:application/json",
+        "purpose": "read a JSON integer sequence",
+        "to": "integers"
+      },
+      {
+        "from": "integers",
+        "purpose": "measure an integer sequence as a singleton unitless item count",
+        "to": "integers"
+      }
+    ],
+    "counts": {
+      "authorized": 0,
+      "automatically_deferred": 1,
+      "by_route": {
+        "requires_integer_sequence_delivery": 1
+      },
+      "direct_executions": 0,
+      "direct_value_fixtures_by_route": {},
+      "distinct_capabilities_acquired": 0,
+      "examined": 1,
+      "ordinary_executions": 0,
+      "reader_compilations": 0,
+      "staged_bindings": 0
+    }
+  },
+  "frozen_inputs": {
+    "regular_parent_sha256": "d15aee96917ff440f58f76270e3ca48575268dcfcf2bce951805c865aae3af63",
+    "inventory_sha256": "4e8bfa2e8e8ea71bd999e7fb795360b1c42b3fa2bfa79ce2dfa0cbe7326ec4f0",
+    "source_registry_sha256": "cba301c77a5a51e01b7ba30edcb4c48cc6d4fb16a223dd0fe80209d676bd2d48",
+    "git_leads_sha256": "fb9f644576e22d78c353559493c649cfc83ad2e5292fa8fc87c54b1199684e9c"
+  },
+  "repaired_receipts_match_miner_and_independent_replay": true,
+  "initial_failure": {
+    "diagnostic": "Pending review discovery differs from the pinned active cohort",
+    "index_helper_builds": 2,
+    "datalog_preprocessor_calls": 2,
+    "intermediate_identity_check_diagnostic": "Pending binding differs from the catalog"
+  },
+  "final_execution_trace_count": 17,
+  "final_compiler_launches": 0,
+  "final_candidate_executions": 0,
+  "negative_controls": [
+    {
+      "case": "cohort_omitted",
+      "input_sha256": "80746e99d6a5de3f1fe2d92de601de3e2c05e53402cce64af652eb623560189c",
+      "exit_code": 1,
+      "diagnostic": "Pending review does not cover the entire discovered cohort"
+    },
+    {
+      "case": "copied_license",
+      "input_sha256": "62a9203833ee49e54379ddeebaabe61dd1c34234aa4a4f4787638bd272bbb95b",
+      "exit_code": 1,
+      "diagnostic": "Git lead metadata differs from the pinned Git object or notice"
+    },
+    {
+      "case": "fresh_claimed_ready",
+      "input_sha256": "4f5fc83f49a6fcf32c3416aa51c81ce576173062ed503df37509dbc832b5d764",
+      "exit_code": 1,
+      "diagnostic": "Fresh screening cannot introduce execution-ready candidates"
+    },
+    {
+      "case": "fresh_existing_edge",
+      "input_sha256": "33452c5ca95dcedfcfa4065f70a09709b52feb720deee72befed0ee3d593444a",
+      "exit_code": 1,
+      "diagnostic": "A screened edge differs from the admitted task or already exists in a pinned catalog"
+    },
+    {
+      "case": "fresh_mining_claim",
+      "input_sha256": "999a136fc4def3a4fdc1bdbd10d9d545d4aa669396577045dad85c23c8505feb",
+      "exit_code": 1,
+      "diagnostic": "Fresh screening differs from the admitted goal or attempts to extend its authority"
+    },
+    {
+      "case": "fresh_unrelated_edge",
+      "input_sha256": "1d7b5fa3e525d79df5a8a60b8218917dcf4b6efb11c69ecc6de5efc370e54a8c",
+      "exit_code": 1,
+      "diagnostic": "A screened edge differs from the admitted task or already exists in a pinned catalog"
+    },
+    {
+      "case": "git_member",
+      "input_sha256": "24fbf5ea4aff476536850174ad6391c9bf830761433aa47e2669b7e6de4b7f44",
+      "exit_code": 1,
+      "diagnostic": "Git lead metadata differs from the pinned Git object or notice"
+    },
+    {
+      "case": "git_revision",
+      "input_sha256": "0094debedf553e358feca2515bda549935694c28c00c6151d79d31270192d194",
+      "exit_code": 1,
+      "diagnostic": "Git lead metadata differs from the pinned Git object or notice"
+    },
+    {
+      "case": "independent_fixture",
+      "input_sha256": "0ff4d05fb285a70b06b83bed11245b298566c85558f4a54c3dd3d9cc5e79195a",
+      "exit_code": 1,
+      "diagnostic": "Fixture claims a different evidence origin"
+    },
+    {
+      "case": "invented_approval",
+      "input_sha256": "686dd68636f0ae6afd848b4c46fae9d5433b4f21f923424662e056bf7644f6af",
+      "exit_code": 1,
+      "diagnostic": "Archive scope differs from discovery: callable_listed"
+    },
+    {
+      "case": "raw_ports",
+      "input_sha256": "e4329a5297984f6631d1d7c654927c7a79fc5947b6b5c84632df505648d8fa2d",
+      "exit_code": 1,
+      "diagnostic": "Pending review record differs from its exact binding or scope"
+    },
+    {
+      "case": "stale_manifest",
+      "input_sha256": "0000000000000000000000000000000000000000000000000000000000000000",
+      "exit_code": 1,
+      "diagnostic": "File value admission document pin mismatch"
+    },
+    {
+      "case": "stale_git_leads",
+      "input_sha256": "bb959f7fb3ea6eb263df4400f99102abc95b32aa1ca407e792798828cff82ca1",
+      "exit_code": 1,
+      "diagnostic": "Pending review Git leads differ from the external pin"
+    }
+  ],
+  "accepted_invalid_controls": 0,
+  "clean_build_wall_seconds": 32.544,
+  "retained_trace_wall_seconds": 1.479,
+  "fresh_trace_wall_seconds": 0.853,
+  "authoring_and_scope_review_effort": "unmeasured",
+  "native_regressions_passed": [
+    "first_party_source_language",
+    "v5_acceptance_status",
+    "v5_bounded_composition",
+    "v5_test_harness_protocol",
+    "brick_provider_composition"
+  ],
+  "shared_membership_receipt_sha256": "8a136891ff8a8d35f7d17228b04f2222343b69ada03cd859bd315634321860b8",
+  "shared_source_readback_receipt_sha256": "219d74834156f90b8625d322764ba0d31d4994b9c49214b21f5718f84db0ecf1",
+  "active_manifest_sha256": "e4564e3079f0b32b3379a411b170ce9af61ec80ab7938b6a974e724abd538328",
+  "new_staged_bindings": 0,
+  "production_activation": false
+}
