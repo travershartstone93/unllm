@@ -12,10 +12,14 @@ class QPushButton;
 class QStackedWidget;
 
 namespace unllm::native::experiment {
+class SpecCatalog;
+struct CatalogSource;
+
 class SpecBuilder : public QWidget {
 public:
-  explicit SpecBuilder(Json registry);
+  explicit SpecBuilder(const std::string &registry_bytes);
   void open_draft(const QString &path);
+  void set_catalog_source(const CatalogSource &source);
 
 private:
   void show_draft(Json decision, Json guidance);
@@ -32,6 +36,7 @@ private:
   Json question_;
   std::string revision_id_;
 
+  SpecCatalog *catalog_;
   QLabel *file_;
   QPlainTextEdit *request_;
   QLabel *prompt_;

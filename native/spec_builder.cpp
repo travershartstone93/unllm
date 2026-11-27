@@ -1,6 +1,7 @@
 #include "spec_builder.h"
 
 #include "goal_guidance.h"
+#include "spec_catalog.h"
 
 #include <QComboBox>
 #include <QFile>
@@ -99,15 +100,19 @@ QString requirements_text(const Json &draft) {
 }
 } // namespace
 
-SpecBuilder::SpecBuilder(Json registry) : registry_(std::move(registry)) {
+SpecBuilder::SpecBuilder(const std::string &registry_bytes)
+    : registry_(Json::parse(registry_bytes)),
+      catalog_(new SpecCatalog(registry_, sha256(registry_bytes), this)) {
   setWindowTitle("Interactive Specification Builder");
   resize(760, 690);
   auto *layout = new QVBoxLayout(this);
   auto *file_row = new QHBoxLayout;
   auto *open = button("openDraft", "&Open draft…");
+  auto *browse = button("browseCatalog", "&Browse catalog…");
   file_ = plain_label("draftFile", "No draft open");
   file_row->addWidget(open);
   file_row->addWidget(file_, 1);
+  file_row->addWidget(browse);
   layout->addLayout(file_row);
 
   auto *request_group = new QGroupBox("Original request");
@@ -192,6 +197,7 @@ SpecBuilder::SpecBuilder(Json registry) : registry_(std::move(registry)) {
     const auto path = QFileDialog::getOpenFileName(this, "Open typed draft", {}, "JSON drafts (*.json)");
     if (!path.isEmpty()) open_draft(path);
   });
+  connect(browse, &QPushButton::clicked, this, [this] { catalog_->open_for(guidance_); });
   connect(submit_, &QPushButton::clicked, this, &SpecBuilder::submit_answer);
   connect(revise_, &QPushButton::clicked, this, &SpecBuilder::begin_revision);
   connect(cancel_, &QPushButton::clicked, this, &SpecBuilder::cancel_revision);
@@ -199,6 +205,10 @@ SpecBuilder::SpecBuilder(Json registry) : registry_(std::move(registry)) {
   connect(options_, &QComboBox::currentIndexChanged, this, [this] { update_actions(); });
   connect(duration_, &QLineEdit::textChanged, this, [this] { update_actions(); });
   show_question({});
+}
+
+void SpecBuilder::set_catalog_source(const CatalogSource &source) {
+  catalog_->set_source(source);
 }
 
 void SpecBuilder::open_draft(const QString &path) {

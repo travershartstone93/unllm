@@ -607,15 +607,15 @@ add_executable(v5-intent-clarification EXCLUDE_FROM_ALL
 target_include_directories(v5-intent-clarification PRIVATE "${UNLLM_ROOT}/src/symbolic")
 target_link_libraries(v5-intent-clarification PRIVATE unllm_native_core)
 add_library(v5-goal-draft-support STATIC
-  "${V5_DIR}/goal_draft_review.cpp" "${V5_DIR}/goal_guidance.cpp")
-target_include_directories(v5-goal-draft-support PUBLIC "${V5_DIR}" PRIVATE "${UNLLM_ROOT}/src/symbolic")
-target_link_libraries(v5-goal-draft-support PUBLIC v5-goal-citation-support)
-add_executable(v5-goal-draft EXCLUDE_FROM_ALL "${V5_DIR}/goal_draft.cpp" "${V5_DIR}/goal_discovery.cpp")
-target_include_directories(v5-goal-draft PRIVATE "${UNLLM_ROOT}/src/symbolic"
+  "${V5_DIR}/goal_draft_review.cpp" "${V5_DIR}/goal_guidance.cpp" "${V5_DIR}/goal_discovery.cpp")
+target_include_directories(v5-goal-draft-support PUBLIC "${V5_DIR}" PRIVATE "${UNLLM_ROOT}/src/symbolic"
   "${UNLLM_ROOT}/experiments/boilerplate/integrated")
-target_link_libraries(v5-goal-draft PRIVATE v5-goal-draft-support ${SQLITE_TARGET} Qt6::Core)
+target_link_libraries(v5-goal-draft-support PUBLIC v5-goal-citation-support PRIVATE ${SQLITE_TARGET} Qt6::Core)
+add_executable(v5-goal-draft EXCLUDE_FROM_ALL "${V5_DIR}/goal_draft.cpp")
+target_link_libraries(v5-goal-draft PRIVATE v5-goal-draft-support)
 
-add_library(v5-spec-builder-widgets STATIC "${UNLLM_ROOT}/native/spec_builder.cpp")
+add_library(v5-spec-builder-widgets STATIC
+  "${UNLLM_ROOT}/native/spec_builder.cpp" "${UNLLM_ROOT}/native/spec_catalog.cpp")
 target_include_directories(v5-spec-builder-widgets PUBLIC "${UNLLM_ROOT}/native")
 target_link_libraries(v5-spec-builder-widgets PUBLIC v5-goal-draft-support Qt6::Widgets)
 add_executable(v5-spec-builder "${UNLLM_ROOT}/native/spec_builder_main.cpp")
@@ -628,6 +628,19 @@ target_compile_definitions(v5-spec-builder-tests PRIVATE
 target_link_libraries(v5-spec-builder-tests PRIVATE v5-spec-builder-widgets Qt6::Test)
 add_test(NAME v5_spec_builder COMMAND v5-spec-builder-tests)
 set_tests_properties(v5_spec_builder PROPERTIES TIMEOUT 20 ENVIRONMENT "QT_QPA_PLATFORM=offscreen")
+
+set(UNLLM_V5_H5B_CORPUS "" CACHE PATH "Corpus root containing the two pinned public H5b catalog fixtures")
+if(UNLLM_V5_H5B_CORPUS)
+  add_executable(v5-spec-builder-catalog-tests "${UNLLM_ROOT}/tests/cpp_migration/spec_builder_catalog.cpp")
+  set_target_properties(v5-spec-builder-catalog-tests PROPERTIES AUTOMOC ON)
+  target_compile_definitions(v5-spec-builder-catalog-tests PRIVATE
+    SPEC_BUILDER_QUESTIONS="${V5_DIR}/goal_questions.json"
+    SPEC_BUILDER_FEATURE_LINKS="${V5_DIR}/goal_feature_links.json")
+  target_link_libraries(v5-spec-builder-catalog-tests PRIVATE v5-spec-builder-widgets Qt6::Test)
+  add_test(NAME v5_spec_builder_catalog COMMAND v5-spec-builder-catalog-tests)
+  set_tests_properties(v5_spec_builder_catalog PROPERTIES TIMEOUT 30
+    ENVIRONMENT "QT_QPA_PLATFORM=offscreen;UNLLM_V5_H5B_CORPUS=${UNLLM_V5_H5B_CORPUS}")
+endif()
 
 add_executable(v5-feature-link-checks EXCLUDE_FROM_ALL "${V5_DIR}/feature_link_checks.cpp")
 target_link_libraries(v5-feature-link-checks PRIVATE v5-transfer-support)

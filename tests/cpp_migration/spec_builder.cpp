@@ -12,11 +12,10 @@
 #include <QTest>
 #include <QTimer>
 
-using unllm::native::Json;
 using unllm::native::experiment::SpecBuilder;
 
 namespace {
-Json registry() { return Json::parse(unllm::native::read_file(SPEC_BUILDER_QUESTIONS)); }
+std::string registry() { return unllm::native::read_file(SPEC_BUILDER_QUESTIONS); }
 
 QString fixture(const QString &name) {
   return QStringLiteral(SPEC_BUILDER_FIXTURES "/") + name;

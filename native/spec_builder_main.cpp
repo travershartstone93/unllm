@@ -1,6 +1,7 @@
 #include "spec_builder.h"
 
 #include "goal_draft_review.h"
+#include "spec_catalog.h"
 
 #include <QApplication>
 #include <QCommandLineParser>
@@ -12,17 +13,27 @@ int main(int argc, char **argv) try {
   QApplication app(argc, argv);
   QCoreApplication::setApplicationName("v5-spec-builder");
   QCommandLineParser parser;
-  parser.setApplicationDescription("Review and answer questions about a typed application draft.");
+  parser.setApplicationDescription("Browse a pinned catalog and review a typed application draft.");
   parser.addHelpOption();
+  const QCommandLineOption catalog("catalog", "Catalog package directory to prefill", "PACKAGE");
+  const QCommandLineOption pin("catalog-pin", "Manifest SHA-256 to verify", "SHA256");
+  const QCommandLineOption links("feature-links", "Reviewed feature links file", "FILE");
+  const QCommandLineOption links_pin("feature-links-pin", "Feature links SHA-256 to verify", "SHA256");
+  parser.addOptions({catalog, pin, links, links_pin});
   parser.addPositionalArgument("registry", "Typed question registry", "QUESTIONS.json");
   parser.addPositionalArgument("draft", "Typed draft to open at launch", "[DRAFT.json]");
   parser.process(app);
   const auto paths = parser.positionalArguments();
   if (paths.size() < 1 || paths.size() > 2) parser.showHelp(2);
+  if (parser.isSet(catalog) != parser.isSet(pin) ||
+      parser.isSet(links) != parser.isSet(links_pin))
+    parser.showHelp(2);
 
   using namespace unllm::native;
-  experiment::SpecBuilder builder(Json::parse(read_file(
-      QFile::encodeName(paths.front()).toStdString(), experiment::question_registry_file_limit)));
+  experiment::SpecBuilder builder(read_file(
+      QFile::encodeName(paths.front()).toStdString(), experiment::question_registry_file_limit));
+  builder.set_catalog_source({parser.value(catalog), parser.value(pin),
+                              parser.value(links), parser.value(links_pin)});
   if (paths.size() == 2) builder.open_draft(paths.back());
   builder.show();
   return app.exec();

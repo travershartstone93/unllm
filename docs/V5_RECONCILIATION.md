@@ -261,6 +261,26 @@ ctest --test-dir "$build" -R '^v5_spec_builder$' --output-on-failure
 
 The offscreen tests use the public drafts to exercise opening a file, advancing to a conditional question, requiring a fresh dependent answer after revision, and withholding approval for an unresolved persistence requirement. Duration and literal text controls also submit through the typed backend. Revision requires a draft with `guidance_revision` and matching explicit-answer provenance. When several questions apply, the backend returns `multiple_questions` and the window shows that status.
 
+### H5b Qt catalog browsing
+
+**Browse catalog** accepts a staged package directory and manifest SHA-256. It displays the categories, representative capabilities, provider identities and question links returned by the same pinned discovery backend as `v5-goal-draft --discover`. The optional sidecar and its SHA-256 enable the reviewed `x16/prefixed_lines` link on the pilot generation. Other links display as unassessed. Custom and Not sure return to the current draft, including after a search with no matches. Application feasibility remains unassessed.
+
+Set `$corpus` to the mounted corpus root containing the two public packages from the category-view evidence. The same offscreen workflow verifies both generations, including their four and twelve categories, pin rejection, and a guided answer that leaves the existing unsupported requirement blocked.
+
+```sh
+cmake -S . -B "$build" -DUNLLM_V5_H5B_CORPUS="$corpus"
+cmake --build "$build" --target v5-spec-builder v5-spec-builder-tests v5-spec-builder-catalog-tests
+ctest --test-dir "$build" -R '^v5_spec_builder(_catalog)?$' --output-on-failure
+
+"$build/native/v5-spec-builder" \
+  --catalog "$corpus/experiments/brick-miner/v5-queue-XXH5XMi9/stage/package" \
+  --catalog-pin d15aee96917ff440f58f76270e3ca48575268dcfcf2bce951805c865aae3af63 \
+  --feature-links experiments/boilerplate/stress/v5/goal_feature_links.json \
+  --feature-links-pin 76372e65a2490ac784dd4c964ff814419ae798286f366fca3e3a075f0dec808d \
+  experiments/boilerplate/stress/v5/goal_questions.json \
+  tests/cpp_migration/fixtures/spec_builder/dashboard.open.json
+```
+
 ### Shared miner return and closure
 
 The read-only return consumer matches the original gap, goal, obligations, environment and catalog, and independently recomputes direct bindings, readers and writers from the pinned provider table. For a proposal it checks the main selection, provider, contract, source and qualification evidence. The returned proposal is eligible for verification. The ordinary builder and external behavioral verifier establish the separate closure result. Main consumed the three actual miner returns. Two remain open. The byte-length qualification gap closed under six independent development fixtures, with a binary identical to the reference. [Consumer](../experiments/boilerplate/stress/v5/review_return.cpp) · [Return pins and closure](evidence/v5-h1/return.json)
