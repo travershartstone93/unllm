@@ -66,9 +66,9 @@ Json binding_record(const Package &parent, const Json &raw, const Json &contract
   const auto face = contract["interface"];
   const auto level = contract["qualification"]["level"];
   const auto header = std::string("headers/") + required_text(raw, "header");
-  check(raw["brick"].text() == "x09" && contract["provider_id"].text() == raw["brick"].text() &&
+  check(contract["provider_id"].text() == required_text(raw, "brick") &&
             contract["schema"].text() == "unllm.brick-contract/1" &&
-            contract["capability_id"].text() == id && level.text() == "ordinary-emission-tested" &&
+            contract["capability_id"].text() == raw["effect"].text(id) && level.text() == "ordinary-emission-tested" &&
             face["callable"].text() == raw["call"].text() &&
             face["structural_input"].text() == raw["from"].text() &&
             face["structural_output"].text() == raw["to"].text() &&
@@ -148,15 +148,17 @@ bool included(const Json &steps, const char *id) {
 }
 
 Json selected_plan(const fs::path &bundle, const fs::path &bin, const fs::path &work,
-                   const Json &selected, bool qualified_writer) {
+                   const Json &selected, bool only_selected,
+                   const std::string &format = "text/plain", const std::string &effect = "sort_lines") {
   check(fs::create_directory(work), "Use a fresh plan directory");
   save(work / "selected.json", canonical(selected));
-  const auto goal = Json::parse(R"({"outcome":"sort_lines","parameters":{},"uncovered":[]})");
+  const auto goal = object({{"outcome", Json::string(effect)}, {"parameters", Json::object()},
+                            {"uncovered", Json::array()}});
   // The three-binding trial passes every connector explicitly. The frozen
   // two-binding trial still supplies its writer through the legacy path.
-  const auto result = emit_requirements(bundle, bin, work, "text/plain", "text/plain", goal,
-                                        selected, "read_lines", "write_lines", false, !qualified_writer);
-  if (qualified_writer)
+  const auto result = emit_requirements(bundle, bin, work, format, format, goal,
+                                        selected, "read_lines", "write_lines", false, !only_selected);
+  if (only_selected)
     check(canonical(Json::parse(read_file(work / "contracts.json"))["providers"]) == canonical(selected),
           "Planner received a connector outside the qualified projection");
   const auto plans = result["providers"];
@@ -210,6 +212,125 @@ void check_writer(const fs::path &program, const fs::path &bin, const fs::path &
                                                 {"destination_is_directory", Json::boolean(directory)},
                                                 {"result_sha256", Json::string(file_pin(directory ? output / "member" : output))}})) + "\n");
 }
+
+void reversal_trial(const fs::path &corpus, const fs::path &work, const Json &fixture,
+                    const std::string &fixture_pin) {
+  const auto parent = open_package(corpus, fixture["catalog"]);
+  const auto detached = open_package(corpus, fixture["nested_stage"]);
+  const auto parent_pin = required_text(fixture["catalog"], "sha256");
+  verify_bundle(parent.root, parent_pin);
+  check(parent.manifest["schema"].text() == "unllm.staged-acquisition/1", "Expected a regular catalog");
+  const auto active = corpus / "boilerplate/active";
+  const auto active_target = fs::read_symlink(active);
+  const auto active_pin = file_pin(active / "SHA256SUMS");
+  verify_qualification(detached, parent_pin, active_pin);
+  const auto rows = parent.json("bundle/providers/contracts.json")["providers"];
+  const auto flat_row = exact_row(rows, "id", "reverse_order"), nested_row = exact_row(rows, "id", "reverse_groups");
+  const auto flat = binding_record(parent, flat_row, exact_row(parent.json("contracts.json"), "provider_id", "x10"));
+  const auto nested = binding_record(parent, nested_row, detached.json("contract.json"));
+  const auto payload = detached.json("payload.json");
+  check(flat["key"]["component_id"].text() == "x10" && nested["key"]["component_id"].text() == "x10" &&
+            flat["effect"].text() == "reverse_order" && nested["effect"].text() == "reverse_order" &&
+            flat["call"].text() == nested["call"].text() && flat["header_sha256"].text() == nested["header_sha256"].text() &&
+            flat["logical_id"].text() != nested["logical_id"].text() &&
+            flat["contract_sha256"].text() != nested["contract_sha256"].text() &&
+            nested["contract_sha256"].text() == detached.pin("contract.json") &&
+            nested["logical_id"].text() == detached.manifest["binding_id"].text() &&
+            payload["schema"].text() == "unllm.staged-binding-qualifications/1" &&
+            payload["catalog_sha256"].text() == parent_pin && payload["contract_file"].text() == "contract.json" &&
+            payload["qualified_logical_id"].text() == nested["logical_id"].text() &&
+            payload["bindings"].size() == 1 && canonical(payload["bindings"].at(0)) == canonical(nested) &&
+            detached.json("tested-programs.json")["verdict"].text() == "passed" &&
+            parent.json("evidence/integration.json")["reverse_order"]["staged"]["result"].text() == "passed",
+        "Reversal qualifications are not bound to their exact port signatures");
+  const auto detached_db = detached.root / "bindings.sqlite";
+  PinnedDatabase proof(detached_db, detached.pin("bindings.sqlite"));
+  check(lookup(proof.get(), nested["key"], nested), "Detached nested binding is absent from its projection");
+  const auto index = work / "bindings.sqlite";
+  {
+    auto db = writable_copy(detached_db, index);
+    insert_binding(db.get(), flat);
+  }
+  const auto projection_pin = file_pin(index);
+  const auto bin = fs::canonical("/proc/self/exe").parent_path(), bundle = parent.root / "bundle";
+  const auto run_route = [&](sqlite3 *projection, const fs::path &dir, bool grouped) {
+    const auto reader = exact_row(rows, "id", grouped ? "read_nested_lists" : "read_lines");
+    const auto writer = exact_row(rows, "id", grouped ? "write_nested_lists" : "write_lines");
+    auto choices = Json::array();
+    choices.push(reader);
+    if (lookup(projection, flat["key"], flat)) choices.push(flat_row);
+    if (lookup(projection, nested["key"], nested)) choices.push(nested_row);
+    choices.push(writer);
+    return selected_plan(bundle, bin, dir, choices, true, grouped ? "application/json" : "text/plain", "reverse_order");
+  };
+  auto programs = Json::object();
+  PinnedDatabase both(index, projection_pin);
+  for (const bool grouped : {false, true}) {
+    const std::string name = grouped ? "nested" : "flat";
+    const auto dir = work / name;
+    const auto plan = run_route(both.get(), dir, grouped);
+    const auto steps = plan["plan"]["steps"];
+    check(plan["status"].text() == "complete" && plan["typed_gaps"].size() == 0 && steps.size() == 3 &&
+              steps.at(1)["provider"].text() == (grouped ? "reverse_groups" : "reverse_order") &&
+              steps.at(1)["from"].text() == (grouped ? "layers" : "strings") &&
+              steps.at(1)["to"].text() == (grouped ? "layers" : "strings"), "Wrong same-effect reversal specialization");
+    compile(bundle, dir, plan);
+    const auto program = dir / "program";
+    const auto probes = fixture[name];
+    check(probes.is_array() && probes.size() == (grouped ? 4 : 3), "Wrong reversal fixture count");
+    auto observations = Json::array();
+    for (std::size_t i = 0; i < probes.size(); ++i) {
+      const auto check_dir = dir / ("probe-" + std::to_string(i));
+      fs::create_directory(check_dir);
+      const auto probe = probes.at(i);
+      const auto input = grouped ? canonical(probe["input"]) : bytes(probe, "input_hex");
+      const auto expected = grouped ? canonical(probe["output"]) : bytes(probe, "output_hex");
+      const auto output = execute(program, check_dir, input);
+      check((grouped ? canonical(Json::parse(output)) : output) == expected,
+            "Reversal output changed: " + required_text(probe, "id"));
+      observations.push(object({{"id", probe["id"]}, {"output_sha256", Json::string(sha256(output))}}));
+    }
+    programs.set(name, object({{"steps", steps}, {"source_sha256", Json::string(file_pin(dir / "component.hpp"))},
+                               {"program_sha256", Json::string(file_pin(program))}, {"probes", observations}}));
+  }
+  auto removals = Json::object();
+  for (const bool remove_nested : {false, true}) {
+    const auto &removed = remove_nested ? nested : flat;
+    const auto &retained = remove_nested ? flat : nested;
+    const std::string name = remove_nested ? "nested" : "flat";
+    const auto db_path = work / ("without-" + name + ".sqlite");
+    {
+      auto db = writable_copy(index, db_path);
+      auto erase = prepare(db.get(), "DELETE FROM binding WHERE logical_id=?");
+      bind_text(erase, 1, required_text(removed, "logical_id"));
+      check(sqlite3_step(erase.get()) == SQLITE_DONE && sqlite3_changes(db.get()) == 1, "Exact reversal removal failed");
+    }
+    PinnedDatabase reduced(db_path, file_pin(db_path));
+    check(!lookup(reduced.get(), removed["key"], removed) && lookup(reduced.get(), retained["key"], retained),
+          "Removing one reversal affected its same-effect sibling");
+    const auto blocked = run_route(reduced.get(), work / ("without-" + name + "-target"), remove_nested);
+    const auto sibling = run_route(reduced.get(), work / ("without-" + name + "-sibling"), !remove_nested);
+    check(blocked["status"].text() != "complete" && sibling["status"].text() == "complete" &&
+              canonical(sibling["plan"]["steps"]) == canonical(programs[remove_nested ? "flat" : "nested"]["steps"]) &&
+              sha256(required_text(sibling, "source")) == programs[remove_nested ? "flat" : "nested"]["source_sha256"].text(),
+          "Removal failed to isolate the requested specialization");
+    removals.set(name, object({{"blocked_status", blocked["status"]}, {"blocked_gaps", blocked["typed_gaps"]},
+                               {"blocked_steps", blocked["plan"]["steps"]},
+                               {"sibling_steps", sibling["plan"]["steps"]}, {"sqlite_sha256", Json::string(file_pin(db_path))}}));
+  }
+  check(fs::read_symlink(active) == active_target && file_pin(active / "SHA256SUMS") == active_pin,
+        "Production catalog changed during reversal admission");
+  const auto receipt = object({{"schema", Json::string("unllm.private-reversal-admission/1")},
+                               {"fixture_sha256", Json::string(fixture_pin)}, {"parent_sha256", Json::string(parent_pin)},
+                               {"nested_stage_sha256", fixture["nested_stage"]["sha256"]}, {"active_sha256", Json::string(active_pin)},
+                               {"projection_sha256", Json::string(projection_pin)}, {"flat", flat}, {"nested", nested},
+                               {"programs", programs}, {"removals", removals}, {"production_activation", Json::boolean(false)}});
+  save(work / "receipt.json", canonical(receipt) + "\n");
+  flush_job_path(work / "receipt.json");
+  flush_job_path(work, true);
+  for (const auto *name : {"flat", "nested"})
+    check(fs::remove(work / name / "program"), "Disposable reversal program was not released");
+}
 } // namespace
 
 int main(int argc, char **argv) try {
@@ -221,6 +342,12 @@ int main(int argc, char **argv) try {
         "Use a fresh trial directory on the corpus volume");
   const auto fixture_bytes = read_file(argv[2], 65536);
   const auto fixture = Json::parse(fixture_bytes);
+  if (fixture["schema"].text() == "unllm.binding-reversal-cases/1") {
+    check(!qualified_writer, "The reversal trial has its own connectors");
+    reversal_trial(corpus, work, fixture, sha256(fixture_bytes));
+    std::cout << "Two same-effect x10 bindings routed to distinct ports\n";
+    return 0;
+  }
   check(fixture["schema"].text() == "unllm.binding-admission-cases/1", "Wrong admission fixture");
   const auto parent = open_package(corpus, fixture["catalog"]);
   const auto detached = open_package(corpus, fixture["reader_stage"]);

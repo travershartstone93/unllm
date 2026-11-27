@@ -1,0 +1,22 @@
+{
+  "schema": "unllm.binding-projection-cases/1",
+  "admission_run": "experiments/v5-x10-reversal-evidence-s1LgZW7S-checked",
+  "admission_receipt_sha256": "8a1166cbb546ff906f1158b4d1459e4ae6e60cda74344f1dcc2e046f2e6f05f4",
+  "inputs": {
+    "both": "711f833abeccd8d02ed5fdffabce525e8897fdb8bcc36f0b2cf194c88e471329",
+    "without_flat": "3f77b47843fb26e340e6b568c45f288429492113ce2e69124c46048041d1ccf2",
+    "without_nested": "35e3a653bf31446d1d3dafc7de66d6bb91ee61e6d14f7c02b5ab35b2af62fc8a"
+  },
+  "tools": {
+    "tantivy_index": "2aa7bddfaabc8a5a26740f808b62d30eaa2d65784f26d794e26b5ea39679380a",
+    "tantivy_search": "4ff7b707889ab46f8be9f1972e18d24dce3cf924fd3e67cad0045dbc2b98dce5",
+    "souffle_launcher": "43a52ebcd2b53134455156794816dcb52b69a0405ed2abc1212a92a2b0b66d57",
+    "souffle": "e8e4d8bff0b8377d2d42ae30886121a61061ec0c8bb948f1f5129e09aecfa9a1"
+  },
+  "queries": {
+    "groups": ["reverse_groups"],
+    "collection": ["reverse_order"],
+    "reverse": ["reverse_groups", "reverse_order"],
+    "unmatchedword": []
+  }
+}

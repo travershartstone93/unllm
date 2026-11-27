@@ -171,6 +171,14 @@
       "sha256": "4bb98730d691788f4a2dd87e441c0dc91c2a44fecb5aadb3ee6dd8be6deabdd0"
     },
     {
+      "id": "t8-x10-same-effect",
+      "kind": "development",
+      "path": "docs/evidence/v5-harness/t8-x10-same-effect.json",
+      "store": "repo",
+      "check": "Distinct typed reversal routes for two qualified bindings with the same component and effect",
+      "sha256": "5d9faa972e7413c96e741874fb1c0fa2b5270d868c067ac3791ed97634f62b1f"
+    },
+    {
       "id": "planning",
       "kind": "development",
       "path": "docs/evidence/v5-h2/fixed-sequences.json",
@@ -585,10 +593,11 @@
             "t8-batch",
             "t8-x09-binding-admission",
             "t8-x09-projection-parity",
-            "t8-x09-qualified-writer"
+            "t8-x09-qualified-writer",
+            "t8-x10-same-effect"
           ],
-          "assessment": "T8 verified recovery and incremental projection parity on scoped stages. Three x09 bindings agreed across SQLite, Tantivy and Soufflé and built one verified file program with exact removal controls.",
-          "next": "Verify same-effect reversal bindings with distinct ports on x10. Continue retained and archival enrichment before candidate review."
+          "assessment": "The private x09 and x10 trials verified binding identity through SQLite, Tantivy, Soufflé and ordinary build. The x10 pair retains separate ports under one effect. These previously qualified cases establish scoped backfill evidence.",
+          "next": "Freeze matched ordinary-intake controls for the miner's registry-driven batch. Measure unseen eligible members, explicit rejects and pending dispositions, setup and review cost before claiming scale."
         },
         {
           "id": "H1b.activation",
@@ -602,7 +611,7 @@
             "t8-b63-catalog-replay"
           ],
           "assessment": "The private trials preserved H010 and in-flight checksum assembly through rollback. Seven B63 cases matched across the two generations. The candidate remains isolated.",
-          "next": "Extend the private binding-level projection to same-effect bindings, then complete enrichment and protected checks for an eligible production candidate."
+          "next": "Evaluate verified registry-driven batch output through ordinary intake, then complete enrichment and protected checks for an eligible production candidate."
         }
       ]
     },

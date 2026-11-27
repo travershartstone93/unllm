@@ -1,0 +1,22 @@
+{
+  "schema": "unllm.binding-reversal-cases/1",
+  "catalog": {
+    "path": "experiments/brick-miner/v5-queue-XXH5XMi9/stage/package",
+    "sha256": "d15aee96917ff440f58f76270e3ca48575268dcfcf2bce951805c865aae3af63"
+  },
+  "nested_stage": {
+    "path": "experiments/brick-miner/v5-reverse-groups-XXCgWJOr/stage",
+    "sha256": "d2f6963f3a6d34618eb8e00ffb5b7f17e62449f6a0f8ae77cbb1cf59ae6a2144"
+  },
+  "flat": [
+    {"id":"empty","input_hex":"","output_hex":""},
+    {"id":"empty-and-duplicate","input_hex":"7a0a0a620a7a0a","output_hex":"7a0a620a0a7a0a"},
+    {"id":"bytes-and-tail","input_hex":"6100620aff0a7a","output_hex":"7a0aff0a6100620a"}
+  ],
+  "nested": [
+    {"id":"empty","input":[],"output":[]},
+    {"id":"outer-only","input":[["a","b"],[],["c","d"]],"output":[["c","d"],[],["a","b"]]},
+    {"id":"records-and-empty-groups","input":[["a\u0000b","é","é"],["x",""],[],["tail","first"]],"output":[["tail","first"],[],["x",""],["a\u0000b","é","é"]]},
+    {"id":"singleton-group","input":[["left","right"]],"output":[["left","right"]]}
+  ]
+}

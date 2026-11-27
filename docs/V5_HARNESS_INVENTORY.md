@@ -459,4 +459,20 @@ The compiler produced the same source and executable as the earlier run with a l
 
 The three exact contracts agreed across all projections. A component-keyed join produced six false port pairings. Both readers rejected a rebuilt projection that assigned the sorter contract to the writer. A stale writer manifest and a qualification from a different reviewed parent were refused before planning. The repeated three-binding receipts and the earlier two-binding and queue-recovery receipts matched byte for byte. All 15 targeted CTests passed. The production catalog kept its pin. [Pinned writer evidence](evidence/v5-harness/t8-x09-qualified-writer.json)
 
-Next, test the x10 reversal bindings. They share both a component and an effect, with different input and output ports for strings and nested groups.
+### T8 same-effect reversal bindings on component x10
+
+The regular flat reversal and detached nested reversal share x10, the `reverse_order` effect and the C++ callable. Their raw binding IDs, typed ports and contract digests differ. The private catalog admits both together. The ordinary planner receives both along with the pinned file connectors for the requested format.
+
+```sh
+cmake --build build --target v5-binding-admission-trial v5-binding-projection-trial
+build/native/v5-binding-admission-trial "$CORPUS_MOUNT" \
+  experiments/boilerplate/stress/v5/binding_reversal_cases.json "$NEW_RUN_DIRECTORY"
+build/native/v5-binding-projection-trial "$CORPUS_MOUNT" \
+  experiments/boilerplate/stress/v5/binding_reversal_projection_cases.json "$NEW_PROJECTION_DIRECTORY"
+```
+
+The text program selected `reverse_order` on strings and passed three byte fixtures. The JSON program selected `reverse_groups` on layers and passed four fixtures, including a reversal that preserves the order within groups and strings containing NUL. Removing either binding left its sibling queryable and reproduced the sibling's emitted source. The affected route returned a partial plan with two type gaps and produced no executable.
+
+SQLite and Tantivy preserved both full identities. Soufflé resolved the shared effect by the exact input and output ports. Each engine kept only the correct sibling after removal, and the consumers refused a borrowed contract digest. Both trial receipts and the earlier three-binding x09 receipts reproduced byte for byte. All 15 targeted tests passed. [Pinned reversal evidence](evidence/v5-harness/t8-x10-same-effect.json)
+
+These previously qualified bindings contribute backfill and compatibility evidence. The registry-driven batch evaluation will exercise unseen eligible members through one implementation and record explicit rejects, pending results, setup and review cost. Next, freeze the ordinary-intake comparison using the staged controls before evaluating the miner's batch.

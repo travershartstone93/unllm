@@ -43,7 +43,7 @@ Json identity(const Json &record) {
 Rows read_sqlite(const fs::path &path, const std::string &expected_pin, const Rows &expected) {
   PinnedDatabase db(path, expected_pin);
   auto query = prepare(db.get(), "SELECT logical_id,component_id,binding_id,inport,outport,"
-                                 "binding_sha256,contract_sha256,qualification FROM binding ORDER BY binding_id");
+                                 "binding_sha256,contract_sha256,qualification,effect FROM binding ORDER BY binding_id");
   constexpr std::array keys{"logical_id", "component_id", "binding_id", "from", "to", "binding_sha256", "contract_sha256"};
   Rows actual;
   int rc;
@@ -51,7 +51,10 @@ Rows read_sqlite(const fs::path &path, const std::string &expected_pin, const Ro
     auto row = Json::object();
     for (std::size_t column = 0; column < keys.size(); ++column)
       row.set(keys[column], Json::string(cell(query.get(), column)));
-    check(actual.size() < expected.size() && canonical(row) == canonical(expected.at(actual.size())) &&
+    check(actual.size() < expected.size(), "SQLite projection contains extra binding rows");
+    if (expected.at(actual.size()).contains("effect"))
+      row.set("effect", Json::string(cell(query.get(), keys.size() + 1)));
+    check(canonical(row) == canonical(expected.at(actual.size())) &&
               cell(query.get(), keys.size()) == "ordinary-emission-tested",
           "SQLite input differs from the reviewed binding identities");
     actual.push_back(row);
@@ -61,7 +64,9 @@ Rows read_sqlite(const fs::path &path, const std::string &expected_pin, const Ro
 }
 
 std::string target(const Json &row, const std::string &contract) {
-  return "unllm:binding:" + row["logical_id"].text() + "/" + row["binding_sha256"].text() + "/" + contract;
+  auto result = "unllm:binding:" + row["logical_id"].text() + "/" + row["binding_sha256"].text() + "/" + contract;
+  if (row.contains("effect")) result += "/" + required_text(row, "effect");
+  return result;
 }
 
 void commands(sqlite3 *db, const char *sql) {
@@ -177,8 +182,9 @@ Json array(const Lines &lines) {
 
 Json deduce(const fs::path &work, const Rows &rows, const ContractSwap &swap) {
   check(fs::create_directory(work), "Use a fresh Soufflé directory");
-  std::string binding, ports, qualification;
-  Lines expected, compatible, correct_ports;
+  const bool named_effect = !rows.empty() && rows.front().contains("effect");
+  std::string binding, ports, qualification, effects;
+  Lines expected, compatible, correct_ports, expected_effects;
   for (const auto &row : rows) {
     binding += line(row, {"logical_id", "component_id", "binding_id"}) + "\n";
     ports += line(row, {"logical_id", "from", "to"}) + "\n";
@@ -186,6 +192,10 @@ Json deduce(const fs::path &work, const Rows &rows, const ContractSwap &swap) {
     qualification += line(row, {"logical_id", "binding_sha256"}) + "\t" + contract + "\tordinary-emission-tested\n";
     expected.insert(line(row, {"logical_id", "component_id", "binding_id", "from", "to", "binding_sha256", "contract_sha256"}));
     correct_ports.insert(line(row, {"binding_id", "from", "to"}));
+    if (named_effect) {
+      effects += line(row, {"logical_id", "effect"}) + "\n";
+      expected_effects.insert(line(row, {"effect", "from", "to", "logical_id", "binding_sha256", "contract_sha256"}));
+    }
     for (const auto &other : rows)
       if (row["component_id"].text() == other["component_id"].text())
         compatible.insert(row["binding_id"].text() + "\t" + line(other, {"from", "to"}));
@@ -193,7 +203,12 @@ Json deduce(const fs::path &work, const Rows &rows, const ContractSwap &swap) {
   save(work / "Binding.facts", binding);
   save(work / "Ports.facts", ports);
   save(work / "Qualification.facts", qualification);
-  run({source / ".deps/bin/souffle", "-F", work, "-D", work, fixtures / "binding_projection_rules.dl"});
+  if (named_effect) {
+    save(work / "NamedEffect.facts", effects);
+    save(work / "EffectRequest.facts", "reverse_order\tstrings\tstrings\nreverse_order\tlayers\tlayers\n");
+  }
+  const auto rules = named_effect ? "binding_effect_projection_rules.dl" : "binding_projection_rules.dl";
+  run({source / ".deps/bin/souffle", "-F", work, "-D", work, fixtures / rules});
   const auto exact = read_relation(work / "Qualified.csv");
   check(exact == expected, "Soufflé binding identity differs from SQLite");
   const auto legacy = read_relation(work / "ComponentJoin.csv");
@@ -201,7 +216,13 @@ Json deduce(const fs::path &work, const Rows &rows, const ContractSwap &swap) {
   Lines false_routes;
   std::set_difference(legacy.begin(), legacy.end(), correct_ports.begin(), correct_ports.end(),
                       std::inserter(false_routes, false_routes.end()));
-  return object({{"qualified", array(exact)}, {"legacy_false_routes", array(false_routes)}});
+  auto report = object({{"qualified", array(exact)}, {"legacy_false_routes", array(false_routes)}});
+  if (named_effect) {
+    const auto resolved = read_relation(work / "ResolvedEffect.csv");
+    check(resolved == expected_effects, "Soufflé same-effect routing differs from the SQLite port signatures");
+    report.set("resolved_effect", array(resolved));
+  }
+  return report;
 }
 
 void refuse(const std::function<void()> &attempt, const std::string &diagnostic) {
@@ -231,26 +252,36 @@ int main(int argc, char **argv) try {
   check(prior.parent_path() == corpus / "experiments", "Admission receipt is outside the corpus archive");
   const auto proof_pin = required_text(fixture, "admission_receipt_sha256");
   const auto proof = pinned_json(prior / "receipt.json", proof_pin);
-  check(proof["schema"].text() == "unllm.private-binding-admission/1" &&
+  const bool reversal = proof["schema"].text() == "unllm.private-reversal-admission/1";
+  check((reversal || proof["schema"].text() == "unllm.private-binding-admission/1") &&
             proof["projection_sha256"].text() == fixture["inputs"]["both"].text(), "Unbound admission proof");
-  const auto admission = Json::parse(read_file(fixtures / "binding_admission_cases.json"));
+  const auto admission = Json::parse(read_file(fixtures / (reversal ? "binding_reversal_cases.json" : "binding_admission_cases.json")));
+  const char *detached_name = reversal ? "reverse_groups" : "read_lines";
+  const char *regular_name = reversal ? "reverse_order" : "sort_lines";
+  const auto detached_record = proof[reversal ? "nested" : "reader"], regular_record = proof[reversal ? "flat" : "sorter"];
   const auto catalog = corpus / required_text(admission["catalog"], "path");
-  const auto reader_stage = corpus / required_text(admission["reader_stage"], "path");
+  const auto reader_stage = corpus / required_text(admission[reversal ? "nested_stage" : "reader_stage"], "path");
   const auto parent = pinned_json(catalog / "manifest.json", required_text(proof, "parent_sha256")),
-             detached = pinned_json(reader_stage / "manifest.json", required_text(proof, "reader_stage_sha256"));
+             detached = pinned_json(reader_stage / "manifest.json", required_text(proof, reversal ? "nested_stage_sha256" : "reader_stage_sha256"));
   const auto reader = pinned_json(reader_stage / "contract.json", required_text(detached["files"], "contract.json"));
   const auto contracts = pinned_json(catalog / "contracts.json", required_text(parent["files"], "contracts.json"));
   Json sorter;
   for (const auto &contract : contracts.items())
-    if (contract["provider_id"].text() == "x09" && contract["capability_id"].text() == "sort_lines")
+    if (contract["provider_id"].text() == regular_record["key"]["component_id"].text() && contract["capability_id"].text() == regular_name)
       sorter = contract;
-  check(record_hash(reader) == proof["reader"]["contract_sha256"].text() &&
-            record_hash(sorter) == proof["sorter"]["contract_sha256"].text(), "Search text came from a different contract");
-  auto descriptions = object({{"read_lines", reader["description"]}, {"sort_lines", sorter["description"]}});
+  check(record_hash(reader) == detached_record["contract_sha256"].text() &&
+            record_hash(sorter) == regular_record["contract_sha256"].text(), "Search text came from a different contract");
+  auto descriptions = object({{detached_name, reader["description"]}, {regular_name, sorter["description"]}});
   const std::string shard_name = "packs/brickcontracts/shard-000.sqlite";
   const auto template_db = catalog / shard_name;
   check(pin(template_db) == required_text(parent["files"], shard_name), "Search shard template pin changed");
-  const auto reader_id = identity(proof["reader"]), sorter_id = identity(proof["sorter"]);
+  auto reader_id = identity(detached_record), sorter_id = identity(regular_record);
+  if (reversal) {
+    reader_id.set("effect", detached_record["effect"]);
+    sorter_id.set("effect", regular_record["effect"]);
+    check(reader_id["effect"].text() == "reverse_order" && sorter_id["effect"].text() == "reverse_order",
+          "Expected two bindings of the reversal effect");
+  }
   const bool with_writer = proof["writer"].is_object();
   Rows expected{reader_id, sorter_id};
   if (with_writer) {
@@ -270,7 +301,11 @@ int main(int argc, char **argv) try {
   const auto queries = fixture["queries"];
   check(queries.is_object() && queries.size() == (with_writer ? 5 : 4), "Wrong frozen search-query set");
 
-  const std::vector<std::tuple<std::string, std::string, std::string>> trials{
+  const std::vector<std::tuple<std::string, std::string, std::string>> trials = reversal
+      ? std::vector<std::tuple<std::string, std::string, std::string>>{
+          {"both", "bindings.sqlite", ""}, {"without_flat", "without-flat.sqlite", "reverse_order"},
+          {"without_nested", "without-nested.sqlite", "reverse_groups"}}
+      : std::vector<std::tuple<std::string, std::string, std::string>>{
       {"both", "bindings.sqlite", ""}, {"without_reader", "without-read_lines.sqlite", "read_lines"},
       {"without_sorter", "without-sort_lines.sqlite", "sort_lines"},
       {"without_writer", "without-write_lines.sqlite", "write_lines"}};
@@ -298,7 +333,7 @@ int main(int argc, char **argv) try {
 
   const auto wrong = work / "swapped";
   check(fs::create_directory(wrong), "Cannot create control output");
-  const ContractSwap swap{with_writer ? "write_lines" : "read_lines", required_text(sorter_id, "contract_sha256")};
+  const ContractSwap swap{with_writer ? "write_lines" : detached_name, required_text(sorter_id, "contract_sha256")};
   make_pack(wrong / "pack", template_db, expected, descriptions, swap);
   const auto wrong_shard = pin(wrong / "pack/shard-000.sqlite");
   check(wrong_shard != arms["both"]["lexical_shard_sha256"].text(), "Search mutation did not change shard bytes");
@@ -319,6 +354,10 @@ int main(int argc, char **argv) try {
                               {"active_sha256", Json::string(active_pin)},
                               {"production_activation", Json::boolean(false)}});
   if (with_writer) result.set("swapped_binding", Json::string(swap.binding));
+  if (reversal) {
+    result.set("effect_rules_sha256", Json::string(pin(fixtures / "binding_effect_projection_rules.dl")));
+    result.set("swapped_binding", Json::string(swap.binding));
+  }
   save(work / "receipt.json", canonical(result) + "\n");
   flush_job_path(work / "receipt.json");
   flush_job_path(work, true);

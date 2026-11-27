@@ -1,0 +1,9 @@
+#include "binding_projection_rules.dl"
+
+.decl NamedEffect(id:symbol, effect:symbol)
+.input NamedEffect
+.decl EffectRequest(effect:symbol, inport:symbol, outport:symbol)
+.input EffectRequest
+.decl ResolvedEffect(effect:symbol, inport:symbol, outport:symbol, id:symbol, raw:symbol, contract:symbol)
+ResolvedEffect(e,i,o,b,r,h) :- EffectRequest(e,i,o), Qualified(b,_,_,i,o,r,h), NamedEffect(b,e).
+.output ResolvedEffect

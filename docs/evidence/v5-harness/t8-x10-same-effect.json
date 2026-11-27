@@ -1,0 +1,328 @@
+{
+  "admission": {
+    "active_sha256": "e4564e3079f0b32b3379a411b170ce9af61ec80ab7938b6a974e724abd538328",
+    "fixture_sha256": "d7eaf5589e4ce51ef6e05c0a0126fc3725e8a7152e6be5fc145f31b235b734b5",
+    "flat": {
+      "binding_sha256": "da37843c5e0bc317e3000637d5e6dbda956a2609389dc8e1759db582dcbfbf32",
+      "call": "bricks::reversed",
+      "contract_sha256": "8d299074b05d6fcd6b1b1d32e75db06b337879d2c8b39de610c413920c58973d",
+      "effect": "reverse_order",
+      "header": "text_ops.hpp",
+      "header_sha256": "aa4f5de8ed2779d6ec3592f3178fe0a6a4926fc0c455f03c32436a547bcc5ccc",
+      "key": {
+        "binding_id": "reverse_order",
+        "component_id": "x10",
+        "from": "strings",
+        "to": "strings"
+      },
+      "logical_id": "6bbb85ea90ecc0fdd73ad9da6fb7ddd0dd551388be109bb16ebf5c5498f6586e",
+      "qualification": "ordinary-emission-tested"
+    },
+    "nested": {
+      "binding_sha256": "640feeb5fe78352f7ce5c8bf08aa159f33d81cb4b5016004f8e1cbfd8ff51cc8",
+      "call": "bricks::reversed",
+      "contract_sha256": "55740eb2bfbde16fc5fa4372545360777067847b3fc9da89d9309065f53f61b1",
+      "effect": "reverse_order",
+      "header": "text_ops.hpp",
+      "header_sha256": "aa4f5de8ed2779d6ec3592f3178fe0a6a4926fc0c455f03c32436a547bcc5ccc",
+      "key": {
+        "binding_id": "reverse_groups",
+        "component_id": "x10",
+        "from": "layers",
+        "to": "layers"
+      },
+      "logical_id": "6e00c6f2e697609a01ba1991a645335233a9f78cf56b82d7d6dceaa116258428",
+      "qualification": "ordinary-emission-tested"
+    },
+    "nested_stage_sha256": "d2f6963f3a6d34618eb8e00ffb5b7f17e62449f6a0f8ae77cbb1cf59ae6a2144",
+    "parent_sha256": "d15aee96917ff440f58f76270e3ca48575268dcfcf2bce951805c865aae3af63",
+    "production_activation": false,
+    "programs": {
+      "flat": {
+        "probes": [
+          {
+            "id": "empty",
+            "output_sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+          },
+          {
+            "id": "empty-and-duplicate",
+            "output_sha256": "2063378b472f8f0ee53241486913d96c283b1ead3bf15e1326848c33b8ba0992"
+          },
+          {
+            "id": "bytes-and-tail",
+            "output_sha256": "95565740660bc8dd159327b4a5ff5ad59eff5953c0ae9670f468e9a38bfecdf7"
+          }
+        ],
+        "program_sha256": "9cbc46416e141e1b445eb244667fd0e0fffb3b3068f0c459192773ed758b0257",
+        "source_sha256": "188c3589a4576927f4f85fa4edc08d595c97a786aade84f438fc180371ff5ee6",
+        "steps": [
+          {
+            "from": "in:text/plain",
+            "provider": "read_lines",
+            "to": "strings"
+          },
+          {
+            "from": "strings",
+            "provider": "reverse_order",
+            "to": "strings"
+          },
+          {
+            "from": "strings",
+            "provider": "write_lines",
+            "to": "out:text/plain"
+          }
+        ]
+      },
+      "nested": {
+        "probes": [
+          {
+            "id": "empty",
+            "output_sha256": "4f53cda18c2baa0c0354bb5f9a3ecbe5ed12ab4d8e11ba873c2f11161202b945"
+          },
+          {
+            "id": "outer-only",
+            "output_sha256": "52e763254f434b4739a8faf5fbd13b6987521e77b606a1c5c67c49a541ba5ca5"
+          },
+          {
+            "id": "records-and-empty-groups",
+            "output_sha256": "a73e9d310743f2d2237963de569880fc380577ccee9c06cc2c0c1cb88aab40c3"
+          },
+          {
+            "id": "singleton-group",
+            "output_sha256": "fa6e4d4925b169e724000f0b5d94bbae8eddb2d0ac80cfc0a89f913e69cbb241"
+          }
+        ],
+        "program_sha256": "47a66992caad0106e3295d3c84113041cab550d3ebfe0e631102961b7672ec7c",
+        "source_sha256": "9f3b1a9603e0fef05ec2b24e0baaded3ee1bada4f442626ad8284018f39ae671",
+        "steps": [
+          {
+            "from": "in:application/json",
+            "provider": "read_nested_lists",
+            "to": "layers"
+          },
+          {
+            "from": "layers",
+            "provider": "reverse_groups",
+            "to": "layers"
+          },
+          {
+            "from": "layers",
+            "provider": "write_nested_lists",
+            "to": "out:application/json"
+          }
+        ]
+      }
+    },
+    "projection_sha256": "711f833abeccd8d02ed5fdffabce525e8897fdb8bcc36f0b2cf194c88e471329",
+    "removals": {
+      "flat": {
+        "blocked_gaps": [
+          {
+            "from": "in:text/plain",
+            "name": "gap_0_0",
+            "signature": "inline brick_data::Layers gap_0_0(const char* input_path)",
+            "to": "layers"
+          },
+          {
+            "from": "layers",
+            "name": "gap_0_2",
+            "signature": "inline void gap_0_2(const brick_data::Layers& value, const char* output_path)",
+            "to": "out:text/plain"
+          }
+        ],
+        "blocked_status": "partial",
+        "blocked_steps": [
+          {
+            "from": "in:text/plain",
+            "to": "layers"
+          },
+          {
+            "from": "layers",
+            "provider": "reverse_groups",
+            "to": "layers"
+          },
+          {
+            "from": "layers",
+            "to": "out:text/plain"
+          }
+        ],
+        "sibling_steps": [
+          {
+            "from": "in:application/json",
+            "provider": "read_nested_lists",
+            "to": "layers"
+          },
+          {
+            "from": "layers",
+            "provider": "reverse_groups",
+            "to": "layers"
+          },
+          {
+            "from": "layers",
+            "provider": "write_nested_lists",
+            "to": "out:application/json"
+          }
+        ],
+        "sqlite_sha256": "3f77b47843fb26e340e6b568c45f288429492113ce2e69124c46048041d1ccf2"
+      },
+      "nested": {
+        "blocked_gaps": [
+          {
+            "from": "in:application/json",
+            "name": "gap_0_0",
+            "signature": "inline std::vector<std::string> gap_0_0(const char* input_path)",
+            "to": "strings"
+          },
+          {
+            "from": "strings",
+            "name": "gap_0_2",
+            "signature": "inline void gap_0_2(const std::vector<std::string>& value, const char* output_path)",
+            "to": "out:application/json"
+          }
+        ],
+        "blocked_status": "partial",
+        "blocked_steps": [
+          {
+            "from": "in:application/json",
+            "to": "strings"
+          },
+          {
+            "from": "strings",
+            "provider": "reverse_order",
+            "to": "strings"
+          },
+          {
+            "from": "strings",
+            "to": "out:application/json"
+          }
+        ],
+        "sibling_steps": [
+          {
+            "from": "in:text/plain",
+            "provider": "read_lines",
+            "to": "strings"
+          },
+          {
+            "from": "strings",
+            "provider": "reverse_order",
+            "to": "strings"
+          },
+          {
+            "from": "strings",
+            "provider": "write_lines",
+            "to": "out:text/plain"
+          }
+        ],
+        "sqlite_sha256": "35e3a653bf31446d1d3dafc7de66d6bb91ee61e6d14f7c02b5ab35b2af62fc8a"
+      }
+    },
+    "schema": "unllm.private-reversal-admission/1"
+  },
+  "artifact_directory_relative_to_corpus": "experiments/v5-x10-reversal-evidence-s1LgZW7S",
+  "byte_and_json_fixtures_passed": 7,
+  "disposable_programs_released": 4,
+  "evidence_manifest_sha256": "0e0955dfef58c0db59d9efffdf2b5ce1483e3927468a7d0d7666f72a93a62c4b",
+  "projection": {
+    "admission_sha256": "8a1166cbb546ff906f1158b4d1459e4ae6e60cda74344f1dcc2e046f2e6f05f4",
+    "effect_rules_sha256": "4b7ad9d9025d45bc47473b84b5135ec826d7f105bb2aef00359b887960c66ea7",
+    "fixture_sha256": "5965136ff3f489dde1774502c9b10e5d81b615f220cf1fb101ea096f4e4ce0b0",
+    "observations": {
+      "both": {
+        "effect_matches": [
+          "reverse_order\tlayers\tlayers\t6e00c6f2e697609a01ba1991a645335233a9f78cf56b82d7d6dceaa116258428\t640feeb5fe78352f7ce5c8bf08aa159f33d81cb4b5016004f8e1cbfd8ff51cc8\t55740eb2bfbde16fc5fa4372545360777067847b3fc9da89d9309065f53f61b1",
+          "reverse_order\tstrings\tstrings\t6bbb85ea90ecc0fdd73ad9da6fb7ddd0dd551388be109bb16ebf5c5498f6586e\tda37843c5e0bc317e3000637d5e6dbda956a2609389dc8e1759db582dcbfbf32\t8d299074b05d6fcd6b1b1d32e75db06b337879d2c8b39de610c413920c58973d"
+        ],
+        "legacy_false_routes": [
+          "reverse_groups\tstrings\tstrings",
+          "reverse_order\tlayers\tlayers"
+        ],
+        "tantivy": {
+          "collection": [
+            "reverse_order"
+          ],
+          "groups": [
+            "reverse_groups"
+          ],
+          "reverse": [
+            "reverse_groups",
+            "reverse_order"
+          ],
+          "unmatchedword": []
+        }
+      },
+      "without_flat": {
+        "effect_matches": [
+          "reverse_order\tlayers\tlayers\t6e00c6f2e697609a01ba1991a645335233a9f78cf56b82d7d6dceaa116258428\t640feeb5fe78352f7ce5c8bf08aa159f33d81cb4b5016004f8e1cbfd8ff51cc8\t55740eb2bfbde16fc5fa4372545360777067847b3fc9da89d9309065f53f61b1"
+        ],
+        "legacy_false_routes": [],
+        "tantivy": {
+          "collection": [],
+          "groups": [
+            "reverse_groups"
+          ],
+          "reverse": [
+            "reverse_groups"
+          ],
+          "unmatchedword": []
+        }
+      },
+      "without_nested": {
+        "effect_matches": [
+          "reverse_order\tstrings\tstrings\t6bbb85ea90ecc0fdd73ad9da6fb7ddd0dd551388be109bb16ebf5c5498f6586e\tda37843c5e0bc317e3000637d5e6dbda956a2609389dc8e1759db582dcbfbf32\t8d299074b05d6fcd6b1b1d32e75db06b337879d2c8b39de610c413920c58973d"
+        ],
+        "legacy_false_routes": [],
+        "tantivy": {
+          "collection": [
+            "reverse_order"
+          ],
+          "groups": [],
+          "reverse": [
+            "reverse_order"
+          ],
+          "unmatchedword": []
+        }
+      }
+    },
+    "swap_refused_by_souffle_consumer": true,
+    "swap_refused_by_tantivy_consumer": true,
+    "swapped_binding": "reverse_groups"
+  },
+  "regressions": {
+    "prior_x09_admission_receipt_byte_identical": true,
+    "prior_x09_projection_receipt_byte_identical": true,
+    "targeted_ctest": {
+      "passed": 15,
+      "total": 15
+    }
+  },
+  "repeated_receipts_byte_identical": true,
+  "runner_sha256": {
+    "admission": "f99f59efd917d92df19466e25883ef364771ce6d01cadbe7e842169b25ce8934",
+    "projection": "d72686c79d83074d248ca3fb88c49297a847643d0044d3178181443f8bd27510"
+  },
+  "scope": "Private projection and ordinary replay for two previously qualified x10 reversal bindings. Backfill and compatibility evidence.",
+  "sqlite_readback": [
+    {
+      "binding_id": "reverse_groups",
+      "binding_sha256": "640feeb5fe78352f7ce5c8bf08aa159f33d81cb4b5016004f8e1cbfd8ff51cc8",
+      "component_id": "x10",
+      "contract_sha256": "55740eb2bfbde16fc5fa4372545360777067847b3fc9da89d9309065f53f61b1",
+      "effect": "reverse_order",
+      "inport": "layers",
+      "logical_id": "6e00c6f2e697609a01ba1991a645335233a9f78cf56b82d7d6dceaa116258428",
+      "outport": "layers"
+    },
+    {
+      "binding_id": "reverse_order",
+      "binding_sha256": "da37843c5e0bc317e3000637d5e6dbda956a2609389dc8e1759db582dcbfbf32",
+      "component_id": "x10",
+      "contract_sha256": "8d299074b05d6fcd6b1b1d32e75db06b337879d2c8b39de610c413920c58973d",
+      "effect": "reverse_order",
+      "inport": "strings",
+      "logical_id": "6bbb85ea90ecc0fdd73ad9da6fb7ddd0dd551388be109bb16ebf5c5498f6586e",
+      "outport": "strings"
+    }
+  ],
+  "typed_routes_passed": 2,
+  "wrong_reviewed_parent_refused_before_admission": true
+}
