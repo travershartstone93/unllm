@@ -235,9 +235,9 @@ The display checks ran through Qt offscreen. The live readings came from the sel
 
 ## T6 acceptance map
 
-The [acceptance map](V5_ACCEPTANCE_MAP.json) indexes Section 8's 18 H gates, five integration checkpoints, the eight capability levels and the bounded causal RSI result. It pins the current plan text, both reviewed source revisions and 45 evidence files. Its 52 criteria record the required behavior, measured scope and remaining action where applicable. The map preserves the distinction between public development controls, independent scoring and inventory evidence.
+The first [acceptance map](V5_ACCEPTANCE_MAP.json) indexed Section 8's 18 H gates, five integration checkpoints, the eight capability levels and the bounded causal RSI result. It pinned the plan text, both reviewed source revisions and 45 evidence files. Its 52 criteria record the required behavior, measured scope and remaining action where applicable. The map preserves the distinction between public development controls, independent scoring and inventory evidence. The [T8 update](#t8-acceptance-reconciliation) brings the total to 49 evidence files.
 
-| Gate | Evidence and open work |
+| Gate | Evidence and open work at the first T6 snapshot |
 |---|---|
 | H1b | All 105 active legacy bindings are accounted for in the pinned migration review. Nine have regular staged evidence and 39 have current-parent detached evidence. The review leaves 57 pending qualifications, projection review and catalog activation. |
 | H2 and H4 | Held-out fixed-goal composition and scoped dashboard behavior passed their independent suites. Broader planner transfer and the complementary application gate remain visible. |
@@ -358,4 +358,10 @@ The runner joined all 12 row capabilities to their exact executable bindings and
 
 The archived workers used 98.01 CPU seconds and 104.12 summed wall seconds, with zero downloaded bytes. That is 7.35 admitted row bindings per CPU minute for this local batch. Ordinary integration used 79.05 CPU seconds. The class is counted separately, and the record covers completed worker jobs with human time unmeasured. The comparison uses an isolated staged catalog.
 
-Next, reconcile the T8 results with the V5 acceptance map and rerun the native status audit for H1b and H6.
+### T8 acceptance reconciliation
+
+The [acceptance map](V5_ACCEPTANCE_MAP.json) now pins the four T8 receipts. All four underlying evidence manifests and their recorded files verified. The latest frozen miner inventory has the same 105 exact active binding revisions and production manifest as the previous audit. Ten additional bindings have detached qualifications, bringing the totals to nine regular staged, 49 current-parent detached and 47 pending. Main verified all 49 detached manifest pins and joined the nine regular active rows to their exact contract hashes in the T8 batch.
+
+The full status audit reproduced byte for byte across 32 gates, 52 criteria and 49 evidence pins. H1b accounting is satisfied and enrichment remains pending review. H1b activation is blocked. H6 has staged throughput and projection cost evidence, so its scaling criterion is pending review. Its promotion and maintenance comparisons still await an eligible promoted generation. A stale T8 batch pin affected H1b enrichment and H6 scale while preserving the other scoped assessments. All 13 targeted CTests passed. [Pinned audit evidence](evidence/v5-harness/t8-acceptance-status.json)
+
+Next, rehearse catalog pointer publication and rollback in a private catalog root. Use the pinned production baseline and reviewed stage, run the protected ordinary route, and test rejection of stale or detached inputs before preparing a production activation candidate.

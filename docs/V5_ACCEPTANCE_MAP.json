@@ -6,8 +6,8 @@
     "sha256": "af5d8689a5bd49f03b288d398b0cbd3492f692089ddce62f8cd9aaa94e1fadb3"
   },
   "snapshot": {
-    "unllm_upgrade": "6b57fbcb251558e61fdd4e30d3e018e4c7da6064",
-    "brick_miner": "a9af20267b603ab98421c94a38301e5985e71e61"
+    "unllm_upgrade": "6e317e2624e51554c5048965e795374ad8c80832",
+    "brick_miner": "e86106e074edfcce83199259e2f1ccc6cef32a9c"
   },
   "evidence": [
     {
@@ -85,10 +85,42 @@
     {
       "id": "active",
       "kind": "inventory",
-      "path": "unllm/experiments/brick-miner/v5-active-binding-review-XXJUe85X/report.json",
+      "path": "unllm/experiments/brick-miner/v5-active-binding-review-XXIXuCRO/report.json",
       "store": "corpus",
       "check": "Exact active-binding inventory reconciliation",
-      "sha256": "fb08bfb6f1c72830d006ba42971a5d073a016e6d72ea12eab0d618640a7a9424"
+      "sha256": "157f52b68d39da5dbabcdd33c537267c0e92fb983df282b8cc382b32fa850c83"
+    },
+    {
+      "id": "t8-source",
+      "kind": "development",
+      "path": "docs/evidence/v5-harness/t8-miner-xxh32-handoff.json",
+      "store": "repo",
+      "check": "Staged source-to-ordinary-construction handoff with removal and oracle controls",
+      "sha256": "8cb579edf8b78ac95ba68a96a69164f441cb3f1e3fab42e303c424dc551674cb"
+    },
+    {
+      "id": "t8-recovery",
+      "kind": "development",
+      "path": "docs/evidence/v5-harness/t8-queue-recovery-parity.json",
+      "store": "repo",
+      "check": "Clean and recovered queue, projections and ordinary build parity",
+      "sha256": "938921d41d1b8cc25b996c524d482f713c19d018af8853e19511afc2a599c374"
+    },
+    {
+      "id": "t8-projection",
+      "kind": "development",
+      "path": "docs/evidence/v5-harness/t8-incremental-projection.json",
+      "store": "repo",
+      "check": "Matched incremental and clean projection content and cost for one enrichment",
+      "sha256": "946f5e312926fa75a9b829f2f3cb0b7ea99053b9c4878b2a0147eab56d60e39b"
+    },
+    {
+      "id": "t8-batch",
+      "kind": "development",
+      "path": "docs/evidence/v5-harness/t8-miner-batch-throughput.json",
+      "store": "repo",
+      "check": "One staged batch's exact provider and class projections and archived worker cost",
+      "sha256": "76a4abba4381d90b8116a4d2d02918d6a70da700f642dce56ae962b4866c5636"
     },
     {
       "id": "planning",
@@ -418,7 +450,8 @@
           "evidence": [
             "contracts",
             "source",
-            "owners"
+            "owners",
+            "t8-source"
           ],
           "assessment": "The staged measurements, XXH32 adapter and class demonstrate bounded lookup, binding and execution."
         },
@@ -440,10 +473,11 @@
           "evidence": [
             "baseline",
             "contracts",
-            "active"
+            "active",
+            "t8-batch"
           ],
-          "assessment": "Scoped retrieval and source qualification work on the reviewed stage.",
-          "next": "Check the whole candidate generation against clean projections and the protected route."
+          "assessment": "The reviewed batch has matching lexical, structured and deductive evidence for its 12 row bindings and one class. The protected production route has its own baseline.",
+          "next": "Run the protected wrong-acceptance controls on an eligible candidate generation."
         }
       ]
     },
@@ -469,9 +503,10 @@
           "evidence": [
             "fingerprints",
             "owners",
-            "active"
+            "active",
+            "t8-batch"
           ],
-          "assessment": "Native observations and lifecycle controls have receipts.",
+          "assessment": "Native observations and lifecycle controls have receipts. T8 records worker cost for a scoped local batch. A matched analyzer and usage-yield comparison remains open.",
           "next": "Complete the matched usage and analyzer assessment with yields, independent transfer and recorded tool decisions."
         }
       ]
@@ -487,7 +522,7 @@
           "evidence": [
             "active"
           ],
-          "assessment": "All 105 rows are accounted for at the frozen miner revision. Nine have regular staged evidence, 39 have current-parent detached evidence and 57 are pending."
+          "assessment": "All 105 rows are accounted for at the frozen miner revision. Nine have regular staged evidence, 49 have current-parent detached evidence and 47 are pending."
         },
         {
           "id": "H1b.enrichment",
@@ -495,10 +530,13 @@
           "requirement": "Complete enrichment processing and regenerate synchronized lexical, structured and deductive views.",
           "evidence": [
             "active",
-            "contracts"
+            "contracts",
+            "t8-recovery",
+            "t8-projection",
+            "t8-batch"
           ],
-          "assessment": "Regular stage admission and detached qualifications are accounted for separately.",
-          "next": "Complete pending qualification and compare unchanged-input clean and incremental projections with applicable property status."
+          "assessment": "T8 verified clean and recovered parity, logical clean and incremental projection parity for x14, and all admitted records in a later isolated batch. Detached qualifications retain their recorded restrictions.",
+          "next": "Finish retained and archival enrichment, then verify the complete candidate projections, applicable property status, primary-family counts and category views."
         },
         {
           "id": "H1b.activation",
@@ -508,8 +546,8 @@
             "active",
             "baseline"
           ],
-          "assessment": "The reviewed generation remains in staging. The production baseline manifest is pinned.",
-          "next": "Review an eligible enriched generation and execute the catalog activation and rollback controls."
+          "assessment": "The audited stages are isolated and the production baseline manifest still matches. Production activation awaits an eligible enriched generation.",
+          "next": "Rehearse atomic pointer publication and rollback in a private catalog root with the pinned production baseline and a reviewed stage. Run the production activation gate only after full enrichment and protected delivery checks."
         }
       ]
     },
@@ -869,15 +907,17 @@
         },
         {
           "id": "H6.scale",
-          "state": "uncovered",
+          "state": "pending_review",
           "requirement": "Measure real nested snapshots, qualification throughput, search cost and scale-qualified guided behavior.",
           "evidence": [
             "active",
             "categories",
-            "widening"
+            "widening",
+            "t8-projection",
+            "t8-batch"
           ],
-          "assessment": "The current records cover staged inventory and bounded planner and category experiments.",
-          "next": "Run the three-axis protocol at actual promoted checkpoints with counted verified capabilities and measured resource use."
+          "assessment": "T8 records 7.35 staged row bindings per worker CPU minute for one local batch, with human effort unmeasured. The one-change projection pilot established parity and found no consistent overall speed gain. Promoted nested snapshots and guided behavior at scale remain unmeasured.",
+          "next": "Run the three-axis protocol at actual promoted checkpoints, including distinct-capability yield, a matched qualification baseline with review effort, retrieval and guided UI measurements."
         },
         {
           "id": "H6.maintenance",
@@ -909,10 +949,14 @@
           "evidence": [
             "source",
             "contracts",
-            "active"
+            "active",
+            "t8-source",
+            "t8-recovery",
+            "t8-projection",
+            "t8-batch"
           ],
-          "assessment": "Scoped staged transfer and exact active accounting are verified.",
-          "next": "Review source-yield comparisons and complete synchronized enrichment and activation evidence."
+          "assessment": "T8 connects signed source evidence to an ordinary build and checks a recovered stage and two projection paths. The active inventory is accounted for.",
+          "next": "Finish remaining binding qualifications, complete source-yield comparisons and demonstrate reviewed activation with protected delivery."
         }
       ]
     },

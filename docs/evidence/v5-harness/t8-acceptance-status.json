@@ -1,0 +1,95 @@
+{
+  "active_inventory": {
+    "activated": false,
+    "active_binding_count": 105,
+    "active_manifest_sha256": "e4564e3079f0b32b3379a411b170ce9af61ec80ab7938b6a974e724abd538328",
+    "catalog_sha256": "d15aee96917ff440f58f76270e3ca48575268dcfcf2bce951805c865aae3af63",
+    "current_counts": {
+      "detached-current-parent": 49,
+      "detached-earlier-parent": 0,
+      "isolated-stage": 9,
+      "pending-qualification": 47
+    },
+    "current_receipt_sha256": "157f52b68d39da5dbabcdd33c537267c0e92fb983df282b8cc382b32fa850c83",
+    "earlier_counts": {
+      "detached-current-parent": 39,
+      "detached-earlier-parent": 0,
+      "isolated-stage": 9,
+      "pending-qualification": 57
+    },
+    "earlier_receipt_sha256": "fb08bfb6f1c72830d006ba42971a5d073a016e6d72ea12eab0d618640a7a9424",
+    "ledger_sha256": "304356b713d780760d05a075031901c6bedec7181f8970ffcfc26de9fbf12b40",
+    "regular_active_bindings_joined_to_t8_batch": 9,
+    "transferred_from_pending": 10,
+    "unresolved_saved_selection_count": 0,
+    "verified_detached_manifest_pins": 49
+  },
+  "artifact_directory_relative_to_corpus": "experiments/v5-t8-acceptance-O3wUtXA5",
+  "controls": {
+    "missing_corpus": {
+      "H1b": {
+        "H1b.accounting": "unavailable",
+        "H1b.activation": "unavailable",
+        "H1b.enrichment": "unavailable"
+      },
+      "exit_code": 2,
+      "unavailable_evidence": [
+        "active"
+      ]
+    },
+    "stale_t8_batch": {
+      "H1b": {
+        "H1b.accounting": "satisfied",
+        "H1b.activation": "blocked",
+        "H1b.enrichment": "stale"
+      },
+      "H6": {
+        "H6.maintenance": "blocked",
+        "H6.promotion": "blocked",
+        "H6.scale": "stale"
+      },
+      "exit_code": 1
+    },
+    "targeted_ctest": {
+      "passed": 13,
+      "total": 13
+    }
+  },
+  "evidence_manifest_sha256": "6d3491c8775ffd04e9e9edf083d3a090fda7dfb04f4acf6281171d2b0b08c5b7",
+  "full_audit": {
+    "byte_identical_rerun": true,
+    "criteria": 52,
+    "criterion_counts": {
+      "blocked": 4,
+      "failed": 2,
+      "not_applicable": 1,
+      "pending_review": 18,
+      "satisfied": 21,
+      "uncovered": 6
+    },
+    "exit_code": 0,
+    "gates": 32,
+    "verified_evidence": 49
+  },
+  "harness_sha256": "47a8c1a37a83f38de154e5ddb5175de93c34cfe06b1a2802ef751a1ef9cfc393",
+  "map_sha256": "1ca9424c830de99da4c380c9049d47e3515cc829bc80db32a779cd5b0e565e88",
+  "plan_sha256": "af5d8689a5bd49f03b288d398b0cbd3492f692089ddce62f8cd9aaa94e1fadb3",
+  "scope": "Read-only reconciliation of four T8 receipts and exact H1b active-binding accounting. This audit credits staged development evidence.",
+  "scoped_audits": {
+    "H1b": {
+      "H1b.accounting": "satisfied",
+      "H1b.activation": "blocked",
+      "H1b.enrichment": "pending_review"
+    },
+    "H6": {
+      "H6.maintenance": "blocked",
+      "H6.promotion": "blocked",
+      "H6.scale": "pending_review"
+    }
+  },
+  "snapshot": {
+    "brick_miner": "e86106e074edfcce83199259e2f1ccc6cef32a9c",
+    "unllm_upgrade": "6e317e2624e51554c5048965e795374ad8c80832"
+  },
+  "verified_t8_raw_manifests": 4
+}
