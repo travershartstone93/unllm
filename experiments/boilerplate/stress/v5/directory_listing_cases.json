@@ -1,0 +1,45 @@
+{
+  "schema": "unllm.directory-listing-cases/1",
+  "catalog": {
+    "path": "experiments/brick-miner/v5-queue-XXH5XMi9/stage/package",
+    "sha256": "d15aee96917ff440f58f76270e3ca48575268dcfcf2bce951805c865aae3af63"
+  },
+  "goals": ["file_names", "directory_names", "symbolic_links", "recursive_files"],
+  "qualifications": [
+    {
+      "binding": "recursive_files",
+      "path": "experiments/brick-miner/v5-recursive-files-XXve0VFr/stage",
+      "sha256": "0d5b03335792b1d4ba6989ebcb51d9b1e09d58e3f093a2df80912c220ad8803d"
+    }
+  ],
+  "cases": [
+    {
+      "id": "mixed-types",
+      "root": "directory",
+      "destination": "absent",
+      "directories": ["aDir", "pocket/deep", "vacant"],
+      "files": ["Z.log", "nfile", "pocket/payload.txt", "pocket/deep/M.data"],
+      "hardlinks": [{"path":"copy","target":"Z.log"}],
+      "symlinks": [
+        {"path":"absent.link","target":"absent-target"},
+        {"path":"short","target":"Z.log"},
+        {"path":"nest.link","target":"pocket"},
+        {"path":"pocket/deep/upper","target":"../../Z.log"}
+      ],
+      "fifos": ["evt"],
+      "expected": {
+        "file_names": ["Z.log", "copy", "nfile"],
+        "directory_names": ["aDir", "pocket", "vacant"],
+        "symbolic_links": ["absent.link", "nest.link", "pocket/deep/upper", "short"],
+        "recursive_files": ["Z.log", "copy", "nfile", "pocket/deep/M.data", "pocket/payload.txt"]
+      }
+    },
+    {
+      "id": "empty-tree",
+      "root": "directory",
+      "destination": "existing",
+      "expected": {"file_names":[],"directory_names":[],"symbolic_links":[],"recursive_files":[]}
+    },
+    {"id":"missing-root","root":"missing","destination":"absent"}
+  ]
+}

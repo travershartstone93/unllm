@@ -251,6 +251,14 @@
       "sha256": "3ad54e38a65667aae47e8836d7f5d89a1bc7d941a010264b9d9c8996235ab317"
     },
     {
+      "id": "t8-directory-listing",
+      "kind": "development",
+      "path": "docs/evidence/v5-harness/t8-directory-listing.json",
+      "store": "repo",
+      "check": "Matched baseline and qualified plans for three directory readers, with held tree and removal checks",
+      "sha256": "e6bec586ea5d8e8f745431e5c12d8c687ae0961ca7450d393f779901623d7e00"
+    },
+    {
       "id": "planning",
       "kind": "development",
       "path": "docs/evidence/v5-h2/fixed-sequences.json",
@@ -675,10 +683,11 @@
             "t8-normalization-baseline",
             "t8-acquisition-worker-comparison",
             "t8-shared-evidence-refusal",
-            "t8-normalization-qualified"
+            "t8-normalization-qualified",
+            "t8-directory-listing"
           ],
-          "assessment": "The shared path batch now delivers the frozen lexical normalization goal alongside the prior stem and extension goals. Exact removal restores the normalization refusal. Shared acquisition qualification preserved the executable and held checks, and the rebuilt verifier rejected altered observations after rehashing.",
-          "next": "Freeze independent directory-tree checks and the ordinary planner baseline for file, directory and symbolic-link listing."
+          "assessment": "The shared path batch delivers the lexical goals and the three directory listings on their fixed fixtures. Each targeted directory binding survives held verification and has an exact-removal control. Shared acquisition qualification preserves the held behavior, and rehashed altered observations are refused.",
+          "next": "Freeze matched ZIP and TAR archive-listing checks for regular-member and all-entry scopes, preserving the recorded path-spelling limits."
         },
         {
           "id": "H1b.activation",

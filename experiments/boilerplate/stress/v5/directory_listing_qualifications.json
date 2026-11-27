@@ -1,0 +1,17 @@
+[
+  {
+    "binding": "file_names",
+    "path": "experiments/brick-miner/v5-backfill-XXiIFs0u/qualify-file_names/stage",
+    "sha256": "daf940d64d9b2ed2a3e7998e8b330c24ff9f316c38ab6a0f3a24ca41712eab39"
+  },
+  {
+    "binding": "directory_names",
+    "path": "experiments/brick-miner/v5-backfill-XXiIFs0u/qualify-directory_names/stage",
+    "sha256": "e3c9f83c510cf5448d55555bca9b319e0eef955a5949be24540bb541a99d2de4"
+  },
+  {
+    "binding": "symbolic_links",
+    "path": "experiments/brick-miner/v5-backfill-XXiIFs0u/qualify-symbolic_links/stage",
+    "sha256": "d4cc068c3051e08dfbda0f55a0577a58a6d2dfedc0bdf96222983f6c1dd2c38c"
+  }
+]

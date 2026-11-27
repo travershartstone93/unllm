@@ -1,0 +1,35 @@
+{
+  "scope": "Fixed-outcome directory listing through the ordinary planner on one pinned Linux catalog",
+  "artifact_manifest_relative_to_corpus": "experiments/v5-directory-profile-UnCa3nXl/SHA256SUMS",
+  "artifact_manifest_sha256": "5c01df99a094ef8e47befdb6a553551028fe805b6e03ffd42caf38da96f743a7",
+  "artifact_pins_verified": 32,
+  "runner_sha256": "9d7c265b6506d2be0685a6ca97c8bc79d3fd70213ccce7ec286f602e7ba17c44",
+  "parent_sha256": "d15aee96917ff440f58f76270e3ca48575268dcfcf2bce951805c865aae3af63",
+  "public_fixture_sha256": "0c263e343dab5f003b535bbe0b980a7da7a8140f85eaa33e349be484f6b0f0cd",
+  "held_fixture_sha256": "57da56e821466fa1a648abcb06af796eae6c360a86cf1701162bb14e05df318a",
+  "qualification_refs_sha256": "e004b7460b3825f6e20705a22bbe461ef525d1a6d331a3a19f9cd34ba00ea7db",
+  "miner_checkpoint": "61740fc",
+  "newly_reviewed_bindings": ["x21/file_names", "x22/directory_names", "x24/symbolic_links"],
+  "baseline": {
+    "receipt_sha256": "f491eafc38fd80486f96981944928f5c8585b3a6ea7b989152eaa6993a47c2bb",
+    "raw_target_builds": 3,
+    "qualified_target_builds": 0,
+    "qualified_recursive_files_control_built": true
+  },
+  "qualified": {
+    "receipt_sha256": "ad200677100d5f8b30317c9289b22a9e0d885264e418823c8babad97d9fba696",
+    "target_builds": 3,
+    "public_checks_per_target": 3,
+    "held_checks_per_target": 3,
+    "raw_and_qualified_programs_and_verdicts_match": true,
+    "exact_removals_blocked": 3,
+    "sibling_plans_preserved_across_removals": 9,
+    "mismatched_sibling_stage_refused_before_planning": true,
+    "byte_identical_receipt_on_repeat": true
+  },
+  "miner_ledger_sha256": "7fa6daaa2a1c9e7313ad6928af3603595385f8000dc4b23918b71c923d2975e0",
+  "distinct_new_capabilities": 0,
+  "regressions": {"ctests_passed": 5},
+  "active_manifest_sha256": "e4564e3079f0b32b3379a411b170ce9af61ec80ab7938b6a974e724abd538328",
+  "production_activation": false
+}

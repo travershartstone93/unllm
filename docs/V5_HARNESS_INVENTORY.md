@@ -618,3 +618,20 @@ LC_ALL=C build/native/v5-compose-lines search "$pkg" "$pin" \
 ```
 
 Both stages built the same program on the first attempt and passed three public and four private checks each. They reproduced the raw baseline source and executable digests. Exact removal restored the previous candidate pool and refusal. The stem and extension goals retained their previous selection, source, binary and public outputs with x30 present. All five targeted tests passed. This verifies one additional retained qualification in the shared path profile. The production pin stayed fixed. [Matched evidence](evidence/v5-harness/t8-normalization-qualified.json)
+
+### T8 directory listing baseline and qualified replay
+
+The frozen directory fixtures distinguish immediate regular files, immediate directories, recursive symlinks and recursive regular files. The programs receive directory roots through a read-only sandbox mount. Common checks include nested entries, hard links, dangling links, FIFOs, a symlink root, a child symlink cycle and invalid roots. The evaluator holds its additional three trees outside the planner input.
+
+```sh
+cmake -S . -B build
+cmake --build build --target v5-directory-listing-trial
+cases=experiments/boilerplate/stress/v5
+build/native/v5-directory-listing-trial "$CORPUS_MOUNT" \
+  "$cases/directory_listing_cases.json" "$BASELINE_RUN"
+jq --slurpfile added "$cases/directory_listing_qualifications.json" \
+  '.qualifications += $added[0]' "$cases/directory_listing_cases.json" > "$QUALIFIED_CASES"
+build/native/v5-directory-listing-trial "$CORPUS_MOUNT" "$QUALIFIED_CASES" "$QUALIFIED_RUN"
+```
+
+The baseline produced all three target programs through raw emission and refused all three at qualified intake. The previously qualified recursive-file control still built. With the three sealed stages, qualified intake built all three targets and passed six checks per target, including three held cases. Qualified and raw executables and verdicts matched, and the repeated qualification receipt was byte-identical. Exact removals blocked each target and preserved nine sibling plans. A valid stage for the wrong sibling was refused before planning. All five targeted tests passed. [Matched receipts and pins](evidence/v5-harness/t8-directory-listing.json)
