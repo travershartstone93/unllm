@@ -1,16 +1,7 @@
 #include "miner_recovery_inputs.h"
 #include "package_record.h"
-#include "pinned_database.h"
-#include <algorithm>
+#include "projection_readback.h"
 #include <iostream>
-#include <sstream>
-
-extern "C" {
-void *us_open(const char *);
-uint32_t us_schema(const void *);
-int32_t us_search(const void *, const char *, const char *, uint32_t, uint32_t *, int64_t *, float *);
-void us_close(void *);
-}
 
 namespace {
 using namespace v5;
@@ -202,33 +193,18 @@ Json compare_files(const Archive &recovered, const Archive &clean) {
 }
 
 Json search_results(const Archive &archive, const fs::path &work) {
-  const auto pack = archive.package / "packs/brickcontracts", index = work / "tantivy";
-  fs::create_directory(index);
+  const auto pack = archive.package / "packs/brickcontracts", scratch = work / "search-copy";
+  const auto index = scratch / "tantivy";
+  fs::create_directories(index);
   // Tantivy opens a lock file for reading the index. Give that lock a private copy.
   for (const auto &entry : fs::directory_iterator(pack / "tantivy"))
     fs::copy_file(entry.path(), index / entry.path().filename());
+  fs::copy_file(pack / "shard-000.sqlite", scratch / "shard-000.sqlite");
   const auto before = canonical(tree(index));
-  PinnedDatabase docs(pack / "shard-000.sqlite", required_text(archive.files, "packs/brickcontracts/shard-000.sqlite"));
-  auto hits = Json::object();
-  {
-    std::unique_ptr<void, decltype(&us_close)> search(us_open(index.c_str()), us_close);
-    check(search && us_schema(search.get()) >= 2, "Cannot read the staged Tantivy projection");
-    const auto expected = archive.projection["tantivy"];
-    check(expected.is_object() && expected.size() > 0 && expected.size() <= 32, "Missing pinned lexical queries");
-    for (const auto &[query, want] : expected.members()) {
-      uint32_t shard = 0;
-      int64_t id = 0;
-      float score = 0;
-      check(us_search(search.get(), query.c_str(), nullptr, 1, &shard, &id, &score) == 1 && shard == 0,
-            "Tantivy query did not return a title: " + query);
-      auto doc = prepare(docs.get(), "SELECT title FROM docs WHERE doc_id=?");
-      check(sqlite3_bind_int64(doc.get(), 1, id) == SQLITE_OK && sqlite3_step(doc.get()) == SQLITE_ROW &&
-                col(doc, 0) == want.text() && sqlite3_step(doc.get()) == SQLITE_DONE, "Tantivy title mismatch: " + query);
-      hits.set(query, want);
-    }
-  }
+  const auto hits = check_tantivy(scratch, required_text(archive.files, "packs/brickcontracts/shard-000.sqlite"),
+                                  archive.projection["tantivy"]);
   check(canonical(tree(index)) == before, "Tantivy changed the private projection payload");
-  fs::remove_all(index);
+  fs::remove_all(scratch);
   return hits;
 }
 
@@ -237,18 +213,7 @@ Json logic_results(const Archive &archive, const fs::path &work) {
   fs::create_directory(dir);
   const fs::path source = UNLLM_SOURCE_DIR;
   run({source / ".deps/bin/souffle", "-F", archive.package / "facts", "-D", dir, archive.package / "facts.dl"});
-  auto actual = Json::object();
-  for (const auto *relation : {"Observed", "ObservedEvent", "TestedMethod", "TestedTransform", "MeasuredOutput"}) {
-    std::istringstream lines(read_file(dir / (std::string(relation) + ".csv"), 65536));
-    std::vector<std::string> rows;
-    for (std::string line; std::getline(lines, line);) rows.push_back(line);
-    std::sort(rows.begin(), rows.end());
-    auto sorted = Json::array();
-    for (const auto &row : rows) sorted.push(Json::string(row));
-    check(canonical(sorted) == canonical(archive.projection["logical"][relation]), "Deduced catalog relation changed");
-    actual.set(relation, sorted);
-  }
-  return actual;
+  return check_deduced_relations(dir, archive.projection["logical"]);
 }
 
 Json transfer(const Archive &archive, const fs::path &fixture, const fs::path &work) {

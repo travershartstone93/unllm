@@ -328,4 +328,19 @@ The top result agreed for all seven frozen lexical queries, and a fresh Soufflé
 
 The timings cover completed workers in these archived runs. The interrupted attempt's cost is unavailable. The two archives use the same recorded configuration and local cached sources.
 
-Next, measure a bounded incremental enrichment update against a clean rebuild of the same staged catalog and compare projection contents and worker cost.
+### T8 bounded incremental enrichment
+
+The [projection comparison registry](../experiments/boilerplate/stress/v5/harness_miner_projection_delta_registry.json) uses the reviewed `nonempty_lines` addition. One miner stage qualifies ten row providers. The successor qualifies those ten and x14 with the same executable bundle. The clean arm creates both SQLite databases from the reviewed successor's schema and rows. The incremental arm derives primary-key changesets with the installed SQLite tool and applies them to private copies of the parent databases. Both arms regenerate the facts from SQLite, run Soufflé, and build an index with the pinned Tantivy indexer. This measures projection maintenance after qualification, with both source stages mounted read-only.
+
+```sh
+cmake --build build --target v5-harness-pilot
+build/native/unllm-harness run experiments/boilerplate/stress/v5/harness_miner_projection_delta_registry.json \
+  83ebc2bd4a8e22147a5a14287d7733fa4996914aa31c2d7a63ffa4c7ef4dddb8 \
+  "$NEW_RUN_DIRECTORY" --fixtures "$CORPUS_MOUNT"
+```
+
+The runner uses the existing Tantivy tools and SQLite session support. The SQLite schema and logical rows matched the reviewed successor in both arms. All nine exported fact files matched their pins. Both arms reproduced five deduced relations and the top titles on 12 frozen queries, including `nonempty_lines` for “whitespace”. The changesets totalled 10,107 bytes. Reapplying each changeset to the updated destination was refused and preserved the verified rows. A stale target manifest and a pair with no enrichment were refused. The earlier queue-recovery receipt reproduced byte for byte. All 13 targeted CTests passed. [Pinned comparison evidence](evidence/v5-harness/t8-incremental-projection.json)
+
+Four measured pairs alternated the arm order. Generating and applying the two SQLite changesets took 18–38 ms versus 14–23 ms for clean reloads. The clean SQLite arm was faster in each pair when changeset generation was included. Summed wall time for all measured phases ranged from 80–177 ms incremental and 156–167 ms clean. Both arms used full Tantivy and Soufflé regeneration. The small pilot establishes parity and gives no consistent overall speed advantage for the incremental path.
+
+Next, measure qualification throughput on a larger reviewed miner batch and check each admitted binding across the lexical, structured and deductive projections.

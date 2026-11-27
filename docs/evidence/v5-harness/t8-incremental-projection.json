@@ -1,0 +1,301 @@
+{
+  "artifact_directory_relative_to_corpus": "experiments/v5-miner-incremental-L7VyuY4x",
+  "controls": {
+    "byte_identical_observations_and_changesets_across_orders": true,
+    "duplicate_changesets_refused_with_unchanged_rows": true,
+    "no_enrichment": {
+      "child_launched": true,
+      "exit_code": 2,
+      "failure_class": "runner_failure_unlocalized",
+      "passed": 0
+    },
+    "recovery_receipt_reproduced": true,
+    "source_language_violations": 0,
+    "stale_target": {
+      "child_launched": false,
+      "exit_code": 2,
+      "failure_class": "pinned_input_unavailable",
+      "passed": 0
+    },
+    "targeted_ctest": {
+      "passed": 13,
+      "total": 13
+    }
+  },
+  "evidence_manifest_sha256": "249627a65a0a66780aa0729c6a8af2f2b0c21c5062d4c988ac29e260f17f7a9f",
+  "harness_sha256": "741a6170edd68492e4d3a31b9757973576287aef4bead4cfb1ddc45c08469f8f",
+  "inputs": {
+    "parent": {
+      "catalog_sha256": "d352c5d8330ba8db3a4331093009fb0225880921444f100d40620e71773e7d8e"
+    },
+    "runner_binary_sha256": "e817d28fc47ad60f4c6167804de8657a4b7806d42de8b8f72043be45a774d75b",
+    "target": {
+      "catalog_sha256": "162704a6d532a566f4c9bef717a1700399bb25ec2db86b4e83f2cb4c05999cdf"
+    }
+  },
+  "parity": {
+    "activation_performed": false,
+    "capability": "nonempty_lines",
+    "changesets": {
+      "contracts.sqlite": {
+        "bytes": 8233,
+        "sha256": "6f559a7ae103f71e5bd1f57b260e2d4df34cb900229854523780bdc75661ec16"
+      },
+      "packs/brickcontracts/shard-000.sqlite": {
+        "bytes": 1874,
+        "sha256": "6f3efc146990aad0d043bf45df4828799f4160b8eda58efe54ea0a5fd4ff1a86"
+      }
+    },
+    "parent_sha256": "d352c5d8330ba8db3a4331093009fb0225880921444f100d40620e71773e7d8e",
+    "provider": "x14",
+    "retained_row_providers": 10,
+    "target_sha256": "162704a6d532a566f4c9bef717a1700399bb25ec2db86b4e83f2cb4c05999cdf"
+  },
+  "projections": {
+    "matching_fact_files": 9,
+    "souffle_relation_rows": {
+      "MeasuredOutput": 2,
+      "Observed": 44,
+      "ObservedEvent": 4,
+      "TestedMethod": 6,
+      "TestedTransform": 11
+    },
+    "sqlite_logical_sha256": {
+      "contracts.sqlite": "a0fd468975261ad925b3e30c74447ec2e4c98b910ef7f3e76711b798674b89ac",
+      "packs/brickcontracts/shard-000.sqlite": "e960470e52796a837d9faea2315a2c243a2f405ac5ed5ff1933cd34cd954319e"
+    },
+    "tantivy_top_titles": {
+      "ascending": "sort_lines",
+      "checksum": "line_xxh32",
+      "digit": "number_option_prefix",
+      "dimensionless": "item_count",
+      "maximal": "adjacent_unique",
+      "multiplicity": "reverse_record_bytes",
+      "occurrence": "unique_lines",
+      "octet": "byte_lengths",
+      "oldest": "u84",
+      "outer": "reverse_order",
+      "rearm": "threshold_entries",
+      "whitespace": "nonempty_lines"
+    }
+  },
+  "registry_sha256": "83ebc2bd4a8e22147a5a14287d7733fa4996914aa31c2d7a63ffa4c7ef4dddb8",
+  "scope": "Consumer-side projection maintenance for one reviewed provider on an unchanged executable bundle.",
+  "timing": {
+    "pairs": [
+      {
+        "changeset_generate_apply_ms": 18.376363,
+        "clean_phase_sum_ms": 155.56459999999998,
+        "clean_sqlite_reload_ms": 13.702539999999999,
+        "costs": {
+          "clean": {
+            "lexical_full": {
+              "cpu_seconds": 0.0013640000000000319,
+              "wall_ms": 6.386832
+            },
+            "souffle_full": {
+              "cpu_seconds": 0.06361100000000003,
+              "wall_ms": 65.006172
+            },
+            "structured_full": {
+              "cpu_seconds": 0.002599000000000018,
+              "wall_ms": 7.315708
+            },
+            "tantivy_full": {
+              "cpu_seconds": 0.035344000000000014,
+              "wall_ms": 76.855888
+            }
+          },
+          "incremental": {
+            "lexical_apply": {
+              "cpu_seconds": 0.0011160000000000059,
+              "wall_ms": 7.132058
+            },
+            "lexical_diff": {
+              "cpu_seconds": 0.0014399999999999968,
+              "wall_ms": 1.451616
+            },
+            "souffle_full": {
+              "cpu_seconds": 0.018181000000000003,
+              "wall_ms": 18.431954
+            },
+            "structured_apply": {
+              "cpu_seconds": 0.0016820000000000168,
+              "wall_ms": 6.960091
+            },
+            "structured_diff": {
+              "cpu_seconds": 0.002813999999999983,
+              "wall_ms": 2.832598
+            },
+            "tantivy_full": {
+              "cpu_seconds": 0.011668999999999985,
+              "wall_ms": 43.255126
+            }
+          }
+        },
+        "incremental_phase_sum_ms": 80.06344299999999,
+        "order": "incremental_first"
+      },
+      {
+        "changeset_generate_apply_ms": 35.668613,
+        "clean_phase_sum_ms": 162.558105,
+        "clean_sqlite_reload_ms": 22.691763,
+        "costs": {
+          "clean": {
+            "lexical_full": {
+              "cpu_seconds": 0.00234899999999999,
+              "wall_ms": 8.57172
+            },
+            "souffle_full": {
+              "cpu_seconds": 0.06335399999999997,
+              "wall_ms": 64.895249
+            },
+            "structured_full": {
+              "cpu_seconds": 0.007514999999999994,
+              "wall_ms": 14.120043
+            },
+            "tantivy_full": {
+              "cpu_seconds": 0.037326999999999944,
+              "wall_ms": 74.971093
+            }
+          },
+          "incremental": {
+            "lexical_apply": {
+              "cpu_seconds": 0.0026809999999999334,
+              "wall_ms": 9.169352
+            },
+            "lexical_diff": {
+              "cpu_seconds": 0.005106999999999973,
+              "wall_ms": 5.124493
+            },
+            "souffle_full": {
+              "cpu_seconds": 0.06340699999999999,
+              "wall_ms": 64.884105
+            },
+            "structured_apply": {
+              "cpu_seconds": 0.004670999999999981,
+              "wall_ms": 10.152264
+            },
+            "structured_diff": {
+              "cpu_seconds": 0.011016000000000026,
+              "wall_ms": 11.222504
+            },
+            "tantivy_full": {
+              "cpu_seconds": 0.036632,
+              "wall_ms": 74.365554
+            }
+          }
+        },
+        "incremental_phase_sum_ms": 174.918272,
+        "order": "clean_first"
+      },
+      {
+        "changeset_generate_apply_ms": 37.557975,
+        "clean_phase_sum_ms": 161.055089,
+        "clean_sqlite_reload_ms": 21.321758,
+        "costs": {
+          "clean": {
+            "lexical_full": {
+              "cpu_seconds": 0.0025640000000000107,
+              "wall_ms": 7.767155
+            },
+            "souffle_full": {
+              "cpu_seconds": 0.06462899999999994,
+              "wall_ms": 66.349665
+            },
+            "structured_full": {
+              "cpu_seconds": 0.007298000000000027,
+              "wall_ms": 13.554603
+            },
+            "tantivy_full": {
+              "cpu_seconds": 0.03730099999999992,
+              "wall_ms": 73.383666
+            }
+          },
+          "incremental": {
+            "lexical_apply": {
+              "cpu_seconds": 0.0028639999999999777,
+              "wall_ms": 8.637177
+            },
+            "lexical_diff": {
+              "cpu_seconds": 0.005551000000000084,
+              "wall_ms": 5.680905
+            },
+            "souffle_full": {
+              "cpu_seconds": 0.06437800000000005,
+              "wall_ms": 66.150663
+            },
+            "structured_apply": {
+              "cpu_seconds": 0.004734000000000016,
+              "wall_ms": 11.622233
+            },
+            "structured_diff": {
+              "cpu_seconds": 0.01133099999999998,
+              "wall_ms": 11.61766
+            },
+            "tantivy_full": {
+              "cpu_seconds": 0.035136999999999974,
+              "wall_ms": 73.355459
+            }
+          }
+        },
+        "incremental_phase_sum_ms": 177.064097,
+        "order": "clean_first"
+      },
+      {
+        "changeset_generate_apply_ms": 26.998076,
+        "clean_phase_sum_ms": 167.113228,
+        "clean_sqlite_reload_ms": 23.240347,
+        "costs": {
+          "clean": {
+            "lexical_full": {
+              "cpu_seconds": 0.0026660000000000017,
+              "wall_ms": 9.473805
+            },
+            "souffle_full": {
+              "cpu_seconds": 0.06570399999999998,
+              "wall_ms": 67.434101
+            },
+            "structured_full": {
+              "cpu_seconds": 0.00720000000000004,
+              "wall_ms": 13.766542
+            },
+            "tantivy_full": {
+              "cpu_seconds": 0.035902000000000045,
+              "wall_ms": 76.43878
+            }
+          },
+          "incremental": {
+            "lexical_apply": {
+              "cpu_seconds": 0.0026509999999999867,
+              "wall_ms": 8.339222
+            },
+            "lexical_diff": {
+              "cpu_seconds": 0.004395999999999983,
+              "wall_ms": 4.46666
+            },
+            "souffle_full": {
+              "cpu_seconds": 0.06371500000000002,
+              "wall_ms": 65.793542
+            },
+            "structured_apply": {
+              "cpu_seconds": 0.0024679999999999702,
+              "wall_ms": 9.739925
+            },
+            "structured_diff": {
+              "cpu_seconds": 0.004441999999999974,
+              "wall_ms": 4.452269
+            },
+            "tantivy_full": {
+              "cpu_seconds": 0.03721700000000003,
+              "wall_ms": 74.021468
+            }
+          }
+        },
+        "incremental_phase_sum_ms": 166.813086,
+        "order": "incremental_first"
+      }
+    ],
+    "scope": "Measured worker phases. Both arms fully rebuilt Tantivy and Souffle."
+  }
+}

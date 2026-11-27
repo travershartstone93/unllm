@@ -668,6 +668,26 @@ if(EXISTS "${UNLLM_TANTIVY_REFERENCE_DIR}/libunllm_search.a")
     ${SQLITE_TARGET} Qt6::Core ${CMAKE_DL_LIBS} Threads::Threads m)
   add_dependencies(v5-miner-recovery-check v5-measurement-transfer)
   add_dependencies(v5-harness-pilot v5-miner-recovery-check)
+  if(EXISTS "${UNLLM_TANTIVY_REFERENCE_DIR}/unllm_index")
+    include(CheckCXXSourceCompiles)
+    include(CMakePushCheckState)
+    cmake_push_check_state(RESET)
+    set(CMAKE_REQUIRED_LIBRARIES ${SQLITE_TARGET})
+    check_cxx_source_compiles("#define SQLITE_ENABLE_SESSION 1
+      #include <sqlite3.h>
+      int main() { return sqlite3changeset_apply(nullptr, 0, nullptr, nullptr, nullptr, nullptr); }"
+      V5_SQLITE_HAS_CHANGESETS)
+    cmake_pop_check_state()
+  endif()
+  if(V5_SQLITE_HAS_CHANGESETS AND EXISTS "${UNLLM_TANTIVY_REFERENCE_DIR}/unllm_index")
+    add_executable(v5-miner-projection-delta EXCLUDE_FROM_ALL "${V5_DIR}/miner_projection_delta.cpp")
+    target_compile_definitions(v5-miner-projection-delta PRIVATE
+      UNLLM_V5_INDEXER="${UNLLM_TANTIVY_REFERENCE_DIR}/unllm_index"
+      UNLLM_V5_RECOVERY_SEARCH_SHA256="${V5_RECOVERY_SEARCH_SHA256}")
+    target_link_libraries(v5-miner-projection-delta PRIVATE v5-transfer-support "${V5_RECOVERY_SEARCH}"
+      ${SQLITE_TARGET} Qt6::Core ${CMAKE_DL_LIBS} Threads::Threads m)
+    add_dependencies(v5-harness-pilot v5-miner-projection-delta)
+  endif()
 endif()
 add_executable(v5-test-harness-checks "${V5_DIR}/test_harness_checks.cpp")
 target_link_libraries(v5-test-harness-checks PRIVATE v5-transfer-support)

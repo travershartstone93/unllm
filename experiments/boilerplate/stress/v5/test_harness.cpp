@@ -28,7 +28,8 @@ struct DeviceUnavailable : std::runtime_error {
 };
 
 enum class Runner { citations, prefix, history, dashboard, linux_dashboard, nvidia_dashboard, nvidia_live, language, generated_sequence,
-                    semantic_refusal, typed_wire_refusal, rsi_evidence, rsi_replay, miner_measurement, miner_recovery };
+                    semantic_refusal, typed_wire_refusal, rsi_evidence, rsi_replay, miner_measurement, miner_recovery,
+                    miner_projection_delta };
 
 struct Test {
   Json spec;
@@ -115,6 +116,21 @@ Runner parse_runner(const Json &entry) {
     (void)pin(tools, ".deps/bin/souffle");
     (void)pin(tools, ".deps/native/usr/bin/souffle");
     return Runner::miner_recovery;
+  }
+  if (name == "main.miner_projection_delta") {
+    expect_oracle("miner_projection_delta_parity/1");
+    fields_only(inputs, {"parent", "target", "enriched_provider", "order", "tools"});
+    for (const auto *arm : {"parent", "target"}) {
+      fields_only(inputs[arm], {"run", "catalog_sha256"});
+      (void)miner_run({}, inputs[arm], "v5-queue-");
+      (void)pin(inputs[arm], "catalog_sha256");
+    }
+    (void)required_text(inputs, "enriched_provider");
+    check(inputs["order"].text() == "incremental_first" || inputs["order"].text() == "clean_first", "Invalid projection comparison order");
+    const auto tools = inputs["tools"];
+    fields_only(tools, {"sqldiff", "tantivy_index", "souffle_launcher", "souffle"});
+    for (const auto *tool : {"sqldiff", "tantivy_index", "souffle_launcher", "souffle"}) (void)pin(tools, tool);
+    return Runner::miner_projection_delta;
   }
   if (name == "main.rsi_evidence") {
     expect_oracle("causal_rsi_public_receipts/1");
@@ -359,6 +375,9 @@ Args prepare(const Test &test, const fs::path &bin, const fs::path &work,
              const fs::path &package, Json &inputs, const fs::path &capture = {}) {
   const auto pins = test.spec["inputs"];
   switch (test.runner) {
+  case Runner::miner_projection_delta:
+    save(work / "projection-inputs.json", canonical(pins));
+    return {bin / "v5-miner-projection-delta", capture, work / "projection-inputs.json", work / "trial"};
   case Runner::miner_recovery: {
     const auto path = fixtures / "hash_transfer.json";
     verify_file(inputs, "fixture_sha256", path, pins);
@@ -762,7 +781,23 @@ Json verify(const Test &test, const fs::path &work, const Json &inputs,
 
   const fs::path receipt = "trial/receipt.json";
   const auto result = Json::parse(read_file(work / receipt));
-  if (test.runner == Runner::miner_recovery) {
+  if (test.runner == Runner::miner_projection_delta) {
+    const auto pins = test.spec["inputs"];
+    check(result["schema"].text() == "unllm.miner-projection-delta/1" &&
+              result["parent_sha256"].text() == pins["parent"]["catalog_sha256"].text() &&
+              result["target_sha256"].text() == pins["target"]["catalog_sha256"].text() &&
+              result["provider"].text() == pins["enriched_provider"].text() &&
+              result["order"].text() == pins["order"].text() && result["duplicate_changesets_refused"].flag(),
+          "Unbound miner projection delta receipt");
+    for (const auto *arm : {"incremental", "clean"}) {
+      const fs::path rel = fs::path("trial") / arm / "observations.json";
+      check(canonical(Json::parse(read_file(work / rel))) == canonical(result["observations"]), "Projection arm changed after verification");
+      artifact(artifacts, work, rel);
+    }
+    artifact(artifacts, work, "projection-inputs.json");
+    artifact(artifacts, work, "trial/incremental/changesets.json");
+    observed = result;
+  } else if (test.runner == Runner::miner_recovery) {
     const auto pins = test.spec["inputs"];
     check(result["schema"].text() == "unllm.miner-recovery-comparison/1" &&
               result["recovery_sha256"].text() == pins["recovery"]["sha256"].text() &&
@@ -900,6 +935,19 @@ Json run_test(const Test &test, const fs::path &bin, const fs::path &work,
                               test.runner == Runner::typed_wire_refusal || test.runner == Runner::miner_measurement;
     const auto package = uses_package ? selected_package : fs::path{};
     std::vector<fs::path> mounts, devices;
+    if (test.runner == Runner::miner_projection_delta) {
+      if (capture.empty() || !selected_package.empty()) throw InputError("Miner projection delta requires --fixtures CORPUS_MOUNT");
+      const auto pins = test.spec["inputs"];
+      for (const auto *arm : {"parent", "target"}) {
+        const auto root = miner_run(capture, pins[arm], "v5-queue-") / "stage/package";
+        std::error_code ec;
+        if (fs::canonical(root, ec) != root || ec) throw InputError("Missing or redirected projection snapshot");
+        auto resolved = Json::object();
+        verify_file(resolved, "catalog_sha256", root / "manifest.json", pins[arm]);
+        inputs.set(arm, resolved);
+        mounts.push_back(root);
+      }
+    }
     if (test.runner == Runner::miner_recovery) {
       if (capture.empty() || !selected_package.empty()) throw InputError("Miner recovery requires --fixtures CORPUS_MOUNT");
       const auto pins = test.spec["inputs"];
