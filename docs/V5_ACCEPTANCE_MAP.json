@@ -267,6 +267,14 @@
       "sha256": "35d83c986195afdbe4b6231f4248eab0c4357d858f7c01d953bf976a79af033f"
     },
     {
+      "id": "t8-archive-alias-qualified",
+      "kind": "development",
+      "path": "docs/evidence/v5-harness/t8-archive-alias-qualified.json",
+      "store": "repo",
+      "check": "Four qualified archive listing routes with held checks, exact removal and same-callable wrong-port refusal",
+      "sha256": "0bfbecf7ea2b459f89c32ef85a4dcf3f02e5f391a1ce4ba999530877991ccc41"
+    },
+    {
       "id": "planning",
       "kind": "development",
       "path": "docs/evidence/v5-h2/fixed-sequences.json",
@@ -693,10 +701,11 @@
             "t8-shared-evidence-refusal",
             "t8-normalization-qualified",
             "t8-directory-listing",
-            "t8-archive-listing-baseline"
+            "t8-archive-listing-baseline",
+            "t8-archive-alias-qualified"
           ],
-          "assessment": "The shared path batch delivers the lexical goals and the three directory listings on their fixed fixtures. The matched archive baseline delivers both qualified ZIP listings and records both TAR qualification gaps along with the observed path-spelling limits. Shared acquisition qualification preserves the held behavior and refuses rehashed altered observations.",
-          "next": "Exercise exact removal of each ZIP row alongside the TAR controls. Replay the matched archive fixtures on the shared TAR qualifications when sealed."
+          "assessment": "The shared path batch delivers the lexical goals and the three directory listings on their fixed fixtures. The qualified archive replay delivers all four ZIP and TAR routes with held checks and exact-port removal. Shared acquisition qualification preserves the held behavior and refuses rehashed altered observations.",
+          "next": "Verify exact binding identity through SQLite, Tantivy and Soufflé for both effects across both archive input ports."
         },
         {
           "id": "H1b.activation",

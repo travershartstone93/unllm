@@ -647,3 +647,16 @@ build/native/v5-directory-listing-trial "$CORPUS_MOUNT" \
 ```
 
 Raw emission built all four typed routes and passed 40 checks. Qualified intake built the two previously sealed ZIP routes and passed 20 checks. Both TAR goals returned no complete qualified plan. Regular-member listings kept order and duplicates and omitted the directory and symlink. All-entry listings included both. The programs accepted both tested formats on either port because the callable auto-detects the archive. The two pinned ZIPs with different stored separators both reported `a/b`; the tested TAR kept a literal backslash. The result covers pathname listing on libarchive 3.8.11. Strict container validation and payload integrity remain outside the evidence. The repeat and previous directory receipt matched byte for byte, and five targeted tests passed. [Frozen inputs and results](evidence/v5-harness/t8-archive-listing-baseline.json)
+
+### T8 qualified archive bindings and exact removal
+
+The combined fixture adds the two sealed TAR qualifications to the frozen ZIP and TAR baseline. Each qualification resolves to an exact binding key and its own input port, even when two rows use the same C++ callable. The prior public and held cases remain fixed.
+
+```sh
+cases=experiments/boilerplate/stress/v5
+jq --slurpfile additions "$cases/archive_tar_qualifications.json" \
+  '.qualifications += $additions[0]' "$cases/archive_listing_cases.json" > "$QUALIFIED_CASES"
+build/native/v5-directory-listing-trial "$CORPUS_MOUNT" "$QUALIFIED_CASES" "$QUALIFIED_RUN"
+```
+
+All four qualified routes built and passed 24 public and 16 held checks. The raw and ZIP builds reproduced their prior results. Exact removal blocked each typed goal while the other three emitted the same plans. All 12 survivor comparisons matched. The evaluator refused the valid TAR qualification when it was supplied for the ZIP row with the same callable. The combined receipt reproduced byte for byte, and all five targeted tests passed. The production pin stayed fixed. [Matched evidence and removal traces](evidence/v5-harness/t8-archive-alias-qualified.json)

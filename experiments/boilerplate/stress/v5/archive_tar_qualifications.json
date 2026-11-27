@@ -1,0 +1,12 @@
+[
+  {
+    "binding": "archive_members",
+    "path": "experiments/brick-miner/v5-backfill-XXvcEFZs/qualify-archive_members/stage",
+    "sha256": "5aa4f3f7ddfb5a56a865513f2d390cf0dd6fa322bf07f6e6f491a44494562c41"
+  },
+  {
+    "binding": "archive_files",
+    "path": "experiments/brick-miner/v5-backfill-XXvcEFZs/qualify-archive_files/stage",
+    "sha256": "fa756cfe46bbba84267ef2e5cc56e7e3575bd79c21476ff17d876b39f6ce3978"
+  }
+]
