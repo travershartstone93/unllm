@@ -613,6 +613,9 @@ target_include_directories(v5-goal-draft-support PUBLIC "${V5_DIR}" PRIVATE "${U
 target_link_libraries(v5-goal-draft-support PUBLIC v5-goal-citation-support PRIVATE ${SQLITE_TARGET} Qt6::Core)
 add_executable(v5-goal-draft EXCLUDE_FROM_ALL "${V5_DIR}/goal_draft.cpp")
 target_link_libraries(v5-goal-draft PRIVATE v5-goal-draft-support)
+add_executable(v5-h5b-replay-checks "${V5_DIR}/h5b_replay_checks.cpp")
+target_link_libraries(v5-h5b-replay-checks PRIVATE unllm_native_core)
+add_dependencies(v5-h5b-replay-checks v5-goal-draft)
 
 add_library(v5-spec-builder-widgets STATIC
   "${UNLLM_ROOT}/native/spec_builder.cpp" "${UNLLM_ROOT}/native/spec_catalog.cpp")
@@ -638,8 +641,13 @@ target_link_libraries(v5-spec-builder-persistence-tests PRIVATE v5-spec-builder-
 add_test(NAME v5_spec_builder_persistence COMMAND v5-spec-builder-persistence-tests)
 set_tests_properties(v5_spec_builder_persistence PROPERTIES TIMEOUT 30 ENVIRONMENT "QT_QPA_PLATFORM=offscreen")
 
-set(UNLLM_V5_H5B_CORPUS "" CACHE PATH "Corpus root containing the two pinned public H5b catalog fixtures")
+set(UNLLM_V5_H5B_CORPUS "" CACHE PATH "Corpus root containing the pinned public H5b replay and catalog fixtures")
 if(UNLLM_V5_H5B_CORPUS)
+  add_test(NAME v5_h5b_public_replay COMMAND v5-h5b-replay-checks
+    "${V5_DIR}/h5b_public_replay.json" "$<TARGET_FILE:v5-goal-draft>"
+    "${UNLLM_ROOT}" "${UNLLM_V5_H5B_CORPUS}")
+  set_tests_properties(v5_h5b_public_replay PROPERTIES TIMEOUT 60)
+
   add_executable(v5-spec-builder-catalog-tests "${UNLLM_ROOT}/tests/cpp_migration/spec_builder_catalog.cpp")
   set_target_properties(v5-spec-builder-catalog-tests PROPERTIES AUTOMOC ON)
   target_compile_definitions(v5-spec-builder-catalog-tests PRIVATE

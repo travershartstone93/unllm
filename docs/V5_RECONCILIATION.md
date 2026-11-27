@@ -294,6 +294,22 @@ UNLLM_V5_H5B_PERSISTENCE_OUTPUT="$run" \
 unllm --json --code cpp --spec "$output/resumed-goal.json"
 ```
 
+### H5b public CLI replay
+
+The [replay manifest](../experiments/boilerplate/stress/v5/h5b_public_replay.json) records the 43 public discovery, guidance, revision and approval cases from the persistence run. It keeps the archived oracle paths and pins the exact stdout bytes, including the final newline. Argument paths resolve from the checkout or the mounted corpus root. The runner checks file inputs and catalog manifests against their pins. The catalog reader checks its consumed package members.
+
+Set `$corpus` to the mounted directory containing `experiments/` and `$build` to a run-owned build directory on the experiment volume. From the checkout, run:
+
+```sh
+cmake -S . -B "$build" -DUNLLM_V5_H5B_CORPUS="$corpus"
+cmake --build "$build" --target v5-h5b-replay-checks
+"$build/native/v5-h5b-replay-checks" \
+  experiments/boilerplate/stress/v5/h5b_public_replay.json \
+  "$build/native/v5-goal-draft" . "$corpus"
+```
+
+The command emits a JSON receipt on stdout and names mismatches on stderr. It returns `0` when all cases match, `1` for an exit-code or output mismatch, and `2` for a manifest, input or runner error. CMake registers the same command as `v5_h5b_public_replay` when the corpus root is configured.
+
 ### Shared miner return and closure
 
 The read-only return consumer matches the original gap, goal, obligations, environment and catalog, and independently recomputes direct bindings, readers and writers from the pinned provider table. For a proposal it checks the main selection, provider, contract, source and qualification evidence. The returned proposal is eligible for verification. The ordinary builder and external behavioral verifier establish the separate closure result. Main consumed the three actual miner returns. Two remain open. The byte-length qualification gap closed under six independent development fixtures, with a binary identical to the reference. [Consumer](../experiments/boilerplate/stress/v5/review_return.cpp) · [Return pins and closure](evidence/v5-h1/return.json)
