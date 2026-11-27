@@ -1,0 +1,62 @@
+{
+  "schema": "unllm.qualified-batch-cases/1",
+  "catalog": {
+    "path": "experiments/brick-miner/v5-queue-XX3VuH1F/stage/package",
+    "sha256": "2d98998b2e43daa5bf3e7a34ded353d73b85f1f4426b17102a01d841740f5b88"
+  },
+  "qualification_source": "detached",
+  "qualification_parent_sha256": "d15aee96917ff440f58f76270e3ca48575268dcfcf2bce951805c865aae3af63",
+  "qualifications": [
+    {"binding": "named_sets", "path": "experiments/brick-miner/v5-named-sets-XXLEXxJ4/stage", "sha256": "1e63b177842aaf593acfd369ff849ede9ae5d71a9c0a0441dd6b4adf8ee55936"},
+    {"binding": "object_keys", "path": "experiments/brick-miner/v5-object-keys-XXrh8WsE/stage", "sha256": "85effb130396abdcda2886cb38456aa94d3668821298f62c9778cfb3beaa6780"},
+    {"binding": "schedule", "path": "experiments/brick-miner/v5-schedule-XXn87VHp/stage", "sha256": "9a22b29f56b8f5126cd87cdbd3643046977868b4dc41111ef85d06f32e13f05e"},
+    {"binding": "reverse_groups", "path": "experiments/brick-miner/v5-reverse-groups-XXCgWJOr/stage", "sha256": "d2f6963f3a6d34618eb8e00ffb5b7f17e62449f6a0f8ae77cbb1cf59ae6a2144"}
+  ],
+  "routes": [
+    {
+      "id": "named-sets",
+      "bindings": ["named_sets"],
+      "writer": "write_named_sets",
+      "cases": [
+        {"id": "duplicates-and-empty", "input": {"bay": ["z", "a", "z"], "dock": []}, "output": {"bay": ["a", "z"], "dock": []}},
+        {"id": "reference-is-data", "input": {"window": ["external", "external", "window"]}, "output": {"window": ["external", "window"]}},
+        {"id": "wrong-outer-shape", "input": [["a"]], "refusal": true},
+        {"id": "wrong-member-type", "input": {"bay": ["a", false]}, "refusal": true}
+      ]
+    },
+    {
+      "id": "object-keys",
+      "bindings": ["object_keys"],
+      "writer": "write_texts",
+      "cases": [
+        {"id": "nested-values-ignored", "input": {"Zulu": [1, 2], "a": {"inside": null}, "A": true}, "output": ["A", "Zulu", "a"]},
+        {"id": "byte-order", "input": {"𐀀": 0, "": 1, "é": 2, "é": null}, "output": ["é", "é", "", "𐀀"]},
+        {"id": "empty", "input": {}, "output": []},
+        {"id": "wrong-outer-shape", "input": ["A", "B"], "refusal": true}
+      ]
+    },
+    {
+      "id": "ready-waves",
+      "bindings": ["named_sets", "schedule"],
+      "writer": "write_nested_lists",
+      "cases": [
+        {"id": "parallel-branches", "input": {"z-publish": ["m-check", "n-crop"], "a-read": [], "n-crop": ["b-read", "b-read"], "b-read": [], "m-check": ["a-read"]}, "output": [["a-read", "b-read"], ["m-check", "n-crop"], ["z-publish"]]},
+        {"id": "disconnected", "input": {"sink": ["root"], "root": [], "other": []}, "output": [["other", "root"], ["sink"]]},
+        {"id": "empty-graph", "input": {}, "output": []},
+        {"id": "cycle-after-ready-work", "input": {"A": ["B"], "B": ["A"], "C": []}, "refusal": true},
+        {"id": "unknown-dependency", "input": {"export": ["unlisted"], "ingest": []}, "refusal": true}
+      ]
+    },
+    {
+      "id": "reversed-waves",
+      "bindings": ["named_sets", "schedule", "reverse_groups"],
+      "writer": "write_nested_lists",
+      "cases": [
+        {"id": "outer-order-only", "input": {"submit": ["blue", "red"], "red": ["warm"], "blue": ["cold"], "warm": [], "cold": []}, "output": [["submit"], ["blue", "red"], ["cold", "warm"]]},
+        {"id": "partially-ordered", "input": {"one": [], "two": [], "tail": ["two"]}, "output": [["tail"], ["one", "two"]]},
+        {"id": "empty-graph", "input": {}, "output": []},
+        {"id": "cyclic", "input": {"again": ["again"]}, "refusal": true}
+      ]
+    }
+  ]
+}

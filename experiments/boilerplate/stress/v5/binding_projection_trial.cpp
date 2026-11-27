@@ -122,15 +122,17 @@ Json search_bindings(const fs::path &pack, const std::string &shard_pin, const R
   const PinnedDatabase shard(pack / "shard-000.sqlite", shard_pin);
   std::unique_ptr<void, decltype(&us_close)> index(us_open((pack / "tantivy").c_str()), us_close);
   check(index && us_schema(index.get()) >= 2, "Cannot read the Tantivy projection");
+  constexpr int budget = 16;
+  check(rows.size() <= budget, "Binding search fixture exceeds the readback budget");
+  const auto limit = static_cast<uint32_t>(std::max<std::size_t>(1, rows.size()));
   auto result = Json::object();
   for (const auto &[query, expected_names] : queries.members()) {
-    constexpr int budget = 4;
     uint32_t shards[budget]{};
     int64_t passages[budget]{}, documents[budget]{};
     float scores[budget]{};
-    const auto count = us_search2(index.get(), query.c_str(), nullptr, nullptr, nullptr, 0, budget,
+    const auto count = us_search2(index.get(), query.c_str(), nullptr, nullptr, nullptr, 0, limit,
                                   shards, passages, documents, scores);
-    check(count >= 0 && count <= budget, "Tantivy query failed");
+    check(count >= 0 && count <= static_cast<int32_t>(limit), "Tantivy query failed");
     std::map<std::string, Json> resolved;
     for (int i = 0; i < count; ++i) {
       auto doc = prepare(shard.get(), "SELECT d.title,d.url FROM docs d JOIN passages p USING(doc_id) WHERE d.doc_id=? AND p.pid=?");
@@ -295,11 +297,11 @@ Json sqlite_effects(const fs::path &input, const std::string &db_pin, const Rows
   return array(resolved);
 }
 
-Json read_archive_stage(const fs::path &work, const binding_admission::Package &stage,
-                        const Rows &expected, const Rows &records,
-                        const Json &queries, const Lines &requests) {
+Json read_qualified_stage(const fs::path &work, const binding_admission::Package &stage,
+                          const Rows &expected, const Rows &records,
+                          const Json &queries, const Lines &requests) {
   using namespace v5::binding_admission;
-  check(stage.manifest["schema"].text() == "unllm.staged-acquisition/1", "Expected a regular archive catalog");
+  check(stage.manifest["schema"].text() == "unllm.staged-acquisition/1", "Expected a regular catalog");
   const auto spec = stage.manifest["interfaces"]["qualified_bindings"];
   const std::string pack = "packs/qualified-bindings", facts = "binding-facts",
                     rules = "binding-rules.dl";
@@ -421,18 +423,42 @@ Json archive_projection(const fs::path &corpus, const fs::path &work,
     records.push_back(record);
     if (i == 0) first_db = stage.root / "bindings.sqlite";
   }
+  const auto batch_ref = fixture["additional_admission"];
+  if (!batch_ref.null()) {
+    check(fixture.contains("qualified_catalog"), "A batch supplement requires a staged catalog");
+    const auto path = fs::canonical(corpus / required_text(batch_ref, "path"));
+    check(path.parent_path().parent_path() == corpus / "experiments" && path.filename() == "receipt.json",
+          "Batch proof is outside the experiment archive");
+    const auto batch = pinned_json(path, required_text(batch_ref, "sha256"));
+    const auto evidence = batch["evidence"];
+    check(batch["schema"].text() == "unllm.qualified-batch-replay/1" &&
+              batch["qualification_source"].text() == "detached" &&
+              batch["active_sha256"].text() == active_pin && evidence.is_object() &&
+              evidence.size() > 0 && evidence.size() <= 12, "Unbound batch qualification evidence");
+    for (const auto &[name, record] : evidence.members()) {
+      check(record["key"]["binding_id"].text() == name && !descriptions.contains(name),
+            "Duplicate or mismatched batch proof identity");
+      auto row = identity(record);
+      row.set("effect", record["effect"]);
+      expected.push_back(row);
+      records.push_back(record);
+    }
+  }
   std::sort(expected.begin(), expected.end(), [](const Json &a, const Json &b) {
     return a["binding_id"].text() < b["binding_id"].text();
   });
   const auto requests = effect_requests(expected);
   const auto queries = fixture["queries"];
-  check(requests.size() == 4 && queries.is_object() && queries.size() == 4, "Invalid archive query fixture");
+  check(requests.size() == records.size() && queries.is_object() && queries.size() >= 4 && queries.size() <= 16,
+        "Invalid qualified binding query fixture");
 
   if (fixture.contains("qualified_catalog")) {
     const auto qualified = fixture["qualified_catalog"];
-    auto result = read_archive_stage(work, open_package(corpus, qualified), expected, records, queries, requests);
+    auto result = read_qualified_stage(work, open_package(corpus, qualified), expected, records, queries, requests);
     check(pin(active) == active_pin, "Production catalog changed during archive projection");
-    result.set("schema", Json::string("unllm.archive-catalog-projection/1"));
+    result.set("schema", Json::string(batch_ref.null() ? "unllm.archive-catalog-projection/1"
+                                                       : "unllm.qualified-batch-projection/1"));
+    if (!batch_ref.null()) result.set("additional_admission_sha256", batch_ref["sha256"]);
     result.set("active_sha256", Json::string(active_pin));
     result.set("catalog_sha256", qualified["sha256"]);
     return result;
@@ -601,7 +627,7 @@ int main(int argc, char **argv) try {
     result.set("admission_sha256", Json::string(proof_pin));
     result.set("rules_sha256", Json::string(pin(fixtures / "binding_projection_rules.dl")));
     save_receipt(work, result);
-    std::cout << (archive ? "Four archive" : "Both detached")
+    std::cout << (archive ? "Qualified" : "Both detached")
               << " bindings agreed across SQLite, Tantivy and Soufflé\n";
     return 0;
   }

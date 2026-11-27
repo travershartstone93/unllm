@@ -3,6 +3,7 @@
 #include "job_files.h"
 #include "package_record.h"
 #include "pinned_database.h"
+#include "qualified_binding_view.h"
 #include "sequence_domain.h"
 #include <QByteArray>
 #include <iostream>
@@ -298,6 +299,133 @@ void transform_pair_trial(const fs::path &corpus, const fs::path &work,
   for (const auto &program : releases)
     check(fs::remove(program), "Disposable transform program was not released");
 }
+
+void qualified_batch_trial(const fs::path &corpus, const fs::path &work,
+                           const Json &fixture, const std::string &fixture_pin) {
+  const auto catalog = open_package(corpus, fixture["catalog"]);
+  const auto catalog_pin = required_text(fixture["catalog"], "sha256");
+  const auto proof_parent = required_text(fixture, "qualification_parent_sha256");
+  const auto active = corpus / "boilerplate/active";
+  const auto active_pin = file_pin(active / "SHA256SUMS");
+  const auto active_target = fs::read_symlink(active);
+  verify_bundle(catalog.root, catalog_pin);
+  check(catalog.manifest["schema"].text() == "unllm.staged-acquisition/1" &&
+            catalog.manifest["baseline_sha256"].text() == active_pin, "Wrong batch catalog");
+  const auto bundle = catalog.root / "bundle", bin = fs::canonical("/proc/self/exe").parent_path();
+  const auto rows = catalog.json("bundle/providers/contracts.json")["providers"];
+  const auto mode = required_text(fixture, "qualification_source");
+  check(mode == "catalog" || mode == "detached", "Unknown batch qualification source");
+  const QualifiedBindingView view(catalog);
+  const PinnedDatabase db(catalog.root / "contracts.sqlite", catalog.pin("contracts.sqlite"));
+  auto choices = Json::array(), evidence = Json::object();
+  for (const auto &ref : fixture["qualifications"].items()) {
+    const auto id = required_text(ref, "binding");
+    check(!evidence.contains(id), "Duplicate batch qualification");
+    const auto row = exact_row(rows, "id", id);
+    const auto expected = qualified_transform(catalog, open_package(corpus, ref), row, proof_parent, active_pin);
+    const auto hit = view.select(db.get(), rows, id, required_text(row, "from"), required_text(row, "to"),
+                                 {"postconditions", "invariants"});
+    if (mode == "catalog")
+      check(!hit.null() && canonical(hit["record"]) == canonical(expected) && hit["manifest_sha256"].text() == ref["sha256"].text(),
+            "Catalog differs from independent qualification: " + id);
+    else
+      check(hit.null(), "Baseline already admits " + id);
+    choices.push(mode == "catalog" ? hit["raw"] : row);
+    evidence.set(id, expected);
+  }
+  check(choices.size() > 0 && choices.size() <= 16, "Invalid qualification batch size");
+  auto programs = Json::object(), removals = Json::object();
+  std::vector<fs::path> releases;
+  for (const auto &route : fixture["routes"].items()) {
+    const auto name = required_text(route, "id");
+    check(!programs.contains(name) && name.find_first_not_of("abcdefghijklmnopqrstuvwxyz-") == name.npos,
+          "Invalid or duplicate route ID");
+    const auto writer = exact_row(rows, "id", required_text(route, "writer"));
+    const auto expected = route["bindings"];
+    auto sequence = Json::array();
+    for (const auto &id : expected.items()) {
+      const auto record = evidence[id.text()];
+      check(!record.null(), "Route requires an unqualified outcome");
+      sequence.push(object({{"outcome", record["effect"]}, {"parameters", Json::object()}}));
+    }
+    check(sequence.size() >= 1 && sequence.size() <= 8, "Invalid batch route length");
+    const auto goal = object({{"operations", sequence}, {"uncovered", Json::array()}});
+    const auto plan = [&](const fs::path &dir, const std::string &excluded = {}) {
+      check(fs::create_directories(dir), "Use a fresh batch plan directory");
+      auto pool = Json::array();
+      for (const auto &row : choices.items())
+        if (row["id"].text() != excluded) pool.push(row);
+      pool.push(writer);
+      return emit_requirements(bundle, bin, dir, "application/json", "application/json",
+                               goal, pool, {}, {}, false, false);
+    };
+    const auto dir = work / name;
+    const auto full = plan(dir);
+    check(full["providers"].size() == 1, "Batch goal produced no unique plan: " + name);
+    const auto emitted = full["providers"].at(0), steps = emitted["plan"]["steps"];
+    check(emitted["status"].text() == "complete" && emitted["typed_gaps"].size() == 0 &&
+              steps.size() == expected.size() + 1 &&
+              steps.at(expected.size())["provider"].text() == writer["id"].text(),
+          "Batch goal did not produce a complete route: " + name);
+    for (std::size_t i = 0; i < expected.size(); ++i) {
+      const auto id = expected.at(i).text();
+      const auto key = evidence[id]["key"], step = steps.at(i);
+      const auto tagged = expected.size() == 1 ? id : "op_" + std::to_string(i) + "_" + id;
+      check(step["provider"].text() == tagged && step["from"].text() == key["from"].text() &&
+                step["to"].text() == key["to"].text(), "Batch planner chose the wrong specialization: " + name);
+    }
+    compile(bundle, dir, emitted);
+    const auto program = dir / "program";
+    releases.push_back(program);
+    auto verdicts = Json::array();
+    const auto probes = route["cases"];
+    check(probes.is_array() && probes.size() > 0 && probes.size() <= 16, "Invalid batch case count");
+    for (std::size_t i = 0; i < probes.size(); ++i) {
+      const auto probe = probes.at(i);
+      const auto check_dir = dir / ("probe-" + std::to_string(i));
+      fs::create_directories(check_dir / "out");
+      save(check_dir / "input", canonical(probe["input"]));
+      const bool refusal = probe["refusal"].flag();
+      const auto dest = check_dir / "out/result";
+      if (refusal) save(dest, "sentinel\n");
+      auto args = harness_sandbox_base();
+      args.insert(args.end(), {"--ro-bind", program, "/program", "--ro-bind", check_dir / "input", "/input",
+                                "--bind", check_dir / "out", "/out", "--", "/program", "/input", "/out/result"});
+      const auto actual = Process(args).finish(after_ms(10000));
+      const auto output = read_file(dest, 65536);
+      check(actual.exit_code == (refusal ? 1 : 0) &&
+                (refusal ? output == "sentinel\n" : canonical(Json::parse(output)) == canonical(probe["output"])),
+            "Batch behavior differs: " + name + "/" + required_text(probe, "id"));
+      verdicts.push(object({{"id", probe["id"]}, {"exit_code", Json::number(actual.exit_code)},
+                            {"output_sha256", Json::string(sha256(output))}}));
+    }
+    auto ablations = Json::object();
+    for (const auto &entry : expected.items()) {
+      const auto id = entry.text();
+      const auto removed = plan(dir / ("without-" + id), id);
+      const auto routes = removed["providers"];
+      check(routes.size() == 0 ||
+                (routes.size() == 1 && routes.at(0)["status"].text() != "complete"),
+            "Required batch binding was replaceable: " + name + "/" + id);
+      ablations.set(id, object({{"gaps", removed["gaps"]}, {"partial_routes", routes}}));
+    }
+    removals.set(name, ablations);
+    programs.set(name, object({{"steps", steps}, {"verdicts", verdicts},
+                               {"source_sha256", Json::string(file_pin(dir / "component.hpp"))},
+                               {"program_sha256", Json::string(file_pin(program))}}));
+  }
+  check(programs.size() > 0 && fs::read_symlink(active) == active_target &&
+            file_pin(active / "SHA256SUMS") == active_pin, "Missing batch routes or changed production");
+  const auto result = object({{"schema", Json::string("unllm.qualified-batch-replay/1")},
+                              {"fixture_sha256", Json::string(fixture_pin)}, {"catalog_sha256", Json::string(catalog_pin)},
+                              {"active_sha256", Json::string(active_pin)}, {"qualification_source", Json::string(mode)},
+                              {"evidence", evidence}, {"programs", programs}, {"removals", removals}});
+  save(work / "receipt.json", canonical(result) + "\n");
+  flush_job_path(work / "receipt.json");
+  flush_job_path(work, true);
+  for (const auto &program : releases)
+    check(fs::remove(program), "Disposable batch program was not released");
+}
 } // namespace
 
 int main(int argc, char **argv) try {
@@ -309,6 +437,12 @@ int main(int argc, char **argv) try {
         "Use a fresh trial directory on the corpus volume");
   const auto fixture_bytes = read_file(argv[2], 65536);
   const auto fixture = Json::parse(fixture_bytes);
+  if (fixture["schema"].text() == "unllm.qualified-batch-cases/1") {
+    check(!qualified_writer, "The batch fixture pins its writer choices");
+    qualified_batch_trial(corpus, work, fixture, sha256(fixture_bytes));
+    std::cout << "Qualified batch and complete ordinary planner routes verified\n";
+    return 0;
+  }
   if (fixture["schema"].text() == "unllm.binding-reversal-cases/1") {
     check(!qualified_writer, "The reversal trial has its own connectors");
     reversal_trial(corpus, work, fixture, sha256(fixture_bytes));

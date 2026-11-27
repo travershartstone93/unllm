@@ -59,10 +59,16 @@ inline Json binding_record(const Package &parent, const Json &raw, const Json &c
                            {"from", raw["from"]}, {"to", raw["to"]}});
   const auto face = contract["interface"];
   const auto level = contract["qualification"]["level"];
-  const auto header = std::string("headers/") + required_text(raw, "header");
+  const auto header = required_text(raw, "header");
+  const auto declared = required_text(contract["source"], "header");
+  const auto provider_header = "providers/" + header;
+  const auto shared_header = "headers/" + header;
+  const auto bundle = parent.root / "bundle";
+  // The ordinary compiler searches the provider directory first.
+  const auto &compiled = fs::exists(bundle / provider_header) ? provider_header : shared_header;
+  const auto header_pin = required_text(contract["source"], "implementation_sha256");
   const auto args = raw["args"];
-  const bool no_args = (args.is_array() && args.size() == 0) ||
-                       (raw["effect"].null() && !raw.contains("args"));
+  const bool no_args = !raw.contains("args") || (args.is_array() && args.size() == 0);
   check(contract["provider_id"].text() == required_text(raw, "brick") &&
             contract["schema"].text() == "unllm.brick-contract/1" &&
             contract["capability_id"].text() == raw["effect"].text(id) && level.text() == "ordinary-emission-tested" &&
@@ -71,9 +77,9 @@ inline Json binding_record(const Package &parent, const Json &raw, const Json &c
             face["structural_output"].text() == raw["to"].text() &&
             face["parameters"].is_object() && face["parameters"].size() == 0 &&
             no_args &&
-            contract["source"]["header"].text() == header &&
-            contract["source"]["implementation_sha256"].text() == parent.pin("bundle/" + header) &&
-            file_pin(parent.root / "bundle" / header) == parent.pin("bundle/" + header),
+            (declared == shared_header || declared == provider_header) &&
+            parent.pin("bundle/" + declared) == header_pin && file_pin(bundle / declared) == header_pin &&
+            parent.pin("bundle/" + compiled) == header_pin && file_pin(bundle / compiled) == header_pin,
         "Contract does not bind the exact admitted callable: " + id);
   return object({{"key", key}, {"logical_id", Json::string(digest(key))},
                  {"binding_sha256", Json::string(digest(raw))}, {"effect", raw["effect"]},
@@ -147,13 +153,14 @@ inline bool lookup(sqlite3 *db, const Json &key, const Json &expected) {
 inline Json qualified_binding(const Package &parent, const Package &stage, const Json &raw,
                               const std::string &parent_pin, const std::string &active_pin) {
   verify_qualification(stage, parent_pin, active_pin);
-  const auto record = binding_record(parent, raw, stage.json("contract.json"));
+  const auto contract = stage.json("contract.json");
+  const auto record = binding_record(parent, raw, contract);
   const auto id = required_text(record, "logical_id");
   const auto payload = stage.json("payload.json");
   const auto tested = stage.json("tested-programs.json");
   check(id == stage.manifest["binding_id"].text() &&
             record["contract_sha256"].text() == stage.pin("contract.json") &&
-            record["header_sha256"].text() == stage.pin("original/headers/" + required_text(record, "header")) &&
+            record["header_sha256"].text() == stage.pin("original/" + required_text(contract["source"], "header")) &&
             payload["schema"].text() == "unllm.staged-binding-qualifications/1" &&
             payload["catalog_sha256"].text() == parent_pin && payload["contract_file"].text() == "contract.json" &&
             payload["qualified_logical_id"].text() == id && payload["bindings"].is_array() &&

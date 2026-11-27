@@ -1,0 +1,34 @@
+{
+  "scope": "Independent consumer rehearsal with the four archived qualifications and the frozen archive predecessor. Rehearsal package is private. It confers no miner staging, admission or production credit.",
+  "active_manifest_sha256": "e4564e3079f0b32b3379a411b170ce9af61ec80ab7938b6a974e724abd538328",
+  "activation_performed": false,
+  "artifact_manifest_relative_to_corpus": "experiments/v5-cross-family-a04jrPor/SHA256SUMS",
+  "artifact_manifest_sha256": "d8075c3baebd46243af177e670639d5f630e77338a819f64dbe9bfc8e22062c6",
+  "fixture_relative_to_repo": "experiments/boilerplate/stress/v5/qualified_cross_family_cases.json",
+  "fixture_sha256": "2643abafc1d7d68eaf7eb7c676c9b5dd1f3ebd64f3ffd1aa8e3ffab00b8bf67e",
+  "rehearsal_manifest_relative_to_corpus": "experiments/v5-cross-family-a04jrPor/replay-mount/unllm/experiments/brick-miner/rehearsal/manifest.json",
+  "rehearsal_manifest_sha256": "b703653213cfb57c5c5092fff27c29ac96934271c03a61b19cbe6a845711312f",
+  "detached_receipt_sha256": "7d974af5a06961fa2743400f204004801dc8f7c711c6b3e3db5000d0af308671",
+  "rehearsal_delivery_sha256": "e6038263fa15e26d690261d9cd52e081dce18abb9cf5dc5f1bda197732fd24e6",
+  "rehearsal_projection_sha256": "fa01ec6ea0d2dce2e4c123607f79cad12103868d841e9a03aa0130267867cc45",
+  "intake": {
+    "source_path_formats": [
+      "providers/",
+      "headers/"
+    ],
+    "recognizes_omitted_args_for_empty_signature": true,
+    "header_shadow_rejected": true
+  },
+  "results": {
+    "qualified_batch_bindings": 4,
+    "cumulative_exact_bindings": 8,
+    "ordinary_programs_per_arm": 4,
+    "ordinary_file_checks_per_arm": 17,
+    "removals_prevented_delivery": 7,
+    "ordinary_sources_binaries_and_results_match": true,
+    "projection_repeat_matches": true,
+    "archive_projection_receipt_reproduced": true,
+    "gzip_conversion_checks_passed": 18,
+    "targeted_ctests_passed": 5
+  }
+}

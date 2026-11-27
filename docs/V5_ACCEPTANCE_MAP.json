@@ -347,6 +347,14 @@
       "sha256": "6e558277c859cb6b14061f4b87ca83dbab3dcfb8932c728600b73425d241b578"
     },
     {
+      "id": "t8-h1b-cross-family-consumer",
+      "kind": "development",
+      "path": "docs/evidence/v5-harness/t8-h1b-cross-family-consumer.json",
+      "store": "repo",
+      "check": "Independent consumer rehearsal for a cumulative JSON and prerequisite catalog with fixed ordinary planner routes",
+      "sha256": "9538097ed7a78d3adc77c6eea968adb5bb9e1047794670406002e46b8ecad45c"
+    },
+    {
       "id": "planning",
       "kind": "development",
       "path": "docs/evidence/v5-h2/fixed-sequences.json",
@@ -788,9 +796,10 @@
             "t8-h1b-trim-successor",
             "t8-h1b-path-batch",
             "t8-h1b-directory-batch",
-            "t8-h1b-archive-catalog"
+            "t8-h1b-archive-catalog",
+            "t8-h1b-cross-family-consumer"
           ],
-          "assessment": "The opt-in archive catalog admits four original contracts across two archive capabilities. SQLite, Tantivy and Soufflé agree on exact binding and ports, the clean repeat matches the independently reconstructed view, and all 40 frozen ordinary checks pass. All 108 compatibility probes match the directory predecessor.",
+          "assessment": "The eight-binding cross-family consumer rehearsal passed 17 file checks per arm and seven exact removals. The most recent miner candidate verified here is the four-binding archive view. Its clean repeat matches the independently reconstructed view, all 40 ordinary checks pass and all 108 compatibility probes match the directory predecessor.",
           "next": "Verify the registry-driven JSON and prerequisite batch through the same exact-binding view and reconcile both views against the full ledger."
         },
         {

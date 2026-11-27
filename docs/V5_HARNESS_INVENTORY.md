@@ -755,3 +755,17 @@ build/native/v5-directory-listing-trial "$CORPUS_MOUNT" "$LISTING_FIXTURE" "$NEW
 ```
 
 The candidate and clean repeat reproduce all four source and binary hashes, 24 public file checks and 16 held checks from the detached controls. Each exact removal blocks its own route and preserves all three sibling plans. Wrong input ports and requests for unobserved concurrency return no candidate. Rehashed sibling-contract and registry substitutions are rejected. The independent reconstruction and the miner stages agree on the live projection results. The executable bundle and protected compatibility projections retain their previous content. The tested capability is enumerating libarchive-reported names, with content autodetection and possible spelling normalization. Staging is isolated from production. [Exact catalog receipts and fixtures](evidence/v5-harness/t8-h1b-archive-catalog.json)
+
+### T8 cross-family exact-binding intake rehearsal
+
+The JSON readers record the original header under `providers/`. Intake verifies that declared path and the header selected by the ordinary compiler's search order. A rehashed shadow header failed the identity check. The scheduler omits the optional raw argument list, with an empty parameter map in its contract. The ordinary planner emits it as a zero-argument binding beyond the input value.
+
+```sh
+cmake --build build --target v5-binding-admission-trial v5-binding-projection-trial
+build/native/v5-binding-admission-trial "$CORPUS_MOUNT" \
+  experiments/boilerplate/stress/v5/qualified_cross_family_cases.json "$NEW_BASELINE_RUN"
+build/native/v5-binding-admission-trial "$REHEARSAL_MOUNT" "$DELIVERY_FIXTURE" "$NEW_DELIVERY_RUN"
+build/native/v5-binding-projection-trial "$REHEARSAL_MOUNT" "$PROJECTION_FIXTURE" "$NEW_PROJECTION_RUN"
+```
+
+The detached baseline and private lookup rehearsal built the same four programs. They passed 17 file checks each, including cycle and missing-dependency refusals that preserved the destination. Seven exact omissions blocked the corresponding programs. The most complex route crosses all three ports in `named_sets → schedule → reverse_groups`, then serializes the reversed waves. Eight binding identities agreed across SQLite, Tantivy and Soufflé in the rehearsal. The archive and gzip controls also passed. The miner's actual stage remains the next gate. [Rehearsal receipts](evidence/v5-harness/t8-h1b-cross-family-consumer.json)
