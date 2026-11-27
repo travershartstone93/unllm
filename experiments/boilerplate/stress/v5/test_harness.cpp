@@ -29,7 +29,7 @@ struct DeviceUnavailable : std::runtime_error {
 
 enum class Runner { citations, prefix, history, dashboard, linux_dashboard, nvidia_dashboard, nvidia_live, language, generated_sequence,
                     semantic_refusal, typed_wire_refusal, rsi_evidence, rsi_replay, miner_measurement, miner_recovery,
-                    miner_projection_delta, miner_batch };
+                    miner_projection_delta, miner_batch, h1b_membership };
 
 struct Test {
   Json spec;
@@ -89,6 +89,14 @@ Runner parse_runner(const Json &entry) {
   auto expect_oracle = [&](std::string_view id) {
     check(required_text(oracle, "id") == id, "Unsupported oracle for " + name);
   };
+  if (name == "main.h1b_membership") {
+    expect_oracle("h1b_membership_readback/1");
+    fields_only(inputs, {"run", "catalog_sha256", "review_sha256", "active_manifest_sha256"});
+    (void)miner_run({}, inputs, "v5-queue-");
+    for (const auto *key : {"catalog_sha256", "review_sha256", "active_manifest_sha256"})
+      (void)pin(inputs, key);
+    return Runner::h1b_membership;
+  }
   if (name == "main.miner_measurement") {
     expect_oracle("miner_measurement_handoff/1");
     fields_only(inputs, {"catalog_sha256", "fixture_sha256", "source_id", "source_evidence", "provider_id", "binding_id"});
@@ -380,6 +388,12 @@ Args prepare(const Test &test, const fs::path &bin, const fs::path &work,
              const fs::path &package, Json &inputs, const fs::path &capture = {}) {
   const auto pins = test.spec["inputs"];
   switch (test.runner) {
+  case Runner::h1b_membership: {
+    const auto root = miner_run(capture, pins, "v5-queue-");
+    return {bin / "v5-h1b-membership-check", root / "stage/package", pin(pins, "catalog_sha256"),
+            root / "qualified-review.json", pin(pins, "review_sha256"),
+            required_text(inputs, "active_bundle_path"), pin(pins, "active_manifest_sha256"), work / "trial"};
+  }
   case Runner::miner_batch:
     save(work / "batch-inputs.json", canonical(pins));
     return {bin / "v5-miner-recovery-check", capture, work / "batch-inputs.json", "--batch", work / "trial"};
@@ -789,7 +803,16 @@ Json verify(const Test &test, const fs::path &work, const Json &inputs,
 
   const fs::path receipt = "trial/receipt.json";
   const auto result = Json::parse(read_file(work / receipt));
-  if (test.runner == Runner::miner_batch) {
+  if (test.runner == Runner::h1b_membership) {
+    const auto pins = test.spec["inputs"];
+    check(result["schema"].text() == "unllm.h1b-membership-readback/1" &&
+              result["candidate_sha256"].text() == pins["catalog_sha256"].text() &&
+              result["review_sha256"].text() == pins["review_sha256"].text() &&
+              result["active_manifest_sha256"].text() == pins["active_manifest_sha256"].text() &&
+              result["active_rows"].integer() == static_cast<int64_t>(result["active_dispositions"].size()),
+          "Incomplete or unbound H1b membership receipt");
+    observed = result;
+  } else if (test.runner == Runner::miner_batch) {
     const auto pins = test.spec["inputs"]["batch"];
     check(result["schema"].text() == "unllm.miner-batch-projection-audit/1" &&
               result["catalog_sha256"].text() == pins["catalog_sha256"].text() &&
@@ -960,6 +983,21 @@ Json run_test(const Test &test, const fs::path &bin, const fs::path &work,
                               test.runner == Runner::typed_wire_refusal || test.runner == Runner::miner_measurement;
     const auto package = uses_package ? selected_package : fs::path{};
     std::vector<fs::path> mounts, devices;
+    if (test.runner == Runner::h1b_membership) {
+      if (capture.empty() || !selected_package.empty()) throw InputError("H1b membership requires --fixtures CORPUS_MOUNT");
+      const auto pins = test.spec["inputs"];
+      const auto root = miner_run(capture, pins, "v5-queue-");
+      const auto staged = root / "stage/package", review = root / "qualified-review.json";
+      std::error_code ec;
+      if (fs::canonical(staged, ec) != staged || ec || fs::canonical(review, ec) != review || ec)
+        throw InputError("Missing or redirected H1b stage or review");
+      const auto active = fs::canonical(capture / "unllm/boilerplate/active");
+      verify_file(inputs, "catalog_sha256", staged / "manifest.json", pins);
+      verify_file(inputs, "review_sha256", review, pins);
+      verify_file(inputs, "active_manifest_sha256", active / "SHA256SUMS", pins);
+      inputs.set("active_bundle_path", Json::string(active.string()));
+      mounts.insert(mounts.end(), {staged, review, active});
+    }
     if (test.runner == Runner::miner_projection_delta) {
       if (capture.empty() || !selected_package.empty()) throw InputError("Miner projection delta requires --fixtures CORPUS_MOUNT");
       const auto pins = test.spec["inputs"];

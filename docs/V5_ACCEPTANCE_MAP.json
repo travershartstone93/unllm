@@ -371,6 +371,22 @@
       "sha256": "7797463e8c293c7c5d57dd5e4ae3b5b4a983991c573a9c56011e03215d38add1"
     },
     {
+      "id": "t8-h1b-xml-snapshot-guard",
+      "kind": "development",
+      "path": "docs/evidence/v5-harness/t8-h1b-xml-snapshot-guard.json",
+      "store": "repo",
+      "check": "Isolated XPath guard and immutable document snapshot with independent encoding and delivery controls",
+      "sha256": "21b7506c3506e83a70c156b846b3802aeda52c8b4f9dfeab49dd99196bb6c020"
+    },
+    {
+      "id": "t8-h1b-full-inventory-baseline",
+      "kind": "development",
+      "path": "docs/evidence/v5-harness/t8-h1b-full-inventory-baseline.json",
+      "store": "repo",
+      "check": "Clean replay of the full active-row denominator, baseline dispatch blocker and shared live-lookup audit",
+      "sha256": "b2b5da617c4ad01cef46965a7191fc7270d413e59013714b3702b5e0238647f4"
+    },
+    {
       "id": "planning",
       "kind": "development",
       "path": "docs/evidence/v5-h2/fixed-sequences.json",
@@ -775,7 +791,8 @@
             "t8-h1b-path-batch",
             "t8-h1b-directory-batch",
             "t8-h1b-archive-catalog",
-            "t8-h1b-cross-family-stage"
+            "t8-h1b-cross-family-stage",
+            "t8-h1b-full-inventory-baseline"
           ],
           "assessment": "All 105 active binding revisions match the ledger. The isolated cross-family candidate exposes 19 through compatibility lookup and eight through opt-in qualified lookup. Another 50 have detached-only evidence and 28 remain pending."
         },
@@ -816,10 +833,12 @@
             "t8-h1b-archive-catalog",
             "t8-h1b-cross-family-consumer",
             "t8-h1b-cross-family-stage",
-            "t8-h1b-xml-selector-preflight"
+            "t8-h1b-xml-selector-preflight",
+            "t8-h1b-xml-snapshot-guard",
+            "t8-h1b-full-inventory-baseline"
           ],
-          "assessment": "The staged JSON and prerequisite batch passed ordinary delivery and clean and restarted projection checks. The four XML readers matched their typed arguments and archived evidence in review-only preflight. The probe with the same XPath on two documents demonstrated that element-only eligibility needs selected-node evidence.",
-          "next": "Test scoped XML admission with explicit document validation, NUL-free node-set XPath, and xml_paths element checks on the same immutable input bytes used for delivery."
+          "assessment": "The isolated XML guard and snapshot replay passed. The old full-remaining command stopped before per-binding dispatch on all 78 remaining active rows. The shared harness checks the full active ledger against both live lookup views.",
+          "next": "Replay the miner's ledger-driven full-inventory dispatch from a clean checkout, recompute outcomes and effort, and run the staged candidate's catalog and protected delivery checks."
         },
         {
           "id": "H1b.activation",

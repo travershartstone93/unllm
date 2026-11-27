@@ -789,3 +789,22 @@ LC_ALL=C TMPDIR="$SCRATCH" build/native/v5-xml-reader-preflight "$CORPUS_MOUNT" 
 The 32 emitted programs passed 96 oracle-checked file executions, including 44 refusals that preserved the destination. The planner refused 12 missing, numeric or misnamed XPath arguments. Removing the exact reader blocked each program family. Both runs produced byte-identical receipts.
 
 All four callables evaluated only the prefix of an XPath containing NUL even though emitted C++ passed the full string. All eight trials of a declared UTF-8 XML document with a NUL and malformed suffix after the root accepted the prefix. The same `node()` XPath returned an element path on one file and also returned unnamed text-node paths on the mixed-content file. Checking the selector's type can establish a node-set query. Establishing the element-only condition for `xml_paths` requires evidence about the selected nodes on the actual input. The scope gate must distinguish pugixml parse acceptance from any promise of full-document XML validity. [Preflight receipts](evidence/v5-harness/t8-h1b-xml-selector-preflight.json)
+
+### T8 guarded XML delivery from an immutable snapshot
+
+The isolated pilot checks bounded UTF-8 bytes, rejects DTDs, and uses a whole-document XML parse plus the pinned pugixml query. The XPath must be NUL-free and return a node set. The path reader also checks the kind of every selected node. The guard and emitted binary parse copies of the same captured bytes. Bubblewrap supplies the emitted binary with a read-only file made from that buffer.
+
+The miner's clean repeat and the independent replay matched byte for byte. The pilot accepted 22 inputs and refused 39, testing both destination states in each case. After the source path was replaced with mixed-content XML, the path reader's guard refused the replacement and the binary still delivered the original accepted document from the immutable mount. Main's 24 independent validation probes and 20 delivery checks also passed. The contradictory encoding control showed why the guard checks the declared encoding even when the underlying bytes are valid UTF-8. All four readers remain review-only. [Pilot and independent receipts](evidence/v5-harness/t8-h1b-xml-snapshot-guard.json)
+
+### T8 full remaining active inventory baseline
+
+The clean checkout of miner commit `735996e` reconstructed the 78 remaining active rows from the pinned 105-row ledger. Fifty have detached evidence and 28 await qualification. The frozen full-remaining command refused with `Missing reviewed qualification batch` before per-binding dispatch. It staged zero rows and made zero automatic per-binding decisions. Historical authoring effort and the work needed per binding are unmeasured at this baseline.
+
+```sh
+cmake --build build --target unllm-harness v5-h1b-membership-check
+registry=experiments/boilerplate/stress/v5/harness_h1b_membership_registry.json
+build/native/unllm-harness run "$registry" "$(sha256sum "$registry" | cut -d ' ' -f1)" \
+  "$NEW_RUN_DIRECTORY" --fixtures "$CORPUS_MOUNT"
+```
+
+The reusable membership audit reads every active row through both live lookup views. Two runs produced identical receipts, with 27 active rows visible. A rehashed receipt that falsely promoted the detached XML path reader was refused. This baseline covers active row revisions. The archived inventory, library classes and reviewed recipes need separate H1b accounting. [Baseline and harness receipts](evidence/v5-harness/t8-h1b-full-inventory-baseline.json)

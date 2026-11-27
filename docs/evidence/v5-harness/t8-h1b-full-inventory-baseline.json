@@ -1,0 +1,43 @@
+{
+  "scope": "Full remaining active row inventory negative control with frozen pre-dispatch tools. Archived revisions and library classes are outside this run.",
+  "artifact_manifest_relative_to_corpus": "experiments/v5-h1b-full-inventory-verify-3XYatCvB/SHA256SUMS",
+  "artifact_manifest_sha256": "b21edae6b8862aacfa4e2066208043861bffd873e712281a485f5e775ce0796a",
+  "miner_source_commit": "735996e11fa894a1fcc8efbdad3dec169ccdeadf",
+  "registry_sha256": "cba301c77a5a51e01b7ba30edcb4c48cc6d4fb16a223dd0fe80209d676bd2d48",
+  "inventory_sha256": "4e8bfa2e8e8ea71bd999e7fb795360b1c42b3fa2bfa79ce2dfa0cbe7326ec4f0",
+  "frozen_baseline_sha256": "56bbeefd093e371d491abe756c7e577c78e498b436741f37b3f5cf0659317cfe",
+  "clean_rebuilt_runner_sha256": "1f72094f9de24707bdde68cb16b6aa838cb6901db5a63e065b0596f6b36aaa0a",
+  "clean_replayed_review_sha256": "73d222869e631e8882070e646b9d477c69904b3ad88af878ca32abddd4e57d03",
+  "clean_checkout_and_exact_command_replayed": true,
+  "command": "v5-miner backfill PACKAGE SHA --profile full-remaining",
+  "first_failure": {
+    "phase": "profile_resolution",
+    "exit_code": 1,
+    "diagnostic": "Missing reviewed qualification batch"
+  },
+  "row_counts": {
+    "active": 105,
+    "previously_projected": 27,
+    "remaining": 78,
+    "detached": 50,
+    "pending": 28,
+    "staged_with_zero_agent_edits": 0,
+    "automatically_set_aside": 0,
+    "blocked_before_dispatch": 78,
+    "binding_interventions_performed": 0
+  },
+  "effort": {
+    "historical_and_agent_setup": "unmeasured",
+    "per_binding_work_required": "unmeasured before dispatch",
+    "tool_wall_seconds": 0.496
+  },
+  "harness": {
+    "registry_sha256": "d762cfe1aa36135b19643a9e28468d2ee01238907487669d9cc5f470c576ba8e",
+    "receipt_sha256": "335ff0d923d07a57532e692f710ef2e94758ce72c5e640914bea13d305c93b96",
+    "active_lookup_rows_verified": 105,
+    "repeats_byte_identical": true,
+    "rehashed_detached_reader_promotion_refused": true
+  },
+  "targeted_ctests_passed": 5,
+  "production_activation": false
+}

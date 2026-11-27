@@ -548,6 +548,9 @@ add_executable(v5-xml-reader-preflight EXCLUDE_FROM_ALL "${V5_DIR}/xml_reader_pr
 target_compile_definitions(v5-xml-reader-preflight PRIVATE QT_NO_KEYWORDS)
 target_link_libraries(v5-xml-reader-preflight PRIVATE v5-transfer-support ${SQLITE_TARGET} Qt6::Core)
 add_dependencies(v5-xml-reader-preflight brick-provider-plan unllm_logic_worker)
+add_executable(v5-h1b-membership-check EXCLUDE_FROM_ALL "${V5_DIR}/h1b_membership_check.cpp")
+target_link_libraries(v5-h1b-membership-check PRIVATE v5-transfer-support)
+add_dependencies(v5-h1b-membership-check v5-contract-lookup)
 
 add_executable(v5-sequence-profile EXCLUDE_FROM_ALL "${V5_DIR}/sequence_profile.cpp")
 target_link_libraries(v5-sequence-profile PRIVATE v5-transfer-support)
@@ -682,7 +685,7 @@ target_compile_definitions(unllm-harness PRIVATE UNLLM_RSI_ORT_DIR="${UNLLM_ORT_
 target_link_libraries(unllm-harness PRIVATE v5-transfer-support)
 add_dependencies(unllm-harness v5-goal-citation-checks unllm-language-check)
 add_custom_target(v5-harness-pilot DEPENDS unllm-harness v5-assembly-trial v5-monitor-trial
-  v5-semantic-build v5-compose-lines v5-sequence-verify v5-measurement-transfer)
+  v5-semantic-build v5-compose-lines v5-sequence-verify v5-measurement-transfer v5-h1b-membership-check)
 if(EXISTS "${UNLLM_TANTIVY_REFERENCE_DIR}/libunllm_search.a")
   set(V5_RECOVERY_SEARCH "${UNLLM_TANTIVY_REFERENCE_DIR}/libunllm_search.a")
   set_property(DIRECTORY APPEND PROPERTY CMAKE_CONFIGURE_DEPENDS "${V5_RECOVERY_SEARCH}")

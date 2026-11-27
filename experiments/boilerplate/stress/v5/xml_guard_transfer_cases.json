@@ -1,0 +1,55 @@
+{
+  "schema": "unllm.xml-guard-transfer-cases/1",
+  "documents": {
+    "ordered": "<batch><parcels id='first' z='9'>café</parcels><depot route='NW'>Étage</depot></batch>",
+    "bom": "\ufeff<?xml version='1.0' encoding='utf-8'?><batch><parcels>café</parcels></batch>",
+    "conflicting_encoding": "<?xml version='1.0' encoding='ISO-8859-1'?><batch><parcels>café</parcels></batch>",
+    "empty": "",
+    "elements": "<batch><parcels><item>packed</item></parcels></batch>",
+    "mixed": "<batch><parcels>loose<item>packed</item></parcels></batch>",
+    "nul_suffix": "<?xml version='1.0' encoding='UTF-8'?><batch><parcels>prefix</parcels></batch>\u0000<unclosed>",
+    "two_roots": "<batch><parcels>first</parcels></batch><second/>",
+    "mismatched_tags": "<batch><parcels></batch>",
+    "internal_dtd": "<!DOCTYPE batch [<!ENTITY item 'expanded'>]><batch><parcels>&item;</parcels></batch>",
+    "external_dtd": "<!DOCTYPE batch SYSTEM 'urn:unllm:fixture-only'><batch><parcels>literal</parcels></batch>",
+    "original": "<batch><parcels>captured</parcels></batch>",
+    "replacement": "<batch><parcels>replacement</parcels></batch>"
+  },
+  "binary_documents": {
+    "invalid_utf8": "3c62617463683e3c70617263656c733ec3283c2f70617263656c733e3c2f62617463683e",
+    "utf16le": "fffe3c00620061007400630068003e003c00700061007200630065006c0073003e0061003c002f00700061007200630065006c0073003e003c002f00620061007400630068003e00"
+  },
+  "cases": [
+    {"id":"ordered-names","binding":"xml_names","xpath":"/batch/depot | /batch/parcels","document":"ordered","output":["parcels","depot"]},
+    {"id":"ordered-text","binding":"xml_text","xpath":"/batch/depot | /batch/parcels","document":"ordered","output":["café","Étage"]},
+    {"id":"ordered-paths","binding":"xml_paths","xpath":"/batch/depot | /batch/parcels","document":"ordered","output":["/batch/parcels","/batch/depot"]},
+    {"id":"ordered-attributes","binding":"xml_attributes","xpath":"/batch/depot | /batch/parcels","document":"ordered","output":["id","z","route"]},
+    {"id":"utf8-bom","binding":"xml_text","xpath":"/batch/parcels","document":"bom","output":["café"]},
+    {"id":"encoding-declaration-conflict","binding":"xml_text","xpath":"/batch/parcels","document":"conflicting_encoding","refusal":"document"},
+    {"id":"illformed-utf8","binding":"xml_text","xpath":"/batch/parcels","document":"invalid_utf8","refusal":"document"},
+    {"id":"utf16-outside-scope","binding":"xml_text","xpath":"/batch/parcels","document":"utf16le","refusal":"document"},
+    {"id":"missing-root","binding":"xml_text","xpath":"/batch/parcels","document":"empty","refusal":"document"},
+    {"id":"document-nul","binding":"xml_text","xpath":"/batch/parcels","document":"nul_suffix","refusal":"document"},
+    {"id":"second-root","binding":"xml_text","xpath":"/batch/parcels","document":"two_roots","refusal":"document"},
+    {"id":"malformed-xml","binding":"xml_text","xpath":"/batch/parcels","document":"mismatched_tags","refusal":"document"},
+    {"id":"internal-dtd","binding":"xml_text","xpath":"/batch/parcels","document":"internal_dtd","refusal":"document"},
+    {"id":"external-dtd","binding":"xml_text","xpath":"/batch/parcels","document":"external_dtd","refusal":"document"},
+    {"id":"xpath-nul","binding":"xml_text","xpath":"/batch/parcels\u0000 | /batch/depot","document":"ordered","refusal":"selector"},
+    {"id":"xpath-scalar","binding":"xml_text","xpath":"count(/batch/parcels)","document":"ordered","refusal":"selector"},
+    {"id":"xpath-syntax","binding":"xml_text","xpath":"/batch/parcels[","document":"ordered","refusal":"selector"},
+    {"id":"path-element","binding":"xml_paths","xpath":"/batch/parcels/node()","document":"elements","output":["/batch/parcels/item"]},
+    {"id":"path-mixed","binding":"xml_paths","xpath":"/batch/parcels/node()","document":"mixed","refusal":"result_kind"},
+    {"id":"path-attribute","binding":"xml_paths","xpath":"/batch/parcels/@id","document":"ordered","refusal":"result_kind"},
+    {"id":"path-empty","binding":"xml_paths","xpath":"/batch/unknown","document":"ordered","output":[]},
+    {"id":"name-attribute","binding":"xml_names","xpath":"/batch/parcels/@id","document":"ordered","output":["id"]},
+    {"id":"text-attribute","binding":"xml_text","xpath":"/batch/parcels/@id","document":"ordered","output":["first"]},
+    {"id":"attributes-attribute","binding":"xml_attributes","xpath":"/batch/parcels/@id","document":"ordered","output":[]}
+  ],
+  "snapshot_case": {
+    "binding": "xml_text",
+    "xpath": "/batch/parcels",
+    "document": "original",
+    "replace_after_capture": "replacement",
+    "output": ["captured"]
+  }
+}

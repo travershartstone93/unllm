@@ -1,0 +1,34 @@
+{
+  "scope": "Isolated UTF-8 and DTD-free XPath guard and immutable byte transport, without catalog admission.",
+  "artifact_manifest_relative_to_corpus": "experiments/v5-xml-guard-verify-FlZN64B8/SHA256SUMS",
+  "artifact_manifest_sha256": "ee2da76eb8ceceff599d7b72d2522cc61b33f1cbc6ffe9e0a8a79d6eca34bba1",
+  "miner_source_commit": "e773bd6f42dce15969146d3c3a592be142c625b8",
+  "catalog_sha256": "91639372081a6a180266b0b7ca20c0df6906a96b53676bf7776fa222ec1f7cfc",
+  "fixture_relative_to_repo": "experiments/boilerplate/stress/v5/xml_guard_transfer_cases.json",
+  "fixture_sha256": "71617f8629491de7748b43a5fda0b71d323c1b5b8be529dff8a371f36a85a7c4",
+  "pilot_receipt_sha256": "88701c6f240e0a4c0e733d42a65fbab20cbaf67c151d93469a7bf4d6a3e6cb70",
+  "runner_sha256": "02dc3bb754cce922d7d344300f9234b0d38d0b7c18ee59be1a49b40f5883cbf5",
+  "validator_sha256": "0e605d8b613c24b871d559f9018cc1cf83f61b31f3ea24393b50258607daf0b6",
+  "clean_repeat_and_main_replay_match_byte_for_byte": true,
+  "pilot": {
+    "input_cases": 61,
+    "accepted": 22,
+    "refused": 39,
+    "destination_states": 122,
+    "emitted_binaries": 18,
+    "mounted_bytes_match_guard_bytes": true,
+    "replacement_mixed_document_refused": true,
+    "readonly_write_refused": true
+  },
+  "independent": {
+    "validator_cases": 24,
+    "accepted": 10,
+    "refused": 14,
+    "admitted_binaries": 10,
+    "file_checks": 20,
+    "captured_bytes_delivered_after_source_rename": true,
+    "read_only_mount_probe_passed": true
+  },
+  "production_activation": false,
+  "qualified_admissions": 0
+}
