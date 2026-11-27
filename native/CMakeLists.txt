@@ -629,12 +629,22 @@ target_link_libraries(v5-spec-builder-tests PRIVATE v5-spec-builder-widgets Qt6:
 add_test(NAME v5_spec_builder COMMAND v5-spec-builder-tests)
 set_tests_properties(v5_spec_builder PROPERTIES TIMEOUT 20 ENVIRONMENT "QT_QPA_PLATFORM=offscreen")
 
+add_executable(v5-spec-builder-persistence-tests "${UNLLM_ROOT}/tests/cpp_migration/spec_builder_persistence.cpp")
+set_target_properties(v5-spec-builder-persistence-tests PROPERTIES AUTOMOC ON)
+target_compile_definitions(v5-spec-builder-persistence-tests PRIVATE
+  SPEC_BUILDER_QUESTIONS="${V5_DIR}/goal_questions.json"
+  SPEC_BUILDER_FIXTURES="${UNLLM_ROOT}/tests/cpp_migration/fixtures/spec_builder")
+target_link_libraries(v5-spec-builder-persistence-tests PRIVATE v5-spec-builder-widgets Qt6::Test)
+add_test(NAME v5_spec_builder_persistence COMMAND v5-spec-builder-persistence-tests)
+set_tests_properties(v5_spec_builder_persistence PROPERTIES TIMEOUT 30 ENVIRONMENT "QT_QPA_PLATFORM=offscreen")
+
 set(UNLLM_V5_H5B_CORPUS "" CACHE PATH "Corpus root containing the two pinned public H5b catalog fixtures")
 if(UNLLM_V5_H5B_CORPUS)
   add_executable(v5-spec-builder-catalog-tests "${UNLLM_ROOT}/tests/cpp_migration/spec_builder_catalog.cpp")
   set_target_properties(v5-spec-builder-catalog-tests PROPERTIES AUTOMOC ON)
   target_compile_definitions(v5-spec-builder-catalog-tests PRIVATE
     SPEC_BUILDER_QUESTIONS="${V5_DIR}/goal_questions.json"
+    SPEC_BUILDER_FIXTURES="${UNLLM_ROOT}/tests/cpp_migration/fixtures/spec_builder"
     SPEC_BUILDER_FEATURE_LINKS="${V5_DIR}/goal_feature_links.json")
   target_link_libraries(v5-spec-builder-catalog-tests PRIVATE v5-spec-builder-widgets Qt6::Test)
   add_test(NAME v5_spec_builder_catalog COMMAND v5-spec-builder-catalog-tests)

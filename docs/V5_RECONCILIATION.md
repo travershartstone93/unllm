@@ -247,7 +247,7 @@ The C++ driver passed all 24 development observations, including eight invalid m
 
 ### H5b Qt specification builder
 
-`v5-spec-builder` opens an existing typed draft and presents the question selected by the same C++ backend as `v5-goal-draft`. The window shows the original request, current requirement bindings, prior conditional answers and approval blockers. Submitting an answer or revision updates the review. Approval is a separate button that submits the displayed review digest. Edits and approval stay in the current session.
+`v5-spec-builder` opens an existing typed draft and presents the question selected by the same C++ backend as `v5-goal-draft`. The window shows the original request, current requirement bindings, prior conditional answers and approval blockers. Submitting an answer or revision updates the review. Approval is a separate button that submits the displayed review digest.
 
 From the checkout, configure `$build` as a run-owned build directory on the experiment volume, then launch the conditional pilot or run its offscreen test.
 
@@ -263,7 +263,7 @@ The offscreen tests use the public drafts to exercise opening a file, advancing 
 
 ### H5b Qt catalog browsing
 
-**Browse catalog** accepts a staged package directory and manifest SHA-256. It displays the categories, representative capabilities, provider identities and question links returned by the same pinned discovery backend as `v5-goal-draft --discover`. The optional sidecar and its SHA-256 enable the reviewed `x16/prefixed_lines` link on the pilot generation. Other links display as unassessed. Custom and Not sure return to the current draft, including after a search with no matches. Application feasibility remains unassessed.
+**Browse catalog** accepts a staged package directory and manifest SHA-256. It displays the categories, representative capabilities, provider identities and question links returned by the same pinned discovery backend as `v5-goal-draft --discover`. The optional sidecar and its SHA-256 enable the reviewed `x16/prefixed_lines` link on the pilot generation. Its tooltip follows the question displayed by the builder, including during revision. Other links display as unassessed. Custom and Not sure return to the current draft, including after a search with no matches. Application feasibility remains unassessed.
 
 Set `$corpus` to the mounted corpus root containing the two public packages from the category-view evidence. The same offscreen workflow verifies both generations, including their four and twelve categories, pin rejection, and a guided answer that leaves the existing unsupported requirement blocked.
 
@@ -279,6 +279,19 @@ ctest --test-dir "$build" -R '^v5_spec_builder(_catalog)?$' --output-on-failure
   --feature-links-pin 76372e65a2490ac784dd4c964ff814419ae798286f366fca3e3a075f0dec808d \
   experiments/boilerplate/stress/v5/goal_questions.json \
   tests/cpp_migration/fixtures/spec_builder/dashboard.open.json
+```
+
+### H5b Qt draft persistence and export
+
+**Save draft as** atomically writes the existing typed draft schema, including submitted answers, revision counters, and provenance. Opening the file recomputes the question and blockers through the backend. Approval is session-local and must be given again after opening a draft or applying an edit. **Export goal** checks the approved review digest and atomically writes the backend's frozen native goal for `unllm --json --code cpp --spec`. Draft saves can replace another typed draft with confirmation. Choose a separate file for an exported goal.
+
+The offscreen persistence test saves the conditional interval draft, revises it back to a blocked state, and starts a fresh process. The second process resumes the draft, confirms the dependent answer, and explicitly approves the resulting review before exporting. Set `$output` to the evidence directory printed by CTest to replay the exported goal.
+
+```sh
+cmake --build "$build" --target v5-spec-builder-persistence-tests
+UNLLM_V5_H5B_PERSISTENCE_OUTPUT="$run" \
+  ctest --test-dir "$build" -V -R '^v5_spec_builder_persistence$'
+unllm --json --code cpp --spec "$output/resumed-goal.json"
 ```
 
 ### Shared miner return and closure

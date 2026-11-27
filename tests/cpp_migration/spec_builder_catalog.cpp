@@ -8,6 +8,7 @@
 #include <QLineEdit>
 #include <QPlainTextEdit>
 #include <QPushButton>
+#include <QTemporaryDir>
 #include <QTest>
 #include <QTreeWidget>
 
@@ -58,6 +59,7 @@ class SpecBuilderCatalogTest : public QObject {
 private slots:
   void browse_and_continue_data();
   void browse_and_continue();
+  void reviewed_link_follows_visible_revision();
 };
 
 void SpecBuilderCatalogTest::browse_and_continue_data() {
@@ -172,6 +174,51 @@ void SpecBuilderCatalogTest::browse_and_continue() {
 
   qInfo().noquote() << category_count << "categories and" << subject_count
                     << "distinct capabilities and class types.";
+}
+
+void SpecBuilderCatalogTest::reviewed_link_follows_visible_revision() {
+  using unllm::native::Json;
+  const QDir corpus(qEnvironmentVariable("UNLLM_V5_H5B_CORPUS"));
+  auto draft = Json::parse(read_file(SPEC_BUILDER_FIXTURES "/prefix.open.json"));
+  draft.set("guidance_revision", Json::number(0));
+  QTemporaryDir scratch;
+  QVERIFY(scratch.isValid());
+  QFile file(QDir(scratch.path()).filePath("revisable-prefix.json"));
+  QVERIFY(file.open(QIODevice::WriteOnly));
+  const auto bytes = unllm::native::canonical(draft);
+  QCOMPARE(file.write(bytes.data(), bytes.size()), static_cast<qint64>(bytes.size()));
+  file.close();
+
+  SpecBuilder window(read_file(SPEC_BUILDER_QUESTIONS));
+  window.open_draft(file.fileName());
+  window.set_catalog_source({corpus.filePath("experiments/brick-miner/v5-queue-XXH5XMi9/stage/package"),
+                             pilot_pin, SPEC_BUILDER_FEATURE_LINKS, links_pin});
+  window.show();
+  const auto tooltip = [&] {
+    click(window, "browseCatalog");
+    const auto prefix = entries(control<QTreeWidget>(window, "catalogCategories"), "prefixed_lines");
+    const auto detail = prefix.isEmpty() ? QString{} : prefix.front()->toolTip(3);
+    click(window, "catalogClose");
+    return detail;
+  };
+  const QString field = "Typed field  parameters.prefix";
+  const QString match = field + "\nMatches the current guided question.";
+  QCOMPARE(tooltip(), match);
+  edit(window, "literalAnswer", "abc");
+  click(window, "submitAnswer");
+  QCOMPARE(tooltip(), field);
+
+  click(window, "reviseAnswer");
+  QCOMPARE(label(window, "questionPrompt"), QString("What exact text should matching lines start with?"));
+  QCOMPARE(tooltip(), match);
+  click(window, "cancelRevision");
+  QCOMPARE(tooltip(), field);
+  click(window, "reviseAnswer");
+  edit(window, "literalAnswer", "abcd");
+  click(window, "submitAnswer");
+  QCOMPARE(tooltip(), field);
+  QVERIFY(readout(window, "requirements").contains("parameters.prefix = \"abcd\""));
+  QVERIFY(!control<QPushButton>(window, "approveDraft")->isEnabled());
 }
 
 int main(int argc, char **argv) {

@@ -11,8 +11,10 @@
 #include <QHBoxLayout>
 #include <QLabel>
 #include <QLineEdit>
+#include <QLockFile>
 #include <QPlainTextEdit>
 #include <QPushButton>
+#include <QSaveFile>
 #include <QStackedWidget>
 #include <QStringList>
 #include <QVBoxLayout>
@@ -25,6 +27,40 @@ namespace {
 QString text(const Json &value) { return QString::fromStdString(value.text()); }
 QString display_value(const Json &value) {
   return QString::fromStdString(canonical(value));
+}
+
+QString choose_json_destination(QWidget *parent, const QString &title, const QString &suggestion) {
+  QFileDialog dialog(parent, title, {}, "JSON files (*.json)");
+  dialog.setAcceptMode(QFileDialog::AcceptSave);
+  dialog.setDefaultSuffix("json");
+  dialog.selectFile(suggestion);
+  if (dialog.exec() != QDialog::Accepted) return {};
+  return dialog.selectedFiles().value(0);
+}
+
+void write_json(const QString &path, const Json &value, const std::string &draft_schema = {}) {
+  const auto bytes = canonical(value) + '\n';
+  if (bytes.size() > draft_file_limit) throw ResourceLimit("JSON exceeds the file size budget");
+  QLockFile lock(QFileInfo(path).absoluteFilePath() + ".lock");
+  if (!lock.tryLock()) throw Unsupported("Could not lock the destination.");
+  if (!draft_schema.empty() && QFileInfo::exists(path)) {
+    const auto existing = Json::parse(read_file(QFile::encodeName(path).toStdString(), draft_file_limit));
+    if (existing["schema"].text() != draft_schema)
+      throw Unsupported("Choose a new file or an existing typed draft.");
+  }
+  QSaveFile file(path);
+  file.setDirectWriteFallback(false);
+  if (!file.open(QIODevice::WriteOnly) ||
+      file.write(bytes.data(), static_cast<qint64>(bytes.size())) != static_cast<qint64>(bytes.size()) ||
+      !file.commit())
+    throw Unsupported(file.errorString().toStdString());
+}
+
+Json submit_approval(const Json &decision) {
+  auto approval = Json::object();
+  approval.set("review_sha256", decision["review_sha256"]);
+  approval.set("approve", Json::boolean(true));
+  return decide_draft(decision["review"]["draft"], [&approval] { return approval; });
 }
 
 QLabel *plain_label(const char *name, const QString &value = {}) {
@@ -108,9 +144,12 @@ SpecBuilder::SpecBuilder(const std::string &registry_bytes)
   auto *layout = new QVBoxLayout(this);
   auto *file_row = new QHBoxLayout;
   auto *open = button("openDraft", "&Open draft…");
+  save_ = button("saveDraft", "&Save draft as…");
+  save_->setToolTip("Save the typed draft and its submitted answers.");
   auto *browse = button("browseCatalog", "&Browse catalog…");
   file_ = plain_label("draftFile", "No draft open");
   file_row->addWidget(open);
+  file_row->addWidget(save_);
   file_row->addWidget(file_, 1);
   file_row->addWidget(browse);
   layout->addLayout(file_row);
@@ -184,8 +223,10 @@ SpecBuilder::SpecBuilder(const std::string &registry_bytes)
   auto *approval_row = new QHBoxLayout;
   status_ = plain_label("approvalStatus", "Open a draft to review it.");
   approve_ = button("approveDraft", "&Approve draft");
+  export_ = button("exportGoal", "&Export goal…");
   approval_row->addWidget(status_, 1);
   approval_row->addWidget(approve_);
+  approval_row->addWidget(export_);
   review_layout->addLayout(approval_row);
   layout->addWidget(review_group, 1);
 
@@ -197,11 +238,13 @@ SpecBuilder::SpecBuilder(const std::string &registry_bytes)
     const auto path = QFileDialog::getOpenFileName(this, "Open typed draft", {}, "JSON drafts (*.json)");
     if (!path.isEmpty()) open_draft(path);
   });
-  connect(browse, &QPushButton::clicked, this, [this] { catalog_->open_for(guidance_); });
+  connect(browse, &QPushButton::clicked, this, [this] { catalog_->open_for(question_); });
+  connect(save_, &QPushButton::clicked, this, &SpecBuilder::save_draft);
   connect(submit_, &QPushButton::clicked, this, &SpecBuilder::submit_answer);
   connect(revise_, &QPushButton::clicked, this, &SpecBuilder::begin_revision);
   connect(cancel_, &QPushButton::clicked, this, &SpecBuilder::cancel_revision);
   connect(approve_, &QPushButton::clicked, this, &SpecBuilder::approve_draft);
+  connect(export_, &QPushButton::clicked, this, &SpecBuilder::export_goal);
   connect(options_, &QComboBox::currentIndexChanged, this, [this] { update_actions(); });
   connect(duration_, &QLineEdit::textChanged, this, [this] { update_actions(); });
   show_question({});
@@ -302,6 +345,8 @@ void SpecBuilder::update_actions() {
       (type == "enum" && options_->currentIndex() >= 0) ||
       (type == "integer" && !duration_->text().isEmpty()));
   approve_->setEnabled(decision_["status"].text() == "review_ready" && revision_id_.empty());
+  save_->setEnabled(!decision_["review"]["draft"].null());
+  export_->setEnabled(can_export());
 }
 
 void SpecBuilder::begin_revision() {
@@ -372,11 +417,9 @@ void SpecBuilder::submit_answer() {
 }
 
 void SpecBuilder::approve_draft() {
+  if (!approve_->isEnabled()) return;
   try {
-    auto approval = Json::object();
-    approval.set("review_sha256", decision_["review_sha256"]);
-    approval.set("approve", Json::boolean(true));
-    decision_ = decide_draft(decision_["review"]["draft"], [&approval] { return approval; });
+    decision_ = submit_approval(decision_);
     const auto status = decision_["status"].text();
     if (status == "approved") {
       status_->setText("Approved");
@@ -391,5 +434,46 @@ void SpecBuilder::approve_draft() {
     message_->setText(QString::fromUtf8(error.what()));
     message_->show();
   }
+}
+
+void SpecBuilder::save_draft() {
+  const auto draft = decision_["review"]["draft"];
+  if (draft.null()) return;
+  const auto path = choose_json_destination(this, "Save typed draft", "application.draft.json");
+  if (path.isEmpty()) return;
+  try {
+    write_json(path, draft, draft["schema"].text());
+    file_->setText(QFileInfo(path).fileName());
+    file_->setToolTip(path);
+    message_->setText("Draft saved.");
+  } catch (const std::exception &error) {
+    message_->setText(QString("Could not save draft.\n%1").arg(QString::fromUtf8(error.what())));
+  }
+  message_->show();
+}
+
+bool SpecBuilder::can_export() const {
+  return revision_id_.empty() && decision_["status"].text() == "approved";
+}
+
+void SpecBuilder::export_goal() {
+  if (!can_export()) return;
+  const auto approved = decision_;
+  const auto path = choose_json_destination(this, "Export approved goal", "approved-goal.json");
+  if (path.isEmpty()) return;
+  try {
+    if (!can_export() || decision_["approval_sha256"].text() != approved["approval_sha256"].text())
+      throw Unsupported("Approve the current draft before exporting.");
+    const auto checked = submit_approval(decision_);
+    if (checked["status"].text() != "approved" ||
+        checked["approval_sha256"].text() != approved["approval_sha256"].text() ||
+        checked["frozen_goal_sha256"].text() != approved["frozen_goal_sha256"].text())
+      throw Unsupported("Approve the current draft before exporting.");
+    write_json(path, checked["frozen_goal"]);
+    message_->setText("Approved goal exported.");
+  } catch (const std::exception &error) {
+    message_->setText(QString("Could not export goal.\n%1").arg(QString::fromUtf8(error.what())));
+  }
+  message_->show();
 }
 } // namespace unllm::native::experiment

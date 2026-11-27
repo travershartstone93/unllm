@@ -29,6 +29,9 @@ private:
   void cancel_revision();
   void submit_answer();
   void approve_draft();
+  void save_draft();
+  void export_goal();
+  bool can_export() const;
 
   Json registry_;
   Json decision_;
@@ -38,6 +41,7 @@ private:
 
   SpecCatalog *catalog_;
   QLabel *file_;
+  QPushButton *save_;
   QPlainTextEdit *request_;
   QLabel *prompt_;
   QLabel *help_;
@@ -57,5 +61,6 @@ private:
   QLabel *status_;
   QLabel *message_;
   QPushButton *approve_;
+  QPushButton *export_;
 };
 } // namespace unllm::native::experiment
