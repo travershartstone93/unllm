@@ -310,6 +310,23 @@ cmake --build "$build" --target v5-h5b-replay-checks
 
 The command emits a JSON receipt on stdout and names mismatches on stderr. It returns `0` when all cases match, `1` for an exit-code or output mismatch, and `2` for a manifest, input or runner error. CMake registers the same command as `v5_h5b_public_replay` when the corpus root is configured.
 
+### H5b keyboard-only Qt regression
+
+The offscreen suite sends shortcuts, Tab, Space and text keys to the focused widget. It submits and saves a dashboard answer, reopens the saved draft by keyboard in a fresh editor, preserves an unsubmitted answer through a catalog search with no matches, and checks explicit approval and export against a blocked draft.
+
+Qt 6.12 offscreen leaves the builder without keyboard focus at two observed transitions. The test records them as expected failures.
+
+- Press `Alt+O`, type the public `dashboard.open.json` path in the file picker and press Return. The draft loads. Tab has no focused receiver to reach `durationAnswer`. The test checks the remaining controls from a fresh editor launched with the positional draft argument.
+- After a no-match catalog search, press Tab to reach **Not sure**, then Space. The answer remains in the draft editor. Tab has no focused receiver to reach `durationAnswer`.
+
+From the checkout, set `$corpus` to the mounted corpus root and `$build` to a run-owned build directory.
+
+```sh
+cmake -S . -B "$build" -DUNLLM_V5_H5B_CORPUS="$corpus"
+cmake --build "$build" --target v5-spec-builder-keyboard-tests
+TMPDIR="$build" ctest --test-dir "$build" -V -R '^v5_spec_builder_keyboard$'
+```
+
 ### Shared miner return and closure
 
 The read-only return consumer matches the original gap, goal, obligations, environment and catalog, and independently recomputes direct bindings, readers and writers from the pinned provider table. For a proposal it checks the main selection, provider, contract, source and qualification evidence. The returned proposal is eligible for verification. The ordinary builder and external behavioral verifier establish the separate closure result. Main consumed the three actual miner returns. Two remain open. The byte-length qualification gap closed under six independent development fixtures, with a binary identical to the reference. [Consumer](../experiments/boilerplate/stress/v5/review_return.cpp) · [Return pins and closure](evidence/v5-h1/return.json)

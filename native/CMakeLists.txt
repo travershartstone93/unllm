@@ -658,6 +658,16 @@ if(UNLLM_V5_H5B_CORPUS)
   add_test(NAME v5_spec_builder_catalog COMMAND v5-spec-builder-catalog-tests)
   set_tests_properties(v5_spec_builder_catalog PROPERTIES TIMEOUT 30
     ENVIRONMENT "QT_QPA_PLATFORM=offscreen;UNLLM_V5_H5B_CORPUS=${UNLLM_V5_H5B_CORPUS}")
+
+  add_executable(v5-spec-builder-keyboard-tests "${UNLLM_ROOT}/tests/cpp_migration/spec_builder_keyboard.cpp")
+  set_target_properties(v5-spec-builder-keyboard-tests PROPERTIES AUTOMOC ON)
+  target_compile_definitions(v5-spec-builder-keyboard-tests PRIVATE
+    SPEC_BUILDER_QUESTIONS="${V5_DIR}/goal_questions.json"
+    SPEC_BUILDER_FIXTURES="${UNLLM_ROOT}/tests/cpp_migration/fixtures/spec_builder")
+  target_link_libraries(v5-spec-builder-keyboard-tests PRIVATE v5-spec-builder-widgets Qt6::Test)
+  add_test(NAME v5_spec_builder_keyboard COMMAND v5-spec-builder-keyboard-tests)
+  set_tests_properties(v5_spec_builder_keyboard PROPERTIES TIMEOUT 30
+    ENVIRONMENT "QT_QPA_PLATFORM=offscreen;UNLLM_V5_H5B_CORPUS=${UNLLM_V5_H5B_CORPUS}")
 endif()
 
 add_executable(v5-feature-link-checks EXCLUDE_FROM_ALL "${V5_DIR}/feature_link_checks.cpp")
