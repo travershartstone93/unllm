@@ -410,4 +410,20 @@ Both generations delivered five programs, passed all 25 fixture checks, and refu
 
 The second paired run reproduced the receipt byte for byte. The earlier catalog snapshot receipt reproduced, and all 15 targeted CTests passed. The original private pointer was restored and the live production pointer kept its pin. [Pinned report replay evidence](evidence/v5-harness/t8-b63-catalog-replay.json)
 
-Next, test admitting the independently qualified `read_lines` binding beside `sort_lines` in a private catalog. Both share component x09, so the experiment must keep their contracts and selection evidence distinct.
+### T8 two qualified bindings on component x09
+
+The trial joins the detached `read_lines` evidence and regular staged `sort_lines` evidence to the same pinned executable catalog. The reader connects a file path to byte records, and the sorter orders those records. Each has its own contract, logical binding key and raw binding digest. They share one implementation header.
+
+```sh
+cmake --build build --target v5-binding-admission-trial
+build/native/v5-binding-admission-trial "$CORPUS_MOUNT" \
+  experiments/boilerplate/stress/v5/binding_admission_cases.json "$NEW_RUN_DIRECTORY"
+```
+
+The component-keyed V1 table rejected a second x09 contract. A private copy of the miner's existing binding-keyed SQLite table held both rows. The installed SQLite CLI read back both bindings and contract pins. The consumer refused a query that used the sorter's input port for the reader. It also refused a separately re-pinned database that assigned the sorter's contract to the reader, a stale reader manifest pin and a reviewed stage from the wrong parent.
+
+Both exact rows reached the ordinary planner, which emitted `read_lines → sort_lines → write_lines`. The writer was a legacy connector. The generated program passed five independent development fixtures covering empty input, duplicate records, an unterminated tail, BOM, CR, NUL and invalid UTF-8. Missing input preserved both tested destination states. Removing either qualified row left its sibling queryable. Reader removal left the typed file-to-records gap, and sorter removal left the requested sort without a chain. No complete program was emitted for either removal.
+
+Two runs matched the projection pin, source and executable digests, and receipt bytes. All 15 targeted CTests passed. The production catalog kept its pin. The binding-level admission is currently demonstrated in private SQLite. [Pinned admission evidence](evidence/v5-harness/t8-x09-binding-admission.json)
+
+Next, project the two exact bindings into Tantivy and Soufflé and verify that both readers preserve their separate contract identities.

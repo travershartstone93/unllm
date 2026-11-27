@@ -1,0 +1,18 @@
+{
+  "schema": "unllm.binding-admission-cases/1",
+  "catalog": {
+    "path": "experiments/brick-miner/v5-queue-XXH5XMi9/stage/package",
+    "sha256": "d15aee96917ff440f58f76270e3ca48575268dcfcf2bce951805c865aae3af63"
+  },
+  "reader_stage": {
+    "path": "experiments/brick-miner/v5-read-lines-XXGYMeD0/stage",
+    "sha256": "9f96dcae0c9b6e6744ed9b3c4c7944858b3585652b5c10bad3411f7157e064e6"
+  },
+  "cases": [
+    {"id": "empty", "input_hex": "", "output_hex": ""},
+    {"id": "duplicates", "input_hex": "7a0a610a6d0a610a", "output_hex": "610a610a6d0a7a0a"},
+    {"id": "empty-record-and-tail", "input_hex": "7a0a0a61", "output_hex": "0a610a7a0a"},
+    {"id": "binary-records", "input_hex": "7a00710a620d0aff0a410a", "output_hex": "410a620d0a7a00710aff0a"},
+    {"id": "bom-bytes", "input_hex": "efbbbf7a0a610a", "output_hex": "610aefbbbf7a0a"}
+  ]
+}

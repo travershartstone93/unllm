@@ -531,6 +531,10 @@ target_link_libraries(v5-contract-lookup PRIVATE unllm_native_core ${SQLITE_TARG
 add_executable(v5-contract-transfer EXCLUDE_FROM_ALL "${V5_DIR}/contract_transfer.cpp")
 target_link_libraries(v5-contract-transfer PRIVATE v5-transfer-support)
 add_dependencies(v5-contract-transfer v5-contract-lookup brick-provider-plan unllm_logic_worker)
+add_executable(v5-binding-admission-trial EXCLUDE_FROM_ALL "${V5_DIR}/binding_admission_trial.cpp")
+target_compile_definitions(v5-binding-admission-trial PRIVATE QT_NO_KEYWORDS)
+target_link_libraries(v5-binding-admission-trial PRIVATE v5-transfer-support ${SQLITE_TARGET} Qt6::Core)
+add_dependencies(v5-binding-admission-trial brick-provider-plan unllm_logic_worker)
 
 add_executable(v5-sequence-profile EXCLUDE_FROM_ALL "${V5_DIR}/sequence_profile.cpp")
 target_link_libraries(v5-sequence-profile PRIVATE v5-transfer-support)

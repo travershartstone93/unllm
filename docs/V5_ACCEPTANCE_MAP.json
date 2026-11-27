@@ -147,6 +147,14 @@
       "sha256": "73b5d265dbaa8011f8e2a2c9ca78550beae4a189f4f3ea6b7fb03534e848f38f"
     },
     {
+      "id": "t8-x09-binding-admission",
+      "kind": "development",
+      "path": "docs/evidence/v5-harness/t8-x09-binding-admission.json",
+      "store": "repo",
+      "check": "Private binding-keyed admission and ordinary C++ plan for two qualified x09 callables",
+      "sha256": "af7d5b6315f42aecc656a559d7700f8b53b3566bc7402ed9490e504f2c5efcaa"
+    },
+    {
       "id": "planning",
       "kind": "development",
       "path": "docs/evidence/v5-h2/fixed-sequences.json",
@@ -558,10 +566,11 @@
             "contracts",
             "t8-recovery",
             "t8-projection",
-            "t8-batch"
+            "t8-batch",
+            "t8-x09-binding-admission"
           ],
-          "assessment": "T8 verified clean and recovered parity, logical clean and incremental projection parity for x14, and all admitted records in a later isolated batch. Detached qualifications retain their recorded restrictions.",
-          "next": "Finish retained and archival enrichment, then verify the complete candidate projections, applicable property status, primary-family counts and category views."
+          "assessment": "T8 verified recovery and incremental projection parity on scoped stages. Private binding-keyed SQLite admitted two qualified callables on x09 and supplied both to ordinary assembly. Detached qualifications retain their recorded restrictions.",
+          "next": "Verify the same exact x09 identities in Tantivy and Soufflé. Continue retained and archival enrichment before reviewing the complete candidate."
         },
         {
           "id": "H1b.activation",
@@ -575,7 +584,7 @@
             "t8-b63-catalog-replay"
           ],
           "assessment": "The private trials preserved H010 and in-flight checksum assembly through rollback. Seven B63 cases matched across the two generations. The candidate remains isolated.",
-          "next": "Test admission of distinct bindings that share one component, then complete enrichment and the protected checks for an eligible production candidate."
+          "next": "Verify binding-level parity across all projections, then complete enrichment and protected checks for an eligible production candidate."
         }
       ]
     },

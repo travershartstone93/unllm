@@ -1,0 +1,130 @@
+{
+  "artifact_directory_relative_to_corpus": "experiments/v5-binding-admission-evidence-XThhqVII",
+  "detached_file_pins": 17,
+  "disposable_programs_released": 2,
+  "evidence_manifest_sha256": "7c337168297d5925dd1f242d4c41a992d58a71448afc4f1c4693d2bead1bb8e9",
+  "independent_sqlite_readback_rows": 2,
+  "repeated_receipt_byte_identical": true,
+  "runner_sha256": "3f80e0007a84142d6883154b7d336e6605068a78a1006595d66b0963ff361690",
+  "scope": "Private SQLite admission of a qualified reader and sorter on one retained component. Local byte and missing-input fixtures.",
+  "stale_reader_refused_before_plan": true,
+  "targeted_ctest": {
+    "passed": 15,
+    "total": 15
+  },
+  "trial": {
+    "active_sha256": "e4564e3079f0b32b3379a411b170ce9af61ec80ab7938b6a974e724abd538328",
+    "chain": [
+      "read_lines",
+      "sort_lines",
+      "write_lines"
+    ],
+    "fixture_sha256": "4e22c4cf8c40c3a5fd24e6ac86a6573477c11170d4717da2db9e88ca506facda",
+    "legacy_v1_component_collision": true,
+    "missing_file_states_preserved": 2,
+    "parent_sha256": "d15aee96917ff440f58f76270e3ca48575268dcfcf2bce951805c865aae3af63",
+    "probes": [
+      {
+        "case": "empty",
+        "input_sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+        "output_sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+      },
+      {
+        "case": "duplicates",
+        "input_sha256": "fc87ba16bef579a13d4640f3b0c7f87f59cd0cb43ca199c14dcb485b1011f1d9",
+        "output_sha256": "306067b4f334113e6990c3a26e3aad8640315f208c7ef6f28e74d2f2b70ab1ec"
+      },
+      {
+        "case": "empty-record-and-tail",
+        "input_sha256": "5bfed1077c69ddd4602e0765c516ebb4deae0def0995114056ac6259d6e6e6f0",
+        "output_sha256": "1b693a085d3d089967fd704a8446999939123f57bee36b67f91ed60c757915ed"
+      },
+      {
+        "case": "binary-records",
+        "input_sha256": "97c0d705f08bb3eebe12c03f7531ab9d8121e745b09333440afb3003a7343193",
+        "output_sha256": "d81293455f73a778da14290d0e3c10ca8fb1b7f5f8b9614e2bfbe5f4f84cc7de"
+      },
+      {
+        "case": "bom-bytes",
+        "input_sha256": "7a54da9cb36527f1f745c9637b09fb18a4fec12dd6874cee1bf8cf99d7f634f8",
+        "output_sha256": "e566ef3237abbd2d54919c7d361c070fec54bf9d69de0b7db34c3796879655ec"
+      }
+    ],
+    "production_activation": false,
+    "program_sha256": "13ca4809912b7eb31d116e6a66c82714813f7fbbb894888e29830bc6e702ffac",
+    "projection_sha256": "2b472ec0009c5642fe2e408bf687ef63af8bea207b6c3f2aaa66195746906240",
+    "reader": {
+      "binding_sha256": "fd2c90ae69f814a660554800e1085d7b5981245266a688ebdd8b691eb0becf35",
+      "call": "bricks::lines",
+      "contract_sha256": "071d27f24ae73ea6e0276576d46945719b1b0bbb2da00bb3c9feb95d115d4e0b",
+      "effect": null,
+      "header": "text_ops.hpp",
+      "header_sha256": "aa4f5de8ed2779d6ec3592f3178fe0a6a4926fc0c455f03c32436a547bcc5ccc",
+      "key": {
+        "binding_id": "read_lines",
+        "component_id": "x09",
+        "from": "in:text/plain",
+        "to": "strings"
+      },
+      "logical_id": "46f10b77e23fbbc4cafb0bf0c85114ee38decfea08261da10d26c3ea5555ccd0",
+      "qualification": "ordinary-emission-tested"
+    },
+    "reader_stage_sha256": "9f96dcae0c9b6e6744ed9b3c4c7944858b3585652b5c10bad3411f7157e064e6",
+    "schema": "unllm.private-binding-admission/1",
+    "sorter": {
+      "binding_sha256": "2a58ba60791bd1c58c44066ec5ac05e1c8ea97075c61e31396dc7fe27f251984",
+      "call": "bricks::sorted",
+      "contract_sha256": "daac60f18d7a3b194390e329ff699a7020cafccbc9f791ce2e3d47e607d512a9",
+      "effect": "sort_lines",
+      "header": "text_ops.hpp",
+      "header_sha256": "aa4f5de8ed2779d6ec3592f3178fe0a6a4926fc0c455f03c32436a547bcc5ccc",
+      "key": {
+        "binding_id": "sort_lines",
+        "component_id": "x09",
+        "from": "strings",
+        "to": "strings"
+      },
+      "logical_id": "d92dfb6f4ac181472f4eadba7b3946937c016bd6100f86e3292ef7047517504d",
+      "qualification": "ordinary-emission-tested"
+    },
+    "source_sha256": "b17a2776a9baf82ee3c78f9e5fa70528f479d8a26b6d15421611e0ea190cf6d0",
+    "swapped_projection_sha256": "234c132d1d880c914b8ce6784001a4eb41d0a6846273dd66531eef994aeab2f2",
+    "without_reader": {
+      "diagnostic": null,
+      "gaps": [
+        {
+          "from": "in:text/plain",
+          "name": "gap_0_0",
+          "signature": "inline std::vector<std::string> gap_0_0(const char* input_path)",
+          "to": "strings"
+        }
+      ],
+      "status": "partial",
+      "steps": [
+        {
+          "from": "in:text/plain",
+          "to": "strings"
+        },
+        {
+          "from": "strings",
+          "provider": "sort_lines",
+          "to": "strings"
+        },
+        {
+          "from": "strings",
+          "provider": "write_lines",
+          "to": "out:text/plain"
+        }
+      ]
+    },
+    "without_sorter": {
+      "diagnostic": "No provider chain for requested outcomes: [{\"outcome\":\"sort_lines\",\"parameters\":{},\"uncovered\":[]}]",
+      "gaps": [],
+      "status": "no_chain",
+      "steps": []
+    },
+    "wrong_contract_refused": true,
+    "wrong_input_port_refused": true
+  },
+  "wrong_reviewed_parent_refused_before_plan": true
+}
