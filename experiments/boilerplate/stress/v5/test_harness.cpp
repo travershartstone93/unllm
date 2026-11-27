@@ -2,6 +2,7 @@
 #include "harness_comparison.h"
 #include "harness_diagnostics.h"
 #include "harness_sandbox.h"
+#include "harness_status.h"
 #include <algorithm>
 #include <iostream>
 #include <map>
@@ -897,6 +898,8 @@ Json run_test(const Test &test, const fs::path &bin, const fs::path &work,
 } // namespace
 
 int main(int argc, char **argv) try {
+  if (argc >= 2 && std::string_view(argv[1]) == "status")
+    return report_acceptance_status(argc, argv, source);
   if (argc >= 2 && std::string_view(argv[1]) == "compare")
     return compare_prerequisites(argc, argv, source);
   check(argc >= 5 && std::string_view(argv[1]) == "run" && argc <= 11 && argc % 2 == 1,

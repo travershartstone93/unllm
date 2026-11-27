@@ -244,4 +244,20 @@ The [acceptance map](V5_ACCEPTANCE_MAP.json) indexes Section 8's 18 H gates, fiv
 | H5 | Fixed-goal native controls passed. Calibrated fresh-English first-submission yield and comparable runtime model cost remain open. |
 | H6 | The paired promotion and post-expansion maintenance comparisons await an eligible expanded catalog. |
 
-The audit matched all 32 IDs to the amended plan and the RSI section, verified each of the 45 pins and checked every evidence cross-reference. The source-language and native harness protocol CTests passed. Criterion states apply to the recorded scope and retain the original scored failures. The next T6 checkpoint is a native status command that verifies the map and reports stale or unavailable evidence alongside the recorded assessments.
+The audit matched all 32 IDs to the amended plan and the RSI section, verified each of the 45 pins and checked every evidence cross-reference. The source-language and native harness protocol CTests passed. Criterion states apply to the recorded scope and retain the original scored failures.
+
+### T6 acceptance status
+
+```sh
+cmake --build build --target unllm-harness
+build/native/unllm-harness status --plan V5 --corpus "$CORPUS_MOUNT"
+build/native/unllm-harness status --plan V5 --corpus "$CORPUS_MOUNT" --gate H1b --format markdown
+```
+
+Use the mount containing `unllm/` for `CORPUS_MOUNT`. The command uses the checkout's acceptance map, emits JSON by default, and hashes the plan and the evidence referenced by the selected gates. A supplied `--map FILE SHA256` also verifies the map's own pin. Every report includes the map digest, reviewed revisions, recorded and effective assessment for each criterion, and any follow-up work recorded for it.
+
+Exit `0` means the audited plan and evidence bytes match their pins. Recorded failures and open work can appear in a successful audit. Exit `1` flags a changed artifact. Exit `2` flags unavailable evidence or a refused command. Stale and unavailable evidence affect the criteria that cite it. Missing or stale plan text affects every selected criterion.
+
+Two full runs verified the plan and all 45 evidence pins and produced identical output for all 52 criteria. An altered copy of the active-binding receipt marked H1b's assessments stale. Omitting the corpus made the same evidence unavailable and preserved H5's recorded maintenance failure. H2's scoped audit verified its three checkout evidence files without the corpus. All 13 targeted CTests passed. [Pinned evidence](evidence/v5-harness/t6-acceptance-status.json)
+
+Next, register the existing causal RSI experiment for T7 using the pinned parent and successor and the sealed evaluator's public receipts.

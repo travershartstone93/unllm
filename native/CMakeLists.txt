@@ -651,7 +651,7 @@ add_executable(v5-monitor-trial EXCLUDE_FROM_ALL "${V5_DIR}/monitor_trial.cpp")
 target_compile_definitions(v5-monitor-trial PRIVATE UNLLM_SOURCE_DIR="${UNLLM_ROOT}")
 target_link_libraries(v5-monitor-trial PRIVATE v5-transfer-support)
 add_executable(unllm-harness "${V5_DIR}/test_harness.cpp" "${V5_DIR}/harness_diagnostics.cpp"
-  "${V5_DIR}/harness_comparison.cpp" "${V5_DIR}/comparison_history.cpp")
+  "${V5_DIR}/harness_comparison.cpp" "${V5_DIR}/comparison_history.cpp" "${V5_DIR}/harness_status.cpp")
 target_link_libraries(unllm-harness PRIVATE v5-transfer-support)
 add_dependencies(unllm-harness v5-goal-citation-checks unllm-language-check)
 add_custom_target(v5-harness-pilot DEPENDS unllm-harness v5-assembly-trial v5-monitor-trial
@@ -662,6 +662,12 @@ add_dependencies(v5-test-harness-checks unllm-harness)
 add_test(NAME v5_test_harness_protocol COMMAND v5-test-harness-checks
   "$<TARGET_FILE:unllm-harness>" "${V5_DIR}/harness_registry.json")
 set_tests_properties(v5_test_harness_protocol PROPERTIES TIMEOUT 100)
+add_executable(v5-acceptance-status-checks "${V5_DIR}/harness_status_checks.cpp")
+target_link_libraries(v5-acceptance-status-checks PRIVATE v5-transfer-support)
+add_dependencies(v5-acceptance-status-checks unllm-harness)
+add_test(NAME v5_acceptance_status COMMAND v5-acceptance-status-checks
+  "$<TARGET_FILE:unllm-harness>" "${UNLLM_ROOT}/docs/V5_ACCEPTANCE_MAP.json")
+set_tests_properties(v5_acceptance_status PROPERTIES TIMEOUT 30)
 add_executable(v5-dashboard-trial EXCLUDE_FROM_ALL "${V5_DIR}/dashboard_trial.cpp")
 target_compile_definitions(v5-dashboard-trial PRIVATE UNLLM_SOURCE_DIR="${UNLLM_ROOT}")
 target_link_libraries(v5-dashboard-trial PRIVATE v5-transfer-support)

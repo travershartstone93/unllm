@@ -1,0 +1,62 @@
+{
+  "artifact_directory_relative_to_corpus": "experiments/v5-acceptance-status-JBjAjTKB",
+  "controls": {
+    "changed_receipt": {
+      "accounting": {
+        "effective_state": "stale",
+        "recorded_state": "satisfied"
+      },
+      "exit_code": 1,
+      "stale_evidence": [
+        "active"
+      ]
+    },
+    "missing_corpus": {
+      "accounting": {
+        "effective_state": "unavailable",
+        "recorded_state": "satisfied"
+      },
+      "exit_code": 2,
+      "preserved_maintenance_assessment": "failed",
+      "unavailable_evidence": [
+        "active"
+      ]
+    },
+    "scoped_without_corpus": {
+      "exit_code": 0,
+      "gates": [
+        "H2"
+      ],
+      "verified_evidence": 3
+    },
+    "source_language_violations": 0,
+    "targeted_ctest": {
+      "passed": 13,
+      "total": 13
+    }
+  },
+  "evidence_manifest_sha256": "0cde79d02660190abb4ff2706504b1e1a8f2674f6724be6cc9d2d82d1d03e5fc",
+  "full_audit": {
+    "byte_identical_rerun": true,
+    "criteria": 52,
+    "criterion_counts": {
+      "blocked": 4,
+      "failed": 2,
+      "not_applicable": 1,
+      "pending_review": 17,
+      "satisfied": 21,
+      "uncovered": 7
+    },
+    "exit_code": 0,
+    "gates": 32,
+    "verified_evidence": 45
+  },
+  "harness_sha256": "4c83f9e600aebe508ce354f09cdf5f228a6d072b5d66c62e793fecef28593da2",
+  "map_sha256": "a64a726e10e16168f4c58f14d3fff2eb592bc0a6d44498d2ca186c2576a04176",
+  "plan_sha256": "af5d8689a5bd49f03b288d398b0cbd3492f692089ddce62f8cd9aaa94e1fadb3",
+  "scope": "Read-only byte verification for the frozen T6 map and its evidence.",
+  "snapshot": {
+    "brick_miner": "a9af20267b603ab98421c94a38301e5985e71e61",
+    "unllm_upgrade": "6b57fbcb251558e61fdd4e30d3e018e4c7da6064"
+  }
+}
