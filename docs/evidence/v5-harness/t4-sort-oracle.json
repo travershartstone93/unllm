@@ -1,0 +1,118 @@
+{
+  "artifact_sha256": {
+    "bad-pair.json": "c3ef86c3d92d72aa2feb8a59ad67bdff74966b6836ead5b74e20370ccb04dae8",
+    "bad-pair.stderr": "ea4f737f933901f3028793b3802018e55411dfb2ae60d36ec464a8ce3f24776e",
+    "bad-registry.json": "a4a09cdacb270488564dc8da3a906fd70dba82c26606e4c750e9e1da85749c63",
+    "bad-registry.stderr": "bf0f4c1748be7fb6c603a632a88a7534b82ecf2d05e49992e1b89bca4b91ee3b",
+    "build.log": "8e78b5f79dcbc67f4646a755ef3abfc22dbf7f4c03bdde34142b965bc28b30c6",
+    "ctest.log": "e5ad2d656ac25c1bca0ffc807ac083b2be73ece1785fea49771451f88805e477",
+    "direct-multiplicity/inputs.json": "d69e25c1bdc5a50065d17ebcee997e93cd226feec717fc5c187532788b1d9408",
+    "direct-multiplicity/mutant/component.hpp": "f24d849806b4d534efbb64f1ca0aba02542c0084d4adbbe938d78ae9278037a2",
+    "direct-multiplicity/receipt.json": "e8944c85b96ec3931837075b3aac9572acfa08945cf6a6d16271f6e3c7792bad",
+    "direct-multiplicity/reference/component.hpp": "b17a2776a9baf82ee3c78f9e5fa70528f479d8a26b6d15421611e0ea190cf6d0",
+    "direct-multiplicity/reference/emission.json": "7abad00d61917fde80dfa85b9e85fcd694a9d79020b48cdd91342b938a71666b",
+    "direct-multiplicity/reference/main.cpp": "406815df3d674e6ee32ae548c24cd0ebe241e41eb51509f895b1bdcb1331a639",
+    "direct-order/inputs.json": "d69e25c1bdc5a50065d17ebcee997e93cd226feec717fc5c187532788b1d9408",
+    "direct-order/mutant/component.hpp": "4939bba3c65b1ffb4493002665f8a03a4c34d5b4fa03aa429d01cbe7200e8ea8",
+    "direct-order/receipt.json": "378f96a7e556430adffba5311b8f52813065b23c7044da0399481f75e8c89d42",
+    "direct-order/reference/component.hpp": "b17a2776a9baf82ee3c78f9e5fa70528f479d8a26b6d15421611e0ea190cf6d0",
+    "direct-order/reference/emission.json": "7abad00d61917fde80dfa85b9e85fcd694a9d79020b48cdd91342b938a71666b",
+    "direct-order/reference/main.cpp": "406815df3d674e6ee32ae548c24cd0ebe241e41eb51509f895b1bdcb1331a639",
+    "first-occurrence/receipt.json": "2a1979e87dadaaba6c280e318b588f8c51a81e4a2dfd5606481446ec8001cc48",
+    "independent-sort.txt": "51786435c6df620f7e6d47c2823172c610f8730fa5d2b32ea414922974f0c163",
+    "mutation-multiplicity.diff": "fd8296045d93d9d35337d84a436a5b01666d33d9491e3024798edf9641cccff1",
+    "mutation-order.diff": "4c4c12bd6a0e74fd7604f23d9e04b40a5c575ab87a9df8968c88ac661070bd77",
+    "registered-first-occurrence/main.generated_sequence/trial/receipt.json": "2a1979e87dadaaba6c280e318b588f8c51a81e4a2dfd5606481446ec8001cc48",
+    "registered-first-occurrence/receipt.json": "cfbc29c2251e4e0e8fd404279281c79ce77b3770f82dcc10a9493610e903f34d",
+    "registered/main.sort_multiplicity/trial/receipt.json": "e8944c85b96ec3931837075b3aac9572acfa08945cf6a6d16271f6e3c7792bad",
+    "registered/main.sort_order/trial/receipt.json": "378f96a7e556430adffba5311b8f52813065b23c7044da0399481f75e8c89d42",
+    "registered/receipt.json": "ac5ca670956f170e733625cdbfe7513b1ac4cb7b348df670ed58e6316e76c569",
+    "repeat/main.sort_multiplicity/trial/receipt.json": "e8944c85b96ec3931837075b3aac9572acfa08945cf6a6d16271f6e3c7792bad",
+    "repeat/main.sort_order/trial/receipt.json": "378f96a7e556430adffba5311b8f52813065b23c7044da0399481f75e8c89d42",
+    "repeat/receipt.json": "3e30e5e94c00395b67b581d2e0dc29e38eabde440e116673249741d8c4ff911f",
+    "tool-sha256sums": "57f00c00c596846c31811d8d0f116b2a60450a05e1b597a513876a37968f2ae9"
+  },
+  "catalog_sha256": "d15aee96917ff440f58f76270e3ca48575268dcfcf2bce951805c865aae3af63",
+  "controls": {
+    "first_occurrence_archived_receipt_match": true,
+    "first_occurrence_registered_replay_match": true,
+    "independent_c_locale_sort_matched_outputs": 120,
+    "malformed_mutation_pair_exit": 1,
+    "malformed_registry_pair_exit": 2,
+    "targeted_ctest": {
+      "passed": 10,
+      "total": 10
+    }
+  },
+  "evidence_sha256": "2203127ae8639af67a8e33c42f13b8bde7f7fc41cfc35c89465f77c57446bb5d",
+  "generator": "bounded-ascii-duplicates/1",
+  "multiplicity": {
+    "binaries": {
+      "mutant": "427c1a840e0d9d8ab71a384f040ec013f05efbee8f5477b6577e8f239d37607d",
+      "reference": "13ca4809912b7eb31d116e6a66c82714813f7fbbb894888e29830bc6e702ffac"
+    },
+    "order_mismatches": 0,
+    "multiplicity_mismatches": 25,
+    "fixture_sha256": "beedadb3a2b2e51cd3d554fa9a213456c4082fe9f695c5a9b3d8ffd1c45c053f",
+    "input_sha256": "d69e25c1bdc5a50065d17ebcee997e93cd226feec717fc5c187532788b1d9408",
+    "matching_receipts": 3,
+    "minimal_counterexample": {
+      "deletion_attempts": 2,
+      "expected": [
+        "same",
+        "same"
+      ],
+      "input": [
+        "same",
+        "same"
+      ],
+      "matched": false,
+      "multiplicity_matches": false,
+      "observed": [
+        "same"
+      ],
+      "order_matches": true
+    },
+    "mutation": "drop_duplicates",
+    "reference_passed": 30
+  },
+  "oracle": "ascending-bytewise-multiset/1",
+  "order": {
+    "binaries": {
+      "mutant": "a46fd671405c2cbe1a95c0b26060a3f369632bc96b9601ad364e2f8d28e335b9",
+      "reference": "13ca4809912b7eb31d116e6a66c82714813f7fbbb894888e29830bc6e702ffac"
+    },
+    "order_mismatches": 25,
+    "multiplicity_mismatches": 0,
+    "fixture_sha256": "ca0c649d8d221c8640a6b18020c84f52c21be02e7a95703fd637d7cdfc2d12e1",
+    "input_sha256": "d69e25c1bdc5a50065d17ebcee997e93cd226feec717fc5c187532788b1d9408",
+    "matching_receipts": 3,
+    "minimal_counterexample": {
+      "deletion_attempts": 6,
+      "expected": [
+        "!",
+        "p/x.txt"
+      ],
+      "input": [
+        "p/x.txt",
+        "!"
+      ],
+      "matched": false,
+      "multiplicity_matches": true,
+      "observed": [
+        "p/x.txt",
+        "!"
+      ],
+      "order_matches": false
+    },
+    "mutation": "descending_order",
+    "reference_passed": 30
+  },
+  "registry_sha256": "d76fb7833f7e2132059fa04c77d093fc31110c8f027fcd0fb3323b96b4ec2313",
+  "run_directory": "unllm/experiments/v5-harness-sort-oracle-ZXkZeHsD",
+  "same_generated_inputs": true,
+  "same_reference_binary": true,
+  "schema": "unllm.v5-harness-sort-evidence/1",
+  "seed": 173,
+  "source_base": "34ce8733253df0a2b972b989951c1c556e19a04d"
+}

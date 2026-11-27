@@ -151,3 +151,24 @@ build/native/unllm-harness run experiments/boilerplate/stress/v5/harness_sequenc
 ```
 
 This is public development evidence for one qualified transform and one compiled mutant. The legacy sequence verifier reproduced its archived summary with 12 transfers, 132 rejected substitutions and eight evidence controls. The T1 registry reproduced all five verdicts and its program hashes. Ten of 11 targeted CTests passed. `native_grounding` timed out in ACE. A matched CTest rerun on the pre-T4 checkout timed out on the same `known_reordered_coordination` request as the current checkout, using the same executable, input fixture and grammar bytes. The direct pre-T4 run passed and the direct current run timed out on another request. The logs retain the timing variation. Next, register a second oracle on the same input family to check sort order and record multiplicity independently.
+
+### T4 sorting order and record counts
+
+The [sorting registry](../experiments/boilerplate/stress/v5/harness_sort_registry.json) reuses the sequence generator, file sandbox and counterexample reduction. Both cases use the original 30 ASCII line-list inputs and the qualified `sort_lines` provider. The verifier checks adjacent output order and compares input and output record counts independently. The emitted provider uses `std::stable_sort`. The oracle checks the file output with `std::is_sorted` and a frequency map.
+
+| Compiled program | Order mismatches | Multiplicity mismatches |
+|---|---:|---:|
+| Emitted sorter | 0/30 | 0/30 |
+| Reverse the sorted output | 25/30 | 0/30 |
+| Remove duplicates after sorting | 0/30 | 25/30 |
+
+Each change affects one emitted call. The smallest witnesses under single-record deletion were `['p/x.txt', '!']` for order and `['same', 'same']` for multiplicity. The direct run and two registered runs reproduced both verifier receipts byte for byte. Both cases used the same emitted reference binary. An independent `LC_ALL=C sort` comparison matched all 120 reference and mutant outputs. The previous first-occurrence verifier receipt reproduced byte for byte through both entry points. An unsupported oracle and fixture pairing and an unsupported oracle and mutation pairing were rejected before launch. Ten targeted CTests passed. [Pinned evidence](evidence/v5-harness/t4-sort-oracle.json)
+
+```sh
+cmake --build build --target v5-harness-pilot
+build/native/unllm-harness run experiments/boilerplate/stress/v5/harness_sort_registry.json \
+  d76fb7833f7e2132059fa04c77d093fc31110c8f027fcd0fb3323b96b4ec2313 \
+  "$NEW_RUN_DIRECTORY" --package "$PINNED_STAGE_PACKAGE"
+```
+
+This measures ascending byte order and record multiplicity on the bounded ASCII file domain. Next, begin T5 by registering the existing offscreen Qt dashboard's metric-routing and shutdown checks.

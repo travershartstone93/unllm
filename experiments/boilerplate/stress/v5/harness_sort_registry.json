@@ -1,0 +1,43 @@
+{
+  "schema": "unllm.test-registry/1",
+  "tests": [
+    {
+      "id": "main.sort_order",
+      "revision": 1,
+      "owner": "unllm-upgrade",
+      "runner": "main.generated_sequence",
+      "suite": "development",
+      "milestones": ["T4"],
+      "obligations": [],
+      "inputs": {
+        "catalog_sha256": "d15aee96917ff440f58f76270e3ca48575268dcfcf2bce951805c865aae3af63",
+        "fixture_sha256": "ca0c649d8d221c8640a6b18020c84f52c21be02e7a95703fd637d7cdfc2d12e1",
+        "fixture": "sort_order"
+      },
+      "oracle": {"id": "ascending-bytewise-multiset/1", "scope": "public_development"},
+      "budget": {"wall_ms": 120000, "max_output_bytes": 1048576},
+      "expected": "pass_verified",
+      "environment": "linux_bwrap",
+      "evidence": {"baseline": "docs/evidence/v5-h1/sequence.json"}
+    },
+    {
+      "id": "main.sort_multiplicity",
+      "revision": 1,
+      "owner": "unllm-upgrade",
+      "runner": "main.generated_sequence",
+      "suite": "development",
+      "milestones": ["T4"],
+      "obligations": [],
+      "inputs": {
+        "catalog_sha256": "d15aee96917ff440f58f76270e3ca48575268dcfcf2bce951805c865aae3af63",
+        "fixture_sha256": "beedadb3a2b2e51cd3d554fa9a213456c4082fe9f695c5a9b3d8ffd1c45c053f",
+        "fixture": "sort_multiplicity"
+      },
+      "oracle": {"id": "ascending-bytewise-multiset/1", "scope": "public_development"},
+      "budget": {"wall_ms": 120000, "max_output_bytes": 1048576},
+      "expected": "pass_verified",
+      "environment": "linux_bwrap",
+      "evidence": {"baseline": "docs/evidence/v5-h1/sequence.json"}
+    }
+  ]
+}

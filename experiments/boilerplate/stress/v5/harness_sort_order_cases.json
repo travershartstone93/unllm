@@ -1,0 +1,9 @@
+{
+  "schema": "unllm.sequence-generation/1",
+  "family": "unllm.ascii-lines/1",
+  "generator": "bounded-ascii-duplicates/1",
+  "oracle": "ascending-bytewise-multiset/1",
+  "mutation": "descending_order",
+  "seed": 173,
+  "count": 24
+}

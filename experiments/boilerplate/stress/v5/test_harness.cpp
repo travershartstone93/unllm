@@ -58,6 +58,19 @@ fs::path citation_fixture(const Json &inputs) {
   throw Unsupported("Unknown goal citation fixture: " + name);
 }
 
+fs::path sequence_fixture(const Json &entry) {
+  const auto oracle = required_text(entry["oracle"], "id");
+  const auto inputs = entry["inputs"];
+  if (oracle == "first-occurrence/1" && !inputs.contains("fixture"))
+    return fixtures / "harness_sequence_cases.json";
+  if (oracle == "ascending-bytewise-multiset/1") {
+    const auto name = required_text(inputs, "fixture");
+    if (name == "sort_order") return fixtures / "harness_sort_order_cases.json";
+    if (name == "sort_multiplicity") return fixtures / "harness_sort_multiplicity_cases.json";
+  }
+  throw Unsupported("Unsupported sequence fixture and oracle combination");
+}
+
 Runner parse_runner(const Json &entry) {
   const auto name = required_text(entry, "runner");
   const auto inputs = entry["inputs"], oracle = entry["oracle"];
@@ -79,8 +92,8 @@ Runner parse_runner(const Json &entry) {
     return Runner::prefix;
   }
   if (name == "main.generated_sequence") {
-    expect_oracle("first-occurrence/1");
-    fields_only(inputs, {"fixture_sha256", "catalog_sha256"});
+    fields_only(inputs, {"fixture", "fixture_sha256", "catalog_sha256"});
+    (void)sequence_fixture(entry);
     (void)pin(inputs, "fixture_sha256");
     (void)pin(inputs, "catalog_sha256");
     return Runner::generated_sequence;
@@ -195,7 +208,7 @@ Args prepare(const Test &test, const fs::path &bin, const fs::path &work,
     inputs.set("logic_worker_sha256", Json::string(file_sha(bin / "unllm_logic_worker")));
     const auto catalog = required_text(inputs, "catalog_sha256");
     if (test.runner == Runner::generated_sequence) {
-      const auto fixture = fixtures / "harness_sequence_cases.json";
+      const auto fixture = sequence_fixture(test.spec);
       verify_file(inputs, "fixture_sha256", fixture, pins);
       return {bin / "v5-sequence-verify", "--generated", package, catalog, fixture,
               pin(pins, "fixture_sha256"), work / "trial"};
@@ -350,6 +363,8 @@ Json verify(const Test &test, const fs::path &work, const Json &inputs,
           "Incomplete or stale sequence verification receipt");
     const auto checks = result["checks"], configuration = result["configuration"],
                witness = result["minimal_counterexample"];
+    check(canonical(configuration) == canonical(Json::parse(read_file(sequence_fixture(test.spec)))),
+          "Sequence receipt configuration differs from the registered fixture");
     const auto generated = positive(configuration, "count", 64);
     check(checks.is_array() && checks.size() == static_cast<std::size_t>(generated + 6) &&
               result["reference_passed"].integer() == static_cast<int64_t>(checks.size()) &&
@@ -365,6 +380,25 @@ Json verify(const Test &test, const fs::path &work, const Json &inputs,
     observed.set("mutant_mismatches", result["mutant_mismatches"]);
     observed.set("minimal_counterexample", witness);
     observed.set("application_delivered", Json::boolean(false));
+    if (configuration["oracle"].text() == "ascending-bytewise-multiset/1") {
+      unsigned order = 0, multiplicity = 0;
+      for (const auto &pair : checks.items()) {
+        const auto reference = pair["reference"], mutant = pair["mutant"];
+        check(reference["order_matches"].flag() && reference["multiplicity_matches"].flag() &&
+                  mutant["order_matches"].is_boolean() && mutant["multiplicity_matches"].is_boolean(),
+              "Incomplete sorting property verdict");
+        order += !mutant["order_matches"].flag();
+        multiplicity += !mutant["multiplicity_matches"].flag();
+      }
+      const auto mutation = required_text(configuration, "mutation");
+      check(result["mutant"].text() == mutation &&
+                ((mutation == "descending_order" && order > 0 && multiplicity == 0) ||
+                 (mutation == "drop_duplicates" && order == 0 && multiplicity > 0)) &&
+                result["mutant_mismatches"].integer() == order + multiplicity,
+            "Sorting mutant did not isolate its registered property");
+      observed.set("order_mismatches", Json::number(order));
+      observed.set("multiplicity_mismatches", Json::number(multiplicity));
+    }
   } else if (test.runner == Runner::prefix) {
     check(result["schema"].text() == "unllm.typed-configuration-trial/1" &&
               result["catalog_sha256"].text() == inputs["catalog_sha256"].text() &&
