@@ -1,0 +1,84 @@
+{
+  "archival_comparison": {
+    "candidate_diff_sha256": "d839351ab835f6cd81d79d9a91e67a6c9c98866aa906d56246e4f0eb3389a209",
+    "candidate_expected_overflow_pass": 16,
+    "candidate_held_pass": 44,
+    "catalog_members": 1149,
+    "fresh_assigned_per_arm": 4,
+    "git_lineage_hunks_match_first_diff": true,
+    "local_members": 59,
+    "protected_held_observations_preserved": 138,
+    "protected_programs_preserved": 16,
+    "public_receipts": 7,
+    "suite_sha256": "ff8691577163634949697d1a31c127b957102db81f4686b2d8f3b8ec647fd204",
+    "transfer_verified": {
+      "ablation": 0,
+      "candidate": 4,
+      "inherited": 0
+    }
+  },
+  "artifact_directory_relative_to_corpus": "experiments/v5-rsi-harness-MOwM50fE",
+  "audit_sha256": "a86a638667b1a5fefce5354a75fdeaef6e6f583a3c772eb7de16a5c3a4a97113",
+  "byte_identical_audit_reruns": 2,
+  "controls": {
+    "changed_builder": {
+      "diagnostic": "RSI artifact digest mismatch: native/unllm_algorithm",
+      "exit_code": 2,
+      "failure_class": "pinned_rsi_evidence_unavailable",
+      "passed": 0
+    },
+    "changed_score": {
+      "diagnostic": "RSI artifact digest mismatch: candidate-score.json",
+      "exit_code": 2,
+      "failure_class": "pinned_rsi_evidence_unavailable",
+      "passed": 0
+    },
+    "child_execs_in_traced_audit": 0,
+    "connect_calls_in_traced_audit": 0,
+    "missing_corpus": {
+      "diagnostic": "RSI evidence audit requires --fixtures CORPUS_MOUNT and uses the recorded catalog",
+      "exit_code": 2,
+      "failure_class": "pinned_rsi_evidence_unavailable",
+      "passed": 0
+    },
+    "redirected_score": {
+      "diagnostic": "Missing or redirected RSI artifact: candidate-score.json",
+      "exit_code": 2,
+      "failure_class": "pinned_rsi_evidence_unavailable",
+      "passed": 0
+    },
+    "source_language_violations": 0,
+    "targeted_ctest": {
+      "passed": 13,
+      "total": 13
+    },
+    "unapproved_evaluator_workspace_rejected": true
+  },
+  "evidence_manifest_sha256": "4cce810a458df249dc1caf0e4230b9c5fa523fb2d0fd2a63194cbf6406717d00",
+  "harness_sha256": "51bbf1fa9e045b42b2909d8935d69f848bd47b23257459d1046b2f2e318d6c48",
+  "registry_sha256": "5e3a53091bc66db596f7493b2f357de948316f74f42a54ae0bd8bac2515e6ff3",
+  "scope": "Native audit of pinned public RSI evidence and archived downstream counts.",
+  "verified": {
+    "baseline_sha256": "a6ae32a747ce19e501c330625f7fdfcc97c864e2e12aec4334b6e80fa313e7dd",
+    "builds": {
+      "ablation": {
+        "manifest_sha256": "8c29ee60ba2f12c10f610738cd2d7f12ec7e0e6da8999c1ae21316d2e8b1d83e",
+        "revision": "674e5d160d17a17cd89631bfecf7d47d8043038c",
+        "search_sha256": "3c35df82c84a655c18804b984b5dfef87a7775b3233b49eb22d76a26a4550520"
+      },
+      "candidate": {
+        "manifest_sha256": "1dbb8123c0588779d9a48a27a80c008958791408187d30e91fc3aed928aa7b20",
+        "revision": "f533ae698f7af42c63136c4ef1adea4ea0887f32",
+        "search_sha256": "3645f837967b9c8e5a99bacd680b79ab7dfbfe7a2856a87a54b4bef61669785d"
+      },
+      "inherited": {
+        "manifest_sha256": "82a94f75544bb62477aa25d904f99e4b4f828c8fca6c1649c2ee6263bd773941",
+        "revision": "cc938dcf633efcd9091d7452a9420c4f45d253b7",
+        "search_sha256": "71c27c96b0724158fa5422dafb4a873f71a99e87d41767ed66901d6ddf8c7f7d"
+      }
+    },
+    "catalog_sha256": "e4564e3079f0b32b3379a411b170ce9af61ec80ab7938b6a974e724abd538328",
+    "main_manifest_sha256": "8a338ebcd3e42efe3c472efa0c76b076b758a66c801174932a9fc7a76670f9a7",
+    "public_manifest_sha256": "5fb55f9317495098eb2cd35e3f78aabf980cc0b41e2df2d908fd3dbe8f505271"
+  }
+}

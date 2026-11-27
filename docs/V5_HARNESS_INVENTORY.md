@@ -260,4 +260,19 @@ Exit `0` means the audited plan and evidence bytes match their pins. Recorded fa
 
 Two full runs verified the plan and all 45 evidence pins and produced identical output for all 52 criteria. An altered copy of the active-binding receipt marked H1b's assessments stale. Omitting the corpus made the same evidence unavailable and preserved H5's recorded maintenance failure. H2's scoped audit verified its three checkout evidence files without the corpus. All 13 targeted CTests passed. [Pinned evidence](evidence/v5-harness/t6-acceptance-status.json)
 
-Next, register the existing causal RSI experiment for T7 using the pinned parent and successor and the sealed evaluator's public receipts.
+## T7 causal RSI evidence audit
+
+The [registry](../experiments/boilerplate/stress/v5/harness_rsi_registry.json) connects the archived maintenance run to the sealed evaluator's seven public receipts. It verifies all three archived builder sets, the source bundles and first submission, all 1,149 catalog pins, and the scorer, suite, compiler and runtime identities across the downstream arms. The audit joins the original and independent maintenance traces and checks the protected retests and seeded defect verdicts. It records the Codex scaffold separately from the five-line diff emitted by unllm.
+
+```sh
+cmake --build build --target unllm-harness
+build/native/unllm-harness run experiments/boilerplate/stress/v5/harness_rsi_registry.json \
+  5e3a53091bc66db596f7493b2f357de948316f74f42a54ae0bd8bac2515e6ff3 \
+  "$NEW_RUN_DIRECTORY" --fixtures "$CORPUS_MOUNT"
+```
+
+`CORPUS_MOUNT` is the mount containing `unllm/`. This command audits the archived evidence in process and emits `audit.json` within the ordinary case receipt. The sealed evaluator retains the private inputs and owns fresh scoring.
+
+The archived ablation and inherited parent each verified zero of four fresh tasks. The candidate verified all four and passed all 44 held observations, including 16 expected overflow outcomes. All 16 previously verified programs and 138 held observations were preserved. The public maintenance trace shows why the ablation emitted no patch and why the inherited builder did. Repeated audits matched byte for byte. The command refused a missing corpus, changed score, changed builder binary and a symlink substituted for the candidate's score. All 13 targeted CTests passed. [Pinned audit evidence](evidence/v5-harness/t7-rsi-evidence-audit.json)
+
+Next, register the network-isolated replay of the two public maintenance arms and the incorrect donor control, then check that the inherited arm reproduces the first submission.

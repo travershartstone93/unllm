@@ -33,7 +33,7 @@ void expect_case(const ProcessResult &child, const fs::path &run,
 } // namespace
 
 int main(int argc, char **argv) try {
-  check(argc == 3, "Usage: v5-test-harness-checks HARNESS REGISTRY");
+  check(argc == 4, "Usage: v5-test-harness-checks HARNESS REGISTRY RSI_REGISTRY");
   const auto harness = fs::canonical(argv[1]), original = fs::canonical(argv[2]);
   const auto pin = sha256(read_file(original));
   auto pattern = (fs::canonical(fs::temp_directory_path()) / "v5-harness-check-XXXXXXXX").string();
@@ -85,6 +85,20 @@ int main(int argc, char **argv) try {
   inputs.set("fixture_sha256", Json::string(std::string(64, '0')));
   expect_case(altered_invocation("stale-input"), work / "stale-input", citations, 2, -1,
               "infrastructure_error", "pinned_input_unavailable");
+
+  const auto rsi = fs::canonical(argv[3]);
+  const auto rsi_bytes = read_file(rsi);
+  const std::string rsi_id = "main.causal_rsi_evidence";
+  expect_case(invocation(rsi, sha256(rsi_bytes), work / "absent-rsi-corpus", rsi_id), work / "absent-rsi-corpus",
+              rsi_id, 2, -1, "infrastructure_error", "pinned_rsi_evidence_unavailable");
+  auto untrusted_rsi = Json::parse(rsi_bytes);
+  auto rsi_inputs = untrusted_rsi["tests"].at(0)["inputs"];
+  rsi_inputs.set("evaluator_workspace", Json::string("/tmp/private-evaluator"));
+  const auto injected = canonical(untrusted_rsi);
+  save(bad, injected);
+  const auto private_request = invocation(bad, sha256(injected), work / "untrusted-rsi", rsi_id);
+  check(private_request.exit_code == 2 && private_request.err.find("evaluator_workspace") != std::string::npos &&
+            !fs::exists(work / "untrusted-rsi"), "RSI runner accepted an evaluator workspace");
 
   fs::remove_all(work);
   return 0;

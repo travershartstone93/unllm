@@ -1,0 +1,20 @@
+{
+  "schema": "unllm.test-registry/1",
+  "tests": [
+    {
+      "id": "main.causal_rsi_evidence",
+      "revision": 1,
+      "owner": "unllm-upgrade",
+      "runner": "main.rsi_evidence",
+      "suite": "independent_evidence",
+      "milestones": ["RSI", "T7"],
+      "obligations": [],
+      "inputs": {"baseline_sha256": "a6ae32a747ce19e501c330625f7fdfcc97c864e2e12aec4334b6e80fa313e7dd"},
+      "oracle": {"id": "causal_rsi_public_receipts/1", "scope": "independent_public_receipts"},
+      "budget": {"wall_ms": 15000, "max_output_bytes": 65536},
+      "expected": "pass_verified",
+      "environment": "local_artifact_audit",
+      "evidence": {"baseline": "docs/evidence/rsi/donor-recurrence-causal.json"}
+    }
+  ]
+}

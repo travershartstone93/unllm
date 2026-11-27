@@ -1,6 +1,7 @@
 #include "dashboard_nvidia_checks.h"
 #include "harness_comparison.h"
 #include "harness_diagnostics.h"
+#include "harness_rsi.h"
 #include "harness_sandbox.h"
 #include "harness_status.h"
 #include <algorithm>
@@ -25,7 +26,7 @@ struct DeviceUnavailable : std::runtime_error {
 };
 
 enum class Runner { citations, prefix, history, dashboard, linux_dashboard, nvidia_dashboard, nvidia_live, language, generated_sequence,
-                    semantic_refusal, typed_wire_refusal };
+                    semantic_refusal, typed_wire_refusal, rsi_evidence };
 
 struct Test {
   Json spec;
@@ -85,6 +86,13 @@ Runner parse_runner(const Json &entry) {
   auto expect_oracle = [&](std::string_view id) {
     check(required_text(oracle, "id") == id, "Unsupported oracle for " + name);
   };
+  if (name == "main.rsi_evidence") {
+    expect_oracle("causal_rsi_public_receipts/1");
+    fields_only(inputs, {"baseline_sha256"});
+    (void)pin(inputs, "baseline_sha256");
+    check(entry["evidence"]["baseline"].text() == rsi_baseline, "Unsupported RSI evidence baseline");
+    return Runner::rsi_evidence;
+  }
   if (name == "main.goal_citations") {
     expect_oracle("goal_citation_checks");
     fields_only(inputs, {"fixture", "fixture_sha256"});
@@ -187,16 +195,19 @@ std::vector<Test> registry(const std::string &bytes) {
     const auto suite = required_text(entry, "suite");
     const auto runner = parse_runner(entry);
     const bool refusal = runner == Runner::semantic_refusal || runner == Runner::typed_wire_refusal;
-    check(entry["owner"].text() == "unllm-upgrade" && entry["environment"].text() == "linux_bwrap" &&
+    const bool rsi = runner == Runner::rsi_evidence;
+    check(entry["owner"].text() == "unllm-upgrade" &&
+              entry["environment"].text() == (rsi ? "local_artifact_audit" : "linux_bwrap") &&
               entry["expected"].text() == (refusal ? "expected_refusal" : "pass_verified") &&
-              (suite == "development" || suite == "negative_control"),
+              (rsi ? suite == "independent_evidence" : (suite == "development" || suite == "negative_control")),
           "Unsupported test owner, environment, expected outcome or suite");
     string_array(entry["milestones"]);
     string_array(entry["obligations"]);
     if (runner == Runner::semantic_refusal) fields_only(entry["oracle"], {"id", "scope", "kind"});
     else if (runner == Runner::typed_wire_refusal) fields_only(entry["oracle"], {"id", "scope", "source_line"});
     else fields_only(entry["oracle"], {"id", "scope"});
-    check(entry["oracle"]["scope"].text() == "public_development", "Unsupported oracle scope");
+    check(entry["oracle"]["scope"].text() == (rsi ? "independent_public_receipts" : "public_development"),
+          "Unsupported oracle scope");
     fields_only(entry["evidence"], {"baseline"});
     (void)required_text(entry["evidence"], "baseline");
     const auto budget = entry["budget"];
@@ -374,6 +385,8 @@ Args prepare(const Test &test, const fs::path &bin, const fs::path &work,
   }
   case Runner::language:
     return {bin / "unllm-language-check", "source", source};
+  case Runner::rsi_evidence:
+    throw Unsupported("RSI evidence audit does not launch a runner");
   }
   throw Unsupported("Unavailable runner");
 }
@@ -788,6 +801,8 @@ Json verify_refusal(const fs::path &work, const Json &inputs, int exit_code,
 
 Json run_test(const Test &test, const fs::path &bin, const fs::path &work,
               const fs::path &selected_package, const fs::path &capture) {
+  if (test.runner == Runner::rsi_evidence)
+    return audit_rsi(test.spec, source, capture, work, selected_package, test.wall_ms, test.output_bytes);
   const auto start = Clock::now();
   auto result = Json::object(), inputs = Json::object(), artifacts = Json::object();
   std::string status = "infrastructure_error", failure = "runner_unavailable", detail;
