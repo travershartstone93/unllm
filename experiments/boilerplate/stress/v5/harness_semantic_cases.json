@@ -1,0 +1,102 @@
+{
+  "protocol": "unllm.semantic-diagnostic-development/1",
+  "tasks": {
+    "clarify_measurement": {
+      "admission": {
+        "goal_id": "dev.record-measurement",
+        "kind": "confirmed-typed-input",
+        "obligation_ids": [
+          "R1"
+        ]
+      },
+      "input": {
+        "cardinality": "sequence",
+        "port": "strings",
+        "role": "ordered_text_records",
+        "unit_status": "not-applicable"
+      },
+      "input_type": "text/plain",
+      "output": {
+        "cardinality": "per_input_item",
+        "port": "integers",
+        "unit": "byte"
+      },
+      "output_type": "application/json",
+      "parameters": {},
+      "version": "unllm.semantic-task/1"
+    },
+    "direct_miss": {
+      "admission": {
+        "goal_id": "dev.integer-sequence-count",
+        "kind": "confirmed-typed-input",
+        "obligation_ids": [
+          "R1"
+        ]
+      },
+      "input": {
+        "cardinality": "sequence",
+        "port": "integers"
+      },
+      "input_type": "application/json",
+      "output": {
+        "cardinality": "singleton",
+        "port": "integers",
+        "role": "sequence_item_count",
+        "unit": "unitless"
+      },
+      "output_type": "application/json",
+      "parameters": {},
+      "version": "unllm.semantic-task/1"
+    },
+    "missing_wire": {
+      "admission": {
+        "goal_id": "dev.record-measurement",
+        "kind": "confirmed-typed-input",
+        "obligation_ids": [
+          "R1"
+        ]
+      },
+      "input": {
+        "cardinality": "sequence",
+        "port": "strings",
+        "role": "ordered_text_records",
+        "unit_status": "not-applicable"
+      },
+      "input_type": "application/x-unavailable-reader",
+      "output": {
+        "cardinality": "per_input_item",
+        "port": "integers",
+        "role": "record_byte_length",
+        "unit": "byte"
+      },
+      "output_type": "application/json",
+      "parameters": {},
+      "version": "unllm.semantic-task/1"
+    },
+    "unsupported_role": {
+      "admission": {
+        "goal_id": "dev.record-measurement",
+        "kind": "confirmed-typed-input",
+        "obligation_ids": [
+          "R1"
+        ]
+      },
+      "input": {
+        "cardinality": "sequence",
+        "port": "strings",
+        "role": "ordered_text_records",
+        "unit_status": "not-applicable"
+      },
+      "input_type": "text/plain",
+      "output": {
+        "cardinality": "per_input_item",
+        "port": "integers",
+        "role": "record_character_length",
+        "unit": "byte"
+      },
+      "output_type": "application/json",
+      "parameters": {},
+      "version": "unllm.semantic-task/1"
+    }
+  }
+}

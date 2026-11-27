@@ -44,4 +44,28 @@ build/native/unllm-harness run experiments/boilerplate/stress/v5/harness_registr
 
 Use a new run directory on the experiment volume and the pinned `d15aee96` package. The full registry returns `1` because it includes the seeded mismatch. Both full runs passed the four development entries and reported the same `oracle_mismatch`. The replay matched the existing typed-prefix and current monitor receipts byte for byte. Nine established CTests and the new protocol CTest passed. The protocol check exercised valid and failing child verdicts, a wrong registry hash, a stale fixture, a supplied command, an unknown oracle and a reused output directory. Separate controls distinctively classified a missing stage and an expired deadline. The traced run observed no IPv4 or IPv6 socket attempts, and the environment canary reached only the harness and sandbox launchers. A disposable read-only mount rejected file creation. [Pinned receipts and scope](evidence/v5-harness/t1.json)
 
-Brick-miner's inventory at `70ee58a` uses the shared envelope and carries seven miner-owned entries. Its first native runtime adapter is being checked separately. The main pilots use public development oracles and confer no held-out acceptance or H gate credit. T2 will extend explicit failure reporting to native construction stages, starting with a frozen missing-provider control.
+Brick-miner's inventory at `70ee58a` uses the shared envelope and carries seven miner-owned entries. Its T1 adapter at `49893f4` produced separate clean, expected policy refusal and infrastructure verdicts. The main pilots use public development oracles and confer no held-out acceptance or H gate credit.
+
+## T2 construction diagnostics
+
+The [diagnostic registry](../experiments/boilerplate/stress/v5/harness_semantic_registry.json) reuses four public tasks from the H1 feedback experiment. The native semantic builder receives the typed task. The harness independently checks the expected diagnostic against the builder's exit, pinned decision, gap identity, goal and obligation IDs, and plan artifacts. It accepts each refusal as a diagnostic test pass and records `application_delivered=false`.
+
+| Frozen control | First failed stage | Native result |
+|---|---|---|
+| Count an integer sequence | Qualified provider lookup | The scoped direct lookup finished with zero candidates. |
+| Measure text records through an unavailable reader | Port planning | The byte-length transform was selected. The partial plan recorded the exact reader port it could not fill. |
+| Request an unrecognized measurement role | Intake | The role remains unsupported. |
+| Leave the requested measurement unspecified | Intake | The builder asks which measurement to use. |
+
+Both runs reproduced the four classifications, identity pins and artifact digests. An independent structural lookup confirmed zero direct integer-to-integer candidates on this stage. A re-pinned oracle that expected planning failure on that same request failed verification and retained the actual provider-lookup classification. A stale package pin stopped before the child ran. The traced replay recorded zero IP socket or connect attempts. The original T1 registry and ten targeted CTests passed their established controls.
+
+The historical H1 measurement suite reproduced its complete receipt on its original package. The same suite on `d15aee96` stopped at the ports-only control because the stage adds the verified XXH32 binding as a third strings-to-integers candidate. The failure is retained. A separate replay of the unchanged positive goals and fixtures passed 12/12 file checks on `d15aee96` with both executable digests matching the original. [Pinned verdicts and controls](evidence/v5-harness/t2-semantic-refusals.json)
+
+```sh
+cmake --build build --target v5-harness-pilot
+build/native/unllm-harness run experiments/boilerplate/stress/v5/harness_semantic_registry.json \
+  81172844005b96b94e6667627a20c2fea920bb3087d15ea459186bfea63e7de1 \
+  "$NEW_RUN_DIRECTORY" --package "$PINNED_STAGE_PACKAGE"
+```
+
+This slice covers the named semantic intake and construction refusals within the direct-binding pilot. Next, connect the existing seeded wrong-wire compiler check so emission failures can be distinguished from typed planning holes and behavioral oracle failures.

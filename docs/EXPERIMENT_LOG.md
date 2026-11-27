@@ -1261,6 +1261,10 @@ One reviewed staged feature now points to its exact typed field and question. Al
 
 Two runs of one pinned registry produced four development passes and the same seeded `oracle_mismatch`. The formal-goal and monitor receipts matched earlier runs on the current builder. The native test confirms that an incorrect assertion fails the suite and that invalid or stale registry input cannot invoke a runner. All ten targeted CTests passed. Missing input and timeout controls recorded separate failure classes. [Replay and receipt pins](V5_HARNESS_INVENTORY.md#t1-native-command)
 
+### V5 T2 semantic construction diagnostics
+
+The native harness verified four refusals twice. It distinguished a scoped direct provider miss, a typed planning hole after selection, an unsupported role and a clarification. Zero programs were delivered by these diagnostic cases. A false expected stage failed verification. On the older H1 package the protected measurement suite reproduced its original receipt. On the current stage the two positive programs retained their digests and passed 12 file checks. An extra qualified checksum provider changed the ports-only candidate-set control on that stage. [Replay and receipt pins](V5_HARNESS_INVENTORY.md#t2-construction-diagnostics)
+
 ### V5 H5 P7 maintenance routing and old-catalog rerun
 
 The ordinary CLI found the public seeded source fault, searched the pinned 84-component view and emitted the same native compiler repair twice. The first diff passed the normal build, both protected CTests, six independent runtime probes and GPT review. The buildable faulty control failed three probes. The separate rerun of the original dashboard issue reached source inspection and lookup but could not construct a behavioral patch. Both the original and the rerun scored 0/1. The active catalog still has the old pin, so H6 has no promoted pair. [Evidence and replay](V5_RECONCILIATION.md#h5-p7-maintenance-routing-and-old-catalog-rerun)

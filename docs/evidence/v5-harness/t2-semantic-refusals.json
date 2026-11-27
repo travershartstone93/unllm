@@ -1,0 +1,171 @@
+{
+  "applications_delivered": 0,
+  "artifact_sha256": {
+    "ctest.log": "13d9821097145125dfc25d45e41913fe3023c132fe73b65a2de49ea41995794b",
+    "final-first/receipt.json": "b401b877e67a70edd25e8660ccb1a7743963cabe3f1f82817b27242072e22a27",
+    "final-repeat/receipt.json": "25a16ffc8d9229c94a86ace44cf28e1166c59b60fea4ea05ff117f621a03af7b",
+    "lookup-integer-to-integer.json": "37517e5f3dc66819f61f5a7bb8ace1921282415f10551d2defa5c3eb0985b570",
+    "lookup-string-to-integer.json": "b2008539e7823eae481079fbbf65f8b9697454a6465965af51a662fcc7798b7f",
+    "measurement-original-pin/summary.json": "c19e4f81da6738f23db4d897065b16b638db393c9fa9cea1208d904ab0fe373d",
+    "measurement-positive-cases.json": "3aae8b2989577c12696f4ee7e81b1547ba3e9d0b6965e1c7a30615b5ddf8bfa1",
+    "measurement-positive/summary.json": "9e59b5559fa0651c11a464614e1108428d0d24fc389d8cb5bf16b77856fb0ebf",
+    "measurement-regression.log": "308f3e59969f498a7a995917f23824c12fb87e8db8384f8437a278e57a1e241d",
+    "protocol-final.log": "af64a539e5748498ee34be9599c3530d71eaf9e7295085d06c55b9a1a09deaf6",
+    "raw-successor/program": "48f536f50cbf8b1875c001e4cc28ebe5466fef99408d148c527982d048937fe3",
+    "repeat.trace": "27cba3ad839f3683e395e8dae506b566ac94487a0ed0b3f3f62883cb6ad8c987",
+    "stale-package/receipt.json": "c82d73e3e78d4d5095e1b21f4e71d7a190dc2f8ee6c6426b998446ec4a1432ca",
+    "t1-regression/receipt.json": "a9b9685248124c7156c9d81311ae12e80fd9f30b1b1877d7ac16af6c3afce6ef",
+    "wrong-expected/receipt.json": "9534a80f57758040aa8456554f7fa72b04ec50892b34a12f0802a41f39fc9729"
+  },
+  "catalog_manifest": "d15aee96917ff440f58f76270e3ca48575268dcfcf2bce951805c865aae3af63",
+  "controls": {
+    "ctest_passed": 10,
+    "final_protocol_recheck_passed": true,
+    "stale_catalog": {
+      "exit_code": 2,
+      "failure_class": "pinned_input_unavailable",
+      "status": "infrastructure_error"
+    },
+    "structural_direct_integer_bindings": 0,
+    "structural_string_to_integer_bindings": [
+      "line_xxh32",
+      "byte_lengths",
+      "item_count"
+    ],
+    "t1_replay_matches_except": [
+      "harness_sha256",
+      "results[].elapsed_ms",
+      "results[].argv"
+    ],
+    "wrong_expected_diagnostic": {
+      "exit_code": 1,
+      "failure_class": "diagnostic_mismatch",
+      "first_failed_stage": "qualified_provider_lookup",
+      "status": "verification_failure"
+    }
+  },
+  "fixture_sha256": "0bbe69d1a00e929dcec934d77c5a0c48b51d77694f9dd837d890fe18bdf536ae",
+  "harness_sha256": "8cd15c5abd87a5886d8fb0ceffd119ff0482e05b2f185594d671d84206a643af",
+  "measurement_recheck": {
+    "expanded_full_old_suite": "stopped at ports-only because the ambiguity has three candidates instead of two",
+    "expanded_positive_executable_hashes_match_original": true,
+    "expanded_positive_file_checks": 12,
+    "expanded_selection_controls_in_positive_only_replay": 0,
+    "original_catalog": "4f87953e1e215409febd74393e3f319c7732b78cbd3f628d2412c05d2e2d3bd4",
+    "original_file_checks": 12,
+    "original_matched_receipt": true,
+    "original_selection_controls": 11
+  },
+  "milestone": "T2",
+  "miner_t1": {
+    "clean_sha256": "e7f91968db3496dccc8501c81ac35243398d15c6c8be02f5b0a6389a5bcb1890",
+    "refused_sha256": "494b1de875a24b40ace8ea64814f02a5f39f76db3c63400a1446326a9d4375eb",
+    "revision": "49893f4",
+    "suite_relative_to_corpus": "experiments/brick-miner/v5-miner-harness-XX85X9eC"
+  },
+  "prior_feedback_relative_to_corpus": "experiments/v5-h1-semantic-fVfGorYZ/linked-feedback",
+  "registry_sha256": "81172844005b96b94e6667627a20c2fea920bb3087d15ea459186bfea63e7de1",
+  "repeat": {
+    "ipv4_or_ipv6_socket_attempts": 0,
+    "matches_except": [
+      "results[].elapsed_ms",
+      "results[].argv"
+    ]
+  },
+  "run_relative_to_corpus": "experiments/v5-harness-t2-WSm6kFhs",
+  "schema": "unllm.harness-diagnostic-checkpoint/1",
+  "scope": "public staged direct-binding, semantic intake, and typed planning refusal controls",
+  "semantic_builder_sha256": "4b7727d5b0b16773cff1c1d4b01a4142c9b5475f999633b952a77992817d7ddb",
+  "source_parent": "9017c0be357ef90a2ebde4640525646c052f8501",
+  "verdicts": [
+    {
+      "artifacts": {
+        "stderr": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+        "stdout": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+        "task.json": "a2c15f7054c674059237e8e93cf1e1dd01975bfb154beda7fa54c6ac88ce637f",
+        "trial/decision.json": "ad8bfa1ee23e7056210f15f3bd66087e79e4f7abcf545c3f85d4467eda58f3f6",
+        "trial/gap.json": "75ec987b2d9f7369dfac5609206e1eb4f8a12070603f898ae8c8caf0f8b3a762"
+      },
+      "delivered": false,
+      "exit_code": 2,
+      "gap_id": "d0f44af38b2a6bcc4d9b3c7209d10f4eb440898e9cf519e72f015e6a897c6c85",
+      "goal_id": "dev.integer-sequence-count",
+      "id": "main.semantic_direct_miss",
+      "kind": "no_qualified_provider",
+      "obligations": [
+        "R1"
+      ],
+      "observed_outcome": "construction_failure",
+      "stage": "qualified_provider_lookup",
+      "status": "expected_refusal",
+      "task_sha256": "a2c15f7054c674059237e8e93cf1e1dd01975bfb154beda7fa54c6ac88ce637f"
+    },
+    {
+      "artifacts": {
+        "stderr": "2a08140f61343112c4977a4a3ef5c4b44c4201d451ea2b634ca5c5e0d885e03b",
+        "stdout": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+        "task.json": "060c375b42bfd31a1d6aba28ffe56cfb84f52a4aaff1d0ec3927e26e02c38804",
+        "trial/decision.json": "aca2a9e1e405e949f5fc4bbda57d1aba5cd1065cc1a987c2b54dd8a76666522e",
+        "trial/emission.json": "6a970df87089bd0d04758c29990e8bc32a938f2676935774e735783e93c9e82a",
+        "trial/gap.json": "1a437877089c19ff22705e6cb53c0e2b35e09e3f0d6b2a484c0428ca92cb9176"
+      },
+      "delivered": false,
+      "exit_code": 1,
+      "gap_id": "4c5d27ac021203f3f4a40f0fdd458b3da1696f6ae022522e157fd2efb1a5e160",
+      "goal_id": "dev.record-measurement",
+      "id": "main.semantic_missing_wire",
+      "kind": "planning_failed",
+      "obligations": [
+        "R1"
+      ],
+      "observed_outcome": "construction_failure",
+      "stage": "port_planning",
+      "status": "expected_refusal",
+      "task_sha256": "060c375b42bfd31a1d6aba28ffe56cfb84f52a4aaff1d0ec3927e26e02c38804"
+    },
+    {
+      "artifacts": {
+        "stderr": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+        "stdout": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+        "task.json": "beec76d1673615d7d65efa2561e076c8abbb6cbaabcaa9ab3083fa209a55bbac",
+        "trial/decision.json": "3b543af2137221a96c6bddad57a991d406f9242decf7b4e6c760a6de48db59a0",
+        "trial/gap.json": "adab924a2753ac3849f4eac1588bd041e54033876ec059d6c1782aedca0930b7"
+      },
+      "delivered": false,
+      "exit_code": 2,
+      "gap_id": "264772edafbfc844fc2ed9e54568a285198c833b8ac3b25d663e240e26b916d8",
+      "goal_id": "dev.record-measurement",
+      "id": "main.semantic_unsupported_role",
+      "kind": "unsupported_semantics",
+      "obligations": [
+        "R1"
+      ],
+      "observed_outcome": "unsupported",
+      "stage": "intake",
+      "status": "expected_refusal",
+      "task_sha256": "beec76d1673615d7d65efa2561e076c8abbb6cbaabcaa9ab3083fa209a55bbac"
+    },
+    {
+      "artifacts": {
+        "stderr": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+        "stdout": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+        "task.json": "827ebf77a7973fb903626600497847319cf9d44bb6c986240103b38d1b6fa305",
+        "trial/decision.json": "3cc216a0231141d87aefc2373b24e1d7c06d7047ad1b69d1e2e1c225376b95de",
+        "trial/gap.json": "2bdfc6f8a02e805b4d6360d0e0ae31040b6e2c978a3a81245c3e24c785b50f9b"
+      },
+      "delivered": false,
+      "exit_code": 2,
+      "gap_id": "e522acd7d90f941ce50d8e1e6b4aea16937bb08e11d4459d9c5b5794e54fe170",
+      "goal_id": "dev.record-measurement",
+      "id": "main.semantic_clarify_measurement",
+      "kind": "clarify",
+      "obligations": [
+        "R1"
+      ],
+      "observed_outcome": "clarification_required",
+      "stage": "intake",
+      "status": "expected_refusal",
+      "task_sha256": "827ebf77a7973fb903626600497847319cf9d44bb6c986240103b38d1b6fa305"
+    }
+  ]
+}

@@ -1,0 +1,61 @@
+{
+  "schema": "unllm.test-registry/1",
+  "tests": [
+    {
+      "id": "main.semantic_direct_miss", "revision": 1, "owner": "unllm-upgrade",
+      "runner": "main.semantic_refusal", "suite": "negative_control",
+      "milestones": ["T2", "H1"], "obligations": ["R1"],
+      "inputs": {
+        "case": "direct_miss",
+        "catalog_sha256": "d15aee96917ff440f58f76270e3ca48575268dcfcf2bce951805c865aae3af63",
+        "fixture_sha256": "0bbe69d1a00e929dcec934d77c5a0c48b51d77694f9dd837d890fe18bdf536ae"
+      },
+      "oracle": {"id": "semantic_gap_checks", "scope": "public_development", "kind": "no_qualified_provider"},
+      "budget": {"wall_ms": 30000, "max_output_bytes": 1048576},
+      "expected": "expected_refusal", "environment": "linux_bwrap",
+      "evidence": {"baseline": "docs/evidence/v5-h1/direct-binding-gap.json"}
+    },
+    {
+      "id": "main.semantic_missing_wire", "revision": 1, "owner": "unllm-upgrade",
+      "runner": "main.semantic_refusal", "suite": "negative_control",
+      "milestones": ["T2", "H1"], "obligations": ["R1"],
+      "inputs": {
+        "case": "missing_wire",
+        "catalog_sha256": "d15aee96917ff440f58f76270e3ca48575268dcfcf2bce951805c865aae3af63",
+        "fixture_sha256": "0bbe69d1a00e929dcec934d77c5a0c48b51d77694f9dd837d890fe18bdf536ae"
+      },
+      "oracle": {"id": "semantic_gap_checks", "scope": "public_development", "kind": "planning_failed"},
+      "budget": {"wall_ms": 30000, "max_output_bytes": 1048576},
+      "expected": "expected_refusal", "environment": "linux_bwrap",
+      "evidence": {"baseline": "docs/evidence/v5-h1/return.json"}
+    },
+    {
+      "id": "main.semantic_unsupported_role", "revision": 1, "owner": "unllm-upgrade",
+      "runner": "main.semantic_refusal", "suite": "negative_control",
+      "milestones": ["T2", "H1"], "obligations": ["R1"],
+      "inputs": {
+        "case": "unsupported_role",
+        "catalog_sha256": "d15aee96917ff440f58f76270e3ca48575268dcfcf2bce951805c865aae3af63",
+        "fixture_sha256": "0bbe69d1a00e929dcec934d77c5a0c48b51d77694f9dd837d890fe18bdf536ae"
+      },
+      "oracle": {"id": "semantic_gap_checks", "scope": "public_development", "kind": "unsupported_semantics"},
+      "budget": {"wall_ms": 30000, "max_output_bytes": 1048576},
+      "expected": "expected_refusal", "environment": "linux_bwrap",
+      "evidence": {"baseline": "docs/evidence/v5-h1/semantic.json"}
+    },
+    {
+      "id": "main.semantic_clarify_measurement", "revision": 1, "owner": "unllm-upgrade",
+      "runner": "main.semantic_refusal", "suite": "negative_control",
+      "milestones": ["T2", "H1"], "obligations": ["R1"],
+      "inputs": {
+        "case": "clarify_measurement",
+        "catalog_sha256": "d15aee96917ff440f58f76270e3ca48575268dcfcf2bce951805c865aae3af63",
+        "fixture_sha256": "0bbe69d1a00e929dcec934d77c5a0c48b51d77694f9dd837d890fe18bdf536ae"
+      },
+      "oracle": {"id": "semantic_gap_checks", "scope": "public_development", "kind": "clarify"},
+      "budget": {"wall_ms": 30000, "max_output_bytes": 1048576},
+      "expected": "expected_refusal", "environment": "linux_bwrap",
+      "evidence": {"baseline": "docs/evidence/v5-h1/semantic.json"}
+    }
+  ]
+}
