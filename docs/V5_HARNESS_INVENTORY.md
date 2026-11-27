@@ -511,4 +511,23 @@ build/native/v5-binding-admission-trial "$CORPUS_MOUNT" \
 
 Both generated programs passed three independent byte fixtures, including lexical dot segments, a bare name and repeated records. The bare name has an empty parent in the tested Linux scope. Removing either transform produced an unresolved outcome while the other retained its exact plan and generated source. The two runs reproduced the same receipt. A stale manifest and a fully pinned stage for the wrong binding were refused before creating the private projection. Both x09 controls and the x10 reversal control reproduced their original receipts. [Pinned evidence](evidence/v5-harness/t8-detached-path-controls.json)
 
-This is fixed-outcome admission of retained bindings. The next integration check is to give fixed-goal search access to verified detached bindings and compare its selection against the frozen goals. The registry-driven batch and its independent transfer remain open.
+This trial supplied a fixed outcome to the planner. The batch comparison below gives its own frozen examples to qualified search.
+
+### T8 fixed-goal search with the registry-driven path batch
+
+Fold the two sealed path stages into a private candidate view with an explicit overlay pin. The search command joins their exact binding records to the reviewed parent and the pinned SQLite rows. It then uses the same behavioral search, port planner and compiler as the parent arm. The overlay lists both stage pins. The goal receives examples and carries no selected transform.
+
+```sh
+cmake --build build --target v5-compose-lines
+cases=experiments/boilerplate/stress/v5
+pkg="$CORPUS_MOUNT/unllm/experiments/brick-miner/v5-queue-XXH5XMi9/stage/package"
+pin=d15aee96917ff440f58f76270e3ca48575268dcfcf2bce951805c865aae3af63
+overlay=042788ee823344b2c55ad0bf7e58007234fe16ab0bda535f2558e27b6b493d9d
+LC_ALL=C build/native/v5-compose-lines search "$pkg" "$pin" \
+  "$cases/batch_path_stems_goal.json" "$RUN/stems" --depth 1 --budget 64 \
+  --detached "$cases/detached_path_batch.json" --detached-sha "$overlay" --corpus "$CORPUS_MOUNT"
+```
+
+The parent reproduced both refusals and the overlay delivered both goals on the first build. The clean and resumed stages produced identical programs and six public plus six private observations per arm. Removing either binding made its goal unresolved while the other remained eligible. A stale overlay pin, duplicate binding, rejected result and pending binding were refused before probing. Both earlier path and reversal receipts reproduced. All 15 targeted CTests passed. [Matched evidence](evidence/v5-harness/t8-miner-path-search.json)
+
+The miner inventoried ten retained bindings. Four had evidence, two qualified through the shared worker and four remain pending. One seeded rejection exercised the failure path. The resumed commands took 42.705 seconds excluding build, with 17.662 summed worker CPU seconds. The evidence leaves human setup and review time unavailable. This batch added no distinct acquired capability. The two public bindings test shared qualification and integration. Transfer to a member withheld until the worker is frozen remains open.

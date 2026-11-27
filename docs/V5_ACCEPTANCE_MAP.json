@@ -195,6 +195,14 @@
       "sha256": "cedb42396e95c5a9e52d00a66ecb308c917bdc94430a0d3baf65b1a2385a5433"
     },
     {
+      "id": "t8-miner-path-search",
+      "kind": "development",
+      "path": "docs/evidence/v5-harness/t8-miner-path-search.json",
+      "store": "repo",
+      "check": "Registry-driven miner batch disposition and ordinary search on frozen retained path goals",
+      "sha256": "5464740412c3ce0c8d90295c756a74e691cd2a7b2a0fc218b218de187982c2e4"
+    },
+    {
       "id": "planning",
       "kind": "development",
       "path": "docs/evidence/v5-h2/fixed-sequences.json",
@@ -612,10 +620,11 @@
             "t8-x09-qualified-writer",
             "t8-x10-same-effect",
             "t8-batch-intake-baseline",
-            "t8-detached-path-controls"
+            "t8-detached-path-controls",
+            "t8-miner-path-search"
           ],
-          "assessment": "The private x09 and x10 trials verified binding identity through SQLite, Tantivy, Soufflé and ordinary build. The basename and parent-path stages passed exact detached admission and fixed-outcome build. The frozen stem and extension tasks still lack qualified visibility in the parent.",
-          "next": "Connect verified detached bindings to ordinary fixed-goal search. Use the frozen intake on the miner's registry-driven batch and reconcile exact dispositions, independent transfer, setup and review cost."
+          "assessment": "The private x09 and x10 trials verified binding identity through SQLite, Tantivy, Soufflé and ordinary build. The shared path batch exposed two retained transforms to ordinary fixed-goal search and improved first builds from zero of two to two of two on its public goals. Four inventoried bindings remain pending.",
+          "next": "Check synchronized lexical, structured and deductive projections for the batch. Score acquisition-fed and unseen eligible members separately, with measured setup and review effort."
         },
         {
           "id": "H1b.activation",

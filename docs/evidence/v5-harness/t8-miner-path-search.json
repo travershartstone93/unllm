@@ -1,0 +1,68 @@
+{
+  "scope": "Matched fixed-goal search on two public retained path transformations from the first registry-driven miner batch",
+  "parent_sha256": "d15aee96917ff440f58f76270e3ca48575268dcfcf2bce951805c865aae3af63",
+  "search_runner_sha256": "43bd5f2686e6d11008492c14523cd1a9122ecef06d1e8b43e39deb44b52cf0df",
+  "planner_sha256": "123bad0734486d710b669dd7f9f2dfdb0920209f6bb57dd7ea6cbae1980427b8",
+  "overlay": "experiments/boilerplate/stress/v5/detached_path_batch.json",
+  "overlay_sha256": "042788ee823344b2c55ad0bf7e58007234fe16ab0bda535f2558e27b6b493d9d",
+  "artifact_manifest_relative_to_corpus": "experiments/v5-miner-path-search-8itSjTxr/SHA256SUMS",
+  "artifact_manifest_sha256": "86ea69e55f68214848e05bdcf1c9f310bb7d6630a79fc4659210abd20bbf90f1",
+  "miner_batch": {
+    "revision": "9d49700",
+    "plan_sha256": "872e6c6ea4c48ac923375f819dfb0717f3e75b966a9d275659763ef6f81bcd6f",
+    "final_status_sha256": "e6b5c0f304a659be3c5ce8e33aaefc69d6a55f4a00ef2cdecb13daf141d64822",
+    "inventory": 10,
+    "existing": 4,
+    "qualified_retained": 2,
+    "pending": 4,
+    "pending_bindings": ["file_names", "directory_names", "symbolic_links", "normalize_paths"],
+    "newly_acquired": 0,
+    "seeded_rejection_controls": 1,
+    "seeded_rejection_sha256": "dd672be5fad17566a0ed885e23d27430083cd376914b06ed65f695df1c25520e",
+    "reproduced_stages_and_rejection_on_clean_run": true,
+    "resumed_wall_seconds_excluding_build": 42.705,
+    "clean_wall_seconds_excluding_build": 38.668,
+    "resumed_summed_worker_cpu_seconds": 17.66177,
+    "resumed_summed_worker_wall_seconds": 20.28917,
+    "download_bytes": 0,
+    "manual_setup_and_review_seconds": null
+  },
+  "matched_search": {
+    "depth": 1,
+    "budget": 64,
+    "runtime_generative_calls": 0,
+    "tasks": 2,
+    "parent_first_builds": 0,
+    "staged_first_builds": 2,
+    "clean_first_builds": 2,
+    "qualified_candidates_per_task_parent": 6,
+    "qualified_candidates_per_task_staged": 8,
+    "same_program_bytes_in_resumed_and_clean_arms": true,
+    "parent_decisions_match_frozen_baseline_bytes": true,
+    "exact_removals_blocked_target_and_kept_sibling_visible": 2,
+    "initial_divergence": "The detached view exposes the two exact transforms to qualified search.",
+    "passed_public_observations_per_staged_arm": 6,
+    "passed_private_observations_per_staged_arm": 6,
+    "private_oracle_sha256": "16ac790c7b42c1fb78abcdb1f76dbcfef445f31e2abaeccfdb2cdd483141d1cb",
+    "refused_before_probing": ["stale overlay pin", "duplicate binding", "rejected result without qualified stage", "pending binding without qualified stage"],
+    "programs_released": 4
+  },
+  "bindings": [
+    {
+      "binding": "x27/filename_stems",
+      "resumed_decision_sha256": "b9392a4cd58a4219735bde986ccbb18d5875780c36a4ddedc28ec7130b1d87a1",
+      "clean_decision_sha256": "7000573a93c8cc8d786bb0b92d9b58db7c6f88167a3f7592a95486ec061df58e",
+      "program_sha256": "2ef2f3eb56030343be62f3b72b94bf92210f54e58b5bff0fe9661b39d09e1142"
+    },
+    {
+      "binding": "x28/extensions",
+      "resumed_decision_sha256": "152787270b571509da958af07cffaca4f3b1ee1c326dc7ed982983de7d1a2f95",
+      "clean_decision_sha256": "f7838d93127f6ec6a686d67369872a3d53581dda369b38815faf597c55b1f0c6",
+      "program_sha256": "83f1dff642e8dc566536572b574bbcfc0274ebba79ccd9e0878581fca4d004c2"
+    }
+  ],
+  "regressions": {"ctests_passed": 15, "path_and_reversal_receipts_reproduced": true},
+  "unseen_member_transfer_scored": false,
+  "active_manifest_sha256": "e4564e3079f0b32b3379a411b170ce9af61ec80ab7938b6a974e724abd538328",
+  "production_activation": false
+}

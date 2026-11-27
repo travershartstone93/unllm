@@ -1,4 +1,5 @@
 // H2: compile a fixed behavioral goal against an isolated, reviewed catalog.
+#include "binding_qualification.h"
 #include "composition_search.h"
 #include "package_record.h"
 #include "sequence_prerequisites.h"
@@ -100,6 +101,46 @@ Json eligible(const fs::path &bin, const fs::path &pkg, const std::string &pin,
         "Qualified candidate projection is incomplete or stale");
   return pool;
 }
+
+Json add_detached(Json &pool, const fs::path &corpus, const fs::path &pkg,
+                  const Json &manifest, const std::string &parent_pin,
+                  const Json &overlay, const std::string &excluded) {
+  using namespace v5::binding_admission;
+  const auto stages = overlay["stages"];
+  check(overlay["schema"].text() == "unllm.detached-sequence-overlay/1" &&
+            overlay["parent_sha256"].text() == parent_pin && stages.is_array() &&
+            stages.size() > 0 && stages.size() <= shortlist_limit,
+        "Invalid detached sequence overlay or parent pin");
+  const auto active_pin = file_pin(corpus / "boilerplate/active/SHA256SUMS");
+  const Package parent{pkg, manifest};
+  const auto rows = parent.json("bundle/providers/contracts.json")["providers"];
+  std::set<std::string> seen;
+  for (const auto &row : pool.items()) seen.insert(required_text(row, "id"));
+  auto audited = Json::array();
+  for (const auto &ref : stages.items()) {
+    const auto stage = open_package(corpus, ref);
+    const auto payload = stage.json("payload.json");
+    const auto qualified_id = required_text(payload, "qualified_logical_id");
+    const auto entry = exact_row(payload["bindings"], "logical_id", qualified_id);
+    const auto id = required_text(entry["key"], "binding_id");
+    const auto row = exact_row(rows, "id", id);
+    const auto record = qualified_transform(parent, stage, row, parent_pin, active_pin);
+    const auto contract = stage.json("contract.json"), claims = contract["claims"];
+    check(sequence_candidate(row) && row["when"].null() && contract["refinements"].null() &&
+              claims["state_protocol"]["status"].text() == "not-applicable" &&
+              claims["invariants"]["status"].text() == "observed" &&
+              claims["postconditions"]["status"].text() == "observed" &&
+              seen.insert(id).second, "Unsupported or duplicate detached sequence binding: " + id);
+    const bool included = id != excluded;
+    if (included) pool.push(row);
+    audited.push(object({{"binding", record}, {"stage_sha256", ref["sha256"]},
+                         {"included", Json::boolean(included)}}));
+  }
+  check(file_pin(corpus / "boilerplate/active/SHA256SUMS") == active_pin,
+        "Active catalog changed during detached admission");
+  return audited;
+}
+
 Args make_probe(const fs::path &bundle, const fs::path &dir, const Json &pool) {
   check(fs::create_directory(dir), "Existing probe directory");
   std::set<std::string> headers, owners;
@@ -334,7 +375,8 @@ int main(int argc, char **argv) try {
         "forward|screened|deferred|prerequisites] "
         "[--reuse-mode "
         "reference|fingerprint|property|ledger|combined] "
-        "[--evidence FILE --evidence-sha SHA256]");
+        "[--evidence FILE --evidence-sha SHA256] "
+        "[--detached FILE --detached-sha SHA256 --corpus MOUNT]");
   const std::string mode = argv[1], pin = argv[3];
   check(mode == "search" || mode == "physical", "Unknown planner arm");
   const fs::path pkg = fs::canonical(argv[2]), dir = fs::absolute(argv[5]),
@@ -346,6 +388,7 @@ int main(int argc, char **argv) try {
   std::string distinct_search;
   std::string supplied, shortlist;
   std::string reuse, prior, prior_sha;
+  std::string detached, detached_pin, corpus_mount;
   Json delivery;
   for (int i = 6; i < argc; i += 2) {
     check(i + 1 < argc, "Missing option value");
@@ -376,6 +419,12 @@ int main(int argc, char **argv) try {
       prior = value;
     else if (key == "--evidence-sha" && mode == "search")
       prior_sha = value;
+    else if (key == "--detached" && mode == "search")
+      detached = value;
+    else if (key == "--detached-sha" && mode == "search")
+      detached_pin = value;
+    else if (key == "--corpus" && mode == "search")
+      corpus_mount = value;
     else if (key == "--delivery") {
       delivery = Json::parse(read_file(value, 4096));
       fields_only(delivery,
@@ -403,6 +452,8 @@ int main(int argc, char **argv) try {
   check(prior.empty() == prior_sha.empty() &&
             (prior.empty() || (!reuse.empty() && reuse != "reference")),
         "Evidence reuse needs a snapshot, matching digest and an enabled arm");
+  check(detached.empty() == detached_pin.empty() && detached.empty() == corpus_mount.empty(),
+        "Detached sequence admission needs an overlay, digest and corpus mount");
   check(fs::create_directory(dir), "Use a fresh build directory");
   const auto goal = Json::parse(read_file(argv[4], 1024 * 1024));
   auto report = Json::object();
@@ -458,6 +509,12 @@ int main(int argc, char **argv) try {
   }
   auto pool = eligible(bin, pkg, pin, manifest, options.exclude, order_review,
                        rules, key_review, key_rules);
+  if (!detached.empty()) {
+    const auto overlay = pinned_json(detached, detached_pin);
+    report.set("detached_overlay_sha256", Json::string(detached_pin));
+    report.set("detached_admission", add_detached(pool, fs::canonical(corpus_mount) / "unllm",
+                                                 pkg, manifest, pin, overlay, options.exclude));
+  }
   const auto qualified = pool;
   if (!shortlist.empty()) {
     auto ids = Json::parse(read_file(shortlist, 32768));
