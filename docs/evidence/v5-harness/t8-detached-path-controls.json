@@ -1,0 +1,43 @@
+{
+  "scope": "Public fixed-outcome admission for two retained path transforms in a private SQLite projection",
+  "fixture": "experiments/boilerplate/stress/v5/binding_path_control_cases.json",
+  "fixture_sha256": "6bda1ed12ba9402ff14bdf8ffa1764b3eac1465c9120d1c1ec10ec77d19af3fd",
+  "runner_sha256": "94cf1c5bf2e8929fa618a244bbe6dd786c9f9a778604afad23ad78a530f89dc9",
+  "parent_sha256": "d15aee96917ff440f58f76270e3ca48575268dcfcf2bce951805c865aae3af63",
+  "projection_sha256": "496e0576f508b39fa7a553c38412155e644134c5b92b36866e7bfa37e4ada14b",
+  "artifact_manifest_relative_to_corpus": "experiments/v5-detached-path-controls-Ed9F9yp9/SHA256SUMS",
+  "artifact_manifest_sha256": "05848c29f286cf3b04cf3d34cdcec32a9ac93150d40ec6e3448c0ab11f8ac4f9",
+  "repeat_receipt_sha256": "761dab87dccef2c404f1bf2f8d5fc42578039ad13413da98744da17050bd94f6",
+  "byte_identical_repeat": true,
+  "bindings": [
+    {
+      "binding": "x26/basenames",
+      "stage_sha256": "b05f22e66c16cb68dcadd0f5fe1fe718463ea09d6bcc79ca6e72120a44289bb2",
+      "contract_sha256": "6db4ef1e51fe0480ac6e2d2666cdd6e18fc27b394b01b459bce97c0d248a974c",
+      "program_sha256": "35d8ec2d79c71855803bb91569e31a61b87c3b8ef819844db1f6019a226d340f",
+      "passed_fixtures": 3,
+      "after_exact_removal": "no_chain",
+      "other_source_byte_identical": true
+    },
+    {
+      "binding": "x29/parent_paths",
+      "stage_sha256": "0d5cb7d509b3f76eb4886a6a36e743b027746fc4e8ae0e50e2e9536f98b569d2",
+      "contract_sha256": "142797262914fdef4bd8125516fcfe392385e1a0c213add83f5c2e86dc31ced9",
+      "program_sha256": "770d4f2962f50636567804b0c9aff614b85470fbd62e2a34373e7314fc39b12c",
+      "passed_fixtures": 3,
+      "after_exact_removal": "no_chain",
+      "other_source_byte_identical": true
+    }
+  ],
+  "refused_before_projection": ["stale stage manifest pin", "valid stage for the other binding"],
+  "regressions": {
+    "x09_two_binding_receipt_reproduced": true,
+    "x09_three_binding_receipt_reproduced": true,
+    "x10_reversal_receipt_reproduced": true,
+    "ctests_passed": 15
+  },
+  "qualified_fixed_goal_search_exercised": false,
+  "new_distinct_capabilities_credited": 0,
+  "active_manifest_sha256": "e4564e3079f0b32b3379a411b170ce9af61ec80ab7938b6a974e724abd538328",
+  "production_activation": false
+}

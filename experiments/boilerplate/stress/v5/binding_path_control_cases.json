@@ -1,0 +1,45 @@
+{
+  "schema": "unllm.binding-transform-cases/1",
+  "catalog": {
+    "path": "experiments/brick-miner/v5-queue-XXH5XMi9/stage/package",
+    "sha256": "d15aee96917ff440f58f76270e3ca48575268dcfcf2bce951805c865aae3af63"
+  },
+  "transforms": [
+    {
+      "binding": "basenames",
+      "stage": {
+        "path": "experiments/brick-miner/v5-basenames-XXJYXr8J/stage",
+        "sha256": "b05f22e66c16cb68dcadd0f5fe1fe718463ea09d6bcc79ca6e72120a44289bb2"
+      },
+      "examples": [
+        {"input": [], "output": []},
+        {
+          "input": ["d/first.tar.gz", "./first.tar.gz", "bare", "d/first.tar.gz", "folder/"],
+          "output": ["first.tar.gz", "first.tar.gz", "bare", "first.tar.gz", ""]
+        },
+        {
+          "input": ["root/../leaf.txt", "/anchor", "folder//nested/name", "a\\b.txt", "", "."],
+          "output": ["leaf.txt", "anchor", "name", "a\\b.txt", "", "."]
+        }
+      ]
+    },
+    {
+      "binding": "parent_paths",
+      "stage": {
+        "path": "experiments/brick-miner/v5-parent-paths-XX6aGTvz/stage",
+        "sha256": "0d5cb7d509b3f76eb4886a6a36e743b027746fc4e8ae0e50e2e9536f98b569d2"
+      },
+      "examples": [
+        {"input": [], "output": []},
+        {
+          "input": ["d/first.tar.gz", "./first.tar.gz", "bare", "d/first.tar.gz", "folder/"],
+          "output": ["d", ".", "", "d", "folder"]
+        },
+        {
+          "input": ["root/../leaf.txt", "/anchor", "folder//nested/name", "a\\b.txt", "", "."],
+          "output": ["root/..", "/", "folder/nested", "", "", ""]
+        }
+      ]
+    }
+  ]
+}

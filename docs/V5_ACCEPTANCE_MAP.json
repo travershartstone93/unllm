@@ -187,6 +187,14 @@
       "sha256": "a7a6ffbb57ff657ce66ea6057628bd3cb413df839cdea2133754d30d9b3e7c1a"
     },
     {
+      "id": "t8-detached-path-controls",
+      "kind": "development",
+      "path": "docs/evidence/v5-harness/t8-detached-path-controls.json",
+      "store": "repo",
+      "check": "Exact detached admission, ordinary planning and isolated removal for two retained path transforms",
+      "sha256": "cedb42396e95c5a9e52d00a66ecb308c917bdc94430a0d3baf65b1a2385a5433"
+    },
+    {
       "id": "planning",
       "kind": "development",
       "path": "docs/evidence/v5-h2/fixed-sequences.json",
@@ -603,10 +611,11 @@
             "t8-x09-projection-parity",
             "t8-x09-qualified-writer",
             "t8-x10-same-effect",
-            "t8-batch-intake-baseline"
+            "t8-batch-intake-baseline",
+            "t8-detached-path-controls"
           ],
-          "assessment": "The private x09 and x10 trials verified binding identity through SQLite, Tantivy, Soufflé and ordinary build. The frozen path tasks pass via raw ordinary emission, while qualified search exposes neither target. The registry-driven batch has not been scored.",
-          "next": "Use the frozen intake and controls on the miner's registry-driven batch. Reconcile exact dispositions and measure independent transfer, setup and review cost before scoring scale."
+          "assessment": "The private x09 and x10 trials verified binding identity through SQLite, Tantivy, Soufflé and ordinary build. The basename and parent-path stages passed exact detached admission and fixed-outcome build. The frozen stem and extension tasks still lack qualified visibility in the parent.",
+          "next": "Connect verified detached bindings to ordinary fixed-goal search. Use the frozen intake on the miner's registry-driven batch and reconcile exact dispositions, independent transfer, setup and review cost."
         },
         {
           "id": "H1b.activation",

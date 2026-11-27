@@ -2,6 +2,7 @@
 #include "job_files.h"
 #include "package_record.h"
 #include "pinned_database.h"
+#include "sequence_domain.h"
 #include <QByteArray>
 #include <iostream>
 
@@ -141,6 +142,38 @@ bool lookup(sqlite3 *db, const Json &key, const Json &expected) {
   return true;
 }
 
+Json qualified_transform(const Package &parent, const Package &stage, const Json &raw,
+                         const std::string &parent_pin, const std::string &active_pin) {
+  verify_qualification(stage, parent_pin, active_pin);
+  const auto record = binding_record(parent, raw, stage.json("contract.json"));
+  const auto id = required_text(record, "logical_id");
+  const auto payload = stage.json("payload.json");
+  const auto tested = stage.json("tested-programs.json");
+  check(record["effect"].is_string() && id == stage.manifest["binding_id"].text() &&
+            record["contract_sha256"].text() == stage.pin("contract.json") &&
+            record["header_sha256"].text() == stage.pin("original/headers/" + required_text(record, "header")) &&
+            payload["schema"].text() == "unllm.staged-binding-qualifications/1" &&
+            payload["catalog_sha256"].text() == parent_pin && payload["contract_file"].text() == "contract.json" &&
+            payload["qualified_logical_id"].text() == id && payload["bindings"].is_array() &&
+            payload["bindings"].size() == 1 && canonical(payload["bindings"].at(0)) == canonical(record) &&
+            tested["verdict"].text() == "passed" && tested["programs_sha256"].is_object() &&
+            tested["programs_sha256"].size() > 0 &&
+            tested["integration_sha256"].text() == stage.pin("integration.json") &&
+            tested["standalone_sha256"].text() == stage.pin("standalone.json") &&
+            tested["environment_sha256"].text() == stage.pin("environment.json") &&
+            tested["spec_sha256"].text() == stage.pin("spec.json"),
+        "Detached qualification does not match the exact transform: " + required_text(raw, "id"));
+  PinnedDatabase proof(stage.root / "bindings.sqlite", stage.pin("bindings.sqlite"));
+  check(lookup(proof.get(), record["key"], record), "Detached transform is absent from its projection");
+  return record;
+}
+
+void delete_binding(sqlite3 *db, const Json &record) {
+  auto erase = prepare(db, "DELETE FROM binding WHERE logical_id=?");
+  bind_text(erase, 1, required_text(record, "logical_id"));
+  check(sqlite3_step(erase.get()) == SQLITE_DONE && sqlite3_changes(db) == 1, "Exact binding removal failed");
+}
+
 bool included(const Json &steps, const char *id) {
   for (const auto &step : steps.items())
     if (step["provider"].text() == id) return true;
@@ -223,29 +256,18 @@ void reversal_trial(const fs::path &corpus, const fs::path &work, const Json &fi
   const auto active = corpus / "boilerplate/active";
   const auto active_target = fs::read_symlink(active);
   const auto active_pin = file_pin(active / "SHA256SUMS");
-  verify_qualification(detached, parent_pin, active_pin);
   const auto rows = parent.json("bundle/providers/contracts.json")["providers"];
   const auto flat_row = exact_row(rows, "id", "reverse_order"), nested_row = exact_row(rows, "id", "reverse_groups");
   const auto flat = binding_record(parent, flat_row, exact_row(parent.json("contracts.json"), "provider_id", "x10"));
-  const auto nested = binding_record(parent, nested_row, detached.json("contract.json"));
-  const auto payload = detached.json("payload.json");
+  const auto nested = qualified_transform(parent, detached, nested_row, parent_pin, active_pin);
   check(flat["key"]["component_id"].text() == "x10" && nested["key"]["component_id"].text() == "x10" &&
             flat["effect"].text() == "reverse_order" && nested["effect"].text() == "reverse_order" &&
             flat["call"].text() == nested["call"].text() && flat["header_sha256"].text() == nested["header_sha256"].text() &&
             flat["logical_id"].text() != nested["logical_id"].text() &&
             flat["contract_sha256"].text() != nested["contract_sha256"].text() &&
-            nested["contract_sha256"].text() == detached.pin("contract.json") &&
-            nested["logical_id"].text() == detached.manifest["binding_id"].text() &&
-            payload["schema"].text() == "unllm.staged-binding-qualifications/1" &&
-            payload["catalog_sha256"].text() == parent_pin && payload["contract_file"].text() == "contract.json" &&
-            payload["qualified_logical_id"].text() == nested["logical_id"].text() &&
-            payload["bindings"].size() == 1 && canonical(payload["bindings"].at(0)) == canonical(nested) &&
-            detached.json("tested-programs.json")["verdict"].text() == "passed" &&
             parent.json("evidence/integration.json")["reverse_order"]["staged"]["result"].text() == "passed",
         "Reversal qualifications are not bound to their exact port signatures");
   const auto detached_db = detached.root / "bindings.sqlite";
-  PinnedDatabase proof(detached_db, detached.pin("bindings.sqlite"));
-  check(lookup(proof.get(), nested["key"], nested), "Detached nested binding is absent from its projection");
   const auto index = work / "bindings.sqlite";
   {
     auto db = writable_copy(detached_db, index);
@@ -301,9 +323,7 @@ void reversal_trial(const fs::path &corpus, const fs::path &work, const Json &fi
     const auto db_path = work / ("without-" + name + ".sqlite");
     {
       auto db = writable_copy(index, db_path);
-      auto erase = prepare(db.get(), "DELETE FROM binding WHERE logical_id=?");
-      bind_text(erase, 1, required_text(removed, "logical_id"));
-      check(sqlite3_step(erase.get()) == SQLITE_DONE && sqlite3_changes(db.get()) == 1, "Exact reversal removal failed");
+      delete_binding(db.get(), removed);
     }
     PinnedDatabase reduced(db_path, file_pin(db_path));
     check(!lookup(reduced.get(), removed["key"], removed) && lookup(reduced.get(), retained["key"], retained),
@@ -331,6 +351,114 @@ void reversal_trial(const fs::path &corpus, const fs::path &work, const Json &fi
   for (const auto *name : {"flat", "nested"})
     check(fs::remove(work / name / "program"), "Disposable reversal program was not released");
 }
+
+void transform_pair_trial(const fs::path &corpus, const fs::path &work,
+                          const Json &fixture, const std::string &fixture_pin) {
+  const auto parent = open_package(corpus, fixture["catalog"]);
+  const auto parent_pin = required_text(fixture["catalog"], "sha256");
+  verify_bundle(parent.root, parent_pin);
+  check(parent.manifest["schema"].text() == "unllm.staged-acquisition/1", "Expected a regular catalog");
+  const auto active = corpus / "boilerplate/active";
+  const auto active_target = fs::read_symlink(active);
+  const auto active_pin = file_pin(active / "SHA256SUMS");
+  const auto rows = parent.json("bundle/providers/contracts.json")["providers"];
+  const auto reader = exact_row(rows, "id", "read_lines"), writer = exact_row(rows, "id", "write_lines");
+  const auto transforms = fixture["transforms"];
+  check(transforms.is_array() && transforms.size() == 2, "Expected two transform controls");
+  const auto first = open_package(corpus, transforms.at(0)["stage"]);
+  auto selected = Json::array(), records = Json::array();
+  for (const auto &entry : transforms.items()) {
+    const auto row = exact_row(rows, "id", required_text(entry, "binding"));
+    check(sequence_candidate(row) && row["when"].null(), "Expected an unconditional sequence transform");
+    const auto stage = open_package(corpus, entry["stage"]);
+    records.push(qualified_transform(parent, stage, row, parent_pin, active_pin));
+    selected.push(row);
+  }
+  check(records.at(0)["effect"].text() != records.at(1)["effect"].text(), "Expected distinct transform effects");
+  const auto index = work / "bindings.sqlite";
+  {
+    auto db = writable_copy(first.root / "bindings.sqlite", index);
+    insert_binding(db.get(), records.at(1));
+  }
+  const auto bundle = parent.root / "bundle", bin = fs::canonical("/proc/self/exe").parent_path();
+  const auto projection_pin = file_pin(index);
+  PinnedDatabase both(index, projection_pin);
+  auto plan = [&](sqlite3 *db, const fs::path &dir, std::size_t requested) {
+    auto choices = Json::array();
+    choices.push(reader);
+    for (std::size_t i = 0; i < records.size(); ++i) {
+      const auto record = records.at(i);
+      if (lookup(db, record["key"], record)) choices.push(selected.at(i));
+    }
+    choices.push(writer);
+    return selected_plan(bundle, bin, dir, choices, true, "text/plain", required_text(records.at(requested), "effect"));
+  };
+  auto programs = Json::array();
+  std::vector<fs::path> releases;
+  for (std::size_t i = 0; i < records.size(); ++i) {
+    const auto dir = work / ("full-" + std::to_string(i));
+    const auto emitted = plan(both.get(), dir, i), steps = emitted["plan"]["steps"];
+    const auto entry = transforms.at(i);
+    check(emitted["status"].text() == "complete" && emitted["typed_gaps"].size() == 0 && steps.size() == 3 &&
+              steps.at(0)["provider"].text() == "read_lines" && steps.at(1)["provider"].text() == entry["binding"].text() &&
+              steps.at(1)["from"].text() == "strings" && steps.at(1)["to"].text() == "strings" &&
+              steps.at(2)["provider"].text() == "write_lines", "Ordinary planner used the wrong transform chain");
+    compile(bundle, dir, emitted);
+    const auto program = dir / "program";
+    releases.push_back(program);
+    const auto examples = entry["examples"];
+    check(examples.is_array() && examples.size() != 0 && examples.size() <= 16, "Invalid transform fixture count");
+    auto observations = Json::array();
+    for (std::size_t j = 0; j < examples.size(); ++j) {
+      const auto probe = examples.at(j);
+      const auto input = encode(probe["input"]), expected = encode(probe["output"]);
+      const auto path = dir / ("probe-" + std::to_string(j));
+      check(fs::create_directory(path), "Existing transform probe directory");
+      const auto output = execute(program, path, input);
+      check(output == expected, "Unexpected transform bytes at " + path.filename().string());
+      observations.push(object({{"input_sha256", Json::string(sha256(input))}, {"output_sha256", Json::string(sha256(output))}}));
+    }
+    programs.push(object({{"binding", records.at(i)}, {"stage_sha256", entry["stage"]["sha256"]}, {"steps", steps},
+                          {"source_sha256", Json::string(file_pin(dir / "component.hpp"))},
+                          {"program_sha256", Json::string(file_pin(program))}, {"probes", observations}}));
+  }
+  auto removals = Json::array();
+  for (std::size_t i = 0; i < records.size(); ++i) {
+    const auto suffix = std::to_string(i);
+    const auto reduced_path = work / ("without-" + suffix + ".sqlite");
+    {
+      auto db = writable_copy(index, reduced_path);
+      delete_binding(db.get(), records.at(i));
+    }
+    const auto reduced_pin = file_pin(reduced_path);
+    PinnedDatabase reduced(reduced_path, reduced_pin);
+    const auto sibling = 1 - i;
+    const auto absent = records.at(i), present = records.at(sibling);
+    check(!lookup(reduced.get(), absent["key"], absent) && lookup(reduced.get(), present["key"], present),
+          "Exact transform removal affected a sibling");
+    const auto blocked = plan(reduced.get(), work / ("without-target-" + suffix), i);
+    const auto kept = plan(reduced.get(), work / ("without-sibling-" + suffix), sibling);
+    check(blocked["status"].text() == "no_chain" &&
+              blocked["gap"].text().find("No provider chain for requested outcomes:") == 0 &&
+              kept["status"].text() == "complete" && canonical(kept["plan"]["steps"]) == canonical(programs.at(sibling)["steps"]) &&
+              sha256(required_text(kept, "source")) == programs.at(sibling)["source_sha256"].text(),
+          "Transform ablation did not isolate the unresolved outcome");
+    removals.push(object({{"removed", absent["key"]}, {"surviving", present["key"]}, {"target_status", blocked["status"]},
+                          {"diagnostic", blocked["gap"]}, {"surviving_source_sha256", programs.at(sibling)["source_sha256"]},
+                          {"sqlite_sha256", Json::string(reduced_pin)}}));
+  }
+  check(fs::read_symlink(active) == active_target && file_pin(active / "SHA256SUMS") == active_pin,
+        "Production catalog changed during transform admission");
+  const auto receipt = object({{"schema", Json::string("unllm.private-transform-admission/1")},
+                               {"fixture_sha256", Json::string(fixture_pin)}, {"parent_sha256", Json::string(parent_pin)},
+                               {"active_sha256", Json::string(active_pin)}, {"projection_sha256", Json::string(projection_pin)},
+                               {"programs", programs}, {"removals", removals}, {"production_activation", Json::boolean(false)}});
+  save(work / "receipt.json", canonical(receipt) + "\n");
+  flush_job_path(work / "receipt.json");
+  flush_job_path(work, true);
+  for (const auto &program : releases)
+    check(fs::remove(program), "Disposable transform program was not released");
+}
 } // namespace
 
 int main(int argc, char **argv) try {
@@ -346,6 +474,12 @@ int main(int argc, char **argv) try {
     check(!qualified_writer, "The reversal trial has its own connectors");
     reversal_trial(corpus, work, fixture, sha256(fixture_bytes));
     std::cout << "Two same-effect x10 bindings routed to distinct ports\n";
+    return 0;
+  }
+  if (fixture["schema"].text() == "unllm.binding-transform-cases/1") {
+    check(!qualified_writer, "The transform pair uses pinned parent connectors");
+    transform_pair_trial(corpus, work, fixture, sha256(fixture_bytes));
+    std::cout << "Two detached transforms verified through the ordinary planner\n";
     return 0;
   }
   check(fixture["schema"].text() == "unllm.binding-admission-cases/1", "Wrong admission fixture");
@@ -483,9 +617,7 @@ int main(int argc, char **argv) try {
     const auto db_path = work / ("without-" + name + ".sqlite");
     {
       auto db = writable_copy(index, db_path);
-      auto erase = prepare(db.get(), "DELETE FROM binding WHERE logical_id=?");
-      bind_text(erase, 1, required_text(removed, "logical_id"));
-      check(sqlite3_step(erase.get()) == SQLITE_DONE && sqlite3_changes(db.get()) == 1, "Exact removal failed");
+      delete_binding(db.get(), removed);
     }
     PinnedDatabase projection(db_path, file_pin(db_path));
     for (const auto &[record, raw] : bindings)

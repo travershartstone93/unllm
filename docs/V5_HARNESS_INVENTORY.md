@@ -498,3 +498,17 @@ The old qualified route tried six candidates per goal, returned `no_match_within
 For the matched comparison, freeze the producer revision, parent, source registry, worker configuration, candidate population and acquisition budget before scoring. Reconcile every enumerated member to an exact binding revision and a disposition with evidence. Check that rejected and pending bindings remain ineligible. Feed the qualified projection through the same fixed-goal search, planner and compiler with the same settings and verify the selected binding, emitted program and outputs. Remove the exact candidate and replay the target and its sibling. If a different verified binding still solves the goal, record the alternative. Repeat the stage after interruption or from a clean run and check that each verified binding and its projected behavior agree. Preserve the x10 and checksum controls. The path fixtures cover the public pilot. Independent transfer requires additional eligible members and oracle inputs withheld until the worker and scoring protocol are pinned, with no per-member implementation changes.
 
 Record discovered, eligible, qualified, rejected and pending counts, retained-backfill and distinct newly acquired yield, per-member receipts, first-build outcomes and exceptions. Keep automated CPU and elapsed time, memory, disk and downloads separate from human setup, authoring and review time. Use an unavailable value for unmeasured effort. Keep the active catalog pinned throughout. These baseline observations leave batch throughput and independent transfer open.
+
+### T8 detached admission for two path transforms
+
+The two frozen stages qualify `x26/basenames` and `x29/parent_paths`. The admission trial joins each stage to the same reviewed parent and checks the exact raw row, header, canonical contract, test evidence and SQLite identity. It copies the verified rows into one private projection. The ordinary planner receives both admitted choices and the pinned plain-text connectors.
+
+```sh
+cmake --build build --target v5-binding-admission-trial
+build/native/v5-binding-admission-trial "$CORPUS_MOUNT" \
+  experiments/boilerplate/stress/v5/binding_path_control_cases.json "$NEW_RUN_DIRECTORY"
+```
+
+Both generated programs passed three independent byte fixtures, including lexical dot segments, a bare name and repeated records. The bare name has an empty parent in the tested Linux scope. Removing either transform produced an unresolved outcome while the other retained its exact plan and generated source. The two runs reproduced the same receipt. A stale manifest and a fully pinned stage for the wrong binding were refused before creating the private projection. Both x09 controls and the x10 reversal control reproduced their original receipts. [Pinned evidence](evidence/v5-harness/t8-detached-path-controls.json)
+
+This is fixed-outcome admission of retained bindings. The next integration check is to give fixed-goal search access to verified detached bindings and compare its selection against the frozen goals. The registry-driven batch and its independent transfer remain open.
