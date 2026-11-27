@@ -242,6 +242,25 @@ void check_deduction_tools(const Json &pins) {
     check(hash_file(source / path) == required_text(pins, path), "Stale deduction tool");
 }
 
+void audit_archive(const fs::path &corpus, const Json &pins, const fs::path &work) {
+  const auto archive = verify_archive(miner_run(corpus, pins, "v5-queue-"), pins);
+  auto report = Json::object();
+  report.set("schema", Json::string("unllm.miner-archive-audit/1"));
+  report.set("queue_sha256", pins["queue_sha256"]);
+  report.set("catalog_sha256", Json::string(archive.pin));
+  report.set("checked_stage_files", Json::number(archive.files.size()));
+  report.set("jobs", archive.jobs);
+  report.set("dependencies", archive.dependencies);
+  report.set("attempts", archive.attempts);
+  report.set("worker_cost", archive.costs);
+  report.set("worker_resources", archive.worker_resources);
+  report.set("released_program_digests", archive.programs);
+  report.set("released_bytes", Json::number(archive.released));
+  check(fs::create_directory(work), "Use a fresh archive verification directory");
+  save(work / "receipt.json", canonical(report));
+  std::cout << "Archived miner checkpoints, program evidence and costs agree\n";
+}
+
 void verify_batch(const fs::path &corpus, const Json &inputs, const fs::path &work) {
   const auto pins = inputs["batch"];
   check_deduction_tools(inputs["deduction_tools"]);
@@ -292,9 +311,13 @@ void verify_batch(const fs::path &corpus, const Json &inputs, const fs::path &wo
 } // namespace
 
 int main(int argc, char **argv) try {
-  check(argc == 5, "Usage: v5-miner-recovery-check CORPUS_MOUNT INPUTS FIXTURE|--batch NEW_DIR");
+  check(argc == 5, "Usage: v5-miner-recovery-check CORPUS_MOUNT INPUTS FIXTURE|--batch|--archive NEW_DIR");
   const auto corpus = fs::canonical(argv[1]), work = fs::path(argv[4]);
   const auto inputs = Json::parse(read_file(argv[2], 65536));
+  if (std::string_view(argv[3]) == "--archive") {
+    audit_archive(corpus, inputs, work);
+    return 0;
+  }
   if (std::string_view(argv[3]) == "--batch") {
     verify_batch(corpus, inputs, work);
     return 0;

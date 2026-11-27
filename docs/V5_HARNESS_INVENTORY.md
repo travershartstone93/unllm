@@ -579,3 +579,20 @@ LC_ALL=C build/native/v5-compose-lines search "$pkg" "$pin" \
 ```
 
 Qualified search tried six parent candidates and eight with the path overlay. Both returned `no_match_within_scope` with no program. The overlay result reproduced byte for byte. The raw planner built `x30/normalize_paths` from the same pinned bundle and passed all three public and four private checks twice. Each of the other eleven raw sequence providers differed on at least one private check. These results locate the baseline gap at qualified coverage for this goal. Five targeted tests passed. [Frozen evidence](evidence/v5-harness/t8-normalization-baseline.json)
+
+### T8 shared qualification before staging
+
+The archive auditor verifies the historical and shared worker checkpoints, durable program verdicts, resource records and catalog pins. The shared run connects its direct test to integration and staging through the committed dependency chain. The ordinary integration receipt names the exact binding and hashes the shared direct receipt that was also published in the catalog.
+
+```sh
+cmake --build build --target v5-miner-recovery-check
+cases=experiments/boilerplate/stress/v5
+build/native/v5-miner-recovery-check "$CORPUS_MOUNT" \
+  "$cases/acquisition_worker_baseline.json" --archive "$RUN/baseline"
+build/native/v5-miner-recovery-check "$CORPUS_MOUNT" \
+  "$cases/acquisition_worker_shared.json" --archive "$RUN/shared"
+```
+
+Both runs preserved the extraction and executable bundle. The shared worker reproduced all six previous ordinary plain-text checks and added ten JSON checks. Its direct client passed five cases twice and rejected the independently compiled identity variant. Both catalogs built byte-identical programs on the frozen goal and passed three public and six held checks per arm. The archived batch control and five targeted tests passed. [Verified comparison](evidence/v5-harness/t8-acquisition-worker-comparison.json)
+
+The archived direct test used 1.232 CPU seconds in the dedicated worker and 1.367 seconds in the shared worker. The whole integration job used 79.408 and 90.406 CPU seconds, respectively. It covers other bindings as well. The new worker ran a larger check set, so these are observed costs at each verification scope. Human setup and review time remain unmeasured. No newly distinct capability entered the staged pair.
