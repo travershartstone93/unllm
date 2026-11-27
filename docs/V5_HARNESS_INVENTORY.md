@@ -475,4 +475,26 @@ The text program selected `reverse_order` on strings and passed three byte fixtu
 
 SQLite and Tantivy preserved both full identities. Soufflé resolved the shared effect by the exact input and output ports. Each engine kept only the correct sibling after removal, and the consumers refused a borrowed contract digest. Both trial receipts and the earlier three-binding x09 receipts reproduced byte for byte. All 15 targeted tests passed. [Pinned reversal evidence](evidence/v5-harness/t8-x10-same-effect.json)
 
-These previously qualified bindings contribute backfill and compatibility evidence. The registry-driven batch evaluation will exercise unseen eligible members through one implementation and record explicit rejects, pending results, setup and review cost. Next, freeze the ordinary-intake comparison using the staged controls before evaluating the miner's batch.
+### T8 matched intake for registry-driven qualification
+
+The public path goals freeze expected Linux filename stem and extension behavior before scoring a registry-driven batch. The examples cover hidden files, multiple dots, a trailing dot and slash, repeated records, empty inputs and literal backslashes. The two bindings are retained code from the approved path header. They are public development cases and carry no unseen-transfer or new-capability credit.
+
+```sh
+cmake --build build --target v5-compose-lines v5-sequence-profile
+cases=experiments/boilerplate/stress/v5
+pkg="$CORPUS_MOUNT/unllm/experiments/brick-miner/v5-queue-XXH5XMi9/stage/package"
+pin=d15aee96917ff440f58f76270e3ca48575268dcfcf2bce951805c865aae3af63
+LC_ALL=C build/native/v5-compose-lines search "$pkg" "$pin" \
+  "$cases/batch_path_stems_goal.json" "$RUN/stems" --depth 1 --budget 64
+LC_ALL=C build/native/v5-compose-lines search "$pkg" "$pin" \
+  "$cases/batch_path_extensions_goal.json" "$RUN/extensions" --depth 1 --budget 64
+jq '{family:"unllm.ascii-lines/1",inputs:[.examples[].input]}' \
+  "$cases/batch_path_stems_goal.json" > "$RUN/raw-inputs.json"
+LC_ALL=C build/native/v5-sequence-profile "$pkg" "$pin" "$RUN/raw-inputs.json" "$RUN/raw"
+```
+
+The old qualified route tried six candidates per goal, returned `no_match_within_scope` twice and emitted no deliverable. Both decisions reproduced byte for byte. The raw binding profile found both intended rows in the same bundle. Ordinary emission and two sandboxed runs of each of the three inputs matched the expected results for each binding. This locates the baseline loss at qualification visibility for these bounded goals. The archived batch audit, clean/recovered checksum and x10 reversal controls passed again. [Baseline and pins](evidence/v5-harness/t8-batch-intake-baseline.json)
+
+For the matched comparison, freeze the producer revision, parent, source registry, worker configuration, candidate population and acquisition budget before scoring. Reconcile every enumerated member to an exact binding revision and a disposition with evidence. Check that rejected and pending bindings remain ineligible. Feed the qualified projection through the same fixed-goal search, planner and compiler with the same settings and verify the selected binding, emitted program and outputs. Remove the exact candidate and replay the target and its sibling. If a different verified binding still solves the goal, record the alternative. Repeat the stage after interruption or from a clean run and check that each verified binding and its projected behavior agree. Preserve the x10 and checksum controls. The path fixtures cover the public pilot. Independent transfer requires additional eligible members and oracle inputs withheld until the worker and scoring protocol are pinned, with no per-member implementation changes.
+
+Record discovered, eligible, qualified, rejected and pending counts, retained-backfill and distinct newly acquired yield, per-member receipts, first-build outcomes and exceptions. Keep automated CPU and elapsed time, memory, disk and downloads separate from human setup, authoring and review time. Use an unavailable value for unmeasured effort. Keep the active catalog pinned throughout. These baseline observations leave batch throughput and independent transfer open.

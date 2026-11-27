@@ -179,6 +179,14 @@
       "sha256": "5d9faa972e7413c96e741874fb1c0fa2b5270d868c067ac3791ed97634f62b1f"
     },
     {
+      "id": "t8-batch-intake-baseline",
+      "kind": "development",
+      "path": "docs/evidence/v5-harness/t8-batch-intake-baseline.json",
+      "store": "repo",
+      "check": "Matched fixed-goal settings and qualified versus raw binding baseline for two retained path operations",
+      "sha256": "a7a6ffbb57ff657ce66ea6057628bd3cb413df839cdea2133754d30d9b3e7c1a"
+    },
+    {
       "id": "planning",
       "kind": "development",
       "path": "docs/evidence/v5-h2/fixed-sequences.json",
@@ -594,10 +602,11 @@
             "t8-x09-binding-admission",
             "t8-x09-projection-parity",
             "t8-x09-qualified-writer",
-            "t8-x10-same-effect"
+            "t8-x10-same-effect",
+            "t8-batch-intake-baseline"
           ],
-          "assessment": "The private x09 and x10 trials verified binding identity through SQLite, Tantivy, Soufflé and ordinary build. The x10 pair retains separate ports under one effect. These previously qualified cases establish scoped backfill evidence.",
-          "next": "Freeze matched ordinary-intake controls for the miner's registry-driven batch. Measure unseen eligible members, explicit rejects and pending dispositions, setup and review cost before claiming scale."
+          "assessment": "The private x09 and x10 trials verified binding identity through SQLite, Tantivy, Soufflé and ordinary build. The frozen path tasks pass via raw ordinary emission, while qualified search exposes neither target. The registry-driven batch has not been scored.",
+          "next": "Use the frozen intake and controls on the miner's registry-driven batch. Reconcile exact dispositions and measure independent transfer, setup and review cost before scoring scale."
         },
         {
           "id": "H1b.activation",

@@ -1,0 +1,64 @@
+{
+  "scope": "Public fixed-goal development baseline for retained path bindings, before the registry-driven miner batch",
+  "artifact_manifest_relative_to_corpus": "experiments/v5-batch-intake-EhHGqex8/SHA256SUMS",
+  "artifact_manifest_sha256": "acd9a3f829677d54c7c93443f748b389f527eed55075d6dac32a756c84254539",
+  "parent": {
+    "path": "experiments/brick-miner/v5-queue-XXH5XMi9/stage/package",
+    "manifest_sha256": "d15aee96917ff440f58f76270e3ca48575268dcfcf2bce951805c865aae3af63",
+    "bundle_sha256": "436db92629463daee559de2cbbc1c81519e12306d5bf01cc6d2883f3140e779c"
+  },
+  "matched_intake": {
+    "runner": "v5-compose-lines search",
+    "runner_sha256": "fdf33685efc23cef65382cf9a0436068277f9737df719def0ae866f95b3bb8a0",
+    "planner_sha256": "123bad0734486d710b669dd7f9f2dfdb0920209f6bb57dd7ea6cbae1980427b8",
+    "logic_worker_sha256": "fd4fa25f543f9e425ae85ab6c442ecccc13564328f11527ddab97cbdde8de78c",
+    "compiler_sha256": "e43525244f7c819664fdbc75f7c48ac2ca61213a268f19f9b32d43da5a706073",
+    "max_depth": 1,
+    "expansion_budget": 64,
+    "qualified_candidates_per_goal": 6,
+    "runtime_generative_calls": 0,
+    "verified_deliveries": 0,
+    "decisions_byte_identical_on_repeat": true
+  },
+  "cases": [
+    {
+      "binding": "x27/filename_stems",
+      "raw_binding_sha256": "b1435f154c128746ef583547ba6ef15e24a6aedf1c05984e901835f7902fbaf3",
+      "fixture": "experiments/boilerplate/stress/v5/batch_path_stems_goal.json",
+      "fixture_sha256": "56bd8003a1d4cf5ee1663542947849e3d51ea59422de910e657a09aa07e72ee9",
+      "qualified_lookup_contains_target": false,
+      "qualified_status": "no_match_within_scope",
+      "qualified_exit_code": 2,
+      "qualified_decision_sha256": "66972342c876671cf32c80f18491a38c87fd6b7cc37b360d9e0df9038fb5e709",
+      "raw_planner_fixtures_passed": 3,
+      "repeat_qualified_wall_seconds": 5.206
+    },
+    {
+      "binding": "x28/extensions",
+      "raw_binding_sha256": "76a08ac1e0a5b130f28ca4d68cf8de7fa749801f0497aa0656ab20314f230b8b",
+      "fixture": "experiments/boilerplate/stress/v5/batch_path_extensions_goal.json",
+      "fixture_sha256": "f853338649adb6603102f4b55545ca6740b6b0335031e5664ddcb1d53aefd13a",
+      "qualified_lookup_contains_target": false,
+      "qualified_status": "no_match_within_scope",
+      "qualified_exit_code": 2,
+      "qualified_decision_sha256": "d67b7c7236e89673cc6d384be1871b0031838382e36994b74d8612d65afaf41c",
+      "raw_planner_fixtures_passed": 3,
+      "repeat_qualified_wall_seconds": 4.137
+    }
+  ],
+  "controls": {
+    "raw_profile_receipt_sha256": "0938eb3ee45d95d4884478d270b6328503e9277c7ae2337bc2209575a92f4db8",
+    "raw_profile_programs_released": 12,
+    "archived_batch_audit_receipt_sha256": "7d6f694c74bdb19253a68b63c8ba250db3d2fcd56a40c7ea47a19d02bd8f55c9",
+    "recovery_receipt_sha256": "589cc710981c218cc5079f37aba4abee96c87878deca0c215cf7c7c3d9d80aaa",
+    "recovery_checksum_observations_per_arm": 5,
+    "x10_admission_receipt_sha256": "8a1166cbb546ff906f1158b4d1459e4ae6e60cda74344f1dcc2e046f2e6f05f4",
+    "x10_projection_receipt_sha256": "08a49edcb9874b34d173115cb35688a87eed9eed259c9459f86dfafbd9d63e9e",
+    "x10_behavior_observations": 7
+  },
+  "registry_driven_batch_scored": false,
+  "new_distinct_capabilities_credited": 0,
+  "manual_setup_and_review_seconds": null,
+  "active_manifest_sha256": "e4564e3079f0b32b3379a411b170ce9af61ec80ab7938b6a974e724abd538328",
+  "production_activation": false
+}

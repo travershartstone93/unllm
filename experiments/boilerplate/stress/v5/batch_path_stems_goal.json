@@ -1,0 +1,16 @@
+{
+  "version": 1,
+  "input": "strings",
+  "output": "strings",
+  "examples": [
+    {
+      "input": ["store/archive.tar.gz", "store/.env", "plain", "name.", "store/archive.tar.gz"],
+      "output": ["archive.tar", ".env", "plain", "name", "archive.tar"]
+    },
+    {
+      "input": ["dir.with.dot/", ".", "..", "team\\note.md", ".profile.old", ""],
+      "output": ["", ".", "..", "team\\note", ".profile", ""]
+    },
+    {"input": [], "output": []}
+  ]
+}
