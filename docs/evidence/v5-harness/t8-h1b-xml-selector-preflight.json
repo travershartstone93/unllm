@@ -1,0 +1,45 @@
+{
+  "scope": "H1b review-only preflight of XML names, text, paths and attribute names using retained ordinary readers and a scoped legacy writer. No catalog eligibility or activation.",
+  "artifact_manifest_relative_to_corpus": "experiments/v5-xml-reader-preflight-i0HkHoK4/SHA256SUMS",
+  "artifact_manifest_sha256": "83ff201346af8607f4c29bce92236e1ba16d4c4a0839103c3b5d0754b3ed5322",
+  "parent_catalog_sha256": "91639372081a6a180266b0b7ca20c0df6906a96b53676bf7776fa222ec1f7cfc",
+  "active_manifest_sha256": "e4564e3079f0b32b3379a411b170ce9af61ec80ab7938b6a974e724abd538328",
+  "qualified_admissions": 0,
+  "production_activation": false,
+  "fixture_relative_to_repo": "experiments/boilerplate/stress/v5/xml_reader_preflight_cases.json",
+  "fixture_sha256": "31918bdedf2eb95eaf5087bc028a7c107425b6d78a2b4dbc181443614277c512",
+  "pugixml_version": "1.16",
+  "pugixml_library_sha256": "20ded0a98747866c0b02e9dad819f87556ab83e7042ef3af978b57b1202c7c8e",
+  "repeat_receipts_byte_identical": true,
+  "ordinary_receipt_sha256": "8b6e9f37a8adc3e96ed377d0efe7ad605076637d9080aa4d2b81bed1c3e8ff78",
+  "miner_review_sha256": "b22ae425baa8a2396d24be40cde39dd24ff6cbe138981b293794646d7c34ffe1",
+  "miner_review_join_sha256": "4d4ffab566c623cb8e6b1cb2651977eac31e4207f4190355f0e99a651a7e7384",
+  "qualification": {
+    "reader_identities": 4,
+    "typed_xpath_arguments": 4,
+    "archived_selectors_checked": 26,
+    "archived_file_verdicts_joined": 82,
+    "planner_wrong_missing_or_misnamed_parameter_refusals": 12,
+    "exact_reader_removals_blocked": 4
+  },
+  "observations": {
+    "ordinary_programs": 32,
+    "oracle_checked_file_executions": 96,
+    "utf8_xml_malformed_tail_probes": 8,
+    "oracle_checked_runtime_refusals": 44,
+    "utf8_xml_malformed_tails_accepted": 8,
+    "nul_xpath_prefix_evaluations": 8,
+    "writer_scope": "valid UTF-8, at most INT_MAX bytes per output record",
+    "xml_paths_same_selector": "/manifest/bay/node()",
+    "paths_element_document": [
+      "/manifest/bay/item"
+    ],
+    "paths_mixed_document": [
+      "/manifest/bay/",
+      "/manifest/bay/item",
+      "/manifest/bay/"
+    ]
+  },
+  "active_structured_batch_receipt_reproduced": true,
+  "targeted_ctests_passed": 5
+}

@@ -775,3 +775,17 @@ The detached baseline and private lookup rehearsal built the same four programs.
 Candidate `91639372` adds `named_sets`, `object_keys`, `schedule` and the layers specialization `reverse_groups` through the existing opt-in view. All eight exact bindings agree across SQLite, live Tantivy and fresh Soufflé. The candidate and clean restage reproduce the same four programs and all 17 file checks from the detached baseline. Seven exact omissions prevent delivery. The archive replays reproduce all 40 file checks and the four removal controls.
 
 Across all 108 raw binding probes, the compatibility lookup returns the same 22 results. The active ledger moves exactly four bindings from detached evidence to qualified lookup. The stage exposes 27 of 105 active bindings across both views and records 50 as detached and 28 as pending. The string writer and named-set conversion alias retain their existing scoped evidence. The restarted staging run reproduced the non-index file pins and all eight live projection results. All seven B63 outcomes and private H010 and checksum rollback checks passed. [Staged batch evidence](evidence/v5-harness/t8-h1b-cross-family-stage.json)
+
+### T8 typed XPath reader preflight
+
+The preflight joins the four detached reader contracts to the ordinary planner's `xpath: text` parameter and the installed pugixml 1.16 library. The miner's review-only receipt agrees on binding identity, original selector matrices and the scoped JSON writer. The parameter-free qualified catalog excludes all four rows.
+
+```sh
+cmake --build build --target v5-xml-reader-preflight
+LC_ALL=C TMPDIR="$SCRATCH" build/native/v5-xml-reader-preflight "$CORPUS_MOUNT" \
+  experiments/boilerplate/stress/v5/xml_reader_preflight_cases.json "$NEW_RUN"
+```
+
+The 32 emitted programs passed 96 oracle-checked file executions, including 44 refusals that preserved the destination. The planner refused 12 missing, numeric or misnamed XPath arguments. Removing the exact reader blocked each program family. Both runs produced byte-identical receipts.
+
+All four callables evaluated only the prefix of an XPath containing NUL even though emitted C++ passed the full string. All eight trials of a declared UTF-8 XML document with a NUL and malformed suffix after the root accepted the prefix. The same `node()` XPath returned an element path on one file and also returned unnamed text-node paths on the mixed-content file. Checking the selector's type can establish a node-set query. Establishing the element-only condition for `xml_paths` requires evidence about the selected nodes on the actual input. The scope gate must distinguish pugixml parse acceptance from any promise of full-document XML validity. [Preflight receipts](evidence/v5-harness/t8-h1b-xml-selector-preflight.json)

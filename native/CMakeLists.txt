@@ -544,6 +544,10 @@ add_executable(v5-directory-listing-trial EXCLUDE_FROM_ALL "${V5_DIR}/directory_
 target_compile_definitions(v5-directory-listing-trial PRIVATE QT_NO_KEYWORDS)
 target_link_libraries(v5-directory-listing-trial PRIVATE v5-transfer-support ${SQLITE_TARGET} Qt6::Core)
 add_dependencies(v5-directory-listing-trial v5-contract-lookup brick-provider-plan unllm_logic_worker)
+add_executable(v5-xml-reader-preflight EXCLUDE_FROM_ALL "${V5_DIR}/xml_reader_preflight.cpp")
+target_compile_definitions(v5-xml-reader-preflight PRIVATE QT_NO_KEYWORDS)
+target_link_libraries(v5-xml-reader-preflight PRIVATE v5-transfer-support ${SQLITE_TARGET} Qt6::Core)
+add_dependencies(v5-xml-reader-preflight brick-provider-plan unllm_logic_worker)
 
 add_executable(v5-sequence-profile EXCLUDE_FROM_ALL "${V5_DIR}/sequence_profile.cpp")
 target_link_libraries(v5-sequence-profile PRIVATE v5-transfer-support)

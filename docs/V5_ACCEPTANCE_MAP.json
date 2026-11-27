@@ -363,6 +363,14 @@
       "sha256": "3e2fe46937be329cd245622fe94a2e7c86b5d6df1b93cea38b6be687ef64d016"
     },
     {
+      "id": "t8-h1b-xml-selector-preflight",
+      "kind": "development",
+      "path": "docs/evidence/v5-harness/t8-h1b-xml-selector-preflight.json",
+      "store": "repo",
+      "check": "Review-only typed XPath identity and independent ordinary reader input-scope probes",
+      "sha256": "7797463e8c293c7c5d57dd5e4ae3b5b4a983991c573a9c56011e03215d38add1"
+    },
+    {
       "id": "planning",
       "kind": "development",
       "path": "docs/evidence/v5-h2/fixed-sequences.json",
@@ -807,10 +815,11 @@
             "t8-h1b-directory-batch",
             "t8-h1b-archive-catalog",
             "t8-h1b-cross-family-consumer",
-            "t8-h1b-cross-family-stage"
+            "t8-h1b-cross-family-stage",
+            "t8-h1b-xml-selector-preflight"
           ],
-          "assessment": "The staged JSON and prerequisite batch adds four exact bindings. All eight opt-in bindings agree across live projections after clean and restarted staging. Four programs pass 17 file checks and seven removal controls. The 40 archive checks and 108 compatibility probes match the predecessor.",
-          "next": "Verify typed XPath and input-domain evidence for the next four XML reader bindings before staging them."
+          "assessment": "The staged JSON and prerequisite batch passed ordinary delivery and clean and restarted projection checks. The four XML readers matched their typed arguments and archived evidence in review-only preflight. The probe with the same XPath on two documents demonstrated that element-only eligibility needs selected-node evidence.",
+          "next": "Test scoped XML admission with explicit document validation, NUL-free node-set XPath, and xml_paths element checks on the same immutable input bytes used for delivery."
         },
         {
           "id": "H1b.activation",

@@ -1,0 +1,90 @@
+{
+  "schema": "unllm.xml-reader-preflight-cases/1",
+  "catalog": {
+    "path": "experiments/brick-miner/v5-queue-XXRgVqOQ/stage/package",
+    "sha256": "91639372081a6a180266b0b7ca20c0df6906a96b53676bf7776fa222ec1f7cfc"
+  },
+  "qualification_parent_sha256": "d15aee96917ff440f58f76270e3ca48575268dcfcf2bce951805c865aae3af63",
+  "legacy_writer": {
+    "path": "experiments/brick-miner/v5-json-writer-XXAKQoSf/stage",
+    "sha256": "07907e7d8896ccbedbdeb9c5c1d5a79bc4831c4b259119a4c3007fc52d9d7439"
+  },
+  "readers": [
+    {"id": "xml_names", "path": "experiments/brick-miner/v5-xml-names-XX1E4JnB/stage", "sha256": "f63bdc26a660f70c018c66f512f1deaf143eb93a8f3107886b1be4fd271a16e2"},
+    {"id": "xml_text", "path": "experiments/brick-miner/v5-xml-text-XXEob1En/stage", "sha256": "013b290e8cae6888658f90af336d2a8f55a9f3822edce92a3e7d5d9016d1ef1c"},
+    {"id": "xml_paths", "path": "experiments/brick-miner/v5-xml-paths-XXYc0YUY/stage", "sha256": "792dbad028383ef1e2cea7a2d374cbe8a0113a5450e1a1f02c9b5168ef2eebe4"},
+    {"id": "xml_attributes", "path": "experiments/brick-miner/v5-xml-attributes-XXNtRQvL/stage", "sha256": "57d6212dc1257bc88415cdc0e2f6c1b2fc63b5a84da1656b0f9084e56fe41279"}
+  ],
+  "documents": {
+    "manifest": "<manifest><bay z='9' a='north'>open&amp;ready<note>child</note>tail</bay><dock a='west' q='&quot;'>closed</dock><bay a='south'><![CDATA[raw<x>]]></bay><idle/></manifest>",
+    "elements": "<manifest><bay><item id='a'>payload</item></bay></manifest>",
+    "mixed": "<manifest><bay>lead<item id='a'>payload</item>tail</bay></manifest>",
+    "unclosed": "<manifest><dock></manifest>",
+    "trailing_nul": "<?xml version='1.0' encoding='UTF-8'?><manifest><dock>prefix</dock></manifest>\u0000<unfinished>",
+    "empty": "",
+    "missing": null
+  },
+  "selectors": [
+    {
+      "id": "elements",
+      "xpath": "/manifest/dock | /manifest/bay",
+      "probes": [
+        {"id": "reverse-union", "document": "manifest", "expected": {"xml_names": ["bay", "dock", "bay"], "xml_text": ["open&ready", "closed", "raw<x>"], "xml_paths": ["/manifest/bay", "/manifest/dock", "/manifest/bay"], "xml_attributes": ["z", "a", "a", "q", "a"]}},
+        {"id": "malformed-file", "document": "unclosed", "expected": {"xml_names": null, "xml_text": null, "xml_paths": null, "xml_attributes": null}},
+        {"id": "empty-file", "document": "empty", "expected": {"xml_names": null, "xml_text": null, "xml_paths": null, "xml_attributes": null}},
+        {"id": "missing-file", "document": "missing", "expected": {"xml_names": null, "xml_text": null, "xml_paths": null, "xml_attributes": null}},
+        {"id": "utf8-nul-suffix", "document": "trailing_nul", "observe": true}
+      ]
+    },
+    {
+      "id": "attributes",
+      "xpath": "/manifest/dock/@q | /manifest/bay/@a",
+      "probes": [
+        {"id": "attribute-results", "document": "manifest", "expected": {"xml_names": ["a", "q", "a"], "xml_text": ["north", "\"", "south"], "xml_paths": null, "xml_attributes": []}}
+      ]
+    },
+    {
+      "id": "mixed-union",
+      "xpath": "/manifest/dock/@q | /manifest/bay[1]",
+      "probes": [
+        {"id": "elements-and-attributes", "document": "manifest", "expected": {"xml_names": ["bay", "q"], "xml_text": ["open&ready", "\""], "xml_paths": null, "xml_attributes": ["z", "a"]}}
+      ]
+    },
+    {
+      "id": "child-nodes",
+      "xpath": "/manifest/bay/node()",
+      "probes": [
+        {"id": "element-only-document", "document": "elements", "expected": {"xml_names": ["item"], "xml_text": ["payload"], "xml_paths": ["/manifest/bay/item"], "xml_attributes": ["id"]}},
+        {"id": "mixed-content-document", "document": "mixed", "expected": {"xml_names": ["", "item", ""], "xml_text": ["lead", "payload", "tail"], "xml_paths": ["/manifest/bay/", "/manifest/bay/item", "/manifest/bay/"], "xml_attributes": ["id"]}}
+      ]
+    },
+    {
+      "id": "empty-result",
+      "xpath": "/manifest/absent",
+      "probes": [
+        {"id": "empty-node-set", "document": "manifest", "expected": {"xml_names": [], "xml_text": [], "xml_paths": [], "xml_attributes": []}}
+      ]
+    },
+    {
+      "id": "scalar",
+      "xpath": "count(/manifest/bay)",
+      "probes": [
+        {"id": "scalar-result", "document": "manifest", "expected": {"xml_names": null, "xml_text": null, "xml_paths": null, "xml_attributes": null}}
+      ]
+    },
+    {
+      "id": "invalid",
+      "xpath": "/manifest/bay[",
+      "probes": [
+        {"id": "malformed-xpath", "document": "manifest", "expected": {"xml_names": null, "xml_text": null, "xml_paths": null, "xml_attributes": null}}
+      ]
+    },
+    {
+      "id": "nul-selector",
+      "xpath": "/manifest/dock\u0000 | /manifest/bay",
+      "probes": [
+        {"id": "selector-prefix", "document": "manifest", "expected": {"xml_names": ["dock"], "xml_text": ["closed"], "xml_paths": ["/manifest/dock"], "xml_attributes": ["a", "q"]}}
+      ]
+    }
+  ]
+}

@@ -2,6 +2,7 @@
 #include "transfer_support.h"
 #include "package_record.h"
 #include "pinned_database.h"
+#include <set>
 
 namespace v5::binding_admission {
 inline Json object(std::initializer_list<std::pair<std::string, Json>> fields) {
@@ -53,7 +54,19 @@ inline Json exact_row(const Json &rows, const std::string &field, const std::str
   return result;
 }
 
-inline Json binding_record(const Package &parent, const Json &raw, const Json &contract) {
+inline bool matches_arguments(const Json &raw, const Json &schema) {
+  if (!schema.is_object()) return false;
+  if (!raw.contains("args")) return schema.size() == 0;
+  const auto args = raw["args"];
+  if (!args.is_array() || args.size() != schema.size()) return false;
+  std::set<std::string> names;
+  for (const auto &arg : args.items())
+    if (!arg.is_string() || !schema.contains(arg.text()) || !names.insert(arg.text()).second) return false;
+  return true;
+}
+
+inline Json binding_record(const Package &parent, const Json &raw, const Json &contract,
+                           const Json &parameters = Json::object()) {
   const auto id = required_text(raw, "id");
   const auto key = object({{"component_id", raw["brick"]}, {"binding_id", raw["id"]},
                            {"from", raw["from"]}, {"to", raw["to"]}});
@@ -67,16 +80,13 @@ inline Json binding_record(const Package &parent, const Json &raw, const Json &c
   // The ordinary compiler searches the provider directory first.
   const auto &compiled = fs::exists(bundle / provider_header) ? provider_header : shared_header;
   const auto header_pin = required_text(contract["source"], "implementation_sha256");
-  const auto args = raw["args"];
-  const bool no_args = !raw.contains("args") || (args.is_array() && args.size() == 0);
   check(contract["provider_id"].text() == required_text(raw, "brick") &&
             contract["schema"].text() == "unllm.brick-contract/1" &&
             contract["capability_id"].text() == raw["effect"].text(id) && level.text() == "ordinary-emission-tested" &&
             face["callable"].text() == raw["call"].text() &&
             face["structural_input"].text() == raw["from"].text() &&
             face["structural_output"].text() == raw["to"].text() &&
-            face["parameters"].is_object() && face["parameters"].size() == 0 &&
-            no_args &&
+            canonical(face["parameters"]) == canonical(parameters) && matches_arguments(raw, parameters) &&
             (declared == shared_header || declared == provider_header) &&
             parent.pin("bundle/" + declared) == header_pin && file_pin(bundle / declared) == header_pin &&
             parent.pin("bundle/" + compiled) == header_pin && file_pin(bundle / compiled) == header_pin,
@@ -151,10 +161,11 @@ inline bool lookup(sqlite3 *db, const Json &key, const Json &expected) {
 }
 
 inline Json qualified_binding(const Package &parent, const Package &stage, const Json &raw,
-                              const std::string &parent_pin, const std::string &active_pin) {
+                              const std::string &parent_pin, const std::string &active_pin,
+                              const Json &parameters = Json::object()) {
   verify_qualification(stage, parent_pin, active_pin);
   const auto contract = stage.json("contract.json");
-  const auto record = binding_record(parent, raw, contract);
+  const auto record = binding_record(parent, raw, contract, parameters);
   const auto id = required_text(record, "logical_id");
   const auto payload = stage.json("payload.json");
   const auto tested = stage.json("tested-programs.json");
