@@ -124,13 +124,13 @@ Runner parse_runner(const Json &entry) {
   }
   if (name == "main.miner_projection_delta") {
     expect_oracle("miner_projection_delta_parity/1");
-    fields_only(inputs, {"parent", "target", "enriched_provider", "order", "tools"});
+    fields_only(inputs, {"parent", "target", "enriched_provider", "enriched_providers", "order", "tools"});
     for (const auto *arm : {"parent", "target"}) {
       fields_only(inputs[arm], {"run", "catalog_sha256"});
       (void)miner_run({}, inputs[arm], "v5-queue-");
       (void)pin(inputs[arm], "catalog_sha256");
     }
-    (void)required_text(inputs, "enriched_provider");
+    (void)projection_additions(inputs);
     check(inputs["order"].text() == "incremental_first" || inputs["order"].text() == "clean_first", "Invalid projection comparison order");
     const auto tools = inputs["tools"];
     fields_only(tools, {"sqldiff", "tantivy_index", "souffle_launcher", "souffle"});
@@ -801,10 +801,17 @@ Json verify(const Test &test, const fs::path &work, const Json &inputs,
     observed = result;
   } else if (test.runner == Runner::miner_projection_delta) {
     const auto pins = test.spec["inputs"];
+    if (pins.contains("enriched_providers")) {
+      const auto requested = projection_additions(pins);
+      const auto providers = result["providers"];
+      check(providers.is_object() && providers.size() == requested.size(), "Wrong projected enrichment count");
+      for (const auto &provider : requested) (void)required_text(providers, provider);
+    } else {
+      check(result["provider"].text() == pins["enriched_provider"].text(), "Wrong projected enrichment provider");
+    }
     check(result["schema"].text() == "unllm.miner-projection-delta/1" &&
               result["parent_sha256"].text() == pins["parent"]["catalog_sha256"].text() &&
               result["target_sha256"].text() == pins["target"]["catalog_sha256"].text() &&
-              result["provider"].text() == pins["enriched_provider"].text() &&
               result["order"].text() == pins["order"].text() && result["duplicate_changesets_refused"].flag(),
           "Unbound miner projection delta receipt");
     for (const auto *arm : {"incremental", "clean"}) {

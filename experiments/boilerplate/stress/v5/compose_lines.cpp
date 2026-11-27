@@ -28,19 +28,31 @@ size_t bound(std::string_view value, size_t max) {
 }
 Json eligible(const fs::path &bin, const fs::path &pkg, const std::string &pin,
               const Json &manifest, const std::string &exclude,
+              const std::string &binding,
               const Json &order_review, OrderRules &rules,
               const Json &key_review, KeyRules &key_rules) {
   const auto contracts =
       pinned_json(pkg / "contracts.json",
                   required_text(manifest["files"], "contracts.json"));
-  const auto retrieved =
-      Json::parse(run({bin / "v5-contract-lookup", pkg, pin, "strings",
-                       "strings", "postconditions", "invariants"}));
+  Args lookup{bin / "v5-contract-lookup", pkg, pin, "strings", "strings"};
+  Json exact;
+  if (!binding.empty()) {
+    lookup.insert(lookup.end(), {"--binding", binding});
+    constexpr auto name = "bundle/providers/contracts.json";
+    const auto raw = pinned_json(pkg / name, required_text(manifest["files"], name));
+    for (const auto &row : raw["providers"].items())
+      if (row["id"].text() == binding && row["from"].text() == "strings" && row["to"].text() == "strings")
+        exact = row;
+  }
+  lookup.insert(lookup.end(), {"postconditions", "invariants"});
+  const auto retrieved = Json::parse(run(lookup));
   auto pool = Json::array();
   std::set<std::string> seen, returned, expected;
   for (const auto &c : contracts.items()) {
     const auto iface = c["interface"];
-    if (c["qualification"]["level"].text() == "ordinary-emission-tested" &&
+    if ((binding.empty() || (!exact.null() && c["provider_id"].text() == exact["brick"].text() &&
+                             c["capability_id"].text() == exact["effect"].text())) &&
+        c["qualification"]["level"].text() == "ordinary-emission-tested" &&
         iface["structural_input"].text() == "strings" &&
         iface["structural_output"].text() == "strings" &&
         c["claims"]["invariants"]["status"].text() == "observed" &&
@@ -50,6 +62,7 @@ Json eligible(const fs::path &bin, const fs::path &pkg, const std::string &pin,
   for (const auto &row : retrieved.items()) {
     returned.insert(required_text(row, "effect"));
     auto id = required_text(row, "id");
+    check(binding.empty() || id == binding, "Exact lookup returned a different binding");
     if (id == exclude || !sequence_candidate(row) || !row["when"].null())
       continue;
     size_t joined = 0;
@@ -379,7 +392,7 @@ int build(const fs::path &bin, const fs::path &pkg, const fs::path &dir,
 int main(int argc, char **argv) try {
   check(argc >= 6,
         "Usage: v5-compose-lines search|physical PACKAGE MANIFEST_SHA GOAL "
-        "NEW_DIR [--depth N] [--budget N] [--exclude ID] [--pool FILE] [--plan "
+        "NEW_DIR [--depth N] [--budget N] [--exclude ID] [--binding ID] [--pool FILE] [--plan "
         "FILE] [--delivery FILE] [--writer-search backward] [--order-search "
         "forward|backward] [--distinct-search "
         "forward|screened|deferred|prerequisites] "
@@ -396,7 +409,7 @@ int main(int argc, char **argv) try {
   bool backward_writers = false;
   std::string order_search;
   std::string distinct_search;
-  std::string supplied, shortlist;
+  std::string supplied, shortlist, binding;
   std::string reuse, prior, prior_sha;
   std::string detached, detached_pin, corpus_mount;
   Json delivery;
@@ -410,7 +423,10 @@ int main(int argc, char **argv) try {
       explicit_budget = true;
     } else if (key == "--exclude")
       options.exclude = value;
-    else if (key == "--plan" && mode == "physical")
+    else if (key == "--binding" && mode == "search") {
+      check(binding.empty() && !value.empty(), "Use one nonempty exact binding identity");
+      binding = value;
+    } else if (key == "--plan" && mode == "physical")
       supplied = value;
     else if (key == "--pool" && mode == "search")
       shortlist = value;
@@ -464,12 +480,15 @@ int main(int argc, char **argv) try {
         "Evidence reuse needs a snapshot, matching digest and an enabled arm");
   check(detached.empty() == detached_pin.empty() && detached.empty() == corpus_mount.empty(),
         "Detached sequence admission needs an overlay, digest and corpus mount");
+  check(binding.empty() || (shortlist.empty() && detached.empty() && distinct_search != "prerequisites"),
+        "Exact binding search cannot be combined with a wider candidate source");
   check(fs::create_directory(dir), "Use a fresh build directory");
   const auto goal = Json::parse(read_file(argv[4], 1024 * 1024));
   auto report = Json::object();
   report.set("goal_sha256", Json::string(digest(goal)));
   report.set("catalog", Json::string(pin));
   report.set("arm", Json::string(mode));
+  if (!binding.empty()) report.set("exact_binding", Json::string(binding));
   if (backward_writers)
     report.set("writer_search", Json::string("backward"));
   if (!delivery.null()) {
@@ -517,7 +536,7 @@ int main(int argc, char **argv) try {
           Json::string(distinct_search.empty() ? "forward" : distinct_search));
     }
   }
-  auto pool = eligible(bin, pkg, pin, manifest, options.exclude, order_review,
+  auto pool = eligible(bin, pkg, pin, manifest, options.exclude, binding, order_review,
                        rules, key_review, key_rules);
   if (!detached.empty()) {
     const auto overlay = pinned_json(detached, detached_pin);

@@ -23,12 +23,26 @@ std::string contents(const fs::path &path, const std::string &expected) {
 using Stmt = std::unique_ptr<sqlite3_stmt, decltype(&sqlite3_finalize)>;
 Json select(sqlite3 *db, const Json &bindings, const std::string &input,
             const std::string &output,
-            const std::set<std::string> &properties) {
+            const std::set<std::string> &properties, const std::string &binding) {
+  const auto rows = bindings["providers"];
+  Json exact;
+  if (!binding.empty()) {
+    for (const auto &row : rows.items()) {
+      if (row["id"].text() != binding) continue;
+      require(exact.null(), "Duplicate raw binding identity: " + binding);
+      exact = row;
+    }
+    if (exact.null() || exact["from"].text() != input || exact["to"].text() != output ||
+        !exact["effect"].is_string())
+      return Json::array();
+  }
   // Each requested property needs an observation for this exact provider.
   std::string sql =
       "SELECT p.capability,p.provider FROM provider p JOIN port s "
       "USING(provider) "
       "WHERE p.level='ordinary-emission-tested' AND s.input=? AND s.output=?";
+  if (!exact.null())
+    sql += " AND p.provider=? AND p.capability=?";
   for (size_t i = 0; i < properties.size(); ++i)
     sql += " AND EXISTS(SELECT 1 FROM property x WHERE x.provider=p.provider "
            "AND x.name=? AND x.status='observed')";
@@ -45,6 +59,10 @@ Json select(sqlite3 *db, const Json &bindings, const std::string &input,
   };
   bind(input);
   bind(output);
+  if (!exact.null()) {
+    bind(required_text(exact, "brick"));
+    bind(required_text(exact, "effect"));
+  }
   for (const auto &p : properties)
     bind(p);
   auto result = Json::array();
@@ -57,11 +75,12 @@ Json select(sqlite3 *db, const Json &bindings, const std::string &input,
     auto brick = std::string(
         reinterpret_cast<const char *>(sqlite3_column_text(raw, 1)));
     unsigned matches = 0;
-    for (const auto &row : bindings["providers"].items()) {
+    for (const auto &row : rows.items()) {
       if (row["brick"].text() == brick && row["effect"].text() == cap &&
           row["from"].text() == input && row["to"].text() == output) {
         ++matches;
-        result.push(row);
+        if (binding.empty() || row["id"].text() == binding)
+          result.push(row);
       }
     }
     require(matches == 1,
@@ -73,9 +92,17 @@ Json select(sqlite3 *db, const Json &bindings, const std::string &input,
 }
 } // namespace
 int main(int argc, char **argv) try {
-  require(argc >= 5 && argc <= 13,
+  require(argc >= 5 && argc <= 15,
           "Usage: v5-contract-lookup PACKAGE EXPECTED_MANIFEST_SHA256 "
-          "INPUT_PORT OUTPUT_PORT [REQUIRED_OBSERVED_PROPERTY ...]");
+          "INPUT_PORT OUTPUT_PORT [--binding ID] [REQUIRED_OBSERVED_PROPERTY ...]");
+  int first_property = 5;
+  std::string binding;
+  if (argc > 5 && std::string_view(argv[5]) == "--binding") {
+    require(argc >= 7 && argv[6][0] != '\0', "Exact lookup requires a binding identity");
+    binding = argv[6];
+    first_property = 7;
+  }
+  require(argc - first_property <= 8, "Property lookup budget exceeded");
   const fs::path package = fs::canonical(argv[1]);
   const auto manifest =
       Json::parse(contents(package / "manifest.json", argv[2]));
@@ -90,8 +117,8 @@ int main(int argc, char **argv) try {
                required_text(files, "bundle/providers/contracts.json")));
   v5::PinnedDatabase db(package / "contracts.sqlite",
                         required_text(files, "contracts.sqlite"));
-  std::set<std::string> needed(argv + 5, argv + argc);
-  std::cout << select(db.get(), legacy, argv[3], argv[4], needed).dump()
+  std::set<std::string> needed(argv + first_property, argv + argc);
+  std::cout << select(db.get(), legacy, argv[3], argv[4], needed, binding).dump()
             << '\n';
   return 0;
 } catch (const std::exception &e) {

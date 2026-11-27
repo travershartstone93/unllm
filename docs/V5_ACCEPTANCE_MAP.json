@@ -323,6 +323,14 @@
       "sha256": "8bd8767ed957c4f094603b8bf9657526fa0c915c650cfc74e9b6fb9085a15d85"
     },
     {
+      "id": "t8-h1b-path-batch",
+      "kind": "development",
+      "path": "docs/evidence/v5-harness/t8-h1b-path-batch.json",
+      "store": "repo",
+      "check": "Five retained path imports with batch projection parity, exact qualified intake and protected replay",
+      "sha256": "746b83fa7f074763b1daaaafd94e234acd3037eaee91b5343802d0b305db88bc"
+    },
+    {
       "id": "planning",
       "kind": "development",
       "path": "docs/evidence/v5-h2/fixed-sequences.json",
@@ -723,9 +731,10 @@
           "evidence": [
             "active",
             "t8-h1b-candidate-preflight",
-            "t8-h1b-trim-successor"
+            "t8-h1b-trim-successor",
+            "t8-h1b-path-batch"
           ],
-          "assessment": "All 105 active binding revisions match the ledger. The trim successor admits ten, records 67 as detached-only and excludes 28 pending qualification."
+          "assessment": "All 105 active binding revisions match the ledger. The cumulative path candidate admits 15, records 62 as detached-only and excludes 28 pending qualification."
         },
         {
           "id": "H1b.enrichment",
@@ -758,10 +767,11 @@
             "t8-gzip-trim-baseline",
             "t8-gzip-conversion-admission",
             "t8-h1b-candidate-preflight",
-            "t8-h1b-trim-successor"
+            "t8-h1b-trim-successor",
+            "t8-h1b-path-batch"
           ],
-          "assessment": "The trim successor imports one detached qualification with pinned source and test lineage. All 13 verified bindings have matching SQLite, Tantivy and Soufflé views under clean and incremental rebuilds. Ordinary trim construction and protected builds pass.",
-          "next": "Extend the existing preflight to compare a batch of retained imports and exercise exact qualified lookup with the larger candidate set."
+          "assessment": "The cumulative candidate imports the five retained path bindings with pinned lineage. Clean and incremental rebuilds agree. All five build through exact qualified lookup within the existing budget, and protected builds pass.",
+          "next": "Verify the cumulative directory-reader batch by exact input port and reproduce its independently checked filesystem behavior."
         },
         {
           "id": "H1b.activation",
@@ -774,9 +784,10 @@
             "t8-catalog-snapshot",
             "t8-b63-catalog-replay",
             "t8-h1b-candidate-preflight",
-            "t8-h1b-trim-successor"
+            "t8-h1b-trim-successor",
+            "t8-h1b-path-batch"
           ],
-          "assessment": "The bounded candidate and trim successor both preserved H010 and the in-flight checksum through private rollback. All seven B63 outcomes matched the legacy baseline. The full H1b migration and production review remain open.",
+          "assessment": "The cumulative path candidate preserved H010 and the in-flight checksum through private rollback. All seven B63 outcomes matched the legacy baseline. The full H1b migration and production review remain open.",
           "next": "Complete the remaining enrichment and obtain reviewed approval for an exact eligible production generation."
         }
       ]

@@ -43,24 +43,26 @@ Stage stage(const fs::path &corpus, const Json &pin) {
   return {root, manifest, expected};
 }
 
-std::pair<std::string,std::size_t> added_provider(const Stage &parent, const Stage &target, const std::string &provider) {
+std::pair<Json, std::size_t> verify_additions(const Stage &parent, const Stage &target,
+                                              const std::set<std::string> &providers, bool batch) {
   check(parent.verify("bundle/SHA256SUMS") == target.verify("bundle/SHA256SUMS") &&
             parent.manifest["baseline_sha256"].text() == target.manifest["baseline_sha256"].text(),
         "Projection experiment requires the same executable bundle and baseline");
   std::map<std::string, Json> previous;
   for (const auto &entry : parent.document("contracts.json").items())
     check(previous.emplace(required_text(entry, "provider_id"), entry).second, "Duplicate parent provider");
-  check(!previous.contains(provider), "Expected one new qualified provider");
+  for (const auto &id : providers)
+    check(!previous.contains(id), "Expected a newly qualified provider: " + id);
   auto next = target.document("contracts.json");
-  check(next.size() == previous.size() + 1, "Expected a bounded one-provider enrichment");
-  std::string capability;
+  check(next.size() == previous.size() + providers.size(), "Catalog does not match the declared enrichment count");
+  auto added = Json::object();
   std::size_t retained = 0;
   std::set<std::string> seen;
   for (const auto &entry : next.items()) {
     const auto id = required_text(entry, "provider_id");
     check(seen.insert(id).second, "Duplicate target provider");
     const auto source = entry["source"];
-    if (id == provider) {
+    if (providers.contains(id)) {
       const fs::path header = required_text(source, "header");
       check(header.parent_path() == "headers" && header.extension() == ".hpp", "Unsupported retained provider header");
       const auto member = "bundle/" + header.string();
@@ -68,17 +70,19 @@ std::pair<std::string,std::size_t> added_provider(const Stage &parent, const Sta
       check(entry["qualification"]["level"].text() == "ordinary-emission-tested" &&
                 parent.verify(member) == retained_hash && required_text(source, "implementation_sha256") == retained_hash,
             "Added provider must reuse the reviewed implementation bytes");
-      capability = required_text(entry, "capability_id");
+      added.set(id, Json::string(required_text(entry, "capability_id")));
     } else {
-      const auto prior = previous.at(id);
-      check(canonical(prior["interface"]) == canonical(entry["interface"]) &&
+      check(previous.contains(id), "Undeclared enrichment provider: " + id);
+      const auto &prior = previous.at(id);
+      check((!batch || canonical(prior) == canonical(entry)) &&
+                canonical(prior["interface"]) == canonical(entry["interface"]) &&
                 prior["source"]["implementation_sha256"].text() == source["implementation_sha256"].text(),
             "Enrichment changed a retained callable: " + id);
       ++retained;
     }
   }
-  check(!capability.empty() && retained == previous.size(), "Missing enriched provider");
-  return {capability, retained};
+  check(added.size() == providers.size() && retained == previous.size(), "Missing enriched provider");
+  return {added, retained};
 }
 
 using Db = std::unique_ptr<sqlite3, decltype(&sqlite3_close)>;
@@ -294,8 +298,9 @@ int main(int argc, char **argv) try {
   const auto corpus = fs::canonical(argv[1]);
   const auto inputs = Json::parse(read_file(argv[2], 65536));
   const auto parent = stage(corpus, inputs["parent"]), target = stage(corpus, inputs["target"]);
-  const auto id = required_text(inputs, "enriched_provider");
-  const auto [capability, retained] = added_provider(parent, target, id);
+  const bool batch = inputs.contains("enriched_providers");
+  const auto requested = projection_additions(inputs);
+  const auto [added, retained] = verify_additions(parent, target, requested, batch);
   const auto expected = target.document("cross-check.json");
   check(expected["query_library"].text() == UNLLM_V5_RECOVERY_SEARCH_SHA256, "Tantivy reader differs from the reviewed projection");
   const fs::path source = UNLLM_SOURCE_DIR;
@@ -319,8 +324,13 @@ int main(int argc, char **argv) try {
   receipt.set("schema", Json::string("unllm.miner-projection-delta/1"));
   receipt.set("parent_sha256", Json::string(parent.pin));
   receipt.set("target_sha256", Json::string(target.pin));
-  receipt.set("provider", Json::string(id));
-  receipt.set("capability", Json::string(capability));
+  if (batch) {
+    receipt.set("providers", added);
+  } else {
+    const auto &id = *requested.begin();
+    receipt.set("provider", Json::string(id));
+    receipt.set("capability", added[id]);
+  }
   receipt.set("retained_row_providers", Json::number(retained));
   receipt.set("observations", first.observations);
   receipt.set("costs", costs);

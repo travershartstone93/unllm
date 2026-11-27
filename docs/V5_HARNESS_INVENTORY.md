@@ -722,3 +722,16 @@ The archived `batch.json`, `delta.json` and `delta-clean.json` reproduce the pro
 Candidate `6c6b9e36` moved `trim_lines` from detached evidence into the ordinary verified view. The embedded qualification matches the original archive byte for byte. Both registry snapshots contain the same approved source entry. The projected contract rebases its registry pin and evidence paths while preserving its claims and fingerprint. Both added semantic ports record unknown role, unit and cardinality.
 
 Clean and incremental SQLite, Tantivy and Soufflé checks agreed. A separate clean re-stage generated a different Tantivy segment ID with the same segment contents. The only sampled ranking change was `whitespace`, which now selects `trim_lines` first. The ordinary typed reader exposes exactly 13 bindings across the full set of 47 tested port pairs. It excludes 28 pending and 67 detached-only bindings. The trim program built directly from the regular catalog and reproduced all 16 frozen file checks. The seven B63 outcomes, H010 and the checksum rollback checks also matched. A recompile reproduced both H010 executable digests and confirmed that the loader path identifies the respective package directory. Five targeted regression tests passed. [Successor evidence](evidence/v5-harness/t8-h1b-trim-successor.json)
+
+### T8 cumulative path imports and exact verified lookup
+
+Candidate `e8cde5df` adds `basenames`, `filename_stems`, `extensions`, `parent_paths` and `normalize_paths` to the trim successor. The batch audit verifies both registry entries and the pinned qualification for each import. It checks the complete declared provider delta under both rebuild orders. The original single-provider harness test also passes. The independent clean stage agrees after normalizing the generated Tantivy segment ID.
+
+```sh
+build/native/v5-miner-projection-delta "$CORPUS_MOUNT" "$BATCH_INPUTS" "$NEW_PROJECTION_RUN"
+build/native/v5-compose-lines search "$PACKAGE" "$MANIFEST_SHA256" \
+  experiments/boilerplate/stress/v5/batch_path_stems_goal.json "$NEW_BUILD_RUN" \
+  --depth 1 --budget 64 --binding filename_stems
+```
+
+Exact lookup applies the nominated binding ID, typed ports and observed properties before the result limit. It is a qualified build input supplied by the experimenter. Broad lookup still refuses more than eight candidates. Exact probes of all 108 raw rows returned only the 18 admitted bindings. The five paths built on the first attempt and matched earlier executable bytes. The controls refused all five on the parent and after exact exclusion. All 15 public and 16 held file checks passed, along with the B63, H010 and checksum replays and five targeted regression tests. [Batch evidence](evidence/v5-harness/t8-h1b-path-batch.json)
