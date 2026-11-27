@@ -1,0 +1,18 @@
+// Development projection of distinct qualified callables on one component.
+.decl Binding(id:symbol, component:symbol, op:symbol)
+.input Binding
+.decl Ports(id:symbol, inport:symbol, outport:symbol)
+.input Ports
+.decl Qualification(id:symbol, raw:symbol, contract:symbol, level:symbol)
+.input Qualification
+
+.decl Qualified(id:symbol, component:symbol, op:symbol, inport:symbol, outport:symbol, raw:symbol, contract:symbol)
+Qualified(b,c,n,i,o,r,h) :- Binding(b,c,n), Ports(b,i,o), Qualification(b,r,h,"ordinary-emission-tested").
+.output Qualified
+
+// Control using the component key from the V1 Provider/Port join.
+.decl ComponentPorts(component:symbol, inport:symbol, outport:symbol)
+ComponentPorts(c,i,o) :- Binding(b,c,_), Ports(b,i,o).
+.decl ComponentJoin(op:symbol, inport:symbol, outport:symbol)
+ComponentJoin(n,i,o) :- Binding(b,c,n), Qualification(b,_,_,"ordinary-emission-tested"), ComponentPorts(c,i,o).
+.output ComponentJoin

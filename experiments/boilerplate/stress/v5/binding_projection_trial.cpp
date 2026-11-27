@@ -1,0 +1,303 @@
+#include "job_files.h"
+#include "package_record.h"
+#include "projection_readback.h"
+#include <array>
+#include <functional>
+#include <iostream>
+#include <map>
+#include <set>
+#include <tuple>
+
+namespace {
+using namespace v5;
+using Rows = std::vector<Json>;
+using Lines = std::set<std::string>;
+const fs::path source = UNLLM_SOURCE_DIR;
+const auto fixtures = source / "experiments/boilerplate/stress/v5";
+
+Json object(std::initializer_list<std::pair<std::string, Json>> fields) {
+  auto result = Json::object();
+  for (const auto &[name, value] : fields) result.set(name, value);
+  return result;
+}
+
+std::string pin(const fs::path &path) {
+  return sha256(read_file(path, 64 * 1024 * 1024));
+}
+
+std::string cell(sqlite3_stmt *stmt, int column) {
+  const auto *value = reinterpret_cast<const char *>(sqlite3_column_text(stmt, column));
+  check(value && sqlite3_column_type(stmt, column) == SQLITE_TEXT, "Missing projected text cell");
+  std::string text(value, sqlite3_column_bytes(stmt, column));
+  check(text.find('\0') == text.npos, "Unexpected NUL in projected identity");
+  return text;
+}
+
+Json identity(const Json &record) {
+  const auto key = record["key"];
+  return object({{"logical_id", record["logical_id"]}, {"component_id", key["component_id"]},
+                 {"binding_id", key["binding_id"]}, {"from", key["from"]}, {"to", key["to"]},
+                 {"binding_sha256", record["binding_sha256"]}, {"contract_sha256", record["contract_sha256"]}});
+}
+
+Rows read_sqlite(const fs::path &path, const std::string &expected_pin, const Rows &expected) {
+  PinnedDatabase db(path, expected_pin);
+  auto query = prepare(db.get(), "SELECT logical_id,component_id,binding_id,inport,outport,"
+                                 "binding_sha256,contract_sha256,qualification FROM binding ORDER BY binding_id");
+  constexpr std::array keys{"logical_id", "component_id", "binding_id", "from", "to", "binding_sha256", "contract_sha256"};
+  Rows actual;
+  int rc;
+  while ((rc = sqlite3_step(query.get())) == SQLITE_ROW) {
+    auto row = Json::object();
+    for (std::size_t column = 0; column < keys.size(); ++column)
+      row.set(keys[column], Json::string(cell(query.get(), column)));
+    check(actual.size() < expected.size() && canonical(row) == canonical(expected.at(actual.size())) &&
+              cell(query.get(), keys.size()) == "ordinary-emission-tested",
+          "SQLite input differs from the reviewed binding identities");
+    actual.push_back(row);
+  }
+  check(rc == SQLITE_DONE && actual.size() == expected.size(), "Incomplete SQLite binding input");
+  return actual;
+}
+
+std::string target(const Json &row, const std::string &contract) {
+  return "unllm:binding:" + row["logical_id"].text() + "/" + row["binding_sha256"].text() + "/" + contract;
+}
+
+void commands(sqlite3 *db, const char *sql) {
+  if (sqlite3_exec(db, sql, nullptr, nullptr, nullptr) != SQLITE_OK)
+    throw std::runtime_error(sqlite3_errmsg(db));
+}
+
+void make_pack(const fs::path &pack, const fs::path &template_db, const Rows &rows,
+               const Json &descriptions, const std::string &wrong_reader_contract) {
+  check(fs::create_directory(pack) && fs::copy_file(template_db, pack / "shard-000.sqlite"), "Use a fresh search pack");
+  sqlite3 *handle = nullptr;
+  const auto rc = sqlite3_open_v2((pack / "shard-000.sqlite").c_str(), &handle, SQLITE_OPEN_READWRITE, nullptr);
+  std::unique_ptr<sqlite3, decltype(&sqlite3_close)> db(handle, sqlite3_close);
+  check(rc == SQLITE_OK, "Cannot open private search shard");
+  commands(db.get(), "BEGIN; DELETE FROM passages; DELETE FROM docs; "
+                     "UPDATE meta SET value='binding-pilot' WHERE key='name';");
+  auto meta = prepare(db.get(), "UPDATE meta SET value=? WHERE key='passages'");
+  bind_text(meta, 1, std::to_string(rows.size()));
+  check(sqlite3_step(meta.get()) == SQLITE_DONE && sqlite3_changes(db.get()) == 1, "Cannot update passage count");
+  int id = 10;
+  for (const auto &row : rows) {
+    ++id;
+    const auto name = required_text(row, "binding_id");
+    const auto contract = name == "read_lines" && !wrong_reader_contract.empty()
+                              ? wrong_reader_contract : required_text(row, "contract_sha256");
+    auto doc = prepare(db.get(), "INSERT INTO docs(doc_id,title,url,author,license) VALUES(?,?,?,'','')");
+    auto text = prepare(db.get(), "INSERT INTO passages(pid,role,text,doc_id,section,ord) VALUES(?,'body',?,?,'contract',0)");
+    check(sqlite3_bind_int(doc.get(), 1, id) == SQLITE_OK && sqlite3_bind_int(text.get(), 1, id + 100) == SQLITE_OK &&
+              sqlite3_bind_int(text.get(), 3, id) == SQLITE_OK, "Cannot bind search document");
+    bind_text(doc, 2, name);
+    bind_text(doc, 3, target(row, contract));
+    bind_text(text, 2, required_text(descriptions, name));
+    check(sqlite3_step(doc.get()) == SQLITE_DONE && sqlite3_step(text.get()) == SQLITE_DONE,
+          "Cannot write binding search document");
+  }
+  commands(db.get(), "COMMIT");
+}
+
+void build_index(const fs::path &pack) {
+  const auto run = Process({UNLLM_V5_INDEXER, pack, "--threads", "1", "--heap-mb", "32"}).finish(after_ms(30000));
+  save(pack.parent_path() / "index.log", run.out + run.err);
+  check(run.exit_code == 0, "Tantivy index build failed: " + run.err);
+}
+
+Json search_bindings(const fs::path &pack, const std::string &shard_pin, const Rows &rows, const Json &queries) {
+  const PinnedDatabase shard(pack / "shard-000.sqlite", shard_pin);
+  std::unique_ptr<void, decltype(&us_close)> index(us_open((pack / "tantivy").c_str()), us_close);
+  check(index && us_schema(index.get()) >= 2, "Cannot read the Tantivy projection");
+  auto result = Json::object();
+  for (const auto &[query, expected_names] : queries.members()) {
+    constexpr int budget = 4;
+    uint32_t shards[budget]{};
+    int64_t passages[budget]{}, documents[budget]{};
+    float scores[budget]{};
+    const auto count = us_search2(index.get(), query.c_str(), nullptr, nullptr, nullptr, 0, budget,
+                                  shards, passages, documents, scores);
+    check(count >= 0 && count <= budget, "Tantivy query failed");
+    std::map<std::string, Json> resolved;
+    for (int i = 0; i < count; ++i) {
+      auto doc = prepare(shard.get(), "SELECT d.title,d.url FROM docs d JOIN passages p USING(doc_id) WHERE d.doc_id=? AND p.pid=?");
+      check(shards[i] == 0 && sqlite3_bind_int64(doc.get(), 1, documents[i]) == SQLITE_OK &&
+                sqlite3_bind_int64(doc.get(), 2, passages[i]) == SQLITE_OK &&
+                sqlite3_step(doc.get()) == SQLITE_ROW, "Missing Tantivy hit document");
+      const auto name = cell(doc.get(), 0);
+      const auto raw_target = cell(doc.get(), 1);
+      const auto row = std::find_if(rows.begin(), rows.end(), [&](const Json &entry) { return entry["binding_id"].text() == name; });
+      check(row != rows.end() && raw_target == target(*row, (*row)["contract_sha256"].text()) &&
+                resolved.emplace(name, *row).second, "Tantivy result identity differs from SQLite");
+    }
+    auto hits = Json::array(), expected = Json::array();
+    for (const auto &name : expected_names.items())
+      for (const auto &row : rows)
+        if (name.text() == row["binding_id"].text()) expected.push(name);
+    for (const auto &[name, row] : resolved) hits.push(Json::string(name));
+    check(canonical(hits) == canonical(expected), "Tantivy query results changed: " + query);
+    auto exact = Json::array();
+    for (const auto &[name, row] : resolved) exact.push(row);
+    result.set(query, exact);
+  }
+  return result;
+}
+
+std::string line(const Json &row, std::initializer_list<const char *> fields) {
+  std::string result;
+  for (const auto *field : fields) {
+    const auto value = required_text(row, field);
+    check(value.find_first_of("\t\r\n") == value.npos, "Invalid Datalog field");
+    if (!result.empty()) result += '\t';
+    result += value;
+  }
+  return result;
+}
+
+Lines read_relation(const fs::path &path) {
+  std::istringstream text(read_file(path, 65536));
+  Lines lines;
+  for (std::string row; std::getline(text, row);)
+    check(lines.insert(row).second, "Duplicate Datalog row");
+  return lines;
+}
+
+Json array(const Lines &lines) {
+  auto list = Json::array();
+  for (const auto &row : lines) list.push(Json::string(row));
+  return list;
+}
+
+Json deduce(const fs::path &work, const Rows &rows, const std::string &wrong_reader_contract) {
+  check(fs::create_directory(work), "Use a fresh Soufflé directory");
+  std::string binding, ports, qualification;
+  Lines expected, compatible, correct_ports;
+  for (const auto &row : rows) {
+    binding += line(row, {"logical_id", "component_id", "binding_id"}) + "\n";
+    ports += line(row, {"logical_id", "from", "to"}) + "\n";
+    const auto contract = row["binding_id"].text() == "read_lines" && !wrong_reader_contract.empty()
+                              ? wrong_reader_contract : required_text(row, "contract_sha256");
+    qualification += line(row, {"logical_id", "binding_sha256"}) + "\t" + contract + "\tordinary-emission-tested\n";
+    expected.insert(line(row, {"logical_id", "component_id", "binding_id", "from", "to", "binding_sha256", "contract_sha256"}));
+    correct_ports.insert(line(row, {"binding_id", "from", "to"}));
+    for (const auto &other : rows)
+      if (row["component_id"].text() == other["component_id"].text())
+        compatible.insert(row["binding_id"].text() + "\t" + line(other, {"from", "to"}));
+  }
+  save(work / "Binding.facts", binding);
+  save(work / "Ports.facts", ports);
+  save(work / "Qualification.facts", qualification);
+  run({source / ".deps/bin/souffle", "-F", work, "-D", work, fixtures / "binding_projection_rules.dl"});
+  const auto exact = read_relation(work / "Qualified.csv");
+  check(exact == expected, "Soufflé binding identity differs from SQLite");
+  const auto legacy = read_relation(work / "ComponentJoin.csv");
+  check(legacy == compatible, "Legacy join control differs from component-keyed expectation");
+  Lines false_routes;
+  std::set_difference(legacy.begin(), legacy.end(), correct_ports.begin(), correct_ports.end(),
+                      std::inserter(false_routes, false_routes.end()));
+  return object({{"qualified", array(exact)}, {"legacy_false_routes", array(false_routes)}});
+}
+
+void refuse(const std::function<void()> &attempt, const std::string &diagnostic) {
+  try {
+    attempt();
+  } catch (const std::exception &error) {
+    check(error.what() == diagnostic, "Unexpected projection control failure: " + std::string(error.what()));
+    return;
+  }
+  check(false, "Projection accepted a swapped binding contract");
+}
+} // namespace
+
+int main(int argc, char **argv) try {
+  check(argc == 4, "Usage: v5-binding-projection-trial CORPUS_MOUNT FIXTURE NEW_DIRECTORY");
+  const auto corpus = fs::canonical(argv[1]) / "unllm", work = fs::absolute(argv[3]).lexically_normal();
+  check(fs::canonical(work.parent_path()) == corpus / "experiments" && fs::create_directory(work),
+        "Use a fresh projection directory on the corpus volume");
+  const auto input = read_file(argv[2], 65536);
+  const auto fixture = Json::parse(input), tools = fixture["tools"];
+  check(fixture["schema"].text() == "unllm.binding-projection-cases/1" &&
+            pin(UNLLM_V5_INDEXER) == required_text(tools, "tantivy_index") &&
+            UNLLM_V5_SEARCH_SHA256 == required_text(tools, "tantivy_search") &&
+            pin(source / ".deps/bin/souffle") == required_text(tools, "souffle_launcher") &&
+            pin(source / ".deps/native/usr/bin/souffle") == required_text(tools, "souffle"), "Projection tools differ from the fixture");
+  const auto prior = fs::canonical(corpus / required_text(fixture, "admission_run"));
+  check(prior.parent_path() == corpus / "experiments", "Admission receipt is outside the corpus archive");
+  const auto proof_pin = required_text(fixture, "admission_receipt_sha256");
+  const auto proof = pinned_json(prior / "receipt.json", proof_pin);
+  check(proof["schema"].text() == "unllm.private-binding-admission/1" &&
+            proof["projection_sha256"].text() == fixture["inputs"]["both"].text(), "Unbound admission proof");
+  const auto admission = Json::parse(read_file(fixtures / "binding_admission_cases.json"));
+  const auto catalog = corpus / required_text(admission["catalog"], "path");
+  const auto reader_stage = corpus / required_text(admission["reader_stage"], "path");
+  const auto parent = pinned_json(catalog / "manifest.json", required_text(proof, "parent_sha256")),
+             detached = pinned_json(reader_stage / "manifest.json", required_text(proof, "reader_stage_sha256"));
+  const auto reader = pinned_json(reader_stage / "contract.json", required_text(detached["files"], "contract.json"));
+  const auto contracts = pinned_json(catalog / "contracts.json", required_text(parent["files"], "contracts.json"));
+  Json sorter;
+  for (const auto &contract : contracts.items())
+    if (contract["provider_id"].text() == "x09" && contract["capability_id"].text() == "sort_lines")
+      sorter = contract;
+  check(record_hash(reader) == proof["reader"]["contract_sha256"].text() &&
+            record_hash(sorter) == proof["sorter"]["contract_sha256"].text(), "Search text came from a different contract");
+  const auto descriptions = object({{"read_lines", reader["description"]}, {"sort_lines", sorter["description"]}});
+  const std::string shard_name = "packs/brickcontracts/shard-000.sqlite";
+  const auto template_db = catalog / shard_name;
+  check(pin(template_db) == required_text(parent["files"], shard_name), "Search shard template pin changed");
+  const auto reader_id = identity(proof["reader"]), sorter_id = identity(proof["sorter"]);
+  const Rows expected{reader_id, sorter_id};
+  const auto queries = fixture["queries"];
+  check(queries.is_object() && queries.size() == 4, "Wrong frozen search-query set");
+
+  auto arms = Json::object();
+  for (const auto &[name, file, want] : {std::tuple{"both", "bindings.sqlite", expected},
+           {"without_reader", "without-read_lines.sqlite", Rows{sorter_id}},
+           {"without_sorter", "without-sort_lines.sqlite", Rows{reader_id}}}) {
+    const auto db_pin = required_text(fixture["inputs"], name);
+    const auto rows = read_sqlite(prior / file, db_pin, want);
+    const auto dir = work / name;
+    check(fs::create_directory(dir), "Cannot create arm output");
+    const auto pack = dir / "pack";
+    make_pack(pack, template_db, rows, descriptions, {});
+    const auto shard_pin = pin(pack / "shard-000.sqlite");
+    build_index(pack);
+    const auto lexical = search_bindings(pack, shard_pin, rows, queries);
+    const auto logic = deduce(dir / "logic", rows, {});
+    check(logic["legacy_false_routes"].size() == (rows.size() == 2 ? 2 : 0),
+          "Same-component join did not expose the expected false port pairings");
+    arms.set(name, object({{"sqlite_sha256", Json::string(db_pin)}, {"lexical_shard_sha256", Json::string(shard_pin)},
+                          {"tantivy", lexical}, {"souffle", logic}}));
+  }
+
+  const auto wrong = work / "swapped";
+  check(fs::create_directory(wrong), "Cannot create control output");
+  const auto wrong_contract = required_text(sorter_id, "contract_sha256");
+  make_pack(wrong / "pack", template_db, expected, descriptions, wrong_contract);
+  const auto wrong_shard = pin(wrong / "pack/shard-000.sqlite");
+  check(wrong_shard != arms["both"]["lexical_shard_sha256"].text(), "Search mutation did not change shard bytes");
+  build_index(wrong / "pack");
+  refuse([&] { (void)search_bindings(wrong / "pack", wrong_shard, expected, queries); },
+         "Tantivy result identity differs from SQLite");
+  refuse([&] { (void)deduce(wrong / "logic", expected, wrong_contract); },
+         "Soufflé binding identity differs from SQLite");
+  const auto active_pin = pin(corpus / "boilerplate/active/SHA256SUMS");
+  check(active_pin == proof["active_sha256"].text(), "Production catalog differs from the admission baseline");
+  const auto result = object({{"schema", Json::string("unllm.private-binding-projection/1")},
+                              {"fixture_sha256", Json::string(sha256(input))},
+                              {"admission_sha256", Json::string(proof_pin)},
+                              {"rules_sha256", Json::string(pin(fixtures / "binding_projection_rules.dl"))},
+                              {"arms", arms}, {"swap_refused_by_tantivy_consumer", Json::boolean(true)},
+                              {"swap_refused_by_souffle_consumer", Json::boolean(true)},
+                              {"swapped_shard_sha256", Json::string(wrong_shard)},
+                              {"active_sha256", Json::string(active_pin)},
+                              {"production_activation", Json::boolean(false)}});
+  save(work / "receipt.json", canonical(result) + "\n");
+  flush_job_path(work / "receipt.json");
+  flush_job_path(work, true);
+  std::cout << "Both bindings round-tripped through SQLite, Tantivy and Soufflé\n";
+  return 0;
+} catch (const std::exception &error) {
+  std::cerr << error.what() << '\n';
+  return 1;
+}

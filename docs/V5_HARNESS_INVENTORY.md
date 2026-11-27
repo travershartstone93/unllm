@@ -426,4 +426,18 @@ Both exact rows reached the ordinary planner, which emitted `read_lines → sort
 
 Two runs matched the projection pin, source and executable digests, and receipt bytes. All 15 targeted CTests passed. The production catalog kept its pin. The binding-level admission is currently demonstrated in private SQLite. [Pinned admission evidence](evidence/v5-harness/t8-x09-binding-admission.json)
 
-Next, project the two exact bindings into Tantivy and Soufflé and verify that both readers preserve their separate contract identities.
+### T8 binding identities across SQLite, Tantivy and Soufflé
+
+The trial uses the previous admission receipt and the two selectively reduced SQLite copies. It indexes the two pinned contract descriptions with the existing Tantivy reference tools. The search reader verifies the returned document and passage against the shard, then checks the logical binding, raw binding and contract digests. Soufflé joins the binding, ports and qualification on the logical binding key.
+
+```sh
+cmake --build build --target v5-binding-projection-trial
+build/native/v5-binding-projection-trial "$CORPUS_MOUNT" \
+  experiments/boilerplate/stress/v5/binding_projection_cases.json "$NEW_RUN_DIRECTORY"
+```
+
+The trial deliberately assigned different passage and document IDs. This exposed a shared checker that read passage IDs as document IDs. The checker now uses the API that returns both and verifies their association. Tantivy returned the reader for “separated”, the sorter for “bytewise” and both for “strings”. The exact Soufflé join returned the same two identities. The component-keyed control also generated two false routes, `read_lines` receiving an existing string sequence and `sort_lines` receiving a file path.
+
+Removing either SQLite row removed only that binding from both readers. Rebuilding the lexical shard and recomputing the Soufflé output with the sorter's contract assigned to the reader caused both consumers to reject the result. Both verified receipts matched byte for byte. The earlier admission, queue recovery, batch and clean/incremental projection observations reproduced. All 15 targeted CTests passed. These are private projections of two bindings and the production catalog kept its pin. [Pinned projection evidence](evidence/v5-harness/t8-x09-projection-parity.json)
+
+Next, add the separately qualified `write_lines` binding to the same private view and verify the complete three-binding program with exact removals.

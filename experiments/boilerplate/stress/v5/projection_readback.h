@@ -7,7 +7,8 @@
 extern "C" {
 void *us_open(const char *);
 uint32_t us_schema(const void *);
-int32_t us_search(const void *, const char *, const char *, uint32_t, uint32_t *, int64_t *, float *);
+int32_t us_search2(const void *, const char *, const char *, const uint32_t *, const int64_t *,
+                   uint32_t, uint32_t, uint32_t *, int64_t *, int64_t *, float *);
 void us_close(void *);
 }
 
@@ -20,12 +21,14 @@ inline Json check_tantivy(const fs::path &pack, const std::string &shard_sha, co
   auto hits = Json::object();
   for (const auto &[query, want] : expected.members()) {
     uint32_t shard = 0;
-    int64_t id = 0;
+    int64_t passage = 0, document = 0;
     float score = 0;
-    check(us_search(search.get(), query.c_str(), nullptr, 1, &shard, &id, &score) == 1 && shard == 0,
+    check(us_search2(search.get(), query.c_str(), nullptr, nullptr, nullptr, 0, 1,
+                     &shard, &passage, &document, &score) == 1 && shard == 0,
           "Tantivy query did not return a title: " + query);
-    auto doc = prepare(docs.get(), "SELECT title FROM docs WHERE doc_id=?");
-    check(sqlite3_bind_int64(doc.get(), 1, id) == SQLITE_OK && sqlite3_step(doc.get()) == SQLITE_ROW,
+    auto doc = prepare(docs.get(), "SELECT d.title FROM docs d JOIN passages p USING(doc_id) WHERE d.doc_id=? AND p.pid=?");
+    check(sqlite3_bind_int64(doc.get(), 1, document) == SQLITE_OK &&
+              sqlite3_bind_int64(doc.get(), 2, passage) == SQLITE_OK && sqlite3_step(doc.get()) == SQLITE_ROW,
           "Missing Tantivy result document: " + query);
     const auto text = reinterpret_cast<const char *>(sqlite3_column_text(doc.get(), 0));
     check(text && want.text() == text && sqlite3_step(doc.get()) == SQLITE_DONE, "Tantivy title mismatch: " + query);

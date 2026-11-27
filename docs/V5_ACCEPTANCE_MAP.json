@@ -155,6 +155,14 @@
       "sha256": "af7d5b6315f42aecc656a559d7700f8b53b3566bc7402ed9490e504f2c5efcaa"
     },
     {
+      "id": "t8-x09-projection-parity",
+      "kind": "development",
+      "path": "docs/evidence/v5-harness/t8-x09-projection-parity.json",
+      "store": "repo",
+      "check": "Private SQLite, Tantivy and Soufflé identity agreement and cross-binding controls",
+      "sha256": "3befd97ba69634ce4cd00ea49a4b8c89b1d8a8ed899d6da96297e905d396cb20"
+    },
+    {
       "id": "planning",
       "kind": "development",
       "path": "docs/evidence/v5-h2/fixed-sequences.json",
@@ -567,10 +575,11 @@
             "t8-recovery",
             "t8-projection",
             "t8-batch",
-            "t8-x09-binding-admission"
+            "t8-x09-binding-admission",
+            "t8-x09-projection-parity"
           ],
-          "assessment": "T8 verified recovery and incremental projection parity on scoped stages. Private binding-keyed SQLite admitted two qualified callables on x09 and supplied both to ordinary assembly. Detached qualifications retain their recorded restrictions.",
-          "next": "Verify the same exact x09 identities in Tantivy and Soufflé. Continue retained and archival enrichment before reviewing the complete candidate."
+          "assessment": "T8 verified recovery and incremental projection parity on scoped stages. SQLite, Tantivy and Soufflé agreed on two qualified x09 identities. A component-keyed join produced two false port pairings in the control.",
+          "next": "Add the qualified x09 writer to the private binding view and verify a complete three-binding program. Continue retained and archival enrichment before candidate review."
         },
         {
           "id": "H1b.activation",
@@ -584,7 +593,7 @@
             "t8-b63-catalog-replay"
           ],
           "assessment": "The private trials preserved H010 and in-flight checksum assembly through rollback. Seven B63 cases matched across the two generations. The candidate remains isolated.",
-          "next": "Verify binding-level parity across all projections, then complete enrichment and protected checks for an eligible production candidate."
+          "next": "Extend the private binding-level projection past two bindings, then complete enrichment and protected checks for an eligible production candidate."
         }
       ]
     },

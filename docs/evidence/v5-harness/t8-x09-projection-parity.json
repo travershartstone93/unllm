@@ -1,0 +1,173 @@
+{
+  "artifact_directory_relative_to_corpus": "experiments/v5-binding-projection-evidence-dw1ufU2n",
+  "evidence_manifest_sha256": "d418fdb2092c08523e06c04aa036f4b632a8ea90c9913a663ea92c4915d13131",
+  "lexical_document_and_passage_ids": [
+    {
+      "doc_id": 11,
+      "pid": 111,
+      "title": "read_lines"
+    },
+    {
+      "doc_id": 12,
+      "pid": 112,
+      "title": "sort_lines"
+    }
+  ],
+  "regressions": {
+    "admission_receipt_byte_identical": true,
+    "batch_projection_receipt_byte_identical": true,
+    "clean_and_incremental_observations_byte_identical": true,
+    "queue_recovery_receipt_byte_identical": true,
+    "targeted_ctest": {
+      "passed": 15,
+      "total": 15
+    }
+  },
+  "repeated_receipt_byte_identical": true,
+  "runner_sha256": "f6dbbae02acb09569bfcc577eeb174ae941d8dfedf8190ac3eb05a6323e01cda",
+  "scope": "Private x09 binding projection with pinned qualified descriptions, exact identity joins and one-binding removal controls.",
+  "trial": {
+    "active_sha256": "e4564e3079f0b32b3379a411b170ce9af61ec80ab7938b6a974e724abd538328",
+    "admission_sha256": "383df813a356d1ee10e43517e8435d022a65defbe1e34bb9516e065acf822e35",
+    "arms": {
+      "both": {
+        "lexical_shard_sha256": "57719c4accfccc6960121445fb16aa1f5344049bf0ec6649352ade43a13864c8",
+        "souffle": {
+          "legacy_false_routes": [
+            "read_lines\tstrings\tstrings",
+            "sort_lines\tin:text/plain\tstrings"
+          ],
+          "qualified": [
+            "46f10b77e23fbbc4cafb0bf0c85114ee38decfea08261da10d26c3ea5555ccd0\tx09\tread_lines\tin:text/plain\tstrings\tfd2c90ae69f814a660554800e1085d7b5981245266a688ebdd8b691eb0becf35\t071d27f24ae73ea6e0276576d46945719b1b0bbb2da00bb3c9feb95d115d4e0b",
+            "d92dfb6f4ac181472f4eadba7b3946937c016bd6100f86e3292ef7047517504d\tx09\tsort_lines\tstrings\tstrings\t2a58ba60791bd1c58c44066ec5ac05e1c8ea97075c61e31396dc7fe27f251984\tdaac60f18d7a3b194390e329ff699a7020cafccbc9f791ce2e3d47e607d512a9"
+          ]
+        },
+        "sqlite_sha256": "2b472ec0009c5642fe2e408bf687ef63af8bea207b6c3f2aaa66195746906240",
+        "tantivy": {
+          "bytewise": [
+            {
+              "binding_id": "sort_lines",
+              "binding_sha256": "2a58ba60791bd1c58c44066ec5ac05e1c8ea97075c61e31396dc7fe27f251984",
+              "component_id": "x09",
+              "contract_sha256": "daac60f18d7a3b194390e329ff699a7020cafccbc9f791ce2e3d47e607d512a9",
+              "from": "strings",
+              "logical_id": "d92dfb6f4ac181472f4eadba7b3946937c016bd6100f86e3292ef7047517504d",
+              "to": "strings"
+            }
+          ],
+          "separated": [
+            {
+              "binding_id": "read_lines",
+              "binding_sha256": "fd2c90ae69f814a660554800e1085d7b5981245266a688ebdd8b691eb0becf35",
+              "component_id": "x09",
+              "contract_sha256": "071d27f24ae73ea6e0276576d46945719b1b0bbb2da00bb3c9feb95d115d4e0b",
+              "from": "in:text/plain",
+              "logical_id": "46f10b77e23fbbc4cafb0bf0c85114ee38decfea08261da10d26c3ea5555ccd0",
+              "to": "strings"
+            }
+          ],
+          "strings": [
+            {
+              "binding_id": "read_lines",
+              "binding_sha256": "fd2c90ae69f814a660554800e1085d7b5981245266a688ebdd8b691eb0becf35",
+              "component_id": "x09",
+              "contract_sha256": "071d27f24ae73ea6e0276576d46945719b1b0bbb2da00bb3c9feb95d115d4e0b",
+              "from": "in:text/plain",
+              "logical_id": "46f10b77e23fbbc4cafb0bf0c85114ee38decfea08261da10d26c3ea5555ccd0",
+              "to": "strings"
+            },
+            {
+              "binding_id": "sort_lines",
+              "binding_sha256": "2a58ba60791bd1c58c44066ec5ac05e1c8ea97075c61e31396dc7fe27f251984",
+              "component_id": "x09",
+              "contract_sha256": "daac60f18d7a3b194390e329ff699a7020cafccbc9f791ce2e3d47e607d512a9",
+              "from": "strings",
+              "logical_id": "d92dfb6f4ac181472f4eadba7b3946937c016bd6100f86e3292ef7047517504d",
+              "to": "strings"
+            }
+          ],
+          "unmatchedword": []
+        }
+      },
+      "without_reader": {
+        "lexical_shard_sha256": "75c096a12045ce3c22b8b1269cea881c8d794ad25b30a2c266c8e73fb140d072",
+        "souffle": {
+          "legacy_false_routes": [],
+          "qualified": [
+            "d92dfb6f4ac181472f4eadba7b3946937c016bd6100f86e3292ef7047517504d\tx09\tsort_lines\tstrings\tstrings\t2a58ba60791bd1c58c44066ec5ac05e1c8ea97075c61e31396dc7fe27f251984\tdaac60f18d7a3b194390e329ff699a7020cafccbc9f791ce2e3d47e607d512a9"
+          ]
+        },
+        "sqlite_sha256": "3d0c103dfb07473a0bd8a815b554540ef17f66e0e02d70abdb148fde5e75632e",
+        "tantivy": {
+          "bytewise": [
+            {
+              "binding_id": "sort_lines",
+              "binding_sha256": "2a58ba60791bd1c58c44066ec5ac05e1c8ea97075c61e31396dc7fe27f251984",
+              "component_id": "x09",
+              "contract_sha256": "daac60f18d7a3b194390e329ff699a7020cafccbc9f791ce2e3d47e607d512a9",
+              "from": "strings",
+              "logical_id": "d92dfb6f4ac181472f4eadba7b3946937c016bd6100f86e3292ef7047517504d",
+              "to": "strings"
+            }
+          ],
+          "separated": [],
+          "strings": [
+            {
+              "binding_id": "sort_lines",
+              "binding_sha256": "2a58ba60791bd1c58c44066ec5ac05e1c8ea97075c61e31396dc7fe27f251984",
+              "component_id": "x09",
+              "contract_sha256": "daac60f18d7a3b194390e329ff699a7020cafccbc9f791ce2e3d47e607d512a9",
+              "from": "strings",
+              "logical_id": "d92dfb6f4ac181472f4eadba7b3946937c016bd6100f86e3292ef7047517504d",
+              "to": "strings"
+            }
+          ],
+          "unmatchedword": []
+        }
+      },
+      "without_sorter": {
+        "lexical_shard_sha256": "c0114176a6d7334b620426e45b6f46cef04dbbe2cb8f73b84060945e6e3d31ef",
+        "souffle": {
+          "legacy_false_routes": [],
+          "qualified": [
+            "46f10b77e23fbbc4cafb0bf0c85114ee38decfea08261da10d26c3ea5555ccd0\tx09\tread_lines\tin:text/plain\tstrings\tfd2c90ae69f814a660554800e1085d7b5981245266a688ebdd8b691eb0becf35\t071d27f24ae73ea6e0276576d46945719b1b0bbb2da00bb3c9feb95d115d4e0b"
+          ]
+        },
+        "sqlite_sha256": "91826f27477b24d875e2464299349c5f8a6aa3622d5c05ae18bb5f4874b71074",
+        "tantivy": {
+          "bytewise": [],
+          "separated": [
+            {
+              "binding_id": "read_lines",
+              "binding_sha256": "fd2c90ae69f814a660554800e1085d7b5981245266a688ebdd8b691eb0becf35",
+              "component_id": "x09",
+              "contract_sha256": "071d27f24ae73ea6e0276576d46945719b1b0bbb2da00bb3c9feb95d115d4e0b",
+              "from": "in:text/plain",
+              "logical_id": "46f10b77e23fbbc4cafb0bf0c85114ee38decfea08261da10d26c3ea5555ccd0",
+              "to": "strings"
+            }
+          ],
+          "strings": [
+            {
+              "binding_id": "read_lines",
+              "binding_sha256": "fd2c90ae69f814a660554800e1085d7b5981245266a688ebdd8b691eb0becf35",
+              "component_id": "x09",
+              "contract_sha256": "071d27f24ae73ea6e0276576d46945719b1b0bbb2da00bb3c9feb95d115d4e0b",
+              "from": "in:text/plain",
+              "logical_id": "46f10b77e23fbbc4cafb0bf0c85114ee38decfea08261da10d26c3ea5555ccd0",
+              "to": "strings"
+            }
+          ],
+          "unmatchedword": []
+        }
+      }
+    },
+    "fixture_sha256": "37243e82c61ad404cc1c60634e6e9727ae88934b380bf88df420fcaeb65cd7fc",
+    "production_activation": false,
+    "rules_sha256": "95886c1a10edd342c4a80cd48677f99d658a48f33bf419febf375bcaec550b29",
+    "schema": "unllm.private-binding-projection/1",
+    "swap_refused_by_souffle_consumer": true,
+    "swap_refused_by_tantivy_consumer": true,
+    "swapped_shard_sha256": "8463a76fa335609c2e2e08a6c1869bc185361ba74971e7281e4b479c9eadd26d"
+  }
+}

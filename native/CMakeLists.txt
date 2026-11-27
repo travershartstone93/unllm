@@ -680,6 +680,12 @@ if(EXISTS "${UNLLM_TANTIVY_REFERENCE_DIR}/libunllm_search.a")
   add_dependencies(v5-miner-recovery-check v5-measurement-transfer)
   add_dependencies(v5-harness-pilot v5-miner-recovery-check)
   if(EXISTS "${UNLLM_TANTIVY_REFERENCE_DIR}/unllm_index")
+    add_executable(v5-binding-projection-trial EXCLUDE_FROM_ALL "${V5_DIR}/binding_projection_trial.cpp")
+    target_compile_definitions(v5-binding-projection-trial PRIVATE QT_NO_KEYWORDS
+      UNLLM_V5_INDEXER="${UNLLM_TANTIVY_REFERENCE_DIR}/unllm_index"
+      UNLLM_V5_SEARCH_SHA256="${V5_RECOVERY_SEARCH_SHA256}")
+    target_link_libraries(v5-binding-projection-trial PRIVATE v5-transfer-support "${V5_RECOVERY_SEARCH}"
+      ${SQLITE_TARGET} Qt6::Core ${CMAKE_DL_LIBS} Threads::Threads m)
     include(CheckCXXSourceCompiles)
     include(CMakePushCheckState)
     cmake_push_check_state(RESET)
