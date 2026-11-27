@@ -1,7 +1,9 @@
 #include "harness_comparison.h"
 #include "harness_diagnostics.h"
 #include "harness_sandbox.h"
+#include <algorithm>
 #include <iostream>
+#include <map>
 #include <set>
 #include <sys/utsname.h>
 
@@ -217,6 +219,98 @@ Args prepare(const Test &test, const fs::path &bin, const fs::path &work,
   throw Unsupported("Unavailable runner");
 }
 
+std::string git_read(const Args &args) {
+  Args command{"/usr/bin/env", "-i", "PATH=/usr/bin", "LC_ALL=C", "/usr/bin/git", "-C", source};
+  command.insert(command.end(), args.begin(), args.end());
+  const auto result = Process(command, {}, 2 * 1024 * 1024).finish(after_ms(10000));
+  check(result.exit_code == 0, "Cannot read selection base or checkout changes: " + result.err);
+  return result.out;
+}
+
+std::set<fs::path> changed_paths(const std::string &base) {
+  std::set<fs::path> paths;
+  auto insert = [&](const std::string &output) {
+    for (std::size_t start = 0; start < output.size();) {
+      const auto end = output.find('\0', start);
+      check(end != output.npos && end > start, "Invalid Git change record");
+      paths.insert(source / output.substr(start, end - start));
+      start = end + 1;
+    }
+  };
+  insert(git_read({"diff", "--no-ext-diff", "--no-textconv", "--no-renames", "--ignore-submodules=none",
+                   "--name-only", "-z", base, "--"}));
+  insert(git_read({"ls-files", "--others", "--exclude-standard", "-z"}));
+  return paths;
+}
+
+Json select_changes(const std::string &base, const std::vector<Test> &tests,
+                    const fs::path &bin, const fs::path &package, std::set<std::string> &selected) {
+  check(base.size() == 40 && base.find_first_not_of("0123456789abcdef") == base.npos &&
+            git_read({"rev-parse", "--verify", base + "^{commit}"}) == base + "\n",
+        "Selection requires a full Git commit ID");
+  const auto registry_path = fixtures / "harness_registry.json";
+  const auto baseline = git_read({"show", base + ":" + registry_path.lexically_relative(source).string()});
+  const auto prior = registry(baseline);
+  const auto changed = changed_paths(base);
+  auto changes = Json::array(), unknown = Json::array();
+  // Every run scans the current source policy. Registry rows are compared separately below.
+  const std::set<fs::path> mapped{source / "AGENTS.md", registry_path, fixtures / "goal_citations.json",
+      fixtures / "harness_citation_failure.json", fixtures / "h3_configuration_cases.json",
+      fixtures / "monitor/goals.json", fixtures / "monitor/oracle.json"};
+  for (const auto &path : changed) {
+    const auto relative = Json::string(path.lexically_relative(source).string());
+    changes.push(relative);
+    if (!mapped.contains(path)) unknown.push(relative);
+  }
+
+  bool roster_changed = prior.size() != tests.size();
+  std::map<std::string, std::string> reasons;
+  for (const auto &test : tests) {
+    const auto before = std::find_if(prior.begin(), prior.end(), [&](const Test &row) { return row.id == test.id; });
+    if (before == prior.end() || before->runner != test.runner) roster_changed = true;
+    if (test.runner == Runner::language || test.spec["suite"].text() == "negative_control") {
+      reasons[test.id] = "always_run";
+    } else if (before == prior.end() || canonical(test.spec) != canonical(before->spec)) {
+      reasons[test.id] = "registry_entry_changed";
+    } else if ((test.runner == Runner::citations && changed.contains(citation_fixture(test.spec["inputs"]))) ||
+               (test.runner == Runner::prefix && changed.contains(fixtures / "h3_configuration_cases.json")) ||
+               (test.runner == Runner::history && (changed.contains(fixtures / "monitor/goals.json") ||
+                                                   changed.contains(fixtures / "monitor/oracle.json")))) {
+      reasons[test.id] = "direct_fixture_changed";
+    } else if (test.runner == Runner::citations || test.runner == Runner::prefix || test.runner == Runner::history) {
+      try {
+        auto inputs = Json::object();
+        const auto command = prepare(test, bin, {}, package, inputs);
+        check(fs::is_regular_file(command.front()), "Missing native runner");
+      } catch (const std::exception &) {
+        reasons[test.id] = "input_preflight_failed";
+      }
+    } else {
+      roster_changed = true;
+    }
+  }
+
+  const bool full = roster_changed || unknown.size() != 0;
+  auto cases = Json::object();
+  for (const auto &test : tests) {
+    if (full) reasons[test.id] = "full_suite_fallback";
+    const auto reason = reasons.find(test.id);
+    if (reason != reasons.end()) selected.insert(test.id);
+    cases.set(test.id, Json::string(reason == reasons.end() ? "not_selected" : reason->second));
+  }
+  check(!selected.empty(), "Change selection requires a registered smoke test");
+  auto report = Json::object();
+  report.set("scope", Json::string("development_checkout_changes"));
+  report.set("base_commit", Json::string(base));
+  report.set("base_registry_sha256", Json::string(sha256(baseline)));
+  report.set("changed_paths", changes);
+  report.set("unmapped_paths", unknown);
+  report.set("roster_changed", Json::boolean(roster_changed));
+  report.set("full_suite_fallback", Json::boolean(full));
+  report.set("cases", cases);
+  return report;
+}
+
 Json verify(const Test &test, const fs::path &work, const Json &inputs,
             const ProcessResult &process, Json &artifacts) {
   auto observed = Json::object();
@@ -383,27 +477,32 @@ int main(int argc, char **argv) try {
   if (argc >= 2 && std::string_view(argv[1]) == "compare")
     return compare_prerequisites(argc, argv, source);
   check(argc >= 5 && std::string_view(argv[1]) == "run" && argc <= 9 && argc % 2 == 1,
-        "Usage: unllm-harness run REGISTRY REGISTRY_SHA256 NEW_DIR [--package PACKAGE] [--test ID]");
+        "Usage: unllm-harness run REGISTRY REGISTRY_SHA256 NEW_DIR [--package PACKAGE] [--test ID | --changed-from COMMIT]");
   const auto registry_file = fs::canonical(argv[2]);
   const auto bytes = read_file(registry_file, 1024 * 1024);
   const auto registry_sha = sha256(bytes);
   check(registry_sha == argv[3], "Test registry digest mismatch");
   const auto tests = registry(bytes);
   fs::path package;
-  std::string id;
+  std::string id, base;
   for (int i = 5; i < argc; i += 2) {
     const std::string_view option = argv[i];
     if (option == "--package" && package.empty()) package = fs::weakly_canonical(argv[i + 1]);
     else if (option == "--test" && id.empty()) id = argv[i + 1];
+    else if (option == "--changed-from" && base.empty()) base = argv[i + 1];
     else throw Unsupported("Invalid test harness argument");
     check(argv[i + 1][0], "Empty test harness argument");
   }
+  check(id.empty() || base.empty(), "Choose one selection mode");
   if (!id.empty()) {
     bool found = false;
     for (const auto &test : tests) found |= test.id == id;
     check(found, "Unknown selected test: " + id);
   }
   const auto bin = fs::canonical("/proc/self/exe").parent_path();
+  std::set<std::string> selected;
+  Json selection;
+  if (!base.empty()) selection = select_changes(base, tests, bin, package, selected);
   const auto planned_work = fs::absolute(argv[4]).lexically_normal();
   const auto work = fs::canonical(planned_work.parent_path()) / planned_work.filename();
   check(fs::create_directory(work), "Use a fresh run directory");
@@ -421,10 +520,11 @@ int main(int argc, char **argv) try {
   receipt.set("registry_sha256", Json::string(registry_sha));
   receipt.set("harness_sha256", Json::string(file_sha(bin / "unllm-harness")));
   receipt.set("environment", environment);
+  if (!selection.null()) receipt.set("selection", selection);
   unsigned failed = 0, passed = 0;
   bool infra = false;
   for (const auto &test : tests) {
-    if (!id.empty() && test.id != id) continue;
+    if ((!id.empty() && test.id != id) || (!base.empty() && !selected.contains(test.id))) continue;
     const auto result = run_test(test, bin, work / test.id, package);
     const auto status = required_text(result, "status");
     if (status == test.spec["expected"].text()) ++passed;

@@ -54,6 +54,14 @@ int main(int argc, char **argv) try {
   check(wrong_pin.exit_code == 2 && !fs::exists(work / "untrusted"), "An unpinned registry ran");
   const auto overwrite = invocation(original, pin, work / "positive", citations);
   check(overwrite.exit_code == 2, "A successful receipt could be overwritten");
+  const auto symbolic_base = Process({harness, "run", original, pin, work / "moving-base",
+                                     "--changed-from", "HEAD"}).finish(after_ms(10000));
+  check(symbolic_base.exit_code == 2 && !fs::exists(work / "moving-base"),
+        "Change selection accepted a moving base");
+  const auto ambiguous = Process({harness, "run", original, pin, work / "ambiguous-selection",
+                                  "--test", citations, "--changed-from", std::string(40, '0')}).finish(after_ms(10000));
+  check(ambiguous.exit_code == 2 && !fs::exists(work / "ambiguous-selection"),
+        "Change selection combined incompatible modes");
 
   auto document = Json::parse(read_file(original));
   auto entry = document["tests"].at(0);
