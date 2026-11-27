@@ -46,15 +46,34 @@ void make_tree(const fs::path &root, const Json &fixture) {
     check(mkfifo(entry_path(tree, entry.text()).c_str(), 0600) == 0, "Cannot create directory probe FIFO");
 }
 
-Json cases_for(const fs::path &program, const fs::path &work, const Json &cases, const std::string &effect) {
+void prepare_input(const fs::path &root, const fs::path &corpus, const Json &fixture) {
+  const auto kind = required_text(fixture, "root");
+  if (kind != "archive" && kind != "malformed-archive") {
+    make_tree(root, fixture);
+    return;
+  }
+  const auto ref = fixture["archive"];
+  const auto archive = fs::canonical(corpus / required_text(ref, "path"));
+  const auto relative = archive.lexically_relative(corpus / "experiments");
+  check(!relative.empty() && *relative.begin() != ".." && fs::is_regular_file(archive),
+        "Archive fixture is outside the experiment volume");
+  const auto data = read_file(archive, 2 * 1024 * 1024);
+  check(sha256(data) == required_text(ref, "sha256"), "Archive fixture digest mismatch");
+  check(fs::create_directory(root), "Use a fresh archive fixture directory");
+  save(root / "input", data);
+}
+
+Json cases_for(const fs::path &program, const fs::path &work, const fs::path &corpus,
+               const Json &cases, const std::string &effect) {
   check(cases.is_array() && cases.size() > 0 && cases.size() <= 16, "Invalid directory fixture count");
   auto observations = Json::array();
   for (std::size_t i = 0; i < cases.size(); ++i) {
     const auto fixture = cases.at(i);
     const auto dir = work / std::to_string(i);
     fs::create_directories(dir / "out");
-    make_tree(dir / "tree", fixture);
-    const bool missing = fixture["root"].text() == "missing" || fixture["root"].text() == "file";
+    prepare_input(dir / "tree", corpus, fixture);
+    const auto kind = fixture["root"].text();
+    const bool refused = kind == "missing" || kind == "file" || kind == "malformed-archive";
     const auto destination = required_text(fixture, "destination");
     check(destination == "existing" || destination == "absent", "Unknown destination state");
     const bool existing = destination == "existing";
@@ -67,16 +86,16 @@ Json cases_for(const fs::path &program, const fs::path &work, const Json &cases,
                             "/program", "/tree/input", "/out/result"});
     const auto result = Process(args).finish(after_ms(10000));
     const auto name = required_text(fixture, "id");
-    check(result.exit_code == (missing ? 1 : 0), "Wrong directory probe exit: " + effect + "/" + name + ": " + result.err);
+    check(result.exit_code == (refused ? 1 : 0), "Wrong listing probe exit: " + effect + "/" + name + ": " + result.err);
     auto observation = object({{"case", Json::string(name)}, {"exit_code", Json::number(result.exit_code)}});
-    if (missing) {
+    if (refused) {
       check(existing ? read_file(output) == sentinel : !fs::exists(output), "Failed input modified the destination: " + name);
       observation.set("destination_preserved", Json::boolean(true));
     } else {
       const auto bytes = read_file(output, 65536);
       const auto expected = fixture["expected"][effect];
       check(expected.is_array() && canonical(Json::parse(bytes)) == canonical(expected),
-            "Directory result differs from the frozen oracle: " + effect + "/" + name);
+            "Listing result differs from the frozen oracle: " + effect + "/" + name);
       observation.set("output_sha256", Json::string(sha256(bytes)));
     }
     observations.push(observation);
@@ -84,32 +103,33 @@ Json cases_for(const fs::path &program, const fs::path &work, const Json &cases,
   return observations;
 }
 
-Json evaluate(const fs::path &bundle, const fs::path &bin, const fs::path &dir,
-              const std::string &effect, const Json &pool, bool available,
+Json evaluate(const fs::path &bundle, const fs::path &bin, const fs::path &dir, const fs::path &corpus,
+              const Json &row, const Json &pool, bool available,
               const Json &public_cases, const Json &private_cases) {
   check(fs::create_directories(dir), "Use a fresh planner output directory");
-  const auto goal = object({{"outcome", Json::string(effect)}, {"parameters", Json::object()}, {"uncovered", Json::array()}});
-  const auto result = emit_requirements(bundle, bin, dir, "inode/directory", "application/json", goal,
+  const auto effect = required_text(row, "effect"), port = required_text(row, "from");
+  const auto goal = object({{"outcome", row["effect"]}, {"parameters", Json::object()}, {"uncovered", Json::array()}});
+  const auto result = emit_requirements(bundle, bin, dir, port.substr(3), "application/json", goal,
                                         pool, {}, {}, false, false);
   const auto plans = result["providers"];
   if (!available) {
     const auto gap = required_text(result["gaps"], "r");
-    check(plans.is_array() && plans.size() == 0 && gap.find(effect) != gap.npos, "Unexpected qualified directory build");
+    check(plans.is_array() && plans.size() == 0 && gap.find(effect) != gap.npos, "Unexpected qualified listing build");
     return object({{"status", Json::string("no_chain")}, {"diagnostic", Json::string(gap)}});
   }
-  check(plans.is_array() && plans.size() == 1 && plans.at(0)["status"].text() == "complete", "Directory planner did not complete: " + effect);
+  check(plans.is_array() && plans.size() == 1 && plans.at(0)["status"].text() == "complete", "Listing planner did not complete: " + effect);
   const auto plan = plans.at(0), steps = plan["plan"]["steps"];
-  check(steps.size() == 2 && steps.at(0)["provider"].text() == effect &&
-            steps.at(0)["from"].text() == "in:inode/directory" && steps.at(0)["to"].text() == "strings" &&
+  check(steps.size() == 2 && steps.at(0)["provider"].text() == row["id"].text() &&
+            steps.at(0)["from"].text() == port && steps.at(0)["to"].text() == "strings" &&
             steps.at(1)["provider"].text() == "write_texts" && plan["typed_gaps"].size() == 0,
-        "Wrong directory binding or destination in the plan: " + effect);
+        "Wrong listing binding or destination in the plan: " + effect);
   compile(bundle, dir, plan);
   const auto program = dir / "program";
   auto receipt = object({{"status", Json::string("built")}, {"steps", steps},
                          {"program_sha256", Json::string(file_pin(program))},
                          {"source_sha256", Json::string(file_pin(dir / "component.hpp"))},
-                         {"public_cases", cases_for(program, dir / "public", public_cases, effect)}});
-  if (!private_cases.null()) receipt.set("private_cases", cases_for(program, dir / "private", private_cases, effect));
+                         {"public_cases", cases_for(program, dir / "public", corpus, public_cases, effect)}});
+  if (!private_cases.null()) receipt.set("private_cases", cases_for(program, dir / "private", corpus, private_cases, effect));
   return receipt;
 }
 } // namespace
@@ -120,7 +140,8 @@ int main(int argc, char **argv) try {
   check(fs::canonical(work.parent_path()) == corpus / "experiments" && fs::create_directory(work),
         "Use a fresh directory on the corpus volume");
   const auto fixture = Json::parse(read_file(argv[2], 65536));
-  check(fixture["schema"].text() == "unllm.directory-listing-cases/1", "Wrong directory fixture schema");
+  const bool archive_trial = fixture["schema"].text() == "unllm.archive-listing-cases/1";
+  check(archive_trial || fixture["schema"].text() == "unllm.directory-listing-cases/1", "Wrong listing fixture schema");
   const auto parent = open_package(corpus, fixture["catalog"]);
   const auto parent_pin = required_text(fixture["catalog"], "sha256");
   verify_bundle(parent.root, parent_pin);
@@ -137,14 +158,16 @@ int main(int argc, char **argv) try {
   for (const auto &entry : fixture["goals"].items()) {
     const auto id = entry.text();
     const auto row = exact_row(rows, "id", id);
+    const auto port = row["from"].text();
+    const bool supported = archive_trial ? port == "in:application/zip" || port == "in:application/x-tar"
+                                         : port == "in:inode/directory" && row["effect"].text() == id;
     check(id.find_first_not_of("abcdefghijklmnopqrstuvwxyz_") == id.npos &&
-              goals.insert(id).second && row["effect"].text() == id &&
-              row["from"].text() == "in:inode/directory" && row["to"].text() == "strings" &&
+              goals.insert(id).second && supported && row["effect"].is_string() && row["to"].text() == "strings" &&
               row["args"].is_array() && row["args"].size() == 0,
-          "Invalid directory listing goal: " + id);
+          "Invalid listing goal: " + id);
     raw.push(row);
   }
-  check(!goals.empty() && goals.size() <= 8, "Invalid directory goal count");
+  check(!goals.empty() && goals.size() <= 8, "Invalid listing goal count");
   for (const auto &ref : fixture["qualifications"].items()) {
     const auto id = required_text(ref, "binding");
     check(goals.contains(id) && admitted.insert(id).second, "Invalid or duplicate directory qualification: " + id);
@@ -159,25 +182,26 @@ int main(int argc, char **argv) try {
   std::vector<fs::path> releases;
   for (const auto &id : goals) {
     const auto raw_dir = work / "raw" / id, qualified_dir = work / "qualified" / id;
-    const auto raw_result = evaluate(bundle, bin, raw_dir, id, raw, true, public_cases, private_cases);
+    const auto row = exact_row(rows, "id", id);
+    const auto raw_result = evaluate(bundle, bin, raw_dir, corpus, row, raw, true, public_cases, private_cases);
     releases.push_back(raw_dir / "program");
-    const auto qualified_result = evaluate(bundle, bin, qualified_dir, id, qualified, admitted.contains(id), public_cases, private_cases);
+    const auto qualified_result = evaluate(bundle, bin, qualified_dir, corpus, row, qualified, admitted.contains(id), public_cases, private_cases);
     if (admitted.contains(id)) {
       releases.push_back(qualified_dir / "program");
-      check(canonical(qualified_result) == canonical(raw_result), "Qualification changed the directory program or its outputs: " + id);
+      check(canonical(qualified_result) == canonical(raw_result), "Qualification changed the listing program or its outputs: " + id);
     }
     results.set(id, object({{"raw", raw_result}, {"qualified", qualified_result}}));
   }
   check(file_pin(active) == active_pin, "Active generation changed during the directory control");
-  const auto receipt = object({{"schema", Json::string("unllm.directory-listing-trial/1")},
+  const auto receipt = object({{"schema", Json::string(archive_trial ? "unllm.archive-listing-trial/1" : "unllm.directory-listing-trial/1")},
                                {"fixture_sha256", Json::string(file_pin(argv[2]))}, {"parent_sha256", Json::string(parent_pin)},
                                {"held_fixture_sha256", argc == 5 ? Json::string(file_pin(argv[4])) : Json{}},
                                {"active_sha256", Json::string(active_pin)}, {"admitted", records}, {"results", results}});
   save(work / "receipt.json", canonical(receipt) + "\n");
   flush_job_path(work / "receipt.json");
   flush_job_path(work, true);
-  for (const auto &program : releases) check(fs::remove(program), "Cannot release disposable directory test program");
-  std::cout << "Directory listing plans and fixture outcomes verified\n";
+  for (const auto &program : releases) check(fs::remove(program), "Cannot release disposable listing test program");
+  std::cout << "Listing plans and fixture outcomes verified\n";
   return 0;
 } catch (const std::exception &error) {
   std::cerr << error.what() << '\n';

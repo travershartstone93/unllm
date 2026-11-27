@@ -635,3 +635,15 @@ build/native/v5-directory-listing-trial "$CORPUS_MOUNT" "$QUALIFIED_CASES" "$QUA
 ```
 
 The baseline produced all three target programs through raw emission and refused all three at qualified intake. The previously qualified recursive-file control still built. With the three sealed stages, qualified intake built all three targets and passed six checks per target, including three held cases. Qualified and raw executables and verdicts matched, and the repeated qualification receipt was byte-identical. Exact removals blocked each target and preserved nine sibling plans. A valid stage for the wrong sibling was refused before planning. All five targeted tests passed. [Matched receipts and pins](evidence/v5-harness/t8-directory-listing.json)
+
+### T8 matched ZIP and TAR listing baseline
+
+The listing evaluator also accepts pinned archives as read-only inputs. The frozen goal matrix has two observable outcomes across exact ZIP and TAR ports. The public fixtures contain duplicate regular members, a directory and a symlink in both formats. GNU tar and Info-ZIP record the independent stored-name witnesses. The evaluator keeps four additional archive and failure cases out of the planner input.
+
+```sh
+cmake --build build --target v5-directory-listing-trial
+build/native/v5-directory-listing-trial "$CORPUS_MOUNT" \
+  experiments/boilerplate/stress/v5/archive_listing_cases.json "$RUN"
+```
+
+Raw emission built all four typed routes and passed 40 checks. Qualified intake built the two previously sealed ZIP routes and passed 20 checks. Both TAR goals returned no complete qualified plan. Regular-member listings kept order and duplicates and omitted the directory and symlink. All-entry listings included both. The programs accepted both tested formats on either port because the callable auto-detects the archive. The two pinned ZIPs with different stored separators both reported `a/b`; the tested TAR kept a literal backslash. The result covers pathname listing on libarchive 3.8.11. Strict container validation and payload integrity remain outside the evidence. The repeat and previous directory receipt matched byte for byte, and five targeted tests passed. [Frozen inputs and results](evidence/v5-harness/t8-archive-listing-baseline.json)

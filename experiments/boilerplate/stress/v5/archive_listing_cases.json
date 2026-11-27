@@ -1,0 +1,96 @@
+{
+  "schema": "unllm.archive-listing-cases/1",
+  "catalog": {
+    "path": "experiments/brick-miner/v5-queue-XXH5XMi9/stage/package",
+    "sha256": "d15aee96917ff440f58f76270e3ca48575268dcfcf2bce951805c865aae3af63"
+  },
+  "goals": ["archive_members", "archive_members_zip", "archive_files", "archive_files_zip"],
+  "qualifications": [
+    {
+      "binding": "archive_members_zip",
+      "path": "experiments/brick-miner/v5-zip-members-XXmdTfq9/stage",
+      "sha256": "a019e8c57adaaf69093d3e2b555845ae7c7080508cf5ea37d50be4ccec4c29c7"
+    },
+    {
+      "binding": "archive_files_zip",
+      "path": "experiments/brick-miner/v5-zip-names-XXCwzNQt/stage",
+      "sha256": "5bd2536e11af2ea0b89c6948b0432f72da954abf4032a56e04441c44533aa6ac"
+    }
+  ],
+  "cases": [
+    {
+      "id": "mixed-zip",
+      "root": "archive",
+      "destination": "absent",
+      "archive": {
+        "path": "experiments/v5-archive-listing-eEhjo1nQ/fixtures/mixed.zip",
+        "sha256": "540f6f5b2ce7ccd966b914c90ecffb9430591b8367fe224b98da4cb2583ce707"
+      },
+      "expected": {
+        "archive_members": ["z-top", "Crate/", "pointer", "Crate/item", "z-top"],
+        "archive_files": ["z-top", "Crate/item", "z-top"]
+      }
+    },
+    {
+      "id": "mixed-tar",
+      "root": "archive",
+      "destination": "existing",
+      "archive": {
+        "path": "experiments/v5-archive-listing-eEhjo1nQ/fixtures/mixed.tar",
+        "sha256": "03ab0198f8f862857fedd756c33240486ce628097b04620aad6b53e41d8c68c6"
+      },
+      "expected": {
+        "archive_members": ["z-top", "Crate/", "pointer", "Crate/item", "z-top"],
+        "archive_files": ["z-top", "Crate/item", "z-top"]
+      }
+    },
+    {
+      "id": "zip-stored-backslash",
+      "root": "archive",
+      "destination": "absent",
+      "archive": {
+        "path": "experiments/v5-archive-listing-eEhjo1nQ/fixtures/zip-backslash",
+        "sha256": "2cafad584390bedbccdd6f95bb44cd2ba7901a75e94014564b4421e4231474cd"
+      },
+      "expected": {
+        "archive_members": ["x", ".hidden", "x", "a/b"],
+        "archive_files": ["x", ".hidden", "x", "a/b"]
+      }
+    },
+    {
+      "id": "zip-stored-slash",
+      "root": "archive",
+      "destination": "absent",
+      "archive": {
+        "path": "experiments/v5-archive-listing-eEhjo1nQ/fixtures/zip-slash",
+        "sha256": "da6866a457d190072ee0c41ab25bca59f7d4413597e1a7cb28e1fdcd5c0ebd60"
+      },
+      "expected": {
+        "archive_members": ["x", ".hidden", "x", "a/b"],
+        "archive_files": ["x", ".hidden", "x", "a/b"]
+      }
+    },
+    {
+      "id": "tar-stored-backslash",
+      "root": "archive",
+      "destination": "existing",
+      "archive": {
+        "path": "experiments/v5-archive-listing-eEhjo1nQ/fixtures/spelling.tar",
+        "sha256": "fef8ea05cb13506d63a98767d4971931ea416c65d1367a535e2a670823bf622f"
+      },
+      "expected": {
+        "archive_members": ["literal\\tag", "Crate/item"],
+        "archive_files": ["literal\\tag", "Crate/item"]
+      }
+    },
+    {
+      "id": "malformed",
+      "root": "malformed-archive",
+      "destination": "existing",
+      "archive": {
+        "path": "experiments/v5-archive-listing-eEhjo1nQ/fixtures/malformed",
+        "sha256": "0bed61e1ce30b7c96b491ba90e9300f7268751b096532aeb056e008f458e43bb"
+      }
+    }
+  ]
+}

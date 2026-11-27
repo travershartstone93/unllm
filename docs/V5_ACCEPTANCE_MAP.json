@@ -259,6 +259,14 @@
       "sha256": "e6bec586ea5d8e8f745431e5c12d8c687ae0961ca7450d393f779901623d7e00"
     },
     {
+      "id": "t8-archive-listing-baseline",
+      "kind": "development",
+      "path": "docs/evidence/v5-harness/t8-archive-listing-baseline.json",
+      "store": "repo",
+      "check": "Matched ZIP and TAR listing baseline for exact ports, entry scope and stored path spelling",
+      "sha256": "35d83c986195afdbe4b6231f4248eab0c4357d858f7c01d953bf976a79af033f"
+    },
+    {
       "id": "planning",
       "kind": "development",
       "path": "docs/evidence/v5-h2/fixed-sequences.json",
@@ -684,10 +692,11 @@
             "t8-acquisition-worker-comparison",
             "t8-shared-evidence-refusal",
             "t8-normalization-qualified",
-            "t8-directory-listing"
+            "t8-directory-listing",
+            "t8-archive-listing-baseline"
           ],
-          "assessment": "The shared path batch delivers the lexical goals and the three directory listings on their fixed fixtures. Each targeted directory binding survives held verification and has an exact-removal control. Shared acquisition qualification preserves the held behavior, and rehashed altered observations are refused.",
-          "next": "Freeze matched ZIP and TAR archive-listing checks for regular-member and all-entry scopes, preserving the recorded path-spelling limits."
+          "assessment": "The shared path batch delivers the lexical goals and the three directory listings on their fixed fixtures. The matched archive baseline delivers both qualified ZIP listings and records both TAR qualification gaps along with the observed path-spelling limits. Shared acquisition qualification preserves the held behavior and refuses rehashed altered observations.",
+          "next": "Exercise exact removal of each ZIP row alongside the TAR controls. Replay the matched archive fixtures on the shared TAR qualifications when sealed."
         },
         {
           "id": "H1b.activation",
