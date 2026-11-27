@@ -104,4 +104,14 @@ build/native/unllm-harness compare experiments/boilerplate/stress/v5/harness_pre
   "$NEW_RUN_DIRECTORY" --package "$PINNED_STAGE_PACKAGE" --fixtures "$FROZEN_H2B_DIRECTORY"
 ```
 
-This replay covers the original six primary pairs and their archived file oracle. The original structural profiler and bounded path verifier remain separate archived evidence. Concrete probes and backward trials are separate work measures. The fixed execution order and shared host do not establish a wall-clock speedup. The first T3 slice writes each arm receipt atomically. Next, verify cancellation and resume from a completed arm with pinned inputs and transactional history.
+This replay covers the original six primary pairs and their archived file oracle. The original structural profiler and bounded path verifier remain separate archived evidence. Concrete probes and backward trials are separate work measures. The fixed execution order and shared host do not establish a wall-clock speedup.
+
+### T3 transactional comparison history
+
+The comparison now reserves each arm in a per-run SQLite journal, under the same single-writer lock used by the H3 build jobs. It syncs the arm receipt and its hashed artifacts before committing the result. The `--resume` form uses the same run directory and command inputs. It checks the original experiment, catalog and projection, planner rules, fixture bytes, recorded tools and declared module flags. It rechecks committed receipts and artifact bytes before reuse. An interrupted attempt keeps its original directory and receives a separate attempt number for the replay. Completed failed outcomes keep their original exit status on readback.
+
+The live SIGTERM control stopped the candidate after the first reference arm committed. It returned `4` and recorded one cancelled attempt. Resume reused that completed reference, issued one fresh attempt for the cancelled arm, and reproduced all 12 clean decisions and 80 file results. The full resumed journal contained 13 attempts. A separate one-pair SIGKILL control left the active lease in the journal. Resume marked it interrupted, kept the original reference receipt and completed at three attempts total. Both observed planner wrappers exited.
+
+A changed artifact, changed comparison budget, changed executable digest and second writer were refused. Removing the public receipt from the completed clean run let the harness rebuild it byte for byte from SQLite. The traced readback launched no planner and retained the original 12 attempt records. SQLite integrity checks passed for the clean, cancelled and hard-stop journals. All 11 targeted CTests and the protected H3 compiler-cancellation replay passed. [Pinned recovery evidence](evidence/v5-harness/t3-comparison-recovery.json)
+
+To resume, append `--resume` to the original comparison command with its original `RUN_DIR`. Each replayed arm runs under the configured per-arm budget. This slice covers the registered environment and the initialized comparison journal. Next, use the pinned input and artifact relationships to select affected protected tests and verify the selection against a full run.

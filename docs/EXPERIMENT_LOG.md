@@ -1273,6 +1273,10 @@ The harness joined the completed plan to the compiler's exit `1`, `app.cpp:26` a
 
 The C++ harness reproduced all 12 archived decisions in the six primary H2b pairs. Both arms delivered four verified programs and refused the same two cases. All 80 emitted-program file checks passed. Widening used 31 concrete probe batches and 190 backward trials, compared with 555 concrete probes for the full pool. The fixed shortlist caused four protected regressions. Two matching planner decisions could not pass the separate wrong-oracle control. [Comparison, controls and receipt pins](V5_HARNESS_INVENTORY.md#t3-matched-prerequisite-search)
 
+### V5 T3 transactional comparison history
+
+SIGTERM stopped a live second arm after the first committed. Resume reused the verified arm, preserved the cancelled attempt, and recovered the same 12 decisions and 80 file observations as a fresh run. The one-pair SIGKILL control preserved its interrupted reservation and retried it once. Changed artifacts, budget and executable digest, and a concurrent writer were rejected. A final receipt was reconstructed byte for byte without starting a planner. [Recovery and receipt pins](V5_HARNESS_INVENTORY.md#t3-transactional-comparison-history)
+
 ### V5 H5 P7 maintenance routing and old-catalog rerun
 
 The ordinary CLI found the public seeded source fault, searched the pinned 84-component view and emitted the same native compiler repair twice. The first diff passed the normal build, both protected CTests, six independent runtime probes and GPT review. The buildable faulty control failed three probes. The separate rerun of the original dashboard issue reached source inspection and lookup but could not construct a behavioral patch. Both the original and the rerun scored 0/1. The active catalog still has the old pin, so H6 has no promoted pair. [Evidence and replay](V5_RECONCILIATION.md#h5-p7-maintenance-routing-and-old-catalog-rerun)

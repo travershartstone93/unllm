@@ -650,7 +650,7 @@ add_executable(v5-monitor-trial EXCLUDE_FROM_ALL "${V5_DIR}/monitor_trial.cpp")
 target_compile_definitions(v5-monitor-trial PRIVATE UNLLM_SOURCE_DIR="${UNLLM_ROOT}")
 target_link_libraries(v5-monitor-trial PRIVATE v5-transfer-support)
 add_executable(unllm-harness "${V5_DIR}/test_harness.cpp" "${V5_DIR}/harness_diagnostics.cpp"
-  "${V5_DIR}/harness_comparison.cpp")
+  "${V5_DIR}/harness_comparison.cpp" "${V5_DIR}/comparison_history.cpp")
 target_link_libraries(unllm-harness PRIVATE v5-transfer-support)
 add_dependencies(unllm-harness v5-goal-citation-checks unllm-language-check)
 add_custom_target(v5-harness-pilot DEPENDS unllm-harness v5-assembly-trial v5-monitor-trial

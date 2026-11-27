@@ -156,7 +156,8 @@ std::string execute(const fs::path &program, const fs::path &dir,
 }
 std::string execute(const fs::path &program, const fs::path &dir,
                     const std::string &data, Deadline deadline,
-                    bool sanitized) {
+                    bool sanitized, bool (*cancelled)()) {
+  if (cancelled && cancelled()) throw ProcessCancelled("File verification cancelled");
   save(dir / "input", data);
   check(fs::create_directory(dir / "output"), "Use a fresh probe directory");
   Args args{"bwrap",   "--unshare-all", "--die-with-parent",
@@ -172,7 +173,7 @@ std::string execute(const fs::path &program, const fs::path &dir,
     args.insert(args.end(), {"--proc", "/proc",
                             "--setenv", "ASAN_OPTIONS", "detect_leaks=0"});
   args.insert(args.end(), {"/program", "/input", "/out/actual"});
-  const auto result = Process(args).finish(deadline);
+  const auto result = Process(args).finish(deadline, cancelled);
   check(!result.exit_code, args.front() + ": " + result.err);
   return read_file(dir / "output/actual");
 }

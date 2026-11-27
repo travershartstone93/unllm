@@ -32,5 +32,6 @@ void compile(
 std::string execute(const fs::path &program, const fs::path &case_dir,
                     const std::string &data);
 std::string execute(const fs::path &program, const fs::path &case_dir,
-                    const std::string &data, Deadline deadline, bool sanitized);
+                    const std::string &data, Deadline deadline, bool sanitized,
+                    bool (*cancelled)() = nullptr);
 } // namespace v5
