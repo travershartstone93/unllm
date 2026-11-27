@@ -1,7 +1,7 @@
-#include "binding_qualification.h"
 #include "job_files.h"
 #include "package_record.h"
 #include "projection_readback.h"
+#include "qualified_binding_view.h"
 #include <array>
 #include <functional>
 #include <iostream>
@@ -295,6 +295,90 @@ Json sqlite_effects(const fs::path &input, const std::string &db_pin, const Rows
   return array(resolved);
 }
 
+Json read_archive_stage(const fs::path &work, const binding_admission::Package &stage,
+                        const Rows &expected, const Rows &records,
+                        const Json &queries, const Lines &requests) {
+  using namespace v5::binding_admission;
+  check(stage.manifest["schema"].text() == "unllm.staged-acquisition/1", "Expected a regular archive catalog");
+  const auto spec = stage.manifest["interfaces"]["qualified_bindings"];
+  const std::string pack = "packs/qualified-bindings", facts = "binding-facts",
+                    rules = "binding-rules.dl";
+  check(spec["lexical_pack"].text() == pack && spec["facts"].text() == facts &&
+            spec["rules"].text() == rules,
+        "Unexpected exact binding projection paths");
+  const auto db_path = stage.root / "contracts.sqlite";
+  const auto db_pin = stage.pin("contracts.sqlite");
+  const auto rows = read_sqlite(db_path, db_pin, expected);
+  const auto raw = stage.json("bundle/providers/contracts.json")["providers"];
+  const PinnedDatabase db(db_path, db_pin);
+  const QualifiedBindingView view(stage);
+  for (const auto &record : records) {
+    const auto key = record["key"];
+    const auto selected = view.select(db.get(), raw, required_text(key, "binding_id"),
+                                      required_text(key, "from"), required_text(key, "to"),
+                                      {"postconditions", "invariants"});
+    check(!selected.null() && canonical(selected["record"]) == canonical(record),
+          "Live qualification differs from its detached control");
+  }
+  const auto index_dir = pack + "/tantivy/";
+  for (const auto &[file, digest] : stage.manifest["files"].members())
+    if (file.starts_with(index_dir))
+      check(pin(stage.root / file) == digest.text(), "Tantivy stage pin differs: " + file);
+  for (const auto &entry : fs::directory_iterator(stage.root / index_dir)) {
+    const auto file = entry.path().lexically_relative(stage.root).string();
+    check(fs::canonical(entry.path()) == entry.path() && stage.manifest["files"].contains(file),
+          "Unpinned Tantivy stage file: " + file);
+  }
+  const auto shard_pin = stage.pin(pack + "/shard-000.sqlite");
+  const PinnedDatabase shard(stage.root / pack / "shard-000.sqlite", shard_pin);
+  auto docs = prepare(shard.get(), "SELECT title,url FROM docs ORDER BY title");
+  for (const auto &row : rows)
+    check(sqlite3_step(docs.get()) == SQLITE_ROW && cell(docs.get(), 0) == row["binding_id"].text() &&
+              cell(docs.get(), 1) == target(row, row["contract_sha256"].text()),
+          "Qualified lexical catalog has the wrong document identities");
+  check(sqlite3_step(docs.get()) == SQLITE_DONE, "Qualified lexical catalog includes unexpected documents");
+  const auto meta = stage.json(index_dir + "meta.json");
+  check(meta["segments"].is_array(), "Missing qualified Tantivy segments");
+  std::int64_t count = 0;
+  for (const auto &segment : meta["segments"].items()) {
+    const auto total = segment["max_doc"].integer(-1);
+    const auto deleted = segment["deletes"]["num_deleted_docs"].integer(0);
+    check(deleted >= 0 && total >= deleted && total <= static_cast<std::int64_t>(rows.size()),
+          "Invalid qualified Tantivy document count");
+    count += total - deleted;
+  }
+  check(count == static_cast<std::int64_t>(rows.size()), "Qualified Tantivy catalog includes unexpected documents");
+  auto lexical = search_bindings(stage.root / pack, shard_pin, rows, queries);
+  const auto logic = work / "declared-logic";
+  check(fs::create_directory(logic), "Use a fresh declared rules directory");
+  const auto pinned_copy = [&](const std::string &from, const std::string &to) {
+    const auto bytes = read_file(stage.root / from, 65536);
+    check(sha256(bytes) == stage.pin(from), "Logic stage pin differs: " + from);
+    save(logic / to, bytes);
+  };
+  pinned_copy(rules, rules);
+  // The submitted rule file may use the previously verified shared definitions.
+  if (stage.manifest["files"].contains("binding_projection_rules.dl"))
+    pinned_copy("binding_projection_rules.dl", "binding_projection_rules.dl");
+  for (const auto *relation : {"Binding.facts", "Ports.facts", "Qualification.facts", "NamedEffect.facts"})
+    pinned_copy(facts + "/" + relation, relation);
+  std::string request_facts;
+  for (const auto &request : requests) request_facts += request + "\n";
+  save(logic / "EffectRequest.facts", request_facts);
+  run({source / ".deps/bin/souffle", "-F", logic, "-D", logic, logic / rules}, logic);
+  Lines identities;
+  for (const auto &row : expected)
+    identities.insert(line(row, {"logical_id", "component_id", "binding_id", "from", "to",
+                                 "binding_sha256", "contract_sha256"}));
+  check(read_relation(logic / "Qualified.csv") == identities,
+        "Published Soufflé bindings differ from exact SQLite bindings");
+  const auto exact = sqlite_effects(db_path, db_pin, expected);
+  const auto effects = array(read_relation(logic / "ResolvedEffect.csv"));
+  check(canonical(exact) == canonical(effects), "Published Soufflé effects differ from exact SQLite bindings");
+  return object({{"sqlite_resolved_effect", exact}, {"souffle_resolved_effect", effects},
+                 {"tantivy", lexical}});
+}
+
 Json archive_projection(const fs::path &corpus, const fs::path &work,
                         const Json &fixture, const Json &proof) {
   using namespace v5::binding_admission;
@@ -343,6 +427,16 @@ Json archive_projection(const fs::path &corpus, const fs::path &work,
   const auto requests = effect_requests(expected);
   const auto queries = fixture["queries"];
   check(requests.size() == 4 && queries.is_object() && queries.size() == 4, "Invalid archive query fixture");
+
+  if (fixture.contains("qualified_catalog")) {
+    const auto qualified = fixture["qualified_catalog"];
+    auto result = read_archive_stage(work, open_package(corpus, qualified), expected, records, queries, requests);
+    check(pin(active) == active_pin, "Production catalog changed during archive projection");
+    result.set("schema", Json::string("unllm.archive-catalog-projection/1"));
+    result.set("active_sha256", Json::string(active_pin));
+    result.set("catalog_sha256", qualified["sha256"]);
+    return result;
+  }
 
   const auto joined = work / "bindings.sqlite";
   {

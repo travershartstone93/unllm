@@ -527,7 +527,8 @@ target_compile_definitions(v5-transfer-support PUBLIC UNLLM_SOURCE_DIR="${UNLLM_
 target_link_libraries(v5-transfer-support PUBLIC unllm_native_core)
 
 add_executable(v5-contract-lookup EXCLUDE_FROM_ALL "${V5_DIR}/contract_lookup.cpp")
-target_link_libraries(v5-contract-lookup PRIVATE unllm_native_core ${SQLITE_TARGET} Qt6::Core)
+target_compile_definitions(v5-contract-lookup PRIVATE QT_NO_KEYWORDS)
+target_link_libraries(v5-contract-lookup PRIVATE v5-transfer-support ${SQLITE_TARGET} Qt6::Core)
 add_executable(v5-contract-transfer EXCLUDE_FROM_ALL "${V5_DIR}/contract_transfer.cpp")
 target_link_libraries(v5-contract-transfer PRIVATE v5-transfer-support)
 add_dependencies(v5-contract-transfer v5-contract-lookup brick-provider-plan unllm_logic_worker)

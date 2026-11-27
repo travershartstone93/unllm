@@ -1,6 +1,6 @@
-#include "binding_qualification.h"
 #include "harness_sandbox.h"
 #include "job_files.h"
+#include "qualified_binding_view.h"
 #include <iostream>
 #include <set>
 #include <sys/stat.h>
@@ -177,7 +177,8 @@ int main(int argc, char **argv) try {
   check(archive_trial || fixture["schema"].text() == "unllm.directory-listing-cases/1", "Wrong listing fixture schema");
   const auto qualification_source = fixture.contains("qualification_source")
       ? required_text(fixture, "qualification_source") : "detached";
-  const bool regular = qualification_source == "catalog";
+  const bool exact_catalog = qualification_source == "qualified_catalog";
+  const bool regular = qualification_source == "catalog" || exact_catalog;
   check((regular || qualification_source == "detached") &&
             (!regular || fixture["qualifications"].size() == 0), "Select one listing qualification source");
   const auto parent = open_package(corpus, fixture["catalog"]);
@@ -215,7 +216,20 @@ int main(int argc, char **argv) try {
     records.push(object({{"stage_sha256", ref["sha256"]}, {"record", record}}));
     qualified.push(row);
   }
-  if (regular) {
+  if (exact_catalog) {
+    check(parent.manifest["baseline_sha256"].text() == active_pin, "Catalog belongs to a different active baseline");
+    const QualifiedBindingView view(parent);
+    PinnedDatabase db(parent.root / "contracts.sqlite", parent.pin("contracts.sqlite"));
+    for (const auto &id : goals) {
+      const auto row = exact_row(rows, "id", id);
+      const auto selected = view.select(db.get(), rows, id, required_text(row, "from"),
+                                        "strings", {"postconditions", "invariants"});
+      if (selected.null()) continue;
+      records.push(object({{"stage_sha256", selected["manifest_sha256"]}, {"record", selected["record"]}}));
+      admitted.insert(id);
+      qualified.push(selected["raw"]);
+    }
+  } else if (regular) {
     check(parent.manifest["baseline_sha256"].text() == active_pin, "Catalog belongs to a different active baseline");
     const auto contracts = parent.json("contracts.json");
     for (const auto &id : goals) {

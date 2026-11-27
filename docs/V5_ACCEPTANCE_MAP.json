@@ -339,6 +339,14 @@
       "sha256": "df2a0ae79631fe1c6ff92cae77df396f0f717b3c795df65ea9fe142fada5ed3b"
     },
     {
+      "id": "t8-h1b-archive-catalog",
+      "kind": "development",
+      "path": "docs/evidence/v5-harness/t8-h1b-archive-catalog.json",
+      "store": "repo",
+      "check": "Four exact archive bindings with synchronized live projections, clean repeat, ordinary delivery and protected rollback",
+      "sha256": "6e558277c859cb6b14061f4b87ca83dbab3dcfb8932c728600b73425d241b578"
+    },
+    {
       "id": "planning",
       "kind": "development",
       "path": "docs/evidence/v5-h2/fixed-sequences.json",
@@ -741,9 +749,10 @@
             "t8-h1b-candidate-preflight",
             "t8-h1b-trim-successor",
             "t8-h1b-path-batch",
-            "t8-h1b-directory-batch"
+            "t8-h1b-directory-batch",
+            "t8-h1b-archive-catalog"
           ],
-          "assessment": "All 105 active binding revisions match the ledger. The cumulative directory candidate admits 19, records 58 as detached-only and excludes 28 pending qualification."
+          "assessment": "All 105 active binding revisions match the ledger. The isolated archive candidate exposes 19 through compatibility lookup and four through opt-in qualified lookup. Another 54 have detached-only evidence and 28 remain pending."
         },
         {
           "id": "H1b.enrichment",
@@ -778,10 +787,11 @@
             "t8-h1b-candidate-preflight",
             "t8-h1b-trim-successor",
             "t8-h1b-path-batch",
-            "t8-h1b-directory-batch"
+            "t8-h1b-directory-batch",
+            "t8-h1b-archive-catalog"
           ],
-          "assessment": "The cumulative candidate imports four retained directory readers with pinned lineage. Clean and incremental rebuilds agree, all four pass exact-port admission and frozen filesystem checks, and protected builds pass.",
-          "next": "Verify a versioned exact-binding catalog view for the ZIP and TAR sibling ports while preserving the existing component-keyed reader."
+          "assessment": "The opt-in archive catalog admits four original contracts across two archive capabilities. SQLite, Tantivy and Soufflé agree on exact binding and ports, the clean repeat matches the independently reconstructed view, and all 40 frozen ordinary checks pass. All 108 compatibility probes match the directory predecessor.",
+          "next": "Verify the registry-driven JSON and prerequisite batch through the same exact-binding view and reconcile both views against the full ledger."
         },
         {
           "id": "H1b.activation",
@@ -796,9 +806,10 @@
             "t8-h1b-candidate-preflight",
             "t8-h1b-trim-successor",
             "t8-h1b-path-batch",
-            "t8-h1b-directory-batch"
+            "t8-h1b-directory-batch",
+            "t8-h1b-archive-catalog"
           ],
-          "assessment": "The cumulative directory candidate preserved H010 and the in-flight checksum through private rollback. All seven B63 outcomes matched the legacy baseline. The full H1b migration and production review remain open.",
+          "assessment": "The opt-in archive candidate preserved H010 and the in-flight checksum through private rollback. All seven B63 outcomes matched the legacy baseline. The full H1b migration and production review remain open.",
           "next": "Complete the remaining enrichment and obtain reviewed approval for an exact eligible production generation."
         }
       ]

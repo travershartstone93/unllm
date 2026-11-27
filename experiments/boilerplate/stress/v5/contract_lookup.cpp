@@ -1,5 +1,6 @@
 // Consumer-side typed lookup experiment for the miner's existing staged format.
 #include "pinned_database.h"
+#include "qualified_binding_view.h"
 #include "unllm/symbolic/common.h"
 #include <algorithm>
 #include <iostream>
@@ -92,16 +93,20 @@ Json select(sqlite3 *db, const Json &bindings, const std::string &input,
 }
 } // namespace
 int main(int argc, char **argv) try {
-  require(argc >= 5 && argc <= 15,
+  require(argc >= 5 && argc <= 16,
           "Usage: v5-contract-lookup PACKAGE EXPECTED_MANIFEST_SHA256 "
-          "INPUT_PORT OUTPUT_PORT [--binding ID] [REQUIRED_OBSERVED_PROPERTY ...]");
+          "INPUT_PORT OUTPUT_PORT [--qualified] [--binding ID] [REQUIRED_OBSERVED_PROPERTY ...]");
   int first_property = 5;
+  const bool qualified = argc > 5 && std::string_view(argv[5]) == "--qualified";
+  if (qualified) ++first_property;
   std::string binding;
-  if (argc > 5 && std::string_view(argv[5]) == "--binding") {
-    require(argc >= 7 && argv[6][0] != '\0', "Exact lookup requires a binding identity");
-    binding = argv[6];
-    first_property = 7;
+  if (argc > first_property && std::string_view(argv[first_property]) == "--binding") {
+    require(argc > first_property + 1 && argv[first_property + 1][0] != '\0',
+            "Exact lookup requires a binding identity");
+    binding = argv[first_property + 1];
+    first_property += 2;
   }
+  require(!qualified || !binding.empty(), "Qualified lookup requires --binding ID");
   require(argc - first_property <= 8, "Property lookup budget exceeded");
   const fs::path package = fs::canonical(argv[1]);
   const auto manifest =
@@ -118,8 +123,16 @@ int main(int argc, char **argv) try {
   v5::PinnedDatabase db(package / "contracts.sqlite",
                         required_text(files, "contracts.sqlite"));
   std::set<std::string> needed(argv + first_property, argv + argc);
-  std::cout << select(db.get(), legacy, argv[3], argv[4], needed, binding).dump()
-            << '\n';
+  if (qualified) {
+    const v5::binding_admission::Package pinned{package, manifest};
+    const v5::binding_admission::QualifiedBindingView view(pinned);
+    const auto selection = view.select(db.get(), legacy["providers"], binding, argv[3], argv[4], needed);
+    auto hits = Json::array();
+    if (!selection.null()) hits.push(selection["raw"]);
+    std::cout << hits.dump() << '\n';
+  } else {
+    std::cout << select(db.get(), legacy, argv[3], argv[4], needed, binding).dump() << '\n';
+  }
   return 0;
 } catch (const std::exception &e) {
   std::cerr << e.what() << '\n';

@@ -1,0 +1,57 @@
+{
+  "scope": "Opt-in H1b archive listing. Exact ZIP and TAR ports identify construction bindings. Scope is libarchive-reported names, including the observed content autodetection and separator normalization.",
+  "artifact_manifest_relative_to_corpus": "experiments/v5-h1b-archive-catalog-AlcBS2pb/SHA256SUMS",
+  "artifact_manifest_sha256": "b2495f501628ded1e8aba73dfcf859ca42757614b9011accf1d0371c662dadad",
+  "active_manifest_sha256": "e4564e3079f0b32b3379a411b170ce9af61ec80ab7938b6a974e724abd538328",
+  "production_activation": false,
+  "bounded_candidate_ready_for_review": true,
+  "miner_checkpoint": "9ef5bec2fd28571228fe8d52c0cd2b9b42686480",
+  "candidate_manifest_relative_to_corpus": "experiments/brick-miner/v5-queue-XX3VuH1F/stage/package/manifest.json",
+  "candidate_manifest_sha256": "2d98998b2e43daa5bf3e7a34ded353d73b85f1f4426b17102a01d841740f5b88",
+  "candidate_file_pins_verified": 1492,
+  "compatibility_parent_sha256": "616209773211a95028ce6344e287efff1174704bc45a53826e43ab4d8afe9e88",
+  "miner_review_sha256": "a8201e04a8bf76fe5eb74433f11e89f2ba7d5d45ffdcdddd5ad34617e1923b39",
+  "membership": {
+    "legacy_bindings_checked": 108,
+    "active_legacy_bindings_accounted": 105,
+    "compatible_rows": 22,
+    "active_compatible_rows": 19,
+    "opt_in_archive_rows": 4,
+    "distinct_archive_capabilities": 2,
+    "detached_only_excluded": 54,
+    "pending_excluded": 28,
+    "lookup_receipt_sha256": "9a768c58fea945f7bf8a4696abcb82f3b3b025da2ec4ed71225b4ae014593d2f"
+  },
+  "parity": {
+    "clean_repeat_manifest_sha256": "7e1ef871fc9fcd5aaf6638b7beacf9bb782fa052650bfc566ec9971c9b3c64ed",
+    "same_compatibility_sql_schema_and_rows": true,
+    "exact_index_segments_equal_after_id_normalization": true,
+    "independent_incremental_reconstruction_matches_live_projection": true,
+    "miner_clean_restage_matches_live_projection": true,
+    "dedicated_interrupted_archive_rebuild_claimed": false,
+    "projection_receipt_sha256": "4cefa5ef82c7e4c2f8a781b694f40651b9df8aaaef3fdddf0220a3539cbcf123",
+    "repeat_projection_receipt_sha256": "728fadff6bfc46243218d51208f1100fd5dbbacdde53516e1fe599e86d1f4b05"
+  },
+  "construction": {
+    "qualified_builds": 4,
+    "public_checks_per_arm": 24,
+    "held_checks_per_arm": 16,
+    "verified_source_and_binary_hashes_match_detached_runs": true,
+    "exact_removals_blocked": 4,
+    "preserved_sibling_plans": 12,
+    "listing_receipt_sha256": "afa57367ffab0bc39d9546d20984ddec7a3b743db711a6695ee0327eca4091b0",
+    "repeat_listing_receipt_sha256": "89a6e1a1bdaf498cf9586c5b0eca52b7b199cd19ef51c5f30cb96ec31b478a58"
+  },
+  "regressions": {
+    "rehashed_sibling_digest_and_registry_refused": true,
+    "wrong_ports_and_unknown_claims_yield_no_candidate": true,
+    "targeted_ctests_passed": 5,
+    "b63_outcomes_matched": 7,
+    "b63_receipt_sha256": "b8a6300b5fbfba562c7178f3410350d583ae5a8ab905d046e6d7c5b73e76ac56",
+    "h010_checks_passed": 5,
+    "checksum_cases_passed": 5,
+    "mixed_projection_refused_and_rollback_passed": true,
+    "snapshot_receipt_sha256": "31ab2639d7473a401d265a9f1606a02c45a11de61cb35008780c9a6c2cd8cd54",
+    "runtime_model_calls_in_protected_builds": 0
+  }
+}

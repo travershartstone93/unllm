@@ -741,3 +741,17 @@ Exact lookup applies the nominated binding ID, typed ports and observed properti
 Candidate `61620977` adds four readers from the exact directory input port. `v5-directory-listing-trial` can now use `qualification_source: "catalog"` with a regular pinned candidate. Its reader lookup requires the exact binding, port and observed claims. The existing JSON writer supplies the destination. The fixture and held oracle are the same as in the earlier detached replay.
 
 The candidate built all four readers and reproduced the same source, executable bytes and 24 filesystem verdicts. The parent exposed none of the four readers through regular qualified lookup. Each removal blocked its own route and preserved the other three plans. The clean stage repeated the results. All 108 exact lookups, both rebuild orders, the protected B63, H010 and checksum cases, and five targeted tests passed. The older detached directory and archive receipts reproduced byte for byte. [Cumulative directory evidence](evidence/v5-harness/t8-h1b-directory-batch.json)
+
+### T8 opt-in archive catalog with exact binding identity
+
+Candidate `2d98998b` adds two ZIP and two TAR bindings to a versioned qualified view. Both bindings of each component keep their original contract bytes and distinct input ports. The component-keyed compatibility lookup returns the same 22 rows across all 108 exact probes. The qualified lookup returns the four reviewed archive rows, and the lexical index contains exactly those four documents. SQLite, live Tantivy reads and fresh Soufflé deductions agree.
+
+```sh
+cmake --build build --target v5-contract-lookup v5-directory-listing-trial v5-binding-projection-trial
+build/native/v5-contract-lookup "$PACKAGE" "$MANIFEST_SHA256" \
+  in:application/zip strings --qualified --binding archive_files_zip postconditions invariants
+build/native/v5-binding-projection-trial "$CORPUS_MOUNT" "$PROJECTION_FIXTURE" "$NEW_PROJECTION_RUN"
+build/native/v5-directory-listing-trial "$CORPUS_MOUNT" "$LISTING_FIXTURE" "$NEW_LISTING_RUN" "$HELD_CASES"
+```
+
+The candidate and clean repeat reproduce all four source and binary hashes, 24 public file checks and 16 held checks from the detached controls. Each exact removal blocks its own route and preserves all three sibling plans. Wrong input ports and requests for unobserved concurrency return no candidate. Rehashed sibling-contract and registry substitutions are rejected. The independent reconstruction and the miner stages agree on the live projection results. The executable bundle and protected compatibility projections retain their previous content. The tested capability is enumerating libarchive-reported names, with content autodetection and possible spelling normalization. Staging is isolated from production. [Exact catalog receipts and fixtures](evidence/v5-harness/t8-h1b-archive-catalog.json)
