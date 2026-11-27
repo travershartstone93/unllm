@@ -187,8 +187,8 @@ void inspect_decisions(const Json &draft, Json &blockers) {
 Json unllm::native::experiment::review_draft(const Json &draft) {
   fields_only(draft, {"schema", "request", "goal", "native_goal",
                       "decisions", "assumptions", "guidance_revision"});
-  require(draft["schema"].text() == "unllm.application-draft/1",
-          "Expected unllm.application-draft/1");
+  require(draft["schema"].text() == application_draft_schema,
+          std::string("Expected ") + application_draft_schema);
   if (draft.contains("guidance_revision"))
     require(draft["guidance_revision"].is_integer() && draft["guidance_revision"].integer() >= 0,
             "Invalid guidance revision");

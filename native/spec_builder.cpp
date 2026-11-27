@@ -38,15 +38,22 @@ QString choose_json_destination(QWidget *parent, const QString &title, const QSt
   return dialog.selectedFiles().value(0);
 }
 
-void write_json(const QString &path, const Json &value, const std::string &draft_schema = {}) {
+enum class OutputKind { draft, goal };
+
+void write_json(const QString &path, const Json &value, OutputKind kind) {
   const auto bytes = canonical(value) + '\n';
   if (bytes.size() > draft_file_limit) throw ResourceLimit("JSON exceeds the file size budget");
-  QLockFile lock(QFileInfo(path).absoluteFilePath() + ".lock");
+  const QFileInfo destination(path);
+  QLockFile lock(destination.absoluteFilePath() + ".lock");
   if (!lock.tryLock()) throw Unsupported("Could not lock the destination.");
-  if (!draft_schema.empty() && QFileInfo::exists(path)) {
+  if (destination.exists()) {
+    if (!destination.isFile()) throw Unsupported("Choose a regular JSON file.");
     const auto existing = Json::parse(read_file(QFile::encodeName(path).toStdString(), draft_file_limit));
-    if (existing["schema"].text() != draft_schema)
+    const bool is_draft = existing["schema"].text() == application_draft_schema;
+    if (kind == OutputKind::draft && !is_draft)
       throw Unsupported("Choose a new file or an existing typed draft.");
+    if (kind == OutputKind::goal && is_draft)
+      throw Unsupported("The selected file is a typed draft. Choose a separate goal file.");
   }
   QSaveFile file(path);
   file.setDirectWriteFallback(false);
@@ -442,7 +449,7 @@ void SpecBuilder::save_draft() {
   const auto path = choose_json_destination(this, "Save typed draft", "application.draft.json");
   if (path.isEmpty()) return;
   try {
-    write_json(path, draft, draft["schema"].text());
+    write_json(path, draft, OutputKind::draft);
     file_->setText(QFileInfo(path).fileName());
     file_->setToolTip(path);
     message_->setText("Draft saved.");
@@ -469,7 +476,7 @@ void SpecBuilder::export_goal() {
         checked["approval_sha256"].text() != approved["approval_sha256"].text() ||
         checked["frozen_goal_sha256"].text() != approved["frozen_goal_sha256"].text())
       throw Unsupported("Approve the current draft before exporting.");
-    write_json(path, checked["frozen_goal"]);
+    write_json(path, checked["frozen_goal"], OutputKind::goal);
     message_->setText("Approved goal exported.");
   } catch (const std::exception &error) {
     message_->setText(QString("Could not export goal.\n%1").arg(QString::fromUtf8(error.what())));

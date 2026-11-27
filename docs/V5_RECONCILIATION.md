@@ -283,7 +283,7 @@ ctest --test-dir "$build" -R '^v5_spec_builder(_catalog)?$' --output-on-failure
 
 ### H5b Qt draft persistence and export
 
-**Save draft as** atomically writes the existing typed draft schema, including submitted answers, revision counters, and provenance. Opening the file recomputes the question and blockers through the backend. Approval is session-local and must be given again after opening a draft or applying an edit. **Export goal** checks the approved review digest and atomically writes the backend's frozen native goal for `unllm --json --code cpp --spec`. Draft saves can replace another typed draft with confirmation. Choose a separate file for an exported goal.
+**Save draft as** atomically writes the existing typed draft schema, including submitted answers, revision counters, and provenance. Opening the file recomputes the question and blockers through the backend. Approval is session-local and must be given again after opening a draft or applying an edit. **Export goal** checks the approved review digest and atomically writes the backend's frozen native goal for `unllm --json --code cpp --spec`. Draft saves can replace another typed draft with confirmation. Exports protect existing typed draft files even after overwrite confirmation. Existing goal files can be replaced with confirmation.
 
 The offscreen persistence test saves the conditional interval draft, revises it back to a blocked state, and starts a fresh process. The second process resumes the draft, confirms the dependent answer, and explicitly approves the resulting review before exporting. Set `$output` to the evidence directory printed by CTest to replay the exported goal.
 

@@ -59,6 +59,8 @@ std::string canonical_file(const Json &value) { return canonical(value) + '\n'; 
 
 bool choose_destination(SpecBuilder &window, const char *button, const QString &path) {
   bool selected = false;
+  const bool overwrite = QFileInfo::exists(path);
+  bool confirmed = !overwrite;
   QTimer deadline;
   deadline.setSingleShot(true);
   QObject::connect(&deadline, &QTimer::timeout, &window, [] {
@@ -71,11 +73,13 @@ bool choose_destination(SpecBuilder &window, const char *button, const QString &
     auto *buttons = dialog->findChild<QDialogButtonBox *>();
     if (!buttons || !buttons->button(QDialogButtonBox::Save)) return;
     dialog->selectFile(path);
-    if (QFileInfo::exists(path)) {
-      QTimer::singleShot(0, dialog, [] {
+    if (overwrite) {
+      QTimer::singleShot(0, dialog, [&] {
         auto *confirm = qobject_cast<QMessageBox *>(QApplication::activeModalWidget());
-        if (confirm && confirm->button(QMessageBox::Yes))
+        if (confirm && confirm->button(QMessageBox::Yes)) {
+          confirmed = true;
           QTest::mouseClick(confirm->button(QMessageBox::Yes), Qt::LeftButton);
+        }
       });
     }
     selected = true;
@@ -83,7 +87,7 @@ bool choose_destination(SpecBuilder &window, const char *button, const QString &
   });
   deadline.start(2500);
   click(window, button);
-  return selected && deadline.isActive();
+  return selected && confirmed && deadline.isActive();
 }
 
 void answer(SpecBuilder &window, Qt::Key key) {
@@ -129,11 +133,19 @@ void PersistenceTest::save_and_start_fresh_process() {
   const auto approved_bytes = read(good);
   const auto approved_draft = files.filePath("approved.draft.json");
   QVERIFY(choose_destination(window, "saveDraft", approved_draft));
-  const auto before = Json::parse(read(approved_draft));
+  const auto draft_bytes = read(approved_draft);
+  const auto before = Json::parse(draft_bytes);
   QCOMPARE(before["schema"].text(), std::string("unllm.application-draft/1"));
   QCOMPARE(before["guidance_revision"].integer(), 2);
   QVERIFY(!before.contains("approval_sha256"));
   QCOMPARE(approved_bytes, canonical_file(before["native_goal"]));
+  QVERIFY(choose_destination(window, "exportGoal", approved_draft));
+  QCOMPARE(read(approved_draft), draft_bytes);
+  QVERIFY(label(window, "message").contains("Choose a separate goal file."));
+  QVERIFY(enabled(window, "exportGoal"));
+  QVERIFY(choose_destination(window, "exportGoal", good));
+  QCOMPARE(label(window, "message"), QString("Approved goal exported."));
+  QCOMPARE(read(good), approved_bytes);
 
   pick(window, "revisionChoices", Qt::Key_Home);
   click(window, "reviseAnswer");
@@ -245,6 +257,15 @@ void ResumeProbe::reopen_and_reapprove() {
   click(window, "approveDraft");
   QCOMPARE(label(window, "approvalStatus"), QString("Approved"));
   QVERIFY(enabled(window, "exportGoal"));
+  QVERIFY(choose_destination(window, "exportGoal", blocked_path));
+  QCOMPARE(read(blocked_path), blocked_bytes);
+  QVERIFY(label(window, "message").contains("Choose a separate goal file."));
+  SpecBuilder fresh(read_file(SPEC_BUILDER_QUESTIONS));
+  fresh.open_draft(blocked_path);
+  QCOMPARE(label(fresh, "approvalStatus"), QString("Approval blocked"));
+  QCOMPARE(label(fresh, "previousAnswer"), QString("Previous answer  \"square\""));
+  QVERIFY(enabled(fresh, "saveDraft"));
+
   QVERIFY(choose_destination(window, "exportGoal", files.filePath("resumed-goal.json")));
   QCOMPARE(label(window, "message"), QString("Approved goal exported."));
 }
