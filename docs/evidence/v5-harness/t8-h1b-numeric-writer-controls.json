@@ -1,0 +1,106 @@
+{
+  "scope": "Independent numeric writer checks and ordinary byte-length and item-count controls on two pinned staged catalogs.",
+  "artifact_manifest_relative_to_corpus": "experiments/v5-numeric-writer-control-DSJKsKRg/SHA256SUMS",
+  "artifact_manifest_sha256": "fa0967534773b5e5c1f767db10d79c5594902d8c990317b192f961c8b7b3b77c",
+  "detached_numeric_writer_manifest_sha256": "039d3c68859a10d23a6537a65360c1b498d853ebb9171e6d441d9e9d702590aa",
+  "detached_member_pins_verified": 17,
+  "detached_spec_sha256": "9ab05dad44ef38fe21eac356dfd163ad245397ca9c7285fa296c4a96b3607b26",
+  "detached_integration_sha256": "e73a3929aee010fad69ee29ee8bd3c253c0f4c8198115cd06550cbdaaa1f706e",
+  "detached_contract_sha256": "830332487cdf48b997349944d41ec40ed5a477570d5216af8d7806fc468c0d57",
+  "regular_catalog_sha256": "d15aee96917ff440f58f76270e3ca48575268dcfcf2bce951805c865aae3af63",
+  "successor_catalog_sha256": "6f61746dd99d14505eae2ad5717f27d2cde4a72e27147fcee445ae6e61d56fe6",
+  "shared_executable_bundle_sha256": "436db92629463daee559de2cbbc1c81519e12306d5bf01cc6d2883f3140e779c",
+  "writer_binding": {
+    "brick": "j85",
+    "call": "unllm::write_json_sequence",
+    "destination_first": true,
+    "from": "integers",
+    "header": "json_sequence.hpp",
+    "id": "write_numbers",
+    "to": "out:application/json"
+  },
+  "raw_writer_binding_sha256": "224eb754f3dab622735bca402f92355397ec0a6f5e4c9279f7eeba391eb37624",
+  "writer_header_sha256": "c8c235d3566cc36afcbc38e1f8f91ea6c4bc44517163aa28309e67c2da4cc3af",
+  "runtime_libjson_c_sha256": "5519671516f5f73cdfd9988b47f40c08a0d8d5a9fa44bcfb5a8fdf12c9429d46",
+  "signed_limits_tested_as_exact_decimal": [
+    "-9223372036854775808",
+    "9223372036854775807"
+  ],
+  "numeric_argument_overflow_controls": "The native client rejected both out-of-range decimal arguments before the sink.",
+  "direct_cases": 14,
+  "direct_client_program_sha256": "feb5b82a50abbdbbfb294a8ad2ab61f5e38125be31ad36aec812dd06f16ba1ab",
+  "ordinary_cases": 40,
+  "ordinary_parity": [
+    {
+      "catalog": "regular",
+      "measure": "byte_lengths",
+      "program_sha256": "96093eb94f7af5120bfcbd4628a27b6b97f7722ff2de8369a76a0ecfffdafecb",
+      "emission_sha256": "24a54b5327e07ace80307a1c315402df0eace1d0a1c78610678c8b621e789a6e",
+      "check_count": 10
+    },
+    {
+      "catalog": "regular",
+      "measure": "item_count",
+      "program_sha256": "f4c56537dfc57a2cd0aad93422b5ded63de7c74315fc8659af28c90b09d22529",
+      "emission_sha256": "84e9244c6ad9059aabbfdeb8a801e15243dba403e0ca7ae56d32249b0421451c",
+      "check_count": 10
+    },
+    {
+      "catalog": "successor",
+      "measure": "byte_lengths",
+      "program_sha256": "96093eb94f7af5120bfcbd4628a27b6b97f7722ff2de8369a76a0ecfffdafecb",
+      "emission_sha256": "24a54b5327e07ace80307a1c315402df0eace1d0a1c78610678c8b621e789a6e",
+      "check_count": 10
+    },
+    {
+      "catalog": "successor",
+      "measure": "item_count",
+      "program_sha256": "f4c56537dfc57a2cd0aad93422b5ded63de7c74315fc8659af28c90b09d22529",
+      "emission_sha256": "84e9244c6ad9059aabbfdeb8a801e15243dba403e0ca7ae56d32249b0421451c",
+      "check_count": 10
+    }
+  ],
+  "cut_controls": [
+    {
+      "measure": "byte_lengths",
+      "exact_cut_hole": {
+        "name": "gap_0_2",
+        "signature": "inline void gap_0_2(const std::vector<std::int64_t>& value, const char* output_path)",
+        "from": "integers",
+        "to": "out:application/json"
+      }
+    },
+    {
+      "measure": "item_count",
+      "exact_cut_hole": {
+        "name": "gap_0_2",
+        "signature": "inline void gap_0_2(const std::vector<std::int64_t>& value, const char* output_path)",
+        "from": "integers",
+        "to": "out:application/json"
+      }
+    }
+  ],
+  "remaining_string_sink_control": {
+    "chain": [
+      "read_lines",
+      "reverse_order",
+      "write_texts"
+    ],
+    "program_sha256": "060696015ab99ff06c23051403549f10818b209778f3aee4523c068a7e9f3091",
+    "output_sha256": "70cf7e0d4e9c91ee63eba9955595b32cd3c09e2ce653f17c096ee4ab8add54d5",
+    "passed": true
+  },
+  "file_size_limit_effect": "Reported failure leaves partial bytes in both destination states. An existing file can be truncated.",
+  "input_scope": "Ordinary controls take text. Arbitrary signed sequences were tested at the sink boundary.",
+  "new_reader_qualifications": 0,
+  "new_staged_bindings": 0,
+  "production_activation": false,
+  "shared_membership_receipt_sha256": "8a136891ff8a8d35f7d17228b04f2222343b69ada03cd859bd315634321860b8",
+  "native_regressions_passed": [
+    "first_party_source_language",
+    "v5_acceptance_status",
+    "v5_bounded_composition",
+    "v5_test_harness_protocol",
+    "brick_provider_composition"
+  ]
+}

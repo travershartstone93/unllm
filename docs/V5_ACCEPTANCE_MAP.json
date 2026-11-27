@@ -427,6 +427,14 @@
       "sha256": "4ec28693f0a218a93882288ae7cc3c8b346b295d3fb4e785dd55a9abbc312d41"
     },
     {
+      "id": "t8-h1b-numeric-writer-controls",
+      "kind": "development",
+      "path": "docs/evidence/v5-harness/t8-h1b-numeric-writer-controls.json",
+      "store": "repo",
+      "check": "Independent signed-limit, writer effect and ordinary numeric output checks against the detached writer and exact staged catalogs",
+      "sha256": "60c4248f685940fd060d167bf639fef18cd9c7673cbdbb10a536f01e6a0f5909"
+    },
+    {
       "id": "planning",
       "kind": "development",
       "path": "docs/evidence/v5-h2/fixed-sequences.json",
@@ -881,10 +889,11 @@
             "t8-h1b-source-oracle-audit",
             "t8-h1b-pending-source-review",
             "t8-h1b-file-value-replay",
-            "t8-h1b-file-value-admission"
+            "t8-h1b-file-value-admission",
+            "t8-h1b-numeric-writer-controls"
           ],
-          "assessment": "The replayed dispatcher staged one of 78 active rows using inherited evidence, set aside 76 and flagged one for lineage review. The file-to-strings qualifier reproduced five approved bindings. Admission readback deferred all 28 retained rows and one fresh lead. Seventeen final traces confirm zero compiler launches or candidate executions, and 13 scope and provenance controls were refused.",
-          "next": "Reuse the scoped signed 64-bit writer evidence on approved measured-output controls. Preserve pending admission and require independent behavior checks for any new callable."
+          "assessment": "The replayed dispatcher staged one of 78 active rows using inherited evidence, set aside 76 and flagged one for lineage review. Admission deferred all 28 retained rows and one fresh lead before compilation. The independently verified signed JSON sink passed 14 direct checks and 40 ordinary checks on the existing byte-length and item-count paths. New integer reader approval and qualification remain pending.",
+          "next": "Complete shared numeric qualification on the approved controls and review one exact integer reader scope. Carry the observed partial write effect into the writer contract and ordinary checks."
         },
         {
           "id": "H1b.activation",
