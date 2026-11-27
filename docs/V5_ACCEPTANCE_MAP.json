@@ -275,6 +275,14 @@
       "sha256": "0bfbecf7ea2b459f89c32ef85a4dcf3f02e5f391a1ce4ba999530877991ccc41"
     },
     {
+      "id": "t8-archive-alias-projection",
+      "kind": "development",
+      "path": "docs/evidence/v5-harness/t8-archive-alias-projection.json",
+      "store": "repo",
+      "check": "Exact archive effect and port identity across SQLite, Tantivy and Soufflé, with four deletions and contract-swap refusal",
+      "sha256": "f06d3dc8e8658325936fb0826d0736861b6091462455e7137ab0f51ea58c1784"
+    },
+    {
       "id": "planning",
       "kind": "development",
       "path": "docs/evidence/v5-h2/fixed-sequences.json",
@@ -702,10 +710,11 @@
             "t8-normalization-qualified",
             "t8-directory-listing",
             "t8-archive-listing-baseline",
-            "t8-archive-alias-qualified"
+            "t8-archive-alias-qualified",
+            "t8-archive-alias-projection"
           ],
-          "assessment": "The shared path batch delivers the lexical goals and the three directory listings on their fixed fixtures. The qualified archive replay delivers all four ZIP and TAR routes with held checks and exact-port removal. Shared acquisition qualification preserves the held behavior and refuses rehashed altered observations.",
-          "next": "Verify exact binding identity through SQLite, Tantivy and Soufflé for both effects across both archive input ports."
+          "assessment": "The shared path batch delivers the lexical goals and the three directory listings on their fixed fixtures. All four ZIP and TAR routes pass held checks and resolve to the same exact bindings across SQLite, Tantivy and Soufflé. Each view rejects cross-port contract substitution. Shared acquisition qualification preserves the held behavior and refuses rehashed altered observations.",
+          "next": "Freeze independent text-trimming goals, then exercise the shared trim batch stage through ordinary qualified intake against the pinned baseline."
         },
         {
           "id": "H1b.activation",

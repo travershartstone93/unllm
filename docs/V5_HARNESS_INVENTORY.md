@@ -660,3 +660,15 @@ build/native/v5-directory-listing-trial "$CORPUS_MOUNT" "$QUALIFIED_CASES" "$QUA
 ```
 
 All four qualified routes built and passed 24 public and 16 held checks. The raw and ZIP builds reproduced their prior results. Exact removal blocked each typed goal while the other three emitted the same plans. All 12 survivor comparisons matched. The evaluator refused the valid TAR qualification when it was supplied for the ZIP row with the same callable. The combined receipt reproduced byte for byte, and all five targeted tests passed. The production pin stayed fixed. [Matched evidence and removal traces](evidence/v5-harness/t8-archive-alias-qualified.json)
+
+### T8 archive binding identity across catalog views
+
+The projection trial reopens the four detached stages and verifies their exact binding identities against the listing receipt. It generates private SQLite, Tantivy and Soufflé views from those rows.
+
+```sh
+cmake --build build --target v5-binding-projection-trial
+build/native/v5-binding-projection-trial "$CORPUS_MOUNT" \
+  experiments/boilerplate/stress/v5/archive_alias_projection_cases.json "$RUN"
+```
+
+SQLite and Soufflé resolved the same four effect and port pairs. Tantivy returned the expected identities for archive, regular-member and ZIP queries. Each exact deletion left three identities available across all views. Joining by component alone produced four false routes. All three consumers rejected a rehashed TAR row with its ZIP sibling's contract digest. The repeat and four historical receipts matched byte for byte, and five targeted CTests passed. [Pinned projections and refusal controls](evidence/v5-harness/t8-archive-alias-projection.json)

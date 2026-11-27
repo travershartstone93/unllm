@@ -13,36 +13,6 @@ using namespace v5::binding_admission;
 
 const fs::path source = UNLLM_SOURCE_DIR;
 
-using Database = std::unique_ptr<sqlite3, decltype(&sqlite3_close)>;
-
-Database writable_copy(const fs::path &original, const fs::path &copy) {
-  check(fs::copy_file(original, copy), "Expected a new private SQLite copy");
-  sqlite3 *handle = nullptr;
-  const int rc = sqlite3_open_v2(copy.c_str(), &handle, SQLITE_OPEN_READWRITE, nullptr);
-  Database db(handle, sqlite3_close);
-  check(rc == SQLITE_OK, "Cannot open private SQLite copy");
-  return db;
-}
-
-void insert_binding(sqlite3 *db, const Json &record) {
-  auto statement = prepare(db, "INSERT INTO binding VALUES(?,?,?,?,?,?,?,?,?,?,?,?)");
-  int column = 1;
-  for (const auto &value : columns(record)) {
-    if (value.null())
-      check(sqlite3_bind_null(statement.get(), column) == SQLITE_OK, "Cannot store null effect");
-    else
-      bind_text(statement, column, value.text());
-    ++column;
-  }
-  check(sqlite3_step(statement.get()) == SQLITE_DONE, sqlite3_errmsg(db));
-}
-
-void delete_binding(sqlite3 *db, const Json &record) {
-  auto erase = prepare(db, "DELETE FROM binding WHERE logical_id=?");
-  bind_text(erase, 1, required_text(record, "logical_id"));
-  check(sqlite3_step(erase.get()) == SQLITE_DONE && sqlite3_changes(db) == 1, "Exact binding removal failed");
-}
-
 bool included(const Json &steps, const char *id) {
   for (const auto &step : steps.items())
     if (step["provider"].text() == id) return true;

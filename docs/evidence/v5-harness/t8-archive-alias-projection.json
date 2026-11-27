@@ -1,0 +1,26 @@
+{
+  "scope": "Isolated SQLite, Tantivy and Soufflé projections for four qualified ZIP and TAR archive listing bindings",
+  "artifact_manifest_relative_to_corpus": "experiments/v5-archive-projections-NmaxctKc/SHA256SUMS",
+  "artifact_manifest_sha256": "bce2f1b819d99a701aa3b309d459aa212c205d8040dfacae5b8584bc58bfca0d",
+  "artifact_pins_verified": 261,
+  "parent_sha256": "d15aee96917ff440f58f76270e3ca48575268dcfcf2bce951805c865aae3af63",
+  "listing_receipt_sha256": "6d59eb6790d4f1b70efc8e79f00618d4d7928865ee5964a4e9f84276cb1b7847",
+  "fixture_sha256": "dc8142257d68bf02744b31078e1599be3a433ca35d84230a0854d1c82a173681",
+  "runner_sha256": "bd6f980035499816dce39bdf1a5d733a56d9703d6de7e04da439441016b5bf00",
+  "receipt_sha256": "5eb20f0a7e70bbb13dbd023d3e13db2248790d0498ee79350d7f513c4fb810dd",
+  "byte_identical_receipt_repeat": true,
+  "binding_count_all": 4,
+  "exact_removals": ["archive_files", "archive_files_zip", "archive_members", "archive_members_zip"],
+  "binding_count_per_removal": 3,
+  "sqlite_matches_souffle_in_all_five_arms": true,
+  "tantivy_queries": ["archive", "regular", "zip", "unmatchedword"],
+  "false_routes_in_component_only_join": 4,
+  "cross_port_contract_swap_rejected_by": ["sqlite", "tantivy", "souffle"],
+  "stale_listing_pin_refused_without_receipt": true,
+  "regressions": {
+    "ctests_passed": 5,
+    "historical_receipts_reproduced": ["path-projection", "reversal-projection", "reversal-admission", "writer-admission"]
+  },
+  "active_manifest_sha256": "e4564e3079f0b32b3379a411b170ce9af61ec80ab7938b6a974e724abd538328",
+  "production_activation": false
+}
