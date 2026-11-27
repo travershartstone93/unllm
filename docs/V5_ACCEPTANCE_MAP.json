@@ -123,6 +123,14 @@
       "sha256": "76a4abba4381d90b8116a4d2d02918d6a70da700f642dce56ae962b4866c5636"
     },
     {
+      "id": "t8-private-publication",
+      "kind": "development",
+      "path": "docs/evidence/v5-harness/t8-private-catalog-publication.json",
+      "store": "repo",
+      "check": "Atomic private catalog selection and rollback through the ordinary runner",
+      "sha256": "fa80a484f1428cae640fb4f831e41b7083b4ad61039a869bceaff824b084a431"
+    },
+    {
       "id": "planning",
       "kind": "development",
       "path": "docs/evidence/v5-h2/fixed-sequences.json",
@@ -544,10 +552,11 @@
           "requirement": "Demonstrate atomic catalog activation and rollback with protected delivery.",
           "evidence": [
             "active",
-            "baseline"
+            "baseline",
+            "t8-private-publication"
           ],
-          "assessment": "The audited stages are isolated and the production baseline manifest still matches. Production activation awaits an eligible enriched generation.",
-          "next": "Rehearse atomic pointer publication and rollback in a private catalog root with the pinned production baseline and a reviewed stage. Run the production activation gate only after full enrichment and protected delivery checks."
+          "assessment": "A private pointer switch and rollback preserved all five protected H010 checks. Stale and detached candidates were refused. The production baseline manifest still matches.",
+          "next": "Resolve structured retrieval and runtime assembly from the same selected generation in a private root. Production activation still requires full enrichment and protected delivery checks."
         }
       ]
     },

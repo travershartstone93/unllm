@@ -1,0 +1,141 @@
+{
+  "artifact_directory_relative_to_corpus": "experiments/v5-catalog-publication-evidence-O1czySdg",
+  "byte_identical_repeat": true,
+  "evidence_manifest_sha256": "d7f48e500d9c74106e55d1369e65375a0b09b8181e4e990b95caefc6c051ce3c",
+  "protected_per_run": {
+    "historical_withheld_cases": 2,
+    "matching_output_files_per_arm": 5,
+    "ordinary_input_cases": 3,
+    "publication_arms": 3
+  },
+  "regressions": {
+    "passed": 14,
+    "total": 14
+  },
+  "released_programs": 6,
+  "run_times": [
+    "31.828 seconds wall, 2.747 user, 0.626 system",
+    "44.511 seconds wall, 2.304 user, 0.617 system"
+  ],
+  "runner_sha256": "1a8dbe667a35d4577419267fc7f3e0a55618caac1fff2adcce81c5aff48a90d0",
+  "scope": "Private catalog pointer switch with one protected public development request and a fixed interpretation.",
+  "trial": {
+    "activated": {
+      "bundle_sha256": "436db92629463daee559de2cbbc1c81519e12306d5bf01cc6d2883f3140e779c",
+      "held": {
+        "checks": {
+          "sparse": {
+            "exit": 0,
+            "pass_": true
+          },
+          "transfer": {
+            "exit": 0,
+            "pass_": true
+          }
+        }
+      },
+      "initial": {
+        "checks": {
+          "boundary": {
+            "exit": 0,
+            "pass_": true
+          },
+          "empty": {
+            "exit": 0,
+            "pass_": true
+          },
+          "ordinary": {
+            "exit": 0,
+            "pass_": true
+          }
+        }
+      },
+      "program_sha256": "9e62f9827f729c5f84f784708b0e8fe4d71506106872fc0d750c1e269365b2b0",
+      "runtime_model_calls": 0,
+      "source_sha256": "0204a5b923e5ffb069815ccada4bf4a5ea39687ac52fb4e0dcc2fa59034a9471"
+    },
+    "before": {
+      "bundle_sha256": "e4564e3079f0b32b3379a411b170ce9af61ec80ab7938b6a974e724abd538328",
+      "held": {
+        "checks": {
+          "sparse": {
+            "exit": 0,
+            "pass_": true
+          },
+          "transfer": {
+            "exit": 0,
+            "pass_": true
+          }
+        }
+      },
+      "initial": {
+        "checks": {
+          "boundary": {
+            "exit": 0,
+            "pass_": true
+          },
+          "empty": {
+            "exit": 0,
+            "pass_": true
+          },
+          "ordinary": {
+            "exit": 0,
+            "pass_": true
+          }
+        }
+      },
+      "program_sha256": "b94888cbfc5e9e5dd3c60c3b18f8ee8be25ba951eedb8adb00500b4d898fec34",
+      "runtime_model_calls": 0,
+      "source_sha256": "0204a5b923e5ffb069815ccada4bf4a5ea39687ac52fb4e0dcc2fa59034a9471"
+    },
+    "candidate_file_pins": 1225,
+    "candidate_manifest_sha256": "d15aee96917ff440f58f76270e3ca48575268dcfcf2bce951805c865aae3af63",
+    "controls": {
+      "concurrent_reader": "old_or_new",
+      "detached_stage": "refused",
+      "killed_before_rename": "old_then_retried",
+      "pinned_reader": "old_remained_available",
+      "stale_predecessor": "refused",
+      "wrong_stage_digest": "refused"
+    },
+    "fixture_sha256": "d9cf1c51a1e27dd8c3c2af26db24b7e5f91ee2a72bf5192aa6ceecb7700ea175",
+    "production_activation": false,
+    "protected_case": "H010",
+    "restored": {
+      "bundle_sha256": "e4564e3079f0b32b3379a411b170ce9af61ec80ab7938b6a974e724abd538328",
+      "held": {
+        "checks": {
+          "sparse": {
+            "exit": 0,
+            "pass_": true
+          },
+          "transfer": {
+            "exit": 0,
+            "pass_": true
+          }
+        }
+      },
+      "initial": {
+        "checks": {
+          "boundary": {
+            "exit": 0,
+            "pass_": true
+          },
+          "empty": {
+            "exit": 0,
+            "pass_": true
+          },
+          "ordinary": {
+            "exit": 0,
+            "pass_": true
+          }
+        }
+      },
+      "program_sha256": "b94888cbfc5e9e5dd3c60c3b18f8ee8be25ba951eedb8adb00500b4d898fec34",
+      "runtime_model_calls": 0,
+      "source_sha256": "0204a5b923e5ffb069815ccada4bf4a5ea39687ac52fb4e0dcc2fa59034a9471"
+    },
+    "schema": "unllm.private-catalog-publication-trial/1"
+  },
+  "verified_repeats": 2
+}

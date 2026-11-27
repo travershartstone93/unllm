@@ -1,0 +1,23 @@
+{
+  "schema": "unllm.catalog-publication-fixture/1",
+  "baseline_bundle_sha256": "e4564e3079f0b32b3379a411b170ce9af61ec80ab7938b6a974e724abd538328",
+  "candidate": {
+    "path": "experiments/brick-miner/v5-queue-XXH5XMi9/stage/package",
+    "sha256": "d15aee96917ff440f58f76270e3ca48575268dcfcf2bce951805c865aae3af63"
+  },
+  "detached": {
+    "path": "experiments/brick-miner/v5-xml-text-XXEob1En/stage",
+    "sha256": "013b290e8cae6888658f90af336d2a8f55a9f3822edce92a3e7d5d9016d1ef1c"
+  },
+  "protected": {
+    "case": "H010",
+    "request": {
+      "path": "experiments/known-alternatives-P4YwPqrD/alternative-127-staged/H010/request.txt",
+      "sha256": "09a6fdeb2381f4f8bc452d1dd1acf304d84a8ee0d992e2f7bf6282860d89281e"
+    },
+    "interpretation": {
+      "path": "experiments/known-alternatives-P4YwPqrD/alternative-127-staged/H010/run/calls/interpret/response.json",
+      "sha256": "5063934b3d4c878e3cd49dda6728221575797e5ecc441aae83506fc3128cb8fb"
+    }
+  }
+}

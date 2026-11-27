@@ -235,7 +235,7 @@ The display checks ran through Qt offscreen. The live readings came from the sel
 
 ## T6 acceptance map
 
-The first [acceptance map](V5_ACCEPTANCE_MAP.json) indexed Section 8's 18 H gates, five integration checkpoints, the eight capability levels and the bounded causal RSI result. It pinned the plan text, both reviewed source revisions and 45 evidence files. Its 52 criteria record the required behavior, measured scope and remaining action where applicable. The map preserves the distinction between public development controls, independent scoring and inventory evidence. The [T8 update](#t8-acceptance-reconciliation) brings the total to 49 evidence files.
+The first [acceptance map](V5_ACCEPTANCE_MAP.json) indexed Section 8's 18 H gates, five integration checkpoints, the eight capability levels and the bounded causal RSI result. It pinned the plan text, both reviewed source revisions and 45 evidence files. Its 52 criteria record the required behavior, measured scope and remaining action where applicable. The map preserves the distinction between public development controls, independent scoring and inventory evidence. The [T8 update](#t8-acceptance-reconciliation) added four evidence files.
 
 | Gate | Evidence and open work at the first T6 snapshot |
 |---|---|
@@ -364,4 +364,18 @@ The [acceptance map](V5_ACCEPTANCE_MAP.json) now pins the four T8 receipts. All 
 
 The full status audit reproduced byte for byte across 32 gates, 52 criteria and 49 evidence pins. H1b accounting is satisfied and enrichment remains pending review. H1b activation is blocked. H6 has staged throughput and projection cost evidence, so its scaling criterion is pending review. Its promotion and maintenance comparisons still await an eligible promoted generation. A stale T8 batch pin affected H1b enrichment and H6 scale while preserving the other scoped assessments. All 13 targeted CTests passed. [Pinned audit evidence](evidence/v5-harness/t8-acceptance-status.json)
 
-Next, rehearse catalog pointer publication and rollback in a private catalog root. Use the pinned production baseline and reviewed stage, run the protected ordinary route, and test rejection of stale or detached inputs before preparing a production activation candidate.
+### T8 private catalog publication and rollback
+
+The native trial checks the 1,225 pins in the reviewed package, then replaces the `active` symlink by a same-directory rename under a writer lock. It creates the only writable catalog pointer inside a fresh experiment directory. The ordinary integrated runner loads that pointer through its default `CORPUS_ROOT` lookup and records the resolved executable bundle. H010 uses the archived interpretation. The replay uses local BGE and UDPipe, with zero runtime generative model calls.
+
+```sh
+cmake --build build --target v5-catalog-publication-trial
+build/native/v5-catalog-publication-trial "$CORPUS_MOUNT" \
+  experiments/boilerplate/stress/v5/catalog_publication_fixture.json "$BGE_DIR" "$NEW_RUN_DIRECTORY"
+```
+
+The output directory must be new and immediately below the corpus `unllm/experiments` directory. The trial uses the configured local BGE model and runtime, the checkout's archived UDPipe model and the pinned corpus replay assets. It records executable hashes before releasing the six disposable program files across two runs.
+
+H010 passed all three development and two historical withheld fixtures on the baseline, activated candidate and restored baseline in both runs. The selected bricks, generated source and all five output files matched across arms. Rollback restored the baseline executable hash. The candidate embedded its own library search path and the two linked catalog libraries had matching content hashes. A reader saw both valid targets across the rename. A writer killed before the rename left the baseline selected, and a retry completed from that state. The wrong stage digest, detached manifest and stale predecessor were refused. All 14 targeted CTests passed, including provider composition. [Pinned trial evidence](evidence/v5-harness/t8-private-catalog-publication.json)
+
+The production pointer still matches its pinned baseline. The rehearsal exercises the executable bundle selected by the legacy runner. The next private trial should resolve the enriched catalog and executable bundle from one selected generation, then verify lookup and ordinary assembly together across activation and rollback.
