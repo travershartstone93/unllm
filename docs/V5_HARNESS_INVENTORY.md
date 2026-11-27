@@ -378,4 +378,21 @@ The output directory must be new and immediately below the corpus `unllm/experim
 
 H010 passed all three development and two historical withheld fixtures on the baseline, activated candidate and restored baseline in both runs. The selected bricks, generated source and all five output files matched across arms. Rollback restored the baseline executable hash. The candidate embedded its own library search path and the two linked catalog libraries had matching content hashes. A reader saw both valid targets across the rename. A writer killed before the rename left the baseline selected, and a retry completed from that state. The wrong stage digest, detached manifest and stale predecessor were refused. All 14 targeted CTests passed, including provider composition. [Pinned trial evidence](evidence/v5-harness/t8-private-catalog-publication.json)
 
-The production pointer still matches its pinned baseline. The rehearsal exercises the executable bundle selected by the legacy runner. The next private trial should resolve the enriched catalog and executable bundle from one selected generation, then verify lookup and ordinary assembly together across activation and rollback.
+The production pointer still matches its pinned baseline. The rehearsal exercises the executable bundle selected by the legacy runner. [Snapshot follow-up](#t8-structured-lookup-and-assembly-from-one-snapshot)
+
+### T8 structured lookup and assembly from one snapshot
+
+In snapshot mode, the private pointer selects a reviewed package directory. A single pointer read captures the package and executable bundle identities for the request. The structured resolver takes the captured package and manifest pin. The unchanged integrated runner takes the captured bundle through its existing catalog override. The raw legacy generation has no structured view and still runs the ordinary replay. The final argument enables this experiment. Omitting it replays the original publication trial.
+
+```sh
+cmake --build build --target v5-catalog-publication-trial
+build/native/v5-catalog-publication-trial "$CORPUS_MOUNT" \
+  experiments/boilerplate/stress/v5/catalog_publication_fixture.json "$BGE_DIR" "$NEW_RUN_DIRECTORY" \
+  experiments/boilerplate/stress/v5/catalog_snapshot_fixture.json
+```
+
+The activated snapshot selected `line_xxh32` and ran the emitted program on five checksum fixtures, including embedded NUL and empty input. H010 passed its five protected checks on the before, activated, restored and in-flight arms. After rollback, the captured candidate still produced the same checksum and H010 results. Fresh requests saw the restored legacy bundle and the structured route reported `view_unavailable`. A control supplied an earlier package with the same executable bundle digest and a different SQLite projection. With the selected manifest pin, the native builder refused it before creating a build directory.
+
+Two final trials reproduced the receipts byte for byte, and the original publication receipt still reproduced. All 14 targeted CTests passed. The production catalog stayed on its pinned baseline. [Pinned snapshot evidence](evidence/v5-harness/t8-catalog-snapshot.json)
+
+Next, expand the protected replay to the B63 ranking-citation and reader-grounding cases on both private generations. Compare their rejection behavior and verified output before advancing the activation gate.

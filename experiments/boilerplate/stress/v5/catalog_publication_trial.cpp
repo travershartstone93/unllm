@@ -29,6 +29,8 @@ struct Catalog {
   fs::path bundle;
   std::string pin;
   std::size_t package_files = 0;
+  fs::path package;
+  std::string manifest_pin;
 };
 
 Catalog staged_catalog(const fs::path &package, const std::string &pin,
@@ -51,27 +53,46 @@ Catalog staged_catalog(const fs::path &package, const std::string &pin,
   }
   const auto bundle = package / "bundle";
   verify_bundle_files(bundle, bundle_pin);
-  return {bundle, bundle_pin, files.size()};
+  return {bundle, bundle_pin, files.size(), package, pin};
 }
 
 // The only writer root is created by this trial, independently of the live corpus.
 class PrivateCatalog {
   const fs::path root;
+  const bool package_pointer;
 
 public:
-  explicit PrivateCatalog(const fs::path &directory, const Catalog &baseline) : root(directory) {
+  PrivateCatalog(const fs::path &directory, const Catalog &baseline, bool projected)
+      : root(directory), package_pointer(projected) {
     check(fs::create_directory(root), "Expected a fresh private catalog root");
-    fs::create_symlink(baseline.bundle, active());
+    fs::create_symlink(target(baseline), active());
     flush_job_path(root, true);
   }
 
   fs::path active() const { return root / "active"; }
   fs::path pending() const { return root / "active.pending"; }
+  fs::path target(const Catalog &catalog) const {
+    return package_pointer && !catalog.package.empty() ? catalog.package : catalog.bundle;
+  }
+
+  Catalog snapshot(const Catalog &baseline, const Catalog &candidate) const {
+    const auto selected = fs::read_symlink(active());
+    if (selected == target(baseline)) {
+      check(hash_file(baseline.bundle / "SHA256SUMS") == baseline.pin, "Selected legacy bundle has changed");
+      return baseline;
+    }
+    check(selected == target(candidate), "Selected catalog is outside the reviewed pair");
+    check(hash_file(candidate.package / "manifest.json") == candidate.manifest_pin &&
+              candidate.bundle == candidate.package / "bundle" &&
+              hash_file(candidate.bundle / "SHA256SUMS") == candidate.pin,
+          "Selected package or bundle has changed");
+    return candidate;
+  }
 
   void select(const Catalog &expected, const std::function<Catalog()> &prepare,
               const std::function<void()> &before_rename = {}) const {
     JobLock lock(root);
-    check(fs::read_symlink(active()) == expected.bundle &&
+    check(fs::read_symlink(active()) == target(expected) &&
               hash_file(expected.bundle / "SHA256SUMS") == expected.pin,
           "Active catalog differs from the expected predecessor");
     const auto next = prepare();
@@ -80,7 +101,7 @@ public:
       check(fs::is_symlink(leftover), "Unexpected pending pointer type");
       check(fs::remove(pending()), "Cannot remove interrupted pending pointer");
     }
-    fs::create_symlink(next.bundle, pending());
+    fs::create_symlink(target(next), pending());
     flush_job_path(root, true);
     if (before_rename) before_rename();
     fs::rename(pending(), active());
@@ -117,17 +138,18 @@ void interrupt_before_switch(const PrivateCatalog &live, const Catalog &baseline
     finished = ::waitpid(child, &status, 0);
   } while (finished < 0 && errno == EINTR);
   check(finished == child && WIFSIGNALED(status) && WTERMSIG(status) == SIGKILL &&
-            fs::read_symlink(live.active()) == baseline.bundle &&
-            fs::read_symlink(live.pending()) == candidate.bundle,
+            fs::read_symlink(live.active()) == live.target(baseline) &&
+            fs::read_symlink(live.pending()) == live.target(candidate),
         "Interrupted publication changed the selected catalog");
 }
 
 Json run_protected(const fs::path &root, const fs::path &work, const fs::path &corpus,
-                   const fs::path &models, const Catalog &expected, const std::string &case_id) {
+                   const fs::path &models, const Catalog &expected, const std::string &case_id,
+                   bool frozen_snapshot) {
   const fs::path source = UNLLM_SOURCE_DIR;
   const fs::path stress = source / "experiments/boilerplate/stress";
   const fs::path bin = fs::canonical("/proc/self/exe").parent_path();
-  const auto selected = fs::canonical(root / "boilerplate/active");
+  const auto selected = frozen_snapshot ? expected.bundle : fs::canonical(root / "boilerplate/active");
   check(selected == expected.bundle && fs::create_directory(work), "Unexpected protected replay catalog or output");
   const auto picker = corpus / "experiments/boilerplate-B27/replay-tools/brick-picker";
   const auto runtime = selected / "runtime/duckdb/lib";
@@ -139,6 +161,8 @@ Json run_protected(const fs::path &root, const fs::path &work, const fs::path &c
               "OFFLINE_SPEC=" + (root / "offline-spec.json").string(), "HARD_CASE=" + case_id,
               "XDG_STATE_HOME=" + (work / "state").string(), "OMP_NUM_THREADS=1", "OPENBLAS_NUM_THREADS=1",
               "PATH=" + (stress / "offline-pipeline").string() + ":" + (stress / "mined-rows/transport").string() + ":/usr/bin"};
+  if (frozen_snapshot)
+    replay.push_back("BRICK_COMPONENT_CATALOG=" + selected.string());
   const auto run_dir = work / "run";
   const auto ort_dir = fs::canonical(UNLLM_V5_ORT_DIR);
   std::vector<fs::path> mounts{selected, models, picker, ort_dir,
@@ -185,20 +209,70 @@ Json run_protected(const fs::path &root, const fs::path &work, const fs::path &c
   summary.set("runtime_model_calls", Json::number(0));
   return summary;
 }
+
+ProcessResult consume_snapshot(const Args &command, const fs::path &bin, const fs::path &work,
+                               const fs::path &package) {
+  return Process(harness_sandbox(command, UNLLM_SOURCE_DIR, bin, work, package)).finish(after_ms(45000));
+}
+
+Json run_lookup(const Catalog &catalog, const fs::path &work, const fs::path &fixture) {
+  auto report = Json::object();
+  report.set("bundle_sha256", Json::string(catalog.pin));
+  if (catalog.package.empty()) {
+    report.set("status", Json::string("view_unavailable"));
+    return report;
+  }
+  const auto bin = fs::canonical("/proc/self/exe").parent_path();
+  check(fs::create_directory(work), "Expected fresh snapshot lookup directory");
+  const auto outcome = consume_snapshot({bin / "v5-measurement-transfer", catalog.package,
+                                         catalog.manifest_pin, fixture, work / "checksum", "projected"},
+                                        bin, work, catalog.package);
+  save(work / "transfer.stderr", outcome.err);
+  check(outcome.exit_code == 0, "Snapshot lookup or build failed: " + outcome.err);
+  const auto summary = Json::parse(read_file(work / "checksum/summary.json"));
+  const auto decision = Json::parse(read_file(work / "checksum/0/build/decision.json"));
+  check(summary["package"].text() == catalog.manifest_pin &&
+            decision["package"].text() == catalog.manifest_pin &&
+            decision["status"].text() == "selected" && decision["eligible"].size() == 1 &&
+            decision["eligible"].at(0)["id"].text() == "line_xxh32" &&
+            summary["programs"].at(0)["observed"].size() == 5 &&
+            !fs::exists(work / "checksum/0/build/program"),
+        "Missing pinned checksum result or executable cleanup");
+  report.set("status", Json::string("selected"));
+  report.set("manifest_sha256", Json::string(catalog.manifest_pin));
+  report.set("checksum", summary["programs"].at(0));
+  return report;
+}
+
+void refuse_mixed_projection(const Catalog &selected, const Catalog &earlier, const fs::path &work) {
+  check(selected.pin == earlier.pin && selected.manifest_pin != earlier.manifest_pin &&
+            hash_file(selected.package / "contracts.sqlite") != hash_file(earlier.package / "contracts.sqlite"),
+        "Mixed projection control must vary the projection on identical bundle bytes");
+  const auto bin = fs::canonical("/proc/self/exe").parent_path();
+  const auto target = work / "mixed-build";
+  const auto result = consume_snapshot({bin / "v5-semantic-build", "build", earlier.package,
+                                        selected.manifest_pin, work / "checksum/0/task.json", target},
+                                       bin, work, earlier.package);
+  save(work / "mixed.stderr", result.err);
+  check(result.exit_code == 1 && result.err.find("Digest mismatch for manifest.json") != result.err.npos &&
+            !fs::exists(target), "Mixed projection produced a build or failed outside manifest verification");
+}
 } // namespace
 
 int main(int argc, char **argv) try {
-  check(argc == 5, "Usage: v5-catalog-publication-trial CORPUS_MOUNT FIXTURE BGE_DIR NEW_DIR");
+  check(argc == 5 || argc == 6,
+        "Usage: v5-catalog-publication-trial CORPUS_MOUNT FIXTURE BGE_DIR NEW_DIR [SNAPSHOT_FIXTURE]");
   const auto corpus = fs::canonical(argv[1]) / "unllm", models = fs::canonical(argv[3]);
   const auto fixture_bytes = read_file(argv[2], 65536);
   const auto fixture = Json::parse(fixture_bytes);
+  const bool projected = argc == 6;
   check(fixture["schema"].text() == "unllm.catalog-publication-fixture/1", "Wrong publication fixture");
   const auto output = fs::absolute(argv[4]).lexically_normal();
   check(fs::canonical(output.parent_path()) == corpus / "experiments" && fs::create_directory(output),
         "Use a fresh output directory immediately under corpus experiments");
   const auto baseline_link = corpus / "boilerplate/active";
   const auto original_target = fs::read_symlink(baseline_link);
-  const Catalog baseline{fs::canonical(baseline_link), required_text(fixture, "baseline_bundle_sha256")};
+  const Catalog baseline{fs::canonical(baseline_link), required_text(fixture, "baseline_bundle_sha256"), 0, {}, {}};
   verify_bundle_files(baseline.bundle, baseline.pin);
   const auto pinned_path = [&](const Json &row) {
     return corpus / relative_path(required_text(row, "path"));
@@ -214,7 +288,21 @@ int main(int argc, char **argv) try {
   fs::create_directories(root / "experiments");
   for (const auto *name : {"boilerplate-B16", "boilerplate-B19"})
     fs::create_directory_symlink(corpus / "experiments" / name, root / "experiments" / name);
-  const PrivateCatalog live(root / "boilerplate", baseline);
+  const PrivateCatalog live(root / "boilerplate", baseline, projected);
+  auto current = [&] { return live.snapshot(baseline, candidate); };
+  fs::path measurement;
+  Catalog earlier;
+  std::string snapshot_fixture_sha;
+  if (projected) {
+    const auto bytes = read_file(argv[5], 65536);
+    snapshot_fixture_sha = sha256(bytes);
+    const auto example = Json::parse(bytes);
+    check(example["schema"].text() == "unllm.catalog-snapshot-fixture/1", "Wrong snapshot fixture");
+    const auto checksum = example["checksum_fixture"], previous = example["same_bundle_earlier_stage"];
+    measurement = fs::path(UNLLM_SOURCE_DIR) / relative_path(required_text(checksum, "path"));
+    check(hash_file(measurement) == required_text(checksum, "sha256"), "Checksum fixture differs from pin");
+    earlier = staged_catalog(fs::canonical(pinned_path(previous)), required_text(previous, "sha256"), baseline.pin);
+  }
   const auto task = fixture["protected"];
   for (const auto &[field, filename] : {std::pair{"request", "request.txt"}, {"interpretation", "offline-spec.json"}}) {
     const auto bytes = read_file(pinned_path(task[field]), 65536);
@@ -222,7 +310,11 @@ int main(int argc, char **argv) try {
     save(root / filename, bytes);
   }
   const auto case_id = required_text(task, "case");
-  const auto before = run_protected(root, output / "before", corpus, models, baseline, case_id);
+  const auto before_snapshot = current();
+  const auto before = run_protected(root, output / "before", corpus, models, before_snapshot, case_id, projected);
+  auto lookup = Json::object();
+  if (projected)
+    lookup.set("before", run_lookup(before_snapshot, {}, measurement));
   expect_refusal([&] {
     live.select(baseline, [&] { return staged_catalog(stage, baseline.pin, baseline.pin); });
   }, "Digest mismatch");
@@ -234,15 +326,15 @@ int main(int argc, char **argv) try {
   check(fs::read_symlink(live.active()) == baseline.bundle && !fs::is_symlink(live.pending()),
         "Refused publication changed a private pointer");
   interrupt_before_switch(live, baseline, prepare, candidate);
-  const auto reader_snapshot = fs::canonical(live.active());
+  const auto reader_snapshot = current();
 
   std::atomic<bool> saw_old{false}, saw_new{false}, reader_error{false};
   std::jthread observer([&](std::stop_token stop) {
     while (!stop.stop_requested()) {
       std::error_code error;
       const auto selected = fs::read_symlink(live.active(), error);
-      if (!error && selected == baseline.bundle) saw_old = true;
-      else if (!error && selected == candidate.bundle) saw_new = true;
+      if (!error && selected == live.target(baseline)) saw_old = true;
+      else if (!error && selected == live.target(candidate)) saw_new = true;
       else { reader_error = true; return; }
     }
   });
@@ -257,17 +349,33 @@ int main(int argc, char **argv) try {
   observed(saw_new);
   observer.request_stop();
   observer.join();
-  check(!reader_error && reader_snapshot == baseline.bundle &&
-            hash_file(reader_snapshot / "SHA256SUMS") == baseline.pin &&
-            fs::read_symlink(live.active()) == candidate.bundle && !fs::is_symlink(live.pending()),
+  check(!reader_error && reader_snapshot.bundle == baseline.bundle &&
+            hash_file(reader_snapshot.bundle / "SHA256SUMS") == baseline.pin &&
+            fs::read_symlink(live.active()) == live.target(candidate) && !fs::is_symlink(live.pending()),
         "Activation did not preserve the old snapshot and select the reviewed candidate");
   expect_refusal([&] { live.select(baseline, prepare); }, "expected predecessor");
-  const auto activated = run_protected(root, output / "activated", corpus, models, candidate, case_id);
+  const auto active_snapshot = current();
+  const auto activated = run_protected(root, output / "activated", corpus, models, active_snapshot, case_id, projected);
+  if (projected) {
+    lookup.set("activated", run_lookup(active_snapshot, output / "lookup-active", measurement));
+    refuse_mixed_projection(active_snapshot, earlier, output / "lookup-active");
+  }
   live.select(candidate, [&] {
     verify_bundle_files(baseline.bundle, baseline.pin);
     return baseline;
   });
-  const auto restored = run_protected(root, output / "restored", corpus, models, baseline, case_id);
+  const auto restored_snapshot = current();
+  const auto restored = run_protected(root, output / "restored", corpus, models, restored_snapshot, case_id, projected);
+  if (projected) {
+    lookup.set("restored", run_lookup(restored_snapshot, {}, measurement));
+    lookup.set("in_flight", run_lookup(active_snapshot, output / "lookup-in-flight", measurement));
+    const auto pending = run_protected(root, output / "in-flight", corpus, models, active_snapshot, case_id, true);
+    check(canonical(lookup["before"]) == canonical(lookup["restored"]) &&
+              canonical(lookup["activated"]) == canonical(lookup["in_flight"]) &&
+              canonical(pending) == canonical(activated) &&
+              fs::read_symlink(live.active()) == live.target(baseline),
+          "Request reselected its generation or rollback lost the baseline");
+  }
   check(canonical(before) == canonical(restored) &&
             before["source_sha256"].text() == activated["source_sha256"].text() &&
             canonical(before["initial"]) == canonical(activated["initial"]) &&
@@ -288,11 +396,21 @@ int main(int argc, char **argv) try {
   report.set("restored", restored);
   report.set("controls", Json::parse(R"({"wrong_stage_digest":"refused","detached_stage":"refused","stale_predecessor":"refused","killed_before_rename":"old_then_retried","concurrent_reader":"old_or_new","pinned_reader":"old_remained_available"})"));
   report.set("production_activation", Json::boolean(false));
+  if (projected) {
+    report.set("schema", Json::string("unllm.private-catalog-snapshot-trial/1"));
+    report.set("snapshot_fixture_sha256", Json::string(snapshot_fixture_sha));
+    report.set("lookup", lookup);
+    report.set("same_bundle_earlier_manifest_sha256", Json::string(earlier.manifest_pin));
+    report.set("mixed_projection", Json::string("refused_before_build"));
+    report.set("in_flight_assembly_matches_activation", Json::boolean(true));
+  }
   save(output / "receipt.json", canonical(report) + "\n");
   flush_job_path(output / "receipt.json");
   flush_job_path(output, true);
   for (const auto *arm : {"before", "activated", "restored"})
     check(fs::remove(output / arm / "run/project/converter"), "Disposable protected binary was not released");
+  if (projected)
+    check(fs::remove(output / "in-flight/run/project/converter"), "Disposable snapshot binary was not released");
   std::cout << "Private publication and rollback preserved the protected build\n";
   return 0;
 } catch (const std::exception &error) {

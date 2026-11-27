@@ -131,6 +131,14 @@
       "sha256": "fa80a484f1428cae640fb4f831e41b7083b4ad61039a869bceaff824b084a431"
     },
     {
+      "id": "t8-catalog-snapshot",
+      "kind": "development",
+      "path": "docs/evidence/v5-harness/t8-catalog-snapshot.json",
+      "store": "repo",
+      "check": "Request-scoped structured lookup and ordinary assembly across private rollback",
+      "sha256": "a24a332e3ff28bbbd986f29e33482f8e8ae7de72fb690fdc7e588cdb46d90790"
+    },
+    {
       "id": "planning",
       "kind": "development",
       "path": "docs/evidence/v5-h2/fixed-sequences.json",
@@ -553,10 +561,11 @@
           "evidence": [
             "active",
             "baseline",
-            "t8-private-publication"
+            "t8-private-publication",
+            "t8-catalog-snapshot"
           ],
-          "assessment": "A private pointer switch and rollback preserved all five protected H010 checks. Stale and detached candidates were refused. The production baseline manifest still matches.",
-          "next": "Resolve structured retrieval and runtime assembly from the same selected generation in a private root. Production activation still requires full enrichment and protected delivery checks."
+          "assessment": "A private pointer switch and rollback preserved H010. A captured generation kept its structured checksum result and ordinary assembly after rollback, and a mixed projection was refused.",
+          "next": "Run the B63 ranking-citation and reader-grounding regressions across the private generations, then complete enrichment and the protected checks for an eligible production candidate."
         }
       ]
     },

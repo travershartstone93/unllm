@@ -1,0 +1,235 @@
+{
+  "artifact_directory_relative_to_corpus": "experiments/v5-catalog-snapshot-evidence-dQsqnYrb",
+  "byte_identical_repeats": true,
+  "direct_checks_per_run": {
+    "checksum": 10,
+    "h010": 20
+  },
+  "disposable_programs_released": 12,
+  "evidence_manifest_sha256": "9d44a5cea1b1dce65324bf1cc3f8ed92777ea5df9cadd12660f4a60c5944241a",
+  "matching_checksum_output_files_per_arm": 5,
+  "matching_h010_output_files_per_arm": 5,
+  "prior_publication_receipt_reproduced": true,
+  "runner_sha256": "d2acc429aacf9a2b5d759ef7d7c69c12e9704a8d50260af9033d33110884d7a3",
+  "scope": "Private request-scoped catalog identity across activation and rollback. Fixed development and historical protected fixtures.",
+  "targeted_ctest": {
+    "passed": 14,
+    "total": 14
+  },
+  "trial": {
+    "activated": {
+      "bundle_sha256": "436db92629463daee559de2cbbc1c81519e12306d5bf01cc6d2883f3140e779c",
+      "held": {
+        "checks": {
+          "sparse": {
+            "exit": 0,
+            "pass_": true
+          },
+          "transfer": {
+            "exit": 0,
+            "pass_": true
+          }
+        }
+      },
+      "initial": {
+        "checks": {
+          "boundary": {
+            "exit": 0,
+            "pass_": true
+          },
+          "empty": {
+            "exit": 0,
+            "pass_": true
+          },
+          "ordinary": {
+            "exit": 0,
+            "pass_": true
+          }
+        }
+      },
+      "program_sha256": "9e62f9827f729c5f84f784708b0e8fe4d71506106872fc0d750c1e269365b2b0",
+      "runtime_model_calls": 0,
+      "source_sha256": "0204a5b923e5ffb069815ccada4bf4a5ea39687ac52fb4e0dcc2fa59034a9471"
+    },
+    "before": {
+      "bundle_sha256": "e4564e3079f0b32b3379a411b170ce9af61ec80ab7938b6a974e724abd538328",
+      "held": {
+        "checks": {
+          "sparse": {
+            "exit": 0,
+            "pass_": true
+          },
+          "transfer": {
+            "exit": 0,
+            "pass_": true
+          }
+        }
+      },
+      "initial": {
+        "checks": {
+          "boundary": {
+            "exit": 0,
+            "pass_": true
+          },
+          "empty": {
+            "exit": 0,
+            "pass_": true
+          },
+          "ordinary": {
+            "exit": 0,
+            "pass_": true
+          }
+        }
+      },
+      "program_sha256": "b94888cbfc5e9e5dd3c60c3b18f8ee8be25ba951eedb8adb00500b4d898fec34",
+      "runtime_model_calls": 0,
+      "source_sha256": "0204a5b923e5ffb069815ccada4bf4a5ea39687ac52fb4e0dcc2fa59034a9471"
+    },
+    "candidate_file_pins": 1225,
+    "candidate_manifest_sha256": "d15aee96917ff440f58f76270e3ca48575268dcfcf2bce951805c865aae3af63",
+    "controls": {
+      "concurrent_reader": "old_or_new",
+      "detached_stage": "refused",
+      "killed_before_rename": "old_then_retried",
+      "pinned_reader": "old_remained_available",
+      "stale_predecessor": "refused",
+      "wrong_stage_digest": "refused"
+    },
+    "fixture_sha256": "d9cf1c51a1e27dd8c3c2af26db24b7e5f91ee2a72bf5192aa6ceecb7700ea175",
+    "in_flight_assembly_matches_activation": true,
+    "lookup": {
+      "activated": {
+        "bundle_sha256": "436db92629463daee559de2cbbc1c81519e12306d5bf01cc6d2883f3140e779c",
+        "checksum": {
+          "binding": "line_xxh32",
+          "observed": [
+            [
+              852579327,
+              46947589,
+              2408070548,
+              3963989517,
+              1071462849,
+              3253067220,
+              3213600481,
+              1795696593,
+              4188477348,
+              614029105,
+              3857836352,
+              852579327
+            ],
+            [],
+            [
+              46947589,
+              46947589,
+              46947589
+            ],
+            [
+              2408070548,
+              852579327,
+              1071462849,
+              2408070548
+            ],
+            [
+              1795696593,
+              3253067220,
+              3213600481
+            ]
+          ],
+          "program": "d5f715c090439e4e8985a63d5364cd6d11467f93d7ac30f456d13bb2765d02a6"
+        },
+        "manifest_sha256": "d15aee96917ff440f58f76270e3ca48575268dcfcf2bce951805c865aae3af63",
+        "status": "selected"
+      },
+      "before": {
+        "bundle_sha256": "e4564e3079f0b32b3379a411b170ce9af61ec80ab7938b6a974e724abd538328",
+        "status": "view_unavailable"
+      },
+      "in_flight": {
+        "bundle_sha256": "436db92629463daee559de2cbbc1c81519e12306d5bf01cc6d2883f3140e779c",
+        "checksum": {
+          "binding": "line_xxh32",
+          "observed": [
+            [
+              852579327,
+              46947589,
+              2408070548,
+              3963989517,
+              1071462849,
+              3253067220,
+              3213600481,
+              1795696593,
+              4188477348,
+              614029105,
+              3857836352,
+              852579327
+            ],
+            [],
+            [
+              46947589,
+              46947589,
+              46947589
+            ],
+            [
+              2408070548,
+              852579327,
+              1071462849,
+              2408070548
+            ],
+            [
+              1795696593,
+              3253067220,
+              3213600481
+            ]
+          ],
+          "program": "d5f715c090439e4e8985a63d5364cd6d11467f93d7ac30f456d13bb2765d02a6"
+        },
+        "manifest_sha256": "d15aee96917ff440f58f76270e3ca48575268dcfcf2bce951805c865aae3af63",
+        "status": "selected"
+      },
+      "restored": {
+        "bundle_sha256": "e4564e3079f0b32b3379a411b170ce9af61ec80ab7938b6a974e724abd538328",
+        "status": "view_unavailable"
+      }
+    },
+    "mixed_projection": "refused_before_build",
+    "production_activation": false,
+    "protected_case": "H010",
+    "restored": {
+      "bundle_sha256": "e4564e3079f0b32b3379a411b170ce9af61ec80ab7938b6a974e724abd538328",
+      "held": {
+        "checks": {
+          "sparse": {
+            "exit": 0,
+            "pass_": true
+          },
+          "transfer": {
+            "exit": 0,
+            "pass_": true
+          }
+        }
+      },
+      "initial": {
+        "checks": {
+          "boundary": {
+            "exit": 0,
+            "pass_": true
+          },
+          "empty": {
+            "exit": 0,
+            "pass_": true
+          },
+          "ordinary": {
+            "exit": 0,
+            "pass_": true
+          }
+        }
+      },
+      "program_sha256": "b94888cbfc5e9e5dd3c60c3b18f8ee8be25ba951eedb8adb00500b4d898fec34",
+      "runtime_model_calls": 0,
+      "source_sha256": "0204a5b923e5ffb069815ccada4bf4a5ea39687ac52fb4e0dcc2fa59034a9471"
+    },
+    "same_bundle_earlier_manifest_sha256": "d352c5d8330ba8db3a4331093009fb0225880921444f100d40620e71773e7d8e",
+    "schema": "unllm.private-catalog-snapshot-trial/1",
+    "snapshot_fixture_sha256": "7b65aaf2bd3efb12a64b368e43326eaf25a818b9d2c71e9decc1fe93759abc72"
+  }
+}

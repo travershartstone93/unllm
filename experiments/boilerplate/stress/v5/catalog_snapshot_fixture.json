@@ -1,0 +1,11 @@
+{
+  "schema": "unllm.catalog-snapshot-fixture/1",
+  "checksum_fixture": {
+    "path": "experiments/boilerplate/stress/v5/hash_transfer.json",
+    "sha256": "9eeb4de1af79f03f9580d83bdb57e047a3d6f14b3116375c5f8a28f1781e8223"
+  },
+  "same_bundle_earlier_stage": {
+    "path": "experiments/brick-miner/v5-queue-XXtVEvtF/stage/package",
+    "sha256": "d352c5d8330ba8db3a4331093009fb0225880921444f100d40620e71773e7d8e"
+  }
+}
