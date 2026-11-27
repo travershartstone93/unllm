@@ -1,0 +1,233 @@
+{
+  "archived_frozen_receipt_sha256": "53c4eaa06d52016c394c21ce3a8cb2a7b154e2125aecbaa42aae53d792ae7383",
+  "artifact_sha256": {
+    "absent-device-capture/SHA256SUMS": "5e80575b24686b15c406a8f7d922c013e603d73c3ced3f381b290f6cab74c81d",
+    "absent-device-registry.json": "45704029b3d0d59c72b8babeddfba965a694706450565372274fac82986352c3",
+    "build-final.log": "d587e3eaae92c137c546effa4e7d0446cf4e35b70298bf7cdead87eebd1bda39",
+    "build.log": "2d2cae95e341a2f874aad54e1672fe0729eadcfdd85a5e87a66aa3077451c973",
+    "changed-tool-capture/SHA256SUMS": "6d2429d09a405aee16cdd0c56d6e0bf2482a0429e40b2adbbe6f319e8c8f48ff",
+    "changed-tool-registry.json": "4b5ba3c12c03b6014db1c357f35d1219d60a2dca00211d0e809b1117516786ab",
+    "control-absent-device/receipt.json": "508892cf61e783b6d733a29ddef52f4a5e569835c2cb82d04b319c8b3f3b4b1b",
+    "control-changed-tool/receipt.json": "052c816da87776076dc96ed7ace4929ed61d67a9700e98dfb349ab8026864a00",
+    "ctest-final.log": "d37f82c3848cae2788554b11227a30d8b59e6a35e969093f31374f45d0bb0e1e",
+    "ctest.log": "5659914c2f1e9075ee6c95fd58125fd60a06e4cad0e88c7fce6ac17cbf9a5c16",
+    "device-sys.stderr": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+    "device-sys.stdout": "3bee3269a581dd19727f3997c4643ff2bf6b073895b0d2fc42a72db2b0beac7e",
+    "frozen-final-repeat/main.nvidia_dashboard/trial/cancel/child-started": "ed1a545bb85e55816bbf9566b028b2a0bc456b88f49f6f266c0401048824194b",
+    "frozen-final-repeat/main.nvidia_dashboard/trial/cancel/observed.json": "09a1b5f76c9fce473cdeca9fcfb48cd928bd96e7d318bf39d5d8c6b6fe2b864e",
+    "frozen-final-repeat/main.nvidia_dashboard/trial/cancel/temperature-count": "4355a46b19d348dc2f57c046f8ef63d4538ebb936000f3c9ee954a27460dd865",
+    "frozen-final-repeat/main.nvidia_dashboard/trial/dashboard/manifest.json": "953442b99160bb7ee0da7c3557cd86bd52cf7bf12c25ce1b75c392589434e244",
+    "frozen-final-repeat/main.nvidia_dashboard/trial/mutants/abandoned-gpu-query/witness/observed.json": "e715335b30accda97002cd7d1a6e8b865241e5c9336842c18d9a0247d07558fb",
+    "frozen-final-repeat/main.nvidia_dashboard/trial/mutants/dropped-gpu-display/witness/observed.json": "8f3645528c022c59f78bf85837c1299855483e5c1f5fe8bc3acd86237b8df101",
+    "frozen-final-repeat/main.nvidia_dashboard/trial/receipt.json": "53c4eaa06d52016c394c21ce3a8cb2a7b154e2125aecbaa42aae53d792ae7383",
+    "frozen-final-repeat/main.nvidia_dashboard/trial/sequence/observed.json": "e5131b4bc146b1e0c0d70f6867668b86f567164dbd801637ffc5fde448ae096a",
+    "frozen-final-repeat/main.nvidia_dashboard/trial/unselected/observed.json": "ec1beb9d9dd882b0d7d061a917a73f4e7e1f1b3857401ea6ae443c1c1e1340e6",
+    "frozen-final-repeat/receipt.json": "7d33113e1de22a08f33931e2a16a4f59073c3e3538c90b890ba5ab0dc21b76c7",
+    "frozen-final/main.nvidia_dashboard/trial/cancel/child-started": "ed1a545bb85e55816bbf9566b028b2a0bc456b88f49f6f266c0401048824194b",
+    "frozen-final/main.nvidia_dashboard/trial/cancel/observed.json": "3c329da36c12989c6a5641b74f744ddca0e38d4ef9d7e2175f5664e8f04e2a83",
+    "frozen-final/main.nvidia_dashboard/trial/cancel/temperature-count": "4355a46b19d348dc2f57c046f8ef63d4538ebb936000f3c9ee954a27460dd865",
+    "frozen-final/main.nvidia_dashboard/trial/dashboard/manifest.json": "953442b99160bb7ee0da7c3557cd86bd52cf7bf12c25ce1b75c392589434e244",
+    "frozen-final/main.nvidia_dashboard/trial/mutants/abandoned-gpu-query/witness/observed.json": "0414e8414212dac8cdcc9cd1a775f84355c299332588f2ee6b6d7d4669a6bfe5",
+    "frozen-final/main.nvidia_dashboard/trial/mutants/dropped-gpu-display/witness/observed.json": "a31a0623229d13239a1055a0f8ccbeaf3e6e9934f1b45aebaed0e66f23b26700",
+    "frozen-final/main.nvidia_dashboard/trial/receipt.json": "53c4eaa06d52016c394c21ce3a8cb2a7b154e2125aecbaa42aae53d792ae7383",
+    "frozen-final/main.nvidia_dashboard/trial/sequence/observed.json": "0bd63ec9ab09c64f5ec11414681eb90a9e280c95fcc1a42ecec34398b098cc2c",
+    "frozen-final/main.nvidia_dashboard/trial/unselected/observed.json": "375f490dcfe604799ca20744b4dcd0c9224b285b5d4179ecc2ae07e4bc492bd0",
+    "frozen-final/receipt.json": "67698629a06686578b08f8a2fb90886f88f040cf98f53e2bde6cc04c6ce57d78",
+    "language.stderr": "2428d51196ca95e485f0c4712601a2c87b0250bd6ee8b9fcde28e7c45eca3eb5",
+    "language.stdout": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+    "linux-regression/main.linux_dashboard/trial/receipt.json": "64d83eaffda22f30535500d0d15a402df5dc87821567456479bd998331b75a84",
+    "linux-regression/receipt.json": "540486562c1a3bff3271587c9443fac690cade437da6e54e102f45606466e1c4",
+    "live-final/main.nvidia_live/trial/dashboard/manifest.json": "953442b99160bb7ee0da7c3557cd86bd52cf7bf12c25ce1b75c392589434e244",
+    "live-final/main.nvidia_live/trial/device-probe.stderr": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+    "live-final/main.nvidia_live/trial/device-probe.stdout": "fe3e7df3b52c619f5e8f8eecf254feb846d7955959c69b85269239295c66c1a5",
+    "live-final/main.nvidia_live/trial/live/observed.json": "9d487493b25b8a5bbaa75c71378d43600a33200976f7789741aa1516ef3be63b",
+    "live-final/main.nvidia_live/trial/live/receipt.json": "cbf7fff94a1ef444ee4d9ae8681ac3b7fed427566207020d2f141f94ca4ed766",
+    "live-final/main.nvidia_live/trial/receipt.json": "bda6f0d0d0e8887ddae7881536cb7c9dd891f7b05b4432bc7238f3cf53891b94",
+    "live-final/receipt.json": "6311fefa2805d2c44a2199083331e7850f1ba761f78ffa735f5b565b5e639b05",
+    "live-repeat/receipt.json": "a017f8e550db72a115505ecb445084a0bc673eb8022de31c3e53aabbcd1c7568",
+    "live/receipt.json": "5d1b143e401bb65d664946f1fa5f16afb0645eeeddd627207600d6cecd5589e5",
+    "minimal-devices.exit": "54183f4323f377b737433a1e98229ead0fdc686f93bab057ecb612daa94002b5",
+    "minimal-devices.stderr": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+    "minimal-devices.stdout": "61b5c5c4a21ecde9e2c8852be13f784fa0d0d0f842ec9a396c3cb5708b43bb0b",
+    "selected-hardware.stdout": "5cfc0a1b22902a233eb323db3f532fe158ea76801fdb083786453f38c25af537",
+    "tool-sha256sums": "f8d69ac9ac1b7b66c01868dc8fca64cc3bf5b11bbf6055a5195c5bec932ba76f"
+  },
+  "controls": {
+    "absent_device": {
+      "child_started": false,
+      "passed": 0,
+      "status": "environment_unavailable"
+    },
+    "changed_tool": {
+      "child_started": false,
+      "passed": 0,
+      "status": "infrastructure_error"
+    },
+    "linux_dashboard_receipt_matched": true,
+    "query_with_device_nodes_only_exit": 17,
+    "query_with_readonly_sysfs_exit": 0,
+    "source_language_violations": 0,
+    "targeted_ctest": {
+      "passed": 11,
+      "total": 11
+    }
+  },
+  "evidence_sha256": "d2b912f77a4ae4a1813d44b6c31d231322e868b2c08843d1f74e26c79e326b73",
+  "frozen": {
+    "hardware_device_mounts": 0,
+    "matching_registered_runs": 2,
+    "observations": {
+      "application_delivered": false,
+      "mutants": {
+        "abandoned-gpu-query": {
+          "failure": "Shutdown did not clear gpu_busy_after_close",
+          "program_sha256": "07fd5154e2ca79b1e442a87c33524c21e41d81861332a84ae84c593c1b01cb62"
+        },
+        "dropped-gpu-display": {
+          "failure": "GPU graph and status diverged at completion 1",
+          "program_sha256": "a6335a05bf80e2047c5891c9af652233cd784360ed2789d614396ae575e57119"
+        }
+      },
+      "platform": "qt_offscreen",
+      "probes": {
+        "cancel": {
+          "cancelled_in_flight": true,
+          "closed_cleanly": true,
+          "gpu_history": [],
+          "gpu_statuses": [],
+          "graph_ink": [
+            false,
+            true,
+            false
+          ],
+          "sampled": 0
+        },
+        "sequence": {
+          "cancelled_in_flight": false,
+          "closed_cleanly": true,
+          "gpu_history": [
+            48750,
+            50000,
+            50010
+          ],
+          "gpu_statuses": [
+            "unavailable",
+            "reading",
+            "reading",
+            "invalid_response",
+            "reading",
+            "reading",
+            "query_failed"
+          ],
+          "graph_ink": [
+            false,
+            true,
+            true
+          ],
+          "sampled": 4
+        },
+        "unselected": {
+          "cancelled_in_flight": false,
+          "closed_cleanly": true,
+          "gpu_history": [],
+          "gpu_statuses": [],
+          "graph_ink": [
+            false,
+            true,
+            false
+          ],
+          "sampled": 0
+        }
+      }
+    },
+    "program_sha256": "46bc836075a80b291403d2689a642578173799991400116292d6c6e85b410f87",
+    "query_double_sha256": "21474ad9c65bb627e4235351ec53e77e176d737c9643be0487af7ab1e380cfbc",
+    "registry_sha256": "4fa682d5fcac67a27b08ada459044e656d70e7aca06e3662a6bad50d9eceb9b1",
+    "resolved_inputs": {
+      "capture_members": {
+        "expected-cpu": "0906e8951d93b2c6f94c7158b38236255bcbd8c886e3aa797c14b3c86492d0b1",
+        "expected-memory": "c5c9ea4b894e8c718f36e8b7ce0fc387a287d70e462cda2e2c2dc11eb7251fd7",
+        "kernel": "a613c6bf18f9352cb5e00002ab7a1345f0c2b9018801b1e44d4401323dea8129",
+        "meminfo": "ddd07eb8081dc64a3bd0501c2467f72b82e22de73642a3e4612642353b6edef3",
+        "stat-0": "5b685394aecc5016d673fdc842d1def009ab6798c65706fb05344cbdf957943c",
+        "stat-1": "d14b77c50706c78adbe2948b6fde5c5ff8e45d15128b225ff36ff441a9db32a6"
+      },
+      "capture_sha256": "39352fbeb8f6319d3923c179b4a835c33311155e5038ab97214840d649f88b21",
+      "fontconfig_sha256": "a028d1cdce272c6adaa41060339fe38bbef98515fc5c50435be736edddd95eab",
+      "frozen_memory_bytes": 4030357504,
+      "goal_sha256": "e728efc76f46049de5258b17aaf0113f5083dc7f50b2e060e45156f3fda2a737",
+      "oracle_sha256": "f0ad468c25f2b0aeecbf2ec7057927b2c2c715da16da075e8f26ef6d6c2ccfc9",
+      "query_sha256": "dd957d35c0c44f7e71bf617baf588b2be214552e04ffff1328c1d17ea904b71a",
+      "runner_binary_sha256": "b402ce6f6eec7b966e63fd025475e726d6baa7d45c7ca7f4ecb8e89c0aab00c5"
+    }
+  },
+  "live": {
+    "closed": {
+      "completions_after_close": 7,
+      "completions_at_close": 7,
+      "gpu_busy_after_close": false,
+      "gpu_busy_at_close": true,
+      "post_close_tick": false,
+      "requests_after_close": 8,
+      "requests_at_close": 8,
+      "timer_running": false
+    },
+    "device_nodes": [
+      "/dev/nvidiactl",
+      "/dev/nvidia0"
+    ],
+    "executable_matched_archive": true,
+    "observations": {
+      "application_delivered": false,
+      "hardware_availability": "available",
+      "platform": "qt_offscreen",
+      "probe": {
+        "cancelled_in_flight": false,
+        "capture_sha256": "8956e0b4b25b82d4db36ae5a251704eb244253210f77c92164c722664a1fa3eb",
+        "closed_cleanly": true,
+        "gpu_history": [
+          45840,
+          45840,
+          45940
+        ],
+        "gpu_statuses": [
+          "reading",
+          "reading",
+          "reading",
+          "reading",
+          "reading",
+          "reading",
+          "reading"
+        ],
+        "graph_ink": [
+          true,
+          true,
+          true
+        ],
+        "sampled": 7
+      }
+    },
+    "readonly_sysfs": true,
+    "registry_sha256": "b4a7faf6a0a1324a65b890f46be9582cbcbd136edb3d6e5bb95760995318fcdf",
+    "resolved_inputs": {
+      "capture_members": {
+        "expected-millicelsius": "4e03b69ec756977df9693fc3722489d104b57c6e22ac1d1ad07ea06d2aa5da42",
+        "program-sha256": "44ea4ec60cde6c5e5a7fb960eeeb425ed454cc96fd3c6d3b65b93983ea3c95f4",
+        "raw.csv": "479ce75b9ffe994eea422e4b2fd082d954c21f2e4337605b2d9ab077becc7180",
+        "uuid": "fcd7292198a177efb260c2935542130d00b0af7cb1ecdeb5d513cab5dd5efd57",
+        "version": "09cd813b5f16801f68b28f170f9bfe75372694d5ab2a8ce4307e1ccf8a58434c"
+      },
+      "capture_sha256": "8956e0b4b25b82d4db36ae5a251704eb244253210f77c92164c722664a1fa3eb",
+      "fontconfig_sha256": "a028d1cdce272c6adaa41060339fe38bbef98515fc5c50435be736edddd95eab",
+      "goal_sha256": "e728efc76f46049de5258b17aaf0113f5083dc7f50b2e060e45156f3fda2a737",
+      "nvidia_device_node": "/dev/nvidia0",
+      "nvidia_device_uuid_sha256": "ccf06b6f77485e3ea95ac8b327c0ed1d430764b2325d3886ad9f556f9b9eca44",
+      "nvidia_tool_sha256": "616dd34c46398fdd01b73eea69bef30d1388698d494a6e2bc187857f38a938ea",
+      "oracle_sha256": "f0ad468c25f2b0aeecbf2ec7057927b2c2c715da16da075e8f26ef6d6c2ccfc9",
+      "runner_binary_sha256": "b402ce6f6eec7b966e63fd025475e726d6baa7d45c7ca7f4ecb8e89c0aab00c5"
+    }
+  },
+  "run_directory": "unllm/experiments/v5-harness-nvidia-dashboard-TYobTUBV",
+  "schema": "unllm.v5-harness-nvidia-dashboard-evidence/1",
+  "source_base": "cc1393e7689fa05233cb3bdb583e5884e05e92a0"
+}

@@ -1,5 +1,5 @@
 #include "assembly_build.h"
-#include "dashboard_procfs_checks.h"
+#include "dashboard_nvidia_checks.h"
 #include "package_record.h"
 #include "project_revision.h"
 #include "unllm/symbolic/dashboard_project.h"
@@ -124,7 +124,7 @@ Json observe_linux(const fs::path &program, const fs::path &dir,
     command.insert(command.end(), {"--ro-bind", meminfo, "/proc/meminfo"});
   if (!query_double.empty())
     command.insert(command.end(),
-                   {"--ro-bind", query_double, "/usr/bin/nvidia-smi"});
+                   {"--tmpfs", "/usr/bin", "--ro-bind", query_double, "/usr/bin/nvidia-smi"});
   command.insert(command.end(), {"--chdir", "/out", "/program"});
   command.insert(command.end(), options.begin(), options.end());
   command.insert(command.end(), {probe, "/out/observed.json"});
@@ -175,101 +175,6 @@ void linux_trial(const fs::path &work, const Json &goal,
 
 constexpr const char *test_uuid = "GPU-00000000-0000-0000-0000-000000000001";
 
-Json displayed_values(const Json &history) {
-  auto values = Json::array();
-  for (const auto &point : history.items())
-    values.push(point.at(1));
-  return values;
-}
-
-enum class GpuProbe { sequence, unselected, cancel, live };
-
-Json check_nvidia(const Json &trace, const Json &oracle, Config config,
-                  GpuProbe mode, const Json &memory) {
-  check(canonical(trace["units"]) == canonical(oracle["units"]),
-        "Typed dashboard display units changed");
-  const bool live = mode == GpuProbe::live;
-  const auto [cpu, ram] =
-      check_procfs(trace["ticks"], config, live, memory, 80);
-  const auto events = trace["gpu"], expected = oracle["frozen_gpu"];
-  check(events.is_array(), "Missing GPU completion observations");
-  if (mode == GpuProbe::sequence)
-    check(events.size() == expected.size(), "Missing fixed GPU observations");
-  else if (live)
-    check(events.size() >= expected.size(),
-          "Insufficient live GPU observations");
-  else
-    check(events.size() == 0, "An unchecked GPU state fabricated a completion");
-
-  SeriesObservation temperature;
-  auto statuses = Json::array();
-  for (std::size_t i = 0; i < events.size(); ++i) {
-    const auto event = events.at(i);
-    const auto status = required_text(event, "status");
-    const auto history = event["history"];
-    if (live)
-      check(status == "reading", "Live GPU query failed: " + canonical(event));
-    else {
-      const auto reference = expected.at(i);
-      check(status == required_text(reference, "status") &&
-                event["label"].text() == reference["label"].text() &&
-                canonical(displayed_values(history)) ==
-                    canonical(reference["history"]),
-            "GPU graph and status diverged at completion " + std::to_string(i));
-    }
-    check_series(
-        temperature,
-        Json::string(status == "reading" ? "sampled" : "invalid_sample"),
-        history, config.temperature_capacity, 200000, {});
-    statuses.push(Json::string(status));
-  }
-  check(canonical(trace["gpu_history"]) == canonical(temperature.samples),
-        "Final GPU graph history changed without a completion");
-  if (mode == GpuProbe::unselected)
-    check(trace["gpu_label"].text() ==
-              required_text(oracle, "unselected_label"),
-          "Missing GPU selection was not diagnosed");
-  auto ink = Json::array();
-  for (const int count : {cpu.plotted, ram.plotted, temperature.plotted})
-    ink.push(Json::boolean(count > 0));
-  check(canonical(trace["graph_ink"]) == canonical(ink),
-        "Graph rendering disagreed with the typed series");
-
-  const auto closed = trace["closed"];
-  for (const auto *flag :
-       {"timer_running", "post_close_tick", "gpu_busy_after_close"})
-    check(closed[flag].is_boolean() && !closed[flag].flag(),
-          std::string("Shutdown did not clear ") + flag);
-  const auto requests = closed["requests_at_close"];
-  const auto completions = Json::number(events.size());
-  check(requests.is_integer() &&
-            canonical(requests) == canonical(closed["requests_after_close"]) &&
-            canonical(completions) ==
-                canonical(closed["completions_at_close"]) &&
-            canonical(completions) ==
-                canonical(closed["completions_after_close"]),
-        "GPU sampling changed after close");
-  const auto pending = closed["gpu_busy_at_close"];
-  check(pending.is_boolean() &&
-            requests.integer() == std::int64_t(events.size()) + pending.flag(),
-        "GPU worker did not keep exactly one request in flight");
-  if (mode == GpuProbe::cancel)
-    check(pending.flag() &&
-              cpu.attempts >= oracle["cancel_min_cpu_ticks"].integer(),
-          "Close did not interrupt a query while CPU sampling continued");
-  if (mode == GpuProbe::unselected)
-    check(!pending.flag(), "Requested temperature without a selected GPU");
-
-  auto result = Json::object();
-  result.set("sampled", Json::number(temperature.plotted));
-  result.set("gpu_statuses", statuses);
-  result.set("gpu_history", displayed_values(temperature.samples));
-  result.set("graph_ink", ink);
-  result.set("cancelled_in_flight", Json::boolean(mode == GpuProbe::cancel));
-  result.set("closed_cleanly", Json::boolean(true));
-  return result;
-}
-
 Json frozen_gpu_case(const fs::path &program, const fs::path &dir,
                      const fs::path &capture, const fs::path &query,
                      const Json &oracle, Config config, const Json &memory,
@@ -294,9 +199,7 @@ Json frozen_gpu_case(const fs::path &program, const fs::path &dir,
   return check_nvidia(trace, oracle, config, probe, memory);
 }
 
-void live_gpu_case(const fs::path &program, const fs::path &dir,
-                   const fs::path &capture, const std::string &pin,
-                   const Json &oracle, Config config) {
+std::string qualified_gpu_uuid(const fs::path &capture, const std::string &pin) {
   check(sha256(read_file(capture / "SHA256SUMS")) == pin,
         "Frozen GPU capture manifest changed");
   run({"sha256sum", "--strict", "--quiet", "--check", "SHA256SUMS"}, capture);
@@ -310,19 +213,25 @@ void live_gpu_case(const fs::path &program, const fs::path &dir,
   check(
       run({"sha256sum", "/usr/bin/nvidia-smi"}).starts_with(program_hash + " "),
       "Installed NVIDIA tool changed from qualification");
+  return uuid;
+}
+
+Json live_gpu_case(const fs::path &program, const fs::path &dir,
+                   const fs::path &capture, const std::string &pin,
+                   const Json &oracle, Config config, const fs::path &fonts = {}) {
+  const auto uuid = qualified_gpu_uuid(capture, pin);
   check(fs::create_directory(dir), "Use a fresh live probe directory");
-  // Vendor device files are available only to the live host probe.
-  const auto observed =
-      Process({"/usr/bin/env", "QT_QPA_PLATFORM=offscreen", program, "--gpu",
-               uuid, "--probe", dir / "observed.json"},
-              dir)
-          .finish(after_ms(14000));
+  Args command{"/usr/bin/env", "QT_QPA_PLATFORM=offscreen"};
+  if (!fonts.empty()) command.push_back("FONTCONFIG_FILE=" + fonts.string());
+  command.insert(command.end(), {program, "--gpu", uuid, "--probe", dir / "observed.json"});
+  const auto observed = Process(command, dir).finish(after_ms(14000));
   save(dir / "stderr.log", observed.err);
   check(observed.exit_code == 0, "Live temperature dashboard failed");
   const auto trace = Json::parse(read_file(dir / "observed.json"));
   auto result = check_nvidia(trace, oracle, config, GpuProbe::live, {});
   result.set("capture_sha256", Json::string(pin));
   save(dir / "receipt.json", canonical(result));
+  return result;
 }
 
 void nvidia_trial(const fs::path &work, const Json &goal, const Json &oracle,
@@ -784,6 +693,32 @@ void nvidia_revision(const fs::path &work, const fs::path &archive,
 } // namespace
 
 int main(int argc, char **argv) try {
+  if (argc == 7 && std::string_view(argv[1]) == "--nvidia-live") {
+    const auto goal = pinned_json(domain / "nvidia-dashboard-goal.json", argv[2]);
+    const auto oracle = pinned_json(domain / "nvidia-dashboard-oracle.json", argv[3]);
+    const auto capture = fs::canonical(argv[4]), work = fs::absolute(argv[6]);
+    const auto config = admit(goal, Target::nvidia);
+    const auto uuid = qualified_gpu_uuid(capture, argv[5]);
+    check(fs::create_directory(work), "Use a fresh live dashboard trial directory");
+    const auto preflight = Process({"/usr/bin/nvidia-smi", "--id=" + uuid,
+                                    "--query-gpu=uuid,temperature.gpu", "--format=csv,noheader,nounits"},
+                                   {}, 65536).finish(after_ms(5000));
+    save(work / "device-probe.stdout", preflight.out);
+    save(work / "device-probe.stderr", preflight.err);
+    if (preflight.exit_code != 0) return 77;
+    const auto build = build_dashboard(work / "dashboard", goal, nullptr, Target::nvidia);
+    const auto live = live_gpu_case(work / "dashboard/program", work / "live", capture, argv[5], oracle,
+                                    config, domain / "offscreen-fonts.conf");
+    auto receipt = Json::object();
+    receipt.set("schema", Json::string("unllm.nvidia-dashboard-live-trial/1"));
+    receipt.set("goal_sha256", Json::string(argv[2]));
+    receipt.set("oracle_sha256", Json::string(argv[3]));
+    receipt.set("build", build);
+    receipt.set("live", live);
+    save(work / "receipt.json", canonical(receipt));
+    std::cout << "Live offscreen CPU, memory and GPU graphs passed.\n";
+    return 0;
+  }
   if ((argc == 8 || argc == 10) &&
       std::string_view(argv[1]) == "--nvidia-revision") {
     const auto oracle =
@@ -824,6 +759,7 @@ int main(int argc, char **argv) try {
         "--linux-trial GOAL_SHA256 CAPTURE_DIR CAPTURE_SHA256 NEW_DIRECTORY or "
         "--nvidia-trial GOAL_SHA256 ORACLE_SHA256 PROCFS_CAPTURE PROCFS_SHA "
         "NEW_DIRECTORY [NVIDIA_CAPTURE NVIDIA_SHA] or "
+        "--nvidia-live GOAL_SHA256 ORACLE_SHA256 NVIDIA_CAPTURE NVIDIA_SHA NEW_DIRECTORY or "
         "--nvidia-revision ORACLE_SHA FIXTURE_SHA ARCHIVE PROCFS_CAPTURE "
         "PROCFS_SHA "
         "NEW_DIRECTORY [NVIDIA_CAPTURE NVIDIA_SHA]");

@@ -1,0 +1,25 @@
+{
+  "schema": "unllm.test-registry/1",
+  "tests": [
+    {
+      "id": "main.nvidia_live",
+      "revision": 1,
+      "owner": "unllm-upgrade",
+      "runner": "main.nvidia_live",
+      "suite": "development",
+      "milestones": ["H4", "T5"],
+      "obligations": [],
+      "inputs": {
+        "goal_sha256": "e728efc76f46049de5258b17aaf0113f5083dc7f50b2e060e45156f3fda2a737",
+        "oracle_sha256": "f0ad468c25f2b0aeecbf2ec7057927b2c2c715da16da075e8f26ef6d6c2ccfc9",
+        "capture_sha256": "8956e0b4b25b82d4db36ae5a251704eb244253210f77c92164c722664a1fa3eb",
+        "fontconfig_sha256": "a028d1cdce272c6adaa41060339fe38bbef98515fc5c50435be736edddd95eab"
+      },
+      "oracle": {"id": "live_nvidia_dashboard_traces", "scope": "public_development"},
+      "budget": {"wall_ms": 120000, "max_output_bytes": 1048576},
+      "expected": "pass_verified",
+      "environment": "linux_bwrap",
+      "evidence": {"baseline": "docs/evidence/v5-h4/gpu-dashboard.json"}
+    }
+  ]
+}

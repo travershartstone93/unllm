@@ -212,3 +212,23 @@ build/native/unllm-harness run experiments/boilerplate/stress/v5/harness_linux_d
 ```
 
 Use `experiments/v5-h4-linux-metrics-IrFhGeYJ/capture` under the corpus root for `PINNED_PROCFS_CAPTURE`. This exercises genuine Linux telemetry through offscreen widgets. Next, register the H4 NVIDIA query-double and live-device probes with explicit hardware availability.
+
+### T5 NVIDIA dashboard
+
+The harness has separate registrations for the [frozen query-double run](../experiments/boilerplate/stress/v5/harness_nvidia_dashboard_registry.json) and the [live-device run](../experiments/boilerplate/stress/v5/harness_nvidia_live_registry.json). Both verify the raw Qt observations with the existing H4 oracle and bind the program to its sources. The frozen runner supplies only its compiled query double in the dashboard sandbox's private `/usr/bin`. The live runner verifies the captured vendor tool and resolves the captured UUID through the kernel inventory. It mounts read-only sysfs, the NVIDIA control node and the selected device node. A probe exposing the two device nodes alone failed to initialize NVML. Adding sysfs made the same query succeed.
+
+```sh
+cmake --build build --target v5-harness-pilot
+build/native/unllm-harness run experiments/boilerplate/stress/v5/harness_nvidia_dashboard_registry.json \
+  4fa682d5fcac67a27b08ada459044e656d70e7aca06e3662a6bad50d9eceb9b1 \
+  "$NEW_FROZEN_DIRECTORY" --fixtures "$PINNED_PROCFS_CAPTURE"
+build/native/unllm-harness run experiments/boilerplate/stress/v5/harness_nvidia_live_registry.json \
+  b4a7faf6a0a1324a65b890f46be9582cbcbd136edb3d6e5bb95760995318fcdf \
+  "$NEW_LIVE_DIRECTORY" --fixtures "$PINNED_NVIDIA_CAPTURE"
+```
+
+Use the previously pinned procfs capture for the frozen arm and `experiments/v5-h4-nvidia-temperature-Audxe94T/capture` under the corpus root for the live arm. An absent pinned device produces `environment_unavailable` with zero passes. A changed vendor tool digest produces an infrastructure failure before launch.
+
+Two frozen runs matched the archived receipt and executable. The seven scripted responses covered valid readings, unavailable and invalid data, and a failed query. A missing selection made no temperature request. Closing during a slow query stopped it before completion while CPU sampling was still progressing. The oracle caught both compiled defects, the dropped GPU plot update and the abandoned query. The live run plotted all three graphs and recorded seven valid GPU readings. Its eighth request was in flight at close. Shutdown cleared it with the request and completion counts unchanged. The targeted Linux dashboard receipt matched its archive, and all 11 targeted CTests passed. [Pinned evidence](evidence/v5-harness/t5-nvidia-dashboard.json)
+
+The display checks ran through Qt offscreen. The live readings came from the selected physical device. Next, begin T6 by mapping V5 milestone exit criteria to their verified tests and explicit evidence gaps.

@@ -1,4 +1,4 @@
-#include "dashboard_procfs_checks.h"
+#include "dashboard_nvidia_checks.h"
 #include "harness_comparison.h"
 #include "harness_diagnostics.h"
 #include "harness_sandbox.h"
@@ -19,7 +19,11 @@ struct InputError : std::runtime_error {
   using std::runtime_error::runtime_error;
 };
 
-enum class Runner { citations, prefix, history, dashboard, linux_dashboard, language, generated_sequence,
+struct DeviceUnavailable : std::runtime_error {
+  using std::runtime_error::runtime_error;
+};
+
+enum class Runner { citations, prefix, history, dashboard, linux_dashboard, nvidia_dashboard, nvidia_live, language, generated_sequence,
                     semantic_refusal, typed_wire_refusal };
 
 struct Test {
@@ -122,6 +126,18 @@ Runner parse_runner(const Json &entry) {
     for (const auto *key : {"goal_sha256", "capture_sha256", "fontconfig_sha256"}) (void)pin(inputs, key);
     return Runner::linux_dashboard;
   }
+  if (name == "main.nvidia_dashboard" || name == "main.nvidia_live") {
+    const bool live = name == "main.nvidia_live";
+    expect_oracle(live ? "live_nvidia_dashboard_traces" : "frozen_nvidia_dashboard_traces");
+    if (live)
+      fields_only(inputs, {"goal_sha256", "oracle_sha256", "capture_sha256", "fontconfig_sha256"});
+    else {
+      fields_only(inputs, {"goal_sha256", "oracle_sha256", "capture_sha256", "fontconfig_sha256", "query_sha256"});
+      (void)pin(inputs, "query_sha256");
+    }
+    for (const auto *key : {"goal_sha256", "oracle_sha256", "capture_sha256", "fontconfig_sha256"}) (void)pin(inputs, key);
+    return live ? Runner::nvidia_live : Runner::nvidia_dashboard;
+  }
   if (name == "main.language") {
     expect_oracle("python_host_source_gate");
     fields_only(inputs, {});
@@ -205,34 +221,82 @@ void artifact(Json &artifacts, const fs::path &work, const fs::path &relative,
   artifacts.set(relative.string(), Json::string(actual));
 }
 
-std::vector<fs::path> verify_procfs_capture(const fs::path &capture, const Json &pins, Json &inputs) {
-  if (capture.empty()) throw InputError("Linux dashboard requires --fixtures CAPTURE_DIR");
+std::vector<fs::path> verify_capture(const fs::path &capture, const Json &pins, Json &inputs,
+                                    const std::string &kind, std::set<std::string> pending) {
   const auto manifest = capture / "SHA256SUMS";
-  if (!fs::is_regular_file(fs::symlink_status(manifest))) throw InputError("Invalid procfs capture manifest");
+  if (!fs::is_regular_file(fs::symlink_status(manifest))) throw InputError("Invalid " + kind + " capture manifest");
   const auto bytes = read_file(manifest, 4096);
   const auto digest = sha256(bytes);
   inputs.set("capture_sha256", Json::string(digest));
-  if (digest != pin(pins, "capture_sha256")) throw InputError("Procfs capture manifest digest mismatch");
-  std::set<std::string> pending{"stat-0", "stat-1", "meminfo", "kernel", "expected-cpu", "expected-memory"};
+  if (digest != pin(pins, "capture_sha256")) throw InputError(kind + " capture manifest digest mismatch");
   auto members = Json::object();
   std::vector<fs::path> mounts{manifest};
   std::istringstream lines(bytes);
   for (std::string line; std::getline(lines, line);) {
     if (line.size() <= 66 || line.substr(64, 2) != "  " || !pending.erase(line.substr(66)))
-      throw InputError("Unexpected procfs capture member");
+      throw InputError(kind + " capture has an unexpected member");
     const auto name = line.substr(66);
     const auto path = capture / name;
     if (!fs::is_regular_file(fs::symlink_status(path)) || sha256(read_file(path, 65536)) != line.substr(0, 64))
-      throw InputError("Procfs capture member digest mismatch: " + name);
+      throw InputError(kind + " capture member digest mismatch: " + name);
     mounts.push_back(path);
     members.set(name, Json::string(line.substr(0, 64)));
   }
-  if (!pending.empty()) throw InputError("Incomplete procfs capture inventory");
+  if (!pending.empty()) throw InputError("Incomplete " + kind + " capture inventory");
+  inputs.set("capture_members", members);
+  return mounts;
+}
+
+std::vector<fs::path> verify_procfs_capture(const fs::path &capture, const Json &pins, Json &inputs) {
+  if (capture.empty()) throw InputError("Linux dashboard requires --fixtures CAPTURE_DIR");
+  auto mounts = verify_capture(capture, pins, inputs, "Procfs",
+                               {"stat-0", "stat-1", "meminfo", "kernel", "expected-cpu", "expected-memory"});
   const auto memory = Json::parse(read_file(capture / "expected-memory", 65536));
   if (!memory.is_integer() || memory.integer() <= 0) throw InputError("Invalid frozen memory reference");
-  inputs.set("capture_members", members);
   inputs.set("frozen_memory_bytes", memory);
   return mounts;
+}
+
+std::vector<fs::path> nvidia_devices(const fs::path &capture, Json &inputs) {
+  const auto uuid = read_file(capture / "uuid", 128);
+  if (uuid.size() != 41 || !uuid.starts_with("GPU-") || uuid.back() != '\n' ||
+      !read_file(capture / "raw.csv", 4096).starts_with(uuid.substr(0, 40) + ","))
+    throw InputError("Inconsistent NVIDIA capture device identity");
+  const auto tool_pin = read_file(capture / "program-sha256", 128);
+  if (!fs::is_regular_file("/usr/bin/nvidia-smi")) throw DeviceUnavailable("NVIDIA query tool is unavailable");
+  const auto actual = file_sha("/usr/bin/nvidia-smi");
+  inputs.set("nvidia_tool_sha256", Json::string(actual));
+  if (tool_pin != actual + "\n") throw InputError("Installed NVIDIA tool differs from the capture");
+  const fs::path inventory = "/proc/driver/nvidia/gpus";
+  const fs::path control = "/dev/nvidiactl";
+  if (!fs::is_directory(inventory) || !fs::is_character_file(fs::symlink_status(control)))
+    throw DeviceUnavailable("NVIDIA kernel inventory or control node is unavailable");
+  fs::path selected;
+  // NVML indices may differ from the kernel's device minors. Resolve the
+  // operator-selected UUID against the corresponding kernel information.
+  for (const auto &entry : fs::directory_iterator(inventory)) {
+    const auto info = entry.path() / "information";
+    if (!fs::is_regular_file(info)) continue;
+    std::istringstream lines(read_file(info, 4096));
+    std::string found;
+    int minor = -1;
+    for (std::string line; std::getline(lines, line);) {
+      if (line.starts_with("GPU UUID:")) std::istringstream(line.substr(9)) >> found;
+      if (line.starts_with("Device Minor:")) {
+        std::istringstream value(line.substr(13));
+        std::string extra;
+        if (!(value >> minor) || value >> extra) minor = -1;
+      }
+    }
+    if (found + "\n" != uuid || minor < 0) continue;
+    if (!selected.empty()) throw DeviceUnavailable("NVIDIA kernel inventory has an ambiguous device identity");
+    selected = "/dev/nvidia" + std::to_string(minor);
+  }
+  if (selected.empty() || !fs::is_character_file(fs::symlink_status(selected)))
+    throw DeviceUnavailable("The captured NVIDIA device is unavailable");
+  inputs.set("nvidia_device_node", Json::string(selected.string()));
+  inputs.set("nvidia_device_uuid_sha256", Json::string(sha256(uuid.substr(0, 40))));
+  return {control, selected};
 }
 
 Args prepare(const Test &test, const fs::path &bin, const fs::path &work,
@@ -297,6 +361,16 @@ Args prepare(const Test &test, const fs::path &bin, const fs::path &work,
     verify_file(inputs, "fontconfig_sha256", fixtures / "monitor/offscreen-fonts.conf", pins);
     return {bin / "v5-dashboard-trial", "--linux-trial", pin(pins, "goal_sha256"), capture,
             pin(pins, "capture_sha256"), work / "trial"};
+  case Runner::nvidia_dashboard:
+  case Runner::nvidia_live: {
+    const bool live = test.runner == Runner::nvidia_live;
+    verify_file(inputs, "goal_sha256", fixtures / "monitor/nvidia-dashboard-goal.json", pins);
+    verify_file(inputs, "oracle_sha256", fixtures / "monitor/nvidia-dashboard-oracle.json", pins);
+    verify_file(inputs, "fontconfig_sha256", fixtures / "monitor/offscreen-fonts.conf", pins);
+    if (!live) verify_file(inputs, "query_sha256", fixtures / "monitor/nvidia-dashboard-query-double.cpp", pins);
+    return {bin / "v5-dashboard-trial", live ? "--nvidia-live" : "--nvidia-trial", pin(pins, "goal_sha256"),
+            pin(pins, "oracle_sha256"), capture, pin(pins, "capture_sha256"), work / "trial"};
+  }
   case Runner::language:
     return {bin / "unllm-language-check", "source", source};
   }
@@ -406,7 +480,10 @@ Json read_dashboard_build(const fs::path &work, const fs::path &dir, const Json 
   (void)pin(manifest, "program_sha256");
   artifact(artifacts, work, dir / "program", manifest["program_sha256"]);
   Args expected{"core.cpp", "core.h", "dashboard.cpp", "dashboard.h", "main.cpp"};
-  if (goal["schema"].text() == "unllm.linux-dashboard-goal/1")
+  if (goal["schema"].text() == "unllm.nvidia-dashboard-goal/1")
+    expected.insert(expected.end(), {"linux_metrics.cpp", "linux_metrics.h", "nvidia_dashboard.cpp",
+                                     "nvidia_dashboard.h", "nvidia_temperature.cpp", "nvidia_temperature.h"});
+  else if (goal["schema"].text() == "unllm.linux-dashboard-goal/1")
     expected.insert(expected.end(), {"linux_dashboard.cpp", "linux_dashboard.h", "linux_metrics.cpp", "linux_metrics.h"});
   else
     expected.push_back("dashboard_simulation.cpp");
@@ -509,6 +586,80 @@ Json verify_linux_dashboard(const fs::path &work, const Json &inputs, const Json
   return observed;
 }
 
+Json verify_nvidia_dashboard(const fs::path &work, const Json &inputs, const Json &result,
+                             Json &artifacts, bool live) {
+  check(result["schema"].text() == (live ? "unllm.nvidia-dashboard-live-trial/1" : "unllm.nvidia-dashboard-trial/1") &&
+            result["oracle_sha256"].text() == inputs["oracle_sha256"].text(), "Unbound NVIDIA dashboard receipt");
+  const auto goal = Json::parse(read_file(fixtures / "monitor/nvidia-dashboard-goal.json"));
+  const auto oracle = Json::parse(read_file(fixtures / "monitor/nvidia-dashboard-oracle.json"));
+  const auto config = admit_dashboard(goal, DashboardTarget::nvidia);
+  const auto build = read_dashboard_build(work, "trial/dashboard", goal, artifacts);
+  check(build["schema"].text() == "unllm.nvidia-dashboard-build/1" &&
+            canonical(build) == canonical(result["build"]), "Unbound NVIDIA dashboard build");
+  auto read_trace = [&](const fs::path &dir) {
+    return Json::parse(diagnostic_artifact(work, dir / "observed.json", artifacts));
+  };
+  auto observed = Json::object();
+  observed.set("platform", Json::string("qt_offscreen"));
+  observed.set("application_delivered", Json::boolean(false));
+  if (live) {
+    const auto query = diagnostic_artifact(work, "trial/device-probe.stdout", artifacts);
+    artifact(artifacts, work, "trial/device-probe.stderr");
+    const auto delimiter = query.find(',');
+    check(delimiter == 40 && sha256(query.substr(0, delimiter)) == inputs["nvidia_device_uuid_sha256"].text(),
+          "Live NVIDIA tool reported a different device");
+    auto verdict = check_nvidia(read_trace("trial/live"), oracle, config, GpuProbe::live, {});
+    verdict.set("capture_sha256", inputs["capture_sha256"]);
+    const auto receipt = Json::parse(diagnostic_artifact(work, "trial/live/receipt.json", artifacts));
+    check(result["goal_sha256"].text() == inputs["goal_sha256"].text() &&
+              canonical(receipt) == canonical(verdict) && canonical(result["live"]) == canonical(verdict),
+          "Live NVIDIA summary differs from the raw trace");
+    observed.set("hardware_availability", Json::string("available"));
+    observed.set("probe", verdict);
+    return observed;
+  }
+
+  const auto probes = result["probes"], mutants = result["mutants"], memory = inputs["frozen_memory_bytes"];
+  check(result["procfs_capture_sha256"].text() == inputs["capture_sha256"].text() &&
+            result["query_source_sha256"].text() == inputs["query_sha256"].text() &&
+            probes.is_object() && probes.size() == 3 && mutants.is_object() && mutants.size() == 2,
+        "Incomplete frozen NVIDIA evidence");
+  (void)pin(result, "query_program_sha256");
+  artifact(artifacts, work, "trial/query-double/query.cpp", result["query_source_sha256"]);
+  artifact(artifacts, work, "trial/query-double/nvidia-smi", result["query_program_sha256"]);
+  for (const auto &[name, mode] : {std::pair{"sequence", GpuProbe::sequence},
+                                 std::pair{"unselected", GpuProbe::unselected}, std::pair{"cancel", GpuProbe::cancel}}) {
+    const auto dir = fs::path("trial") / name;
+    const auto verdict = check_nvidia(read_trace(dir), oracle, config, mode, memory);
+    check(canonical(verdict) == canonical(probes[name]), "Frozen NVIDIA summary differs from raw trace");
+  }
+  const fs::path cancel = "trial/cancel";
+  check(diagnostic_artifact(work, cancel / "child-started", artifacts) == "ready\n" &&
+            diagnostic_artifact(work, cancel / "temperature-count", artifacts) == "1\n" &&
+            !fs::exists(work / cancel / "child-completed") &&
+            !fs::exists(work / "trial/unselected/temperature-count"), "Frozen NVIDIA query lifecycle markers changed");
+  for (const auto &[name, mode] : {std::pair{"dropped-gpu-display", GpuProbe::sequence},
+                                 std::pair{"abandoned-gpu-query", GpuProbe::cancel}}) {
+    const auto dir = fs::path("trial/mutants") / name;
+    const auto manifest = read_dashboard_build(work, dir, goal, artifacts);
+    check(manifest["defect"].text() == name && manifest["program_sha256"].text() == mutants[name]["program_sha256"].text(),
+          "Unbound NVIDIA mutant build");
+    const auto trace = read_trace(dir / "witness");
+    std::string failure;
+    try {
+      (void)check_nvidia(trace, oracle, config, mode, memory);
+    } catch (const std::runtime_error &error) {
+      failure = error.what();
+    }
+    const std::string_view expected = mode == GpuProbe::cancel ? "Shutdown did not clear gpu_busy_after_close"
+                                                              : "GPU graph and status diverged at completion 1";
+    check(failure == expected && failure == mutants[name]["failure"].text(), "NVIDIA mutant witness differs from raw trace");
+  }
+  observed.set("probes", probes);
+  observed.set("mutants", mutants);
+  return observed;
+}
+
 Json verify(const Test &test, const fs::path &work, const Json &inputs,
             const ProcessResult &process, Json &artifacts) {
   auto observed = Json::object();
@@ -531,6 +682,8 @@ Json verify(const Test &test, const fs::path &work, const Json &inputs,
     observed = verify_dashboard(work, inputs, result, artifacts);
   } else if (test.runner == Runner::linux_dashboard) {
     observed = verify_linux_dashboard(work, inputs, result, artifacts);
+  } else if (test.runner == Runner::nvidia_dashboard || test.runner == Runner::nvidia_live) {
+    observed = verify_nvidia_dashboard(work, inputs, result, artifacts, test.runner == Runner::nvidia_live);
   } else if (test.runner == Runner::generated_sequence) {
     check(result["schema"].text() == "unllm.sequence-generation-receipt/1" &&
               result["catalog_sha256"].text() == inputs["catalog_sha256"].text() &&
@@ -644,11 +797,19 @@ Json run_test(const Test &test, const fs::path &bin, const fs::path &work,
                               test.runner == Runner::semantic_refusal ||
                               test.runner == Runner::typed_wire_refusal;
     const auto package = uses_package ? selected_package : fs::path{};
-    const auto mounts = test.runner == Runner::linux_dashboard
-        ? verify_procfs_capture(capture, test.spec["inputs"], inputs) : std::vector<fs::path>{};
+    std::vector<fs::path> mounts, devices;
+    if (test.runner == Runner::linux_dashboard || test.runner == Runner::nvidia_dashboard)
+      mounts = verify_procfs_capture(capture, test.spec["inputs"], inputs);
+    if (test.runner == Runner::nvidia_live) {
+      if (capture.empty()) throw InputError("Live NVIDIA dashboard requires --fixtures CAPTURE_DIR");
+      mounts = verify_capture(capture, test.spec["inputs"], inputs, "NVIDIA",
+                             {"uuid", "raw.csv", "expected-millicelsius", "version", "program-sha256"});
+      devices = nvidia_devices(capture, inputs);
+      mounts.push_back("/sys");
+    }
     const auto command = prepare(test, bin, work, package, inputs, capture);
     inputs.set("runner_binary_sha256", Json::string(file_sha(command.front())));
-    const auto argv = harness_sandbox(command, source, bin, work, package, mounts);
+    const auto argv = harness_sandbox(command, source, bin, work, package, mounts, devices);
     auto invocation = Json::array();
     for (const auto &arg : argv) invocation.push(Json::string(arg));
     result.set("argv", invocation);
@@ -680,6 +841,12 @@ Json run_test(const Test &test, const fs::path &bin, const fs::path &work,
       } else {
         failure = "diagnostic_evidence_unavailable";
       }
+    } else if (test.runner == Runner::nvidia_live && process.exit_code == 77) {
+      artifact(artifacts, work, "trial/device-probe.stdout");
+      artifact(artifacts, work, "trial/device-probe.stderr");
+      status = "environment_unavailable";
+      failure = "nvidia_device_unavailable";
+      detail = "The selected NVIDIA device did not answer the sandboxed query";
     } else if (process.exit_code == 0) {
       failure = "invalid_runner_receipt";
       result.set("observations", verify(test, work, inputs, process, artifacts));
@@ -701,6 +868,10 @@ Json run_test(const Test &test, const fs::path &bin, const fs::path &work,
     }
   } catch (const InputError &error) {
     failure = "pinned_input_unavailable";
+    detail = error.what();
+  } catch (const DeviceUnavailable &error) {
+    status = "environment_unavailable";
+    failure = "nvidia_device_unavailable";
     detail = error.what();
   } catch (const ProcessDeadlineExceeded &error) {
     status = "timeout";
@@ -782,7 +953,7 @@ int main(int argc, char **argv) try {
     const auto status = required_text(result, "status");
     if (status == test.spec["expected"].text()) ++passed;
     else ++failed;
-    infra |= status == "infrastructure_error";
+    infra |= status == "infrastructure_error" || status == "environment_unavailable";
     results.push(result);
   }
   receipt.set("results", results);
