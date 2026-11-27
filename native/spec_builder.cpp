@@ -1,0 +1,385 @@
+#include "spec_builder.h"
+
+#include "goal_guidance.h"
+
+#include <QComboBox>
+#include <QFile>
+#include <QFileDialog>
+#include <QFileInfo>
+#include <QGroupBox>
+#include <QHBoxLayout>
+#include <QLabel>
+#include <QLineEdit>
+#include <QPlainTextEdit>
+#include <QPushButton>
+#include <QStackedWidget>
+#include <QStringList>
+#include <QVBoxLayout>
+
+#include <map>
+#include <set>
+
+namespace unllm::native::experiment {
+namespace {
+QString text(const Json &value) { return QString::fromStdString(value.text()); }
+QString display_value(const Json &value) {
+  return QString::fromStdString(canonical(value));
+}
+
+QLabel *plain_label(const char *name, const QString &value = {}) {
+  auto *label = new QLabel(value);
+  label->setObjectName(name);
+  label->setTextFormat(Qt::PlainText);
+  label->setWordWrap(true);
+  return label;
+}
+
+QPushButton *button(const char *name, const QString &label) {
+  auto *control = new QPushButton(label);
+  control->setObjectName(name);
+  return control;
+}
+
+QPlainTextEdit *readout(const char *name, const QString &label) {
+  auto *control = new QPlainTextEdit;
+  control->setObjectName(name);
+  control->setAccessibleName(label);
+  control->setReadOnly(true);
+  return control;
+}
+
+QString guidance_message(const Json &guidance) {
+  const auto status = guidance["status"].text();
+  if (status == "multiple_questions")
+    return "The draft has several applicable questions. The backend requires a single question.";
+  if (status == "question_inapplicable")
+    return QString("The question %1 is unavailable for this draft.").arg(text(guidance["reason"]));
+  if (status == "inconsistent_branch")
+    return "The draft contains inconsistent conditional answers.";
+  if (status == "revision_inapplicable")
+    return "This answer cannot be revised for the current draft.";
+  if (status == "no_question")
+    return "No guided question is available.";
+  return "Open a typed draft to see its next question.";
+}
+
+QString binding_text(const Json &binding) {
+  QStringList path;
+  for (const auto &key : binding["path"].items())
+    path.append(text(key));
+  return path.join('.') + " = " + display_value(binding["value"]);
+}
+
+QString requirements_text(const Json &draft) {
+  std::map<std::string, Json> decisions;
+  for (const auto &decision : draft["decisions"].items())
+    decisions.emplace(decision["id"].text(), decision);
+  QStringList rows;
+  for (const auto *list : {"requirements", "derived"}) {
+    for (const auto &requirement : draft["goal"][list].items()) {
+      auto found = decisions.find(requirement["id"].text());
+      const auto decision = found == decisions.end() ? Json{} : found->second;
+      auto status = text(decision["status"]);
+      if (status.isEmpty()) status = "unassessed";
+      QStringList lines{QString("%1  [%2]  %3").arg(
+          text(requirement["id"]), status, text(requirement["text"]))};
+      if (decision.contains("reason"))
+        lines.append(text(decision["reason"]));
+      for (const auto &binding : decision["bindings"].items())
+        lines.append(binding_text(binding));
+      if (decision.contains("previous_answer"))
+        lines.append(QString("Previous answer  %1").arg(
+            display_value(decision["previous_answer"]["value"])));
+      rows.append(lines.join('\n'));
+    }
+  }
+  for (const auto &assumption : draft["assumptions"].items())
+    rows.append(QString("Assumption  %1\n%2").arg(binding_text(assumption), text(assumption["reason"])));
+  return rows.join("\n\n");
+}
+} // namespace
+
+SpecBuilder::SpecBuilder(Json registry) : registry_(std::move(registry)) {
+  setWindowTitle("Interactive Specification Builder");
+  resize(760, 690);
+  auto *layout = new QVBoxLayout(this);
+  auto *file_row = new QHBoxLayout;
+  auto *open = button("openDraft", "&Open draft…");
+  file_ = plain_label("draftFile", "No draft open");
+  file_row->addWidget(open);
+  file_row->addWidget(file_, 1);
+  layout->addLayout(file_row);
+
+  auto *request_group = new QGroupBox("Original request");
+  auto *request_layout = new QVBoxLayout(request_group);
+  request_ = readout("request", "Original request");
+  request_->setMaximumHeight(92);
+  request_layout->addWidget(request_);
+  layout->addWidget(request_group);
+
+  auto *question_group = new QGroupBox("Guided question");
+  auto *question_layout = new QVBoxLayout(question_group);
+  prompt_ = plain_label("questionPrompt");
+  help_ = plain_label("questionHelp");
+  previous_ = plain_label("previousAnswer");
+  question_layout->addWidget(prompt_);
+  question_layout->addWidget(help_);
+  question_layout->addWidget(previous_);
+  answers_ = new QStackedWidget;
+  options_ = new QComboBox;
+  options_->setObjectName("answerOptions");
+  options_->setPlaceholderText("Select an answer");
+  answers_->addWidget(options_);
+
+  auto *duration_row = new QWidget;
+  auto *duration_layout = new QHBoxLayout(duration_row);
+  duration_layout->setContentsMargins(0, 0, 0, 0);
+  duration_ = new QLineEdit;
+  duration_->setObjectName("durationAnswer");
+  duration_row->setFocusProxy(duration_);
+  unit_ = plain_label("answerUnit");
+  duration_layout->addWidget(duration_);
+  duration_layout->addWidget(unit_);
+  answers_->addWidget(duration_row);
+
+  literal_ = new QLineEdit;
+  literal_->setObjectName("literalAnswer");
+  answers_->addWidget(literal_);
+  question_layout->addWidget(answers_);
+
+  auto *answer_actions = new QHBoxLayout;
+  submit_ = button("submitAnswer", "&Submit answer");
+  cancel_ = button("cancelRevision", "Cancel revision");
+  answer_actions->addWidget(submit_);
+  answer_actions->addWidget(cancel_);
+  answer_actions->addStretch();
+  question_layout->addLayout(answer_actions);
+
+  revision_controls_ = new QWidget;
+  auto *revision_layout = new QHBoxLayout(revision_controls_);
+  revision_layout->setContentsMargins(0, 0, 0, 0);
+  revisions_ = new QComboBox;
+  revisions_->setObjectName("revisionChoices");
+  revisions_->setAccessibleName("Previously answered question");
+  revisions_->setSizeAdjustPolicy(QComboBox::AdjustToMinimumContentsLengthWithIcon);
+  revise_ = button("reviseAnswer", "&Revise answer");
+  revision_layout->addWidget(revisions_, 1);
+  revision_layout->addWidget(revise_);
+  question_layout->addWidget(revision_controls_);
+  layout->addWidget(question_group);
+
+  auto *review_group = new QGroupBox("Requirements and approval");
+  auto *review_layout = new QVBoxLayout(review_group);
+  requirements_ = readout("requirements", "Requirements");
+  blockers_ = readout("approvalBlockers", "Approval blockers");
+  blockers_->setMaximumHeight(92);
+  blockers_->hide();
+  review_layout->addWidget(requirements_, 1);
+  review_layout->addWidget(blockers_);
+  auto *approval_row = new QHBoxLayout;
+  status_ = plain_label("approvalStatus", "Open a draft to review it.");
+  approve_ = button("approveDraft", "&Approve draft");
+  approval_row->addWidget(status_, 1);
+  approval_row->addWidget(approve_);
+  review_layout->addLayout(approval_row);
+  layout->addWidget(review_group, 1);
+
+  message_ = plain_label("message");
+  message_->hide();
+  layout->addWidget(message_);
+
+  connect(open, &QPushButton::clicked, this, [this] {
+    const auto path = QFileDialog::getOpenFileName(this, "Open typed draft", {}, "JSON drafts (*.json)");
+    if (!path.isEmpty()) open_draft(path);
+  });
+  connect(submit_, &QPushButton::clicked, this, &SpecBuilder::submit_answer);
+  connect(revise_, &QPushButton::clicked, this, &SpecBuilder::begin_revision);
+  connect(cancel_, &QPushButton::clicked, this, &SpecBuilder::cancel_revision);
+  connect(approve_, &QPushButton::clicked, this, &SpecBuilder::approve_draft);
+  connect(options_, &QComboBox::currentIndexChanged, this, [this] { update_actions(); });
+  connect(duration_, &QLineEdit::textChanged, this, [this] { update_actions(); });
+  show_question({});
+}
+
+void SpecBuilder::open_draft(const QString &path) {
+  try {
+    const auto draft = Json::parse(read_file(QFile::encodeName(path).toStdString(), draft_file_limit));
+    show_draft(decide_draft(draft), guide_draft(registry_, draft));
+    file_->setText(QFileInfo(path).fileName());
+    file_->setToolTip(path);
+    message_->hide();
+  } catch (const std::exception &error) {
+    message_->setText(QString("Could not open draft.\n%1").arg(QString::fromUtf8(error.what())));
+    message_->show();
+  }
+}
+
+void SpecBuilder::show_draft(Json decision, Json guidance) {
+  const auto review = decision["review"], draft = review["draft"];
+  decision_ = std::move(decision);
+  guidance_ = std::move(guidance);
+  revision_id_.clear();
+  request_->setPlainText(text(draft["request"]));
+  requirements_->setPlainText(requirements_text(draft));
+
+  QStringList issues;
+  for (const auto &issue : review["blockers"].items()) {
+    auto kind = text(issue["kind"]);
+    kind.replace('_', ' ');
+    issues.append(kind + "  ·  " + text(issue["detail"]));
+  }
+  blockers_->setPlainText(issues.join('\n'));
+  blockers_->setVisible(!issues.empty());
+
+  revisions_->clear();
+  std::set<std::string> seen;
+  for (const auto &entry : draft["decisions"].items()) {
+    const auto id = entry["origin"]["question_id"].text();
+    if (id.empty() || !seen.insert(id).second) continue;
+    const auto revision = guide_draft(registry_, draft, {}, id);
+    if (revision["status"].text() != "question") continue;
+    const auto question = revision["question"];
+    revisions_->addItem(QString("%1  ·  %2").arg(text(question["obligation_id"]),
+        text(question["descriptor"]["prompt"])), QString::fromStdString(id));
+  }
+
+  const auto status = decision_["status"].text();
+  status_->setText(status == "blocked" ? "Approval blocked" : "Ready for approval");
+  show_question(guidance_);
+}
+
+void SpecBuilder::show_question(const Json &guidance, const Json &current_value) {
+  question_ = guidance;
+  const auto question = guidance["question"], descriptor = question["descriptor"];
+  const bool has_question = !question.null();
+  answers_->setVisible(has_question);
+  submit_->setVisible(has_question);
+  cancel_->setVisible(!revision_id_.empty());
+  revision_controls_->setVisible(revision_id_.empty() && revisions_->count() > 0);
+  prompt_->setText(has_question ? text(descriptor["prompt"]) : guidance_message(guidance));
+  help_->setVisible(has_question);
+  help_->setText(text(descriptor["help"]));
+  previous_->setVisible(question.contains("previous_answer"));
+  previous_->setText(QString("Previous answer  %1").arg(
+      display_value(question["previous_answer"]["value"])));
+
+  const auto domain = descriptor["answer"];
+  const auto type = domain["type"].text();
+  if (type == "enum") {
+    answers_->setCurrentWidget(options_);
+    options_->setAccessibleName(prompt_->text());
+    options_->clear();
+    for (const auto &option : domain["options"].items())
+      options_->addItem(text(option["label"]), text(option["value"]));
+    options_->setCurrentIndex(options_->findData(text(current_value)));
+  } else if (type == "integer") {
+    answers_->setCurrentWidget(duration_->parentWidget());
+    unit_->setText(text(domain["unit"]));
+    duration_->setAccessibleName(prompt_->text() + " (" + unit_->text() + ")");
+    duration_->setText(current_value.null() ? QString{} : display_value(current_value));
+  } else if (type == "text") {
+    answers_->setCurrentWidget(literal_);
+    literal_->setAccessibleName(prompt_->text());
+    literal_->setText(text(current_value));
+  }
+  update_actions();
+  if (has_question) answers_->currentWidget()->setFocus();
+}
+
+void SpecBuilder::update_actions() {
+  const auto type = question_["question"]["descriptor"]["answer"]["type"].text();
+  submit_->setEnabled(type == "text" ||
+      (type == "enum" && options_->currentIndex() >= 0) ||
+      (type == "integer" && !duration_->text().isEmpty()));
+  approve_->setEnabled(decision_["status"].text() == "review_ready" && revision_id_.empty());
+}
+
+void SpecBuilder::begin_revision() {
+  try {
+    const auto id = revisions_->currentData().toString().toStdString();
+    if (id.empty()) return;
+    const auto draft = decision_["review"]["draft"];
+    const auto revision = guide_draft(registry_, draft, {}, id);
+    if (revision["status"].text() != "question") {
+      message_->setText(guidance_message(revision));
+      message_->show();
+      return;
+    }
+    const auto obligation = revision["question"]["obligation_id"].text();
+    for (const auto &entry : draft["decisions"].items()) {
+      if (entry["id"].text() != obligation) continue;
+      revision_id_ = id;
+      message_->hide();
+      show_question(revision, entry["bindings"].at(0)["value"]);
+      return;
+    }
+  } catch (const std::exception &error) {
+    message_->setText(QString::fromUtf8(error.what()));
+    message_->show();
+  }
+}
+
+void SpecBuilder::cancel_revision() {
+  revision_id_.clear();
+  message_->hide();
+  show_question(guidance_);
+}
+
+void SpecBuilder::submit_answer() {
+  try {
+    const auto domain = question_["question"]["descriptor"]["answer"];
+    const auto type = domain["type"].text();
+    auto answer = Json::object();
+    answer.set("question_sha256", question_["question_sha256"]);
+    answer.set("action", Json::string("answer"));
+    if (type == "integer") {
+      bool ok = false;
+      const auto value = duration_->text().toLongLong(&ok);
+      if (!ok) throw Unsupported("Enter a whole number in the displayed unit.");
+      answer.set("value", Json::number(value));
+      answer.set("unit", domain["unit"]);
+    } else if (type == "enum") {
+      answer.set("value", Json::string(options_->currentData().toString().toStdString()));
+    } else if (type == "text") {
+      answer.set("value", Json::string(literal_->text().toStdString()));
+    } else {
+      return;
+    }
+    const auto result = guide_draft(registry_, decision_["review"]["draft"],
+                                    [&answer] { return answer; }, revision_id_);
+    if (result["status"].text() != "answered") {
+      message_->setText(result.contains("reason") ? text(result["reason"]) : guidance_message(result));
+      message_->show();
+      return;
+    }
+    const auto draft = result["review"]["draft"];
+    show_draft(decide_draft(draft), guide_draft(registry_, draft));
+    message_->hide();
+  } catch (const std::exception &error) {
+    message_->setText(QString::fromUtf8(error.what()));
+    message_->show();
+  }
+}
+
+void SpecBuilder::approve_draft() {
+  try {
+    auto approval = Json::object();
+    approval.set("review_sha256", decision_["review_sha256"]);
+    approval.set("approve", Json::boolean(true));
+    decision_ = decide_draft(decision_["review"]["draft"], [&approval] { return approval; });
+    const auto status = decision_["status"].text();
+    if (status == "approved") {
+      status_->setText("Approved");
+      message_->hide();
+    } else {
+      status_->setText(status == "blocked" ? "Approval blocked" : "Approval rejected");
+      message_->setText(text(decision_["reason"]));
+      message_->setVisible(!message_->text().isEmpty());
+    }
+    update_actions();
+  } catch (const std::exception &error) {
+    message_->setText(QString::fromUtf8(error.what()));
+    message_->show();
+  }
+}
+} // namespace unllm::native::experiment

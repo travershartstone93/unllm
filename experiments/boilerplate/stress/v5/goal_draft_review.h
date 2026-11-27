@@ -1,0 +1,16 @@
+#pragma once
+
+#include "unllm/symbolic/common.h"
+
+#include <functional>
+
+namespace unllm::native::experiment {
+inline constexpr std::size_t draft_file_limit = 512 * 1024;
+inline constexpr std::size_t question_registry_file_limit = 65536;
+
+// Read the submission only after the backend has established the current ticket.
+using ReadSubmission = std::function<Json()>;
+
+Json review_draft(const Json &draft);
+Json decide_draft(const Json &draft, const ReadSubmission &approval = {});
+} // namespace unllm::native::experiment

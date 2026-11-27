@@ -1,0 +1,56 @@
+#pragma once
+
+#include "unllm/symbolic/common.h"
+
+#include <QWidget>
+
+class QComboBox;
+class QLabel;
+class QLineEdit;
+class QPlainTextEdit;
+class QPushButton;
+class QStackedWidget;
+
+namespace unllm::native::experiment {
+class SpecBuilder : public QWidget {
+public:
+  explicit SpecBuilder(Json registry);
+  void open_draft(const QString &path);
+
+private:
+  void show_draft(Json decision, Json guidance);
+  void show_question(const Json &guidance, const Json &current_value = {});
+  void update_actions();
+  void begin_revision();
+  void cancel_revision();
+  void submit_answer();
+  void approve_draft();
+
+  Json registry_;
+  Json decision_;
+  Json guidance_;
+  Json question_;
+  std::string revision_id_;
+
+  QLabel *file_;
+  QPlainTextEdit *request_;
+  QLabel *prompt_;
+  QLabel *help_;
+  QLabel *previous_;
+  QStackedWidget *answers_;
+  QComboBox *options_;
+  QLineEdit *duration_;
+  QLabel *unit_;
+  QLineEdit *literal_;
+  QPushButton *submit_;
+  QPushButton *cancel_;
+  QWidget *revision_controls_;
+  QComboBox *revisions_;
+  QPushButton *revise_;
+  QPlainTextEdit *requirements_;
+  QPlainTextEdit *blockers_;
+  QLabel *status_;
+  QLabel *message_;
+  QPushButton *approve_;
+};
+} // namespace unllm::native::experiment

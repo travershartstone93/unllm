@@ -1,0 +1,77 @@
+{
+  "schema": "unllm.application-draft/1",
+  "request": "Use every integer from -2 through 3. Choose whether to list or add the numbers. For a list, keep the original values; for a total, ask whether to add the original values or their squares.",
+  "goal": {
+    "version": 1,
+    "kind": "application_goal",
+    "requirements": [
+      {
+        "id": "R1",
+        "text": "Use the inclusive interval from -2 through 3",
+        "quote": "Use every integer from -2 through 3."
+      },
+      {
+        "id": "R2",
+        "text": "Choose the output shape",
+        "quote": "Choose whether to list or add the numbers."
+      },
+      {
+        "id": "R3",
+        "text": "Use the original values for a list; ask for the transform for a total",
+        "quote": "For a list, keep the original values; for a total, ask whether to add the original values or their squares."
+      }
+    ],
+    "derived": []
+  },
+  "native_goal": {
+    "program": "algorithm_goal",
+    "interval": [
+      -2,
+      3
+    ]
+  },
+  "decisions": [
+    {
+      "id": "R1",
+      "status": "mapped",
+      "bindings": [
+        {
+          "path": [
+            "interval"
+          ],
+          "value": [
+            -2,
+            3
+          ]
+        }
+      ]
+    },
+    {
+      "id": "R2",
+      "status": "unresolved",
+      "reason": "The result shape is open",
+      "question": "integer_sequence.result.v1"
+    },
+    {
+      "id": "R3",
+      "status": "unresolved",
+      "reason": "Transformation depends on result",
+      "question": "integer_sequence.transform.v1",
+      "condition": {
+        "parent": "integer_sequence.result.v1",
+        "path": [
+          "map"
+        ],
+        "when": {
+          "path": [
+            "reduce"
+          ],
+          "equals": "sum"
+        },
+        "otherwise": "identity"
+      }
+    }
+  ],
+  "assumptions": [],
+  "guidance_revision": 0
+}

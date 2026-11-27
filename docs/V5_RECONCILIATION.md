@@ -245,6 +245,22 @@ The optional `--discover` sidecar joins the staged `x16/prefixed_lines` contract
 
 The C++ driver passed all 24 development observations, including eight invalid metadata controls and a byte-identical repeat. Twelve other provider or class identities remained unassessed. Guided answers preserved an empty string, a literal with embedded NUL and UTF-8, and significant whitespace. All three revised drafts still withheld approval because the experiment lacks a full native stream goal profile. In a separate replay, the existing H3 construction route admitted the same empty and literal values, reproduced both executable digests and passed all ten file checks. The older browse receipt reproduced byte for byte, and nine targeted CTest regressions passed. Fresh independent scoring remains pending. [Pinned inputs, commands and receipts](evidence/v5-h5b/feature-link.json)
 
+### H5b Qt specification builder
+
+`v5-spec-builder` opens an existing typed draft and presents the question selected by the same C++ backend as `v5-goal-draft`. The window shows the original request, current requirement bindings, prior conditional answers and approval blockers. Submitting an answer or revision updates the review. Approval is a separate button that submits the displayed review digest. Edits and approval stay in the current session.
+
+From the checkout, configure `$build` as a run-owned build directory on the experiment volume, then launch the conditional pilot or run its offscreen test.
+
+```sh
+cmake -S . -B "$build"
+cmake --build "$build" --target v5-spec-builder v5-spec-builder-tests
+"$build/native/v5-spec-builder" experiments/boilerplate/stress/v5/goal_questions.json \
+  tests/cpp_migration/fixtures/spec_builder/conditional.open.json
+ctest --test-dir "$build" -R '^v5_spec_builder$' --output-on-failure
+```
+
+The offscreen tests use the public drafts to exercise opening a file, advancing to a conditional question, requiring a fresh dependent answer after revision, and withholding approval for an unresolved persistence requirement. Duration and literal text controls also submit through the typed backend. Revision requires a draft with `guidance_revision` and matching explicit-answer provenance. When several questions apply, the backend returns `multiple_questions` and the window shows that status.
+
 ### Shared miner return and closure
 
 The read-only return consumer matches the original gap, goal, obligations, environment and catalog, and independently recomputes direct bindings, readers and writers from the pinned provider table. For a proposal it checks the main selection, provider, contract, source and qualification evidence. The returned proposal is eligible for verification. The ordinary builder and external behavioral verifier establish the separate closure result. Main consumed the three actual miner returns. Two remain open. The byte-length qualification gap closed under six independent development fixtures, with a binary identical to the reference. [Consumer](../experiments/boilerplate/stress/v5/review_return.cpp) · [Return pins and closure](evidence/v5-h1/return.json)

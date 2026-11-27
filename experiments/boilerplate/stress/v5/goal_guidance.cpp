@@ -248,7 +248,7 @@ bool revisable(const Json &draft, const Json &entry, const Json &descriptor) {
 }
 } // namespace
 
-Json guide_draft(const Json &registry, const Json &draft, const char *answer_path,
+Json guide_draft(const Json &registry, const Json &draft, const ReadSubmission &read_answer,
                  std::string_view revise) {
   const auto questions = descriptors(registry);
   const auto review = review_draft(draft);
@@ -312,7 +312,7 @@ Json guide_draft(const Json &registry, const Json &draft, const char *answer_pat
   }
   if (descriptor.null()) {
     if (!revise.empty()) return finish("revision_inapplicable");
-    return finish(answer_path ? "unexpected_answer" : "no_question");
+    return finish(read_answer ? "unexpected_answer" : "no_question");
   }
 
   auto question = Json::object();
@@ -331,9 +331,9 @@ Json guide_draft(const Json &registry, const Json &draft, const char *answer_pat
   auto pin = digest(question);
   out.set("question", question);
   out.set("question_sha256", Json::string(pin));
-  if (!answer_path) return finish("question");
+  if (!read_answer) return finish("question");
   try {
-    const auto answer = Json::parse(read_file(answer_path, 4096));
+    const auto answer = read_answer();
     require(required_text(answer, "question_sha256") == pin,
             "Answer belongs to a different question");
     const auto action = required_text(answer, "action");
