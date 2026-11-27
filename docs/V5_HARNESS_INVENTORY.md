@@ -296,4 +296,19 @@ Use the original corpus mount for this archive because the compiled CLI embeds t
 
 All three arms reported zero model calls. The stable summaries and patch matched across the replays. The initial traced setup showed Git querying loopback DNS for its inferred reflog identity. A fixed sandbox identity removed those requests. The final trace contained no IPv4 or IPv6 socket calls. A stale Poly library pin was refused before checkout preparation. All 13 targeted CTests passed. The downstream score remains the independently evaluated archived result. [Pinned replay evidence](evidence/v5-harness/t7-rsi-public-replay.json)
 
-Next, begin T8 by linking one existing miner source-to-staged-provider qualification to the main harness's construction and verification receipts.
+## T8 source-to-construction handoff
+
+The [handoff registry](../experiments/boilerplate/stress/v5/harness_miner_handoff_registry.json) checks the miner's staged `line_xxh32` binding against its source, extraction and qualification records. It verifies the cached Arch archive and four installed member hashes against the miner's signed-source record. The contract binds that archive to the generated header and exact runtime binding. The registry consumes the miner's standalone result, seven ordinary file checks and provider-removal control. The miner's native verifier accepted the same 1,221-file package.
+
+```sh
+cmake --build build --target v5-harness-pilot
+build/native/unllm-harness run experiments/boilerplate/stress/v5/harness_miner_handoff_registry.json \
+  1b44910049ef9dae9d0d82cb2f05b85f24a47be289d31302775c390b4611b77a \
+  "$NEW_RUN_DIRECTORY" --package "$PINNED_MINER_PACKAGE"
+```
+
+Use `experiments/brick-miner/v5-queue-XXhWsRsj/stage/package` under the corpus's `unllm/` root. The stage supplies the existing typed planner. The planner receives the input and output requirements from the frozen task. The harness reads the selected binding, emitted component and `libxxhash` link declaration, then checks the raw input and output of each execution against the main-side fixture. Two reruns passed all five cases with identical summaries and reproduced the historical executable digest. The exact same typed task on the predecessor stage stopped at `unsupported_semantics` before emission. A changed extraction receipt and a mismatched component identity were both refused before launch. All 13 targeted CTests passed. [Pinned evidence](evidence/v5-harness/t8-miner-xxh32-handoff.json)
+
+The archived miner checkpoints for extraction and standalone qualification record 2.51 CPU seconds and 3.05 summed wall seconds, with zero downloaded bytes. These timings cover one local requalification. The main-side replay stayed on the staged package throughout.
+
+Next, register the miner's interrupted-queue receipt and compare the recovered package's projections against the clean generation.

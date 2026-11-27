@@ -1,0 +1,27 @@
+{
+  "schema": "unllm.test-registry/1",
+  "tests": [
+    {
+      "id": "main.miner_xxh32_handoff",
+      "revision": 1,
+      "owner": "unllm-upgrade",
+      "runner": "main.miner_measurement",
+      "suite": "development",
+      "milestones": ["H1", "T8"],
+      "obligations": [],
+      "inputs": {
+        "catalog_sha256": "8f2a0a69687ba19c9a076f6e33847dd1081257a4e16bc059e0657409d1c070a6",
+        "fixture_sha256": "9eeb4de1af79f03f9580d83bdb57e047a3d6f14b3116375c5f8a28f1781e8223",
+        "source_id": "xxhash",
+        "source_evidence": "evidence/xxhash-source.json",
+        "provider_id": "miner_line_xxh32",
+        "binding_id": "line_xxh32"
+      },
+      "oracle": {"id": "miner_measurement_handoff/1", "scope": "public_development"},
+      "budget": {"wall_ms": 60000, "max_output_bytes": 1048576},
+      "expected": "pass_verified",
+      "environment": "linux_bwrap",
+      "evidence": {"baseline": "docs/evidence/v5-h1/hash-api.json"}
+    }
+  ]
+}

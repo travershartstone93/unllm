@@ -33,7 +33,7 @@ void expect_case(const ProcessResult &child, const fs::path &run,
 } // namespace
 
 int main(int argc, char **argv) try {
-  check(argc == 5, "Usage: v5-test-harness-checks HARNESS REGISTRY RSI_REGISTRY REPLAY_REGISTRY");
+  check(argc == 6, "Usage: v5-test-harness-checks HARNESS REGISTRY RSI_REGISTRY REPLAY_REGISTRY MINER_REGISTRY");
   const auto harness = fs::canonical(argv[1]), original = fs::canonical(argv[2]);
   const auto pin = sha256(read_file(original));
   auto pattern = (fs::canonical(fs::temp_directory_path()) / "v5-harness-check-XXXXXXXX").string();
@@ -106,6 +106,13 @@ int main(int argc, char **argv) try {
   expect_case(invocation(replay, sha256(read_file(replay)), absent_replay, replay_id), absent_replay, replay_id,
               2, -1, "infrastructure_error", "pinned_rsi_evidence_unavailable");
   check(!fs::exists(absent_replay / replay_id / "checkouts"), "RSI replay staged a checkout before pin validation");
+
+  const auto miner = fs::canonical(argv[5]);
+  const std::string miner_case = "main.miner_xxh32_handoff";
+  const auto absent_package = work / "absent-miner-package";
+  expect_case(invocation(miner, sha256(read_file(miner)), absent_package, miner_case), absent_package, miner_case,
+              2, -1, "infrastructure_error", "pinned_input_unavailable");
+  check(!fs::exists(absent_package / miner_case / "trial"), "Miner transfer ran without a staged package");
 
   fs::remove_all(work);
   return 0;

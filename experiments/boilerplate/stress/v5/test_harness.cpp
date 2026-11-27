@@ -1,6 +1,7 @@
 #include "dashboard_nvidia_checks.h"
 #include "harness_comparison.h"
 #include "harness_diagnostics.h"
+#include "harness_miner_handoff.h"
 #include "harness_rsi.h"
 #include "harness_sandbox.h"
 #include "harness_status.h"
@@ -26,7 +27,7 @@ struct DeviceUnavailable : std::runtime_error {
 };
 
 enum class Runner { citations, prefix, history, dashboard, linux_dashboard, nvidia_dashboard, nvidia_live, language, generated_sequence,
-                    semantic_refusal, typed_wire_refusal, rsi_evidence, rsi_replay };
+                    semantic_refusal, typed_wire_refusal, rsi_evidence, rsi_replay, miner_measurement };
 
 struct Test {
   Json spec;
@@ -86,6 +87,15 @@ Runner parse_runner(const Json &entry) {
   auto expect_oracle = [&](std::string_view id) {
     check(required_text(oracle, "id") == id, "Unsupported oracle for " + name);
   };
+  if (name == "main.miner_measurement") {
+    expect_oracle("miner_measurement_handoff/1");
+    fields_only(inputs, {"catalog_sha256", "fixture_sha256", "source_id", "source_evidence", "provider_id", "binding_id"});
+    (void)pin(inputs, "catalog_sha256");
+    (void)pin(inputs, "fixture_sha256");
+    for (const auto *key : {"source_id", "source_evidence", "provider_id", "binding_id"})
+      (void)required_text(inputs, key);
+    return Runner::miner_measurement;
+  }
   if (name == "main.rsi_evidence") {
     expect_oracle("causal_rsi_public_receipts/1");
     fields_only(inputs, {"baseline_sha256"});
@@ -329,6 +339,19 @@ Args prepare(const Test &test, const fs::path &bin, const fs::path &work,
              const fs::path &package, Json &inputs, const fs::path &capture = {}) {
   const auto pins = test.spec["inputs"];
   switch (test.runner) {
+  case Runner::miner_measurement: {
+    if (package.empty()) throw InputError(test.id + " requires --package");
+    const auto path = fixtures / "hash_transfer.json";
+    verify_file(inputs, "fixture_sha256", path, pins);
+    try {
+      inputs.set("miner_handoff", check_miner_handoff(package, pins, Json::parse(read_file(path))));
+    } catch (const ResourceLimit &) {
+      throw;
+    } catch (const std::exception &error) {
+      throw InputError(error.what());
+    }
+    return {bin / "v5-measurement-transfer", package, pin(pins, "catalog_sha256"), path, work / "trial", "projected"};
+  }
   case Runner::citations: {
     const auto path = citation_fixture(pins);
     verify_file(inputs, "fixture_sha256", path, pins);
@@ -705,6 +728,12 @@ Json verify(const Test &test, const fs::path &work, const Json &inputs,
     return observed;
   }
 
+  if (test.runner == Runner::miner_measurement) {
+    const auto bytes = read_file(fixtures / "hash_transfer.json", 64 * 1024);
+    check(sha256(bytes) == inputs["fixture_sha256"].text(), "Main transfer fixture changed after preflight");
+    return verify_miner_transfer(work, inputs, Json::parse(bytes), artifacts);
+  }
+
   const fs::path receipt = "trial/receipt.json";
   const auto result = Json::parse(read_file(work / receipt));
   if (test.runner == Runner::dashboard) {
@@ -826,7 +855,7 @@ Json run_test(const Test &test, const fs::path &bin, const fs::path &work,
     check(fs::create_directory(work), "Test directory already exists");
     const bool uses_package = test.runner == Runner::prefix || test.runner == Runner::generated_sequence ||
                               test.runner == Runner::semantic_refusal ||
-                              test.runner == Runner::typed_wire_refusal;
+                              test.runner == Runner::typed_wire_refusal || test.runner == Runner::miner_measurement;
     const auto package = uses_package ? selected_package : fs::path{};
     std::vector<fs::path> mounts, devices;
     if (test.runner == Runner::linux_dashboard || test.runner == Runner::nvidia_dashboard)

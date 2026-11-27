@@ -1,0 +1,171 @@
+{
+  "archived_worker_cost": {
+    "checkpoints": [
+      {
+        "attempt": 1,
+        "config_sha256": "1f1001f66d21958082499b3d5efbbaf9a01b98cca1e092e3fc3f77540785f3a5",
+        "job_id": "d4fba126cd73daf90dacf7d8953a17bd3ed34a7f2b458eece1c1826bf026e927",
+        "payload_bytes": 5323,
+        "phase": "extract-xxhash",
+        "resources": {
+          "cpu_seconds": 0.04718,
+          "download_bytes": 0,
+          "largest_process_rss_kib": 66920,
+          "sampled_run_disk_bytes": 0,
+          "wall_seconds": 0.043498351
+        },
+        "route": "api",
+        "schema": "unllm.acquisition-checkpoint/1",
+        "source": "xxhash",
+        "tree_sha256": "dae124d28ccc2041e0273430e1ad54054d9b2e95d0580d0bf968662e066f36c7"
+      },
+      {
+        "attempt": 1,
+        "config_sha256": "1f1001f66d21958082499b3d5efbbaf9a01b98cca1e092e3fc3f77540785f3a5",
+        "job_id": "e000962e898cd9d3716700e61aa3daad4dfe99a95e782352b90cdee3d667fe4a",
+        "payload_bytes": 20711,
+        "phase": "test-xxhash",
+        "resources": {
+          "cpu_seconds": 2.4615400000000003,
+          "download_bytes": 0,
+          "largest_process_rss_kib": 86196,
+          "sampled_run_disk_bytes": 1630179,
+          "wall_seconds": 3.006211022
+        },
+        "route": "api",
+        "schema": "unllm.acquisition-checkpoint/1",
+        "source": "xxhash",
+        "tree_sha256": "b6176b72da1e349bc779ae90ba89d36ffff3a2dd6205e86b95bfae04fcd27521"
+      }
+    ],
+    "cpu_seconds": 2.5087200000000003,
+    "download_bytes": 0,
+    "scope": "One archived extraction and standalone qualification, with the local source already cached.",
+    "summed_wall_seconds": 3.0497093730000002
+  },
+  "artifact_directory_relative_to_corpus": "experiments/v5-miner-handoff-GP1NPgpn",
+  "controls": {
+    "changed_extraction_receipt": {
+      "child_launched": false,
+      "exit_code": 2,
+      "failure_class": "pinned_input_unavailable",
+      "passed": 0
+    },
+    "miner_native_verifier_accepted": true,
+    "mismatched_provider": {
+      "child_launched": false,
+      "exit_code": 2,
+      "failure_class": "pinned_input_unavailable",
+      "passed": 0
+    },
+    "predecessor": {
+      "package": "4f87953e1e215409febd74393e3f319c7732b78cbd3f628d2412c05d2e2d3bd4",
+      "program_emitted": false,
+      "same_task": true,
+      "status": "unsupported_semantics",
+      "task_sha256": "c8bf9af9817aa001bed9e47078e27d1154be169b63a4cd659e8a9c6983cc32b1",
+      "unrecognized": [
+        "output.role"
+      ]
+    },
+    "source_language_violations": 0,
+    "targeted_ctest": {
+      "passed": 13,
+      "total": 13
+    }
+  },
+  "evidence_manifest_sha256": "9a71690ba767ede7204d60621a08c80372f4e36a6054c0db3fcf91dd604c6952",
+  "harness_sha256": "33c9157e93254196afcf51574e100a581460bd42048f8ded1e4540055bea0efe",
+  "main": {
+    "activation_performed": false,
+    "application_delivered": false,
+    "binding": "line_xxh32",
+    "elapsed_ms": [
+      4908,
+      7242
+    ],
+    "file_checks_passed": 5,
+    "identical_replay_summary": true,
+    "linked_packages": [
+      "Qt6Core",
+      "json-c",
+      "pugixml",
+      "libxxhash"
+    ],
+    "matched_historical_executable": true,
+    "program_sha256": "d5f715c090439e4e8985a63d5364cd6d11467f93d7ac30f456d13bb2765d02a6",
+    "provider": "miner_line_xxh32",
+    "replay_summary_sha256": "fbd8e8b68256f9f55abbd2f429091de95709c2325b0b3a81e40fe57d4f05708b",
+    "schema": "unllm.miner-handoff-verification/1"
+  },
+  "registry_sha256": "1b44910049ef9dae9d0d82cb2f05b85f24a47be289d31302775c390b4611b77a",
+  "scope": "Staged XXH32 source-to-construction handoff and main-side development file oracle.",
+  "stage": {
+    "adapter_sha256": "bfe53a5c41407c918c2403d96c0fd2ad35afa830fc227e76eab4f99d0242c4fd",
+    "binding": {
+      "args": [],
+      "brick": "miner_line_xxh32",
+      "call": "brick_miner::line_xxh32",
+      "effect": "line_xxh32",
+      "from": "strings",
+      "header": "miner_line_xxh32.hpp",
+      "id": "line_xxh32",
+      "to": "integers"
+    },
+    "bundle_sha256": "436db92629463daee559de2cbbc1c81519e12306d5bf01cc6d2883f3140e779c",
+    "catalog_sha256": "8f2a0a69687ba19c9a076f6e33847dd1081257a4e16bc059e0657409d1c070a6",
+    "miner_artifact_sha256": {
+      "bundle/headers/miner_line_xxh32.hpp": "bfe53a5c41407c918c2403d96c0fd2ad35afa830fc227e76eab4f99d0242c4fd",
+      "bundle/providers/contracts.json": "6f59e2f3ff002cbb29ddb02662dc2e462cddb76845b08a40ccfe9fe4ab50da24",
+      "contracts.json": "39d11e1b5c7b286f482d35d046d4b4d8d74bf6c79161e904f7a9cb3d4da4e576",
+      "evidence/acquisition.json": "568343892375e5b8adcbfa34e6e8f4aaa260bc1568203a934e34534bae59f826",
+      "evidence/integration.json": "29a4f3cc23df4b3eba14e2cf553481960a6b6ebdea20c6c065396fba7e444c80",
+      "evidence/standalone.json": "5b0f363b53ec788864a35199ac2bee5722c0230595bc6b7acb36b6eab04416bb",
+      "evidence/xxhash-source.json": "badf390c45c0da23736e2509b7de0362aa12d165b20f89860b1c4bb3d02f6429",
+      "sources.json": "e1907fb15b0b24fa09e82cf4316eca28c2aadd96b10b5608705057b29f618648"
+    },
+    "miner_integration": {
+      "bricks": [
+        "j85",
+        "miner_line_xxh32",
+        "x09"
+      ],
+      "emitted_sha256": "4d6b2c4016ec178e34fc71406ba1edea43447be57170d9931d372f258a34ed80",
+      "packages": [
+        "Qt6Core",
+        "json-c",
+        "libxxhash",
+        "pugixml"
+      ],
+      "probes": [
+        "f9ce9533413fd7b0576e57352cb31b39b4ea31baf806d1efd427051de8619e95",
+        "4f53cda18c2baa0c0354bb5f9a3ecbe5ed12ab4d8e11ba873c2f11161202b945",
+        "dd5e3c49dfb05dffb1f9b9c99cb0d8ca8b40243d11ae66526dd88008afd6a66b",
+        "ab8c5a261c5a7cebebe6d5cea8cad93b26a40b26701108aae1efab51a96c31a8",
+        "eb5483d3a1a62c659f3735b639884da8d88630670e47211faeb6a6251618be96",
+        "missing-input",
+        "destination-directory"
+      ],
+      "result": "passed"
+    },
+    "miner_standalone": {
+      "binary_sha256": "5d5f9b7ea46284e7e135f2619679fa9df8fa63630505a13cc7616a70d06e6b33",
+      "client_sha256": "44aa677470d1dee4d39b03def74086fb7e78ccefd98fbae1d8b190a5b65ebd3d",
+      "mutants_rejected": [
+        "wrong seed",
+        "truncated embedded NUL"
+      ],
+      "original_tasks_sha256": "4e396a2e0640b21c67f7c9afc620c8308f47dc2b14948dd718cd41f8d85b394b",
+      "outcome": "Frozen vector and empty collection matched twice; wrong seed and truncated record rejected.",
+      "runtime_library_sha256": "099a0c0873834e8b05a0037ad88d88ae2b9f43615de711c3e2600765ef15d26d"
+    },
+    "source_approval": "local-pilot",
+    "source_archive_sha256": "ef60bad0552de3eb8a0e1e2a07eb1bcaceaa771a5f36401a2cf0de135ffcc72b",
+    "source_members": {
+      "/usr/include/xxhash.h": "3dc8d161e867a62d3417f7885b55fdaded8b7b497e2f165d05c94f4fe24f2ca4",
+      "/usr/lib/libxxhash.so.0.8.4": "099a0c0873834e8b05a0037ad88d88ae2b9f43615de711c3e2600765ef15d26d",
+      "/usr/lib/pkgconfig/libxxhash.pc": "31f3f69c4fed2c3dcff4c5e6a6da1571cd4afaca907a70df438599c56b59e4f2",
+      "/usr/share/licenses/xxhash/LICENSE": "6ffedbc0f7878612d2b23589f1ff2ab15633e1df7963a5d9fc750ec5500c7e7a"
+    }
+  }
+}
