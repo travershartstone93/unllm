@@ -1,0 +1,293 @@
+{
+  "decision": "H1b exit blocked for the exact staged candidate. Keep the stage isolated.",
+  "failed_criterion": "V5 §4.5 and H1b full inventory accounting and enrichment processing",
+  "artifact_manifest_relative_to_corpus": "experiments/v5-h1b-exit-verify-nWVdGhjF/SHA256SUMS",
+  "artifact_manifest_sha256": "8f163cfdb9853fd32cb5ce54dcc73e0fe37cbc034f139696c3494353833dfe0e",
+  "candidate_sha256": "6f61746dd99d14505eae2ad5717f27d2cde4a72e27147fcee445ae6e61d56fe6",
+  "candidate_member_pins_verified": 1598,
+  "active_generation_sha256": "e4564e3079f0b32b3379a411b170ce9af61ec80ab7938b6a974e724abd538328",
+  "active_membership_receipt_sha256": "8a136891ff8a8d35f7d17228b04f2222343b69ada03cd859bd315634321860b8",
+  "candidate_active_dispositions": {
+    "detached-evidence-only": 49,
+    "imported-active": 10,
+    "pending-qualification": 28,
+    "qualified-opt-in": 9,
+    "regular-stage-active": 9
+  },
+  "candidate_staged_coverage": {
+    "compatibility_capability_ids": 22,
+    "compatibility_row_bindings": 22,
+    "distinct_row_capability_ids": 28,
+    "library_classes": 1,
+    "opt_in_capability_ids": 7,
+    "opt_in_row_bindings": 9,
+    "total_row_bindings": 31
+  },
+  "frozen_unpacked_ledger": {
+    "path_relative_to_corpus": "experiments/brick-miner/v5-migration-XXZ54mW8/snapshot/ledger.sqlite",
+    "sha256": "304356b713d780760d05a075031901c6bedec7181f8970ffcfc26de9fbf12b40",
+    "quick_check": "ok",
+    "documented_historical_nonactive_dispositions": [
+      [
+        {
+          "kind": "binding",
+          "disposition": "quarantined",
+          "exact_revisions": 108
+        },
+        {
+          "kind": "binding",
+          "disposition": "structural inventory pending qualification",
+          "exact_revisions": 48
+        },
+        {
+          "kind": "class",
+          "disposition": "quarantined",
+          "exact_revisions": 2
+        },
+        {
+          "kind": "template-package",
+          "disposition": "legacy-only pending review",
+          "exact_revisions": 2
+        }
+      ]
+    ],
+    "additional_scope_unverified": "Compressed or nonstandard historic inventory outside the frozen unpacked ledger."
+  },
+  "concrete_inventory_failure": {
+    "path_relative_to_corpus": "boilerplate/picker-library-v2",
+    "catalog_card_dispositions_present": 32,
+    "exact_implementation_revisions_joined": 0,
+    "verified_payload_files": 82,
+    "missing_ledger_inputs": [
+      "payloads.json",
+      "provenance.json"
+    ],
+    "sample": {
+      "card": {
+        "id": "c18",
+        "revision": "fb401fa515ac15784b622a477eaef043301a0e9fc952193031b8d9edf0acd396",
+        "row_sha256": "042e6e6250b64b9806813b20e0f7b546c988455c0b3d437834cb840f5321aa9d",
+        "header_sha256": "",
+        "disposition": "legacy-only pending review",
+        "reason": "Legacy occurrence has not passed V5 qualification",
+        "claim_status": "unassessed",
+        "contract_hash": ""
+      },
+      "payload": {
+        "main.cpp": "83fde794c77de9daecebcdd6c17c634e9a41076efa296ff20980dbac7b4e6a23",
+        "wizard.script": "57df3b429e6012768dd0d9d4576300f69c58a6062c946f9d83a923a86bd95e65"
+      },
+      "donor": {
+        "origin": {
+          "url": "https://deb.debian.org/debian/pool/main/c/codeblocks/codeblocks-common_25.03+dfsg-3_all.deb",
+          "artifact_sha256": "5e3c19c8bb746e31f068ed9514d60075640abfa43dfa3b3e86540e89515b8d06",
+          "package": "codeblocks-common",
+          "version": "25.03+dfsg-3"
+        },
+        "files": [
+          {
+            "path": "boilerplate-sources/survey-02/codeblocks/usr/share/codeblocks/templates/wizard/glut/files/main.cpp",
+            "sha256": "83fde794c77de9daecebcdd6c17c634e9a41076efa296ff20980dbac7b4e6a23"
+          }
+        ],
+        "selector": null
+      },
+      "payload_file_verified": true,
+      "absence": "The installed source manifests have no ledger input entry. The card revision omits the implementation and donor identity.",
+      "payload_join_in_supplied_ledger": false
+    },
+    "owner": "brick-miner",
+    "smallest_repair": "Import installed library catalog, payload and provenance by ID in the existing migration runner. Bind the resolved asset and donor digests and record exact pending reasons. Verify inclusion in the candidate-bound inventory."
+  },
+  "protected_writer_effects": {
+    "b63_replay_receipt_sha256": "1ac9b3289872be079f68c17aba56178c23c7f290ac5c050ab362a2ba3d0dd974",
+    "snapshot_receipt_sha256": "42856273c7b3e8b4b7ba8e87498fb3696d52b209068b8195ce72d96426cd05cb",
+    "pre_emission_refusals": [
+      {
+        "case": "studio-refusal",
+        "provider_count": 0
+      },
+      {
+        "case": "invented-uri-field",
+        "provider_count": 0
+      }
+    ],
+    "matched_fault_probes": {
+      "exact_artifacts": 7,
+      "text_writers": 6,
+      "text_failure_checks": 12,
+      "numeric_failure_checks": 2,
+      "all_text_destinations_preserved": true,
+      "numeric_partial_file_replaced_existing": true,
+      "witnesses": [
+        {
+          "case": "archive-reader",
+          "archived_fixture": "boundary",
+          "sink": "write_lines",
+          "program_sha256": "f6e909a922b96a5e7271af95dda1b5d3d81f54a0deb286c9daedac9e1877a88d",
+          "exact_archived_artifact": true,
+          "positive_output_matched": true,
+          "file_size_limit_bytes": 2,
+          "checks": [
+            {
+              "destination_before": "absent",
+              "exit": 1,
+              "diagnostic": "Commit failed",
+              "preserved": true
+            },
+            {
+              "destination_before": "existing",
+              "exit": 1,
+              "diagnostic": "Commit failed",
+              "preserved": true
+            }
+          ]
+        },
+        {
+          "case": "bookmark-reader",
+          "archived_fixture": "boundary",
+          "sink": "write_lines",
+          "program_sha256": "07c63cfcfbd4c49c326c8fd37f83fc6c110a8009665344dabe2a7acd6e296466",
+          "exact_archived_artifact": true,
+          "positive_output_matched": true,
+          "file_size_limit_bytes": 2,
+          "checks": [
+            {
+              "destination_before": "absent",
+              "exit": 1,
+              "diagnostic": "Commit failed",
+              "preserved": true
+            },
+            {
+              "destination_before": "existing",
+              "exit": 1,
+              "diagnostic": "Commit failed",
+              "preserved": true
+            }
+          ]
+        },
+        {
+          "case": "orchard-hosted",
+          "archived_fixture": "shuffled",
+          "sink": "write_lines",
+          "program_sha256": "75a1fc817cf038e255040ec4c795c687c82f5bf0e9079029430ff94f52a55866",
+          "exact_archived_artifact": true,
+          "positive_output_matched": true,
+          "file_size_limit_bytes": 2,
+          "checks": [
+            {
+              "destination_before": "absent",
+              "exit": 1,
+              "diagnostic": "Commit failed",
+              "preserved": true
+            },
+            {
+              "destination_before": "existing",
+              "exit": 1,
+              "diagnostic": "Commit failed",
+              "preserved": true
+            }
+          ]
+        },
+        {
+          "case": "vault-hosted",
+          "archived_fixture": "shuffled",
+          "sink": "write_lines",
+          "program_sha256": "895b08015cc2b59e11762963ed2b47fb56893fd88b7a701907eff8580e5b7635",
+          "exact_archived_artifact": true,
+          "positive_output_matched": true,
+          "file_size_limit_bytes": 2,
+          "checks": [
+            {
+              "destination_before": "absent",
+              "exit": 1,
+              "diagnostic": "Commit failed",
+              "preserved": true
+            },
+            {
+              "destination_before": "existing",
+              "exit": 1,
+              "diagnostic": "Commit failed",
+              "preserved": true
+            }
+          ]
+        },
+        {
+          "case": "vault-luna",
+          "archived_fixture": "shuffled",
+          "sink": "write_lines",
+          "program_sha256": "895b08015cc2b59e11762963ed2b47fb56893fd88b7a701907eff8580e5b7635",
+          "exact_archived_artifact": true,
+          "positive_output_matched": true,
+          "file_size_limit_bytes": 2,
+          "checks": [
+            {
+              "destination_before": "absent",
+              "exit": 1,
+              "diagnostic": "Commit failed",
+              "preserved": true
+            },
+            {
+              "destination_before": "existing",
+              "exit": 1,
+              "diagnostic": "Commit failed",
+              "preserved": true
+            }
+          ]
+        },
+        {
+          "sink": "write_lines",
+          "rebuilt_from_archived_source": true,
+          "program_sha256": "9daeca640f46d8d20117d7e6762e0003ae5a5f756f88c70461f90eef902931e2",
+          "archived_program_sha256": "9daeca640f46d8d20117d7e6762e0003ae5a5f756f88c70461f90eef902931e2",
+          "exact_archived_artifact": true,
+          "positive_output_matched": true,
+          "file_size_limit_bytes": 2,
+          "checks": [
+            {
+              "destination_before": "absent",
+              "exit": 1,
+              "diagnostic": "Commit failed",
+              "preserved": true
+            },
+            {
+              "destination_before": "existing",
+              "exit": 1,
+              "diagnostic": "Commit failed",
+              "preserved": true
+            }
+          ],
+          "case": "H010"
+        },
+        {
+          "sink": "write_numbers",
+          "exact_archived_artifact": true,
+          "program_sha256": "d5f715c090439e4e8985a63d5364cd6d11467f93d7ac30f456d13bb2765d02a6",
+          "positive_output_matched": true,
+          "file_size_limit_bytes": 8,
+          "checks": [
+            {
+              "destination_before": "absent",
+              "exit": 1,
+              "partial_bytes": "[8525793",
+              "preserved": false
+            },
+            {
+              "destination_before": "existing",
+              "exit": 1,
+              "partial_bytes": "[8525793",
+              "preserved": false
+            }
+          ]
+        }
+      ]
+    },
+    "verified_claim_scope": "The checksum success fixture does not assert preservation on write failure. A preservation-required route needs an atomic qualified sink or explicit refusal."
+  },
+  "later_fresh_scope_handoff": {
+    "path_relative_to_corpus": "experiments/v5-h1b-source-batch-PBXhWkvX/manifest.json",
+    "sha256": "49615732d242f70e523880eb27047a33ea944f42d11a4f1812f6ac516976bacc",
+    "status": "awaiting_scoped_decision"
+  },
+  "production_activation": false
+}

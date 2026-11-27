@@ -435,6 +435,14 @@
       "sha256": "60c4248f685940fd060d167bf639fef18cd9c7673cbdbb10a536f01e6a0f5909"
     },
     {
+      "id": "t8-h1b-exit-review",
+      "kind": "development",
+      "path": "docs/evidence/v5-harness/t8-h1b-exit-review.json",
+      "store": "repo",
+      "check": "Independent H1b exit audit of unpacked historical dispositions, installed implementation lineage and the exact protected writer artifacts",
+      "sha256": "9353ebe26aec79748ecacbee2d0765763935811db8af9c7021afff3a656ed2e0"
+    },
+    {
       "id": "planning",
       "kind": "development",
       "path": "docs/evidence/v5-h2/fixed-sequences.json",
@@ -846,6 +854,16 @@
           "assessment": "The shared harness checks all 105 active revisions against both live lookup views. The full-inventory successor exposes 19 active compatibility bindings and nine opt-in bindings. Another 49 have detached-only evidence and 28 lack qualification evidence."
         },
         {
+          "id": "H1b.full_inventory",
+          "state": "failed",
+          "requirement": "Account for and process all retained implementation revisions under the §4.5 enrichment policy, including supported legacy and archived inventory.",
+          "evidence": [
+            "t8-h1b-exit-review"
+          ],
+          "assessment": "Candidate 6f61746d accounts for all 105 active row bindings. The frozen ledger explicitly dispositions its scanned historical revisions. The installed picker-library-v2 records 32 description-only card revisions and omits the payload and provenance inputs covering 82 verified asset files.",
+          "next": "Brick-miner should join the installed catalog, payload and provenance by ID, pin implementation and donor digests, and record exact pending dispositions in the candidate-bound inventory."
+        },
+        {
           "id": "H1b.enrichment",
           "state": "pending_review",
           "requirement": "Complete enrichment processing and regenerate synchronized lexical, structured and deductive views.",
@@ -890,10 +908,11 @@
             "t8-h1b-pending-source-review",
             "t8-h1b-file-value-replay",
             "t8-h1b-file-value-admission",
-            "t8-h1b-numeric-writer-controls"
+            "t8-h1b-numeric-writer-controls",
+            "t8-h1b-exit-review"
           ],
           "assessment": "The replayed dispatcher staged one of 78 active rows using inherited evidence, set aside 76 and flagged one for lineage review. Admission deferred all 28 retained rows and one fresh lead before compilation. The independently verified signed JSON sink passed 14 direct checks and 40 ordinary checks on the existing byte-length and item-count paths. New integer reader approval and qualification remain pending.",
-          "next": "Complete shared numeric qualification on the approved controls and review one exact integer reader scope. Carry the observed partial write effect into the writer contract and ordinary checks."
+          "next": "Resolve the installed-library implementation join first. Carry the observed partial write effect into the writer contract and ordinary checks before claiming preservation."
         },
         {
           "id": "H1b.activation",
