@@ -1,0 +1,1195 @@
+{
+  "schema": "unllm.v5-acceptance-map/1",
+  "plan": {
+    "path": "docs/UNLLM_MASTER_PLAN_V5.md",
+    "revision": "0a4b681164bd1045704a43f567f9b73ecfe12365",
+    "sha256": "af5d8689a5bd49f03b288d398b0cbd3492f692089ddce62f8cd9aaa94e1fadb3"
+  },
+  "snapshot": {
+    "unllm_upgrade": "6b57fbcb251558e61fdd4e30d3e018e4c7da6064",
+    "brick_miner": "a9af20267b603ab98421c94a38301e5985e71e61"
+  },
+  "evidence": [
+    {
+      "id": "baseline",
+      "kind": "mixed",
+      "path": "docs/evidence/v5-h0/baseline.json",
+      "store": "repo",
+      "check": "Native baseline and sealed reference checks",
+      "sha256": "c5550ccfb50308f122320fd9c79810dfa579bdca48fb82a406a0f926c4c1d577"
+    },
+    {
+      "id": "interfaces",
+      "kind": "inventory",
+      "path": "docs/CPP_MIGRATION_INVENTORY.md",
+      "store": "repo",
+      "check": "Interface, language and toolchain inventory",
+      "sha256": "b790668763983d77bfd1698438608e7b9f62b229955fe93e618829ecf17ac671"
+    },
+    {
+      "id": "contracts",
+      "kind": "development",
+      "path": "docs/evidence/v5-h1/semantic.json",
+      "store": "repo",
+      "check": "Pinned semantic-provider lookup and transfer",
+      "sha256": "e8408f2789b2fc6e9bbe68290bdd971ec6d5bc63f3e4ed8d247fe07258261a96"
+    },
+    {
+      "id": "source",
+      "kind": "development",
+      "path": "docs/evidence/v5-h1/hash-api.json",
+      "store": "repo",
+      "check": "Signed-source XXH32 ordinary transfer",
+      "sha256": "ce352e1578bce72506de3f29703446318737a29d4ad17a327777db376b7a9240"
+    },
+    {
+      "id": "owners",
+      "kind": "development",
+      "path": "docs/evidence/v5-h1/object.json",
+      "store": "repo",
+      "check": "FIFO object and receiver-isolation checks",
+      "sha256": "3f083680733e9a5880b78aa6dc34fe4aa6691d19a3c57db5b09de8496dc5535e"
+    },
+    {
+      "id": "gap",
+      "kind": "development",
+      "path": "docs/evidence/v5-h1/direct-binding-gap.json",
+      "store": "repo",
+      "check": "Missing binding and construction diagnostics",
+      "sha256": "a05906986c76883439b95c0f0826b59879f5d5b92eba8bf352230f034b9fc143"
+    },
+    {
+      "id": "fingerprints",
+      "kind": "development",
+      "path": "docs/evidence/v5-h1/sequence.json",
+      "store": "repo",
+      "check": "Examples, transfer and substitution controls",
+      "sha256": "b616a72fb7df02fef565a27fca36d4a71a8df69e5fc887b12439853b0236cd74"
+    },
+    {
+      "id": "domain",
+      "kind": "development",
+      "path": "docs/evidence/v5-h1a/detached.json",
+      "store": "repo",
+      "check": "Detached contract and input restrictions",
+      "sha256": "4fd341ab94427ffcaee95aa47fc9a0200fce75560058dee84a43948771c49666"
+    },
+    {
+      "id": "mutation",
+      "kind": "development",
+      "path": "docs/evidence/v5-harness/t4-sequence-generation.json",
+      "store": "repo",
+      "check": "main.generated_sequence",
+      "sha256": "ae56aa018aa53cc67985564016d299eb7ac270c1db70d9ed1f24ca9ec449e459"
+    },
+    {
+      "id": "active",
+      "kind": "inventory",
+      "path": "unllm/experiments/brick-miner/v5-active-binding-review-XXJUe85X/report.json",
+      "store": "corpus",
+      "check": "Exact active-binding inventory reconciliation",
+      "sha256": "fb08bfb6f1c72830d006ba42971a5d073a016e6d72ea12eab0d618640a7a9424"
+    },
+    {
+      "id": "planning",
+      "kind": "development",
+      "path": "docs/evidence/v5-h2/fixed-sequences.json",
+      "store": "repo",
+      "check": "Ordinary native search and retrieval ablation",
+      "sha256": "8652b527b9a2a48f26bc10f7044120baab3aacd2d0493bffeb08164a5b7e09b7"
+    },
+    {
+      "id": "planning-held",
+      "kind": "independent",
+      "path": "docs/evidence/v5-h2/independent-score.json",
+      "store": "repo",
+      "check": "Track E sealed fixed-goal sequence score",
+      "sha256": "331e0a49ef1f502b06b2813ac2ac31a49d4692572def194392d2b08d2ea5054b"
+    },
+    {
+      "id": "stateful-held",
+      "kind": "independent",
+      "path": "docs/evidence/v5-h2/stateful-independent-score.json",
+      "store": "repo",
+      "check": "Track E guarded queue score",
+      "sha256": "ae8639a6b257d20efdac34a5253288581f8bec7e298dc0851d787f12ff4ee3e0"
+    },
+    {
+      "id": "reuse",
+      "kind": "development",
+      "path": "docs/evidence/v5-h2a/behavior-reuse.json",
+      "store": "repo",
+      "check": "Cold and warm reuse and invalidation",
+      "sha256": "6bcbf46d720911be9a27f126131f31c0f11eea23229c32f240dfe1b80aaf571c"
+    },
+    {
+      "id": "reuse-held",
+      "kind": "independent",
+      "path": "docs/evidence/v5-h2a/independent-score.json",
+      "store": "repo",
+      "check": "Track E behavior-directed search comparison",
+      "sha256": "8078ea7736797f6e824384c42f154e842d70ccd5e21129c6be7f60d4d5aca1c7"
+    },
+    {
+      "id": "widening",
+      "kind": "development",
+      "path": "docs/evidence/v5-harness/t3-prerequisite-comparison.json",
+      "store": "repo",
+      "check": "Matched H2b full pool and widening",
+      "sha256": "a4b36d62914b0e0b50c64a57550516b3f1af07a03f66f517601415b5ea172091"
+    },
+    {
+      "id": "dependencies",
+      "kind": "development",
+      "path": "docs/evidence/v5-h2b/dependency-selection.json",
+      "store": "repo",
+      "check": "Dependency preference and incompatibility",
+      "sha256": "ae7f711954847f013a20df005771f4219dd1ba971c8b314789639daa717093ef"
+    },
+    {
+      "id": "assembly",
+      "kind": "development",
+      "path": "docs/evidence/v5-h3/multifile-assembly.json",
+      "store": "repo",
+      "check": "Native multi-file integration and error cases",
+      "sha256": "2569460e68d8a2da01ec0d42e89aefd9faaad546082da49142249689e2b52a60"
+    },
+    {
+      "id": "compiler",
+      "kind": "development",
+      "path": "docs/evidence/v5-harness/t2-compile-boundary.json",
+      "store": "repo",
+      "check": "main.typed_wire_refusal",
+      "sha256": "6a56845b2a08a9ac8c61e5e34740eb7260b1d3fd1204286e208108c90f0f6b45"
+    },
+    {
+      "id": "incremental",
+      "kind": "development",
+      "path": "docs/evidence/v5-h3/incremental-objects.json",
+      "store": "repo",
+      "check": "Object and transitive dependency invalidation",
+      "sha256": "1b95d97109ba7e33fde3618f29db3da302f768a3cac3b93256e76c65ea74f56c"
+    },
+    {
+      "id": "resume",
+      "kind": "development",
+      "path": "docs/evidence/v5-h3/resumable-build.json",
+      "store": "repo",
+      "check": "Interrupted compiler job and resume",
+      "sha256": "6fd9955065e9879c56b3c931a3298c78b5a4d30aa02d5e2b66ae9cdb8840966e"
+    },
+    {
+      "id": "publish",
+      "kind": "development",
+      "path": "docs/evidence/v5-h3/publication-recovery.json",
+      "store": "repo",
+      "check": "Interrupted publication and recovery",
+      "sha256": "69a1153a45204907fbff6059a86a74882fd4457e3d96714f203d35a1d1b479c7"
+    },
+    {
+      "id": "configuration",
+      "kind": "development",
+      "path": "docs/evidence/v5-h3/configuration-revision.json",
+      "store": "repo",
+      "check": "Typed project change, clean parity and rollback",
+      "sha256": "e07222056fe80a96b88a0dbfa6ad4409f7fd8d123960204b9f824c6e00b3bf44"
+    },
+    {
+      "id": "offscreen",
+      "kind": "development",
+      "path": "docs/evidence/v5-harness/t5-offscreen-dashboard.json",
+      "store": "repo",
+      "check": "main.offscreen_dashboard",
+      "sha256": "1367206893f3fea3735a9770728ac9707011bce4c366b7114ab89421e641eec0"
+    },
+    {
+      "id": "linux",
+      "kind": "development",
+      "path": "docs/evidence/v5-harness/t5-linux-dashboard.json",
+      "store": "repo",
+      "check": "main.linux_dashboard",
+      "sha256": "3f4292d59a697bbc7538f199861116d5cdeccd2310c5086be9c29dd007eb8ae6"
+    },
+    {
+      "id": "nvidia",
+      "kind": "development",
+      "path": "docs/evidence/v5-harness/t5-nvidia-dashboard.json",
+      "store": "repo",
+      "check": "main.nvidia_dashboard and main.nvidia_live",
+      "sha256": "7f6d9545f064ce0e30729db6bca9972df8cbb6934aeb47aeaffb74aea2c17dad"
+    },
+    {
+      "id": "dashboard-held",
+      "kind": "mixed",
+      "path": "docs/evidence/v5-h5a/monitor-structured-route.json",
+      "store": "repo",
+      "check": "Ordinary structured dashboard and separately scored behavior",
+      "sha256": "71b77070c78bd10ff52a21e47ea8fd3935fc8953caac428396ce328174e4a310"
+    },
+    {
+      "id": "dashboard-native",
+      "kind": "mixed",
+      "path": "docs/evidence/v5-h5a/monitor-onnx-disabled.json",
+      "store": "repo",
+      "check": "Fixed-goal dashboard with ONNX disabled",
+      "sha256": "d9cb2525891d037c778be54922750480af9fe99bf119a755ba0e9c151e507877"
+    },
+    {
+      "id": "dashboard-revision",
+      "kind": "development",
+      "path": "docs/evidence/v5-h4/dashboard-revision.json",
+      "store": "repo",
+      "check": "Dashboard cadence delta, recovery and rollback",
+      "sha256": "12c5b6dc05b17424da885d95f68c3a10044a4209bfc99f9dadb8aa0ccebfa619"
+    },
+    {
+      "id": "tree",
+      "kind": "development",
+      "path": "docs/evidence/v5-h4/complete-typed-tree.json",
+      "store": "repo",
+      "check": "Complete C++20 portable tree",
+      "sha256": "6b4eaa5967b3d70cc3ffb337ce9c5febcb091257e2b3d990e9893bbb7445a207"
+    },
+    {
+      "id": "controller",
+      "kind": "development",
+      "path": "docs/evidence/v5-h4/portable-controller.json",
+      "store": "repo",
+      "check": "Multi-owner state with mock platform",
+      "sha256": "c7026d6e5bf68bed0a42c9d4b3a5e2fd68f3c26ce5cb9ea0784ab05351c33d2a"
+    },
+    {
+      "id": "sketch",
+      "kind": "mixed",
+      "path": "docs/evidence/v5-h4a/persistence-comparison.json",
+      "store": "repo",
+      "check": "Fixed-goal sketch and matched evaluator score",
+      "sha256": "5388a2f900f206ce42c7d03dd5de1f966c6f4670424f601a2d902ee1a93928f0"
+    },
+    {
+      "id": "refinement",
+      "kind": "mixed",
+      "path": "docs/evidence/v5-h4a/refinement-comparison.json",
+      "store": "repo",
+      "check": "Counterexample search and sealed evaluator score",
+      "sha256": "e447311ffa26fb22e902c801292341475578237cfa89a868980d043e23d8dcad"
+    },
+    {
+      "id": "synthesis",
+      "kind": "mixed",
+      "path": "docs/evidence/v5-h4c/missing-logic-comparison.json",
+      "store": "repo",
+      "check": "Native missing logic and sealed file assertions",
+      "sha256": "9cba6102ab44c42182c7f9940fd1ce547e539408682151c725ff3425a3bd5c37"
+    },
+    {
+      "id": "recipes",
+      "kind": "mixed",
+      "path": "docs/evidence/v5-h4c/native-recipe-comparison.json",
+      "store": "repo",
+      "check": "Matched native recipe comparison",
+      "sha256": "825d8a09a710f079e733822ccf5ef403a8c4ed8e1f27452d8037d54e253ece9f"
+    },
+    {
+      "id": "intake",
+      "kind": "mixed",
+      "path": "docs/evidence/v5-h5a/monitor-intake.json",
+      "store": "repo",
+      "check": "Ordinary fresh-English and structured-goal comparison",
+      "sha256": "60f5db3e9ac595e56bf9da06cfb7366106aee2298c2e80f4f677ab0a37eb4738"
+    },
+    {
+      "id": "clarification",
+      "kind": "development",
+      "path": "docs/evidence/v5-h5a/intent-clarification.json",
+      "store": "repo",
+      "check": "Conditional clarification and blocked obligations",
+      "sha256": "c7ffb0b81dd1d2934ae2fd061b04df8dc22ab0e160b5e866ec807c9d65c1a7bb"
+    },
+    {
+      "id": "categories",
+      "kind": "development",
+      "path": "docs/evidence/v5-h5b/category-view.json",
+      "store": "repo",
+      "check": "Provisional catalog-backed category view",
+      "sha256": "4678682e73207b0ab482249074205261a4f00b9ae638f64e0ad647d1913d6e74"
+    },
+    {
+      "id": "guidance",
+      "kind": "mixed",
+      "path": "docs/evidence/v5-h5b/conditional-follow-up.json",
+      "store": "repo",
+      "check": "Conditional drafted answers and invalidation",
+      "sha256": "9b278b58f6b9d9560104d22d7887cb2e8b23da8800fb0ae399df8e34c0bb636a"
+    },
+    {
+      "id": "feature",
+      "kind": "development",
+      "path": "docs/evidence/v5-h5b/feature-link.json",
+      "store": "repo",
+      "check": "Qualified feature linkage and typed question",
+      "sha256": "4f0045a8b93231fd39e6e26f2001d5d18796265d5c2d3356cad8e3f137b33fa0"
+    },
+    {
+      "id": "p7-original",
+      "kind": "mixed",
+      "path": "docs/evidence/v5-p7/pre-expansion.json",
+      "store": "repo",
+      "check": "Frozen pre-expansion maintenance benchmark",
+      "sha256": "38726c20667c6b49cd67c46ed6afd6a6458861d0574791d46f17fbf920030f58"
+    },
+    {
+      "id": "p7-routing",
+      "kind": "mixed",
+      "path": "docs/evidence/v5-p7/maintenance-routing.json",
+      "store": "repo",
+      "check": "Seeded route and original issue on the old catalog",
+      "sha256": "f0b52dfe45a5f29fd12fd8c5cf966d7b2fa55d3163e47ba4a2fba6156cd7e891"
+    },
+    {
+      "id": "p7-fresh",
+      "kind": "mixed",
+      "path": "docs/evidence/v5-p7/fresh-maintenance-intake.json",
+      "store": "repo",
+      "check": "Independent fresh-English maintenance attempt",
+      "sha256": "1d4ca54fc6e20434e918b671928d6b3c2535e2629e645c1d0b39742faa969fe1"
+    },
+    {
+      "id": "p7-dispatch",
+      "kind": "mixed",
+      "path": "docs/evidence/v5-p7/missing-dispatch-pilot.json",
+      "store": "repo",
+      "check": "Seeded missing handler with direct fallback",
+      "sha256": "852703ecee4c837284d9d160482aabf88bcb84a96cbccca952eb9e5bacc04179"
+    },
+    {
+      "id": "rsi",
+      "kind": "mixed",
+      "path": "docs/evidence/rsi/donor-recurrence-causal.json",
+      "store": "repo",
+      "check": "Matched causal builder comparison with ablation",
+      "sha256": "a6ae32a747ce19e501c330625f7fdfcc97c864e2e12aec4334b6e80fa313e7dd"
+    }
+  ],
+  "gates": [
+    {
+      "id": "H0",
+      "title": "Baseline freeze",
+      "criteria": [
+        {
+          "id": "H0.replay",
+          "state": "satisfied",
+          "requirement": "Freeze and reproduce the protected baseline.",
+          "evidence": [
+            "baseline"
+          ],
+          "assessment": "The pinned active catalog, retrieval results and report controls have baseline receipts."
+        },
+        {
+          "id": "H0.interfaces",
+          "state": "pending_review",
+          "requirement": "Inventory interfaces, toolchain and experimental configuration.",
+          "evidence": [
+            "baseline",
+            "interfaces"
+          ],
+          "assessment": "Active and experimental interfaces are inventoried.",
+          "next": "Complete the source and IR revision inventory and dependency cost comparison."
+        },
+        {
+          "id": "H0.seal",
+          "state": "satisfied",
+          "requirement": "Freeze independent acceptance cases and qualify their oracles.",
+          "evidence": [
+            "baseline"
+          ],
+          "assessment": "Two references passed all 76 cases and eight seeded faulty variants were rejected. This qualifies the freeze and its oracles."
+        }
+      ]
+    },
+    {
+      "id": "H1",
+      "title": "Contract extraction and retrieval",
+      "criteria": [
+        {
+          "id": "H1.ordinary",
+          "state": "satisfied",
+          "requirement": "Reproduce contract and manifest-to-source binding through ordinary retrieval and emission.",
+          "evidence": [
+            "contracts",
+            "source",
+            "owners"
+          ],
+          "assessment": "The staged measurements, XXH32 adapter and class demonstrate bounded lookup, binding and execution."
+        },
+        {
+          "id": "H1.negative",
+          "state": "satisfied",
+          "requirement": "Refuse invalid or unknown required properties and distinguish provider gaps.",
+          "evidence": [
+            "contracts",
+            "gap",
+            "fingerprints"
+          ],
+          "assessment": "Unknown and stale claims, scoped provider gaps, and semantically different substitutes have controls."
+        },
+        {
+          "id": "H1.review",
+          "state": "pending_review",
+          "requirement": "Review admission, synchronized projections and protected wrong-acceptance controls for the integrated pilot.",
+          "evidence": [
+            "baseline",
+            "contracts",
+            "active"
+          ],
+          "assessment": "Scoped retrieval and source qualification work on the reviewed stage.",
+          "next": "Check the whole candidate generation against clean projections and the protected route."
+        }
+      ]
+    },
+    {
+      "id": "H1a",
+      "title": "Specification and verification",
+      "criteria": [
+        {
+          "id": "H1a.provider",
+          "state": "satisfied",
+          "requirement": "Produce a real provider evidence package and verify the normal planner and emitter path.",
+          "evidence": [
+            "source",
+            "domain",
+            "mutation"
+          ],
+          "assessment": "The signed library adapter and restricted fixtures exercise scoped source, behavior and negative verification."
+        },
+        {
+          "id": "H1a.methods",
+          "state": "uncovered",
+          "requirement": "Measure independently confirmed inferred property or usage transfer and qualification tool cost.",
+          "evidence": [
+            "fingerprints",
+            "owners",
+            "active"
+          ],
+          "assessment": "Native observations and lifecycle controls have receipts.",
+          "next": "Complete the matched usage and analyzer assessment with yields, independent transfer and recorded tool decisions."
+        }
+      ]
+    },
+    {
+      "id": "H1b",
+      "title": "Enrichment and activation",
+      "criteria": [
+        {
+          "id": "H1b.accounting",
+          "state": "satisfied",
+          "requirement": "Account for exact active legacy binding revisions.",
+          "evidence": [
+            "active"
+          ],
+          "assessment": "All 105 rows are accounted for at the frozen miner revision. Nine have regular staged evidence, 39 have current-parent detached evidence and 57 are pending."
+        },
+        {
+          "id": "H1b.enrichment",
+          "state": "pending_review",
+          "requirement": "Complete enrichment processing and regenerate synchronized lexical, structured and deductive views.",
+          "evidence": [
+            "active",
+            "contracts"
+          ],
+          "assessment": "Regular stage admission and detached qualifications are accounted for separately.",
+          "next": "Complete pending qualification and compare unchanged-input clean and incremental projections with applicable property status."
+        },
+        {
+          "id": "H1b.activation",
+          "state": "blocked",
+          "requirement": "Demonstrate atomic catalog activation and rollback with protected delivery.",
+          "evidence": [
+            "active",
+            "baseline"
+          ],
+          "assessment": "The reviewed generation remains in staging. The production baseline manifest is pinned.",
+          "next": "Review an eligible enriched generation and execute the catalog activation and rollback controls."
+        }
+      ]
+    },
+    {
+      "id": "H2",
+      "title": "Fixed-goal search",
+      "criteria": [
+        {
+          "id": "H2.composition",
+          "state": "satisfied",
+          "requirement": "Discover bounded compositions without supplied ordered plans, reject seeded defects and pass at least one held-out combination.",
+          "evidence": [
+            "planning",
+            "planning-held",
+            "stateful-held"
+          ],
+          "assessment": "Two held-out line compositions passed 70 checks. Separate private scoring tested guarded queue ownership."
+        }
+      ]
+    },
+    {
+      "id": "H2a",
+      "title": "Behavior-directed search",
+      "criteria": [
+        {
+          "id": "H2a.reuse",
+          "state": "satisfied",
+          "requirement": "Improve bounded search at equal coverage with valid pruning, provenance and invalidation.",
+          "evidence": [
+            "reuse",
+            "reuse-held"
+          ],
+          "assessment": "The cold combined arm reduced brick evaluations from 1,512 to 918 across three positive fixed goals and reproduced the scored verdicts. The published default remains exhaustive."
+        }
+      ]
+    },
+    {
+      "id": "H2b",
+      "title": "Hybrid planning",
+      "criteria": [
+        {
+          "id": "H2b.widening",
+          "state": "satisfied",
+          "requirement": "Find valid plans beyond the shortlist within budget and verify comparable coverage and failure distinctions.",
+          "evidence": [
+            "widening",
+            "dependencies"
+          ],
+          "assessment": "The registered bounded replay produced four deliveries and two refusals per arm. Concrete probes and backward trials are recorded separately."
+        },
+        {
+          "id": "H2b.transfer",
+          "state": "pending_review",
+          "requirement": "Review scope and resource effect of the selected planner variant on broader constraints.",
+          "evidence": [
+            "widening",
+            "dependencies"
+          ],
+          "assessment": "Sequence and dependency controls have executable evidence.",
+          "next": "Expand matched state, effect, type and real corpus-growth comparisons before promotion."
+        }
+      ]
+    },
+    {
+      "id": "H3",
+      "title": "Hybrid assembly and emission",
+      "criteria": [
+        {
+          "id": "H3.multifile",
+          "state": "satisfied",
+          "requirement": "Emit a deterministic native multi-file project from stored source and generated glue.",
+          "evidence": [
+            "assembly",
+            "compiler"
+          ],
+          "assessment": "The bounded file pilot compiled five translation units, verified six positive and four error cases, and reproduced its manifest and executable."
+        },
+        {
+          "id": "H3.acceptance",
+          "state": "pending_review",
+          "requirement": "Verify wider integration obligations, source provenance and protected regressions.",
+          "evidence": [
+            "assembly",
+            "compiler"
+          ],
+          "assessment": "Source and dependency provenance and seeded integration controls are recorded for the pilot.",
+          "next": "Review protected end-to-end behavior and independent obligations before broader promotion."
+        }
+      ]
+    },
+    {
+      "id": "H3a",
+      "title": "Revision and incremental builds",
+      "criteria": [
+        {
+          "id": "H3a.revision",
+          "state": "satisfied",
+          "requirement": "Reuse unchanged artifacts, invalidate affected outputs and verify clean equivalence, interruption and rollback.",
+          "evidence": [
+            "incremental",
+            "resume",
+            "publish",
+            "configuration",
+            "dashboard-revision"
+          ],
+          "assessment": "The typed project and dashboard revisions have reproducible compilation, behavior and recovery results."
+        },
+        {
+          "id": "H3a.ledger",
+          "state": "pending_review",
+          "requirement": "Reconcile extraction, indexing and emitted-project invalidation.",
+          "evidence": [
+            "incremental",
+            "active"
+          ],
+          "assessment": "The provider inventory and compiled-object invalidation have separate receipts.",
+          "next": "Verify the joined ledger for source, transitive dependency and rule changes."
+        }
+      ]
+    },
+    {
+      "id": "H4",
+      "title": "Stateful desktop application",
+      "criteria": [
+        {
+          "id": "H4.monitor",
+          "state": "satisfied",
+          "requirement": "Build and run the scoped dashboard with verified updates, shutdown and independently withheld behavior.",
+          "evidence": [
+            "dashboard-held",
+            "dashboard-native",
+            "offscreen",
+            "linux",
+            "nvidia"
+          ],
+          "assessment": "The supplied simulated goal passed 24 withheld checks with native construction. Separate public offscreen runs used live Linux and NVIDIA readings."
+        },
+        {
+          "id": "H4.revision",
+          "state": "satisfied",
+          "requirement": "Verify a dashboard goal delta with preserved behavior, recovery and rollback.",
+          "evidence": [
+            "dashboard-revision",
+            "publish"
+          ],
+          "assessment": "The cadence change recompiled one unit, reused five, and matched a clean build. The scoped recovery and rollback controls passed."
+        },
+        {
+          "id": "H4.transfer",
+          "state": "pending_review",
+          "requirement": "Independently verify a structurally distinct fresh application subsystem through the ordinary path.",
+          "evidence": [
+            "tree",
+            "controller",
+            "stateful-held"
+          ],
+          "assessment": "The typed portable tree, mock controller and separately scored queue cover distinct state and lifecycle behavior.",
+          "next": "Score a fresh complementary subsystem through the ordinary construction path with sealed obligations."
+        },
+        {
+          "id": "H4.maintenance-baseline",
+          "state": "failed",
+          "requirement": "Attempt the first patch on the frozen pre-expansion real issue and preserve the measured result.",
+          "evidence": [
+            "p7-original",
+            "p7-routing"
+          ],
+          "assessment": "The original scored 0 of 1 at dispatch. The separately pinned old-catalog rerun reached inspection and search, then stopped at patch construction.",
+          "next": "Preserve both outcomes and apply the H5 and H6 maintenance protocols."
+        }
+      ]
+    },
+    {
+      "id": "H4a",
+      "title": "Sketch transfer and refinement",
+      "criteria": [
+        {
+          "id": "H4a.comparisons",
+          "state": "satisfied",
+          "requirement": "Independently score scoped sketch and counterexample-refinement transfers.",
+          "evidence": [
+            "sketch",
+            "refinement"
+          ],
+          "assessment": "Both persistence applications passed the evaluator. Guided refinement recovered to 61 of 61 held checks."
+        },
+        {
+          "id": "H4a.enablement",
+          "state": "pending_review",
+          "requirement": "Review fresh transfer or equivalent-coverage benefit before enabling the methods.",
+          "evidence": [
+            "sketch",
+            "refinement"
+          ],
+          "assessment": "The recorded comparisons keep both mechanisms experimental. Batch refinement reached the same checked result with fewer visits and builds.",
+          "next": "Measure a useful matched effect over broader held-out scope before promoting either mechanism."
+        }
+      ]
+    },
+    {
+      "id": "H4b",
+      "title": "Optional pure-IR equivalence",
+      "criteria": [
+        {
+          "id": "H4b.optional",
+          "state": "not_applicable",
+          "requirement": "Qualify equivalence search only if the optional experiment is adopted.",
+          "evidence": [],
+          "assessment": "The published route uses the native planner and the optional equivalence gate is inactive."
+        }
+      ]
+    },
+    {
+      "id": "H4c",
+      "title": "Missing logic and recipe transfer",
+      "criteria": [
+        {
+          "id": "H4c.synthesis",
+          "state": "satisfied",
+          "requirement": "Synthesize absent logic within the grammar, integrate it and pass independent behavior checks.",
+          "evidence": [
+            "synthesis"
+          ],
+          "assessment": "Both successful bounded arms passed 47 independent file and boundary checks. The stock grammar exhaustion remains in the denominator."
+        },
+        {
+          "id": "H4c.recipes",
+          "state": "pending_review",
+          "requirement": "Verify learned routines on held-out tasks and exercise rollback before adoption.",
+          "evidence": [
+            "recipes"
+          ],
+          "assessment": "Native recipe ordering and task-local search each accepted three of four held tasks. Recipe ordering used more visits.",
+          "next": "Keep the experimental ordering isolated and measure independently useful recipe transfer and rollback. Compare Stitch when qualified."
+        }
+      ]
+    },
+    {
+      "id": "H5a",
+      "title": "Semantic intake",
+      "criteria": [
+        {
+          "id": "H5a.comparison",
+          "state": "pending_review",
+          "requirement": "Compare calibrated native and model-assisted interpretation, including clarifications, unsupported cases and downstream verification.",
+          "evidence": [
+            "intake",
+            "clarification",
+            "dashboard-held"
+          ],
+          "assessment": "Separate structured and fresh-English probes identified intake loss and checked guarded clarification.",
+          "next": "Freeze matched plan and model arms across held families and score goal fidelity, costs and delivery."
+        }
+      ]
+    },
+    {
+      "id": "H5b",
+      "title": "Interactive specification building",
+      "criteria": [
+        {
+          "id": "H5b.controls",
+          "state": "satisfied",
+          "requirement": "Preserve typed choices and unsupported obligations in guided draft controls.",
+          "evidence": [
+            "guidance",
+            "categories",
+            "feature"
+          ],
+          "assessment": "The provisional catalog view, conditional follow-up and reviewed feature link have scoped tests."
+        },
+        {
+          "id": "H5b.flow",
+          "state": "uncovered",
+          "requirement": "Exercise ordinary category discovery, confirmation and verified delivery across Quick, Guided and Expert modes.",
+          "evidence": [
+            "guidance",
+            "categories",
+            "feature"
+          ],
+          "assessment": "Independent adoption evidence remains scoped to the registered draft and category controls.",
+          "next": "Run S3–S5 on distinct tasks and record retained intent, burden, accessibility and clean/incremental parity."
+        }
+      ]
+    },
+    {
+      "id": "H5c",
+      "title": "Transitional Colibri fallback",
+      "criteria": [
+        {
+          "id": "H5c.qualification",
+          "state": "uncovered",
+          "requirement": "Qualify Colibri-last routing, validation, controlled local execution and rollback.",
+          "evidence": [
+            "baseline"
+          ],
+          "assessment": "The baseline inventories installed Colibri files and existing fallback order.",
+          "next": "Run the mock and authorized local comparisons or record the precise unavailable condition while gated."
+        }
+      ]
+    },
+    {
+      "id": "H5",
+      "title": "Fresh-English and runtime independence",
+      "criteria": [
+        {
+          "id": "H5.native-control",
+          "state": "satisfied",
+          "requirement": "Verify scoped native fixed-goal reference arms with zero runtime language-model calls.",
+          "evidence": [
+            "dashboard-held",
+            "dashboard-native",
+            "planning-held"
+          ],
+          "assessment": "Structured dashboard and typed composition runs give verified native references for the intake comparison."
+        },
+        {
+          "id": "H5.first-delivery",
+          "state": "uncovered",
+          "requirement": "Compare first-submission verified fresh-English delivery, runtime model work and wrong acceptance.",
+          "evidence": [
+            "intake",
+            "clarification",
+            "p7-fresh"
+          ],
+          "assessment": "Current intake probes and the fresh maintenance failure establish limited comparison points.",
+          "next": "Measure matched end-to-end yield, costs and protected regressions on the independent families."
+        },
+        {
+          "id": "H5.maintenance",
+          "state": "failed",
+          "requirement": "Score mergeability on frozen and fresh real maintenance tasks.",
+          "evidence": [
+            "p7-original",
+            "p7-routing",
+            "p7-fresh",
+            "p7-dispatch"
+          ],
+          "assessment": "Seeded handler and syntax repairs have their own controls. The frozen real rerun and fresh maintenance task each scored 0 of 1.",
+          "next": "Score the frozen repair route on an independently selected eligible real issue with setup, failures, review and fallback cost."
+        }
+      ]
+    },
+    {
+      "id": "H6",
+      "title": "Coverage and scaling",
+      "criteria": [
+        {
+          "id": "H6.promotion",
+          "state": "blocked",
+          "requirement": "Demonstrate causal transfer or equal-delivery efficiency after a reviewed expanded promotion.",
+          "evidence": [
+            "active",
+            "widening"
+          ],
+          "assessment": "The pinned active catalog is the old baseline. Staged provider and planner results have scoped evidence.",
+          "next": "After the H1b gate, compare the expanded and old views on matched needed-capability and fresh transfer goals."
+        },
+        {
+          "id": "H6.scale",
+          "state": "uncovered",
+          "requirement": "Measure real nested snapshots, qualification throughput, search cost and scale-qualified guided behavior.",
+          "evidence": [
+            "active",
+            "categories",
+            "widening"
+          ],
+          "assessment": "The current records cover staged inventory and bounded planner and category experiments.",
+          "next": "Run the three-axis protocol at actual promoted checkpoints with counted verified capabilities and measured resource use."
+        },
+        {
+          "id": "H6.maintenance",
+          "state": "blocked",
+          "requirement": "Run both pinned catalog arms on frozen and independently selected unseen maintenance tasks.",
+          "evidence": [
+            "p7-routing",
+            "p7-fresh"
+          ],
+          "assessment": "The old-catalog anchor is pinned at its measured behavioral patch blocker.",
+          "next": "Repeat on a promoted expanded catalog with the same builder, checkout, budgets and scoring. Attribute any change to the actual bindings used."
+        }
+      ]
+    },
+    {
+      "id": "I1",
+      "title": "Verified knowledge",
+      "governing": [
+        "H0",
+        "H1",
+        "H1a",
+        "H1b"
+      ],
+      "criteria": [
+        {
+          "id": "I1.integration",
+          "state": "pending_review",
+          "requirement": "Join real source acquisition, staged indexing, ordinary execution and backfill.",
+          "evidence": [
+            "source",
+            "contracts",
+            "active"
+          ],
+          "assessment": "Scoped staged transfer and exact active accounting are verified.",
+          "next": "Review source-yield comparisons and complete synchronized enrichment and activation evidence."
+        }
+      ]
+    },
+    {
+      "id": "I2",
+      "title": "Verified composition",
+      "governing": [
+        "H2",
+        "H2a",
+        "H2b",
+        "H3"
+      ],
+      "criteria": [
+        {
+          "id": "I2.integration",
+          "state": "pending_review",
+          "requirement": "Join unfamiliar fixed-goal search, dependency-aware emission and independent acceptance.",
+          "evidence": [
+            "planning-held",
+            "widening",
+            "dependencies",
+            "assembly"
+          ],
+          "assessment": "The scoped planner and emitter have passing executable evidence.",
+          "next": "Review a fresh integrated comparison with the declared dependency and oracle gates."
+        }
+      ]
+    },
+    {
+      "id": "I3",
+      "title": "Verified application",
+      "governing": [
+        "H3a",
+        "H4"
+      ],
+      "criteria": [
+        {
+          "id": "I3.integration",
+          "state": "pending_review",
+          "requirement": "Verify stateful application, complementary fresh subsystem, revision and recovery.",
+          "evidence": [
+            "dashboard-held",
+            "dashboard-revision",
+            "controller",
+            "publish"
+          ],
+          "assessment": "Dashboard and recovery evidence coexist with bounded portable controls.",
+          "next": "Obtain independent fresh complementary application acceptance and join the scoped integration evidence."
+        }
+      ]
+    },
+    {
+      "id": "I4",
+      "title": "Verified natural-language construction",
+      "governing": [
+        "H5a",
+        "H5b",
+        "H5"
+      ],
+      "criteria": [
+        {
+          "id": "I4.integration",
+          "state": "uncovered",
+          "requirement": "Verify guided and autonomous intake through ordinary native construction with no runtime LLM.",
+          "evidence": [
+            "intake",
+            "guidance",
+            "dashboard-native"
+          ],
+          "assessment": "Fixed-goal native construction and guided controls have scoped evidence.",
+          "next": "Score fresh English, confirmation and assisted paths as separate arms under common downstream budgets."
+        }
+      ]
+    },
+    {
+      "id": "I5",
+      "title": "Verified scalability and generalization",
+      "governing": [
+        "H4a",
+        "H4c",
+        "H6"
+      ],
+      "criteria": [
+        {
+          "id": "I5.integration",
+          "state": "blocked",
+          "requirement": "Join fresh architecture and novel logic transfer with verified corpus growth.",
+          "evidence": [
+            "sketch",
+            "synthesis",
+            "recipes",
+            "active"
+          ],
+          "assessment": "Scoped synthesis and transfer evidence precede an expanded promotion.",
+          "next": "Measure the integrated benefit on eligible promoted snapshots and independent families."
+        }
+      ]
+    },
+    {
+      "id": "P1",
+      "title": "Structured small utilities",
+      "governing": [
+        "H2",
+        "H3"
+      ],
+      "criteria": [
+        {
+          "id": "P1.scope",
+          "state": "satisfied",
+          "requirement": "Deliver checked utilities from structured goals with independent normal and boundary behavior.",
+          "evidence": [
+            "planning-held",
+            "assembly"
+          ],
+          "assessment": "The current claim covers bounded ASCII line utilities and the separately scoped file-error controls."
+        }
+      ]
+    },
+    {
+      "id": "P2",
+      "title": "Novel provider combinations",
+      "governing": [
+        "H2",
+        "H2b"
+      ],
+      "criteria": [
+        {
+          "id": "P2.scope",
+          "state": "satisfied",
+          "requirement": "Discover unfamiliar compositions and verify held-out behavior.",
+          "evidence": [
+            "planning-held",
+            "stateful-held"
+          ],
+          "assessment": "The evaluated scope is fixed-goal line and guarded queue compositions."
+        }
+      ]
+    },
+    {
+      "id": "P3",
+      "title": "Conventional applications",
+      "governing": [
+        "H3",
+        "H4"
+      ],
+      "criteria": [
+        {
+          "id": "P3.scope",
+          "state": "pending_review",
+          "requirement": "Report first verified delivery and failure behavior on fresh CLI and desktop applications.",
+          "evidence": [
+            "dashboard-held",
+            "linux",
+            "synthesis"
+          ],
+          "assessment": "Admitted-goal dashboard and bounded file programs have executable evidence.",
+          "next": "Score fresh application families at the claimed platform and intake scopes."
+        }
+      ]
+    },
+    {
+      "id": "P4",
+      "title": "Complex stateful applications",
+      "governing": [
+        "H4",
+        "H4a"
+      ],
+      "criteria": [
+        {
+          "id": "P4.scope",
+          "state": "pending_review",
+          "requirement": "Verify multiple interacting subsystems, ownership and failure recovery.",
+          "evidence": [
+            "controller",
+            "sketch",
+            "stateful-held"
+          ],
+          "assessment": "Queue, controller and persistence controls measure separate stateful portions.",
+          "next": "Independently score fresh multi-subsystem apps and real platform integration when claimed."
+        }
+      ]
+    },
+    {
+      "id": "P5",
+      "title": "Generated project revision",
+      "governing": [
+        "H3a",
+        "H4"
+      ],
+      "criteria": [
+        {
+          "id": "P5.scope",
+          "state": "pending_review",
+          "requirement": "Verify fresh add, change and remove revisions with rollback and user-code preservation.",
+          "evidence": [
+            "configuration",
+            "dashboard-revision"
+          ],
+          "assessment": "Scoped configuration and cadence revisions have clean parity and rollback evidence.",
+          "next": "Score fresh revisions that cover each delta class with explicit user-code protection."
+        }
+      ]
+    },
+    {
+      "id": "P6",
+      "title": "New computational logic",
+      "governing": [
+        "H4c"
+      ],
+      "criteria": [
+        {
+          "id": "P6.scope",
+          "state": "satisfied",
+          "requirement": "Verify genuinely synthesized missing logic on independent inputs.",
+          "evidence": [
+            "synthesis"
+          ],
+          "assessment": "The measured scope is one checked integer computation integrated into a native file utility."
+        }
+      ]
+    },
+    {
+      "id": "P7",
+      "title": "Externally authored project maintenance",
+      "governing": [
+        "H4",
+        "H5",
+        "H6"
+      ],
+      "criteria": [
+        {
+          "id": "P7.scope",
+          "state": "pending_review",
+          "requirement": "Qualify import, build discovery, representation recovery and safe revision on real issues.",
+          "evidence": [
+            "p7-original",
+            "p7-routing",
+            "p7-fresh",
+            "p7-dispatch"
+          ],
+          "assessment": "Seeded repairs and failed real-issue submissions are separately evaluated.",
+          "next": "Independently score an eligible real patch and repeat the matched catalog comparison after promotion."
+        }
+      ]
+    },
+    {
+      "id": "P8",
+      "title": "Broad named-model comparison",
+      "governing": [
+        "H5",
+        "H6"
+      ],
+      "criteria": [
+        {
+          "id": "P8.scope",
+          "state": "uncovered",
+          "requirement": "Compare independently scored coding tasks with pinned GPT-class baselines.",
+          "evidence": [],
+          "assessment": "The broad matched benchmark remains open.",
+          "next": "Freeze the named model, task, tool, budget, test and review protocol before scoring."
+        }
+      ]
+    },
+    {
+      "id": "RSI",
+      "title": "Bounded causal self-improvement",
+      "criteria": [
+        {
+          "id": "RSI.causal",
+          "state": "satisfied",
+          "requirement": "Show an unllm-authored patch improving unseen downstream tasks under matched corpus and budgets, with causal and attribution controls.",
+          "evidence": [
+            "rsi"
+          ],
+          "assessment": "The checked recurrence experiment improved from 0 of 4 to 4 of 4 on its sealed suite with 44 held checks. The scaffold and inherited-edit ablation are recorded."
+        }
+      ]
+    }
+  ]
+}

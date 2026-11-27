@@ -232,3 +232,16 @@ Use the previously pinned procfs capture for the frozen arm and `experiments/v5-
 Two frozen runs matched the archived receipt and executable. The seven scripted responses covered valid readings, unavailable and invalid data, and a failed query. A missing selection made no temperature request. Closing during a slow query stopped it before completion while CPU sampling was still progressing. The oracle caught both compiled defects, the dropped GPU plot update and the abandoned query. The live run plotted all three graphs and recorded seven valid GPU readings. Its eighth request was in flight at close. Shutdown cleared it with the request and completion counts unchanged. The targeted Linux dashboard receipt matched its archive, and all 11 targeted CTests passed. [Pinned evidence](evidence/v5-harness/t5-nvidia-dashboard.json)
 
 The display checks ran through Qt offscreen. The live readings came from the selected physical device. Next, begin T6 by mapping V5 milestone exit criteria to their verified tests and explicit evidence gaps.
+
+## T6 acceptance map
+
+The [acceptance map](V5_ACCEPTANCE_MAP.json) indexes Section 8's 18 H gates, five integration checkpoints, the eight capability levels and the bounded causal RSI result. It pins the current plan text, both reviewed source revisions and 45 evidence files. Its 52 criteria record the required behavior, measured scope and remaining action where applicable. The map preserves the distinction between public development controls, independent scoring and inventory evidence.
+
+| Gate | Evidence and open work |
+|---|---|
+| H1b | All 105 active legacy bindings are accounted for in the pinned migration review. Nine have regular staged evidence and 39 have current-parent detached evidence. The review leaves 57 pending qualifications, projection review and catalog activation. |
+| H2 and H4 | Held-out fixed-goal composition and scoped dashboard behavior passed their independent suites. Broader planner transfer and the complementary application gate remain visible. |
+| H5 | Fixed-goal native controls passed. Calibrated fresh-English first-submission yield and comparable runtime model cost remain open. |
+| H6 | The paired promotion and post-expansion maintenance comparisons await an eligible expanded catalog. |
+
+The audit matched all 32 IDs to the amended plan and the RSI section, verified each of the 45 pins and checked every evidence cross-reference. The source-language and native harness protocol CTests passed. Criterion states apply to the recorded scope and retain the original scored failures. The next T6 checkpoint is a native status command that verifies the map and reports stale or unavailable evidence alongside the recorded assessments.
