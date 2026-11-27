@@ -1,0 +1,36 @@
+{
+  "schema": "unllm.test-registry/1",
+  "tests": [
+    {
+      "budget": {
+        "max_output_bytes": 1048576,
+        "wall_ms": 60000
+      },
+      "environment": "linux_bwrap",
+      "evidence": {
+        "baseline": "docs/evidence/v5-harness/t8-h1b-cross-family-stage.json"
+      },
+      "expected": "pass_verified",
+      "id": "main.h1b_active_membership",
+      "inputs": {
+        "active_manifest_sha256": "e4564e3079f0b32b3379a411b170ce9af61ec80ab7938b6a974e724abd538328",
+        "catalog_sha256": "6f61746dd99d14505eae2ad5717f27d2cde4a72e27147fcee445ae6e61d56fe6",
+        "review_sha256": "3a2cd39e81f41cb246c1dc4067e085b384f48866d91b63b76757de0c02859356",
+        "run": "v5-queue-XXk1tahQ"
+      },
+      "milestones": [
+        "H1b",
+        "T8"
+      ],
+      "obligations": [],
+      "oracle": {
+        "id": "h1b_membership_readback/1",
+        "scope": "public_development"
+      },
+      "owner": "unllm-upgrade",
+      "revision": 1,
+      "runner": "main.h1b_membership",
+      "suite": "development"
+    }
+  ]
+}

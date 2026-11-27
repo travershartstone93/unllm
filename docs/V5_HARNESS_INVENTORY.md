@@ -808,3 +808,17 @@ build/native/unllm-harness run "$registry" "$(sha256sum "$registry" | cut -d ' '
 ```
 
 The reusable membership audit reads every active row through both live lookup views. Two runs produced identical receipts, with 27 active rows visible. A rehashed receipt that falsely promoted the detached XML path reader was refused. This baseline covers active row revisions. The archived inventory, library classes and reviewed recipes need separate H1b accounting. [Baseline and harness receipts](evidence/v5-harness/t8-h1b-full-inventory-baseline.json)
+
+### T8 ledger-driven dispatch across all remaining active rows
+
+Main rebuilt miner commit `644a276` in a clean checkout and ran `--dispatch-active-inventory` with the exact frozen catalog, regular parent, inventory and registry pins. The runner reconstructed all 78 remaining rows and generated the staging selection. The clean replay matched every disposition, the generated registry and the normalized catalog. All 1,598 file pins verified in each of the three stages.
+
+| Outcome | Active bindings |
+| --- | ---: |
+| Staged using inherited evidence | 1 |
+| Automatically set aside with a recorded reason | 76 |
+| Requires intervention | 1 |
+
+`named_lists` staged with zero fresh per-binding edits. It reused a hand-authored fixture and existing qualification, so the count staged without inherited authored evidence is zero. `nested_lists` needs a verified link between the archived source receipt and its approved direct job. The run made zero binding-specific edits. The shared dispatcher, command setup and independent harness are agent work. Historical and current agent effort in hours is unmeasured. The clean build and dispatch took 30.904 and 21.357 seconds respectively.
+
+The largest set-aside was missing qualification evidence for 28 bindings. The other 48 comprise 19 domain scopes, 10 typed parameter scopes, nine structural bindings, seven selector scopes, two aliases and one record scope. The shared harness verified all 105 active rows on the successor. Ordinary construction passed five archived cases for `named_lists`, and exact removal blocked it. All seven B63 outcomes, H010, the checksum cases and private rollback passed. Twenty-eight active rows are staged. H1b still requires qualification or documented dispositions for the remaining active and archived inventory, scoped admission paths and reviewed activation. [Dispatch, harness and protected receipts](evidence/v5-harness/t8-h1b-full-inventory-dispatch.json)
