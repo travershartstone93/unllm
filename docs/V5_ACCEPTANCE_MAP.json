@@ -235,6 +235,14 @@
       "sha256": "db6db492ffd9d2939817149bdd8d00d663f9481b4db20d029cde85c58fa419f1"
     },
     {
+      "id": "t8-shared-evidence-refusal",
+      "kind": "development",
+      "path": "docs/evidence/v5-harness/t8-shared-evidence-refusal.json",
+      "store": "repo",
+      "check": "Independent semantic rejection of rehashed shared qualification evidence",
+      "sha256": "0b43d0d6a31c00eb92737dd54592c271ca747cbf3a84f439aaa0be58e5d6237b"
+    },
+    {
       "id": "planning",
       "kind": "development",
       "path": "docs/evidence/v5-h2/fixed-sequences.json",
@@ -657,10 +665,11 @@
             "t8-miner-path-projection",
             "t8-acquired-intake",
             "t8-normalization-baseline",
-            "t8-acquisition-worker-comparison"
+            "t8-acquisition-worker-comparison",
+            "t8-shared-evidence-refusal"
           ],
-          "assessment": "The registry-driven path batch exposed two retained transforms with consistent projections and exact removal. Shared direct qualification now feeds the staged acquisition receipts for one previously acquired adapter. Both worker generations preserved the executable and passed the same held checks. The frozen normalization goal remains outside qualified coverage.",
-          "next": "Independently audit the shared-stage altered-observation refusal. Replay lexical normalization against its qualified stage when sealed."
+          "assessment": "The registry-driven path batch exposed two retained transforms with consistent projections and exact removal. Shared acquisition qualification preserved the executable and held checks, and the rebuilt verifier rejected altered observations after rehashing. The new normalization stage is available for shared intake evaluation.",
+          "next": "Replay lexical normalization on the sealed qualification with the frozen public goal, private checks and exact removal."
         },
         {
           "id": "H1b.activation",

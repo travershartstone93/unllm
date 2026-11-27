@@ -1,0 +1,28 @@
+{
+  "scope": "Isolated miner package verification with recomputed hashes and altered shared qualification evidence",
+  "miner_revision": "1283111de7a3bf0d38725b68c7c59b065508a2b3",
+  "rebuilt_verifier_sha256": "415ffe9ac4f43c2ee9adc07b545bddd1a96520292a52ebbcf79803e1c898aff6",
+  "sandbox": "read-only package and verifier tree, private network namespace",
+  "artifact_manifest_relative_to_corpus": "experiments/v5-shared-evidence-controls-uaMmAYyu/SHA256SUMS",
+  "artifact_manifest_sha256": "7f304c9e38f52e661f8f7ca6d28a63f71c6dda755df33060735e0d4127eb5c77",
+  "artifact_pins_verified": 35,
+  "accepted_controls": {
+    "sealed": "60b4e6dd88b584edc6f608a494f484c9dce78f06482037efc0983a63ab4232b8",
+    "historical": "320f4495d86882a7b331753bd31d35eea92893bfd0782121f49a132ab0ca899f",
+    "formatting_only": "55d5e1c412106c2abfbbaaddbffb4f17d79670951e8faef6a01a79f6c77f2873"
+  },
+  "refused_controls": {
+    "archived_json_observation": "be830fc9d215fff13bc2a709c6e7e45c75a3a25b0ff1b0151cffcae99e5d8301",
+    "changed_json_observation": "071d41171ea7f8d109624f81620ed8fb9ab85b89b7a0d573746682eeecd1da6e",
+    "changed_direct_observation_and_expected": "83d54bb16db30a6f18786bb1bd81397f91722f009a1e94e4c06c89ba19b6a4ba",
+    "shared_qualification_marker_omitted": "fbff93857d6a770b20c3895deeade584ffd17e3dbd77e7a64e0f4b6340a403ef"
+  },
+  "package_file_hashes_checked_before_verification": true,
+  "altered_direct_reference_and_payload_agree": true,
+  "altered_direct_receipt_sha256": "fdc0317b71840518000de9f0331261ede3aa619fe07bb3dcfd494fff5ced9fb8",
+  "packaged_oracle_unchanged_in_direct_control": true,
+  "qualified_ids_identical_for_sealed_and_formatting_only": true,
+  "regressions": {"targeted_tests_passed": 3},
+  "active_manifest_sha256": "e4564e3079f0b32b3379a411b170ce9af61ec80ab7938b6a974e724abd538328",
+  "production_activation": false
+}
