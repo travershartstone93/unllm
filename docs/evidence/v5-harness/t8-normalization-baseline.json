@@ -1,0 +1,43 @@
+{
+  "scope": "Frozen development baseline for Linux lexical normalization of ASCII path records",
+  "goal": "experiments/boilerplate/stress/v5/batch_path_normalization_goal.json",
+  "goal_sha256": "35ce1a5bf6f5c4d58fd683ace1edfdecd4f73c531a765c3348b6bc6f8841d53a",
+  "private_oracle_sha256": "ae68ddb5c9e4c61759c1c8ebacb374e69fb5e1d64874c4ddc4c10ebc8df0df72",
+  "artifact_manifest_relative_to_corpus": "experiments/v5-normalization-baseline-egN6CMkT/SHA256SUMS",
+  "artifact_manifest_sha256": "4f97d397bebbfea777bb21d43ece88766fd756213981193ccdfcb43675930773",
+  "artifact_pins_verified": 20,
+  "parent_sha256": "d15aee96917ff440f58f76270e3ca48575268dcfcf2bce951805c865aae3af63",
+  "path_overlay_sha256": "042788ee823344b2c55ad0bf7e58007234fe16ab0bda535f2558e27b6b493d9d",
+  "qualified_search": {
+    "runner_sha256": "821ef87bfd33e1ee24b9ab6f25ea6740d7555e23895add7882eb9c9aa133f810",
+    "depth": 1,
+    "budget": 64,
+    "parent_candidates": 6,
+    "path_overlay_candidates": 8,
+    "target_visible": false,
+    "bindable_deliveries": 0,
+    "parent_result": "no_match_within_scope",
+    "path_overlay_result": "no_match_within_scope",
+    "parent_decision_sha256": "9273fc0603580a68597f3ce610612ab8d4ae47474cd193472770c6f1dd5b30be",
+    "path_overlay_decision_sha256": "9d5d58ce1e870536f16ee57ba63a204f6c937aa2bab92e301f6eb395eaa76295",
+    "path_overlay_repeat_byte_identical": true,
+    "runtime_generative_calls": 0
+  },
+  "raw_ordinary_emission": {
+    "binding": "x30/normalize_paths",
+    "binding_sha256": "e2cc116ebae0b30345bb3dc0e1a2ad4dff0532e711d537ab899b2b44c6ad7339",
+    "source_sha256": "e44e82a291c7cc8a21110275f691bdb13105f13c123f0cb574133cfee0c56ee2",
+    "executable_sha256": "04f65060968e2f0a07319fb2eb26b8af37e5e9bda9097c8f3b179c43089401a4",
+    "raw_profile_sha256": "cd8d5736e35f7d825831f466eb6cabf719324d8150fe5e4badd771d388b93119",
+    "oracle_verdict_sha256": "e7c96041f0ecebe080d9d808f5517ea6aac623a72ed8de392957f1b785f6bfd2",
+    "public_checks_passed": 3,
+    "private_checks_passed": 4,
+    "raw_substitutions_distinguished_by_private_checks": 11,
+    "runs_per_fixture": 2,
+    "disposable_programs_released": 12
+  },
+  "regressions": {"ctests_passed": 5},
+  "normalization_stage_scored": false,
+  "active_manifest_sha256": "e4564e3079f0b32b3379a411b170ce9af61ec80ab7938b6a974e724abd538328",
+  "production_activation": false
+}

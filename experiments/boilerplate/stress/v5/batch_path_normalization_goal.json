@@ -1,0 +1,16 @@
+{
+  "version": 1,
+  "input": "strings",
+  "output": "strings",
+  "examples": [
+    {"input": [], "output": []},
+    {
+      "input": ["bay//./crate/../bolt//", "dock/../../crate", "/north/../east/./yard", "part/..", "", "a\\b/../plate"],
+      "output": ["bay/bolt/", "../crate", "/east/yard", ".", "", "plate"]
+    },
+    {
+      "input": ["../../net//chunk", "/../../safe", "q/./", "//edge//x/../", "././", "left//../x", "left//../x"],
+      "output": ["../../net/chunk", "/safe", "q/", "/edge/", ".", "x", "x"]
+    }
+  ]
+}

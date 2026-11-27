@@ -219,6 +219,14 @@
       "sha256": "d71611e82a467aff1ae56c25a06b4a403c77b54424729fd69fe17b21b2d43078"
     },
     {
+      "id": "t8-normalization-baseline",
+      "kind": "development",
+      "path": "docs/evidence/v5-harness/t8-normalization-baseline.json",
+      "store": "repo",
+      "check": "Frozen lexical path-normalization inputs, qualified refusal and raw behavior baseline",
+      "sha256": "8ce24a511b6ea46194587ced292bffccd682349a80de7bc2c7675b3614ef3d52"
+    },
+    {
       "id": "planning",
       "kind": "development",
       "path": "docs/evidence/v5-h2/fixed-sequences.json",
@@ -639,10 +647,11 @@
             "t8-detached-path-controls",
             "t8-miner-path-search",
             "t8-miner-path-projection",
-            "t8-acquired-intake"
+            "t8-acquired-intake",
+            "t8-normalization-baseline"
           ],
-          "assessment": "The registry-driven backfill batch exposed two retained path transforms with consistent projections and exact removal. The acquisition-fed worker requalified an existing adapter with identical ordinary build and private behavior. Distinct new capability yield is zero for this pilot.",
-          "next": "Freeze the independent checks for pending lexical path normalization. Then compare shared qualification before acquisition publication and record reviewer effort, eligible transfer and distinct new capability yield."
+          "assessment": "The registry-driven path batch exposed two retained transforms with consistent projections and exact removal. The acquisition-fed worker requalified an existing adapter with identical build and private behavior. The frozen normalization goal passed through raw emission and remains outside qualified coverage.",
+          "next": "Replay the frozen normalization goal and held checks on its qualified stage. Pin the prior acquisition worker evidence and costs for comparison with shared qualification before publication."
         },
         {
           "id": "H1b.activation",

@@ -561,3 +561,21 @@ LC_ALL=C build/native/v5-compose-lines search "$pkg" "$pin" \
 ```
 
 Each staged arm passed three public checks and six held checks, including embedded NUL and missing-input destination preservation. Exact removal produced no matching program. Repeating the same overlay stage was refused and ordinary replay reproduced both frozen path decisions. The miner's clean retry reproduced the sealed qualification and the seeded identity-oracle refusal. A changed extraction symbol left the binding explicitly pending. The batch recorded one acquired adapter requalified and zero distinct new capabilities. Its startup and resume took 25.156 seconds excluding build. Human setup and review time remain unmeasured.
+
+### T8 frozen normalization baseline
+
+The frozen goal covers Linux lexical normalization on ASCII path records. The public examples distinguish empty paths, repeated separators, parent traversal, absolute root boundaries, retained trailing slashes and literal backslashes. The four additional evaluator cases remain in the private oracle and were withheld from qualified search.
+
+```sh
+cases=experiments/boilerplate/stress/v5
+pkg="$CORPUS_MOUNT/unllm/experiments/brick-miner/v5-queue-XXH5XMi9/stage/package"
+pin=d15aee96917ff440f58f76270e3ca48575268dcfcf2bce951805c865aae3af63
+LC_ALL=C build/native/v5-compose-lines search "$pkg" "$pin" \
+  "$cases/batch_path_normalization_goal.json" "$RUN/parent" --depth 1 --budget 64
+LC_ALL=C build/native/v5-compose-lines search "$pkg" "$pin" \
+  "$cases/batch_path_normalization_goal.json" "$RUN/path-overlay" --depth 1 --budget 64 \
+  --detached "$cases/detached_path_batch.json" \
+  --detached-sha 042788ee823344b2c55ad0bf7e58007234fe16ab0bda535f2558e27b6b493d9d --corpus "$CORPUS_MOUNT"
+```
+
+Qualified search tried six parent candidates and eight with the path overlay. Both returned `no_match_within_scope` with no program. The overlay result reproduced byte for byte. The raw planner built `x30/normalize_paths` from the same pinned bundle and passed all three public and four private checks twice. Each of the other eleven raw sequence providers differed on at least one private check. These results locate the baseline gap at qualified coverage for this goal. Five targeted tests passed. [Frozen evidence](evidence/v5-harness/t8-normalization-baseline.json)
