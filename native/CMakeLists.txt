@@ -684,8 +684,11 @@ add_executable(unllm-harness "${V5_DIR}/test_harness.cpp" "${V5_DIR}/harness_dia
 target_compile_definitions(unllm-harness PRIVATE UNLLM_RSI_ORT_DIR="${UNLLM_ORT_LIBDIR}")
 target_link_libraries(unllm-harness PRIVATE v5-transfer-support)
 add_dependencies(unllm-harness v5-goal-citation-checks unllm-language-check)
+add_executable(v5-h1b-source-review-check EXCLUDE_FROM_ALL "${V5_DIR}/h1b_source_review_check.cpp")
+target_link_libraries(v5-h1b-source-review-check PRIVATE v5-transfer-support)
 add_custom_target(v5-harness-pilot DEPENDS unllm-harness v5-assembly-trial v5-monitor-trial
-  v5-semantic-build v5-compose-lines v5-sequence-verify v5-measurement-transfer v5-h1b-membership-check)
+  v5-semantic-build v5-compose-lines v5-sequence-verify v5-measurement-transfer v5-h1b-membership-check
+  v5-h1b-source-review-check)
 if(EXISTS "${UNLLM_TANTIVY_REFERENCE_DIR}/libunllm_search.a")
   set(V5_RECOVERY_SEARCH "${UNLLM_TANTIVY_REFERENCE_DIR}/libunllm_search.a")
   set_property(DIRECTORY APPEND PROPERTY CMAKE_CONFIGURE_DEPENDS "${V5_RECOVERY_SEARCH}")

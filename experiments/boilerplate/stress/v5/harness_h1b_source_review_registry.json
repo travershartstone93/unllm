@@ -1,0 +1,37 @@
+{
+  "schema": "unllm.test-registry/1",
+  "tests": [
+    {
+      "id": "main.h1b_pending_source_review",
+      "owner": "unllm-upgrade",
+      "revision": 1,
+      "runner": "main.h1b_source_review",
+      "suite": "development",
+      "milestones": ["H1b", "T8"],
+      "obligations": [],
+      "inputs": {
+        "run": "v5-h1b-pending-review-XXtadMtz",
+        "review_sha256": "bb959f7fb3ea6eb263df4400f99102abc95b32aa1ca407e792798828cff82ca1",
+        "discovery_sha256": "63ea529ebf6bcaad4a7ad40adb5f6e5120636d78a0a63ce0da8f55f18d760dbd",
+        "git_leads_sha256": "fb9f644576e22d78c353559493c649cfc83ad2e5292fa8fc87c54b1199684e9c",
+        "registry": {
+          "run": "v5-h1b-full-inventory-baseline-JD2n3Ktj",
+          "sha256": "cba301c77a5a51e01b7ba30edcb4c48cc6d4fb16a223dd0fe80209d676bd2d48"
+        }
+      },
+      "oracle": {
+        "id": "h1b_source_review_readback/1",
+        "scope": "public_development"
+      },
+      "expected": "pass_verified",
+      "environment": "linux_bwrap",
+      "budget": {
+        "max_output_bytes": 1048576,
+        "wall_ms": 60000
+      },
+      "evidence": {
+        "baseline": "docs/evidence/v5-harness/t8-h1b-source-oracle-audit.json"
+      }
+    }
+  ]
+}

@@ -850,3 +850,18 @@ frozen="$miner_runs/v5-h1b-full-inventory-baseline-JD2n3Ktj"
 ```
 
 The audit ran zero target callables and staged zero bindings. The shared membership harness reproduced the previous 105-row verdict on the unchanged candidate. Five native regression suites passed. Historical fixture authoring effort and current review effort are unmeasured. The next automation input is an itemized source and oracle review bundle for the 28, with the six direct value examples supplying an initial reusable qualification cohort once authorized. [Replay and independent evidence](evidence/v5-harness/t8-h1b-source-oracle-audit.json)
+
+### T8 full pending source review and reusable file-to-sequence profile
+
+A clean build of miner commit `46ca5d1` reproduced every file in both review bundles using the frozen inventory, registry and Git leads. The manifest pins 48 files across 28 exact binding records. Twenty-four bindings have archived source evidence and four have Git header leads. All 17 historical fixture references belong to the archived-source group and resolve to four distinct input files. The four Git headers and the three available root notices matched the original Git objects. License applicability for the Git leads remains pending.
+
+The shared harness verifies each row against the independently checked discovery receipt. It also checks the frozen registry's actual callable scope, content-addressed materials, fixture provenance and complete package inventory. All six integrity controls failed as expected. They covered a widened source scope, an invented callable approval, a swapped callable, a removed input-adapter requirement, an omitted row and an unlisted artifact. The primary and clean-repeat harness runs produced the same readback receipt.
+
+```sh
+cmake --build build --target unllm-harness v5-h1b-source-review-check
+registry=experiments/boilerplate/stress/v5/harness_h1b_source_review_registry.json
+build/native/unllm-harness run "$registry" "$(sha256sum "$registry" | cut -d ' ' -f1)" \
+  "$NEW_RUN_DIRECTORY" --fixtures "$CORPUS_MOUNT"
+```
+
+One parameter-free file-to-sequence profile fits six leads. Five return ordered strings and one returns signed 64-bit integers. The archived examples share one TAR and one SQLite input. Each binding still needs approved callable and runtime scope and an independent oracle that distinguishes its behavior from siblings. The direct value check can be shared across the six. Ordinary file delivery also needs the matching JSON writer, including its existing domain limits. The post-audit membership receipt is identical to the previous 105-row check. This checkpoint qualified zero bindings and did not stage or activate a catalog. Next is a matched run of the shared qualifier over approved controls from different sources. [Readback and controls](evidence/v5-harness/t8-h1b-pending-source-review.json)

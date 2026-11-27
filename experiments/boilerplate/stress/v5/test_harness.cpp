@@ -29,7 +29,7 @@ struct DeviceUnavailable : std::runtime_error {
 
 enum class Runner { citations, prefix, history, dashboard, linux_dashboard, nvidia_dashboard, nvidia_live, language, generated_sequence,
                     semantic_refusal, typed_wire_refusal, rsi_evidence, rsi_replay, miner_measurement, miner_recovery,
-                    miner_projection_delta, miner_batch, h1b_membership };
+                    miner_projection_delta, miner_batch, h1b_membership, h1b_source_review };
 
 struct Test {
   Json spec;
@@ -96,6 +96,16 @@ Runner parse_runner(const Json &entry) {
     for (const auto *key : {"catalog_sha256", "review_sha256", "active_manifest_sha256"})
       (void)pin(inputs, key);
     return Runner::h1b_membership;
+  }
+  if (name == "main.h1b_source_review") {
+    expect_oracle("h1b_source_review_readback/1");
+    fields_only(inputs, {"run", "review_sha256", "discovery_sha256", "git_leads_sha256", "registry"});
+    (void)miner_run({}, inputs, "v5-h1b-pending-review-");
+    fields_only(inputs["registry"], {"run", "sha256"});
+    (void)miner_run({}, inputs["registry"], "v5-h1b-full-inventory-baseline-");
+    for (const auto *key : {"review_sha256", "discovery_sha256", "git_leads_sha256"}) (void)pin(inputs, key);
+    (void)pin(inputs["registry"], "sha256");
+    return Runner::h1b_source_review;
   }
   if (name == "main.miner_measurement") {
     expect_oracle("miner_measurement_handoff/1");
@@ -393,6 +403,12 @@ Args prepare(const Test &test, const fs::path &bin, const fs::path &work,
     return {bin / "v5-h1b-membership-check", root / "stage/package", pin(pins, "catalog_sha256"),
             root / "qualified-review.json", pin(pins, "review_sha256"),
             required_text(inputs, "active_bundle_path"), pin(pins, "active_manifest_sha256"), work / "trial"};
+  }
+  case Runner::h1b_source_review: {
+    const auto review = miner_run(capture, pins, "v5-h1b-pending-review-") / "review";
+    const auto registry = miner_run(capture, pins["registry"], "v5-h1b-full-inventory-baseline-") / "registry.json";
+    return {bin / "v5-h1b-source-review-check", review, pin(pins, "review_sha256"), pin(pins, "discovery_sha256"),
+            pin(pins, "git_leads_sha256"), registry, pin(pins["registry"], "sha256"), work / "trial"};
   }
   case Runner::miner_batch:
     save(work / "batch-inputs.json", canonical(pins));
@@ -812,6 +828,14 @@ Json verify(const Test &test, const fs::path &work, const Json &inputs,
               result["active_rows"].integer() == static_cast<int64_t>(result["active_dispositions"].size()),
           "Incomplete or unbound H1b membership receipt");
     observed = result;
+  } else if (test.runner == Runner::h1b_source_review) {
+    const auto pins = test.spec["inputs"];
+    check(result["schema"].text() == "unllm.h1b-source-review-readback/1" &&
+              result["review_sha256"].text() == pins["review_sha256"].text() &&
+              result["discovery_sha256"].text() == pins["discovery_sha256"].text() &&
+              result["independent_qualifications"].is_integer() && result["independent_qualifications"].integer() == 0,
+          "Incomplete or unbound H1b source review receipt");
+    observed = result;
   } else if (test.runner == Runner::miner_batch) {
     const auto pins = test.spec["inputs"]["batch"];
     check(result["schema"].text() == "unllm.miner-batch-projection-audit/1" &&
@@ -997,6 +1021,22 @@ Json run_test(const Test &test, const fs::path &bin, const fs::path &work,
       verify_file(inputs, "active_manifest_sha256", active / "SHA256SUMS", pins);
       inputs.set("active_bundle_path", Json::string(active.string()));
       mounts.insert(mounts.end(), {staged, review, active});
+    }
+    if (test.runner == Runner::h1b_source_review) {
+      if (capture.empty() || !selected_package.empty()) throw InputError("H1b source review requires --fixtures CORPUS_MOUNT");
+      const auto pins = test.spec["inputs"];
+      const auto review = miner_run(capture, pins, "v5-h1b-pending-review-") / "review";
+      const auto registry = miner_run(capture, pins["registry"], "v5-h1b-full-inventory-baseline-") / "registry.json";
+      std::error_code ec;
+      if (fs::canonical(review, ec) != review || ec || fs::canonical(registry, ec) != registry || ec)
+        throw InputError("Missing or redirected H1b review or frozen registry");
+      verify_file(inputs, "review_sha256", review / "manifest.json", pins);
+      verify_file(inputs, "discovery_sha256", review / "discovery.json", pins);
+      verify_file(inputs, "git_leads_sha256", review / "git-leads.tsv", pins);
+      auto source_registry = Json::object();
+      verify_file(source_registry, "sha256", registry, pins["registry"]);
+      inputs.set("registry", source_registry);
+      mounts.insert(mounts.end(), {review, registry});
     }
     if (test.runner == Runner::miner_projection_delta) {
       if (capture.empty() || !selected_package.empty()) throw InputError("Miner projection delta requires --fixtures CORPUS_MOUNT");

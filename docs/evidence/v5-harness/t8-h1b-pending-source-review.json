@@ -1,0 +1,124 @@
+{
+  "scope": "Review-only package readback for the full 28-binding cohort without qualification evidence.",
+  "artifact_manifest_relative_to_corpus": "experiments/v5-h1b-source-review-verify-CYldDpw0/SHA256SUMS",
+  "artifact_manifest_sha256": "e5a6a10cc447e91caf0615e5558d267e5a2ce73cf024b6a84258621a6a93136c",
+  "miner_commit": "46ca5d1678309390d280d25525126d875303c55e",
+  "clean_rebuilt_tool_sha256": "9ba3fcb56842f0ae574c35186b96e833b7beebbcb282b00bde6a9e4a4bd6940b",
+  "miner_primary_run": "v5-h1b-pending-review-XXtadMtz",
+  "miner_repeat_run": "v5-h1b-pending-review-XXDxYu3Y",
+  "main_clean_replay_run": "v5-h1b-pending-review-XXeogDxG",
+  "review_manifest_sha256": "bb959f7fb3ea6eb263df4400f99102abc95b32aa1ca407e792798828cff82ca1",
+  "all_48_members_and_manifest_byte_identical": true,
+  "input_catalog_sha256": "91639372081a6a180266b0b7ca20c0df6906a96b53676bf7776fa222ec1f7cfc",
+  "inventory_sha256": "4e8bfa2e8e8ea71bd999e7fb795360b1c42b3fa2bfa79ce2dfa0cbe7326ec4f0",
+  "source_registry_sha256": "cba301c77a5a51e01b7ba30edcb4c48cc6d4fb16a223dd0fe80209d676bd2d48",
+  "git_leads_sha256": "fb9f644576e22d78c353559493c649cfc83ad2e5292fa8fc87c54b1199684e9c",
+  "independent_discovery_sha256": "63ea529ebf6bcaad4a7ad40adb5f6e5120636d78a0a63ce0da8f55f18d760dbd",
+  "shared_harness_registry_sha256": "b4944e2022dab9b5264ab0bb26f36b1541dde922dd789c87e396a05bb6a90bc6",
+  "shared_harness_checker_sha256": "145b6b9e7c67c12e4519e1b2cbc547a51fc7964cdfb7eb04e37744a6cc203f2a",
+  "readback_receipt_sha256": "219d74834156f90b8625d322764ba0d31d4994b9c49214b21f5718f84db0ecf1",
+  "clean_readback_matches": true,
+  "counts": {
+    "archived_sources": 24,
+    "bindings": 28,
+    "bindings_with_archived_fixtures": 17,
+    "git_header_leads": 4,
+    "missing_source_material": 0
+  },
+  "git_header_bytes_verified": 4,
+  "git_root_notices_verified": 3,
+  "distinct_archived_fixture_inputs": 4,
+  "composed_archived_fixture_inputs": 1,
+  "reusable_file_to_sequence_shape": [
+    {
+      "binding_id": "database_tables",
+      "input_sha256": "adc7dba7322978879fa2944b2fa2bbfa272d55717d59ca18efc49201c30dc175",
+      "input_type": "application/vnd.sqlite3",
+      "value_port": "strings"
+    },
+    {
+      "binding_id": "database_views",
+      "input_sha256": "adc7dba7322978879fa2944b2fa2bbfa272d55717d59ca18efc49201c30dc175",
+      "input_type": "application/vnd.sqlite3",
+      "value_port": "strings"
+    },
+    {
+      "binding_id": "integrity_check",
+      "input_sha256": "adc7dba7322978879fa2944b2fa2bbfa272d55717d59ca18efc49201c30dc175",
+      "input_type": "application/vnd.sqlite3",
+      "value_port": "strings"
+    },
+    {
+      "binding_id": "archive_directories",
+      "input_sha256": "5131d9fe21d1562461d6d12acf436de567857961c9a938c0d46b9eb7ea97bb97",
+      "input_type": "application/x-tar",
+      "value_port": "strings"
+    },
+    {
+      "binding_id": "archive_symlinks",
+      "input_sha256": "5131d9fe21d1562461d6d12acf436de567857961c9a938c0d46b9eb7ea97bb97",
+      "input_type": "application/x-tar",
+      "value_port": "strings"
+    },
+    {
+      "binding_id": "archive_sizes",
+      "input_sha256": "5131d9fe21d1562461d6d12acf436de567857961c9a938c0d46b9eb7ea97bb97",
+      "input_type": "application/x-tar",
+      "value_port": "integers"
+    }
+  ],
+  "shared_profile_distinct_inputs": 2,
+  "integrity_controls": [
+    {
+      "case": "callable_grant",
+      "manifest_sha256": "d257e46e01ad6dc7064a768bb449eba47862dd9718c2fe6365fd02b639a26498",
+      "exit_code": 1,
+      "diagnostic": "Review evidence differs at store_text_rows archive and fixture evidence"
+    },
+    {
+      "case": "composed_fixture_abridged",
+      "manifest_sha256": "be7507b44ec4824c4cd99cf92712333db4fdd3afa0d6837d7e8e585c89bdef1f",
+      "exit_code": 1,
+      "diagnostic": "Review evidence differs at store_text_rows archive and fixture evidence"
+    },
+    {
+      "case": "raw_callable_swapped",
+      "manifest_sha256": "70bcaad91449db57ccb2bc56d7ac93dd2bf6358a3294bb7107c344b948b7949c",
+      "exit_code": 1,
+      "diagnostic": "Review attempts to change binding or qualification: store_text_rows"
+    },
+    {
+      "case": "source_scope_widened",
+      "manifest_sha256": "46fb55fcd74394f436726b1474edac3c8ef754048188b1c479a17b272e90ec94",
+      "exit_code": 1,
+      "diagnostic": "Review evidence differs at retained-text-column source record"
+    },
+    {
+      "case": "cohort_omitted",
+      "manifest_sha256": "8f07175e5bfc51ed7700c3fc8aab9a70d194796b97caf0a8d1aee064bfd4b12a",
+      "exit_code": 1,
+      "diagnostic": "Review omits rows or has unused members"
+    },
+    {
+      "case": "unlisted_artifact",
+      "manifest_sha256": "bb959f7fb3ea6eb263df4400f99102abc95b32aa1ca407e792798828cff82ca1",
+      "exit_code": 1,
+      "diagnostic": "Unpinned review artifact: unlisted"
+    }
+  ],
+  "unchanged_membership_receipt_sha256": "8a136891ff8a8d35f7d17228b04f2222343b69ada03cd859bd315634321860b8",
+  "native_regressions_passed": [
+    "first_party_source_language",
+    "v5_acceptance_status",
+    "v5_bounded_composition",
+    "v5_test_harness_protocol",
+    "brick_provider_composition"
+  ],
+  "clean_build_wall_seconds": 28.996,
+  "clean_generate_wall_seconds": 14.094,
+  "historical_fixture_authoring_and_current_review_effort": "unmeasured",
+  "exact_approved_qualification_routes": 0,
+  "provider_executions": 0,
+  "bindings_staged": 0,
+  "production_activation": false
+}

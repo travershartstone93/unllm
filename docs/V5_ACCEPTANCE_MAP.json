@@ -403,6 +403,14 @@
       "sha256": "5ff28602916ab79b6f54ad5bdae71932feda402716a878f0c4c16c4abc7d944b"
     },
     {
+      "id": "t8-h1b-pending-source-review",
+      "kind": "development",
+      "path": "docs/evidence/v5-harness/t8-h1b-pending-source-review.json",
+      "store": "repo",
+      "check": "Clean review bundle replay, independent registry and fixture readback, and shared harness refusals for altered evidence",
+      "sha256": "7eabcd70c2a4998b48c4263aa2cbf4e679874d703477aed5d824afd97efd2bf6"
+    },
+    {
       "id": "planning",
       "kind": "development",
       "path": "docs/evidence/v5-h2/fixed-sequences.json",
@@ -854,10 +862,11 @@
             "t8-h1b-xml-snapshot-guard",
             "t8-h1b-full-inventory-baseline",
             "t8-h1b-full-inventory-dispatch",
-            "t8-h1b-source-oracle-audit"
+            "t8-h1b-source-oracle-audit",
+            "t8-h1b-pending-source-review"
           ],
-          "assessment": "The replayed dispatcher staged one of 78 active rows using inherited evidence, set aside 76 and flagged one for lineage review. The source audit located exact headers for all 28 rows that lack qualification and matched 17 historical examples. The frozen registry has zero exact callable approvals or qualification routes for those 28. The XML guard remains review-only.",
-          "next": "Verify an itemized source and oracle review bundle for all 28. After scope approval, replay the reusable qualifier on the parameter-free direct examples while the remaining bindings retain explicit dispositions."
+          "assessment": "The replayed dispatcher staged one of 78 active rows using inherited evidence, set aside 76 and flagged one for lineage review. The shared harness independently read back all 28 pending source review records. Seventeen have historical examples and six fit one parameter-free file-to-sequence profile. The frozen registry has zero exact callable approvals or qualification routes for those 28. The XML guard remains review-only.",
+          "next": "Replay the reusable file-to-sequence qualifier on approved controls from different sources. Preserve explicit pending dispositions until exact scope and independent behavior checks support admission."
         },
         {
           "id": "H1b.activation",
