@@ -83,4 +83,25 @@ build/native/unllm-harness run experiments/boilerplate/stress/v5/harness_compile
   "$NEW_RUN_DIRECTORY" --package "$PINNED_STAGE_PACKAGE"
 ```
 
-T3 starts by reproducing an existing matched H2b search comparison through the harness. Freeze the catalog, requests, budgets and verdicts before comparing planner arms.
+## T3 matched prerequisite search
+
+The [comparison manifest](../experiments/boilerplate/stress/v5/harness_prerequisite_comparison.json) freezes the original H2b catalog, public goals, shortlist, planner rules, search caps, file oracle and archived decisions. `unllm-harness compare` runs the full qualified pool and prerequisite widening in that order for each goal and depth. Both arms use the same binaries, goal, exclusion, depth and budget. The runner verifies the effective parameters in each decision and records per-arm outcomes and artifact digests. The planner receives the goal and, where applicable, the initial shortlist. The harness uses the file oracle separately to check each compiled program.
+
+| Result across six matched pairs | Full pool | Prerequisite widening |
+|---|---:|---:|
+| Verified deliveries | 4 | 4 |
+| Scoped first-occurrence refusals | 2 | 2 |
+| File checks passed | 40 | 40 |
+| Concrete probe batches | 555 | 31 |
+| Backward provider trials | 0 | 190 |
+
+Both replays matched all 12 archived decisions and the selected executable digests. Each pair had the same set of certified paths. The fixed-shortlist control replaced only the widening strategy and lost all four verified deliveries. The harness returned a failure and recorded four protected regressions. A separate control changed one public file expectation. Both planners reproduced their archived decisions and both file verifications failed. The harness gave that comparison zero deliveries and a failure status. A stale goal digest stopped before either planner launched. [Pinned comparison and controls](evidence/v5-harness/t3-prerequisite-comparison.json)
+
+```sh
+cmake --build build --target v5-harness-pilot
+build/native/unllm-harness compare experiments/boilerplate/stress/v5/harness_prerequisite_comparison.json \
+  e40ade4016b7cdca928c962c1b0f7d8bafdff5117f4a02d2e6c899e99799e87d \
+  "$NEW_RUN_DIRECTORY" --package "$PINNED_STAGE_PACKAGE" --fixtures "$FROZEN_H2B_DIRECTORY"
+```
+
+This replay covers the original six primary pairs and their archived file oracle. The original structural profiler and bounded path verifier remain separate archived evidence. Concrete probes and backward trials are separate work measures. The fixed execution order and shared host do not establish a wall-clock speedup. The first T3 slice writes each arm receipt atomically. Next, verify cancellation and resume from a completed arm with pinned inputs and transactional history.

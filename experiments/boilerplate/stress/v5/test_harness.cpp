@@ -1,5 +1,6 @@
+#include "harness_comparison.h"
 #include "harness_diagnostics.h"
-#include "transfer_support.h"
+#include "harness_sandbox.h"
 #include <iostream>
 #include <set>
 #include <sys/utsname.h>
@@ -9,7 +10,6 @@ using namespace v5;
 using Clock = std::chrono::steady_clock;
 const fs::path source = fs::canonical(UNLLM_SOURCE_DIR);
 const fs::path fixtures = source / "experiments/boilerplate/stress/v5";
-const fs::path sandbox_tool = "/usr/bin/bwrap";
 
 struct InputError : std::runtime_error {
   using std::runtime_error::runtime_error;
@@ -159,28 +159,6 @@ void verify_file(Json &resolved, const std::string &key, const fs::path &path,
   if (actual != pin(inputs, key)) throw InputError("Input digest mismatch: " + path.string());
 }
 
-void bind(Args &args, std::string flag, const fs::path &path) {
-  args.insert(args.end(), {std::move(flag), path, path});
-}
-
-Args isolated(const Args &command, const fs::path &bin, const fs::path &work,
-              const fs::path &package) {
-  Args args{sandbox_tool, "--unshare-all", "--die-with-parent", "--new-session", "--clearenv",
-            "--setenv", "PATH", "/usr/bin", "--setenv", "LANG", "C.UTF-8",
-            "--setenv", "HOME", "/tmp", "--setenv", "TMPDIR", "/tmp", "--ro-bind", "/usr", "/usr",
-            "--symlink", "usr/bin", "/bin", "--symlink", "usr/lib", "/lib",
-            "--symlink", "usr/lib", "/lib64", "--proc", "/proc", "--dev", "/dev",
-            "--size", "268435456", "--tmpfs", "/tmp"};
-  bind(args, "--ro-bind", source);
-  if (!bin.string().starts_with(source.string() + "/")) bind(args, "--ro-bind", bin);
-  if (!package.empty()) bind(args, "--ro-bind", package);
-  bind(args, "--bind", work);
-  args.insert(args.end(), {"--chdir", work, "--", "/usr/bin/prlimit", "--core=0",
-                           "--fsize=67108864:67108864", "--"});
-  args.insert(args.end(), command.begin(), command.end());
-  return args;
-}
-
 void artifact(Json &artifacts, const fs::path &work, const fs::path &relative,
               const Json &expected = {}) {
   const auto actual = file_sha(work / relative);
@@ -328,7 +306,7 @@ Json run_test(const Test &test, const fs::path &bin, const fs::path &work,
     const auto package = uses_package ? selected_package : fs::path{};
     const auto command = prepare(test, bin, work, package, inputs);
     inputs.set("runner_binary_sha256", Json::string(file_sha(command.front())));
-    const auto argv = isolated(command, bin, work, package);
+    const auto argv = harness_sandbox(command, source, bin, work, package);
     auto invocation = Json::array();
     for (const auto &arg : argv) invocation.push(Json::string(arg));
     result.set("argv", invocation);
@@ -402,6 +380,8 @@ Json run_test(const Test &test, const fs::path &bin, const fs::path &work,
 } // namespace
 
 int main(int argc, char **argv) try {
+  if (argc >= 2 && std::string_view(argv[1]) == "compare")
+    return compare_prerequisites(argc, argv, source);
   check(argc >= 5 && std::string_view(argv[1]) == "run" && argc <= 9 && argc % 2 == 1,
         "Usage: unllm-harness run REGISTRY REGISTRY_SHA256 NEW_DIR [--package PACKAGE] [--test ID]");
   const auto registry_file = fs::canonical(argv[2]);

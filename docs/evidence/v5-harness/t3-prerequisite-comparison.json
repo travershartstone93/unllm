@@ -1,0 +1,222 @@
+{
+  "archived_run_relative_to_corpus": "experiments/v5-h2b-prerequisite-xHJrqLpR",
+  "artifact_sha256": {
+    "ctest.log": "38b4082ff371ae08a3d55b0bccb1af96f92b550c574e670809a5921000a6c2bb",
+    "final-first/receipt.json": "594aac3cc46ba7c721ae5b60079868f05b64377e6bae90e152e8776f6f476de9",
+    "final-fixed/receipt.json": "bf776e515289dbf231424c39b3f7db7de80349fddcdf9e13dcaaf0b0b7de58ee",
+    "final-repeat.trace": "c47dde02009ade9425e90a9d6f4923045e6e4617e2c4bd2b3a8444df5e4ff9ec",
+    "final-repeat/receipt.json": "dcd673d8f1f9948f27d57cbaa92a7d7cfc9544fdc030549a1c5a6811c98c4140",
+    "fixed-control.json": "8eaa4e35b812ae321cc41de200ea056a57829161dafb5f57a351b68d0d75f093",
+    "oracle-control.json": "b535ade460635dbb3566bd6a2d7ff14c8ea8116461293dfc8572265b2d97f89d",
+    "oracle-control/receipt.json": "17af67e0c64f1330c54a94bcb9627dc1efd17fdcbe7cca0f7f7cd041654f6599",
+    "protocol-final.log": "48f20e382d6067b4bf0361a5998829da0e24b57ab3420960aec2f974f23699d1",
+    "raw-reference/decision.json": "72033b02a3eaffd64973f7377e955e388c6e2f7db2fd92c6c57b2628a21366a4",
+    "raw-widened/decision.json": "a1e39a01d8b8fa7eb8d847142a3d1d13c842d39b19d543aa703b33cb2f3dddfc",
+    "semantic-regression/receipt.json": "0a16727f6188f7e814c6163b5c92314e05ce5f6f53bd59ed521d504bac286049",
+    "stale-fixture.stderr": "c64aef290382126561513e58a9085dbdc14a3e48552eb86a642b425ff3045461"
+  },
+  "catalog_sha256": "162704a6d532a566f4c9bef717a1700399bb25ec2db86b4e83f2cb4c05999cdf",
+  "comparison_sha256": "e40ade4016b7cdca928c962c1b0f7d8bafdff5117f4a02d2e6c899e99799e87d",
+  "controls": {
+    "ctest_passed": 11,
+    "final_protocol_recheck_passed": true,
+    "fixed_shortlist": {
+      "baseline_deliveries": 4,
+      "candidate_deliveries": 0,
+      "exit_code": 1,
+      "regressions": 4
+    },
+    "seeded_file_oracle": {
+      "baseline_deliveries": 0,
+      "candidate_deliveries": 0,
+      "exit_code": 1,
+      "matching_planner_decisions": 2,
+      "verification_failures": 2
+    },
+    "semantic_t2_receipt_matched": true,
+    "stale_fixture_pin": {
+      "comparison_started": false,
+      "exit_code": 2
+    }
+  },
+  "counts": {
+    "candidate_backward_trials": 190,
+    "candidate_deliveries": 4,
+    "candidate_probes": 31,
+    "reference_deliveries": 4,
+    "reference_probes": 555
+  },
+  "evidence_scope": "Public archived planner decisions and file witnesses, no new bounded path oracle run or speedup estimate",
+  "milestone": "T3",
+  "reproducibility": {
+    "archived_file_observation_sha256": "f6543539f1dab4e9d8f9c955dc49998fa0a666d10aded04f90acd91dc3531147",
+    "exact_archived_decisions": 12,
+    "executable_hashes_and_certified_paths_match": true,
+    "matching_archived_file_observations": 80,
+    "observed_ipv4_or_ipv6_socket_attempts": 0,
+    "oracle_fixture_path_observed_in_exec_args": 0,
+    "replay_equal_excluding": [
+      "per-arm argv",
+      "per-arm elapsed_ms"
+    ],
+    "shell_or_script_executions": 0
+  },
+  "resolver_environment": {
+    "isolation": "linux_bwrap",
+    "kernel": "7.3.5-2-cachyos",
+    "machine": "x86_64"
+  },
+  "results": [
+    {
+      "candidate": {
+        "backward_trials": 20,
+        "checks": 10,
+        "forward_attempts": 2,
+        "probe_batches": 2,
+        "program_sha256": "14d22fb322c7604148d420f4079054e3b264878b67ae65d8d61224ca71a1e311",
+        "status": "verified_delivery"
+      },
+      "depth": 2,
+      "goal": "any",
+      "id": "any-2",
+      "reference": {
+        "checks": 10,
+        "forward_attempts": 30,
+        "probe_batches": 30,
+        "program_sha256": "14d22fb322c7604148d420f4079054e3b264878b67ae65d8d61224ca71a1e311",
+        "status": "verified_delivery"
+      },
+      "same_certified_paths": true,
+      "search_budget": 42,
+      "transition": "verified_delivery_to_verified_delivery"
+    },
+    {
+      "candidate": {
+        "backward_trials": 65,
+        "checks": 10,
+        "forward_attempts": 15,
+        "probe_batches": 15,
+        "program_sha256": "14d22fb322c7604148d420f4079054e3b264878b67ae65d8d61224ca71a1e311",
+        "status": "verified_delivery"
+      },
+      "depth": 3,
+      "goal": "any",
+      "id": "any-3",
+      "reference": {
+        "checks": 10,
+        "forward_attempts": 155,
+        "probe_batches": 155,
+        "program_sha256": "14d22fb322c7604148d420f4079054e3b264878b67ae65d8d61224ca71a1e311",
+        "status": "verified_delivery"
+      },
+      "same_certified_paths": true,
+      "search_budget": 155,
+      "transition": "verified_delivery_to_verified_delivery"
+    },
+    {
+      "candidate": {
+        "backward_trials": 20,
+        "checks": 10,
+        "forward_attempts": 2,
+        "probe_batches": 2,
+        "program_sha256": "14d22fb322c7604148d420f4079054e3b264878b67ae65d8d61224ca71a1e311",
+        "status": "verified_delivery"
+      },
+      "depth": 2,
+      "goal": "ascending",
+      "id": "ascending-2",
+      "reference": {
+        "checks": 10,
+        "forward_attempts": 30,
+        "probe_batches": 30,
+        "program_sha256": "14d22fb322c7604148d420f4079054e3b264878b67ae65d8d61224ca71a1e311",
+        "status": "verified_delivery"
+      },
+      "same_certified_paths": true,
+      "search_budget": 42,
+      "transition": "verified_delivery_to_verified_delivery"
+    },
+    {
+      "candidate": {
+        "backward_trials": 60,
+        "checks": 10,
+        "forward_attempts": 12,
+        "probe_batches": 12,
+        "program_sha256": "14d22fb322c7604148d420f4079054e3b264878b67ae65d8d61224ca71a1e311",
+        "status": "verified_delivery"
+      },
+      "depth": 3,
+      "goal": "ascending",
+      "id": "ascending-3",
+      "reference": {
+        "checks": 10,
+        "forward_attempts": 155,
+        "probe_batches": 155,
+        "program_sha256": "14d22fb322c7604148d420f4079054e3b264878b67ae65d8d61224ca71a1e311",
+        "status": "verified_delivery"
+      },
+      "same_certified_paths": true,
+      "search_budget": 155,
+      "transition": "verified_delivery_to_verified_delivery"
+    },
+    {
+      "candidate": {
+        "backward_trials": 10,
+        "checks": 0,
+        "forward_attempts": 0,
+        "probe_batches": 0,
+        "program_sha256": null,
+        "status": "scoped_refusal"
+      },
+      "depth": 2,
+      "goal": "first-occurrence",
+      "id": "first-occurrence-2",
+      "reference": {
+        "checks": 0,
+        "forward_attempts": 30,
+        "probe_batches": 30,
+        "program_sha256": null,
+        "status": "scoped_refusal"
+      },
+      "same_certified_paths": true,
+      "search_budget": 42,
+      "transition": "scoped_refusal_to_scoped_refusal"
+    },
+    {
+      "candidate": {
+        "backward_trials": 15,
+        "checks": 0,
+        "forward_attempts": 0,
+        "probe_batches": 0,
+        "program_sha256": null,
+        "status": "scoped_refusal"
+      },
+      "depth": 3,
+      "goal": "first-occurrence",
+      "id": "first-occurrence-3",
+      "reference": {
+        "checks": 0,
+        "forward_attempts": 155,
+        "probe_batches": 155,
+        "program_sha256": null,
+        "status": "scoped_refusal"
+      },
+      "same_certified_paths": true,
+      "search_budget": 155,
+      "transition": "scoped_refusal_to_scoped_refusal"
+    }
+  ],
+  "run_relative_to_corpus": "experiments/v5-harness-t3-prerequisites-61DVlQXJ",
+  "schema": "unllm.harness-comparison-checkpoint/1",
+  "scope": "six public H2b primary pairs, two search strategies and their archived file oracle",
+  "source_parent": "4dffb045cfce191568fbdf05c665e85ea5aeca76",
+  "tools_sha256": {
+    "brick-provider-plan": "123bad0734486d710b669dd7f9f2dfdb0920209f6bb57dd7ea6cbae1980427b8",
+    "bwrap": "a7adb079800910ff28fc05c7e1dd2441ff87fb09b369dbb7e82bcededdab079b",
+    "c++": "e43525244f7c819664fdbc75f7c48ac2ca61213a268f19f9b32d43da5a706073",
+    "unllm-harness": "76a4dfbe6b932a3aee649b1478adba90bad3a1b8cb0a4efdab592f9d4301cfa8",
+    "unllm_logic_worker": "fd4fa25f543f9e425ae85ab6c442ecccc13564328f11527ddab97cbdde8de78c",
+    "v5-compose-lines": "bfffc232f5c3d437ad400a546ec7461f35f55bd41498092967dda6ba4809ab63",
+    "v5-contract-lookup": "c64699530f09dce08e30efa342b7cb249ff2fbbb3fb41ad209b4a1f914829ad8"
+  }
+}

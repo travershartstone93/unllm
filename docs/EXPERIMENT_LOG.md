@@ -1269,6 +1269,10 @@ The native harness verified four refusals twice. It distinguished a scoped direc
 
 The harness joined the completed plan to the compiler's exit `1`, `app.cpp:26` and the mapped type mismatch. The seeded arm produced four provider objects and no app object or executable. Both valid programs passed 16/16 checks. Expecting a different line failed verification. The C++ header staging port reproduced the previous dependency files, headers, receipts and binaries. The traced replay had zero shell or script executions. Ten targeted CTests passed. [Replay and receipt pins](V5_HARNESS_INVENTORY.md#t2-compile-boundary-diagnostic-and-c-header-staging)
 
+### V5 T3 matched prerequisite search
+
+The C++ harness reproduced all 12 archived decisions in the six primary H2b pairs. Both arms delivered four verified programs and refused the same two cases. All 80 emitted-program file checks passed. Widening used 31 concrete probe batches and 190 backward trials, compared with 555 concrete probes for the full pool. The fixed shortlist caused four protected regressions. Two matching planner decisions could not pass the separate wrong-oracle control. [Comparison, controls and receipt pins](V5_HARNESS_INVENTORY.md#t3-matched-prerequisite-search)
+
 ### V5 H5 P7 maintenance routing and old-catalog rerun
 
 The ordinary CLI found the public seeded source fault, searched the pinned 84-component view and emitted the same native compiler repair twice. The first diff passed the normal build, both protected CTests, six independent runtime probes and GPT review. The buildable faulty control failed three probes. The separate rerun of the original dashboard issue reached source inspection and lookup but could not construct a behavioral patch. Both the original and the rerun scored 0/1. The active catalog still has the old pin, so H6 has no promoted pair. [Evidence and replay](V5_RECONCILIATION.md#h5-p7-maintenance-routing-and-old-catalog-rerun)
