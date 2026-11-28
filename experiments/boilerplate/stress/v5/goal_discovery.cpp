@@ -68,17 +68,143 @@ struct Record {
   std::string provider, kind, id, level, description, digest;
   Texts applications;
   Json technical_path, parameters, qualification;
+  std::string binding, logical_id;
+  Texts categories;
+};
+
+Record decode_record(const Json &record, bool row) {
+  const auto &interface = record["interface"];
+  auto level = required_text(record["qualification"], "level");
+  require(record["schema"].text() == (row ? "unllm.brick-contract/1" : "unllm.library-class/1") &&
+              level == (row ? "ordinary-emission-tested" : "ordinary-header-tested") &&
+              (row || interface["kind"].text() == "library-class"),
+          "Unexpected provider identity or qualification");
+  return {required_text(record, "provider_id"), row ? "row" : "class",
+          row ? required_text(record, "capability_id") : required_text(interface, "type"),
+          std::move(level), required_text(record, "description"), digest(record),
+          facet(record, "application"), record["facets"]["technical_hierarchy"],
+          interface["parameters"], record["qualification"], {}, {}, {}};
+}
+
+struct Category {
+  std::string label;
+  Texts aliases;
 };
 
 struct Catalog {
   Json files;
   std::vector<Record> records;
+  std::map<std::string, Category> categories;
 };
+
+void load_projected_categories(const std::filesystem::path &package,
+                               const Json &interfaces, sqlite3 *db, Catalog &catalog) {
+  const auto discovery = interfaces["category_discovery"];
+  const auto qualified = interfaces["qualified_bindings"];
+  require(discovery["version"].text() == "unllm.qualified-category-discovery/2" &&
+              discovery["nodes"].text() == "category_node" &&
+              discovery["aliases"].text() == "category_alias" &&
+              discovery["membership"].text() == "category_membership" &&
+              discovery["class_membership"].text() == "category_class_membership" &&
+              interfaces["category_coverage"]["version"].text() == "unllm.qualified-category-coverage/1" &&
+              interfaces["category_coverage"]["categories"].text() == "binding_category" &&
+              interfaces["category_coverage"]["database"].text() == "contracts.sqlite" &&
+              qualified["version"].text() == "unllm.qualified-row-bindings/1" &&
+              qualified["records"].text() == "qualified-bindings.json",
+          "Unsupported local category discovery interface");
+  const auto read = [&](const std::string &name) {
+    return v5::pinned_json(package / name, required_text(catalog.files, name));
+  };
+  const auto exact = read("qualified-bindings.json");
+  const auto entries = exact["records"];
+  require(exact["schema"].text() == qualified["version"].text() &&
+              entries.is_array() && entries.size() <= 50000,
+          "Invalid qualified row catalog");
+  std::map<std::string, Json> by_logical;
+  for (const auto &entry : entries.items())
+    require(by_logical.emplace(required_text(entry["binding"], "logical_id"), entry).second,
+            "Repeated qualified binding identity");
+
+  auto &records = catalog.records;
+  std::map<std::string, std::size_t> by_provider;
+  for (std::size_t i = 0; i < records.size(); ++i)
+    by_provider.emplace(records[i].provider, i);
+  std::map<std::pair<std::string, std::string>, std::size_t> by_view;
+  const auto stmt = v5::prepare(db, R"sql(
+    SELECT b.view,b.logical_id,b.component_id,b.binding_id,b.capability,
+           b.binding_sha256,b.contract_sha256,p.contract_hash
+    FROM binding_category b
+    LEFT JOIN provider p ON b.view='compatibility' AND b.component_id=p.provider
+                         AND b.capability=p.capability
+    ORDER BY b.view,b.logical_id
+  )sql");
+  int rc;
+  while ((rc = sqlite3_step(stmt.get())) == SQLITE_ROW) {
+    const auto view = column(stmt.get(), 0), logical = column(stmt.get(), 1);
+    const auto provider = column(stmt.get(), 2), binding = column(stmt.get(), 3);
+    const auto capability = column(stmt.get(), 4), contract_pin = column(stmt.get(), 6);
+    auto index = records.size();
+    if (view == "compatibility") {
+      require(by_provider.contains(provider) && column(stmt.get(), 7) == contract_pin,
+              "Compatibility category identity differs");
+      index = by_provider.at(provider);
+      require(records[index].binding.empty(), "Repeated compatibility category identity");
+    } else {
+      require(view == "opt-in" && by_logical.contains(logical) && logical.size() == 64 &&
+                  logical.find_first_not_of("0123456789abcdef") == std::string::npos,
+              "Unknown qualified category identity");
+      const auto entry = by_logical.at(logical);
+      const auto identity = entry["binding"], key = identity["key"];
+      const auto name = "evidence/retained-bindings/" + logical + "/contract.json";
+      require(entry["contract"].text() == name && identity["contract_sha256"].text() == contract_pin &&
+                  required_text(catalog.files, name) == contract_pin &&
+                  identity["binding_sha256"].text() == column(stmt.get(), 5) &&
+                  key["component_id"].text() == provider && key["binding_id"].text() == binding,
+              "Qualified category identity differs");
+      records.push_back(decode_record(read(name), true));
+      by_logical.erase(logical);
+    }
+    auto &record = records[index];
+    require(record.kind == "row" && record.provider == provider && record.id == capability &&
+                !binding.empty() && by_view.emplace(std::pair{view, logical}, index).second,
+            "Category row differs from the qualified contract");
+    record.binding = binding;
+    record.logical_id = logical;
+  }
+  require(rc == SQLITE_DONE && by_logical.empty(), "Incomplete row category projection");
+
+  for (const auto &[id, label, unused] : read_rows(db, "SELECT id,label,'' FROM category_node"))
+    require(catalog.categories.emplace(id, Category{label, {label}}).second,
+            "Repeated category identity");
+  require(!catalog.categories.empty(), "Empty local category projection");
+  for (const auto &[id, alias, unused] : read_rows(db, "SELECT category,alias,'' FROM category_alias"))
+    catalog.categories.at(id).aliases.insert(alias);
+  for (const auto &[category, view, logical] :
+       read_rows(db, "SELECT category,view,logical_id FROM category_membership")) {
+    require(catalog.categories.contains(category) && by_view.contains({view, logical}),
+            "Unbound row category membership");
+    records[by_view.at({view, logical})].categories.insert(category);
+  }
+  for (const auto &[category, provider, type] : read_rows(db, R"sql(
+    SELECT m.category,m.provider,c.type FROM category_class_membership m
+    LEFT JOIN class_binding c ON c.provider=m.provider AND c.type=m.cpp_type
+                              AND c.contract_hash=m.contract_sha256
+  )sql")) {
+    require(catalog.categories.contains(category) && by_provider.contains(provider),
+            "Unbound class category membership");
+    auto &record = records[by_provider.at(provider)];
+    require(record.kind == "class" && record.id == type, "Class category identity differs");
+    record.categories.insert(category);
+  }
+  for (const auto &record : records)
+    require(!record.categories.empty(), "Missing qualified category membership");
+}
 
 Catalog records(const std::filesystem::path &package, const std::string &pin) {
   const auto manifest = v5::pinned_json(package / "manifest.json", pin);
+  const bool additive = manifest["status"].text() == "local additive staged review";
   require(manifest["schema"].text() == "unllm.staged-acquisition/1" &&
-              manifest["status"].text() == "local staged review" &&
+              (additive || manifest["status"].text() == "local staged review") &&
               manifest["contract_version"].text() == "unllm.brick-contract/1",
           "Expected a staged acquisition package");
   const auto files = manifest["files"], interfaces = manifest["interfaces"];
@@ -87,30 +213,18 @@ Catalog records(const std::filesystem::path &package, const std::string &pin) {
   };
   Rows expected_rows, expected_classes, expected_facets;
   Texts providers;
-  std::vector<Record> result;
+  Catalog result{files, {}, {}};
   auto load = [&](const Json &list, bool row) {
     require(list.is_array() && list.size() <= 50000, "Invalid contract inventory");
     for (const auto &record : list.items()) {
-      auto provider = required_text(record, "provider_id");
-      auto level = required_text(record["qualification"], "level");
-      auto id = row ? required_text(record, "capability_id")
-                    : required_text(record["interface"], "type");
-      auto expected_schema = row ? "unllm.brick-contract/1" : "unllm.library-class/1";
-      auto expected_level = row ? "ordinary-emission-tested" : "ordinary-header-tested";
-      require(providers.insert(provider).second &&
-                  record["schema"].text() == expected_schema && level == expected_level &&
-                  (row || record["interface"]["kind"].text() == "library-class"),
-              "Unexpected provider identity or qualification");
-      (row ? expected_rows : expected_classes).emplace(provider, id, level);
-      auto labels = facet(record, "application");
-      for (const auto &label : labels)
-        expected_facets.emplace(provider, "application", label);
+      auto decoded = decode_record(record, row);
+      require(providers.insert(decoded.provider).second, "Unexpected provider identity or qualification");
+      (row ? expected_rows : expected_classes).emplace(decoded.provider, decoded.id, decoded.level);
+      for (const auto &label : decoded.applications)
+        expected_facets.emplace(decoded.provider, "application", label);
       for (const auto &part : facet(record, "technical_hierarchy"))
-        expected_facets.emplace(provider, "technical_hierarchy", part);
-      result.push_back({provider, row ? "row" : "class", id, level,
-                        required_text(record, "description"), digest(record), std::move(labels),
-                        record["facets"]["technical_hierarchy"],
-                        record["interface"]["parameters"], record["qualification"]});
+        expected_facets.emplace(decoded.provider, "technical_hierarchy", part);
+      result.records.push_back(std::move(decoded));
     }
   };
   load(read("contracts.json"), true);
@@ -132,8 +246,9 @@ Catalog records(const std::filesystem::path &package, const std::string &pin) {
   require(read_rows(db, "SELECT provider,name,value FROM facet WHERE name IN ('application','technical_hierarchy')") ==
               expected_facets,
           "Facet projection differs from canonical records");
-  std::ranges::sort(result, {}, &Record::provider);
-  return {files, std::move(result)};
+  if (additive) load_projected_categories(package, interfaces, db, result);
+  std::ranges::stable_sort(result.records, {}, &Record::provider);
+  return result;
 }
 
 using Links = std::map<std::string, Json>;
@@ -201,7 +316,7 @@ Links reviewed_links(const std::filesystem::path &package, const std::string &ge
 
 using Feature = std::pair<std::string, std::string>;
 struct Card {
-  Texts labels;
+  Texts labels, aliases;
   std::map<Feature, std::vector<const Record *>> members;
 };
 
@@ -241,9 +356,14 @@ Json summarize(const Match &match, const Links *links) {
       item.set("qualification", Json::string(record->level));
       item.set("description", Json::string(record->description));
       item.set("technical_path", record->technical_path);
+      if (!record->binding.empty()) {
+        item.set("binding_id", Json::string(record->binding));
+        item.set("logical_id", Json::string(record->logical_id));
+      }
       if (links) {
         auto found = links->find(record->provider);
-        item.set("feature_link", found == links->end()
+        item.set("feature_link", found == links->end() ||
+                                    found->second["contract_digest"].text() != record->digest
                                     ? Json::parse(R"({"status":"unassessed"})") : found->second);
       }
       evidence.push(item);
@@ -303,6 +423,16 @@ Json discover(const std::filesystem::path &package, const std::string &pin,
   for (const auto &record : all) {
     Feature subject{record.kind, record.id};
     subjects.insert(subject);
+    if (!catalog.categories.empty()) {
+      for (const auto &id : record.categories) {
+        const auto &category = catalog.categories.at(id);
+        auto &card = cards[id];
+        card.labels.insert(category.label);
+        card.aliases = category.aliases;
+        card.members[subject].push_back(&record);
+      }
+      continue;
+    }
     if (record.applications.empty()) ++unclassified;
     Texts touched;
     for (const auto &label : record.applications) {
@@ -320,7 +450,8 @@ Json discover(const std::filesystem::path &package, const std::string &pin,
       continue;
     }
     if (query.empty()) continue;
-    if (id == "application/" + query_key) {
+    if (id == "application/" + query_key ||
+        std::ranges::any_of(card.aliases, [&](const auto &alias) { return key(alias) == query_key; })) {
       matches.push_back({id, card, 3, {}});
       continue;
     }

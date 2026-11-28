@@ -52,7 +52,10 @@ void add_members(QTreeWidgetItem *category, const Json &card) {
           text(provider["provider_id"]), kind, reviewed
               ? QString("Reviewed · %1").arg(text(link["question_id"])) : QString("Unassessed")});
       item->setToolTip(0, text(provider["description"]));
-      item->setToolTip(1, text(provider["qualification"]));
+      const auto binding = text(provider["binding_id"]);
+      item->setToolTip(1, binding.isEmpty() ? text(provider["qualification"])
+                                          : binding + "\n" + text(provider["qualification"]));
+      item->setData(1, Qt::UserRole, text(provider["logical_id"]));
       if (reviewed) {
         QStringList path;
         for (const auto &part : link["path"].items()) path.append(text(part));
