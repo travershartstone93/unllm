@@ -27,6 +27,7 @@ private:
   void show_draft(Json decision, Json guidance);
   void show_file_options(const Json &draft);
   void update_file_draft(bool select_profile);
+  void review_file_source();
   void show_question(const Json &guidance, const Json &current_value = {});
   void update_actions();
   void begin_revision();
@@ -41,6 +42,7 @@ private:
   Json decision_;
   Json guidance_;
   Json question_;
+  Json source_review_;
   std::string revision_id_;
 
   SpecCatalog *catalog_;
@@ -55,6 +57,7 @@ private:
   QComboBox *file_question_;
   QComboBox *file_source_;
   QPushButton *file_link_;
+  QPushButton *review_source_;
   QStackedWidget *answers_;
   QComboBox *options_;
   QLineEdit *duration_;

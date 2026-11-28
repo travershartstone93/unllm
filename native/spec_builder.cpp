@@ -5,12 +5,15 @@
 #include "spec_catalog.h"
 
 #include <QComboBox>
+#include <QDialog>
+#include <QDialogButtonBox>
 #include <QFile>
 #include <QFileDialog>
 #include <QFileInfo>
 #include <QGroupBox>
 #include <QHBoxLayout>
 #include <QLabel>
+#include <QListWidget>
 #include <QLineEdit>
 #include <QLockFile>
 #include <QPlainTextEdit>
@@ -199,6 +202,8 @@ SpecBuilder::SpecBuilder(const std::string &registry_bytes)
   file_link_ = button("askFileQuestion", "Ask about this field");
   file_choices_layout->addWidget(file_link_);
   question_layout->addWidget(file_choices_);
+  review_source_ = button("reviewSourceClause", "Review source clause…");
+  question_layout->addWidget(review_source_);
   answers_ = new QStackedWidget;
   options_ = new QComboBox;
   options_->setObjectName("answerOptions");
@@ -276,6 +281,7 @@ SpecBuilder::SpecBuilder(const std::string &registry_bytes)
   connect(skip_, &QPushButton::clicked, this, [this] { submit_answer(true); });
   connect(file_task_, &QPushButton::clicked, this, [this] { update_file_draft(true); });
   connect(file_link_, &QPushButton::clicked, this, [this] { update_file_draft(false); });
+  connect(review_source_, &QPushButton::clicked, this, &SpecBuilder::review_file_source);
   for (auto *choice : {file_question_, file_source_})
     connect(choice, &QComboBox::currentIndexChanged, this, [this] { update_actions(); });
   connect(revise_, &QPushButton::clicked, this, &SpecBuilder::begin_revision);
@@ -319,6 +325,7 @@ void SpecBuilder::show_draft(Json decision, Json guidance) {
   const auto review = decision["review"], draft = review["draft"];
   decision_ = std::move(decision);
   guidance_ = std::move(guidance);
+  source_review_ = file_source_review_options(review);
   revision_id_.clear();
   request_->setPlainText(text(draft["request"]));
   requirements_->setPlainText(requirements_text(draft));
@@ -382,6 +389,81 @@ void SpecBuilder::update_file_draft(bool select_profile) {
   }
 }
 
+void SpecBuilder::review_file_source() {
+  const auto clauses = source_review_["sources"];
+  const auto reviewed = source_review_["facts"];
+  const auto review_pin = decision_["review_sha256"].text();
+  QDialog dialog(this);
+  dialog.setObjectName("sourceReviewDialog");
+  dialog.setWindowTitle("Review source clause");
+  dialog.resize(540, 420);
+  auto *layout = new QVBoxLayout(&dialog);
+  auto *source = new QComboBox;
+  source->setObjectName("reviewSourceChoice");
+  source->setAccessibleName("Cited source clause");
+  source->setPlaceholderText("Choose a source clause");
+  source->setSizeAdjustPolicy(QComboBox::AdjustToMinimumContentsLengthWithIcon);
+  source->setMinimumContentsLength(24);
+  for (const auto &clause : clauses.items())
+    source->addItem(text(clause["id"]) + "  " + text(clause["quote"]), text(clause["id"]));
+  source->setCurrentIndex(-1);
+  layout->addWidget(source);
+  auto *quote = plain_label("reviewSourceQuote");
+  layout->addWidget(quote);
+  layout->addWidget(plain_label("reviewSourceInstruction", "Select the facts that cover the whole clause."));
+  auto *facts = new QListWidget;
+  facts->setObjectName("reviewSourceFacts");
+  facts->setAccessibleName("Reviewed facts");
+  layout->addWidget(facts, 1);
+  for (const auto &fact : reviewed.items()) {
+    auto *item = new QListWidgetItem(binding_text(fact), facts);
+    item->setData(Qt::UserRole, QString::fromStdString(canonical(fact["path"])));
+    item->setCheckState(Qt::Unchecked);
+  }
+  auto *actions = new QDialogButtonBox;
+  auto *confirm = actions->addButton("Confirm coverage", QDialogButtonBox::AcceptRole);
+  confirm->setObjectName("confirmSourceCoverage");
+  auto *leave = actions->addButton("Leave unresolved", QDialogButtonBox::RejectRole);
+  leave->setObjectName("leaveSourceUnresolved");
+  layout->addWidget(actions);
+  const auto update = [=] {
+    bool substantive = false;
+    for (int i = 0; i < facts->count(); ++i) {
+      const auto *item = facts->item(i);
+      substantive |= item->checkState() == Qt::Checked &&
+                     item->data(Qt::UserRole).toString() != QStringLiteral(R"(["version"])");
+    }
+    confirm->setEnabled(source->currentIndex() >= 0 && substantive);
+  };
+  connect(facts, &QListWidget::itemChanged, &dialog, update);
+  connect(source, &QComboBox::currentIndexChanged, &dialog, [=](int index) {
+    quote->setText(index < 0 ? QString{} : text(clauses.at(index)["quote"]));
+    for (int i = 0; i < facts->count(); ++i) facts->item(i)->setCheckState(Qt::Unchecked);
+    update();
+  });
+  connect(actions, &QDialogButtonBox::accepted, &dialog, &QDialog::accept);
+  connect(actions, &QDialogButtonBox::rejected, &dialog, &QDialog::reject);
+  update();
+  if (dialog.exec() != QDialog::Accepted) return;
+  try {
+    if (decision_["review_sha256"].text() != review_pin)
+      throw Unsupported("The draft changed while reviewing this clause.");
+    auto paths = Json::array();
+    for (int i = 0; i < facts->count(); ++i) {
+      const auto *item = facts->item(i);
+      if (item->checkState() == Qt::Checked)
+        paths.push(Json::parse(item->data(Qt::UserRole).toString().toStdString()));
+    }
+    const auto draft = confirm_file_source(decision_["review"]["draft"],
+        source->currentData().toString().toStdString(), paths);
+    show_draft(decide_draft(draft), guide_draft(registry_, draft));
+    message_->hide();
+  } catch (const std::exception &error) {
+    message_->setText(QString::fromUtf8(error.what()));
+    message_->show();
+  }
+}
+
 void SpecBuilder::show_question(const Json &guidance, const Json &current_value) {
   question_ = guidance;
   const auto question = guidance["question"], descriptor = question["descriptor"];
@@ -390,6 +472,8 @@ void SpecBuilder::show_question(const Json &guidance, const Json &current_value)
   submit_->setVisible(has_question);
   skip_->setVisible(question.contains("source_obligation_id") && revision_id_.empty());
   file_choices_->setVisible(!has_question && file_question_->count() > 0);
+  review_source_->setVisible(!has_question && source_review_["sources"].size() &&
+                             source_review_["facts"].size());
   cancel_->setVisible(!revision_id_.empty());
   revision_controls_->setVisible(revision_id_.empty() && revisions_->count() > 0);
   prompt_->setText(has_question ? text(descriptor["prompt"]) : guidance_message(guidance));

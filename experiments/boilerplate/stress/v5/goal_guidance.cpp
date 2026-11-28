@@ -378,14 +378,8 @@ Json link_file_question(const Json &registry, const Json &draft,
   throw Unsupported("Choose an available file field");
 }
 
-Json confirm_file_source(const Json &draft, const std::string &source_id,
-                         const Json &field_paths) {
-  const auto review = review_draft(draft);
-  require(draft["native_goal"]["version"].text() == v5::semantic_task_schema &&
-              review["citations"]["locations"].contains(source_id),
-          "Confirm a cited file-task source obligation");
-  require(field_paths.is_array() && field_paths.size() && field_paths.size() <= 32,
-          "Choose reviewed facts that cover this source obligation");
+namespace {
+std::map<std::string, Json> reviewed_file_fields(const Json &draft) {
   std::map<std::string, Json> reviewed_fields;
   for (const auto &entry : draft["decisions"].items())
     if (entry["status"].text() == "mapped" && entry["origin"]["kind"].text() == "explicit_answer")
@@ -395,6 +389,41 @@ Json confirm_file_source(const Json &draft, const std::string &source_id,
     if (canonical(fact["path"]) == R"(["version"])" &&
         fact["reason"].text() == file_profile_selection)
       reviewed_fields.emplace(canonical(fact["path"]), binding_for(fact["path"], fact["value"]).at(0));
+  return reviewed_fields;
+}
+} // namespace
+
+Json file_source_review_options(const Json &review) {
+  const auto draft = review["draft"];
+  auto out = Json::object(), sources = Json::array(), facts = Json::array();
+  out.set("sources", sources);
+  out.set("facts", facts);
+  if (draft["native_goal"]["version"].text() != v5::semantic_task_schema) return out;
+  const auto fields = reviewed_file_fields(draft);
+  if (fields.empty() || (fields.size() == 1 && fields.contains(R"(["version"])"))) return out;
+
+  std::set<std::string> unresolved;
+  for (const auto &entry : draft["decisions"].items())
+    if (entry["status"].text() == "unresolved" && !entry.contains("question"))
+      unresolved.insert(required_text(entry, "id"));
+  const auto citations = review["citations"]["locations"];
+  for (const auto &source : draft["goal"]["requirements"].items()) {
+    const auto id = required_text(source, "id");
+    if (unresolved.contains(id) && citations.contains(id)) sources.push(source);
+  }
+  for (const auto &[path, fact] : fields) facts.push(fact);
+  return out;
+}
+
+Json confirm_file_source(const Json &draft, const std::string &source_id,
+                         const Json &field_paths) {
+  const auto review = review_draft(draft);
+  require(draft["native_goal"]["version"].text() == v5::semantic_task_schema &&
+              review["citations"]["locations"].contains(source_id),
+          "Confirm a cited file-task source obligation");
+  require(field_paths.is_array() && field_paths.size() && field_paths.size() <= 32,
+          "Choose reviewed facts that cover this source obligation");
+  const auto reviewed_fields = reviewed_file_fields(draft);
   auto chosen = Json::array();
   std::set<std::string> seen;
   for (const auto &path : field_paths.items()) {
