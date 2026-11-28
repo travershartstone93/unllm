@@ -10,30 +10,36 @@ struct InputClaimReview {
   ReaderApprovalRegistry registry;
   std::string parent_pin;
   std::string review_pin;
+  std::string build_catalog_pin;
+  std::string qualification_parent_pin;
 };
 
 inline InputClaimReview input_claim_review(const fs::path &path, const std::string &pin) {
   const auto settings = pinned_json(path, pin);
-  fields_only(settings, {"registry", "registry_sha256", "parent_sha256", "review_sha256"});
+  fields_only(settings, {"registry", "registry_sha256", "parent_sha256", "review_sha256",
+                         "build_catalog_sha256", "qualification_parent_sha256"});
   const auto registry_pin = required_text(settings, "registry_sha256");
   return {{pinned_json(required_text(settings, "registry"), registry_pin), registry_pin},
-          required_text(settings, "parent_sha256"), required_text(settings, "review_sha256")};
+          required_text(settings, "parent_sha256"), required_text(settings, "review_sha256"),
+          settings["build_catalog_sha256"].text(), settings["qualification_parent_sha256"].text()};
 }
 
-inline Json reviewed_input_record_claim(const fs::path &package, const Json &manifest,
-                                        const Json &task, const StrictReaderEvidence &reader,
-                                        const InputClaimReview &review) {
-  constexpr auto schema = "unllm.input-record-claims/1";
-  constexpr auto records_file = "input-record-claims.json";
-  constexpr auto review_file = "evidence/input-record-claims-review.json";
+inline constexpr char input_claim_schema[] = "unllm.input-record-claims/1";
+inline constexpr char input_claim_records[] = "input-record-claims.json";
+inline constexpr char input_claim_review_file[] = "evidence/input-record-claims-review.json";
+
+inline Json input_claim_parent_projection(const fs::path &package, const Json &manifest,
+                                         const InputClaimReview &review) {
   constexpr auto parent_file = "evidence/input-record-claims-parent.json";
   const auto interfaces = manifest["interfaces"], files = manifest["files"];
   const auto view = interfaces["input_record_claims"];
   check(view.is_object(), "Missing input-record claims interface");
   fields_only(view, {"version", "records", "review", "parent_manifest", "parent_sha256"});
   check(manifest["status"].text() == input_claim_trial_status &&
-            view["version"].text() == schema && view["records"].text() == records_file &&
-            view["review"].text() == review_file && view["parent_manifest"].text() == parent_file &&
+            view["version"].text() == input_claim_schema &&
+            view["records"].text() == input_claim_records &&
+            view["review"].text() == input_claim_review_file &&
+            view["parent_manifest"].text() == parent_file &&
             view["parent_sha256"].text() == review.parent_pin &&
             files[parent_file].text() == review.parent_pin,
         "Unsupported input-record claim trial or parent");
@@ -41,11 +47,46 @@ inline Json reviewed_input_record_claim(const fs::path &package, const Json &man
   auto expected = parent.clone();
   expected.set("status", manifest["status"]);
   expected["interfaces"].set("input_record_claims", view);
-  for (const auto *file : {records_file, parent_file, review_file}) {
+  for (const auto *file : {input_claim_records, parent_file, input_claim_review_file}) {
     check(!parent["files"].contains(file), "Claim attachment replaces a parent member");
     expected["files"].set(file, files[file]);
   }
-  check(canonical(expected) == canonical(manifest), "Claim attachment changes the pinned parent");
+  return expected;
+}
+
+inline Json exact_input_claim(const fs::path &package, const Json &files,
+                             const std::string &logical) {
+  const auto document = pinned_json(package / input_claim_records,
+                                    required_text(files, input_claim_records));
+  fields_only(document, {"schema", "records"});
+  check(document["schema"].text() == input_claim_schema && document["records"].is_array(),
+        "Invalid input-record claim records");
+  Json record;
+  for (const auto &candidate : document["records"].items()) {
+    if (candidate["binding"]["logical_id"].text() != logical) continue;
+    check(record.null(), "Duplicate input-record claim for the exact reader");
+    record = candidate;
+  }
+  check(!record.null(), "Missing input-record claim for the exact reader");
+  fields_only(record, {"binding", "claims", "evidence", "qualification_manifest_sha256"});
+  return record;
+}
+
+inline Json pinned_input_claim_review(const fs::path &package, const Json &files,
+                                     const InputClaimReview &review) {
+  check(files[input_claim_review_file].text() == review.review_pin, "Input-record claim review pin differs");
+  auto reviewed = pinned_json(package / input_claim_review_file, review.review_pin);
+  check(reviewed["schema"].text() == "unllm.reviewed-input-record-claims-fixture/1",
+        "Unsupported input-record claim review");
+  return reviewed;
+}
+
+inline Json reviewed_input_record_claim(const fs::path &package, const Json &manifest,
+                                        const Json &task, const StrictReaderEvidence &reader,
+                                        const InputClaimReview &review) {
+  const auto files = manifest["files"];
+  check(canonical(input_claim_parent_projection(package, manifest, review)) == canonical(manifest),
+        "Claim attachment changes the pinned parent");
 
   const auto &named = reader.named;
   auto key = Json::object();
@@ -74,25 +115,10 @@ inline Json reviewed_input_record_claim(const fs::path &package, const Json &man
             sqlite3_step(query.get()) == SQLITE_DONE,
         "Named reader is outside the exact compatibility projection");
 
-  const auto record_pin = required_text(files, records_file);
-  const auto document = pinned_json(package / records_file, record_pin);
-  fields_only(document, {"schema", "records"});
-  check(document["schema"].text() == schema && document["records"].is_array(),
-        "Invalid input-record claim records");
-  Json record;
-  for (const auto &candidate : document["records"].items()) {
-    if (candidate["binding"]["logical_id"].text() != logical) continue;
-    check(record.null(), "Duplicate input-record claim for the exact reader");
-    record = candidate;
-  }
-  check(!record.null(), "Missing input-record claim for the exact reader");
-  fields_only(record, {"binding", "claims", "evidence", "qualification_manifest_sha256"});
+  const auto record = exact_input_claim(package, files, logical);
   check(canonical(record["binding"]) == canonical(binding),
         "Input-record claim binding pins differ from the approved reader");
-  check(files[review_file].text() == review.review_pin, "Input-record claim review pin differs");
-  auto reviewed = pinned_json(package / review_file, review.review_pin);
-  check(reviewed["schema"].text() == "unllm.reviewed-input-record-claims-fixture/1",
-        "Unsupported input-record claim review");
+  auto reviewed = pinned_input_claim_review(package, files, review);
   reviewed.erase("schema");
   check(canonical(reviewed) == canonical(record) &&
             record["qualification_manifest_sha256"].text() ==
@@ -122,7 +148,7 @@ inline Json reviewed_input_record_claim(const fs::path &package, const Json &man
   proof.set("named_reader", named["id"]);
   proof.set("domain", domain["value"]);
   proof.set("witness_cases", cases);
-  proof.set("attachment_sha256", Json::string(record_pin));
+  proof.set("attachment_sha256", files[input_claim_records]);
   proof.set("review_sha256", Json::string(review.review_pin));
   proof.set("qualification_manifest_sha256", record["qualification_manifest_sha256"]);
   return proof;

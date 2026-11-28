@@ -1,7 +1,7 @@
 // H1 consumer of reviewed per-port claims. Selection never receives an expected
 // provider.
 #include "capability_gap.h"
-#include "input_record_claims.h"
+#include "lf_input_record_claims.h"
 #include "package_record.h"
 #include "pinned_database.h"
 #include "transfer_support.h"
@@ -235,6 +235,11 @@ Json resolve(const fs::path &pkg, const std::string &pin, const Json &task,
         const auto connector = input_connector(available, task);
         requirements.set("connector", connector["id"]);
         requirements.set("provider", connector["brick"]);
+        if (claim_review) {
+          decision.set("input_record_claim_evidence",
+                       reviewed_lf_input_claim(pkg, manifest, task, connector, *claim_review));
+          return finish("selected");
+        }
         (void)exact_reader_contract(from_package(pkg, files, "contracts.json"), connector);
         // This catalog interface cannot attest to record framing or separator policy.
         decision.set("input_record_diagnostic", Json::string("Missing reviewed record framing and separator evidence"));
@@ -271,17 +276,23 @@ int main(int argc, char **argv) try {
   check(argc >= 2, "Expected a semantic builder command");
   std::string mode = argv[1];
   const bool review = mode == "review-input-claims";
+  const bool reviewed_build = mode == "build-reviewed-file";
   check((mode == "resolve" && argc == 5) || (mode == "build" && argc == 6) ||
-            (review && argc == 7),
+            (review && argc == 7) || (reviewed_build && argc == 8),
         "Usage: v5-semantic-build resolve PACKAGE PIN TASK | build PACKAGE PIN TASK NEW_DIRECTORY | "
-        "review-input-claims PACKAGE PIN TASK AUTHORITY PIN");
+        "review-input-claims PACKAGE PIN TASK AUTHORITY PIN | "
+        "build-reviewed-file PACKAGE PIN TASK NEW_DIRECTORY AUTHORITY PIN");
   const auto pkg = fs::canonical(argv[2]);
   const auto task = Json::parse(read_file(argv[4], 64 * 1024));
   const auto identity = admitted_identity(task);
   const auto normalized = identity.null() ? task : replay_admission(identity);
   // Validate the original envelope before any normalization can remove fields.
-  const auto authority = review ? input_claim_review(argv[5], argv[6]) : InputClaimReview{};
-  auto answer = resolve(pkg, argv[3], task, review ? &authority : nullptr);
+  const auto authority = review ? input_claim_review(argv[5], argv[6]) :
+                         reviewed_build ? input_claim_review(argv[6], argv[7]) : InputClaimReview{};
+  if (reviewed_build)
+    check(task["input"].contains("record_framing") && authority.build_catalog_pin == argv[3],
+          "Reviewed file build requires the authorized LF trial catalog");
+  auto answer = resolve(pkg, argv[3], task, review || reviewed_build ? &authority : nullptr);
   answer.set("task_sha256", Json::string(digest(normalized)));
   if (mode == "resolve" || review) {
     std::cout << canonical(answer) << '\n';
@@ -319,6 +330,11 @@ int main(int argc, char **argv) try {
                 plan["plan"]["steps"].at(0)["provider"].text() ==
                     answer["input_domain_evidence"]["connector"].text(),
             "File plan did not use the verified domain reader");
+    if (reviewed_build)
+      check(plan["plan"]["steps"].size() &&
+                plan["plan"]["steps"].at(0)["provider"].text() ==
+                    required_text(answer["input_record_claim_evidence"], "connector"),
+            "File plan did not use the verified framing reader");
   } catch (const std::exception &) {
     write_gap(dir, identity, answer, "planning_failed");
     throw;
