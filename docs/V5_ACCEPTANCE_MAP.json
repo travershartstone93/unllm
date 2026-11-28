@@ -571,6 +571,14 @@
       "sha256": "0a174df1b6dcc7aefe9555d54e482fc7acab1b0c6f09430ea80b1262ea536b7c"
     },
     {
+      "id": "h6-integer-array-candidate",
+      "kind": "development",
+      "path": "docs/evidence/v5-h6/integer-array-candidate.json",
+      "store": "repo",
+      "check": "Independent GCC 15 candidate replay, exact reader and counter removal controls, and application intake boundary",
+      "sha256": "5bc29d047e8badddfdf4fa20637912ec055c02e897f93013b4c479553be7688d"
+    },
+    {
       "id": "planning",
       "kind": "development",
       "path": "docs/evidence/v5-h2/fixed-sequences.json",
@@ -1445,10 +1453,11 @@
             "t8-h1b-live-activation",
             "h6-integer-array-demand",
             "h6-integer-array-acceptance",
-            "h6-integer-array-gcc15"
+            "h6-integer-array-gcc15",
+            "h6-integer-array-candidate"
           ],
-          "assessment": "The public integer-array count scored 0 of 1 on both GCC 16 and matched GCC 15 baseline arms. The GCC 15 control verified actual compiler and header use and the pinned installed runtime. The replay command preserves the layout refusal and qualified-provider gap and verifies behavior after emission. The independent transfer is sealed with the evaluator. Causal transfer and equal-delivery efficiency remain unmeasured.",
-          "next": "Replay the unchanged goal with the pinned GCC 15 profile on a reviewed acquisition successor and have the evaluator score the sealed transfer separately."
+          "assessment": "The isolated numeric candidate scored 1 of 1 and passed 13 public cases at the dedicated typed entry, compared with 0 of 1 on each matched GCC 15 baseline. Removing either acquired operation blocked delivery. The candidate omits four inherited views, and independently authored transfer remains unscored here.",
+          "next": "Have the evaluator score the sealed transfer. Verify inherited views and protected regressions on the miner's cumulative successor before considering promotion."
         },
         {
           "id": "H6.scale",

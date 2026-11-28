@@ -1,0 +1,54 @@
+{
+  "entry": "dedicated_typed_entry",
+  "goal_sha256": "8e65b5f5b6e676d6821989f5e24d01ffb205b302941fc06450b7d8629fa90a2a",
+  "replay_command_sha256": "3ef3612e95d7e941ccc13b25e200704837807a57d1690950ebaf7560df512b11",
+  "artifact_manifest_relative_to_corpus": "experiments/v5-h6-numeric-public-qfeES2Uz/SHA256SUMS",
+  "artifact_manifest_sha256": "9739d4ca8bcf066b69f4c3ffcdb14a393d7c13ae2740abf0ccc684e0fc3c6164",
+  "summary_sha256": "76fee18c89289c5d4df2fcf64dec301a499e00e06f012a1d418b7584e2458dc3",
+  "baselines": {
+    "legacy": {"first_build": "0/1", "stop": "legacy_package_layout", "behavior_cases_executed": 0},
+    "live": {"first_build": "0/1", "stop": "qualified_provider_lookup", "behavior_cases_executed": 0}
+  },
+  "isolated_candidate": {
+    "relative_to_corpus": "experiments/brick-miner/v5-numeric-demand-XXPP3Ge2/package",
+    "manifest_sha256": "d957f036a1b8cff849a85b6b5818b70174fcf47a6ffef5045cc1fe34f174a272",
+    "bundle_sha256": "16e70c4f462f2b2197c38859d69edf8201927806d2f8b2124c0c6e208f43810a",
+    "first_build": "1/1",
+    "public_cases_passed": 13,
+    "public_cases_executed": 13,
+    "program_sha256": "339cfba6a2e309506d5d84316e87a90c0299ee596f1a9533985eace7361652e6",
+    "bindings": ["read_json_integer_array_input", "integer_sequence_count", "write_numbers"],
+    "receipt_sha256": "8310b1cd64eb7f356eb5022bf72c94d2684fbde382cd90b59000ceb99c983f51",
+    "producer_receipt_case_directories_and_generated_sources_match": true,
+    "independent_repeat_matches": true,
+    "runtime_model_calls": 0,
+    "supplied_operations": 0
+  },
+  "ablations": {
+    "scope": "Private fixtures limited to the projections consumed by the dedicated typed entry",
+    "reader": {
+      "removed_binding": "read_json_integer_array_input",
+      "manifest_sha256": "7a1d4390a132b2b8492c60092a4a42fbfa7e5b1f7f9ada12ff7fbc9a418a05f3",
+      "receipt_sha256": "bfabbfa03d60244d8496a959a3a1f75eb66d82861c8e37b91c8c984c99066629",
+      "first_blocking_stage": "port_planning",
+      "hole": ["in:application/json", "integers"]
+    },
+    "counter": {
+      "removed_binding": "integer_sequence_count",
+      "manifest_sha256": "62a19f9e494d40c07ca82fba8e49fcd813e7c66759d54ed5e3309d2291dc9d89",
+      "receipt_sha256": "ef6e48600a179e5558bbc37455c28a92f4e85c064c734bc6799baf2674cc4d69",
+      "first_blocking_stage": "qualified_provider_lookup",
+      "lookup_status": "no_qualified_provider"
+    },
+    "repeat_manifest_and_normalized_receipt_match": true,
+    "behavior_cases_executed_per_arm": 0
+  },
+  "ordinary_application_cli": {
+    "status": "unsupported",
+    "diagnostic": "Unknown field: version",
+    "receipt_sha256": "f19612c3edff79a9fc755c3286821aa1b655069ad06a04cf0221be6806489ac9"
+  },
+  "missing_parent_interfaces": ["category_coverage", "category_discovery", "qualified_bindings", "retained_binding_import"],
+  "independent_transfer": {"freeze": "ada703b2", "custody": "evaluator", "scored_here": false},
+  "production_changed": false
+}

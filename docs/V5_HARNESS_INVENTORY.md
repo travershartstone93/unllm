@@ -1091,3 +1091,11 @@ bash "$run/replay-gcc15.sh" "$PWD" "$CATALOG" "$CATALOG_SHA256" "$NEW_RUN"
 ```
 
 Run from the main checkout with its pinned native binaries and a fresh corpus output directory. Use the same command for a reviewed candidate. [Toolchain, trace and baseline pins](evidence/v5-h6/integer-array-gcc15.json)
+
+### H6 public integer-array candidate
+
+The frozen GCC 15 command selected `read_json_integer_array_input → integer_sequence_count → write_numbers` on candidate `d957f036`. The legacy and live arms had each scored 0/1. The isolated candidate delivered 1/1 and passed all 13 public cases, with the same goal, oracle, builder, scorer and limits. Main matched the miner's receipt, generated C++ and every case directory. An independent repeat reproduced the executable digest and receipt. The ordinary application `unllm --spec` path still refused the semantic task version before construction.
+
+Two private controls exercised necessity at the dedicated typed entry. Removing only the reader's connector left its callable and qualified metadata present. The counter was still selected, and the planner reported one JSON-to-integer-sequence hole. Removing the counter from both raw and typed projections yielded `no_qualified_provider`. Neither control emitted a program. Both controls reproduced their exact manifests and their receipts after omitting the build path in the diagnostic. The retained writer was common to the successful program and both controls.
+
+Replay with the GCC 15 command above, using the exact isolated package and manifest pin in the receipt. That package omits four views inherited from production. Miner owns their restoration. The evaluator holds transfer freeze `ada703b2` for its separate score. Production still selects `1822836c`. [Public comparison and removal controls](evidence/v5-h6/integer-array-candidate.json)
