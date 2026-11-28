@@ -1,0 +1,35 @@
+{
+  "schema": "unllm.mining-report-input/1",
+  "kind": "retained-resume",
+  "label": "Detached TAR and SQLite readers",
+  "catalog": {
+    "path": "experiments/brick-miner/v5-queue-XXk1tahQ/stage/package/manifest.json",
+    "sha256": "6f61746dd99d14505eae2ad5717f27d2cde4a72e27147fcee445ae6e61d56fe6"
+  },
+  "packet": {
+    "path": "experiments/brick-miner/v5-retained-file-value-qualification-XXIHzTfC/packet.json",
+    "sha256": "a6422a23bbef34fb4c9ccdd8cf3d978d450dfbe905ce0f75ce37de920be37423"
+  },
+  "approval": {
+    "path": "experiments/brick-miner/v5-retained-file-value-qualification-XXIHzTfC/approval.json",
+    "sha256": "f1925c821ea7978b2650dc32c1e58c772ee1df98c9370c785eafda0ba949a6f3"
+  },
+  "receipt": {
+    "path": "experiments/brick-miner/v5-retained-file-value-qualification-XXIHzTfC/receipt.json",
+    "sha256": "78c1bcf1f6e03453fa66ff70400be4cbf2ac230e2f56adf9ca35a47d3662beb5"
+  },
+  "prior_receipt": {
+    "path": "experiments/brick-miner/v5-retained-file-value-qualification-XXg3KRkp/receipt.json",
+    "sha256": "2c2ba5506d229cd22bec1c2c55d1d3e890a1cb813ceb5df9421c7e2b9f6cbd1c"
+  },
+  "command_timing": [
+    {
+      "path": "experiments/brick-miner/v5-h1b-retained-file-value-decision-VxGcqa9m/run.time",
+      "sha256": "556cad3ba8e8d9907ade231984bc1f9023933491f46e05f4db458244053b6309"
+    },
+    {
+      "path": "experiments/brick-miner/v5-h1b-retained-file-value-resume-VKef43sU/run.time",
+      "sha256": "e3272e174975ebd7843f74eaa1c2e28847d6e05ca585f97e27e9672c29103430"
+    }
+  ]
+}

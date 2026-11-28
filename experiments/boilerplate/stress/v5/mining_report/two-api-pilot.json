@@ -1,0 +1,58 @@
+{
+  "schema": "unllm.mining-report-input/1",
+  "kind": "queue-pilot",
+  "label": "H1b ordinary two-API pilot",
+  "producer": {
+    "stage": {
+      "path": "experiments/brick-miner/v5-queue-XX0fkQBq/stage/package/manifest.json",
+      "sha256": "1a1b95566d7e3f87bf52fb6cdb7017cfe9e6dba2cb18c96d1e3a8873b2c81c55"
+    },
+    "status": {
+      "path": "experiments/brick-miner/v5-api-gate-verify-DYv6EGsU/pilot-status.json",
+      "sha256": "38f931b90f7d97a8d186108d1d93d95b158af0c43a029615fd52a854aea6a13c"
+    },
+    "stage_checkpoint": {
+      "path": "experiments/brick-miner/v5-queue-XX0fkQBq/stage/checkpoint.json",
+      "sha256": "6e6fa2608866ac7af1508de908bb18d02d4b75fea4de440c2cef077c52d299c8"
+    }
+  },
+  "replay": {
+    "stage": {
+      "path": "experiments/brick-miner/v5-queue-XXDWsiyo/stage/package/manifest.json",
+      "sha256": "48a25553c9d98a3724699ececeb0d3aa62e3e846df7908a39e700c5fcadfa443"
+    },
+    "status": {
+      "path": "experiments/v5-h1b-two-api-audit-dN5u2SqZ/replay-status.json",
+      "sha256": "a76d10ba5ae757523b1d45cc2e2c57ce5e3d0383d7a5329da0ca236e95e5e69f"
+    },
+    "stage_checkpoint": {
+      "path": "experiments/brick-miner/v5-queue-XXDWsiyo/stage/checkpoint.json",
+      "sha256": "ecdafc73f898f0d38b3f206ef71022104f0f49635e994400cba2cbfdf170aa59"
+    }
+  },
+  "independent_review": {
+    "root": "repo",
+    "path": "docs/evidence/v5-harness/t8-h1b-two-api-exit-review.json",
+    "sha256": "7acd725d6175acc951250ef5bd1d6df36e953d6e875d1edfedcb703573cf1942"
+  },
+  "independent_seal": {
+    "path": "experiments/v5-h1b-two-api-audit-dN5u2SqZ/SHA256SUMS",
+    "sha256": "01c8f77dc41595e91692f837e8179fde1caae15cef0d130d58ef2ec32a7da1a7"
+  },
+  "replay_elapsed": {
+    "path": "experiments/v5-h1b-two-api-audit-dN5u2SqZ/pilot.seconds",
+    "sha256": "00dfd233ad4663455fd3c84699d6a9fa6f7ecf88efb8aa9dc63a514aa1b12eb9"
+  },
+  "yield": {
+    "path": "experiments/brick-miner/v5-api-gate-verify-DYv6EGsU/measured-yield.json",
+    "sha256": "285bf40de3ece5bc43d6fb7a599732f7a2980dd407574cabda4537b28fd2b9f4"
+  },
+  "previous_stage": {
+    "path": "experiments/brick-miner/v5-queue-XX0JbR2o/stage/package/manifest.json",
+    "sha256": "83f1bc1008b1883463749144fd3beabb4d3b1016d4575014a62febbf164a1aa3"
+  },
+  "requalifications": [
+    "line_xxh32"
+  ],
+  "new_capabilities": []
+}

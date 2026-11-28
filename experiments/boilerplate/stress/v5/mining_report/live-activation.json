@@ -1,0 +1,34 @@
+{
+  "schema": "unllm.mining-report-input/1",
+  "kind": "production-release",
+  "label": "Reviewed H1b production switch",
+  "review": {
+    "root": "repo",
+    "path": "docs/evidence/v5-harness/t8-h1b-live-activation.json",
+    "sha256": "4e5ff867053bdd3c92bdf87ac432ac6c4bf38bd4060bb563a87bc0e37e49f710"
+  },
+  "evidence_seal": {
+    "path": "experiments/v5-h1b-live-activation-USeIHU7h/SHA256SUMS",
+    "sha256": "1654e5c9d2096f5cae9b008cb036566eb52d500cc4bb15aa59a2a0b1c7973849"
+  },
+  "activation_receipt": {
+    "path": "experiments/v5-h1b-live-activation-USeIHU7h/receipt.json",
+    "sha256": "1d625d33a303463f1804e1034e430b5a159d9f31ba9e64fea4fdebdec1ed5822"
+  },
+  "released_stage": {
+    "path": "experiments/brick-miner/v5-qualified-category-stage-XXA2RjPW/stage/package/manifest.json",
+    "sha256": "1822836cbc91f88f4be6f49895747f59e5f65aab900d8fad09689b545b6038ff"
+  },
+  "earlier_stage": {
+    "path": "experiments/brick-miner/v5-queue-XX0JbR2o/stage/package/manifest.json",
+    "sha256": "83f1bc1008b1883463749144fd3beabb4d3b1016d4575014a62febbf164a1aa3"
+  },
+  "legacy_seal": {
+    "path": "experiments/brick-miner/shared-needs-ot7p54bf/run-1/decisions/bundle/SHA256SUMS",
+    "sha256": "e4564e3079f0b32b3379a411b170ce9af61ec80ab7938b6a974e724abd538328"
+  },
+  "legacy_providers": {
+    "path": "experiments/brick-miner/shared-needs-ot7p54bf/run-1/decisions/bundle/providers/contracts.json",
+    "sha256": "28a9bf60709ede1c9d0617a115c755c0a86e1d902a28479afa41c42ff488ef50"
+  }
+}
