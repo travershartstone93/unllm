@@ -683,6 +683,14 @@
       "sha256": "552c48bf461b151ae130c878bb80c9029e693fba4285542ad03d3c142bbea4b5"
     },
     {
+      "id": "h5b-guided-text-review",
+      "kind": "development",
+      "path": "docs/evidence/v5-h5b/guided-text-review.json",
+      "store": "repo",
+      "check": "Exact text capture, unresolved source spans, blocked approval and version-selector refusal in Guided intake",
+      "sha256": "40c8b709d7168b239bc6a7a609faa5570086db4f8178fe8b80c423ef1ec19150"
+    },
+    {
       "id": "planning",
       "kind": "development",
       "path": "docs/evidence/v5-h2/fixed-sequences.json",
@@ -1481,10 +1489,11 @@
             "feature",
             "h5b-file-goal-review-export",
             "h5b-expert-file-goal-build",
-            "h5b-additive-catalog-discovery"
+            "h5b-additive-catalog-discovery",
+            "h5b-guided-text-review"
           ],
-          "assessment": "The isolated Expert path approved and exported the frozen typed public goal through Qt and delivered all 13 cases through the audited CLI. The read-only Qt browser reproduced the separately verified category memberships on both pinned additive stages.",
-          "next": "Review the isolated Qt changes together. Run S3–S5 across distinct tasks and record retained intent, burden, accessibility and clean/incremental parity."
+          "assessment": "The isolated Expert path delivered all 13 cases from an approved Qt export. The read-only browser matched both additive stages. Guided text intake preserved six cited spans and stopped before typed questions or approval.",
+          "next": "Review the partial file-goal representation and its question selectors. Run S3–S5 across distinct tasks and record retained intent, burden, accessibility and clean/incremental parity."
         }
       ]
     },

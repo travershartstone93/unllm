@@ -1,0 +1,57 @@
+{
+  "decision": "blocked_at_partial_file_goal_and_question_selection",
+  "scope": "One public Guided text intake trial in an isolated Qt checkout.",
+  "base_revision": "91475fe3fb8721f076283f56c43c41e9d81b0c4a",
+  "isolated_revision": "49253bcfbc82f7213862a83b58360c05ff26591b",
+  "patch_sha256": "d19d0c2d8a23f3cebaec87a7843044ff82eedfff567b44ef7760b997eca74b6f",
+  "artifact_manifest_relative_to_corpus": "experiments/v5-h5b-guided-text-jGvMVtEu/SHA256SUMS",
+  "artifact_manifest_sha256": "a725dd834184932978aec8c86ab3f97d7bf6dc97fc1d08f47ce25543e4026677",
+  "input": {
+    "request_sha256": "f4b941897a4a0d38e27b9a93751f25447b093fa348dfff61c92b83b5ed299012",
+    "bytes": 428,
+    "registry_sha256": "3b32b23351d8f6eff117c05df67ec916bbf7f874cab7ff5d226c6c8262978caa",
+    "scoring_goal_and_prior_exports_masked_for_intake": true
+  },
+  "review": {
+    "entry": "Qt --request-text and the shared CLI --from-text",
+    "draft_sha256": "782e720c06406314826429783e8a41ce0ebf230f4ce9a2292c1a76a641d9be03",
+    "guidance_sha256": "831d435bde4e91979cf3480e73d7f3643ec69dc288911c78b238a73fcf381488",
+    "widget_sha256": "1db3c9aff7f8569f1894581f8043bd8f3f728d76fd82023ba4e970d154af5a4f",
+    "source_spans": [[0, 70], [71, 138], [139, 233], [234, 311], [312, 350], [351, 427]],
+    "unresolved_ids": ["S1", "S2", "S3", "S4", "S5", "S6"],
+    "source_citations": "located",
+    "native_goal_fields": 0,
+    "questions_offered": 0,
+    "answers_entered": 0,
+    "text_imports_per_run": 1,
+    "manual_goal_edits": 0,
+    "user_time_measured": false,
+    "status": "blocked",
+    "first_diagnostic": "No supported native goal profile selected",
+    "approval_attempt": "blocked",
+    "produced_export": false,
+    "public_cases_executed": 0
+  },
+  "first_missing_interface": {
+    "owner": "H5b Guided partial native goal and question registry",
+    "source": "experiments/boilerplate/stress/v5/goal_guidance.cpp:75",
+    "profile_only_control": "The existing semantic-task version still yields no_question. The first native validation error is Expected nonempty string: input_type.",
+    "selector_control": "A version-keyed descriptor is rejected by the current registry with Unknown field: version.",
+    "selector_control_sha256": "81c8aac7a79d6bc842a7214ec0863be584c5ce4c349f9d254ab7346691358e75",
+    "next": "Review a registry-backed partial file goal that can attach typed questions to cited source obligations, while retaining explicit approval and the existing builder contract."
+  },
+  "controls": {
+    "repeat_review_and_widget_byte_identical": true,
+    "repeated_utf8_sentences_keep_distinct_citations": true,
+    "existing_typed_question": "integer_sequence.result.v1",
+    "typed_control_answer": "collect",
+    "ctest_passed": 6,
+    "existing_public_cli_cases_passed": 43
+  },
+  "reused_receipts": {
+    "expert": "expert-file-goal-build.json",
+    "browser": "additive-catalog-discovery.json"
+  },
+  "replay": "In the corpus artifact directory run bash build.sh, then bash replay.sh with a fresh child output directory as an absolute path.",
+  "production_changed": false
+}
