@@ -2,8 +2,8 @@
   "schema": "unllm.v5-acceptance-map/1",
   "plan": {
     "path": "docs/UNLLM_MASTER_PLAN_V5.md",
-    "revision": "0a4b681164bd1045704a43f567f9b73ecfe12365",
-    "sha256": "af5d8689a5bd49f03b288d398b0cbd3492f692089ddce62f8cd9aaa94e1fadb3"
+    "revision": "5acf90e7e10b2549836000e92dd5715f49aeebba",
+    "sha256": "bec1ec95b25f59544c1d0f288f57076b483a1f021dfd04dde887b3cbfc8e3cd6"
   },
   "snapshot": {
     "unllm_upgrade": "6e317e2624e51554c5048965e795374ad8c80832",
@@ -1557,6 +1557,14 @@
           ],
           "assessment": "Isolated Expert and Guided delivered the public integer-array count task. The single-session Guided widget passed all 13 cases twice and blocked export on unresolved and reopened source clauses. The browser matched both additive stages. On the public LF task, native reached its enumeration limit. Both approved Qt exports carried LF framing and separator exclusion to resolution and stopped at the missing exact read_lines contract. The offline LF fixture passed pinned witness checks. A disposable numeric attachment passed independent resolve-only review with the original strict-domain evidence checks. The app refused the disposable status and both LF exports remained blocked.",
           "next": "Review claim authority for the exact read_lines binding before repeating bounded delivery. Broader S3–S5 comparison, authoring burden, accessibility and clean/incremental parity remain."
+        },
+        {
+          "id": "H5b.user-feedback",
+          "state": "uncovered",
+          "requirement": "Let the user try a delivered version, accept it or request a revision, and retest the verified change.",
+          "evidence": [],
+          "assessment": "Post-delivery user feedback, retesting and explicit acceptance of a revised version remain unmeasured.",
+          "next": "Take a reproducible user-reported bug through the specification UI, regression check, repair, retest and explicit acceptance. Verify the accepted version can be reopened."
         }
       ]
     },
