@@ -1141,6 +1141,11 @@ Suggested flow (not rigidly required pages):
 | Interface and platform | GUI/CLI/service/library/web where meaningful; target OS, layout preferences, user interaction and accessibility |
 | Behaviour and data | Relevant state, triggers, ordering, persistence, error cases, units, limits, privacy/network requirements |
 | Review and build | Editable plain-language requirements, assumptions, deferred decisions, blocking ambiguities, coverage advisories, approval |
+| Try the program | Run the delivered version on your own example, then answer “Are you satisfied with this version?” |
+
+Offer this review in the specification UI after the user has had a chance to try the delivered program. **Yes** records acceptance of that version and leaves the project available to reopen. **No** asks “What happened, or what would you like changed?” For a bug, capture the steps or example input, the expected result and what actually happened. For a requested change, show the revised requirement in plain language and let the user confirm or refine it. Save the feedback with the version the user tried so they can pause and resume.
+
+Use the project revision workflow in §6.4 and H3a to build and verify the edit while keeping the previous working version available. For a reproducible bug, turn the user's example into a regression check. Offer the verified revision for another trial and repeat the satisfaction prompt until the user accepts or pauses. Record automated test results and explicit user acceptance separately.
 
 Use appropriate widgets: text fields with units and domain constraints, numeric controls with explicit units, choices/radio groups, multi-selects, feature cards, repeatable collections (e.g., export targets, monitored metrics or input sources), examples tables for input/output or state/event traces, conditional subsections, and free-text notes. Provide meaningful `Other`, `Not sure`, `No preference / let unllm choose` and `Not applicable` choices where semantically valid. Offer presets only as proposed values; distinguish an explicit user's selection from an inferred value, a suggested default and a delegated implementation choice. Do not silently fill mandatory business semantics from a preset. Provide undo/back/forward, save draft/resume offline, edit previous answers, and review the effect of changed answers before building. Show a count of unresolved material decisions rather than misleading progress percentages based on an unknown total question count.
 
@@ -1513,6 +1518,8 @@ Implement the §7.1 comparison in parallel with mining and planner work: pin act
 Exercise user-facing licensing/distribution preferences and expected-behavior questions only when relevant. Validate unsupported-intent preservation, exact obligation mappings and oracle revision on changed answers; use full-corpus classification/coverage projections rather than static category counts.
 
 **Exit:** the complete flow from ordinary English through category discovery, conditional questions, confirmation, frozen goal and ordinary build/verification works on multiple structurally distinct development tasks; unsupported custom requests are retained; invalid/contradictory drafts cannot pass; incremental and clean validation agree; modes preserve answers and the original goal. Provisional UI validation is allowed on early generations, but the intended full-corpus guided product is not considered scale-qualified until H6. Any unsupported mandatory feature remains an explicit gap rather than an apparently successful build.
+
+**Post-delivery acceptance test.** Exercise the feedback loop in §7.1a.2 on a runnable program. Have a tester report a reproducible bug through **No**, show that the new regression check fails on the delivered version and passes on the revision, and rerun the prior behavior checks. Have the tester retry the revised program and select **Yes**. Verify that the project records which version they accepted and can be reopened for another change.
 
 ### H5c — Final Colibri fallback (transitional route; start after H0)
 
