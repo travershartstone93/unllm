@@ -1,0 +1,51 @@
+{
+  "goal_id": "dev.ballast-reading-count-json",
+  "obligation_ids": ["R1"],
+  "builder_revision": "d23e2746e4995bebd362ea13c5a27f674fd986c6",
+  "source_screen_sha256": "49615732d242f70e523880eb27047a33ea944f42d11a4f1812f6ac516976bacc",
+  "run_relative_to_corpus": "experiments/v5-h6-integer-array-demand-2p8AXElF",
+  "artifact_manifest_sha256": "0f9a7f89d29cf9453a9e773f42d440bf2a004b78b2d07567c02352b04456ee04",
+  "baseline_sha256": "c396b68d16185774a060c14a2f4eb9d1fab9362526f8bc3a10fb663766e773b2",
+  "typed_goal_sha256": "8e65b5f5b6e676d6821989f5e24d01ffb205b302941fc06450b7d8629fa90a2a",
+  "protocol": {
+    "entry": "v5-semantic-build build",
+    "admission": "confirmed-typed-input",
+    "wall_ms_per_arm": 30000,
+    "output_bytes_per_file": 1048576,
+    "supplied_operations": 0,
+    "runtime_model_calls": 0,
+    "public_checks_frozen": 13,
+    "public_checks_executed_per_arm": 0,
+    "restricted_repeats_match": true
+  },
+  "legacy": {
+    "bundle_sha256": "e4564e3079f0b32b3379a411b170ce9af61ec80ab7938b6a974e724abd538328",
+    "first_build": "0/1",
+    "first_failure": "The legacy bundle lacks the reviewed manifest this typed entry point requires."
+  },
+  "live": {
+    "manifest_sha256": "1822836cbc91f88f4be6f49895747f59e5f65aab900d8fad09689b545b6038ff",
+    "first_build": "0/1",
+    "first_failure": "catalog_review/no_qualified_provider within qualified direct bindings",
+    "emission_reached": false
+  },
+  "ordinary_application_cli": "Both arms refused the semantic task version field. The dedicated typed entry point is the current admission route for this file task.",
+  "inventory": {
+    "legacy_raw_rows": 105,
+    "live_raw_rows": 108,
+    "live_opt_in_rows": 9,
+    "first_missing_edge": ["in:application/json", "integers"],
+    "next_missing_edge": ["integers", "integers"],
+    "observed": "Five distinct JSON reader implementations cover the eight compatibility registrations. All five refused a nonempty integer array in both bundles and accepted their own positive shape. The item-count control selected x20 and emitted [4] from four text records. The retained integer writer is j85/write_numbers."
+  },
+  "public_handoff": {
+    "directory": "public-handoff",
+    "manifest_sha256": "7bac027510ea81e8f89d23a2b5c204bf14ddbf1d24528c2d57050f1478d0680a",
+    "gap_id": "6dff4754364e45cc7748073fcda65a569a2bd5f0f65351760d5bc6cd1715381c",
+    "gap_sha256": "33cd3abbce99319f851f326f906ae08cd7c48ca3671cba47292e08ca6996e401",
+    "review_receipt_sha256": "75a1d23df7b763e63d499075ecb5299a9289c0d965333ce74f5172ec1f147769",
+    "decision": "Review the first missing reader edge using the selected source lead. Qualification requires exact source, adapter, license, runtime and job approval."
+  },
+  "independent_transfer": "Awaiting evaluator freeze. The earlier count screen has the same requirement and the cumulative-byte-length suite consumes text files.",
+  "production_pointer_changed": false
+}

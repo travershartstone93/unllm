@@ -547,6 +547,14 @@
       "sha256": "4e5ff867053bdd3c92bdf87ac432ac6c4bf38bd4060bb563a87bc0e37e49f710"
     },
     {
+      "id": "h6-integer-array-demand",
+      "kind": "development",
+      "path": "docs/evidence/v5-h6/integer-array-demand.json",
+      "store": "repo",
+      "check": "Matched fixed-goal legacy and live first-build outcomes, independent reader-domain controls and public catalog-gap handoff",
+      "sha256": "694390467c5dcb7fc9df65d7b6f65f2b5150aa1e64772deccbc14cb46e236f42"
+    },
+    {
       "id": "planning",
       "kind": "development",
       "path": "docs/evidence/v5-h2/fixed-sequences.json",
@@ -1418,10 +1426,11 @@
           "evidence": [
             "active",
             "widening",
-            "t8-h1b-live-activation"
+            "t8-h1b-live-activation",
+            "h6-integer-array-demand"
           ],
-          "assessment": "The reviewed generation is live and the legacy baseline is retained. Protected smoke checks passed. Causal transfer and equal-delivery efficiency remain unmeasured on the promoted pair.",
-          "next": "Compare the promoted and old views on matched needed-capability and independently authored fresh transfer goals."
+          "assessment": "The reviewed generation is live and the legacy baseline is retained. The public integer-array count scored 0 of 1 on each arm. The legacy entry stopped at package layout, and the live builder and raw inventory establish separate reader and measure gaps. Causal transfer and equal-delivery efficiency remain unmeasured.",
+          "next": "Freeze an independent transfer and review the first reader acquisition request. Keep the admitted development goal and the original failure pinned for the closure comparison."
         },
         {
           "id": "H6.scale",
