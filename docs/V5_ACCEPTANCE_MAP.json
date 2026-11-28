@@ -627,6 +627,14 @@
       "sha256": "47c9f47875ad77606f97f584b386b5e80fbdfcf59aa8bdcef54058c00aa69227"
     },
     {
+      "id": "h5a-creation-intent",
+      "kind": "development",
+      "path": "docs/evidence/v5-h5a/creation-intent.json",
+      "store": "repo",
+      "check": "Traced leading creation verb admission, polarity and position controls, and the next unresolved ballast predicate",
+      "sha256": "c08c622b6fdae5dbb9fa359ace14922d36a752e47eb4c341aaf64d53772de9f4"
+    },
+    {
       "id": "planning",
       "kind": "development",
       "path": "docs/evidence/v5-h2/fixed-sequences.json",
@@ -1508,10 +1516,11 @@
             "h6-integer-array-final-local-review",
             "h6-integer-array-public-english",
             "h6-integer-array-native-english",
-            "h5a-inline-sentence-routing"
+            "h5a-inline-sentence-routing",
+            "h5a-creation-intent"
           ],
-          "assessment": "The repaired e36d8bf5 pair passed 13 public typed-entry cases and scored 0 of 1 on the evaluator's independent task. The integrated English runner required OpenCode. An isolated native worker routed all six sentences to paragraph intake and stopped on unsupported requirement grounding before catalog access. The private publisher and default runner refused local review status. Production remains on 1822836c.",
-          "next": "Keep the pair in local review. Review the native requirement-grounding blocker before repeating the catalog comparison."
+          "assessment": "The repaired e36d8bf5 pair passed 13 public typed-entry cases and scored 0 of 1 on the evaluator's independent task. The integrated English runner required OpenCode. In isolated native intake the leading creation verb now grounds on the stream control. The unchanged ballast request still stops at the first sentence, with _file_n_of unsupported. The private publisher and default runner refused local review status. Production remains on 1822836c.",
+          "next": "Keep the pair in local review. Assess how native grounding represents file input and output before repeating the catalog comparison."
         },
         {
           "id": "H6.scale",

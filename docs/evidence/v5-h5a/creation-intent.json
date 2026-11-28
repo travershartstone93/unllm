@@ -1,0 +1,48 @@
+{
+  "decision": "leading_creation_supported_file_requirement_unresolved",
+  "base_revision": "32acc97f4698c5799ef6a3c0c0b7405c32502ae3",
+  "artifact_manifest_relative_to_corpus": "experiments/v5-h5a-creation-intent-I3toDnh3/SHA256SUMS",
+  "artifact_manifest_sha256": "2cbe5acc0e4b818e61b663782a3a243abc939682d57957c6a9f62dd3e6c628ec",
+  "receipt_sha256": "4efb572e629a59ce85df01c462028670d917fdc1428236c1b3d200ef6013c0f0",
+  "trial": {
+    "patch_sha256": "cd920f0a1b6ceea24fc30200408abba70d29159999af042c719cc7df7d66813b",
+    "baseline_worker_sha256": "65092b05b2e5eb836efa14f0b299697e2f872aa15550fef5f0d6624b32fcae51",
+    "fixed_worker_sha256": "f0559bc8b3493ee20aecbb2048a0d80569aa0417cf8ec8c44021bca78aaac859",
+    "scope": "The stream frame admits a verb in CREATE at the leading source span. The existing stream vocabulary and scope restrictions are unedited.",
+    "trace": "Link wrapping records actual stream_spec calls in a separate diagnostic executable. The ordinary CLI worker has no trace instrumentation.",
+    "wall_ms_per_arm": 30000,
+    "max_output_bytes_per_file": 1048576,
+    "model_calls": 0,
+    "default_install_changed": false
+  },
+  "stream_control": {
+    "requests": ["Make a program to sum numbers.", "Build a program to sum numbers."],
+    "baseline_build_refusal": "Unsupported programming concept: _build_v_1",
+    "baseline_build_stream_rejections": 5,
+    "fixed_build_stream_acceptances": 5,
+    "all_positive_goals_match": true,
+    "goal": {"input": "numbers", "output": "sum"},
+    "positive_source_sha256": "9c58d27bdae2e67a2e5fdf91803ac22da667693a6c18a982a5341700442e7054",
+    "regular_program_sha256": "fbaff9cc8e8a5c62fc02721c1ea0f46b4f79e89af8e8cbcd8d34d06293683846",
+    "ordinary_validation": "Linking the sanitizer build hit the 1 MiB file-size limit after ordinary compilation. The CLI delivered zero executables.",
+    "separate_execution": {"input": [3, 4, -2], "output": 5, "checks_passed": 3, "checks_executed": 3},
+    "negative_controls": {
+      "negated": "Unsupported programming concept: neg",
+      "noninitial_build": "Unsupported programming concept: _build_v_1",
+      "additional_declarative": "Unsupported programming concept: _team_n_of"
+    }
+  },
+  "ballast_request": {
+    "original_sha256": "f4b941897a4a0d38e27b9a93751f25447b093fa348dfff61c92b83b5ed299012",
+    "spans": 6,
+    "first_unresolved_sentence": 1,
+    "first_unresolved_stage": "requirement_grounding",
+    "old_predicate": "_build_v_1",
+    "new_predicate": "_file_n_of",
+    "first_sentence_readings": 128,
+    "other_sentence_results_match": true,
+    "whole_goal_grounded": false,
+    "ballast_program_emitted": false,
+    "catalog_comparison_executed": false
+  }
+}
