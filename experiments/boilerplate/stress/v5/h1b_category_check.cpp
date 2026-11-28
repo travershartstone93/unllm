@@ -1,6 +1,9 @@
 #include "package_record.h"
 #include "pinned_database.h"
 #include "transfer_support.h"
+#ifdef UNLLM_V5_CATEGORY_SEARCH_SHA256
+#include "category_discovery_readback.h"
+#endif
 #include <algorithm>
 #include <iostream>
 #include <iterator>
@@ -327,6 +330,21 @@ int main(int argc, char **argv) try {
   for (const auto &[_, comparison] : comparisons.members())
     passed = passed && comparison["matches"].flag();
 
+  check(fs::create_directory(work), "Expected a fresh category verification directory");
+  auto discovery = Json::object();
+  const auto discovery_spec = package.manifest["interfaces"]["category_discovery"];
+  if (!discovery_spec.null()) {
+#ifdef UNLLM_V5_CATEGORY_SEARCH_SHA256
+    discovery = category_discovery_readback(root, package.manifest, db.get(), binding_categories, binding_facets, work);
+#else
+    throw Unsupported("Category discovery readback requires the pinned Tantivy reference library");
+#endif
+  } else {
+    discovery.set("matches", Json::boolean(!has_exact));
+    if (has_exact) discovery.set("mismatch", Json::string("Missing lexical and deductive category discovery"));
+  }
+  passed = passed && discovery["matches"].flag();
+
   auto witnesses = Json::array();
   const auto missing = comparisons["binding_facets"]["missing"];
   std::map<std::string, size_t> missing_facets;
@@ -351,7 +369,7 @@ int main(int argc, char **argv) try {
   receipt.set("unqualified_raw_bindings", Json::number(excluded));
   receipt.set("unqualified_lookup_hits", Json::number(leaks));
   receipt.set("comparisons", comparisons);
-  check(fs::create_directory(work), "Expected a fresh category verification directory");
+  receipt.set("discovery", discovery);
   save(work / "receipt.json", canonical(receipt) + "\n");
   return passed ? 0 : 3;
 } catch (const std::exception &error) {

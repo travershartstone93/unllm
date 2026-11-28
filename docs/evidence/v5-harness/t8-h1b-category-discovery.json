@@ -1,0 +1,57 @@
+{
+  "decision": "Row category parity and protection verified. Hold H1b at the strict clean versus incremental reproducibility check.",
+  "parent_sha256": "39e3064d147e7bc1f9f2def107b4ac055f963f602692d922b3cc8aea027cbb28",
+  "candidate_sha256": "88848f72d5d797f7bd92a0a8a99b0184122832f7e704d28f6d55a3dfc25c0cef",
+  "miner_commit": "45ece10149367f5b1785e80add1a894d872234fa",
+  "artifact_manifest_relative_to_corpus": "experiments/v5-category-discovery-review-job7LMeA/SHA256SUMS",
+  "artifact_manifest_sha256": "dbf8d81f4d26bd26bc10eef5e2de1dcb01f996e1d404d586a2376cb80ebc4ce2",
+  "live_comparison": {
+    "registry_revision": 3,
+    "registry_sha256": "6537abe59e7a4a210835d661ca6c61954c2c0b63ecc38466195716c96fb103fa",
+    "trial_receipt_sha256": "dbc7a64506ad67d0b0e266464e1282139bcd89cdba088df8ef120c2badaa3d78",
+    "old_trial_receipt_sha256": "e54ae8ad904d82bb80ae2d7c3d7ec3d1ebbf86115061818814f4e8cde9369b58",
+    "old_failure": "Missing lexical and deductive category discovery",
+    "canonical_paths": 44,
+    "alias_pairs": 59,
+    "direct_memberships": 84,
+    "inherited_memberships": 31,
+    "exact_memberships_compared_across_all_three_views": 115,
+    "x01_inherited_files_storage_membership": true,
+    "excluded_raw_bindings": 77,
+    "unqualified_lookup_hits": 0,
+    "raw_and_contract_identity_preserved": true,
+    "count_preserving_controls_detected": ["SQLite direct membership", "Live Soufflé membership", "Live Tantivy membership with unchanged source shard"]
+  },
+  "independent_replay": {
+    "candidate_member_pins_verified": 1616,
+    "miner_review_sha256": "1e7f78d7b8754e78ecac3085464a0951ce000ecf815a203cd3f152c2b366c77b",
+    "producer_repeat_sha256": "905cdd6a12d2c443359f25cdd35af57db5683c60f528c6116475124fe763ae46",
+    "incremental_from_parent_sha256": "dfffa40bebc20264dcfe61c8bfc29891adb87373ffea8d3f0b1b8c43cec8300a",
+    "clean_from_pre_category_stage_sha256": "9a760450575e70b5e0e6a0d63cf1cb0b40895b76cbb0f869f79c2f81b479640b",
+    "live_observations_identical_on_both_rebuilds": true,
+    "all_non_index_bytes_and_segment_payloads_equal": true,
+    "segment_id_only_equivalence": false,
+    "managed_filename_sets_equal": true,
+    "remaining_byte_difference": "The order of the same seven elements in the category index's .managed.json varies across all four stages.",
+    "legacy_ledger_sha256": "48cce604176502dbfa0dcfacd33e8798b386ebda1dd9e64a4770204ad52c8f39",
+    "legacy_audit_sha256": "69b3b8d615fcf6373299cc05b0d5b9f3f11f29528304d8102d1310cc8d2e3eff",
+    "supported_legacy_observations_match_parent": true
+  },
+  "protected_delivery_and_private_rollback": {
+    "b63_receipt_sha256": "3c8eb9ef3b2ece3c572b1b3b166c650ae8892c468e5bf72fbfa9ee1511c513b9",
+    "b63_delivered_and_refused_per_arm": [5, 2],
+    "b63_fixture_checks_per_arm": 25,
+    "snapshot_receipt_sha256": "e9b49f19a8b667945f96ba13a92d06be62ad4bbe19ff4dc8e019dd43e4e134f4",
+    "h010_checks_per_snapshot": 5,
+    "checksum_checks_per_captured_arm": 5,
+    "mixed_projection_refused_before_build": true,
+    "production_activation": false
+  },
+  "first_unmet_check": {
+    "criterion": "Clean and incremental equivalence with only generated Tantivy segment IDs normalized",
+    "artifact": "packs/qualified-categories/tantivy/.managed.json",
+    "owner": "brick-miner for generation sealing, main for the independent comparison",
+    "smallest_repair": "Emit the managed filename inventory in a stable order before staging hashes it. Rerun the ID-only comparison and live membership checks on the new pin."
+  },
+  "remaining_row_scope_limit": "u84 remains eligible through the live class lookup and declares technical and application categories. It has no combined category membership, lexical source document or derived category row. The 115-member result covers row bindings."
+}

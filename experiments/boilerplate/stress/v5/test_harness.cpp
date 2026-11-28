@@ -902,7 +902,9 @@ Json verify(const Test &test, const fs::path &work, const Json &inputs,
               result["unqualified_lookup_hits"].is_integer() && result["category_interface_present"].is_boolean() &&
               comparisons.size() == (result["category_interface_present"].flag() ? 13u : 10u),
           "Incomplete or unbound H1b category receipt");
-    bool passed = result["unqualified_lookup_hits"].integer() == 0;
+    const auto discovery = result["discovery"];
+    check(discovery["matches"].is_boolean(), "Missing live category discovery verdict");
+    bool passed = result["unqualified_lookup_hits"].integer() == 0 && discovery["matches"].flag();
     for (const auto &[_, comparison] : comparisons.members()) {
       const auto missing = comparison["missing"], unexpected = comparison["unexpected"], duplicates = comparison["duplicates"];
       check(missing.is_array() && unexpected.is_array() && duplicates.is_array() &&
@@ -912,6 +914,9 @@ Json verify(const Test &test, const fs::path &work, const Json &inputs,
       passed = passed && comparison["matches"].flag();
     }
     check(passed == result["passed"].flag(), "Incorrect H1b category verdict");
+    if (discovery.contains("exact_memberships"))
+      for (const auto *name : {"CategoryAncestor.csv", "CategoryMembership.csv"})
+        artifact(artifacts, work, fs::path("trial/deduced") / name);
     observed = result;
   } else if (test.runner == Runner::miner_batch) {
     const auto pins = test.spec["inputs"]["batch"];
