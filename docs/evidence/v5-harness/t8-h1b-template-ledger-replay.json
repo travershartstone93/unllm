@@ -1,0 +1,47 @@
+{
+  "decision": "Template repair reproduced. H1b exit review is deferred pending the next ledger.",
+  "miner_commit": "e377a3401a7525d26138da23009c514de8532d49",
+  "candidate_sha256": "6f61746dd99d14505eae2ad5717f27d2cde4a72e27147fcee445ae6e61d56fe6",
+  "frozen_input_ledger_sha256": "dd611b6694994f5422f7d752c187ed69c03a8fd4271d00cb6c969019847df492",
+  "repaired_ledger_sha256": "1f0280484b74cf061f84059ec5d6960247af13286503ecdab5ad79f9bd545e0b",
+  "repaired_summary_sha256": "d8b7beaa969d89390c7008f434c6face6e69e3cd1526a10b72c52c540b9c5de8",
+  "template_input_manifest_sha256": "616b3e8a18c77766990ae466ba641ca866ca08006e8c3531b45fbe0d3c35227e",
+  "artifact_manifest_relative_to_corpus": "experiments/v5-template-ledger-review-Fu0g76lM/SHA256SUMS",
+  "artifact_manifest_sha256": "b2fc977fc3d619b4a1692593126ffee650b55923f1d57e8e45fc19975cf068e1",
+  "clean_replay": {
+    "method": "Clean miner sibling checkout with build output on the corpus volume, using the documented template-package inventory command.",
+    "ledger_and_summary_byte_identical": true,
+    "recomputed_template_occurrences": 3,
+    "distinct_exact_revisions": {
+      "cpp-namespace-file-pair": "399b201b25c2b109a07be7d373e3191841f7c21d550f4b801df9a3e7582d6ece",
+      "python-unittest-function-case": "d8ae08f6e94baaccfa320caaa8fd87efafcd566fa38474c077a93402422f6470"
+    },
+    "verified_file_references": {"template": 5, "license": 3},
+    "verified_upstream_archives": 2,
+    "verified_distinct_derivation_members": 4,
+    "local_license_bytes_match_upstream": true,
+    "template_source_rows_and_picker_joins_byte_identical_to_parent": true
+  },
+  "coverage": {
+    "registry_revision": 2,
+    "registry_sha256": "ee742aa70e5497fd8ae53f6be72f90f331adabb162fa9b643c3752136645f7a2",
+    "before_receipt_sha256": "9d8606eaf768415e91f4fa9ea5e455c321d05370d6dd70cb7d4dc32fffb03578",
+    "after_receipt_sha256": "b8ae0e649a332d4dec822553edd0a69e165e61f954ed3505e54414764314085d",
+    "repeated_identically": true,
+    "metadata_only": {"before": 46, "after": 43},
+    "missing_roles": {"before": 11, "after": 11},
+    "exact_assets_accounted": {"before": 32, "after": 35},
+    "other_supported_locations_equal": true,
+    "b15_alias": "Catalog and provenance bytes match the installed picker library. The explicit ledger alias is pending.",
+    "b19_ordered_rows_sha256": "a21443f3e006a86322946ddbf49b745288f8cccf5a0162e963d8f6a5460b65cc",
+    "altered_origin_control": "One rehashed origin forgery reported template_identity_mismatch with the other 34 exact asset occurrences preserved."
+  },
+  "exclusion": {
+    "template_occurrences_legacy_only_pending": 3,
+    "activation_count": 0,
+    "candidate_member_pins_verified": 1598,
+    "membership_receipt_sha256": "8a136891ff8a8d35f7d17228b04f2222343b69ada03cd859bd315634321860b8",
+    "template_package_id_hits_in_candidate_providers_bindings_classes_lexical_source_and_facts": 0
+  },
+  "handoff": "Brick-miner owns the remaining B16 asset joins, B19 ordered-role import and B15 alias link. Main can replay coverage on the next candidate-bound ledger and independently verify the new joins. The C++ package still awaits rendering, dependencies, rights scope and construction qualification. The historical non-C++ template remains archival data."
+}

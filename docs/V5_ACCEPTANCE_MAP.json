@@ -459,6 +459,14 @@
       "sha256": "04dd3bce0fa0b87bae47cfd3b14de8d670385d7836b106ed834b25c3eedc5180"
     },
     {
+      "id": "t8-h1b-template-ledger-replay",
+      "kind": "development",
+      "path": "docs/evidence/v5-harness/t8-h1b-template-ledger-replay.json",
+      "store": "repo",
+      "check": "Clean template ledger replay, upstream archive and revision verification, staging exclusions and before/after coverage comparison",
+      "sha256": "3e226d73c0ab49f86dd1eca51294cf994209f60399772832ddbfa782c121fbbb"
+    },
+    {
       "id": "planning",
       "kind": "development",
       "path": "docs/evidence/v5-h2/fixed-sequences.json",
@@ -876,10 +884,11 @@
           "evidence": [
             "t8-h1b-exit-review",
             "t8-h1b-picker-ledger-replay",
-            "t8-h1b-legacy-coverage"
+            "t8-h1b-legacy-coverage",
+            "t8-h1b-template-ledger-replay"
           ],
-          "assessment": "The one-pass audit of frozen ledger dd611b66 confirmed 32 exact installed picker joins and verified the B15 archive as an alias. It found 46 metadata-only occurrences across the installed and B01 template catalogs and the B16 picker catalog, plus 11 missing B19 emitter-library roles. Loader support for other historical formats remains unverified.",
-          "next": "Replay coverage on the miner's repaired template ledger. Reconcile B16 asset joins, B19 library roles and the B15 alias in the supported inventory before assessing exit."
+          "assessment": "Independent replay of template ledger 1f028048 verified all three template occurrences across two exact revisions. The repeatable audit now finds 43 metadata-only B16 cards, 11 missing ordered B19 roles and a verified B15 alias whose ledger link is pending. Loader support for other historical formats remains unverified.",
+          "next": "Replay coverage on the next candidate-bound ledger after brick-miner reconciles the B16 asset joins, B19 library roles and B15 alias. Then reassess exit."
         },
         {
           "id": "H1b.enrichment",
@@ -930,7 +939,7 @@
             "t8-h1b-exit-review"
           ],
           "assessment": "The replayed dispatcher staged one of 78 active rows using inherited evidence, set aside 76 and flagged one for lineage review. Admission deferred all 28 retained rows and one fresh lead before compilation. The independently verified signed JSON sink passed 14 direct checks and 40 ordinary checks on the existing byte-length and item-count paths. New integer reader approval and qualification remain pending.",
-          "next": "Resolve the installed template implementation identity first. Carry the observed partial write effect into the writer contract and ordinary checks before claiming preservation."
+          "next": "Complete the remaining supported legacy joins. Carry the observed partial write effect into the writer contract and ordinary checks before claiming preservation."
         },
         {
           "id": "H1b.activation",

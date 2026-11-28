@@ -92,6 +92,31 @@ std::string pending_assets(const Json &source, const Rows &rows, const Rows &act
   return actual == expected ? "exact_assets_accounted" : (actual.empty() ? "metadata_only" : "asset_mismatch");
 }
 
+bool exact_template_identity(sqlite3 *db, const fs::path &catalog, const Json &row,
+                             const Args &occurrence, const Pins &templates,
+                             const std::string &license, const std::string &license_pin) {
+  auto origin = Json::object();
+  for (const auto *name : {"repository", "revision", "source_archive_sha256", "derived_from"})
+    origin.set(name, row[name]);
+  auto license_asset = Json::object(), implementation = Json::object();
+  license_asset.set("path", Json::string(license));
+  license_asset.set("sha256", Json::string(license_pin));
+  implementation.set("schema", Json::string("unllm.template-package-implementation/1"));
+  implementation.set("origin", origin);
+  implementation.set("templates", pins_json(templates));
+  implementation.set("license", license_asset);
+  const auto row_pin = sha256(occurrence[5]), implementation_pin = digest(implementation);
+  auto revision = Json::array();
+  revision.push(Json::string("unllm.template-package-revision/1"));
+  revision.push(Json::string(row_pin));
+  revision.push(Json::string(implementation_pin));
+
+  const auto rows = query(db, "SELECT row_sha256,implementation_sha256,revision,origin_json FROM template_inventory "
+                              "WHERE catalog_input=? AND ordinal=?", {catalog, occurrence[0]});
+  return rows.size() == 1 && rows[0][0] == row_pin && rows[0][1] == implementation_pin &&
+         rows[0][2] == digest(revision) && canonical(Json::parse(rows[0][3])) == canonical(origin);
+}
+
 Json document(sqlite3 *db, const fs::path &path, const Json &rows, const std::string &kind) {
   auto result = entry(path.filename(), "represented");
   const auto actual_pin = pin(path);
@@ -167,8 +192,12 @@ Json templates(sqlite3 *db, const fs::path &root) {
     }
     for (const auto &[name, hash] : sources) assets.push_back({"template", name, hash});
     const auto ledger_rows = occurrences(db, catalog, id);
-    auto detail = entry(id, pending_assets(row, ledger_rows, ledger_rows.empty() ? Rows{} :
-                                         files_for(db, true, catalog, ledger_rows.front()[0]), assets));
+    const auto actual = ledger_rows.empty() ? Rows{} : files_for(db, true, catalog, ledger_rows.front()[0]);
+    auto state = pending_assets(row, ledger_rows, actual, assets);
+    if (state == "exact_assets_accounted" &&
+        !exact_template_identity(db, catalog, row, ledger_rows.front(), sources, license, license_pin))
+      state = "template_identity_mismatch";
+    auto detail = entry(id, state);
     detail.set("language", row["language"]);
     detail.set("template_files", pins_json(sources));
     detail.set("license_file", Json::string(license));
