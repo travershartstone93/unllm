@@ -1,0 +1,46 @@
+{
+  "decision": "offline_claim_fixture_verified_package_attachment_missing",
+  "isolated_product_revision": "f29a4d15817231844d070811fcc65090921bd7c8",
+  "catalog_sha256": "e36d8bf5ce6d2b68c75422bd1555db77f463e5be6264c4d69d07c16116223621",
+  "detached_qualification_manifest_sha256": "9f96dcae0c9b6e6744ed9b3c4c7944858b3585652b5c10bad3411f7157e064e6",
+  "reader_identity": {
+    "binding": "x09/read_lines",
+    "logical_id": "46f10b77e23fbbc4cafb0bf0c85114ee38decfea08261da10d26c3ea5555ccd0",
+    "binding_sha256": "fd2c90ae69f814a660554800e1085d7b5981245266a688ebdd8b691eb0becf35",
+    "contract_sha256": "071d27f24ae73ea6e0276576d46945719b1b0bbb2da00bb3c9feb95d115d4e0b"
+  },
+  "artifact_manifest_relative_to_corpus": "experiments/v5-h5b-framing-claim-ihkyEiy3/SHA256SUMS",
+  "artifact_manifest_sha256": "7d9e98a3342122d3916dd44169747331e3eaea10a7a4f6bbb6b49e78ef7698d6",
+  "receipt_sha256": "e89edaf0c3c7d22071bd7fcee164c02d0fa8b1a3a19307099e53d4816f55bc4d",
+  "miner_handoff": {
+    "fixture_relative_to_corpus": "experiments/v5-h5b-framing-claim-ihkyEiy3/claim-fixture.json",
+    "fixture_sha256": "4964118065d084133196a90a9cee44518efc142871a37db43fe6ff0ea741f52e",
+    "missing": "The reviewed generation needs a discoverable, pinned typed claim attachment for the exact reader that maps LF framing and separator exclusion to the observations that witness each.",
+    "schema_evidence": "Miner 25804a4 v5/contract.schema.json uses closed claims with status, prose detail and evidence references. The qualified-row record has no typed input claim attachment.",
+    "contract_schema_sha256": "5aaf1cdfe247255cb652a5ef70bb61f3c9aacbc3b6d13497ca47549fb2193098",
+    "scope": "Fixture format for offline review only. Packaging, review and resolver selection are separate."
+  },
+  "offline": {
+    "saved_exports_verified": 2,
+    "distinct_frozen_witnesses": 6,
+    "new_reader_executions": 0,
+    "refusals": [
+      "raw sort_lines sibling",
+      "missing separator claim",
+      "separator witnesses contain no LF",
+      "sort_lines raw binding digest",
+      "sort_lines contract digest"
+    ]
+  },
+  "catalog_readback": {
+    "compatibility_x09": "sort_lines",
+    "exact_read_lines_rows": 0,
+    "guided_status": "missing_evidence",
+    "expert_status": "missing_evidence",
+    "both_resolver_decisions_match_prior": true,
+    "build_invocations": 0,
+    "delivery_cases": 0
+  },
+  "replay": "In the artifact directory run bash build.sh, then bash replay.sh with a fresh absolute child directory.",
+  "production_changed": false
+}
