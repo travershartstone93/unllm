@@ -635,6 +635,14 @@
       "sha256": "c08c622b6fdae5dbb9fa359ace14922d36a752e47eb4c341aaf64d53772de9f4"
     },
     {
+      "id": "h5a-file-representation",
+      "kind": "development",
+      "path": "docs/evidence/v5-h5a/file-representation.json",
+      "store": "repo",
+      "check": "Validated native stream count, file-goal dispatch refusal, and frozen public oracle contrast",
+      "sha256": "b541ae8844385e5ad87871cc7616c60acdb47f0f53010fefca76857e958c25c3"
+    },
+    {
       "id": "planning",
       "kind": "development",
       "path": "docs/evidence/v5-h2/fixed-sequences.json",
@@ -1517,10 +1525,11 @@
             "h6-integer-array-public-english",
             "h6-integer-array-native-english",
             "h5a-inline-sentence-routing",
-            "h5a-creation-intent"
+            "h5a-creation-intent",
+            "h5a-file-representation"
           ],
-          "assessment": "The repaired e36d8bf5 pair passed 13 public typed-entry cases and scored 0 of 1 on the evaluator's independent task. The integrated English runner required OpenCode. In isolated native intake the leading creation verb now grounds on the stream control. The unchanged ballast request still stops at the first sentence, with _file_n_of unsupported. The private publisher and default runner refused local review status. Production remains on 1822836c.",
-          "next": "Keep the pair in local review. Assess how native grounding represents file input and output before repeating the catalog comparison."
+          "assessment": "The repaired e36d8bf5 pair passed 13 public typed-entry cases and scored 0 of 1 on the evaluator's independent task. Native intake validates a decimal stream count and refuses the file-goal envelope at version. The stream binary passed zero valid two-path file cases. The private publisher and default runner refused local review status. Production remains on 1822836c.",
+          "next": "Keep the pair in local review. Review an explicit confirmed-file-goal dispatch to the existing typed resolver with qualified domain and destination checks."
         },
         {
           "id": "H6.scale",

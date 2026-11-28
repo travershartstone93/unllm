@@ -1,0 +1,59 @@
+{
+  "decision": "native_file_goal_dispatch_missing",
+  "base_revision": "dbe95bed48868c8d43cb09ee5bb51ab470a2b44b",
+  "artifact_manifest_relative_to_corpus": "experiments/v5-h5a-file-representation-fxnb8FYU/SHA256SUMS",
+  "artifact_manifest_sha256": "57c38b19b9596573a719decf12f51c4625859a6143b133eab09cf67816e5588a",
+  "receipt_sha256": "68722c924da4fd1ed1a6352fb758ab22336e11ad922033fa20d01a9ceaea8031",
+  "native_count": {
+    "request": "Make a program to count numbers.",
+    "specification_fields": {"schema": 1, "input": "numbers", "output": "count", "invalid": "error", "steps": []},
+    "program_sha256": "9a0da81219ff774fdecf6ea30cfaf219adf7b7f4941f4526b017eeec40a645a7",
+    "source_sha256": "4d5dc304efbc7a685910c16adc5c028a4849f3f808900bc1915961c581e3deef",
+    "existing_validator_passed": 74,
+    "count_for_mixed_duplicates_as_lines": 4,
+    "stdin_and_optional_input_path_match": true,
+    "argv_output_path_supported": false,
+    "output": "A decimal count on stdout",
+    "json_array_at_one_input_path": "Refused as an invalid decimal line",
+    "signed_bounds_as_text_lines": "Refused outside the finite +/-1e15 domain",
+    "decimal_text_lines": "Accepted, resulting count 2"
+  },
+  "first_file_goal_blocker": {
+    "entry": "unllm --json --code cpp --spec FILE",
+    "task_sha256": "8e65b5f5b6e676d6821989f5e24d01ffb205b302941fc06450b7d8629fa90a2a",
+    "diagnostic": "Unknown field: version",
+    "source": "Native dispatch falls through to Program::from, whose stream schema lacks the typed file-task envelope.",
+    "stream_binary_on_file_oracle": {
+      "executed": 13,
+      "valid_cases_passed": 0,
+      "valid_cases_executed": 5,
+      "invalid_cases_with_usage_refusal": 8,
+      "outputs_written": 0,
+      "existing_destination_preserved": true
+    }
+  },
+  "staged_file_route": {
+    "reuse_prior_receipt_sha256": "e8e2e23b0e10cb3595e1e9ae6897f7b56cfed8378d6e9e9f00445cec2b8c355f",
+    "prior_checks_passed": 13,
+    "prior_checks_executed": 13,
+    "rerun": false,
+    "goal": "JSON input and output media types, integer sequence input, and a unitless singleton sequence-item count.",
+    "emitter": "Requires two CLI paths and passes input and destination to the component.",
+    "bindings": {
+      "read_json_integer_array_input": "One JSON array of strict signed 64-bit integer tokens and rejection of invalid inputs.",
+      "integer_sequence_count": "Counts every element and returns one signed 64-bit integer.",
+      "write_numbers": "Serializes the sequence as a JSON array to the destination."
+    },
+    "oracle": "Verifies the two-path ABI, singleton array values, mixed values, repeats, signed limits and malformed or out-of-domain rejection."
+  },
+  "proposed_bridge": "Explicitly dispatch a confirmed unllm.semantic-task/1 file goal to the existing typed resolver and emitter. Carry the port and media constraints through admission and require qualified binding evidence for the exact reader domain and destination contract before emitting.",
+  "replay": {
+    "intake": "bash <artifact-dir>/run-intake.sh <empty-work-dir>",
+    "contrast": "bash <artifact-dir>/run-contrast.sh <repo> <work-dir>",
+    "check": "bash <artifact-dir>/check-boundary.sh <work-dir>",
+    "deadline_ms_per_arm": 30000,
+    "native_build_file_cap_bytes": 8388608,
+    "behavior_file_cap_bytes": 1048576,
+    "model_calls": 0
+  }
+}
