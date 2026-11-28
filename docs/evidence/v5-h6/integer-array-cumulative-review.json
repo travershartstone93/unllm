@@ -1,0 +1,58 @@
+{
+  "decision": "hold",
+  "candidate_sha256": "1862d4b874397ab26d5687b4dfd802007ed0a3f61e0158ed2dd6a254e948cfea",
+  "parent_sha256": "1822836cbc91f88f4be6f49895747f59e5f65aab900d8fad09689b545b6038ff",
+  "artifact_manifest_relative_to_corpus": "experiments/v5-h6-numeric-additive-review-beSYyhIB/SHA256SUMS",
+  "artifact_manifest_sha256": "c46311aa881a1761062778fa5c1a7d04758106dc78b01fd12702e65adef1e115",
+  "summary_sha256": "309fa4b781d850aaaae2f1a1af3738ed06d8312edbcaad90bb35dee4183bb25b",
+  "catalog_views": {
+    "inherited_interfaces_present": ["category_coverage", "category_discovery", "qualified_bindings", "retained_binding_import"],
+    "distinct_row_capabilities": 30,
+    "row_memberships": 121,
+    "inherited_row_memberships_match": 115,
+    "class_memberships": 4,
+    "class_alias_matches": 5,
+    "exclusions": 78,
+    "inherited_exclusions_match": 77,
+    "additional_exclusion": "read_json_integer_array_input",
+    "excluded_lookup_hits": 0,
+    "three_engine_discovery_matches": true
+  },
+  "first_failed_gate": {
+    "check": "retained_family_capabilities",
+    "artifact": "evidence/qualified-category-parent.json",
+    "sha256": "9b664f4300e919b6b5ae78271f45db4694bfc36118b73ca0dc3de6e7cfa6adc8",
+    "reported": 22,
+    "expected": 24,
+    "missing": [["algorithms", "integer_sequence_count"], ["files_storage", "read_json_integer_array"]],
+    "owner": "brick-miner cumulative stage",
+    "repair": "Publish the current compatibility coverage reference while preserving the original historical snapshot and its provenance."
+  },
+  "rebuild": {
+    "producer_repeat_sha256": "b119fbfd4621efbf7a4616dadfa63643cebf8148557879c41df22784b140d836",
+    "independent_rebuild_sha256": "9cf8435119f6cd2edbbd6b0d64a0a765baa56e63b4d67a30354ca125efd587e6",
+    "harness_receipt_sha256": "84cd667a48a9aad8965fba797258538ad18ff6b328aa2c0aa3ce72c9007c046a",
+    "harness_equivalent": false,
+    "first_mismatch": "packs/brickcontracts/tantivy/.managed.json",
+    "diagnostic": "Both rebuilt Tantivy packs and all other member digests match after per-index segment ID mapping and managed filename set normalization. Rebuilt live category and lookup verdicts match. The shared checker currently normalizes the category pack only.",
+    "owner": "main acceptance harness"
+  },
+  "public": {
+    "entry": "dedicated_typed_entry",
+    "gcc15_cases_passed": 13,
+    "gcc15_cases_executed": 13,
+    "program_sha256": "339cfba6a2e309506d5d84316e87a90c0299ee596f1a9533985eace7361652e6",
+    "receipt_sha256": "d87714967f1618a08aa8dd870a9d3f1ac22d825ac9cc4a0fd5ca68e8eb0fca0c",
+    "matches_miner_receipt": true
+  },
+  "private_transfer": {"freeze": "ada703b2", "evaluator_reported": "0/1 twice on this exact stage"},
+  "protected": {
+    "candidate_manifest_status": "local additive staged review",
+    "publication_refusal": "Only a regular reviewed stage can be selected",
+    "ordinary_h010_refusal": "Expected a regular reviewed catalog package",
+    "candidate_protected_cases_executed": 0,
+    "live_h010_cases_before_and_after_private_restore": [5, 5],
+    "live_checksum_cases_after_private_restore": 5,
+    "production_changed": false
+  }
+}

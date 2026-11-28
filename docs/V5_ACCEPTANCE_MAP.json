@@ -579,6 +579,14 @@
       "sha256": "5bc29d047e8badddfdf4fa20637912ec055c02e897f93013b4c479553be7688d"
     },
     {
+      "id": "h6-integer-array-cumulative-review",
+      "kind": "development",
+      "path": "docs/evidence/v5-h6/integer-array-cumulative-review.json",
+      "store": "repo",
+      "check": "Exact inherited view readback, rebuild diagnostic, private publication refusal and separate public and independent results",
+      "sha256": "e8a1b302081004e8cd5d2d27d18e6239bd5d4d90a17ea46fe6df9bbef8c1bc44"
+    },
+    {
       "id": "planning",
       "kind": "development",
       "path": "docs/evidence/v5-h2/fixed-sequences.json",
@@ -1454,10 +1462,11 @@
             "h6-integer-array-demand",
             "h6-integer-array-acceptance",
             "h6-integer-array-gcc15",
-            "h6-integer-array-candidate"
+            "h6-integer-array-candidate",
+            "h6-integer-array-cumulative-review"
           ],
-          "assessment": "The isolated numeric candidate scored 1 of 1 and passed 13 public cases at the dedicated typed entry, compared with 0 of 1 on each matched GCC 15 baseline. Removing either acquired operation blocked delivery. The candidate omits four inherited views, and independently authored transfer remains unscored here.",
-          "next": "Have the evaluator score the sealed transfer. Verify inherited views and protected regressions on the miner's cumulative successor before considering promotion."
+          "assessment": "The cumulative numeric candidate passed 13 public cases and restored all four inherited interfaces. Compatibility coverage still omits the two numeric capabilities, and the shared rebuild gate and protected default entry refused the package. The evaluator reports 0 of 1 twice on the independent transfer. Production remains on 1822836c.",
+          "next": "Keep the candidate isolated. Repair the current compatibility coverage reference and rebuild normalization. Reassess promotion against the independent transfer evidence and the protected release gates."
         },
         {
           "id": "H6.scale",
