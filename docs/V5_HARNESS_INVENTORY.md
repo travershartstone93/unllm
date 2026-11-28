@@ -958,3 +958,22 @@ A clean brick-miner `7620296` checkout reproduced ledger `a1a4025c` and its cand
 The first unmet H1b criterion is synchronized category coverage. A read-only comparison of `contracts.json` and the exact records in `qualified-bindings.json` found 22 compatibility rows and nine opt-in rows, covering 28 distinct row capabilities. `coverage.json` enumerates 22 and is byte-identical to the compatibility-only parent copy. The six missing primary-family entries are `archive_files`, `archive_members`, `named_lists`, `named_sets`, `object_keys` and `parallel_layers`. The exact reader returns `x01/named_lists`. Its pinned contract assigns `files_storage`, and the candidate's SQLite `facet` table has no `x01` rows. The duplicate `reverse_order` capability agrees on family and counts once. This is a mismatch in this isolated generation's coverage, regardless of the new ledger's correct pending exclusions.
 
 All 1,598 candidate pins and the existing dispatch evidence manifest verify. The exact-candidate receipts retain all seven B63 outcomes and five checks each for H010 and the in-flight checksum through private rollback. The separate checksum write-failure controls observed partial output, which remains outside the protected success fixture. Keep `6f61746d` isolated. Brick-miner can regenerate family coverage and exact-binding facets from both validated contract views in a successor. Main can then check distinct-capability counts, family and facet parity, excluded legacy identities, protected delivery and private rollback on that exact pin. [Supported legacy replay, coverage witness and handoff](evidence/v5-harness/t8-h1b-supported-legacy-replay.json)
+
+### H1b independent category readback
+
+The native checker derives family and facet membership independently from both pinned qualified contract views. It compares the published sets, the legacy and exact-binding SQLite tables, and actual exact lookup for every raw binding. A valid receipt can record a failed gate. The baseline registry intentionally runs the earlier `6f61746d` manifest and exits with a verification failure. Two runs reproduced the six missing capability IDs and all 15 missing `x01/named_lists` facets.
+
+```sh
+cmake --build build --target unllm-harness v5-h1b-category-check
+registry=experiments/boilerplate/stress/v5/harness_h1b_category_registry.json
+mount=/run/media/whisper/UNLLM_CORPUS
+work=$(mktemp -d "$mount/unllm/experiments/v5-category-readback-XXXXXXXX")
+build/native/unllm-harness run "$registry" "$(sha256sum "$registry" | cut -d' ' -f1)" "$work/run" \
+  --fixtures "$mount" --test main.h1b_category
+```
+
+For the successor replay, use `successor-registry.json` from the sealed evidence directory. The two sealed stages of `39e3064d` produced identical receipts for 28 distinct capabilities, 31 binding rows and 430 facet memberships. Three capability IDs each had two bindings and counted once. The class counted separately. The 22 compatibility and nine exact lookups matched, and none of the 77 rows outside both views appeared. The legacy SQLite and lookup views and the saved compatibility coverage matched the parent. The earlier compatibility-only stage also passed. In a private successor copy, swapping `sort_lines` and `trim_lines` between their families preserved the complete ID set and every family size. The checker reported both wrong memberships, with every other comparison passing.
+
+All 1,599 candidate pins verify. The successor-bound supported legacy ledger matched the prior audit. The protected replay delivered five B63 programs and refused two per arm, with 25 passing checks per arm. Private snapshot activation and rollback passed H010 and the captured checksum. The parent SQLite projection under the successor manifest pin was refused before build. [Category and protection receipts](evidence/v5-harness/t8-h1b-category-readback.json)
+
+The first remaining H1b gap is category projection into the other views required by §4.12. SQLite classifies `x01/named_lists` as `files_storage`. Its exact lexical source document contains only its behavior description and the deductive rule files declare no category membership relation. The 22 lexical and 23 deductive members are unchanged from `6f61746d`. Brick-miner should project declared category paths and membership facts from the same bindings into staged Tantivy and Soufflé. Main can verify their exact sets and exclusions on the resulting generation. Keep the candidate isolated.

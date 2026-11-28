@@ -475,6 +475,14 @@
       "sha256": "9167a846539922874d510b653c18ba11fb980f4ac35f3c14ab9c17175f19e559"
     },
     {
+      "id": "t8-h1b-category-readback",
+      "kind": "development",
+      "path": "docs/evidence/v5-harness/t8-h1b-category-readback.json",
+      "store": "repo",
+      "check": "Independent category set and live lookup checks, same-count mutation, protected replay and cross-projection witness",
+      "sha256": "6ce432a074f9f87e186c439cb5a38ee8e46ac7b17e5dba8ece609a3e8359cba8"
+    },
+    {
       "id": "planning",
       "kind": "development",
       "path": "docs/evidence/v5-h2/fixed-sequences.json",
@@ -894,10 +902,11 @@
             "t8-h1b-picker-ledger-replay",
             "t8-h1b-legacy-coverage",
             "t8-h1b-template-ledger-replay",
-            "t8-h1b-supported-legacy-replay"
+            "t8-h1b-supported-legacy-replay",
+            "t8-h1b-category-readback"
           ],
           "assessment": "Independent replay of ledger a1a4025c found zero metadata-only or missing entries in the frozen supported scope. All 43 B16 revisions, 11 B19 ordered roles and 32 B15 aliases are accounted for and explicitly pending. Earlier picker and template joins agree. Loader support for other historical formats remains unverified.",
-          "next": "Preserve the ledger and verified scope while repairing the candidate's category projection. Review support for historical locations outside the pinned scope separately."
+          "next": "Preserve the verified scope as the next stage adds lexical and deductive category projection. Review support for historical locations outside the pinned scope separately."
         },
         {
           "id": "H1b.enrichment",
@@ -946,10 +955,11 @@
             "t8-h1b-file-value-admission",
             "t8-h1b-numeric-writer-controls",
             "t8-h1b-exit-review",
-            "t8-h1b-supported-legacy-replay"
+            "t8-h1b-supported-legacy-replay",
+            "t8-h1b-category-readback"
           ],
-          "assessment": "The candidate has 28 distinct qualified row capabilities across compatibility and exact opt-in selection. Its coverage file lists 22. For example, named_lists is returned by the exact lookup and its contract declares files_storage, while the family report omits it and the structured facet table has no x01 rows.",
-          "next": "Brick-miner should derive family coverage and exact-binding facets from both contract views. Main can independently verify deduplication and category parity and rerun protected delivery and private rollback on the sealed successor."
+          "assessment": "Successor 39e3064d matches its contracts and live lookups on all 28 distinct capabilities, 31 bindings and 430 SQLite facets. The exact named_lists lexical document still carries only behavior text, and the deductive rules have no category membership relation. Category data is incomplete across the views required by section 4.12.",
+          "next": "Brick-miner should derive staged Tantivy category paths and Soufflé membership facts from the same validated binding records. Main can then check exact membership, pending exclusion, protected delivery and rollback."
         },
         {
           "id": "H1b.activation",
@@ -967,9 +977,10 @@
             "t8-h1b-directory-batch",
             "t8-h1b-archive-catalog",
             "t8-h1b-cross-family-stage",
-            "t8-h1b-full-inventory-dispatch"
+            "t8-h1b-full-inventory-dispatch",
+            "t8-h1b-category-readback"
           ],
-          "assessment": "The exact candidate preserved H010 and the in-flight checksum through private rollback. All seven B63 outcomes matched the legacy baseline. The category coverage mismatch keeps the candidate in isolated staging.",
+          "assessment": "Exact successor 39e3064d preserved H010 and the in-flight checksum through private rollback. All seven B63 outcomes matched the legacy baseline. The missing lexical and deductive category projections keep the candidate in isolated staging.",
           "next": "Seal and independently review a synchronized successor before requesting approval for an exact eligible production generation."
         }
       ]

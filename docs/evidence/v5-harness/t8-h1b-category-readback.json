@@ -1,0 +1,61 @@
+{
+  "decision": "The successor passes independent family coverage, exact facet and live lookup checks. H1b category projection remains incomplete in lexical and deductive views.",
+  "scope": "Pinned Linux development catalogs. The checker derives expectations from pinned compatibility and exact opt-in contracts and reads the public stage in isolation.",
+  "parent_sha256": "6f61746dd99d14505eae2ad5717f27d2cde4a72e27147fcee445ae6e61d56fe6",
+  "successor_sha256": "39e3064d147e7bc1f9f2def107b4ac055f963f602692d922b3cc8aea027cbb28",
+  "miner_commit": "4ca450701d82226119a06cf61d919cb2010667d9",
+  "artifact_manifest_relative_to_corpus": "experiments/v5-category-check-SAMviH9Y/SHA256SUMS",
+  "artifact_manifest_sha256": "f1c9fd63ee08fd6f28ba7eded5140b2b8a293dc791f5c62baae421872aaad312",
+  "baseline": {
+    "registry_sha256": "e6ea42e9a3ad392f7c610c7d1b15fe88ca555094d31318afe40cb9cd1ee13925",
+    "trial_receipt_sha256": "89ba865973046c415111dc92ea49edd41f24dcdaa95e81e806237edf2797425c",
+    "repeat_identical": true,
+    "harness_status": "verification_failure",
+    "published_capabilities": 22,
+    "missing": ["archive_files", "archive_members", "named_lists", "named_sets", "object_keys", "parallel_layers"],
+    "named_lists_missing_opt_in_facets": 15
+  },
+  "successor": {
+    "registry_sha256": "49da36381caac3bad04c0a1b27ee508d05d8a0dcc43d8a34dbdf917eb7692b17",
+    "trial_receipt_sha256": "bba4cd278aadcffc8877686085c6aca23091b68cc1a96d0f43952ca495364c06",
+    "repeated_stage_manifest_and_trial_receipt_identical": true,
+    "member_pins_verified": 1599,
+    "distinct_qualified_row_capabilities": 28,
+    "qualified_exact_binding_rows": 31,
+    "facet_memberships": 430,
+    "library_classes_counted_separately": 1,
+    "deduplicated_ids": ["archive_files", "archive_members", "reverse_order"],
+    "live_lookup_counts": {"compatibility": 22, "opt_in": 9},
+    "raw_bindings_outside_both_qualified_views": 77,
+    "unqualified_lookup_hits": 0,
+    "parent_compatibility_coverage_bytes_and_legacy_sqlite_and_lookup_memberships_preserved": true,
+    "legacy_coverage_receipt_sha256": "5b74a01ac6f7672e70be955edab8800c4b5a841d9f96cf0a3bee4820cb34ff7a",
+    "pinned_supported_inventory_matches_parent": true
+  },
+  "count_preserving_mutation": {
+    "trial_receipt_sha256": "c6988afb45f58ba62eeff01b3872554490337e45cd4bc8ea83e93e98ea4274c9",
+    "swap": ["algorithms/sort_lines", "files_storage/trim_lines"],
+    "overall_id_set_and_every_family_size_preserved": true,
+    "detected_wrong_family_pairs": 2,
+    "only_family_membership_comparison_failed": true
+  },
+  "protected_delivery_and_private_rollback": {
+    "b63_receipt_sha256": "d4a7d9706d665c7abaff2e367256a31bf89cfd4cc342c3da7e4f31d3a2283d97",
+    "b63_delivered_per_arm": 5,
+    "b63_refusals_per_arm": 2,
+    "b63_fixture_checks_per_arm": 25,
+    "snapshot_receipt_sha256": "fabf04f5ac6c9e5d3dbc43d09d31360a81b0ab28ec62b07ca27071e22f3c26b1",
+    "h010_checks_per_snapshot": 5,
+    "checksum_checks_before_and_after_private_rollback_on_captured_candidate": 5,
+    "mixed_projection_refused_before_build": true,
+    "production_activation": false
+  },
+  "first_unmet_criterion": {
+    "id": "H1b.enrichment",
+    "requirement": "Synchronized category membership in lexical, structured and deductive views under sections 4.12 and 4.12.1.",
+    "binding_witness": "x01/named_lists declares and projects files_storage in SQLite. Its exact lexical source document contains only a behavior passage. Its binding facts carry ports, the effect and qualification. The deductive rules declare no category, family or facet membership relation.",
+    "manifest_delta_sha256": "5ee5d30fdad4de991aeb0ed0b596603f1b2d0c5ecb1ace63e26e5c44fa15ef0e",
+    "owner": "brick-miner for candidate projection generation, main for independent review",
+    "smallest_repair": "Project declared category paths and membership facts from the same validated binding identities into staged Tantivy and Soufflé. Main can check exact members, pending exclusions and protected delivery on the resulting pin."
+  }
+}

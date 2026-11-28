@@ -1,0 +1,23 @@
+{
+  "schema": "unllm.test-registry/1",
+  "tests": [
+    {
+      "id": "main.h1b_category",
+      "revision": 1,
+      "owner": "unllm-upgrade",
+      "runner": "main.h1b_category",
+      "suite": "development",
+      "milestones": ["H1b", "T8"],
+      "obligations": [],
+      "inputs": {
+        "run": "v5-queue-XXk1tahQ",
+        "catalog_sha256": "6f61746dd99d14505eae2ad5717f27d2cde4a72e27147fcee445ae6e61d56fe6"
+      },
+      "oracle": {"id": "h1b_category_readback/1", "scope": "public_development"},
+      "budget": {"wall_ms": 60000, "max_output_bytes": 1048576},
+      "expected": "pass_verified",
+      "environment": "linux_bwrap",
+      "evidence": {"baseline": "docs/evidence/v5-harness/t8-h1b-supported-legacy-replay.json"}
+    }
+  ]
+}

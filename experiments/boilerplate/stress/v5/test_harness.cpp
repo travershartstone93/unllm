@@ -29,7 +29,8 @@ struct DeviceUnavailable : std::runtime_error {
 
 enum class Runner { citations, prefix, history, dashboard, linux_dashboard, nvidia_dashboard, nvidia_live, language, generated_sequence,
                     semantic_refusal, typed_wire_refusal, rsi_evidence, rsi_replay, miner_measurement, miner_recovery,
-                    miner_projection_delta, miner_batch, h1b_membership, h1b_source_review, h1b_legacy_coverage };
+                    miner_projection_delta, miner_batch, h1b_membership, h1b_source_review, h1b_legacy_coverage,
+                    h1b_category };
 
 struct Test {
   Json spec;
@@ -68,6 +69,12 @@ fs::path citation_fixture(const Json &inputs) {
   if (name == "goal_citations") return fixtures / "goal_citations.json";
   if (name == "citation_wrong_offset") return fixtures / "harness_citation_failure.json";
   throw Unsupported("Unknown goal citation fixture: " + name);
+}
+
+fs::path category_stage(const fs::path &capture, const Json &pins) {
+  const auto run = required_text(pins, "run");
+  const auto prefix = run.starts_with("v5-qualified-category-stage-") ? "v5-qualified-category-stage-" : "v5-queue-";
+  return miner_run(capture, pins, prefix) / "stage/package";
 }
 
 fs::path sequence_fixture(const Json &entry) {
@@ -115,6 +122,13 @@ Runner parse_runner(const Json &entry) {
     (void)miner_run({}, inputs["snapshot"], "v5-migration-");
     for (const auto *key : {"catalog_sha256", "profile_sha256", "ledger_sha256", "summary_sha256"}) (void)pin(inputs, key);
     return Runner::h1b_legacy_coverage;
+  }
+  if (name == "main.h1b_category") {
+    expect_oracle("h1b_category_readback/1");
+    fields_only(inputs, {"run", "catalog_sha256"});
+    (void)category_stage({}, inputs);
+    (void)pin(inputs, "catalog_sha256");
+    return Runner::h1b_category;
   }
   if (name == "main.miner_measurement") {
     expect_oracle("miner_measurement_handoff/1");
@@ -425,6 +439,10 @@ Args prepare(const Test &test, const fs::path &bin, const fs::path &work,
     return {bin / "v5-h1b-legacy-coverage", capture / "unllm", fixtures / "h1b_legacy_sources.json",
             pin(pins, "profile_sha256"), stage / "manifest.json", pin(pins, "catalog_sha256"),
             snapshot / "ledger.sqlite", pin(pins, "ledger_sha256"), snapshot / "summary.json", pin(pins, "summary_sha256")};
+  }
+  case Runner::h1b_category: {
+    const auto stage = category_stage(capture, pins);
+    return {bin / "v5-h1b-category-check", stage, pin(pins, "catalog_sha256"), work / "trial"};
   }
   case Runner::miner_batch:
     save(work / "batch-inputs.json", canonical(pins));
@@ -873,6 +891,28 @@ Json verify(const Test &test, const fs::path &work, const Json &inputs,
     for (const auto &[state, count] : states)
       check(result["states"][state].integer() == count, "Incorrect legacy coverage total");
     observed = result;
+  } else if (test.runner == Runner::h1b_category) {
+    const auto comparisons = result["comparisons"];
+    fields_only(comparisons, {"family_capabilities", "family_classes", "compatibility_categories", "compatibility_facets",
+                              "binding_categories", "binding_facets", "binding_keys", "compatibility_lookup", "exact_lookup",
+                              "category_interface", "retained_family_capabilities", "retained_family_classes", "family_binding_totals"});
+    check(result["schema"].text() == "unllm.h1b-category-readback/1" &&
+              result["candidate_sha256"].text() == test.spec["inputs"]["catalog_sha256"].text() &&
+              result["passed"].is_boolean() && result["passed"].flag() == (process.exit_code == 0) &&
+              result["unqualified_lookup_hits"].is_integer() && result["category_interface_present"].is_boolean() &&
+              comparisons.size() == (result["category_interface_present"].flag() ? 13u : 10u),
+          "Incomplete or unbound H1b category receipt");
+    bool passed = result["unqualified_lookup_hits"].integer() == 0;
+    for (const auto &[_, comparison] : comparisons.members()) {
+      const auto missing = comparison["missing"], unexpected = comparison["unexpected"], duplicates = comparison["duplicates"];
+      check(missing.is_array() && unexpected.is_array() && duplicates.is_array() &&
+                comparison["matches"].is_boolean() &&
+                comparison["matches"].flag() == (missing.size() == 0 && unexpected.size() == 0 && duplicates.size() == 0),
+            "Incorrect H1b category comparison summary");
+      passed = passed && comparison["matches"].flag();
+    }
+    check(passed == result["passed"].flag(), "Incorrect H1b category verdict");
+    observed = result;
   } else if (test.runner == Runner::miner_batch) {
     const auto pins = test.spec["inputs"]["batch"];
     check(result["schema"].text() == "unllm.miner-batch-projection-audit/1" &&
@@ -1102,6 +1142,15 @@ Json run_test(const Test &test, const fs::path &bin, const fs::path &work,
       }
       mounts.insert(mounts.end(), legacy_sources.begin(), legacy_sources.end());
     }
+    if (test.runner == Runner::h1b_category) {
+      if (capture.empty() || !selected_package.empty()) throw InputError("H1b category requires --fixtures CORPUS_MOUNT");
+      const auto pins = test.spec["inputs"];
+      const auto stage = category_stage(capture, pins);
+      check(fs::canonical(stage) == stage && fs::canonical(stage / "manifest.json") == stage / "manifest.json",
+            "Missing or redirected H1b category stage");
+      verify_file(inputs, "catalog_sha256", stage / "manifest.json", pins);
+      mounts.push_back(stage);
+    }
     if (test.runner == Runner::miner_projection_delta) {
       if (capture.empty() || !selected_package.empty()) throw InputError("Miner projection delta requires --fixtures CORPUS_MOUNT");
       const auto pins = test.spec["inputs"];
@@ -1185,6 +1234,11 @@ Json run_test(const Test &test, const fs::path &bin, const fs::path &work,
       status = "environment_unavailable";
       failure = "nvidia_device_unavailable";
       detail = "The selected NVIDIA device did not answer the sandboxed query";
+    } else if (test.runner == Runner::h1b_category && process.exit_code == 3) {
+      failure = "invalid_runner_receipt";
+      result.set("observations", verify(test, work, inputs, process, artifacts));
+      status = "verification_failure";
+      failure = "catalog_category_mismatch";
     } else if (process.exit_code == 0) {
       failure = "invalid_runner_receipt";
       result.set("observations", verify(test, work, inputs, process, artifacts));
