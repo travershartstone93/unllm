@@ -3,6 +3,7 @@
 #include "transfer_support.h"
 #ifdef UNLLM_V5_CATEGORY_SEARCH_SHA256
 #include "category_discovery_readback.h"
+#include "category_replay_check.h"
 #endif
 #include <algorithm>
 #include <iostream>
@@ -154,7 +155,8 @@ bool lookup(const fs::path &exe, const Candidate &candidate, const std::string &
 } // namespace
 
 int main(int argc, char **argv) try {
-  check(argc == 4, "Usage: v5-h1b-category-check PACKAGE MANIFEST_SHA256 NEW_DIR");
+  check(argc == 4 || argc == 8,
+        "Usage: v5-h1b-category-check PACKAGE SHA NEW_DIR [CLEAN SHA INCREMENTAL SHA]");
   const auto root = fs::canonical(argv[1]);
   const std::string pin = argv[2];
   const fs::path work = argv[3];
@@ -236,10 +238,11 @@ int main(int argc, char **argv) try {
     add_binding("opt-in", row, contract, package.pin(contract_path));
   }
   const auto library = package.manifest["interfaces"]["library_class"];
+  auto class_contracts = Json::array();
   if (!library.null()) {
-    const auto contracts = package.json(required_text(library, "contracts"));
-    check(contracts.is_array(), "Invalid class category records");
-    for (const auto &contract : contracts.items()) {
+    class_contracts = package.json(required_text(library, "contracts"));
+    check(class_contracts.is_array(), "Invalid class category records");
+    for (const auto &contract : class_contracts.items()) {
       const auto id = required_text(contract, "provider_id");
       check(classes.insert({required_text(contract, "primary_family"), id}).second, "Duplicate class identity: " + id);
       add_facets(compat_facets, {id}, contract);
@@ -370,6 +373,21 @@ int main(int argc, char **argv) try {
   receipt.set("unqualified_lookup_hits", Json::number(leaks));
   receipt.set("comparisons", comparisons);
   receipt.set("discovery", discovery);
+#ifdef UNLLM_V5_CATEGORY_SEARCH_SHA256
+  if (has_category)
+    receipt.set("class_category_expectations",
+                class_category_expectations(class_contracts, package.json("vocabulary.json")["primary_families"]));
+  if (argc == 8) {
+    check(!discovery_spec.null(), "Rebuild comparison requires category discovery");
+    const auto comparison = category_rebuild_comparison(root, pin, package.manifest, discovery,
+                                                        binding_categories, binding_facets, work, Args(argv + 4, argv + 8));
+    receipt.set("rebuild_comparison", comparison);
+    passed = passed && comparison["equivalent"].flag();
+    receipt.set("passed", Json::boolean(passed));
+  }
+#else
+  check(argc == 4, "Rebuild comparison requires the pinned Tantivy reference library");
+#endif
   save(work / "receipt.json", canonical(receipt) + "\n");
   return passed ? 0 : 3;
 } catch (const std::exception &error) {

@@ -125,9 +125,18 @@ Runner parse_runner(const Json &entry) {
   }
   if (name == "main.h1b_category") {
     expect_oracle("h1b_category_readback/1");
-    fields_only(inputs, {"run", "catalog_sha256"});
+    fields_only(inputs, {"run", "catalog_sha256", "rebuilds"});
     (void)category_stage({}, inputs);
     (void)pin(inputs, "catalog_sha256");
+    if (inputs.contains("rebuilds")) {
+      fields_only(inputs["rebuilds"], {"clean", "incremental"});
+      for (const auto *name : {"clean", "incremental"}) {
+        const auto arm = inputs["rebuilds"][name];
+        fields_only(arm, {"run", "catalog_sha256"});
+        (void)category_stage({}, arm);
+        (void)pin(arm, "catalog_sha256");
+      }
+    }
     return Runner::h1b_category;
   }
   if (name == "main.miner_measurement") {
@@ -442,7 +451,14 @@ Args prepare(const Test &test, const fs::path &bin, const fs::path &work,
   }
   case Runner::h1b_category: {
     const auto stage = category_stage(capture, pins);
-    return {bin / "v5-h1b-category-check", stage, pin(pins, "catalog_sha256"), work / "trial"};
+    Args command{bin / "v5-h1b-category-check", stage, pin(pins, "catalog_sha256"), work / "trial"};
+    if (pins.contains("rebuilds")) {
+      for (const auto *name : {"clean", "incremental"}) {
+        const auto arm = pins["rebuilds"][name];
+        command.insert(command.end(), {category_stage(capture, arm), pin(arm, "catalog_sha256")});
+      }
+    }
+    return command;
   }
   case Runner::miner_batch:
     save(work / "batch-inputs.json", canonical(pins));
@@ -913,6 +929,35 @@ Json verify(const Test &test, const fs::path &work, const Json &inputs,
             "Incorrect H1b category comparison summary");
       passed = passed && comparison["matches"].flag();
     }
+    const auto rebuilds = test.spec["inputs"]["rebuilds"], comparison = result["rebuild_comparison"];
+    if (test.spec["inputs"].contains("rebuilds")) {
+      check(comparison["candidate"]["catalog_sha256"].text() == test.spec["inputs"]["catalog_sha256"].text() &&
+            comparison["tantivy_release"].text() == "0.26.2", "Unbound replay baseline");
+      bool equivalent = true, strict = true;
+      for (const auto *name : {"clean", "incremental"}) {
+        const auto arm = comparison[name];
+        check(arm["catalog_sha256"].text() == rebuilds[name]["catalog_sha256"].text() &&
+              arm["equivalent"].is_boolean(), "Unbound replay arm");
+        if (arm["equivalent"].flag()) {
+          check(arm["verified_payloads_match"].flag() &&
+                arm["live_observation_sha256"].text() == digest(discovery) &&
+                arm["managed_sha256"].is_string() && arm["mapped_managed_sha256"].is_string(),
+                "Incomplete equivalent replay evidence");
+          for (const auto *relation : {"CategoryAncestor.csv", "CategoryMembership.csv"})
+            artifact(artifacts, work, fs::path("trial") / name / "deduced" / relation);
+        } else {
+          (void)required_text(arm, "mismatch");
+        }
+        equivalent = equivalent && arm["equivalent"].flag();
+        strict = strict && arm["strict_segment_id_only"].flag();
+      }
+      check(comparison["equivalent"].is_boolean() && comparison["equivalent"].flag() == equivalent &&
+            comparison["strict_segment_id_only"].is_boolean() && comparison["strict_segment_id_only"].flag() == strict,
+            "Incorrect category rebuild verdict");
+      passed = passed && equivalent;
+    } else {
+      check(comparison.null(), "Unexpected category rebuild verdict");
+    }
     check(passed == result["passed"].flag(), "Incorrect H1b category verdict");
     if (discovery.contains("exact_memberships"))
       for (const auto *name : {"CategoryAncestor.csv", "CategoryMembership.csv"})
@@ -1155,6 +1200,20 @@ Json run_test(const Test &test, const fs::path &bin, const fs::path &work,
             "Missing or redirected H1b category stage");
       verify_file(inputs, "catalog_sha256", stage / "manifest.json", pins);
       mounts.push_back(stage);
+      if (pins.contains("rebuilds")) {
+        auto resolved = Json::object();
+        for (const auto *name : {"clean", "incremental"}) {
+          const auto arm = pins["rebuilds"][name];
+          const auto rebuilt = category_stage(capture, arm);
+          check(fs::canonical(rebuilt) == rebuilt && fs::canonical(rebuilt / "manifest.json") == rebuilt / "manifest.json",
+                "Missing or redirected H1b category rebuild");
+          auto arm_input = Json::object();
+          verify_file(arm_input, "catalog_sha256", rebuilt / "manifest.json", arm);
+          resolved.set(name, arm_input);
+          mounts.push_back(rebuilt);
+        }
+        inputs.set("rebuilds", resolved);
+      }
     }
     if (test.runner == Runner::miner_projection_delta) {
       if (capture.empty() || !selected_package.empty()) throw InputError("Miner projection delta requires --fixtures CORPUS_MOUNT");

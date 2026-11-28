@@ -77,8 +77,12 @@ struct Graph {
   std::map<Args, std::string> title_by_id;
 };
 
-Graph derive(const CategoryRows &bindings, const CategoryRows &facets, const Json &vocabulary) {
-  std::map<Args, Args> keys;
+struct Member {
+  Args key;
+  std::string title, binding_pin, contract_pin, family;
+};
+
+Graph derive(const std::vector<Member> &providers, const CategoryRows &facets, const Json &vocabulary) {
   std::map<Args, std::map<std::string, Args>> classifications;
   for (const auto &f : facets)
     if (f[2] == "technical_hierarchy" || f[2] == "application")
@@ -98,15 +102,13 @@ Graph derive(const CategoryRows &bindings, const CategoryRows &facets, const Jso
       graph.aliases.insert({display, id});
     }
   };
-  for (const auto &b : bindings) {
-    const Args key{b[0], b[1]};
-    check(keys.emplace(key, Args{b[6], b[7]}).second && vocabulary.contains(b[9]), "Unbound category identity");
-    graph.title_by_id.emplace(key, b[3]);
-    const auto root = "technical/" + b[9];
-    node(root, b[9]);
+  for (const auto &[key, title, binding_pin, contract_pin, primary] : providers) {
+    check(graph.title_by_id.emplace(key, title).second && vocabulary.contains(primary), "Unbound category identity");
+    const auto root = "technical/" + primary;
+    node(root, primary);
     std::set<std::string> direct;
     for (const auto &label : classifications[key]["technical_hierarchy"]) {
-      if (label == b[9]) continue;
+      if (label == primary) continue;
       const bool family = vocabulary.contains(label);
       const auto path = family ? "technical/" + label : root + "/" + slug(label);
       node(path, label);
@@ -121,8 +123,8 @@ Graph derive(const CategoryRows &bindings, const CategoryRows &facets, const Jso
       direct.insert(path);
     }
     for (const auto &category : direct) {
-      graph.direct.insert({category, b[0], b[1]});
-      graph.direct_full.insert({category, b[0], b[1], b[6], b[7]});
+      graph.direct.insert({category, key[0], key[1]});
+      graph.direct_full.insert({category, key[0], key[1], binding_pin, contract_pin});
     }
   }
 
@@ -213,6 +215,40 @@ void verify_lexical(const fs::path &pack, const fs::path &index_path, const std:
 }
 } // namespace
 
+Json class_category_expectations(const Json &contracts, const Json &vocabulary) {
+  std::vector<Member> classes;
+  CategoryRows facets;
+  check(contracts.is_array(), "Invalid class contract set");
+  for (const auto &contract : contracts.items()) {
+    check(contract["qualification"]["level"].text() == "ordinary-header-tested" &&
+          contract["interface"]["kind"].text() == "library-class", "Unqualified class category contract");
+    const auto id = required_text(contract, "provider_id");
+    classes.push_back({{"library-class", id}, required_text(contract["interface"], "type"), {},
+                       record_hash(contract), required_text(contract, "primary_family")});
+    for (const auto *dimension : {"technical_hierarchy", "application"}) {
+      const auto values = contract["facets"][dimension];
+      check(values.is_array(), "Expected class category facet: " + id);
+      for (const auto &value : values.items())
+        check(value.is_string() && !value.text().empty() && facets.insert({"library-class", id, dimension, value.text()}).second,
+              "Invalid class category facet: " + id);
+    }
+  }
+  const auto graph = derive(classes, facets, vocabulary);
+  auto expectations = Json::array();
+  for (const auto &row : graph.members) {
+    auto result = Json::object(), aliases = Json::array();
+    for (const auto &alias : graph.aliases)
+      if (alias[1] == row[0]) aliases.push(Json::string(alias[0]));
+    result.set("category", Json::string(row[0]));
+    result.set("provider_id", Json::string(row[2]));
+    result.set("contract_sha256", Json::string(row[4]));
+    result.set("direct", Json::boolean(graph.direct.contains({row[0], row[1], row[2]})));
+    result.set("aliases", aliases);
+    expectations.push(result);
+  }
+  return expectations;
+}
+
 Json category_discovery_readback(const fs::path &root, const Json &manifest, sqlite3 *db,
                                   const CategoryRows &bindings, const CategoryRows &facets,
                                   const fs::path &work) {
@@ -248,7 +284,10 @@ Json category_discovery_readback(const fs::path &root, const Json &manifest, sql
       }
     }
     const auto vocabulary = pinned_json(root / "vocabulary.json", required_text(files, "vocabulary.json"));
-    const auto graph = derive(bindings, facets, vocabulary["primary_families"]);
+    std::vector<Member> providers;
+    for (const auto &binding : bindings)
+      providers.push_back({{binding[0], binding[1]}, binding[3], binding[6], binding[7], binding[9]});
+    const auto graph = derive(providers, facets, vocabulary["primary_families"]);
     compare_query(db, "SELECT id,label FROM category_node", graph.nodes, "SQLite nodes");
     compare_query(db, "SELECT alias,category FROM category_alias", graph.aliases, "SQLite aliases");
     compare_query(db, "SELECT child,parent FROM category_parent", graph.edges, "SQLite parent paths");

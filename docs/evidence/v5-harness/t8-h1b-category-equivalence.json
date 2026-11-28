@@ -1,0 +1,52 @@
+{
+  "decision": "The pinned row-category candidate meets the equivalent-content check. H1b remains at independent class category readback and exit review.",
+  "candidate_sha256": "88848f72d5d797f7bd92a0a8a99b0184122832f7e704d28f6d55a3dfc25c0cef",
+  "clean_sha256": "9a760450575e70b5e0e6a0d63cf1cb0b40895b76cbb0f869f79c2f81b479640b",
+  "incremental_sha256": "dfffa40bebc20264dcfe61c8bfc29891adb87373ffea8d3f0b1b8c43cec8300a",
+  "artifact_manifest_relative_to_corpus": "experiments/v5-category-replay-equivalence-ZK4FaGya/SHA256SUMS",
+  "artifact_manifest_sha256": "6992650221bb3fb9f9021232419f9e02271634bee98e06a6d08c74173511a010",
+  "registry_sha256": "d5835d502933154d93ebd57adcc59c7e0c171b08a3936edbbef60c00a998c065",
+  "primary_receipt_sha256": "f02536204b8826cd1d8b1202e9828341cd058809599c3696b99b70b0a326ed94",
+  "repeat_receipt_sha256": "561c045d6b32eb5bd7a56f8c87731d8f817d1af8f3f19123021076e8004d7610",
+  "repeat_observations_equal": true,
+  "tantivy_format": {
+    "version": "0.26.2",
+    "reader_sha256": "4ff7b707889ab46f8be9f1972e18d24dce3cf924fd3e67cad0045dbc2b98dce5",
+    "indexer_sha256": "2aa7bddfaabc8a5a26740f808b62d30eaa2d65784f26d794e26b5ea39679380a",
+    "crate_sha256": "861facfabd71044968f364837f9a083b56464ba5a59079f88706ee5c451ca069",
+    "source_member": "src/directory/managed_directory.rs",
+    "source_sha256": "e584082d55528fc7cb56107eec94da249fcfe311657477108354a452b7cde964",
+    "read": "Index::open calls ManagedDirectory::wrap, which deserializes the managed filename inventory into HashSet<PathBuf>.",
+    "write": "save_managed_paths serializes that HashSet with serde_json and writes it atomically.",
+    "qualification": "The harness limits filename-set comparison to the pinned reader and indexer, and also requires a complete duplicate-free inventory of manifest-verified payloads."
+  },
+  "comparison": {
+    "strict_segment_id_only": false,
+    "equivalent_content": true,
+    "verified_manifest_members_per_arm": 1616,
+    "managed_files_per_arm": 7,
+    "raw_managed_sha256": {
+      "candidate": "b5ba8ec8f26b595a0903ab631f5f2f976122f1e907c1524150b80cbeb00f0109",
+      "clean": "ccf7215c878988f0508dd9a13949bde3adc483c9d1382b62db547d4f34c1fa27",
+      "incremental": "923925e1f6c3d1ebfbdb6082bc1853cbc3ebf84cadc71b4906a5fe36b706c77f"
+    },
+    "mapped_payload_hashes_and_live_observations_equal": true,
+    "live_row_memberships_per_arm": 115,
+    "unqualified_lookup_hits": 0
+  },
+  "controls": {
+    "receipt_summary_sha256": "03d987b9752881e2dc300ac4e323e8d0abb25a278fad933740530f0a32dd5cfb",
+    "permutation_passed_equivalence": true,
+    "repinned_missing_duplicate_renamed_and_altered_payload_refused": true,
+    "identity_arm_passed_strict_comparison": true,
+    "old_missing_discovery_failure_reproduced": true
+  },
+  "class_successor_oracle": {
+    "expectations_sha256": "5c23a2b6f3e46477c17189361b6450a5ea3f08d61b62034cc3aec6f2eae805fe",
+    "provider": "u84",
+    "contract_sha256": "0d32b12a2d2d1e78ff57b394f32e1c168f38c0199eda438f0fc5638d7f6b6a43",
+    "direct": ["application/desktop_applications", "application/scheduling", "technical/application_state/queue"],
+    "inherited": ["technical/application_state"],
+    "compared_live_on_successor": false
+  }
+}

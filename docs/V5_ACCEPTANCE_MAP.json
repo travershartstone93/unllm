@@ -491,6 +491,14 @@
       "sha256": "bd8a0087544b1bdfaaa4aa1d9e54162cbaf3accfe768eea04d674ff16f241c67"
     },
     {
+      "id": "t8-h1b-category-equivalence",
+      "kind": "development",
+      "path": "docs/evidence/v5-harness/t8-h1b-category-equivalence.json",
+      "store": "repo",
+      "check": "Pinned Tantivy managed filename semantics, live rebuild equivalence, repinned integrity controls and independent class expectations",
+      "sha256": "b08a267a3b3ce8aa0ce0b862c0291645a9f400d99dd5bf59d615a63ee180a6b9"
+    },
+    {
       "id": "planning",
       "kind": "development",
       "path": "docs/evidence/v5-h2/fixed-sequences.json",
@@ -966,10 +974,11 @@
             "t8-h1b-exit-review",
             "t8-h1b-supported-legacy-replay",
             "t8-h1b-category-readback",
-            "t8-h1b-category-discovery"
+            "t8-h1b-category-discovery",
+            "t8-h1b-category-equivalence"
           ],
-          "assessment": "88848f72 matches 115 exact row memberships and 59 aliases across live Tantivy, SQLite and Soufflé. A strict clean versus incremental comparison still differs in managed filename order after replacing only generated segment IDs. Row category discovery excludes the separately qualified u84 class.",
-          "next": "Brick-miner should stabilize ordering in the managed filename inventory before sealing. Main can then rerun the strict comparison and live exact lookups. Full category coverage still needs the qualified class scope."
+          "assessment": "88848f72 matches 115 exact row memberships and 59 aliases across live Tantivy, SQLite and Soufflé. Clean and incremental content match under the pinned Tantivy filename-set semantics and differ in strict managed-file bytes. The separately qualified u84 class still lacks live category coverage on this pin.",
+          "next": "Verify the class successor against the independently derived direct paths, inherited path and aliases. Rerun equivalent-content and protection checks on that pin."
         },
         {
           "id": "H1b.activation",
@@ -989,9 +998,10 @@
             "t8-h1b-cross-family-stage",
             "t8-h1b-full-inventory-dispatch",
             "t8-h1b-category-readback",
-            "t8-h1b-category-discovery"
+            "t8-h1b-category-discovery",
+            "t8-h1b-category-equivalence"
           ],
-          "assessment": "Exact successor 88848f72 preserved H010 and the in-flight checksum through private rollback. All seven B63 outcomes matched the legacy baseline. The strict reproducibility check remains open and the candidate stays isolated.",
+          "assessment": "Exact successor 88848f72 preserved H010 and the in-flight checksum through private rollback. All seven B63 outcomes matched the legacy baseline. The candidate stays isolated pending live class category readback and H1b exit review.",
           "next": "Seal and independently review a synchronized successor before requesting approval for an exact eligible production generation."
         }
       ]

@@ -3,7 +3,7 @@
   "tests": [
     {
       "id": "main.h1b_category",
-      "revision": 3,
+      "revision": 4,
       "owner": "unllm-upgrade",
       "runner": "main.h1b_category",
       "suite": "development",
@@ -14,7 +14,17 @@
       "obligations": [],
       "inputs": {
         "run": "v5-qualified-category-stage-XXKgLKJD",
-        "catalog_sha256": "88848f72d5d797f7bd92a0a8a99b0184122832f7e704d28f6d55a3dfc25c0cef"
+        "catalog_sha256": "88848f72d5d797f7bd92a0a8a99b0184122832f7e704d28f6d55a3dfc25c0cef",
+        "rebuilds": {
+          "clean": {
+            "run": "v5-qualified-category-stage-XXpdVXiA",
+            "catalog_sha256": "9a760450575e70b5e0e6a0d63cf1cb0b40895b76cbb0f869f79c2f81b479640b"
+          },
+          "incremental": {
+            "run": "v5-qualified-category-stage-XXTkul3J",
+            "catalog_sha256": "dfffa40bebc20264dcfe61c8bfc29891adb87373ffea8d3f0b1b8c43cec8300a"
+          }
+        }
       },
       "oracle": {
         "id": "h1b_category_readback/1",
