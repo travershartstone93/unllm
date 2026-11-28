@@ -244,7 +244,62 @@ Json picker(sqlite3 *db, const fs::path &corpus, const fs::path &root) {
   return result;
 }
 
-Json frozen_blocks(sqlite3 *db, const fs::path &root) {
+std::string archive_alias_state(sqlite3 *db, const fs::path &catalog,
+                                const fs::path &target, const Json &cards) {
+  if (query(db, "SELECT name FROM sqlite_master WHERE type='view' AND name='picker_alias_inventory'").empty())
+    return "verified_archive_alias_only";
+  const auto rows = query(db, R"SQL(
+    SELECT a.ordinal,a.card_id,a.revision,a.disposition,a.activated,a.target_catalog,a.target_ordinal,
+           t.card_id,t.revision,t.activated
+    FROM picker_alias_inventory a
+    LEFT JOIN picker_inventory t ON t.catalog_input=a.target_catalog AND t.ordinal=a.target_ordinal
+    WHERE a.catalog_input=? ORDER BY a.ordinal
+  )SQL", {catalog});
+  if (rows.empty()) return "verified_archive_alias_only";
+  if (rows.size() != cards.size()) return "archive_alias_mismatch";
+  for (size_t i = 0; i < rows.size(); ++i) {
+    const auto &r = rows[i];
+    const auto id = required_text(cards.at(i), "id");
+    const auto ordinal = std::to_string(i);
+    if (r[0] != ordinal || r[1] != id || r[2].empty() || r[3] != "legacy-only pending review" ||
+        r[4] != "0" || r[5] != target.string() || r[6] != ordinal || r[7] != id || r[8] != r[2] || r[9] != "0")
+      return "archive_alias_mismatch";
+  }
+  return "explicit_archive_join";
+}
+
+bool exact_block_identity(sqlite3 *db, const fs::path &catalog, const Args &row,
+                           const Json &source, const Pins &payload, const Pins &donors) {
+  const auto payload_pin = digest(pins_json(payload));
+  auto origin = source["files"].is_array() ? source["origin"] : source;
+  auto donor_identity = Json::object(), implementation = Json::object();
+  donor_identity.set("origin", origin);
+  donor_identity.set("selector", source["selector"]);
+  donor_identity.set("files", pins_json(donors));
+  const auto donor_pin = digest(donor_identity);
+  implementation.set("schema", Json::string("unllm.picker-implementation/1"));
+  implementation.set("payload_map_sha256", Json::string(payload_pin));
+  implementation.set("donor_identity_sha256", Json::string(donor_pin));
+  const auto implementation_pin = digest(implementation);
+  const auto row_pin = sha256(row[5]);
+  auto revision = Json::array();
+  revision.push(Json::string("unllm.picker-card-revision/1"));
+  revision.push(Json::string(row_pin));
+  revision.push(Json::string(implementation_pin));
+  const auto rows = query(db, R"SQL(
+    SELECT revision,row_sha256,implementation_sha256,payload_sha256,donor_sha256,
+           origin_json,selector_json,payload_input,provenance_input
+    FROM picker_inventory WHERE catalog_input=? AND ordinal=?
+  )SQL", {catalog, row[0]});
+  return rows.size() == 1 && rows[0][0] == digest(revision) && rows[0][1] == row_pin &&
+         rows[0][2] == implementation_pin && rows[0][3] == payload_pin && rows[0][4] == donor_pin &&
+         canonical(Json::parse(rows[0][5])) == canonical(source["origin"]) &&
+         canonical(Json::parse(rows[0][6])) == canonical(source["selector"]) &&
+         rows[0][7] == (catalog.parent_path() / "payloads.sha256").string() &&
+         rows[0][8] == (catalog.parent_path() / "sources.json").string();
+}
+
+Json frozen_blocks(sqlite3 *db, const fs::path &corpus, const fs::path &root) {
   const auto catalog = member(root, "catalog.json");
   const auto rows = read_json(catalog), origins = read_json(member(root, "sources.json"));
   const auto assets = checksum_list(root, read_file(member(root, "payloads.sha256")), "blocks/");
@@ -254,18 +309,59 @@ Json frozen_blocks(sqlite3 *db, const fs::path &root) {
     const auto id = std::next(path.begin())->string();
     by_card[id].push_back({"payload", name, hash});
   }
+  size_t physical_assets = 0;
+  for (const auto &e : fs::recursive_directory_iterator(root / "blocks")) {
+    if (fs::is_directory(e.symlink_status())) continue;
+    check(fs::is_regular_file(e.symlink_status()) && assets.contains(e.path().lexically_relative(root).generic_string()),
+          "Unmanifested frozen block asset");
+    ++physical_assets;
+  }
+  check(physical_assets == assets.size(), "Frozen block inventory is incomplete");
   auto result = Json::array();
   result.push(document(db, catalog, rows, "card"));
+  const auto joined = query(db, "SELECT ordinal FROM picker_join WHERE catalog_input=? ORDER BY ordinal", {catalog});
+  if (!joined.empty()) {
+    result.push(document(db, root / "payloads.sha256", Json::array(), "picker-payload-manifest"));
+    result.push(document(db, root / "sources.json", Json::array(), "picker-provenance-manifest"));
+    result.push(document(db, root / "reviews.json", Json::array(), "picker-review-metadata"));
+  }
   for (const auto &row : rows.items()) {
     const auto id = required_text(row, "id");
     check(by_card.contains(id) && origins.contains(id), "Payload manifest lacks exact block or origin");
-    const auto expected = by_card.extract(id).mapped();
+    auto expected = by_card.extract(id).mapped();
+    const auto payload_count = expected.size();
     const auto ledger_rows = occurrences(db, catalog, id);
-    auto actual = ledger_rows.empty() ? Rows{} : files_for(db, false, catalog, ledger_rows.front()[0]);
-    std::erase_if(actual, [](const Args &file) { return file[0] != "payload"; });
-    auto detail = entry(id, pending_assets(row, ledger_rows, actual, expected));
-    detail.set("expected_assets", Json::number(expected.size()));
-    detail.set("origin_sha256", Json::string(digest(origins[id])));
+    const auto source = origins[id];
+    Pins payload, donors;
+    for (const auto &asset : expected) payload.emplace(asset[1].substr(id.size() + 8), asset[2]);
+    auto add_donor = [&](const std::string &name, const std::string &sha) {
+      check(pin(member(corpus, name)) == sha && donors.emplace(name, sha).second,
+            "Invalid or repeated B16 donor: " + name);
+      expected.push_back({"donor", name, sha});
+    };
+    if (source["files"].is_array() && source["files"].size() > 0) {
+      for (const auto &file : source["files"].items())
+        add_donor(required_text(file, "path"), required_text(file, "sha256"));
+    } else {
+      const auto sha = required_text(source, "sha256");
+      check(payload.size() == 1 && payload.begin()->second == sha, "B16 source and payload differ");
+      if (source["rel"].is_string())
+        add_donor("boilerplate-sources/survey-01/" + source["rel"].text(), sha);
+      else
+        check(source["origin"].is_string() && source["libraries"].is_array() && source["apis"].is_array() &&
+              source["libraries"].size() > 0 && source["apis"].size() > 0, "Incomplete B16 adapter provenance");
+    }
+    std::sort(expected.begin(), expected.end());
+    const auto actual = ledger_rows.empty() ? Rows{} : files_for(db, false, catalog, ledger_rows.front()[0]);
+    auto state = pending_assets(row, ledger_rows, actual, expected);
+    if (state == "exact_assets_accounted" &&
+        (ledger_rows.front()[2] != "legacy-only pending review" ||
+         !exact_block_identity(db, catalog, ledger_rows.front(), source, payload, donors)))
+      state = "block_identity_mismatch";
+    auto detail = entry(id, state);
+    detail.set("expected_assets", Json::number(payload_count));
+    detail.set("origin_sha256", Json::string(digest(source)));
+    if (!joined.empty()) detail.set("expected_donor_references", Json::number(donors.size()));
     result.push(detail);
   }
   check(by_card.empty() && origins.size() == rows.size(), "Block manifest has unlisted cards");
@@ -278,7 +374,8 @@ Json emitter_library(sqlite3 *db, const fs::path &root) {
   check(expected.contains("library.txt"), "Emitter library was not pinned");
   std::istringstream lines(read_file(library));
   std::set<std::string> roles;
-  auto result = Json::array();
+  auto result = Json::array(), source_rows = Json::array();
+  const auto frozen_pin = pin(member(root, "frozen.sha256")), source_pin = pin(member(root, "provenance.txt"));
   for (std::string line; std::getline(lines, line);) {
     if (line.empty() || line.starts_with("#")) continue;
     std::istringstream row(line);
@@ -288,16 +385,39 @@ Json emitter_library(sqlite3 *db, const fs::path &root) {
     const auto name = "bricks/" + header;
     check(expected.contains(name), "Emitter header absent from frozen manifest");
     const auto ledger_rows = occurrences(db, library, id);
-    // A header digest alone misses changed role, callable, dependencies or ordering.
     auto row_record = Json::object();
-    row_record.set("line", Json::string(line));
+    row_record.set("id", Json::string(id));
+    row_record.set("call", Json::string(callable));
+    row_record.set("header", Json::string(name));
+    row_record.set("line_sha256", Json::string(sha256(line)));
+    row_record.set("frozen_manifest_sha256", Json::string(frozen_pin));
+    row_record.set("provenance_sha256", Json::string(source_pin));
+    auto package_list = Json::array(), requirements = Json::array();
+    if (packages != "-") {
+      std::istringstream split(packages);
+      for (std::string package; std::getline(split, package, ',');)
+        package_list.push(Json::string(package));
+    }
+    for (std::string need; row >> need;) requirements.push(Json::string(need));
+    row_record.set("packages", package_list);
+    row_record.set("required_roles", requirements);
+    source_rows.push(row_record);
     const auto actual = ledger_rows.size() == 1 && !ledger_rows.front()[1].empty()
                             ? Rows{{"header", name, ledger_rows.front()[1]}} : Rows{};
-    auto detail = entry(id, pending_assets(row_record, ledger_rows, actual, {{"header", name, expected.at(name)}}));
+    auto state = pending_assets(row_record, ledger_rows, actual, {{"header", name, expected.at(name)}});
+    if (state == "exact_assets_accounted" &&
+        (ledger_rows.front()[0] != std::to_string(result.size()) || ledger_rows.front()[2] != "legacy-only pending review"))
+      state = "ordered_role_mismatch";
+    auto detail = entry(id, state);
     detail.set("row_sha256", Json::string(sha256(line)));
     detail.set("header", Json::string(name));
     detail.set("header_sha256", Json::string(expected.at(name)));
     result.push(detail);
+  }
+  if (!query(db, "SELECT path FROM input WHERE path=?", {library}).empty()) {
+    result.push(document(db, library, source_rows, "library-role"));
+    result.push(document(db, root / "frozen.sha256", Json::array(), "library-checksums"));
+    result.push(document(db, root / "provenance.txt", Json::array(), "library-provenance"));
   }
   return result;
 }
@@ -338,7 +458,7 @@ int main(int argc, char **argv) try {
     if (kind.starts_with("component_")) checks = component_bundle(db.get(), root, kind);
     else if (kind == "template") checks = templates(db.get(), root);
     else if (kind == "installed_picker") checks = picker(db.get(), corpus, root);
-    else if (kind == "frozen_blocks") checks = frozen_blocks(db.get(), root);
+    else if (kind == "frozen_blocks") checks = frozen_blocks(db.get(), corpus, root);
     else if (kind == "emitter_library") checks = emitter_library(db.get(), root);
     else if (kind == "picker_archive_alias") {
       const auto target = corpus / required_text(source, "alias_target");
@@ -347,9 +467,10 @@ int main(int argc, char **argv) try {
       const auto catalog = member(root, "catalog.json");
       const auto cards = read_json(catalog);
       checks.push(document(db.get(), catalog, cards, "card"));
-      const auto linked = query(db.get(), "SELECT COUNT(*) FROM picker_join WHERE catalog_input=?", {catalog});
-      auto alias = entry(path, linked == Rows{{std::to_string(cards.size())}}
-                                   ? "explicit_archive_join" : "verified_archive_alias_only");
+      const auto state = archive_alias_state(db.get(), catalog, target / "catalog.json", cards);
+      if (state == "explicit_archive_join")
+        checks.push(document(db.get(), root / "provenance.json", Json::array(), "picker-provenance-manifest"));
+      auto alias = entry(path, state);
       alias.set("target", source["alias_target"]);
       alias.set("card_count", Json::number(cards.size()));
       checks.push(alias);

@@ -1,0 +1,57 @@
+{
+  "decision": "Supported legacy joins verified. H1b enrichment is blocked by incomplete category coverage in the staged candidate.",
+  "miner_commit": "762029676d763fa2b786ab0512451d56cb53636a",
+  "candidate_sha256": "6f61746dd99d14505eae2ad5717f27d2cde4a72e27147fcee445ae6e61d56fe6",
+  "frozen_input_ledger_sha256": "1f0280484b74cf061f84059ec5d6960247af13286503ecdab5ad79f9bd545e0b",
+  "supported_legacy_ledger_sha256": "a1a4025c98cad4c9682db25e3a414248e2fd6cc9031d03b74297dd3c04f3c6e2",
+  "supported_legacy_summary_sha256": "fca3f427375c1736fe2585b724e3728c1b730188345deb5b8d87e4b4db8993a0",
+  "artifact_manifest_relative_to_corpus": "experiments/v5-supported-legacy-review-EqSsm00T/SHA256SUMS",
+  "artifact_manifest_sha256": "1aae7a50e690ee24e64255f31158f23589969d146a294b066fa9f402e900de93",
+  "clean_replay": {
+    "method": "Clean sibling checkout with build artifacts on the corpus volume. Replayed the pinned supported B15/B16/B19 inventory command from miner reconciliation.",
+    "ledger_and_summary_byte_identical": true,
+    "installed_picker_and_template_joins_preserved": true,
+    "sqlite_integrity_and_foreign_keys_passed": true
+  },
+  "coverage": {
+    "registry_revision": 3,
+    "registry_sha256": "eb1675412d0d760ef15dc7bb7a2df83caaab883a3d94676fd413202f0a65001f",
+    "before_receipt_sha256": "b8ae0e649a332d4dec822553edd0a69e165e61f954ed3505e54414764314085d",
+    "after_receipt_sha256": "2d6637dbfc755834c6d9fd57e59d24484adc6eff8247b9ce9d4c7dba4269f266",
+    "repeated_identically": true,
+    "metadata_only": {"before": 43, "after": 0},
+    "missing_roles": {"before": 11, "after": 0},
+    "exact_assets_accounted": {"before": 35, "after": 89},
+    "b15_bound_alias_occurrences": 32,
+    "b16_verified": {"revisions": 43, "payload_files": 82, "donor_references": 68},
+    "b19_verified": {"ordered_roles": 11, "distinct_headers": 7},
+    "pending_legacy_occurrences": 86,
+    "pending_occurrence_id_hits_in_candidate_compatibility_binding_and_class_views": 0,
+    "mutations_detected": ["B15 alias to a different existing target ordinal", "B16 source origin substitution", "B19 role moved to a different ordinal"],
+    "scope_limit": "All joins in the frozen supported scope were audited. Support for other historical archive layouts remains unverified."
+  },
+  "first_unmet_criterion": {
+    "id": "H1b.enrichment",
+    "requirement": "Synchronized category and coverage views for the whole qualified catalog under H1b and sections 4.5 and 4.12.1.",
+    "affected_artifact": "coverage.json",
+    "affected_artifact_sha256": "9b664f4300e919b6b5ae78271f45db4694bfc36118b73ca0dc3de6e7cfa6adc8",
+    "listed_distinct_row_capabilities": 22,
+    "qualified_distinct_row_capabilities": 28,
+    "missing_primary_family_capability_ids": ["archive_files", "archive_members", "named_lists", "named_sets", "object_keys", "parallel_layers"],
+    "category_comparison_sha256": "99e318380efaa0fc429ad55f96b834e8e5a094a6e36a6d6f87c565e2f1b5dda7",
+    "named_lists_witness": "One exact qualified x01 hit. The contract assigns files_storage. It is missing from the family coverage and x01 has zero facets in contracts.sqlite.",
+    "owner": "brick-miner for candidate projections, main for independent review",
+    "smallest_repair": "Regenerate family coverage from both compatibility and exact opt-in contracts, counting distinct canonical capability IDs once, and project category facets for the missing exact bindings from the same records. Seal a successor for independent projection parity, pending exclusion and protected rollback replay."
+  },
+  "same_candidate_evidence": {
+    "candidate_member_pins_verified": 1598,
+    "prior_dispatch_manifest_verified": true,
+    "private_rollback_receipt_sha256": "42856273c7b3e8b4b7ba8e87498fb3696d52b209068b8195ce72d96426cd05cb",
+    "protected_b63_receipt_sha256": "1ac9b3289872be079f68c17aba56178c23c7f290ac5c050ab362a2ba3d0dd974",
+    "protected_b63_outcomes": 7,
+    "h010_checks": 5,
+    "checksum_checks": 5,
+    "checksum_fault_scope": "The prior success fixture does not require preservation on write failure. Separate forced short-write controls observed partial checksum output.",
+    "production_activation": false
+  }
+}

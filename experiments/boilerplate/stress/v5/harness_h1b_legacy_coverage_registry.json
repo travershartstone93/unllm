@@ -3,7 +3,7 @@
   "tests": [
     {
       "id": "main.h1b_legacy_coverage",
-      "revision": 2,
+      "revision": 3,
       "owner": "unllm-upgrade",
       "runner": "main.h1b_legacy_coverage",
       "suite": "development",
@@ -16,11 +16,11 @@
         "run": "v5-queue-XXk1tahQ",
         "catalog_sha256": "6f61746dd99d14505eae2ad5717f27d2cde4a72e27147fcee445ae6e61d56fe6",
         "snapshot": {
-          "run": "v5-migration-XXSHCr0T"
+          "run": "v5-migration-XXCBRone"
         },
         "profile_sha256": "c03aef38d3a3d46215c4c8fbe1d7909561f1a261fdeebe4311997b0f0155f059",
-        "ledger_sha256": "1f0280484b74cf061f84059ec5d6960247af13286503ecdab5ad79f9bd545e0b",
-        "summary_sha256": "d8b7beaa969d89390c7008f434c6face6e69e3cd1526a10b72c52c540b9c5de8"
+        "ledger_sha256": "a1a4025c98cad4c9682db25e3a414248e2fd6cc9031d03b74297dd3c04f3c6e2",
+        "summary_sha256": "fca3f427375c1736fe2585b724e3728c1b730188345deb5b8d87e4b4db8993a0"
       },
       "oracle": {
         "id": "h1b_legacy_coverage/1",
