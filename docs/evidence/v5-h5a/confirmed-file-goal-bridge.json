@@ -1,0 +1,53 @@
+{
+  "decision": "local_opt_in_structured_file_goal_matched",
+  "base_revision": "02b70393442f781c15c7a008dff0f93e62015d34",
+  "artifact_manifest_relative_to_corpus": "experiments/v5-h5a-confirmed-file-bridge-AsyT1kx5/SHA256SUMS",
+  "artifact_manifest_sha256": "5efdbb37bb6a032efd34f0be04b88966161829d732e483bb0dc08c8310ba8bf7",
+  "receipt_sha256": "6ac8b86836d7d9fa787a943130b41778e8fab56962c8c7fe67d417a2f665007d",
+  "entry": "unllm --json --code cpp --spec FILE",
+  "mode": "structured_intake",
+  "goal_bytes_sha256": "8e65b5f5b6e676d6821989f5e24d01ffb205b302941fc06450b7d8629fa90a2a",
+  "both_forwarded_original_bytes": true,
+  "bridge": {
+    "opt_in": "UNLLM_FILE_GOAL_BRIDGE",
+    "worker_sha256": "e522ee227359c6032e181e95adc6d5bb0379737943ccb9aa06595349e8876c45",
+    "builder_sha256": "ec4495b39e4ca7555e58ead1c092963f6c6c4560b2a87d446a5d6c0ef1b7de45",
+    "scope": "One unambiguous direct qualified reader and destination. The destination has a detached qualification pin and matching runtime.",
+    "sequence": "Resolve the confirmed envelope against the explicit catalog pin, verify the endpoint evidence, reuse the existing typed build, and confirm the emitted plan matches those endpoints.",
+    "supplied_plan": false,
+    "goal_specific_switch": false,
+    "endpoint_evidence_read_before_build": true
+  },
+  "matched_arms": {
+    "gcc_version": "15.3.0",
+    "wall_ms_per_arm": 30000,
+    "file_cap_bytes": 1048576,
+    "model_calls": 0,
+    "live": {
+      "manifest_sha256": "1822836cbc91f88f4be6f49895747f59e5f65aab900d8fad09689b545b6038ff",
+      "status": "no_qualified_provider",
+      "cases_executed": 0
+    },
+    "staged": {
+      "manifest_sha256": "e36d8bf5ce6d2b68c75422bd1555db77f463e5be6264c4d69d07c16116223621",
+      "bindings": ["read_json_integer_array_input", "integer_sequence_count", "write_numbers"],
+      "program_sha256": "339cfba6a2e309506d5d84316e87a90c0299ee596f1a9533985eace7361652e6",
+      "program_matches_prior_typed_route": true,
+      "two_path_public_cases_passed": 13,
+      "two_path_public_cases_executed": 13,
+      "invalid_input_refusals": 8,
+      "usage_refusals": 0,
+      "score_receipt_sha256": "ccabd23fb55c6c94648374089bbf92d36768a3b72714e68fcde50c6340dda548"
+    }
+  },
+  "controls": {
+    "unconfirmed": "Confirmed typed file goal required",
+    "wrong_catalog_pin": "Digest mismatch for manifest.json",
+    "opt_out": "Unknown field: version",
+    "stream_checks_passed": 74,
+    "stream_build_file_cap_bytes": 8388608,
+    "staged_default_capture": "Expected a regular reviewed catalog package"
+  },
+  "replay": "bash <artifact-dir>/replay.sh <repo> <new-empty-work-dir>",
+  "production_changed": false
+}

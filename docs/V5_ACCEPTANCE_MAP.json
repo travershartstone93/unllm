@@ -643,6 +643,14 @@
       "sha256": "b541ae8844385e5ad87871cc7616c60acdb47f0f53010fefca76857e958c25c3"
     },
     {
+      "id": "h5a-confirmed-file-goal-bridge",
+      "kind": "development",
+      "path": "docs/evidence/v5-h5a/confirmed-file-goal-bridge.json",
+      "store": "repo",
+      "check": "Matched opt-in --spec intake, endpoint proof checks, public behavior suite and refusal controls",
+      "sha256": "4ec02f384088aca5fc96f094cf0c6b21e69f8a16f9aec1bcd9a9c0525570e5e0"
+    },
+    {
       "id": "planning",
       "kind": "development",
       "path": "docs/evidence/v5-h2/fixed-sequences.json",
@@ -1526,10 +1534,11 @@
             "h6-integer-array-native-english",
             "h5a-inline-sentence-routing",
             "h5a-creation-intent",
-            "h5a-file-representation"
+            "h5a-file-representation",
+            "h5a-confirmed-file-goal-bridge"
           ],
-          "assessment": "The repaired e36d8bf5 pair passed 13 public typed-entry cases and scored 0 of 1 on the evaluator's independent task. Native intake validates a decimal stream count and refuses the file-goal envelope at version. The stream binary passed zero valid two-path file cases. The private publisher and default runner refused local review status. Production remains on 1822836c.",
-          "next": "Keep the pair in local review. Review an explicit confirmed-file-goal dispatch to the existing typed resolver with qualified domain and destination checks."
+          "assessment": "The opt-in native --spec prototype passed 13 public structured file-goal cases on staged e36d8bf5. Live 1822836c resolved no qualified provider. The default stage guard still refused. English delivery and the evaluator's 0 of 1 independent transfer retain their separate results.",
+          "next": "Review the isolated structured dispatch and pinning boundary before considering integration or a new delivery comparison."
         },
         {
           "id": "H6.scale",
