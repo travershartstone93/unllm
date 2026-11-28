@@ -1,0 +1,45 @@
+{
+  "decision": "six_spans_verified_full_goal_ungrounded",
+  "base_revision": "a6407e89efd004c07c2356629f7ced2c6ed8135f",
+  "artifact_manifest_relative_to_corpus": "experiments/v5-h5a-inline-sentence-routing-hKaC0ug1/SHA256SUMS",
+  "artifact_manifest_sha256": "5d59c897aa4e3ca9b172f9bafbb27d7966796ac8ecd33c77c3ba5d7ebac8367a",
+  "receipt_sha256": "85b529068c03fcfe00c64c2d2dbde68153e46671da5f0e2fa73381666897588a",
+  "trial": {
+    "patch": "routing.patch",
+    "patch_sha256": "9ee25a511b984e0a247ddc4da3c1294e615db2041c218af46f748f82cfad3fd7",
+    "baseline_worker_sha256": "6e9d3f9d796b51dec63e912fdad394d1dfe4446c0ee35410f80ae85b25d8c0a6",
+    "patched_worker_sha256": "65092b05b2e5eb836efa14f0b299697e2f872aa15550fef5f0d6624b32fcae51",
+    "cli_sha256": "3d973a5d1d72912c6e286973881d92e13c1b7c69a1085a5a81b8c9406cf6cfe3",
+    "default_install_changed": false,
+    "wall_ms_per_arm": 30000,
+    "max_output_bytes_per_file": 1048576,
+    "model_calls": 0
+  },
+  "ballast_request": {
+    "original_sha256": "f4b941897a4a0d38e27b9a93751f25447b093fa348dfff61c92b83b5ed299012",
+    "input_bytes": 428,
+    "non_whitespace_bytes_covered": 422,
+    "spans": 6,
+    "locally_grounded_sentences": 0,
+    "sentences_at_reading_limit": 5,
+    "sentences_unsupported_after_enumeration": 1,
+    "multiline_control": "Five inter-sentence spaces replaced by newlines. Text, byte offsets and exact sentence results matched.",
+    "first_unresolved_sentence": 1,
+    "first_unresolved_stage": "requirement_grounding",
+    "first_unresolved_diagnostic": "No complete program contract among the first 128 grammatical readings. Observed reasons: Unsupported programming concept: _build_v_1",
+    "whole_goal_grounded": false,
+    "ballast_program_emitted": false,
+    "catalog_comparison_executed": false
+  },
+  "single_sentence_control": {
+    "request": "Make a standard calculator app.",
+    "same_specification_and_source": true,
+    "source_sha256": "d6080d2ae64b3a30cf85f223eccc61c1524221ac97e5be99b50044b2462b5c4e",
+    "both_compile_outcomes": "Clang linker stopped at the 1 MiB file-size limit"
+  },
+  "replay": {
+    "build": "bash <artifact-dir>/build-trial.sh <repo> <build-dir>",
+    "run": "bash <artifact-dir>/run-trial.sh <empty-work-dir> <build-dir>",
+    "check": "bash <artifact-dir>/check-trial.sh <work-dir>"
+  }
+}

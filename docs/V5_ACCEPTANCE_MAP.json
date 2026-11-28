@@ -619,6 +619,14 @@
       "sha256": "d390e325402c8f9abc2bc20fbad936e85627f38ca9acec3af7fd80d19f311e6b"
     },
     {
+      "id": "h5a-inline-sentence-routing",
+      "kind": "development",
+      "path": "docs/evidence/v5-h5a/inline-sentence-routing.json",
+      "store": "repo",
+      "check": "Isolated ICU routing trial with exact sentence spans, a multiline control and matched single-sentence behavior",
+      "sha256": "47c9f47875ad77606f97f584b386b5e80fbdfcf59aa8bdcef54058c00aa69227"
+    },
+    {
       "id": "planning",
       "kind": "development",
       "path": "docs/evidence/v5-h2/fixed-sequences.json",
@@ -1499,10 +1507,11 @@
             "h6-integer-array-rebuild-equivalence",
             "h6-integer-array-final-local-review",
             "h6-integer-array-public-english",
-            "h6-integer-array-native-english"
+            "h6-integer-array-native-english",
+            "h5a-inline-sentence-routing"
           ],
-          "assessment": "The repaired e36d8bf5 pair passed 13 public typed-entry cases and scored 0 of 1 on the evaluator's independent task. The integrated English runner required OpenCode. The native symbolic CLI stopped at the ACE word limit before catalog access, with zero model calls and zero behavior checks. The private publisher and default runner refused local review status. Production remains on 1822836c.",
-          "next": "Keep the pair in local review. Assess whether the native CLI can admit the unchanged English under the zero-model limit before repeating the catalog comparison."
+          "assessment": "The repaired e36d8bf5 pair passed 13 public typed-entry cases and scored 0 of 1 on the evaluator's independent task. The integrated English runner required OpenCode. An isolated native worker routed all six sentences to paragraph intake and stopped on unsupported requirement grounding before catalog access. The private publisher and default runner refused local review status. Production remains on 1822836c.",
+          "next": "Keep the pair in local review. Review the native requirement-grounding blocker before repeating the catalog comparison."
         },
         {
           "id": "H6.scale",
