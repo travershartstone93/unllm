@@ -116,7 +116,11 @@ Runner parse_runner(const Json &entry) {
   }
   if (name == "main.h1b_legacy_coverage") {
     expect_oracle("h1b_legacy_coverage/1");
-    fields_only(inputs, {"run", "catalog_sha256", "snapshot", "profile_sha256", "ledger_sha256", "summary_sha256"});
+    fields_only(inputs, {"run", "catalog_sha256", "snapshot", "profile_sha256", "ledger_sha256", "summary_sha256",
+                         "exact_reviewed_stage"});
+    if (inputs.contains("exact_reviewed_stage"))
+      check(inputs["exact_reviewed_stage"].is_boolean() && inputs["exact_reviewed_stage"].flag(),
+            "Expected an enabled reviewed-stage join");
     (void)category_stage({}, inputs);
     fields_only(inputs["snapshot"], {"run"});
     (void)miner_run({}, inputs["snapshot"], "v5-migration-");
@@ -445,9 +449,11 @@ Args prepare(const Test &test, const fs::path &bin, const fs::path &work,
   case Runner::h1b_legacy_coverage: {
     const auto stage = category_stage(capture, pins);
     const auto snapshot = miner_run(capture, pins["snapshot"], "v5-migration-") / "snapshot";
-    return {bin / "v5-h1b-legacy-coverage", capture / "unllm", fixtures / "h1b_legacy_sources.json",
-            pin(pins, "profile_sha256"), stage / "manifest.json", pin(pins, "catalog_sha256"),
-            snapshot / "ledger.sqlite", pin(pins, "ledger_sha256"), snapshot / "summary.json", pin(pins, "summary_sha256")};
+    Args command{bin / "v5-h1b-legacy-coverage", capture / "unllm", fixtures / "h1b_legacy_sources.json",
+                 pin(pins, "profile_sha256"), stage / "manifest.json", pin(pins, "catalog_sha256"),
+                 snapshot / "ledger.sqlite", pin(pins, "ledger_sha256"), snapshot / "summary.json", pin(pins, "summary_sha256")};
+    if (pins["exact_reviewed_stage"].flag()) command.push_back("--reviewed-stage");
+    return command;
   }
   case Runner::h1b_category: {
     const auto stage = category_stage(capture, pins);
@@ -906,6 +912,34 @@ Json verify(const Test &test, const fs::path &work, const Json &inputs,
     check(states.size() == result["states"].size(), "Unexpected legacy coverage totals");
     for (const auto &[state, count] : states)
       check(result["states"][state].integer() == count, "Incorrect legacy coverage total");
+    const auto reviewed = result["reviewed_stage"];
+    if (pins["exact_reviewed_stage"].flag()) {
+      check(reviewed["schema"].text() == "unllm.h1b-reviewed-stage-join/1" &&
+            reviewed["entries"].is_array() && reviewed["entries"].size() > 0 &&
+            reviewed["unexpected_links"].is_array() && reviewed["matches"].is_boolean(),
+            "Incomplete reviewed-stage join receipt");
+      std::set<Args> identities;
+      std::map<std::string, size_t> joined;
+      for (const auto &row : reviewed["entries"].items()) {
+        check(identities.insert({required_text(row, "kind"), required_text(row, "id")}).second &&
+              row["occurrences"].is_integer(), "Invalid reviewed-stage identity");
+        const auto state = required_text(row, "state");
+        if (state == "linked")
+          check(row["occurrences"].integer() == 1 &&
+                pin(row, "expected_contract_sha256") == pin(row, "ledger_contract_sha256") &&
+                required_text(row, "source_view") == required_text(row, "ledger_source_view"),
+                "Scope differs on a linked occurrence");
+        ++joined[state];
+      }
+      check(reviewed["states"].size() == joined.size(), "Unexpected reviewed-stage counts");
+      for (const auto &[state, count] : joined)
+        check(reviewed["states"][state].integer() == static_cast<int64_t>(count), "Incorrect reviewed-stage count");
+      const bool matched = joined["linked"] == identities.size() && reviewed["unexpected_links"].size() == 0;
+      check(reviewed["matches"].flag() == matched && (process.exit_code == 0) == matched,
+            "Incorrect reviewed-stage join verdict");
+    } else {
+      check(reviewed.null(), "Unexpected reviewed-stage join");
+    }
     observed = result;
   } else if (test.runner == Runner::h1b_category) {
     const auto comparisons = result["comparisons"];
@@ -1192,6 +1226,7 @@ Json run_test(const Test &test, const fs::path &bin, const fs::path &work,
         verify_file(inputs, field, file, pins);
         mounts.push_back(file);
       }
+      if (pins["exact_reviewed_stage"].flag()) mounts.push_back(stage);
       const auto corpus = capture / "unllm";
       std::set<fs::path> legacy_sources{corpus / "boilerplate-sources"};
       for (const auto &row : Json::parse(read_file(profile))["sources"].items()) {
@@ -1315,6 +1350,12 @@ Json run_test(const Test &test, const fs::path &bin, const fs::path &work,
       result.set("observations", verify(test, work, inputs, process, artifacts));
       status = "verification_failure";
       failure = "catalog_category_mismatch";
+    } else if (test.runner == Runner::h1b_legacy_coverage && test.spec["inputs"]["exact_reviewed_stage"].flag() &&
+               process.exit_code == 3) {
+      failure = "invalid_runner_receipt";
+      result.set("observations", verify(test, work, inputs, process, artifacts));
+      status = "verification_failure";
+      failure = "catalog_migration_ledger_mismatch";
     } else if (process.exit_code == 0) {
       failure = "invalid_runner_receipt";
       result.set("observations", verify(test, work, inputs, process, artifacts));

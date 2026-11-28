@@ -1,3 +1,4 @@
+#include "package_record.h"
 #include "pinned_database.h"
 #include "transfer_support.h"
 #include <algorithm>
@@ -33,7 +34,7 @@ Rows query(sqlite3 *db, const char *sql, const Args &values = {}) {
     Args row;
     for (int i = 0; i < sqlite3_column_count(q.get()); ++i) {
       const auto *bytes = sqlite3_column_text(q.get(), i);
-      row.emplace_back(bytes ? reinterpret_cast<const char *>(bytes) : "");
+      row.emplace_back(bytes ? reinterpret_cast<const char *>(bytes) : "", sqlite3_column_bytes(q.get(), i));
     }
     result.push_back(std::move(row));
   }
@@ -422,10 +423,220 @@ Json emitter_library(sqlite3 *db, const fs::path &root) {
   return result;
 }
 
+struct StageInput {
+  fs::path root;
+  Json pins;
+
+  Json json(const std::string &name) const { return pinned_json(member(root, name), required_text(pins, name)); }
+};
+
+struct Admission {
+  std::string kind, id, input, view, ordinal, raw_hash, header_hash, contract_hash, schema;
+  Json qualification, claims;
+};
+
+Admission admission(const StageInput &stage, const char *kind, const char *name, const char *view,
+                    const Json &raw, size_t ordinal, const Json &contract, const std::string &hash) {
+  const auto source = contract["source"];
+  const auto header = "bundle/" + required_text(source, "header");
+  const auto implementation = required_text(source, "implementation_sha256");
+  const auto file = member(stage.root, header);
+  check(file.filename() == required_text(raw, "header") && required_text(stage.pins, header) == implementation &&
+        pin(file) == implementation, "Admitted implementation differs from its pinned source");
+  auto claims = Json::object();
+  for (const auto &[name, claim] : contract["claims"].members()) claims.set(name, claim["status"]);
+  const auto qualification = contract["qualification"];
+  const bool is_class = std::string_view(kind) == "class";
+  check(qualification["level"].text() == (is_class ? "ordinary-header-tested" : "ordinary-emission-tested"),
+        "Unexpected admitted qualification level");
+  return {kind, required_text(raw, is_class ? "brick" : "id"), name, view, std::to_string(ordinal), digest(raw),
+          implementation, hash, required_text(contract, "schema"), qualification, claims};
+}
+
+std::vector<Admission> stage_admissions(const StageInput &stage, const Json &interfaces, const std::string &package_pin) {
+  std::vector<Admission> expected;
+  constexpr auto rows_name = "bundle/providers/contracts.json";
+  const auto rows = stage.json(rows_name)["providers"];
+  check(rows.is_array(), "Invalid staged raw binding document");
+  const auto add_row = [&](const char *view, const Json &contract, const Json &key, const std::string &hash) {
+    const auto iface = contract["interface"];
+    std::vector<Admission> matches;
+    for (size_t ordinal = 0; ordinal < rows.size(); ++ordinal) {
+      const auto raw = rows.at(ordinal);
+      if (raw["brick"].text() != contract["provider_id"].text() ||
+          raw["from"].text() != iface["structural_input"].text() ||
+          raw["to"].text() != iface["structural_output"].text()) continue;
+      const auto id = required_text(raw, "id");
+      if (key.null() ? raw["effect"].text() != contract["capability_id"].text() : id != key["binding_id"].text()) continue;
+      check(raw["call"].text() == iface["callable"].text(), "Staged callable differs from raw binding");
+      matches.push_back(admission(stage, "binding", rows_name, view, raw, ordinal, contract, hash));
+    }
+    check(matches.size() == 1, "Expected one raw binding for admitted contract: " + hash);
+    expected.push_back(std::move(matches.front()));
+  };
+  const auto contracts = stage.json("contracts.json");
+  check(contracts.is_array(), "Invalid staged contract document");
+  for (const auto &contract : contracts.items()) add_row("compatibility", contract, Json{}, record_hash(contract));
+
+  const auto exact = interfaces["qualified_bindings"];
+  if (!exact.null()) {
+    check(exact["version"].text() == "unllm.qualified-row-bindings/1", "Unknown exact binding interface");
+    const auto records_path = required_text(exact, "records");
+    const auto records = stage.json(records_path);
+    check(records["schema"].text() == exact["version"].text() && records["records"].is_array(),
+          "Invalid exact binding document");
+    for (const auto &record : records["records"].items()) {
+      const auto name = required_text(record, "contract");
+      const auto contract = stage.json(name), binding = record["binding"], key = binding["key"];
+      check(digest(key) == required_text(binding, "logical_id") &&
+            key["component_id"].text() == contract["provider_id"].text() &&
+            key["from"].text() == contract["interface"]["structural_input"].text() &&
+            key["to"].text() == contract["interface"]["structural_output"].text(),
+            "Exact binding key differs from its contract");
+      add_row("opt-in", contract, key, required_text(stage.pins, name));
+      check(expected.back().contract_hash == binding["contract_sha256"].text() &&
+            expected.back().raw_hash == binding["binding_sha256"].text() &&
+            expected.back().header_hash == binding["header_sha256"].text(), "Exact binding pins disagree");
+      const auto original_manifest = required_text(record, "manifest"), registry = required_text(record, "source_registry");
+      const auto registry_pin = required_text(contract["source"], "source_registry_sha256");
+      check(required_text(stage.pins, original_manifest) == required_text(record, "manifest_sha256") &&
+            required_text(stage.pins, registry) == registry_pin &&
+            pin(member(stage.root, original_manifest)) == required_text(record, "manifest_sha256") &&
+            pin(member(stage.root, registry)) == registry_pin, "Exact binding provenance differs from its source pins");
+      auto provenance = record.clone();
+      provenance.set("schema", Json::string("unllm.migration-opt-in-provenance/1"));
+      provenance.set("view", Json::string("opt-in"));
+      provenance.set("package_sha256", Json::string(package_pin));
+      provenance.set("records", Json::string(records_path));
+      provenance.set("records_sha256", stage.pins[records_path]);
+      provenance.set("source_registry_sha256", Json::string(registry_pin));
+      expected.back().qualification = contract["qualification"].clone();
+      expected.back().qualification.set("provenance", provenance);
+    }
+  }
+
+  const auto library = interfaces["library_class"];
+  if (!library.null()) {
+    check(library["version"].text() == "unllm.library-class/1", "Unknown class interface");
+    constexpr auto classes_name = "bundle/providers/library.json";
+    const auto raw_classes = stage.json(classes_name)["classes"];
+    const auto classes = stage.json(required_text(library, "contracts"));
+    check(classes.is_array() && raw_classes.is_array(), "Invalid staged class document");
+    for (const auto &contract : classes.items()) {
+      const auto iface = contract["interface"];
+      const auto previous = expected.size();
+      for (size_t ordinal = 0; ordinal < raw_classes.size(); ++ordinal) {
+        const auto raw = raw_classes.at(ordinal);
+        if (raw["brick"].text() != contract["provider_id"].text()) continue;
+        check(raw["type"].text() == iface["type"].text() && raw["header"].text() == iface["header"].text(),
+              "Typed class differs from the staged raw descriptor");
+        expected.push_back(admission(stage, "class", classes_name, "library-class", raw, ordinal,
+                                     contract, record_hash(contract)));
+      }
+      check(expected.size() == previous + 1, "Expected one raw descriptor for admitted class");
+    }
+  }
+  return expected;
+}
+
+Json reviewed_stage_join(sqlite3 *db, const fs::path &root, const Json &manifest, const std::string &pin) {
+  const StageInput stage{root, manifest["files"]};
+  const auto expected = stage_admissions(stage, manifest["interfaces"], pin);
+  const auto occurrences = query(db, R"SQL(
+    SELECT i.kind,i.id,i.path,i.ordinal,i.revision,r.row_sha256,r.legacy_row,i.header_sha256,
+           i.contract_hash,i.new_contract_version,i.disposition,i.reason,i.qualification,i.claim_status,
+           i.activated,i.legacy_document_sha256
+    FROM inventory i JOIN revision r ON r.key=i.revision
+    WHERE i.role='reviewed stage input' AND i.kind IN('binding','class')
+    ORDER BY i.kind,i.id,i.path,i.ordinal
+  )SQL");
+  using Key = std::pair<std::string, std::string>;
+  std::map<Key, Rows> by_identity;
+  for (const auto &row : occurrences) by_identity[{row[0], row[1]}].push_back(row);
+  std::map<std::string, std::string> views;
+  for (const auto &item : expected)
+    check(views.emplace(item.contract_hash, item.view).second, "Admitted contract resolves to multiple source views");
+
+  auto entries = Json::array(), unexpected = Json::array();
+  std::map<std::string, int> counts;
+  std::set<Key> visited;
+  for (const auto &item : expected) {
+    const Key key{item.kind, item.id};
+    check(visited.insert(key).second, "Duplicate admitted identity: " + item.id);
+    const auto &rows = by_identity[key];
+    std::string state;
+    auto detail = Json::object();
+    detail.set("kind", Json::string(item.kind));
+    detail.set("id", Json::string(item.id));
+    detail.set("source_view", Json::string(item.view));
+    detail.set("expected_contract_sha256", Json::string(item.contract_hash));
+    detail.set("binding_sha256", Json::string(item.raw_hash));
+    detail.set("header_sha256", Json::string(item.header_hash));
+    detail.set("occurrences", Json::number(rows.size()));
+    if (rows.empty()) state = "missing_occurrence";
+    else if (rows.size() != 1) state = "duplicate_occurrence";
+    else {
+      const auto &row = rows.front();
+      const auto &actual = row[8];
+      const auto actual_view = views.find(actual);
+      auto revision = Json::array();
+      for (const auto *value : {&item.kind, &row[5], &item.header_hash}) revision.push(Json::string(*value));
+      detail.set("ledger_revision", Json::string(row[4]));
+      detail.set("ledger_contract_sha256", Json::string(actual));
+      detail.set("ledger_source_view", actual_view == views.end() ? Json{} : Json::string(actual_view->second));
+      detail.set("ledger_disposition", Json::string(row[10]));
+      if (row[2] != (root / item.input).string() || row[3] != item.ordinal ||
+          sha256(row[6]) != row[5] || digest(Json::parse(row[6])) != item.raw_hash ||
+          row[7] != item.header_hash || row[4] != record_hash(revision) ||
+          row[15] != required_text(stage.pins, item.input))
+        state = "binding_or_header_mismatch";
+      else if (actual.empty()) state = "missing_contract_link";
+      else if (actual != item.contract_hash) state = "wrong_contract_link";
+      else if (row[9] != item.schema || row[10] != "qualified in isolated stage" || row[11].empty() ||
+               row[12].empty() || canonical(Json::parse(row[12])) != canonical(item.qualification) ||
+               row[13].empty() || canonical(Json::parse(row[13])) != canonical(item.claims) || row[14] != "0")
+        state = "scoped_disposition_mismatch";
+      else state = "linked";
+    }
+    detail.set("state", Json::string(state));
+    ++counts[state];
+    entries.push(detail);
+  }
+  for (const auto &row : occurrences) {
+    if (visited.contains({row[0], row[1]}) || row[8].empty()) continue;
+    auto detail = entry(row[1], "unadmitted_contract_link");
+    detail.set("kind", Json::string(row[0]));
+    detail.set("ledger_revision", Json::string(row[4]));
+    detail.set("ledger_contract_sha256", Json::string(row[8]));
+    unexpected.push(detail);
+  }
+  for (const auto &row : query(db, "SELECT kind,id,revision,contract_hash,role FROM inventory "
+                                  "WHERE contract_hash<>'' AND role<>'reviewed stage input' ORDER BY role,kind,id,revision")) {
+    const auto scope = views.find(row[3]);
+    if (scope == views.end() || scope->second != "opt-in") continue;
+    auto detail = entry(row[1], "opt_in_link_outside_reviewed_stage");
+    detail.set("kind", Json::string(row[0]));
+    detail.set("ledger_revision", Json::string(row[2]));
+    detail.set("ledger_contract_sha256", Json::string(row[3]));
+    detail.set("ledger_role", Json::string(row[4]));
+    unexpected.push(detail);
+  }
+  auto totals = Json::object();
+  for (const auto &[state, count] : counts) totals.set(state, Json::number(count));
+  auto result = Json::object();
+  result.set("schema", Json::string("unllm.h1b-reviewed-stage-join/1"));
+  result.set("entries", entries);
+  result.set("states", totals);
+  result.set("unexpected_links", unexpected);
+  result.set("matches", Json::boolean(static_cast<size_t>(counts["linked"]) == expected.size() && unexpected.size() == 0));
+  return result;
+}
+
 } // namespace
 
 int main(int argc, char **argv) try {
-  check(argc == 10, "Usage: v5-h1b-legacy-coverage CORPUS PROFILE PROFILE_PIN CANDIDATE_MANIFEST CANDIDATE_PIN LEDGER LEDGER_PIN SUMMARY SUMMARY_PIN");
+  const bool exact = argc == 11 && std::string_view(argv[10]) == "--reviewed-stage";
+  check(argc == 10 || exact, "Usage: v5-h1b-legacy-coverage CORPUS PROFILE PROFILE_PIN CANDIDATE_MANIFEST CANDIDATE_PIN LEDGER LEDGER_PIN SUMMARY SUMMARY_PIN [--reviewed-stage]");
   const fs::path corpus = argv[1], ledger = argv[6], summary_path = argv[8];
   check(pin(argv[2]) == argv[3] && pin(argv[4]) == argv[5] && pin(summary_path) == argv[9],
         "Legacy coverage input pin mismatch");
@@ -496,9 +707,17 @@ int main(int argc, char **argv) try {
   out.set("packages", packages);
   out.set("states", states);
   out.set("scope_limitations", profile["scope_limitations"]);
+  auto passed = true;
+  if (exact) {
+    const auto root = fs::path(argv[4]).parent_path();
+    check(fs::canonical(root) == root && summary["package"].text() == root.string(), "Ledger does not name the reviewed stage");
+    const auto join = reviewed_stage_join(db.get(), root, read_json(argv[4]), argv[5]);
+    out.set("reviewed_stage", join);
+    passed = join["matches"].flag();
+  }
   check(fs::create_directory("trial"), "Legacy coverage output exists");
   save("trial/receipt.json", canonical(out) + "\n");
-  return 0;
+  return passed ? 0 : 3;
 } catch (const std::exception &error) {
   std::cerr << error.what() << '\n';
   return 2;

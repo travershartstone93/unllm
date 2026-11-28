@@ -507,6 +507,14 @@
       "sha256": "2c759c88d6cd6fc94e280c22b3ea41ce9e5ab2ea23da9f4f8faa86ac666fa588"
     },
     {
+      "id": "t8-h1b-exact-ledger-join",
+      "kind": "development",
+      "path": "docs/evidence/v5-harness/t8-h1b-exact-ledger-join.json",
+      "store": "repo",
+      "check": "Exact reviewed-stage ledger provenance for admitted rows and classes with a count-preserving wrong-link control",
+      "sha256": "344af8b82e3240979d9106641799586c4d59f158e776f25c950bd9b1dae1df66"
+    },
+    {
       "id": "planning",
       "kind": "development",
       "path": "docs/evidence/v5-h2/fixed-sequences.json",
@@ -919,7 +927,7 @@
         },
         {
           "id": "H1b.full_inventory",
-          "state": "failed",
+          "state": "pending_review",
           "requirement": "Account for and process all retained implementation revisions under the §4.5 enrichment policy, including supported legacy and archived inventory.",
           "evidence": [
             "t8-h1b-exit-review",
@@ -929,10 +937,11 @@
             "t8-h1b-supported-legacy-replay",
             "t8-h1b-category-readback",
             "t8-h1b-category-discovery",
-            "t8-h1b-class-exit-review"
+            "t8-h1b-class-exit-review",
+            "t8-h1b-exact-ledger-join"
           ],
-          "assessment": "All nine supported legacy locations for 1822836c reproduce the repaired asset and provenance joins. The candidate-bound ledger links 22 compatibility contracts and leaves all nine admitted opt-in occurrences pending without their contract digests. Loader support for other historical formats remains unverified.",
-          "next": "Brick-miner should join the validated exact binding view into the ledger while preserving legacy scope and opt-in distinction. Main can repeat the exact join and supported-inventory audit."
+          "assessment": "All nine supported legacy locations for 1822836c reproduce their asset and provenance joins. Two repaired ledger exports link 22 compatibility contracts, nine scoped opt-in contracts and one class to their exact reviewed-stage revisions. A count-preserving wrong link fails the harness. Loader support for other historical formats remains unverified.",
+          "next": "Keep the known supported scope pinned for exit review and resolve any additional supported historical locations by loader evidence."
         },
         {
           "id": "H1b.enrichment",
@@ -985,10 +994,11 @@
             "t8-h1b-category-readback",
             "t8-h1b-category-discovery",
             "t8-h1b-category-equivalence",
-            "t8-h1b-class-exit-review"
+            "t8-h1b-class-exit-review",
+            "t8-h1b-exact-ledger-join"
           ],
           "assessment": "1822836c matches all 115 row memberships, four typed u84 memberships and five class alias matches in live Tantivy, SQLite and Soufflé, with no hits from 77 excluded active bindings. Both rebuilds pass the strict segment-ID comparison. All 32 admitted contracts carry versioned fingerprint and claim assessments. Shared prepublication mining integration is verified on one reviewed API.",
-          "next": "Reconcile the migration ledger and exercise the ordinary acquisition route beyond the single reviewed API before bulk expansion."
+          "next": "Exercise the shared enrichment gate on another eligible approved source through ordinary intake and check refusal of incomplete qualification."
         },
         {
           "id": "H1b.activation",
@@ -1010,9 +1020,10 @@
             "t8-h1b-category-readback",
             "t8-h1b-category-discovery",
             "t8-h1b-category-equivalence",
-            "t8-h1b-class-exit-review"
+            "t8-h1b-class-exit-review",
+            "t8-h1b-exact-ledger-join"
           ],
-          "assessment": "Exact successor 1822836c preserved H010 and the in-flight checksum through private rollback. All seven B63 outcomes matched the legacy baseline. The migration ledger correction and H1b exit review are pending.",
+          "assessment": "Exact successor 1822836c preserved H010 and the in-flight checksum through private rollback. All seven B63 outcomes matched the legacy baseline. The exact ledger join now passes. H1b remains open for the ordinary mining integration requirement and reviewed activation.",
           "next": "Seal and independently review a synchronized successor before requesting approval for an exact eligible production generation."
         }
       ]

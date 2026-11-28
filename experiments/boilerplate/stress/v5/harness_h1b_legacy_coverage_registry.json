@@ -3,7 +3,7 @@
   "tests": [
     {
       "id": "main.h1b_legacy_coverage",
-      "revision": 4,
+      "revision": 5,
       "owner": "unllm-upgrade",
       "runner": "main.h1b_legacy_coverage",
       "suite": "development",
@@ -16,11 +16,12 @@
         "run": "v5-qualified-category-stage-XXA2RjPW",
         "catalog_sha256": "1822836cbc91f88f4be6f49895747f59e5f65aab900d8fad09689b545b6038ff",
         "snapshot": {
-          "run": "v5-migration-XXM4W9yw"
+          "run": "v5-migration-XXNIWkCy"
         },
         "profile_sha256": "c03aef38d3a3d46215c4c8fbe1d7909561f1a261fdeebe4311997b0f0155f059",
-        "ledger_sha256": "ca94550c26d46ec1718e33696d231b8a0104a1cfd92b2b0f8e7e03c15cf0eeb9",
-        "summary_sha256": "5953caa56c477f34c778f8773f20673328694aabd0ddee29b6e40f4aea4f256f"
+        "ledger_sha256": "f2eea6e36ba7408627bb334c9bd606246e114bac3fec1c5c9e54dee4734a476e",
+        "summary_sha256": "6475469a5c51cb4e9d1382c017b651dfc9ff0bc4e8111180781d70d3e4ad4e9d",
+        "exact_reviewed_stage": true
       },
       "oracle": {
         "id": "h1b_legacy_coverage/1",

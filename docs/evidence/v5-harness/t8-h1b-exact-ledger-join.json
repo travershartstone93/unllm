@@ -1,0 +1,52 @@
+{
+  "recommendation": "Keep H1b open for ordinary mining integration beyond the one reviewed API. Keep the exact staged candidate isolated.",
+  "candidate_sha256": "1822836cbc91f88f4be6f49895747f59e5f65aab900d8fad09689b545b6038ff",
+  "miner_commit": "f47353e0d6b6bec9ba154378898b953b31ca50b4",
+  "artifact_manifest_relative_to_corpus": "experiments/v5-h1b-exact-ledger-leWqluMU/SHA256SUMS",
+  "artifact_manifest_sha256": "9bb49c7f64c6c4519029406bdf68cbb961c8fff69fbf5ec12d1777d4cb1bcb98",
+  "checker_sha256": "4211a943de203410941def3a776d9f4b187a96729b72fc48c248ef875072f718",
+  "harness_sha256": "3b944d26fcc158cd4cfb5b719f1ae38699405dc8c70412e596a5fb2dd72e964f",
+  "registry_revision": 5,
+  "registry_sha256": "d3c09b9f920382b87b17cee83a5e5685afcb37f1678354b5b54d6a3eceab7cec",
+  "inventory_and_enrichment": {
+    "supported_locations": 9,
+    "frozen_ledger_sha256": "ca94550c26d46ec1718e33696d231b8a0104a1cfd92b2b0f8e7e03c15cf0eeb9",
+    "frozen_receipt_sha256": "399364b306a3ab73783a702f194324c3f1233661d7721f23bdf354951fa02aa4",
+    "frozen_stage_compatibility_links": 22,
+    "frozen_stage_class_links": 1,
+    "frozen_stage_opt_in_missing": 9,
+    "repaired_snapshot": "brick-miner/v5-migration-XXNIWkCy/snapshot",
+    "repaired_ledger_sha256": "f2eea6e36ba7408627bb334c9bd606246e114bac3fec1c5c9e54dee4734a476e",
+    "repaired_summary_sha256": "6475469a5c51cb4e9d1382c017b651dfc9ff0bc4e8111180781d70d3e4ad4e9d",
+    "repaired_receipt_sha256": "0e8a160af3b7da036a1c203cd283c274f9d84d19769e227231c6ffc01de22407",
+    "second_export_receipt_sha256": "5d48c1272e17f094e398b4fb201ee1af4397684d5a4daf2cbbd0870bf63d1cd6",
+    "repaired_stage_compatibility_links": 22,
+    "repaired_stage_opt_in_links": 9,
+    "repaired_stage_class_links": 1,
+    "total_occurrences_in_each_ledger": 68210,
+    "updated_reviewed_stage_occurrences": 9,
+    "changes_outside_reviewed_stage": 0,
+    "admitted_versioned_assessments_retained": 32,
+    "historical_scope": "Previously verified supported locations reproduce. Other historical loader formats remain outside the verified scope."
+  },
+  "wrong_link_control": {
+    "receipt_sha256": "68b53e9870ea353298258c75992884af293fce552c8478aa6f71b121cedf9bc9",
+    "method": "Swap the contract links for the same-component ZIP and TAR archive-files bindings in an isolated copy. Repin the ledger and summary.",
+    "nonempty_links_in_both_arms": 32,
+    "wrong_contract_links": ["archive_files", "archive_files_zip"],
+    "harness_verdict": "catalog_migration_ledger_mismatch"
+  },
+  "unchanged_package_evidence": {
+    "source": "docs/evidence/v5-harness/t8-h1b-class-exit-review.json",
+    "source_sha256": "2c759c88d6cd6fc94e280c22b3ea41ce9e5ab2ea23da9f4f8faa86ac666fa588",
+    "live_row_and_class_categories": true,
+    "clean_incremental_strict_equivalence": true,
+    "protected_delivery_and_private_rollback": true,
+    "production_activation": false
+  },
+  "remaining_h1b_work": {
+    "clause": "Apply the same prepublication enrichment to the ordinary new-brick mining pipeline before bulk expansion.",
+    "verified_scope": "One reviewed reverse_record_bytes API on the standard pilot queue, staged manifest 60b4e6dd88b584edc6f608a494f484c9dce78f06482037efc0983a63ab4232b8.",
+    "next": "Brick-miner should exercise the shared gate on a second eligible approved source through ordinary intake, with an independently checked refusal for incomplete qualification. Main owns readback and reevaluation of the promotion gate."
+  }
+}
