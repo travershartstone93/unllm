@@ -715,6 +715,14 @@
       "sha256": "7da9a513015add240d26375cd84e557c024a7143976160fb958d9777f814b846"
     },
     {
+      "id": "h5b-lf-mode-comparison",
+      "kind": "development",
+      "path": "docs/evidence/v5-h5b/lf-mode-comparison.json",
+      "store": "repo",
+      "check": "Matched native, Guided and Expert file intake with separate archived scorer control",
+      "sha256": "174d457143a5d7effec7d874112a47f60fabdcc96041e62baed6a7b158fc1c58"
+    },
+    {
       "id": "planning",
       "kind": "development",
       "path": "docs/evidence/v5-h2/fixed-sequences.json",
@@ -1517,10 +1525,11 @@
             "h5b-guided-text-review",
             "h5b-guided-file-questions",
             "h5b-guided-domain-delivery",
-            "h5b-qt-source-review-delivery"
+            "h5b-qt-source-review-delivery",
+            "h5b-lf-mode-comparison"
           ],
-          "assessment": "Isolated Expert and Guided delivered the same public task. The single-session Guided widget passed all 13 cases twice and blocked export on unresolved and reopened source clauses. The browser matched both additive stages.",
-          "next": "Review the Guided widget handoff. Run S3–S5 across distinct tasks and record retained intent, burden, accessibility and clean/incremental parity."
+          "assessment": "Isolated Expert and Guided delivered the public integer-array count task. The single-session Guided widget passed all 13 cases twice and blocked export on unresolved and reopened source clauses. The browser matched both additive stages. On the second public task, native reached its enumeration limit, Guided left LF framing and separator exclusion open, and Expert lacked an exact qualified reader. The three modes emitted no executable. The separate archived scorer control passed all ten cases.",
+          "next": "Review the exact read_lines qualification join and representation of LF framing and newline exclusion before broader S3–S5 comparisons. Keep native enumeration, authoring burden, accessibility and clean/incremental parity visible."
         }
       ]
     },

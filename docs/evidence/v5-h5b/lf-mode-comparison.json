@@ -1,0 +1,71 @@
+{
+  "decision": "matched_development_comparison_blocked_at_three_distinct_gates",
+  "request": "Read an LF-delimited text file. Write one JSON array giving the length in bytes of each line in input order. Exclude the newline from each length.",
+  "product_revision": "1008009cc79226a9765548ed5bd625577a992f4c",
+  "catalog_sha256": "e36d8bf5ce6d2b68c75422bd1555db77f463e5be6264c4d69d07c16116223621",
+  "builder_sha256": "055b2d8b646fdde74219432a758a171fbf6a699e3fb4be41633cadbd903646ab",
+  "input_manifest_sha256": "47466f4f854b027b5a78585e6299a371399aa939cdc34301b3bf3d89ad8d8235",
+  "artifact_manifest_relative_to_corpus": "experiments/v5-h5b-lf-comparison-XrSm21Jm/SHA256SUMS",
+  "artifact_manifest_sha256": "077238036a76d3008ae415204f7b68a222ab4728b9349ec4524e0d353ce84b9f",
+  "scorecard_relative_to_corpus": "experiments/v5-h5b-lf-comparison-XrSm21Jm/matched/scorecard.json",
+  "scorecard_sha256": "975051bebbd23c5ea546fa41afb2803ee5740a8910c597d9eb5b3c438b40acec",
+  "matched_budget": {
+    "intake_wall_seconds": 30,
+    "case_wall_seconds": 5,
+    "default_file_limit_bytes": 1048576,
+    "short_write_file_limit_bytes": 8,
+    "emission_compiler": "g++-15",
+    "offline": true,
+    "runtime_model_calls": 0
+  },
+  "results": {
+    "single_turn_native": {
+      "status": "resource_limit",
+      "first_blocker": "ACE reported no complete contract in the first 128 readings, with unsupported delimiter and exclusion concepts.",
+      "catalog_read_observed": false,
+      "additional_answers": 0,
+      "tasks_delivered": 0,
+      "cases_run": 0
+    },
+    "guided": {
+      "status": "approval_blocked",
+      "first_blocker": "LF framing and newline exclusion have no confirmed field mapping. Both source spans were left unresolved.",
+      "confirmed_source_spans": 1,
+      "source_spans": 3,
+      "cited_field_answers": 8,
+      "file_profile_choices": 1,
+      "manual_goal_edits": 0,
+      "tasks_delivered": 0,
+      "cases_run": 0
+    },
+    "expert": {
+      "status": "unsupported",
+      "first_blocker": "Reader lacks an exact qualified contract.",
+      "eligible_transform": "x19/byte_lengths",
+      "requested_reader_binding": "x09/read_lines",
+      "qualified_x09_contract": "sort_lines",
+      "typed_goal_coverage": "Media types, ordered records and per-record byte lengths. LF framing and separator exclusion are not explicit schema fields.",
+      "supplied_operations": 0,
+      "tasks_delivered": 0,
+      "cases_run": 0
+    }
+  },
+  "control": {
+    "source": "Archived byte_lengths cases from docs/evidence/v5-harness/t8-h1b-numeric-writer-controls.json.",
+    "cases_passed": 10,
+    "cases_run": 10,
+    "record_lengths_including_multibyte_witnesses": [3, 1, 2, 4, 0, 3],
+    "received_by_intake_arms": false
+  },
+  "authorship": {
+    "task_specific_code_files": 0,
+    "guided": "One declarative action list from the request, with scripted answers and reviews.",
+    "expert": "One authored confirmed typed goal representing the fields available in the existing schema.",
+    "shared": "One reusable Qt driver and shared CLI and scorer scripts. The case manifest reuses existing archived inputs and exact verdicts.",
+    "operator_time_measured": false
+  },
+  "replay": "In the corpus artifact directory run bash build.sh, then bash replay.sh inputs 47466f4f854b027b5a78585e6299a371399aa939cdc34301b3bf3d89ad8d8235 with a fresh absolute child output directory. Replay the archived control separately with bash verify-oracle.sh inputs and a different fresh absolute child output directory.",
+  "matched_runs": 1,
+  "private_transfer_measured": false,
+  "production_changed": false
+}
