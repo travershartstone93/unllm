@@ -2,6 +2,7 @@
 
 #include "unllm/symbolic/common.h"
 
+#include <array>
 #include <set>
 
 namespace v5 {
@@ -12,6 +13,27 @@ using unllm::native::required_text;
 
 inline constexpr char semantic_task_schema[] = "unllm.semantic-task/1";
 inline constexpr char strict_int64_array_domain[] = "strict_json_int64_array";
+inline constexpr char lf_delimited_bytes[] = "lf_delimited_bytes";
+inline constexpr char exclude_record_separator[] = "exclude_from_record";
+
+struct ConfirmedInputField {
+  const char *key;
+  const char *path;
+  const char *obligations;
+};
+inline constexpr std::array confirmed_input_fields{
+    ConfirmedInputField{"domain", R"(["input","domain"])", "input_domain_obligations"},
+    ConfirmedInputField{"record_framing", R"(["input","record_framing"])", "input_record_framing_obligations"},
+    ConfirmedInputField{"separator_policy", R"(["input","separator_policy"])", "input_separator_policy_obligations"},
+};
+
+inline Json confirmed_field_obligations(const Json &decisions, const ConfirmedInputField &field) {
+  auto ids = Json::array();
+  for (const auto &entry : decisions.items())
+    for (const auto &link : entry["bindings"].items())
+      if (unllm::native::canonical(link["path"]) == field.path) ids.push(entry["id"]);
+  return ids;
+}
 
 inline void validate_semantic_envelope(const Json &task) {
   fields_only(task, {"version", "input", "output", "input_type", "output_type",
@@ -29,13 +51,23 @@ inline bool semantic_ports_resolved(const Json &task) {
   bool resolved = true;
   for (const auto *direction : {"input", "output"}) {
     const auto port = task[direction];
-    fields_only(port, {"port", "role", "unit", "unit_status", "cardinality", "domain"});
+    fields_only(port, {"port", "role", "unit", "unit_status", "cardinality", "domain",
+                       "record_framing", "separator_policy"});
     required_text(port, "port");
     if (port.contains("domain") &&
         (std::string_view(direction) != "input" ||
          required_text(port, "domain") != strict_int64_array_domain ||
          task["input_type"].text() != "application/json" || port["port"].text() != "integers"))
       throw Unsupported("Strict JSON int64 input domain requires a JSON integer input");
+    if (port.contains("record_framing") || port.contains("separator_policy")) {
+      if (std::string_view(direction) != "input" ||
+          task["input_type"].text() != "text/plain" ||
+          port["port"].text() != "strings" || port["cardinality"].text() != "sequence")
+        throw Unsupported("Record framing requires a plain text sequence input");
+      if (required_text(port, "record_framing") != lf_delimited_bytes ||
+          required_text(port, "separator_policy") != exclude_record_separator)
+        throw Unsupported("Unsupported record framing or separator policy");
+    }
     for (const auto *key : {"role", "unit", "cardinality"})
       if (port.contains(key))
         required_text(port, key);
@@ -55,13 +87,16 @@ inline bool semantic_ports_resolved(const Json &task) {
 // The caller supplies only an admitted task. The scorer's examples, expected
 // outputs, and the identities of reference providers have no field here.
 inline Json admitted_identity(const Json &task) {
-  const bool strict_domain = task["input"].contains("domain");
+  const auto input = task["input"];
   if (!task.contains("admission")) {
-    if (strict_domain) throw Unsupported("Strict input domain requires confirmed obligations");
+    for (const auto &field : confirmed_input_fields)
+      if (input.contains(field.key))
+        throw Unsupported("Input " + std::string(field.key) + " requires confirmed obligations");
     return {};
   }
   const auto admission = task["admission"];
-  fields_only(admission, {"kind", "goal_id", "obligation_ids", "input_domain_obligations"});
+  fields_only(admission, {"kind", "goal_id", "obligation_ids", "input_domain_obligations",
+                          "input_record_framing_obligations", "input_separator_policy_obligations"});
   if (required_text(admission, "kind") != "confirmed-typed-input")
     throw Unsupported("Only explicit typed obligations can be exported");
   auto id = [](const Json &value) {
@@ -88,20 +123,21 @@ inline Json admitted_identity(const Json &task) {
       typed.set(key, value);
   identity.set("goal_id", Json::string(id(admission["goal_id"])));
   identity.set("obligation_ids", normalized);
-  if (strict_domain || admission.contains("input_domain_obligations")) {
-    const auto requirements = admission["input_domain_obligations"];
-    if (!strict_domain || !requirements.is_array() || !requirements.size() ||
+  for (const auto &field : confirmed_input_fields) {
+    if (!input.contains(field.key) && !admission.contains(field.obligations)) continue;
+    const auto requirements = admission[field.obligations];
+    if (!input.contains(field.key) || !requirements.is_array() || !requirements.size() ||
         requirements.size() > ids.size())
-      throw Unsupported("Confirmed input domain and its obligations must travel together");
-    std::set<std::string> domain_ids;
+      throw Unsupported("Confirmed input " + std::string(field.key) + " and its obligations must travel together");
+    std::set<std::string> field_ids;
     for (const auto &value : requirements.items()) {
       const auto name = id(value);
-      if (!ids.contains(name) || !domain_ids.insert(name).second)
-        throw Unsupported("Invalid input domain obligation identity");
+      if (!ids.contains(name) || !field_ids.insert(name).second)
+        throw Unsupported("Invalid input " + std::string(field.key) + " obligation identity");
     }
-    auto domain = Json::array();
-    for (const auto &name : domain_ids) domain.push(Json::string(name));
-    identity.set("input_domain_obligations", domain);
+    auto field_requirements = Json::array();
+    for (const auto &name : field_ids) field_requirements.push(Json::string(name));
+    identity.set(field.obligations, field_requirements);
   }
   identity.set("typed_task", typed);
   return identity;

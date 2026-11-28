@@ -8,6 +8,37 @@
 #include <set>
 
 namespace v5 {
+inline Json input_connector(const Json &rows, const Json &task) {
+  Json connector;
+  for (const auto &row : rows.items()) {
+    if (!row["effect"].null() || row["from"].text() != "in:" + task["input_type"].text() ||
+        row["to"].text() != task["input"]["port"].text())
+      continue;
+    check(connector.null(), "Input has ambiguous reader connectors");
+    connector = row;
+  }
+  check(!connector.null(), "Input has no reader connector");
+  return connector;
+}
+
+inline Json exact_reader_contract(const Json &contracts, const Json &connector) {
+  Json contract;
+  for (const auto &candidate : contracts.items()) {
+    if (candidate["provider_id"].text() != connector["brick"].text()) continue;
+    check(contract.null(), "Reader contract is ambiguous");
+    contract = candidate;
+  }
+  const auto interface = contract["interface"];
+  check(contract["qualification"]["level"].text() == "ordinary-emission-tested" &&
+            interface["callable"].text() == connector["call"].text() &&
+            interface["structural_input"].text() == connector["from"].text() &&
+            interface["structural_output"].text() == connector["to"].text() &&
+            contract["claims"]["postconditions"]["status"].text() == "observed",
+        "Reader lacks an exact qualified contract: " + required_text(connector, "brick") +
+            "/" + required_text(connector, "id"));
+  return contract;
+}
+
 // Evidence is read from the pinned, reviewed row. The goal carries only the
 // requested domain and its obligations.
 inline Json verify_strict_int64_reader(const fs::path &package,
@@ -17,31 +48,12 @@ inline Json verify_strict_int64_reader(const fs::path &package,
     return pinned_json(package / name, required_text(files, name));
   };
   const auto rows = member("bundle/providers/contracts.json")["providers"];
-  Json connector;
-  for (const auto &row : rows.items()) {
-    if (!row["effect"].null() || row["from"].text() != "in:" + task["input_type"].text() ||
-        row["to"].text() != task["input"]["port"].text())
-      continue;
-    check(connector.null(), "Strict input domain has ambiguous reader connectors");
-    connector = row;
-  }
-  check(!connector.null(), "Strict input domain has no reader connector");
+  const auto connector = input_connector(rows, task);
   const auto connector_id = required_text(connector, "id");
-  Json contract;
-  for (const auto &candidate : member("contracts.json").items()) {
-    if (candidate["provider_id"].text() != connector["brick"].text()) continue;
-    check(contract.null(), "Strict reader contract is ambiguous");
-    contract = candidate;
-  }
-  const auto interface = contract["interface"], claims = contract["claims"];
+  const auto contract = exact_reader_contract(member("contracts.json"), connector);
   const auto capability = required_text(contract, "capability_id");
-  check(contract["qualification"]["level"].text() == "ordinary-emission-tested" &&
-            interface["callable"].text() == connector["call"].text() &&
-            interface["structural_input"].text() == connector["from"].text() &&
-            interface["structural_output"].text() == connector["to"].text() &&
-            claims["postconditions"]["status"].text() == "observed" &&
-            claims["effects"]["status"].text() == "observed",
-        "Reader lacks reviewed domain and refusal claims");
+  check(contract["claims"]["effects"]["status"].text() == "observed",
+        "Reader lacks reviewed refusal claims");
   const auto selection = member("evidence/reviewed-local-selection.json");
   const auto approval = member("evidence/reviewed-local-approval.json")["members"][capability];
   const auto contract_pin = required_text(approval, "contract_sha256");

@@ -62,7 +62,11 @@ bool file_descriptor(const Json &descriptor) {
 bool file_field(const Json &path) {
   const auto first = path.at(0).text(), last = path.at(path.size() - 1).text();
   if (path.size() == 1) return first == "input_type" || first == "output_type";
-  if (path.size() == 2 && first == "input" && last == "domain") return true;
+  if (path.size() == 2 && first == "input" &&
+      std::ranges::any_of(v5::confirmed_input_fields, [&](const auto &field) {
+        return last == field.key;
+      }))
+    return true;
   return path.size() == 2 && (first == "input" || first == "output") &&
          (last == "port" || last == "role" || last == "unit" || last == "cardinality");
 }
@@ -435,7 +439,7 @@ Json confirm_file_source(const Json &draft, const std::string &source_id,
   require(seen.size() > 1 || !seen.contains(R"(["version"])"),
           "A file-task selection needs a reviewed field to cover the source");
   auto revised = draft.clone();
-  auto decisions = Json::array(), obligations = Json::array(), domain_ids = Json::array();
+  auto decisions = Json::array(), obligations = Json::array();
   bool confirmed = false, complete = true;
   for (auto entry : revised["decisions"].items()) {
     const auto id = entry["id"];
@@ -450,8 +454,6 @@ Json confirm_file_source(const Json &draft, const std::string &source_id,
     }
     complete &= entry["status"].text() == "mapped";
     obligations.push(id);
-    for (const auto &link : entry["bindings"].items())
-      if (canonical(link["path"]) == R"(["input","domain"])") domain_ids.push(id);
     decisions.push(entry);
   }
   require(confirmed, "No unresolved source obligation was selected");
@@ -461,7 +463,10 @@ Json confirm_file_source(const Json &draft, const std::string &source_id,
     admission.set("kind", Json::string("confirmed-typed-input"));
     admission.set("goal_id", Json::string("guided." + digest(revised["goal"])));
     admission.set("obligation_ids", obligations);
-    if (domain_ids.size()) admission.set("input_domain_obligations", domain_ids);
+    for (const auto &field : v5::confirmed_input_fields) {
+      const auto ids = v5::confirmed_field_obligations(decisions, field);
+      if (ids.size()) admission.set(field.obligations, ids);
+    }
     revised["native_goal"].set("admission", admission);
     for (const auto &[key, value] : admission.members()) {
       auto path = Json::parse(R"(["admission"])");

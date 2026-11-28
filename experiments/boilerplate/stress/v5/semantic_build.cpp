@@ -223,6 +223,23 @@ Json resolve(const fs::path &pkg, const std::string &pin, const Json &task) {
   }
   decision.set("search_complete", Json::boolean(true));
   if (eligible.size() == 1) {
+    if (in.contains("record_framing")) {
+      auto requirements = Json::object();
+      requirements.set("record_framing", in["record_framing"]);
+      requirements.set("separator_policy", in["separator_policy"]);
+      decision.set("input_record_requirements", requirements);
+      try {
+        const auto connector = input_connector(available, task);
+        requirements.set("connector", connector["id"]);
+        requirements.set("provider", connector["brick"]);
+        (void)exact_reader_contract(from_package(pkg, files, "contracts.json"), connector);
+        // This catalog interface cannot attest to record framing or separator policy.
+        decision.set("input_record_diagnostic", Json::string("Missing reviewed record framing and separator evidence"));
+      } catch (const std::exception &error) {
+        decision.set("input_record_diagnostic", Json::string(error.what()));
+      }
+      return finish("missing_evidence");
+    }
     if (in.contains("domain")) {
       try {
         decision.set("input_domain_evidence", verify_strict_int64_reader(pkg, manifest, task));

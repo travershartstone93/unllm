@@ -273,15 +273,17 @@ Json unllm::native::experiment::review_draft(const Json &draft) {
   try {
     admit(draft["native_goal"], intent);
     const auto native = draft["native_goal"];
-    if (native["version"].text() == v5::semantic_task_schema && native["input"].contains("domain")) {
-      std::set<std::string> declared, mapped;
-      for (const auto &id : native["admission"]["input_domain_obligations"].items())
-        declared.insert(id.text());
-      for (const auto &entry : draft["decisions"].items())
-        for (const auto &link : entry["bindings"].items())
-          if (canonical(link["path"]) == R"(["input","domain"])") mapped.insert(entry["id"].text());
-      require(declared == mapped, "Confirmed input domain obligations differ from the reviewed links");
-    }
+    if (native["version"].text() == v5::semantic_task_schema)
+      for (const auto &field : v5::confirmed_input_fields) {
+        std::set<std::string> declared, mapped;
+        for (const auto &id : native["admission"][field.obligations].items())
+          declared.insert(id.text());
+        for (const auto &id : v5::confirmed_field_obligations(draft["decisions"], field).items())
+          mapped.insert(id.text());
+        require(declared == mapped,
+                "Confirmed input " + std::string(field.key) +
+                    " obligations differ from the reviewed links");
+      }
   } catch (const Unsupported &error) {
     blocker(blockers, "native_goal", error.what());
   }

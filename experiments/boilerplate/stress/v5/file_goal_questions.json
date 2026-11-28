@@ -2,6 +2,32 @@
   "schema": "unllm.goal-questions/1",
   "questions": [
     {
+      "id": "file.input.record_framing",
+      "version": 1,
+      "profile": {"version": "unllm.semantic-task/1"},
+      "path": ["input", "record_framing"],
+      "prompt": "How are input records framed?",
+      "help": "Choose this only when the request calls for LF boundaries. A CR before LF stays in the record, and a nonempty final record can omit its final LF.",
+      "widget": "select",
+      "required": true,
+      "answer": {"type": "enum", "options": [
+        {"value": "lf_delimited_bytes", "label": "Byte records separated by LF"}
+      ]}
+    },
+    {
+      "id": "file.input.separator_policy",
+      "version": 1,
+      "profile": {"version": "unllm.semantic-task/1"},
+      "path": ["input", "separator_policy"],
+      "prompt": "Does the LF separator belong to the input record?",
+      "help": "Choose exclusion when the record's value or length must omit the separator.",
+      "widget": "select",
+      "required": true,
+      "answer": {"type": "enum", "options": [
+        {"value": "exclude_from_record", "label": "Exclude the LF separator from the record"}
+      ]}
+    },
+    {
       "id": "file.input.domain",
       "version": 1,
       "profile": {"version": "unllm.semantic-task/1"},
