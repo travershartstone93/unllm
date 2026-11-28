@@ -1,0 +1,42 @@
+{
+  "decision": "enforce_exact_reviewed_reader_connector",
+  "base_revision": "c8358fb158a968ec65674fcb0225eb4579e6fc08",
+  "artifact_manifest_relative_to_corpus": "experiments/v5-h5a-connector-audit-M7G0AngY/SHA256SUMS",
+  "artifact_manifest_sha256": "a1dba6446ec08e22ecc1958e1bf1953ef429a24ff4644bd0201e16d0fbb7fc51",
+  "receipt_sha256": "7417a9c3e88c0628ce50f32cf12f538cebc4d6eb7eee4e2cb2035887ba51e94e",
+  "patch_sha256": "f51c29272ceb567b348778da83aa0bb7e55b3ec6a924600bd3681872f379bb9e",
+  "scope": "Isolated native structured --spec path and confirmed public file goal.",
+  "catalogs": {
+    "genuine_sha256": "e36d8bf5ce6d2b68c75422bd1555db77f463e5be6264c4d69d07c16116223621",
+    "repinned_control_sha256": "bbd056d5378e8c4cbb576baa9d0f841e4c73c19c5a63a3653316c862751cafac",
+    "approved_connector": "read_json_integer_array_input",
+    "approved_connector_sha256": "62bc45bd556fa03b97276fa47c2dc70dd806f1a9ddfd0ac839b2b5c8cdb9aa13",
+    "control_connector": "unapproved_integer_input_control",
+    "control_connector_sha256": "0b513f063ad2ff8bf9ef6082dcc59faca298bb13b33376c27cdbaf449b918aee",
+    "control_change": "One connector identifier changed. The provider, callable, ports and header stayed equal. Bundle and manifest pins were regenerated for the test copy."
+  },
+  "approval": {
+    "miner_commit": "25804a4f123557dc9b9da4209fcf88d3fea14dff",
+    "registry_path": "v5/reviewed-local-batches.json",
+    "registry_sha256": "92ff734d3042dec4051a041631334ab21dd323a574b71a285de85e7711fcee32",
+    "gate": "Join the independently pinned registry to the selected batch and canonical reader contract. Verify the connector's exact row digest under its approved ID, and verify its relation to the pinned named reader row."
+  },
+  "before": {
+    "genuine": "built",
+    "control": "built",
+    "same_program_sha256": "339cfba6a2e309506d5d84316e87a90c0299ee596f1a9533985eace7361652e6"
+  },
+  "after": {
+    "control": "Unapproved reader connector identity",
+    "control_builder_resolve_calls": 1,
+    "control_builder_build_calls": 0,
+    "control_cases_executed": 0,
+    "genuine_program_sha256": "339cfba6a2e309506d5d84316e87a90c0299ee596f1a9533985eace7361652e6",
+    "genuine_cases_passed": 13,
+    "genuine_cases_executed": 13,
+    "genuine_usage_errors": 0
+  },
+  "replay": "bash <artifact-dir>/replay.sh <repo> <new-empty-work-dir>",
+  "default_install_changed": false,
+  "production_changed": false
+}

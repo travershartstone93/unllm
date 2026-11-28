@@ -651,6 +651,14 @@
       "sha256": "4ec02f384088aca5fc96f094cf0c6b21e69f8a16f9aec1bcd9a9c0525570e5e0"
     },
     {
+      "id": "h5a-reader-connector-audit",
+      "kind": "development",
+      "path": "docs/evidence/v5-h5a/reader-connector-audit.json",
+      "store": "repo",
+      "check": "Renamed connector control, exact approved reader mapping, and matched structured delivery",
+      "sha256": "d99d07dc43651e4d61f65d1012cb6a702e551c9e43db2d264f6fe4e53c0769da"
+    },
+    {
       "id": "planning",
       "kind": "development",
       "path": "docs/evidence/v5-h2/fixed-sequences.json",
@@ -1535,10 +1543,11 @@
             "h5a-inline-sentence-routing",
             "h5a-creation-intent",
             "h5a-file-representation",
-            "h5a-confirmed-file-goal-bridge"
+            "h5a-confirmed-file-goal-bridge",
+            "h5a-reader-connector-audit"
           ],
-          "assessment": "The opt-in native --spec prototype passed 13 public structured file-goal cases on staged e36d8bf5. Live 1822836c resolved no qualified provider. The default stage guard still refused. English delivery and the evaluator's 0 of 1 independent transfer retain their separate results.",
-          "next": "Review the isolated structured dispatch and pinning boundary before considering integration or a new delivery comparison."
+          "assessment": "The isolated native --spec prototype now rejects a renamed unapproved reader connector before build. The genuine staged e36d8bf5 passes all 13 public structured cases. Live 1822836c resolved no qualified provider in the matched bridge comparison. English delivery and the evaluator's 0 of 1 independent transfer retain their separate results.",
+          "next": "Review the exact connector gate and structured dispatch together before considering integration."
         },
         {
           "id": "H6.scale",
