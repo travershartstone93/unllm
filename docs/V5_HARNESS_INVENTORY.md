@@ -915,3 +915,30 @@ A clean build of brick-miner `419e043` reproduced the candidate-bound ledger and
 The pinned companion summary binds the outer `6f61746d` digest to the ledger and the input that pins all three installed manifests. The ledger points to the candidate's embedded executable bundle. The pinned input was refused with a different candidate. The stage itself still verifies all 1,598 member pins and the same 105-row membership receipt. Six later reader passes remain detached. The existing protected writer evidence applies to this exact generation. The text sink passed 12 preservation checks under forced short writes. The numeric checksum left partial output under both destination states, and its protected fixture asserts successful output only.
 
 `H1b.full_inventory` still fails. The supported installed `cpp-namespace-file-pair` has an explicit pending metadata row. Its two template files and license have verified local bytes with no join to that revision in the ledger. The smallest repair is for brick-miner to extend template-package inventory to bind these files, the license and the declared upstream identity to the exact implementation revision while retaining its pending status. Main can then replay this gate. Frozen historical dispositions still apply within the recorded scan. Compressed and nonstandard historical locations outside that scope remain unverified. [Picker ledger replay and template witness](evidence/v5-harness/t8-h1b-picker-ledger-replay.json)
+
+### H1b supported legacy coverage
+
+The coverage check derives its scope from the integrated runner and emitter, the configured current and previous component bundles, and the installed and archived publication manifests. It reads the pinned companion ledger for `6f61746d` in the shared harness sandbox. It checks all entries at those locations and distinguishes a recorded declaration, a local asset join, an alias and an exclusion.
+
+| Checked location | Finding on `dd611b66` |
+|---|---|
+| Active component bundle and the B32 release-101 archive | All eight catalog documents represented. Component, binding and class header digests agree. Both 50-card trained catalogs are exact selection subsets. |
+| Installed schema-1 template catalog and B01 archive | Three metadata-only occurrences. The C++ pair appears in both locations. The B01 non-C++ template is historical. No template occurrence joins its files and license. |
+| Installed picker library and B15 archive | All 32 installed joins verify. The B15 catalog and provenance are byte-identical to the installed documents. The historical metadata rows have no explicit alias join. |
+| B16 converter picker | All 43 cards are recorded as metadata. The archived checksum list verifies 82 block payloads, and every card has a declared origin. No card links its payloads at that location. |
+| B19 emitter library | All 11 ordered provider roles are missing. The native library file and seven implementation headers verify against its frozen manifest. The integrated assembler still uses them. |
+| Arch discovery catalog | The three TSV inputs verify. This is the configured external whole-program search route, outside retained brick counts. |
+
+The frozen ledger has 46 metadata-only occurrences and 11 missing roles in this scope. Occurrences can share implementation bytes. The common cause is discovery by a small set of catalog JSON filenames with header resolution for selected row forms and a separately added importer for the installed picker. Template and B16 asset manifests require exact joins, and the B19 line format requires a reader. The B15 alias needs a recorded relationship. Reference packs, selection-only fixtures and sealed evaluations are documented separately. Compressed and nonstandard archives and arbitrary historical override locations remain unverified. Their support cannot be inferred from the presence of a catalog-like file.
+
+```sh
+cmake --build build --target unllm-harness v5-h1b-legacy-coverage
+v5=experiments/boilerplate/stress/v5
+registry="$v5/harness_h1b_legacy_coverage_registry.json"
+mount=/run/media/whisper/UNLLM_CORPUS
+work=$(mktemp -d "$mount/unllm/experiments/v5-legacy-coverage-repeat-XXXXXXXX")
+build/native/unllm-harness run "$registry" "$(sha256sum "$registry" | cut -d' ' -f1)" "$work/run" \
+  --fixtures "$mount" --test main.h1b_legacy_coverage
+```
+
+Two runs reproduced the coverage receipt byte for byte. A rehashed summary for a different candidate was refused. Removing one picker payload association in a disposable ledger copy surfaced exactly one asset mismatch. To replay a repaired ledger, use a new registry revision with its snapshot directory, ledger and summary pins. The coverage check succeeding means it produced a verified inventory comparison. H1b exit remains a separate decision after the miner returns the repaired ledger. [Coverage receipt, omission list and controls](evidence/v5-harness/t8-h1b-legacy-coverage.json)

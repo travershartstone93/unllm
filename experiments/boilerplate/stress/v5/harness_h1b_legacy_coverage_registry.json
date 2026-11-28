@@ -1,0 +1,40 @@
+{
+  "schema": "unllm.test-registry/1",
+  "tests": [
+    {
+      "id": "main.h1b_legacy_coverage",
+      "revision": 1,
+      "owner": "unllm-upgrade",
+      "runner": "main.h1b_legacy_coverage",
+      "suite": "development",
+      "milestones": [
+        "H1b",
+        "T8"
+      ],
+      "obligations": [],
+      "inputs": {
+        "run": "v5-queue-XXk1tahQ",
+        "catalog_sha256": "6f61746dd99d14505eae2ad5717f27d2cde4a72e27147fcee445ae6e61d56fe6",
+        "snapshot": {
+          "run": "v5-migration-XXwdrETU"
+        },
+        "profile_sha256": "c03aef38d3a3d46215c4c8fbe1d7909561f1a261fdeebe4311997b0f0155f059",
+        "ledger_sha256": "dd611b6694994f5422f7d752c187ed69c03a8fd4271d00cb6c969019847df492",
+        "summary_sha256": "ffbf69447e2f9d2910dc091588cf7f2e942fe444f7817f6cd260f38a9aeab9ea"
+      },
+      "oracle": {
+        "id": "h1b_legacy_coverage/1",
+        "scope": "public_development"
+      },
+      "budget": {
+        "wall_ms": 60000,
+        "max_output_bytes": 1048576
+      },
+      "expected": "pass_verified",
+      "environment": "linux_bwrap",
+      "evidence": {
+        "baseline": "docs/evidence/v5-harness/t8-h1b-picker-ledger-replay.json"
+      }
+    }
+  ]
+}

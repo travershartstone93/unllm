@@ -29,7 +29,7 @@ struct DeviceUnavailable : std::runtime_error {
 
 enum class Runner { citations, prefix, history, dashboard, linux_dashboard, nvidia_dashboard, nvidia_live, language, generated_sequence,
                     semantic_refusal, typed_wire_refusal, rsi_evidence, rsi_replay, miner_measurement, miner_recovery,
-                    miner_projection_delta, miner_batch, h1b_membership, h1b_source_review };
+                    miner_projection_delta, miner_batch, h1b_membership, h1b_source_review, h1b_legacy_coverage };
 
 struct Test {
   Json spec;
@@ -106,6 +106,15 @@ Runner parse_runner(const Json &entry) {
     for (const auto *key : {"review_sha256", "discovery_sha256", "git_leads_sha256"}) (void)pin(inputs, key);
     (void)pin(inputs["registry"], "sha256");
     return Runner::h1b_source_review;
+  }
+  if (name == "main.h1b_legacy_coverage") {
+    expect_oracle("h1b_legacy_coverage/1");
+    fields_only(inputs, {"run", "catalog_sha256", "snapshot", "profile_sha256", "ledger_sha256", "summary_sha256"});
+    (void)miner_run({}, inputs, "v5-queue-");
+    fields_only(inputs["snapshot"], {"run"});
+    (void)miner_run({}, inputs["snapshot"], "v5-migration-");
+    for (const auto *key : {"catalog_sha256", "profile_sha256", "ledger_sha256", "summary_sha256"}) (void)pin(inputs, key);
+    return Runner::h1b_legacy_coverage;
   }
   if (name == "main.miner_measurement") {
     expect_oracle("miner_measurement_handoff/1");
@@ -409,6 +418,13 @@ Args prepare(const Test &test, const fs::path &bin, const fs::path &work,
     const auto registry = miner_run(capture, pins["registry"], "v5-h1b-full-inventory-baseline-") / "registry.json";
     return {bin / "v5-h1b-source-review-check", review, pin(pins, "review_sha256"), pin(pins, "discovery_sha256"),
             pin(pins, "git_leads_sha256"), registry, pin(pins["registry"], "sha256"), work / "trial"};
+  }
+  case Runner::h1b_legacy_coverage: {
+    const auto stage = miner_run(capture, pins, "v5-queue-") / "stage/package";
+    const auto snapshot = miner_run(capture, pins["snapshot"], "v5-migration-") / "snapshot";
+    return {bin / "v5-h1b-legacy-coverage", capture / "unllm", fixtures / "h1b_legacy_sources.json",
+            pin(pins, "profile_sha256"), stage / "manifest.json", pin(pins, "catalog_sha256"),
+            snapshot / "ledger.sqlite", pin(pins, "ledger_sha256"), snapshot / "summary.json", pin(pins, "summary_sha256")};
   }
   case Runner::miner_batch:
     save(work / "batch-inputs.json", canonical(pins));
@@ -836,6 +852,27 @@ Json verify(const Test &test, const fs::path &work, const Json &inputs,
               result["independent_qualifications"].is_integer() && result["independent_qualifications"].integer() == 0,
           "Incomplete or unbound H1b source review receipt");
     observed = result;
+  } else if (test.runner == Runner::h1b_legacy_coverage) {
+    const auto pins = test.spec["inputs"];
+    const auto profile = Json::parse(read_file(fixtures / "h1b_legacy_sources.json"));
+    check(result["schema"].text() == "unllm.h1b-legacy-coverage/1" &&
+              result["candidate_sha256"].text() == pins["catalog_sha256"].text() &&
+              result["ledger_sha256"].text() == pins["ledger_sha256"].text() &&
+              result["summary_sha256"].text() == pins["summary_sha256"].text() &&
+              result["profile_sha256"].text() == pins["profile_sha256"].text() &&
+              result["packages"].size() == profile["sources"].size() && !result["states"].members().empty(),
+          "Incomplete or unbound H1b legacy coverage receipt");
+    std::map<std::string, int> states;
+    for (size_t i = 0; i < profile["sources"].size(); ++i) {
+      const auto package = result["packages"].at(i);
+      check(package["path"].text() == profile["sources"].at(i)["path"].text() && package["checks"].size() > 0,
+            "Missing supported legacy location in receipt");
+      for (const auto &row : package["checks"].items()) ++states[required_text(row, "state")];
+    }
+    check(states.size() == result["states"].size(), "Unexpected legacy coverage totals");
+    for (const auto &[state, count] : states)
+      check(result["states"][state].integer() == count, "Incorrect legacy coverage total");
+    observed = result;
   } else if (test.runner == Runner::miner_batch) {
     const auto pins = test.spec["inputs"]["batch"];
     check(result["schema"].text() == "unllm.miner-batch-projection-audit/1" &&
@@ -1037,6 +1074,33 @@ Json run_test(const Test &test, const fs::path &bin, const fs::path &work,
       verify_file(source_registry, "sha256", registry, pins["registry"]);
       inputs.set("registry", source_registry);
       mounts.insert(mounts.end(), {review, registry});
+    }
+    if (test.runner == Runner::h1b_legacy_coverage) {
+      if (capture.empty() || !selected_package.empty()) throw InputError("H1b legacy coverage requires --fixtures CORPUS_MOUNT");
+      const auto pins = test.spec["inputs"];
+      const auto stage = miner_run(capture, pins, "v5-queue-") / "stage/package";
+      const auto snapshot = miner_run(capture, pins["snapshot"], "v5-migration-") / "snapshot";
+      const auto profile = fixtures / "h1b_legacy_sources.json";
+      verify_file(inputs, "profile_sha256", profile, pins);
+      for (const auto &[field, file] :
+           std::initializer_list<std::pair<const char *, fs::path>>{
+               {"catalog_sha256", stage / "manifest.json"}, {"ledger_sha256", snapshot / "ledger.sqlite"},
+               {"summary_sha256", snapshot / "summary.json"}}) {
+        check(fs::canonical(file) == file, "Missing or redirected legacy coverage input");
+        verify_file(inputs, field, file, pins);
+        mounts.push_back(file);
+      }
+      const auto corpus = capture / "unllm";
+      std::set<fs::path> legacy_sources{corpus / "boilerplate-sources"};
+      for (const auto &row : Json::parse(read_file(profile))["sources"].items()) {
+        const auto path = corpus / required_text(row, "path");
+        const auto resolved = fs::canonical(path);
+        check(resolved.string().starts_with(corpus.string() + "/") &&
+                  (path == resolved || path == corpus / "boilerplate/active"), "Unsupported legacy mount");
+        if (path != resolved) inputs.set("active_bundle_path", Json::string(resolved.string()));
+        legacy_sources.insert(resolved);
+      }
+      mounts.insert(mounts.end(), legacy_sources.begin(), legacy_sources.end());
     }
     if (test.runner == Runner::miner_projection_delta) {
       if (capture.empty() || !selected_package.empty()) throw InputError("Miner projection delta requires --fixtures CORPUS_MOUNT");

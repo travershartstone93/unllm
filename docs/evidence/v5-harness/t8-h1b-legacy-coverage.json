@@ -1,0 +1,40 @@
+{
+  "decision": "Coverage findings for the frozen ledger. H1b exit is deferred until the repaired ledger is available.",
+  "candidate_sha256": "6f61746dd99d14505eae2ad5717f27d2cde4a72e27147fcee445ae6e61d56fe6",
+  "ledger_sha256": "dd611b6694994f5422f7d752c187ed69c03a8fd4271d00cb6c969019847df492",
+  "scope_profile_sha256": "c03aef38d3a3d46215c4c8fbe1d7909561f1a261fdeebe4311997b0f0155f059",
+  "registry_sha256": "3f930c9e7f5523c878565f94b412209b91d4ae3b14cfac75ddae583042e9273b",
+  "artifact_manifest_relative_to_corpus": "experiments/v5-h1b-legacy-coverage-3OhPCZ5a/SHA256SUMS",
+  "artifact_manifest_sha256": "bd2119312aaea7c07685d466829888d94097fb1009fc630083b86d8eb9b02b8f",
+  "coverage_receipt_sha256": "9d8606eaf768415e91f4fa9ea5e455c321d05370d6dd70cb7d4dc32fffb03578",
+  "repeated_identically": true,
+  "scope": "Eight installed or verified legacy replay locations and the separately configured Arch discovery catalog. The set is derived from the checked-in loaders, setup and publication documentation, and archived manifests. Support of arbitrary old override paths and compressed or nonstandard archives is unverified.",
+  "verified": {
+    "component_bundles": ["boilerplate/active", "experiments/boilerplate-B32-FObAiR/release-101"],
+    "component_bundle_documents_in_ledger": 8,
+    "trained_catalog_views_verified_as_subsets": 2,
+    "installed_picker_implementation_revisions": 32,
+    "b15_alias_card_occurrences": 32,
+    "b15_relationship_explicit_in_ledger": false
+  },
+  "legacy_package_omissions": {
+    "metadata_only_occurrences": 46,
+    "missing_roles": 11,
+    "template_occurrences_with_unjoined_assets": 3,
+    "templates": [
+      {"path": "boilerplate", "id": "cpp-namespace-file-pair"},
+      {"path": "experiments/boilerplate-B01", "id": "cpp-namespace-file-pair"},
+      {"path": "experiments/boilerplate-B01", "id": "python-unittest-function-case", "scope": "historical non-C++ artifact"}
+    ],
+    "b16_cards_without_linked_payloads": 43,
+    "b16_checksum_verified_payloads": 82,
+    "b19_absent_library_roles": 11,
+    "b19_checksum_verified_headers": 7,
+    "common_cause": "The ledger scan recognizes a short list of catalog JSON paths and resolves implementation headers for matching row forms. The installed picker has a dedicated asset importer. Schema-1 templates and the B16 manifest-backed cards still have row metadata only. The line-oriented B19 library has no dispatch path."
+  },
+  "control_results": {
+    "rehashed_summary_for_wrong_candidate": "rejected before receipt",
+    "removed_c18_payload_association_in_rehashed_ledger": "c18 asset_mismatch; other 31 picker joins preserved"
+  },
+  "handoff": "Brick-miner owns the template repair. Use this same audit with the repaired ledger, then plan supported B16 asset joins, B19 role import and an explicit B15 alias under the same accounting contract. Source scopes and pending dispositions stay reviewable."
+}

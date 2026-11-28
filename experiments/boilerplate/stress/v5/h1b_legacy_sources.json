@@ -1,0 +1,94 @@
+{
+  "schema": "unllm.legacy-inventory-scope/1",
+  "sources": [
+    {
+      "format": "component_active",
+      "path": "boilerplate/active",
+      "support_evidence": "integrated/run.sh resolves the active bundle; component-trial/select.sh loads its picker view",
+      "pins": {
+        "SHA256SUMS": "e4564e3079f0b32b3379a411b170ce9af61ec80ab7938b6a974e724abd538328"
+      }
+    },
+    {
+      "format": "component_archive",
+      "path": "experiments/boilerplate-B32-FObAiR/release-101",
+      "support_evidence": "docs/local-setup.md names the previous default for legacy replay; release verification pins the component files",
+      "pins": {
+        "catalog.json": "56a7e600204d94dd3d8a7c0c3bdc29ad09762cbb37a50b5516f579a904870c78",
+        "trained-catalog.json": "7432093676acf893254327e4ed2cde811da0ba495e16a77dfad7b8e62ab14c7f",
+        "verification.json": "8a681bd7b9a598873ce4c9cc46b9549ea4c9a1ed706e0b96b869dc88daeb2202"
+      }
+    },
+    {
+      "format": "template",
+      "path": "boilerplate",
+      "support_evidence": "docs/CORPUS_STORAGE_AND_EXPANSION_UPDATE.md names the installed schema-1 template catalog",
+      "pins": {
+        "catalog.json": "213f1876235c66544ebaa699773d093a05881fbfba48b15d04363925dde845f8"
+      }
+    },
+    {
+      "format": "template",
+      "path": "experiments/boilerplate-B01",
+      "support_evidence": "docs/EXPERIMENT_LOG.md B01 records both rendered templates and their original catalog",
+      "pins": {
+        "catalog.json": "bd3571f28fb73fc61902c057c40e05f1aaa7d7af95705e52b22260798cf5d5ea"
+      }
+    },
+    {
+      "format": "installed_picker",
+      "path": "boilerplate/picker-library-v2",
+      "support_evidence": "Installed library README declares the picker catalog, payload map and provenance inputs",
+      "pins": {
+        "catalog.json": "d0b59404bcab9ce5a75110fa21de42afd8078bd6ed8c95d3cbffcb8ba2a27a72",
+        "payloads.json": "33aca8f4d7b08a5c9904fc3841e331e42b3ee1c23cf3a985eed42c09202e7baa",
+        "provenance.json": "84afabd2195f4b133da0af4a84e8cd33854daddeab53bab8ef50607c739e9463"
+      }
+    },
+    {
+      "format": "picker_archive_alias",
+      "path": "experiments/boilerplate-B15",
+      "support_evidence": "B15 replay.txt points to the installed publication of its final 32-card catalog and donors",
+      "pins": {
+        "catalog.json": "d0b59404bcab9ce5a75110fa21de42afd8078bd6ed8c95d3cbffcb8ba2a27a72",
+        "provenance.json": "84afabd2195f4b133da0af4a84e8cd33854daddeab53bab8ef50607c739e9463"
+      },
+      "alias_target": "boilerplate/picker-library-v2"
+    },
+    {
+      "format": "frozen_blocks",
+      "path": "experiments/boilerplate-B16",
+      "support_evidence": "integrated/run.sh still loads this catalog for deterministic evidence-bge and exact role resolution; B16 replay.md pins blocks",
+      "pins": {
+        "catalog.json": "f883c99d1f76583f11abcb4bfa8c165d73a9cf55c11f7a9184e2b804b2c530c8",
+        "reviews.json": "03b682205879acbb30908f32b4a5adb07656743e22a413e24536d72870ec03f8",
+        "payloads.sha256": "64a82948975b3fb68842dfc71af5920ecb89496861b1f38a9a519b7ff0fe0b99",
+        "sources.json": "b5d020b60868bbc1bc4d56159c2af8a3c8155b13d8be727dafada439eb736d66"
+      }
+    },
+    {
+      "format": "emitter_library",
+      "path": "experiments/boilerplate-B19",
+      "support_evidence": "integrated/assemble.sh copies this library and its headers; B19 emit.cpp reads the line-based roles",
+      "pins": {
+        "frozen.sha256": "f9036483e41dadcd6f2ed008fbbba44271e2824d4378cf3c4ecbb6a2deb23789",
+        "provenance.txt": "38d9cf2954181ef2a73feaca1257d89dc169155562bce30cb329f19354ede43b"
+      }
+    },
+    {
+      "format": "external_package_discovery",
+      "path": "arch-programs/catalog",
+      "support_evidence": "integrated/run.sh runs the Arch catalog as separate external whole-program discovery; arch/README.md defines its inputs and eligibility",
+      "pins": {
+        "inputs.sha256": "6b2f6b7c1a410f848c98898e7f8621f32087146ccc82b0718df5058bbe871c6f"
+      }
+    }
+  ],
+  "scope_limitations": [
+    "Public supported locations positively identified from the checked-in integrated loaders, setup and publication documentation and archived replay manifests. Caller-supplied bundle overrides and arbitrary old experiment directories have no exhaustive support registry.",
+    "Trained picker subsets and the B15 snapshot are routing views or exact aliases, with no added implementation credit. B10 is a selection-only fixture. B21 documents reuse of the same B16 and B19 inputs.",
+    "The Arch TSV/Xapian catalog concerns external whole-program discovery. Installed reference and code-passage packs, acquisition leads, models and corpus indexes are separately retained data, outside brick package counts.",
+    "B01 non-C++ history is accounted as retained legacy-only and never run. Sealed private evaluations and symlinked experiment trees are excluded from discovery. Compressed or nonstandard archive formats and orphaned experimental inputs have unverified loader support.",
+    "The picker payload and donor join does not certify rendered dependencies or rights scope, including shared KDevelop support files and donor notices. These are pending in the picker ledger."
+  ]
+}

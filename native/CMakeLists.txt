@@ -686,9 +686,12 @@ target_link_libraries(unllm-harness PRIVATE v5-transfer-support)
 add_dependencies(unllm-harness v5-goal-citation-checks unllm-language-check)
 add_executable(v5-h1b-source-review-check EXCLUDE_FROM_ALL "${V5_DIR}/h1b_source_review_check.cpp")
 target_link_libraries(v5-h1b-source-review-check PRIVATE v5-transfer-support)
+add_executable(v5-h1b-legacy-coverage EXCLUDE_FROM_ALL "${V5_DIR}/h1b_legacy_coverage.cpp")
+target_compile_definitions(v5-h1b-legacy-coverage PRIVATE QT_NO_KEYWORDS)
+target_link_libraries(v5-h1b-legacy-coverage PRIVATE v5-transfer-support ${SQLITE_TARGET} Qt6::Core)
 add_custom_target(v5-harness-pilot DEPENDS unllm-harness v5-assembly-trial v5-monitor-trial
   v5-semantic-build v5-compose-lines v5-sequence-verify v5-measurement-transfer v5-h1b-membership-check
-  v5-h1b-source-review-check)
+  v5-h1b-source-review-check v5-h1b-legacy-coverage)
 if(EXISTS "${UNLLM_TANTIVY_REFERENCE_DIR}/libunllm_search.a")
   set(V5_RECOVERY_SEARCH "${UNLLM_TANTIVY_REFERENCE_DIR}/libunllm_search.a")
   set_property(DIRECTORY APPEND PROPERTY CMAKE_CONFIGURE_DEPENDS "${V5_RECOVERY_SEARCH}")
