@@ -1,0 +1,53 @@
+{
+  "decision": "verified_local_expert_review_export_build",
+  "scope": "One frozen public Expert task. The prior mechanical draft wrapper supplies the original request and already typed goal with R1.",
+  "qt_base_revision": "02206a06eeb71376be27d8942bc54e93e9ea4544",
+  "isolated_revision": "71d9a99b3470eed0932e371f3b0320813a012a10",
+  "patch_sha256": "94fa0d88ff9735bc8edbe3b972ebc1a016aa8c147610573bb613786d23bc8a90",
+  "artifact_manifest_relative_to_corpus": "experiments/v5-h5b-expert-build-oTMtTa9x/SHA256SUMS",
+  "artifact_manifest_sha256": "c97a78af492cf2f1bf1598f5eefb62f1801fc9ebd71e6f8b282c20f926f41288",
+  "review": {
+    "dispatch": "unllm.semantic-task/1",
+    "validation": "Typed resolver and draft review share envelope, port and confirmed obligation validation. Draft review also checks that the typed admission identities match the reviewed obligation identities.",
+    "source_citation": {
+      "id": "R1",
+      "begin": 0,
+      "end": 427
+    },
+    "widget_receipt_sha256": "bb089da315cb305cf3666cea5c27f38a201717d4edf703c30848b94be5f3ba2f",
+    "explicit_approval": true,
+    "stale_after_edit": "invalid_approval",
+    "wrong_obligation": "Semantic task obligations must match the draft obligations",
+    "stale_export_created": false
+  },
+  "export": {
+    "frozen_task_bytes_sha256": "8e65b5f5b6e676d6821989f5e24d01ffb205b302941fc06450b7d8629fa90a2a",
+    "canonical_goal_sha256": "292952196d3c49e1b20e05e7186096fe1a88c4f99e050780bd477984f5be012b",
+    "export_bytes_sha256": "1f76e81f4312dd98e23950983bc86dae4cc4bc667a2aec5967986cdba14cbd2a",
+    "matches_canonical_frozen_goal": true,
+    "obligation_ids": ["R1"],
+    "forwarded_bytes_match_export": true
+  },
+  "build": {
+    "entry": "audited opt-in native CLI --spec",
+    "catalog_sha256": "e36d8bf5ce6d2b68c75422bd1555db77f463e5be6264c4d69d07c16116223621",
+    "compiler_profile": "frozen offline GCC 15",
+    "selected_bindings": ["read_json_integer_array_input", "integer_sequence_count", "write_numbers"],
+    "program_sha256": "339cfba6a2e309506d5d84316e87a90c0299ee596f1a9533985eace7361652e6",
+    "score_receipt_sha256": "ccabd23fb55c6c94648374089bbf92d36768a3b72714e68fcde50c6340dda548",
+    "public_cases_passed": 13,
+    "public_cases_executed": 13,
+    "usage_refusals": 0,
+    "runtime_model_calls": 0
+  },
+  "controls": {
+    "ordinary_supported_widget_export": "passed",
+    "ctest_passed": 5,
+    "h5b_public_replay_passed": 43,
+    "existing_offscreen_focus_expected_failures": 2,
+    "repeat_export_resolver_and_verdicts_match": true
+  },
+  "replay": "In the corpus artifact directory run bash build.sh, then bash replay.sh with a fresh child output directory as an absolute path.",
+  "remaining_gate": "The H5b catalog browser has a separate additive manifest eligibility check. This trial used the audited CLI's explicit catalog pin.",
+  "production_changed": false
+}

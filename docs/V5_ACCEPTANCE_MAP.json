@@ -667,6 +667,14 @@
       "sha256": "92057dafc3a46863504b43d78c1e2bc3d258dd805801d0774ab577385fb2a941"
     },
     {
+      "id": "h5b-expert-file-goal-build",
+      "kind": "development",
+      "path": "docs/evidence/v5-h5b/expert-file-goal-build.json",
+      "store": "repo",
+      "check": "Expert review, exact Qt export, stale approval refusal and audited CLI delivery in isolated staging",
+      "sha256": "c7f306329134ab3453e56dd1a43711dda88d30988e2398d0c4387292e6e656af"
+    },
+    {
       "id": "planning",
       "kind": "development",
       "path": "docs/evidence/v5-h2/fixed-sequences.json",
@@ -1463,10 +1471,11 @@
             "guidance",
             "categories",
             "feature",
-            "h5b-file-goal-review-export"
+            "h5b-file-goal-review-export",
+            "h5b-expert-file-goal-build"
           ],
-          "assessment": "The Qt control approved and exported its supported draft. The frozen public file goal stopped at native profile admission, and the browser refused the pinned additive stage at its status check. No public file delivery was scored in this trial.",
-          "next": "Review lossless file-goal admission and pinned additive discovery before retrying the export handoff. Run S3–S5 across distinct tasks and record retained intent, burden, accessibility and clean/incremental parity."
+          "assessment": "The isolated Expert path approved and exported the frozen typed public goal through Qt and delivered all 13 cases through the audited CLI. The separate browser check refused the additive manifest.",
+          "next": "Review pinned additive catalog discovery. Run S3–S5 across distinct tasks and record retained intent, burden, accessibility and clean/incremental parity."
         }
       ]
     },
