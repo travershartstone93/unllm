@@ -2,6 +2,7 @@
 #include "goal_citation_validation.h"
 #include "goal_draft_review.h"
 #include "goal_guidance.h"
+#include "semantic_task.h"
 #include "unllm/symbolic/dashboard_project.h"
 
 #include <set>
@@ -19,8 +20,21 @@ void blocker(Json &blockers, const std::string &kind, const std::string &detail)
   blockers.push(entry);
 }
 
-void admit(const Json &goal) {
-  if (is_simulated_dashboard_goal(goal))
+void admit(const Json &goal, const Json &intent) {
+  if (goal["version"].text() == v5::semantic_task_schema) {
+    v5::validate_semantic_envelope(goal);
+    require(v5::semantic_ports_resolved(goal), "Resolve semantic port units before approval");
+    const auto identity = v5::admitted_identity(goal);
+    require(!identity.null(), "Expected confirmed typed obligations for the semantic task");
+    std::set<std::string> declared;
+    for (const auto *list : {"requirements", "derived"})
+      for (const auto &obligation : intent[list].items())
+        declared.insert(required_text(obligation, "id"));
+    for (const auto &id : identity["obligation_ids"].items())
+      require(declared.erase(id.text()) == 1,
+              "Semantic task obligations must match the draft obligations");
+    require(declared.empty(), "Semantic task obligations must match the draft obligations");
+  } else if (is_simulated_dashboard_goal(goal))
     admit_dashboard(goal, DashboardTarget::simulated);
   else if (goal["program"].text() == "algorithm_goal")
     admit_algorithm_goal(goal);
@@ -203,7 +217,7 @@ Json unllm::native::experiment::review_draft(const Json &draft) {
     blocker(blockers, "source_coverage", citations["status"].text());
   inspect_decisions(draft, blockers);
   try {
-    admit(draft["native_goal"]);
+    admit(draft["native_goal"], intent);
   } catch (const Unsupported &error) {
     blocker(blockers, "native_goal", error.what());
   }

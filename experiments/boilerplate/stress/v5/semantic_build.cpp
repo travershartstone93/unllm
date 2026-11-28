@@ -13,22 +13,6 @@ Json from_package(const fs::path &pkg, const Json &files,
                   const std::string &name) {
   return pinned_json(pkg / name, required_text(files, name));
 }
-bool validate_port(const Json &spec) {
-  fields_only(spec, {"port", "role", "unit", "unit_status", "cardinality"});
-  required_text(spec, "port");
-  for (auto key : {"role", "unit", "cardinality"})
-    if (spec.contains(key))
-      required_text(spec, key);
-  if (!spec.contains("unit_status"))
-    return true;
-  const auto status = required_text(spec, "unit_status");
-  if (spec.contains("unit") ||
-      (status != "not-applicable" && status != "unknown"))
-    throw Unsupported(
-        "Use a named unit, not-applicable, or an unresolved unit");
-  return status != "unknown";
-}
-
 void compare_port(const Json &want, const Json &actual, const std::string &dir,
                   Json &mismatches, Json &unknown) {
   for (std::string field : {"role", "unit", "cardinality"}) {
@@ -76,16 +60,8 @@ void verify_fact(const Json &fact, const Json &vocabulary,
     evidence.check_reference(ref.text());
 }
 Json resolve(const fs::path &pkg, const std::string &pin, const Json &task) {
-  fields_only(task, {"version", "input", "output", "input_type", "output_type",
-                     "parameters", "admission"});
-  check(task["version"].text() == "unllm.semantic-task/1",
-        "Unsupported task version");
+  validate_semantic_envelope(task);
   const auto in = task["input"], out = task["output"];
-  required_text(task, "input_type");
-  required_text(task, "output_type");
-  // This pilot admits only nullary transforms. Never silently drop a requested
-  // parameter.
-  fields_only(task["parameters"], {});
   auto decision = Json::object(), eligible = Json::array(),
        considered = Json::array();
   decision.set("eligible", eligible);
@@ -102,8 +78,7 @@ Json resolve(const fs::path &pkg, const std::string &pin, const Json &task) {
   check(manifest["schema"].text() == "unllm.staged-acquisition/1" &&
             manifest["contract_version"].text() == "unllm.brick-contract/1",
         "Unsupported package");
-  const bool input_known = validate_port(in), output_known = validate_port(out);
-  if (!input_known || !output_known)
+  if (!semantic_ports_resolved(task))
     return finish("clarify");
   auto view = manifest["interfaces"]["semantic_ports"];
   if (view.null())

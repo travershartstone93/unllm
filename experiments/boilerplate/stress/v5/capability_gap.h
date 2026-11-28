@@ -1,46 +1,8 @@
 #pragma once
+#include "semantic_task.h"
 #include "transfer_support.h"
-#include <algorithm>
-#include <set>
 
 namespace v5 {
-// The caller supplies only an admitted task. The scorer's examples, expected
-// outputs, and the identities of reference providers have no field here.
-inline Json admitted_identity(const Json &task) {
-  if (!task.contains("admission"))
-    return {};
-  const auto admission = task["admission"];
-  fields_only(admission, {"kind", "goal_id", "obligation_ids"});
-  check(required_text(admission, "kind") == "confirmed-typed-input",
-        "Only explicit typed obligations can be exported");
-  auto id = [](const Json &v) {
-    const std::string s = v.text();
-    check(v.is_string() && !s.empty() && s.size() <= 128 &&
-              s.find_first_not_of("ABCDEFGHIJKLMNOPQRSTUVWXYZabcdefghijklmnopqr"
-                                  "stuvwxyz0123456789-_.") == std::string::npos,
-          "Invalid obligation or goal identifier");
-    return s;
-  };
-  const auto obligations = admission["obligation_ids"];
-  check(obligations.is_array() && obligations.size() > 0 &&
-            obligations.size() <= 64,
-        "Expected 1 to 64 obligation identities");
-  std::set<std::string> ids;
-  for (auto value : obligations.items())
-    check(ids.insert(id(value)).second, "Duplicate obligation identity");
-  auto normalized = Json::array(), identity = Json::object(),
-       typed = Json::object();
-  for (const auto &name : ids)
-    normalized.push(Json::string(name));
-  for (auto &[k, v] : task.members())
-    if (k != "admission")
-      typed.set(k, v);
-  identity.set("goal_id", Json::string(id(admission["goal_id"])));
-  identity.set("obligation_ids", normalized);
-  identity.set("typed_task", typed);
-  return identity;
-}
-
 inline Json replay_admission(const Json &identity) {
   auto t = identity["typed_task"].clone(), a = Json::object();
   a.set("kind", Json::string("confirmed-typed-input"));
