@@ -1,0 +1,62 @@
+{
+  "decision": "verified_local_guided_domain_delivery",
+  "scope": "One public text-only Guided intake followed by explicit field answers, source confirmations and Qt approval.",
+  "base_revision": "99a5409225226e55e9ddc1fdc4b06ddda4644e2f",
+  "isolated_revision": "d54af2a93b0dc122ce3f4ec00fde2f87c3a8816f",
+  "patch_sha256": "7933e1766589b16dcc2579c1079f61f608835bb401c0644cf19b9e7c808ff31f",
+  "artifact_manifest_relative_to_corpus": "experiments/v5-h5b-guided-domain-jePWi81O/SHA256SUMS",
+  "artifact_manifest_sha256": "c6fa43fbc760911ada68c387aa1c7c82cad6fa89bbb6624d0bcfdcd31de2f3c5",
+  "intake": {
+    "request_sha256": "f4b941897a4a0d38e27b9a93751f25447b093fa348dfff61c92b83b5ed299012",
+    "scoring_goal_masked_until_scoring": true,
+    "method": "Scripted explicit Qt answers from the public text. The CLI then recorded explicit source confirmations against the chosen reviewed facts.",
+    "profile_selections": 1,
+    "cited_field_answers": 9,
+    "explicit_source_confirmations": 6,
+    "skip_actions": 1,
+    "direct_goal_edits": 0,
+    "supplied_operations": 0,
+    "user_time_measured": false,
+    "answer_transcript_sha256": "4e539d6fb2f1dbbe1ef8c1e1635c2098c2d32089b7aaa34d8f1cdcb0830d6d8e",
+    "pending_source_control": "Approval stayed blocked with S6 unconfirmed even after all nine field answers."
+  },
+  "export": {
+    "full_review_sha256": "60cf2bc95d2899bddf275ccd7745d804a39e775ea256924fae5e25f36a2dbc34",
+    "explicit_qt_approval": true,
+    "strict_input_domain": "strict_json_int64_array",
+    "domain_obligation_ids": ["S2", "S6", "field.file.input.domain"],
+    "export_bytes_sha256": "9aacccc0ffd820438fa5b9ff52ae5a47d37fe9f8e614cbe8e80bc5e7ba640376",
+    "cli_received_exact_export_bytes": true,
+    "remainder_matches_frozen_expected_goal_at_scoring": true,
+    "mutated_draft_diagnostic": "Field link targets a missing field: [\"input\",\"domain\"]",
+    "mutated_export_diagnostic": "Confirmed input domain and its obligations must travel together"
+  },
+  "selection": {
+    "catalog_sha256": "e36d8bf5ce6d2b68c75422bd1555db77f463e5be6264c4d69d07c16116223621",
+    "connector": "read_json_integer_array_input",
+    "reader_contract_sha256": "c4c50e6027f4f0db828ba6244ec9d8ce573a6b36892a06fb7ade917cbc75bf6f",
+    "reader_spec_sha256": "e92760d09e2e1357d1edc9982f6dc1eb4b67a893a0a056d26a6814682ffa9d0d",
+    "standalone_sha256": "6456a3026e888c37bed7a3da18c421a8c359a88d0af497b9ee113f9bc56fcf7f",
+    "integration_sha256": "09c1940521a5181ab4ec4bdce8c2664199cfe07a58d74cd762a96bd5d79f6c91",
+    "archived_direct_cases_checked": 22,
+    "archived_ordinary_cases_checked": 44,
+    "missing_integration_control_manifest_sha256": "cc0efc26aa3882fb29998f5f819ecd82b3e5687758d80473500a55d6182f932c",
+    "missing_evidence_control_outcome": "missing_evidence",
+    "both_cli_controls_stopped_before_build": true
+  },
+  "delivery": {
+    "entry": "audited opt-in native CLI --spec",
+    "offline_compiler_profile": "frozen GCC 15",
+    "program_sha256": "339cfba6a2e309506d5d84316e87a90c0299ee596f1a9533985eace7361652e6",
+    "score_receipt_sha256": "ccabd23fb55c6c94648374089bbf92d36768a3b72714e68fcde50c6340dda548",
+    "public_cases_executed_per_run": 13,
+    "public_cases_passed_per_run": 13,
+    "runs": 2,
+    "runtime_model_calls": 0,
+    "repeat_review_export_selection_source_and_scores_match": true,
+    "ctest_passed": 6,
+    "existing_public_cli_cases_passed": 43
+  },
+  "replay": "In the corpus artifact directory run bash build.sh, then bash replay.sh with a fresh child output directory as an absolute path.",
+  "production_changed": false
+}

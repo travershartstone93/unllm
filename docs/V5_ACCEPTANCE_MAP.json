@@ -699,6 +699,14 @@
       "sha256": "83a26bcf3dd2cf1f2f8033c28217348210ec4ffd38017ddaf954b445f9fd04ef"
     },
     {
+      "id": "h5b-guided-domain-delivery",
+      "kind": "development",
+      "path": "docs/evidence/v5-h5b/guided-domain-delivery.json",
+      "store": "repo",
+      "check": "Operator-assisted Guided export, strict reader evidence join, omission controls and verified public delivery",
+      "sha256": "c07acb7c379f445a656763dda7bdbc6fb6fb5c395dad10c458aa1216ea3b6bdd"
+    },
+    {
       "id": "planning",
       "kind": "development",
       "path": "docs/evidence/v5-h2/fixed-sequences.json",
@@ -1499,10 +1507,11 @@
             "h5b-expert-file-goal-build",
             "h5b-additive-catalog-discovery",
             "h5b-guided-text-review",
-            "h5b-guided-file-questions"
+            "h5b-guided-file-questions",
+            "h5b-guided-domain-delivery"
           ],
-          "assessment": "The isolated Expert path delivered all 13 cases. The browser matched both additive stages. Guided text intake captured eight cited field answers and kept all six original obligations unresolved. No Guided export reached the build.",
-          "next": "Review strict file input domain representation and source obligation completion. Run S3–S5 across distinct tasks and record retained intent, burden, accessibility and clean/incremental parity."
+          "assessment": "Isolated Expert and operator-assisted Guided each delivered the same public task. Guided required nine cited field answers and six source confirmations, and passed all 13 cases in each of two runs. The browser matched both additive stages.",
+          "next": "Review the Guided constraint and source-confirmation interfaces. Run S3–S5 across distinct tasks and record retained intent, burden, accessibility and clean/incremental parity."
         }
       ]
     },
