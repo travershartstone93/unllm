@@ -1,5 +1,6 @@
 #include "spec_builder.h"
 
+#include "goal_citation_validation.h"
 #include "goal_guidance.h"
 #include "spec_catalog.h"
 
@@ -262,14 +263,25 @@ void SpecBuilder::set_catalog_source(const CatalogSource &source) {
 }
 
 void SpecBuilder::open_draft(const QString &path) {
+  open_input(path, false);
+}
+
+void SpecBuilder::open_request_text(const QString &path) {
+  open_input(path, true);
+}
+
+void SpecBuilder::open_input(const QString &path, bool request_text) {
   try {
-    const auto draft = Json::parse(read_file(QFile::encodeName(path).toStdString(), draft_file_limit));
+    const auto bytes = read_file(QFile::encodeName(path).toStdString(),
+                                 request_text ? goal_request_byte_limit : draft_file_limit);
+    const auto draft = request_text ? draft_from_request(bytes) : Json::parse(bytes);
     show_draft(decide_draft(draft), guide_draft(registry_, draft));
     file_->setText(QFileInfo(path).fileName());
     file_->setToolTip(path);
     message_->hide();
   } catch (const std::exception &error) {
-    message_->setText(QString("Could not open draft.\n%1").arg(QString::fromUtf8(error.what())));
+    message_->setText(QString(request_text ? "Could not open request.\n%1" : "Could not open draft.\n%1")
+                          .arg(QString::fromUtf8(error.what())));
     message_->show();
   }
 }

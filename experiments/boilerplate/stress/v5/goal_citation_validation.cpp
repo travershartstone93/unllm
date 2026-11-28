@@ -68,13 +68,13 @@ Json check_citations(const Json &input) {
   fields_only(input, {"request", "goal"});
   const auto request = required_text(input, "request");
   auto goal = input["goal"];
-  require(request.size() <= 32768, "Request exceeds citation budget");
+  require(request.size() <= goal_request_byte_limit, "Request exceeds citation budget");
   require(goal["version"].is_integer() && goal["version"].integer() == 1 &&
               goal["kind"].text() == "application_goal",
           "Expected G1 application_goal version 1");
   auto requirements = goal["requirements"];
   require(requirements.is_array() && requirements.size() &&
-              requirements.size() <= 128,
+              requirements.size() <= goal_requirement_limit,
           "Expected one to 128 explicit obligations");
   SourceWords words(request);
   const auto &tokens = words.spans();

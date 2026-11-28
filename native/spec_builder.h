@@ -19,9 +19,11 @@ class SpecBuilder : public QWidget {
 public:
   explicit SpecBuilder(const std::string &registry_bytes);
   void open_draft(const QString &path);
+  void open_request_text(const QString &path);
   void set_catalog_source(const CatalogSource &source);
 
 private:
+  void open_input(const QString &path, bool request_text);
   void show_draft(Json decision, Json guidance);
   void show_question(const Json &guidance, const Json &current_value = {});
   void update_actions();

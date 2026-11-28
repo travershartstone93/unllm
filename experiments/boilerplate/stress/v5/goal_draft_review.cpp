@@ -3,7 +3,9 @@
 #include "goal_draft_review.h"
 #include "goal_guidance.h"
 #include "semantic_task.h"
+#include "source_words.h"
 #include "unllm/symbolic/dashboard_project.h"
+#include "unllm/symbolic/sentences.h"
 
 #include <set>
 
@@ -197,6 +199,54 @@ void inspect_decisions(const Json &draft, Json &blockers) {
 }
 
 } // namespace
+
+Json unllm::native::experiment::draft_from_request(const std::string &request) {
+  require(request.size() <= goal_request_byte_limit, "Request exceeds citation budget");
+  require(request.find('\0') == std::string::npos, "NUL in request");
+  const SourceWords words(request);
+  const auto &spans = words.spans();
+  auto requirements = Json::array(), decisions = Json::array();
+  std::size_t next = 0;
+  for (auto end : sentence_ends(request)) {
+    const auto first = next;
+    while (next < spans.size() && spans[next].end <= end)
+      ++next;
+    if (first == next) continue;
+    require(requirements.size() < goal_requirement_limit, "Too many request spans");
+    const auto id = Json::string("S" + std::to_string(requirements.size() + 1));
+    const auto text = Json::string(words.text({spans[first].begin, spans[next - 1].end}));
+    auto reference = Json::array();
+    reference.push(Json::number(first + 1));
+    reference.push(Json::number(next));
+    auto requirement = Json::object();
+    requirement.set("id", id);
+    requirement.set("text", text);
+    requirement.set("quote", text);
+    requirement.set("words", reference);
+    requirements.push(requirement);
+
+    auto decision = Json::object();
+    decision.set("id", id);
+    decision.set("status", Json::string("unresolved"));
+    decision.set("reason", Json::string("Source text needs a reviewed native mapping"));
+    decisions.push(decision);
+  }
+  require(requirements.size() && next == spans.size(), "Expected indexed request content");
+  auto goal = Json::object();
+  goal.set("version", Json::number(1));
+  goal.set("kind", Json::string("application_goal"));
+  goal.set("requirements", requirements);
+  goal.set("derived", Json::array());
+  auto draft = Json::object();
+  draft.set("schema", Json::string(application_draft_schema));
+  draft.set("request", Json::string(request));
+  draft.set("goal", goal);
+  draft.set("native_goal", Json::object());
+  draft.set("decisions", decisions);
+  draft.set("assumptions", Json::array());
+  draft.set("guidance_revision", Json::number(0));
+  return draft;
+}
 
 Json unllm::native::experiment::review_draft(const Json &draft) {
   fields_only(draft, {"schema", "request", "goal", "native_goal",

@@ -13,18 +13,20 @@ int main(int argc, char **argv) try {
   QApplication app(argc, argv);
   QCoreApplication::setApplicationName("v5-spec-builder");
   QCommandLineParser parser;
-  parser.setApplicationDescription("Browse a pinned catalog and review a typed application draft.");
+  parser.setApplicationDescription("Browse a pinned catalog and review an application draft or request.");
   parser.addHelpOption();
   const QCommandLineOption catalog("catalog", "Catalog package directory to prefill", "PACKAGE");
   const QCommandLineOption pin("catalog-pin", "Manifest SHA-256 to verify", "SHA256");
   const QCommandLineOption links("feature-links", "Reviewed feature links file", "FILE");
   const QCommandLineOption links_pin("feature-links-pin", "Feature links SHA-256 to verify", "SHA256");
-  parser.addOptions({catalog, pin, links, links_pin});
+  const QCommandLineOption request_text("request-text", "Open request text for guided review", "FILE");
+  parser.addOptions({catalog, pin, links, links_pin, request_text});
   parser.addPositionalArgument("registry", "Typed question registry", "QUESTIONS.json");
   parser.addPositionalArgument("draft", "Typed draft to open at launch", "[DRAFT.json]");
   parser.process(app);
   const auto paths = parser.positionalArguments();
-  if (paths.size() < 1 || paths.size() > 2) parser.showHelp(2);
+  if (paths.size() < 1 || paths.size() > 2 ||
+      (paths.size() == 2 && parser.isSet(request_text))) parser.showHelp(2);
   if (parser.isSet(catalog) != parser.isSet(pin) ||
       parser.isSet(links) != parser.isSet(links_pin))
     parser.showHelp(2);
@@ -34,7 +36,8 @@ int main(int argc, char **argv) try {
       QFile::encodeName(paths.front()).toStdString(), experiment::question_registry_file_limit));
   builder.set_catalog_source({parser.value(catalog), parser.value(pin),
                               parser.value(links), parser.value(links_pin)});
-  if (paths.size() == 2) builder.open_draft(paths.back());
+  if (parser.isSet(request_text)) builder.open_request_text(parser.value(request_text));
+  else if (paths.size() == 2) builder.open_draft(paths.back());
   builder.show();
   return app.exec();
 } catch (const std::exception &error) {

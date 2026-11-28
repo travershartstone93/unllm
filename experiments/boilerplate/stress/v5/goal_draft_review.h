@@ -14,4 +14,5 @@ using ReadSubmission = std::function<Json()>;
 
 Json review_draft(const Json &draft);
 Json decide_draft(const Json &draft, const ReadSubmission &approval = {});
+Json draft_from_request(const std::string &request);
 } // namespace unllm::native::experiment

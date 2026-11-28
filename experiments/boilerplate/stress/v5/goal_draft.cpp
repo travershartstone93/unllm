@@ -1,4 +1,5 @@
-// H5b draft admission pilot for two existing native goal profiles.
+// H5b source capture, draft guidance and admission.
+#include "goal_citation_validation.h"
 #include "goal_discovery.h"
 #include "goal_draft_review.h"
 #include "goal_guidance.h"
@@ -14,6 +15,12 @@ experiment::ReadSubmission submission_file(const char *path) {
 } // namespace
 
 int main(int argc, char **argv) try {
+  if (argc >= 2 && std::string_view(argv[1]) == "--from-text") {
+    if (argc != 3) throw Unsupported("usage: v5-goal-draft --from-text REQUEST.txt");
+    std::cout << canonical(experiment::draft_from_request(
+                     read_file(argv[2], experiment::goal_request_byte_limit))) << '\n';
+    return 0;
+  }
   if (argc >= 2 && std::string_view(argv[1]) == "--discover") {
     if (argc != 7 && argc != 9)
       throw Unsupported("usage: v5-goal-draft --discover PACKAGE PIN QUESTIONS.json DRAFT.json SELECTION.json [LINKS.json LINK_PIN]");
