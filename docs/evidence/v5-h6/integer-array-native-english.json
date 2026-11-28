@@ -1,0 +1,50 @@
+{
+  "decision": "native_english_blocked_before_catalog_access",
+  "entry": "unllm --json --code cpp -- FULL_REQUEST",
+  "h5a_protocol": "docs/evidence/v5-h5a/monitor-paragraph-intake.json",
+  "h5a_install_revision": "1ee7116c04b9c9884eaa2f6f1479c0f2ab164b58",
+  "review_revision": "ddeb4e77fcb313f6734c6159aa4be7b35701f5b6",
+  "native_intake_source_matches_h5a": true,
+  "request_sha256": "f4b941897a4a0d38e27b9a93751f25447b093fa348dfff61c92b83b5ed299012",
+  "request_bytes": 428,
+  "exact_request_in_argv": true,
+  "artifact_manifest_relative_to_corpus": "experiments/v5-h6-native-english-sAR3ElZd/SHA256SUMS",
+  "artifact_manifest_sha256": "24e8b877caf373349d4e64ec5c2ba4c042b1c0eb8b2b7de6fd52efaf34db5217",
+  "receipt_sha256": "d83703d435137bf2891eccb4a4e14300bd8d88634f70bd878e72c70deebd107e",
+  "replay": {
+    "run": "bash <artifact-dir>/replay.sh <new-empty-work-dir>",
+    "check": "bash <artifact-dir>/check-result.sh <work-dir>",
+    "native_cli_sha256": "3d973a5d1d72912c6e286973881d92e13c1b7c69a1085a5a81b8c9406cf6cfe3",
+    "symbolic_worker_sha256": "0b02d943f5f98a5ea15f21b1099993e8e220caca03780a0727f0c925a312d5d1"
+  },
+  "protocol": {
+    "engine": "symbolic",
+    "model": "off",
+    "network": false,
+    "fresh_state": true,
+    "wall_ms": 30000,
+    "max_output_bytes_per_file": 1048576,
+    "compiler_available": "GCC 15.3.0",
+    "compiler_used_for_construction": false,
+    "supplied_spec": false
+  },
+  "outcome": {
+    "attempts": 1,
+    "cli_exit": 0,
+    "status": "error",
+    "diagnostic": "ACE program parser error: too many words",
+    "first_blocking_stage": "native_program_grammar",
+    "native_workers": 1,
+    "ace_processes": 1,
+    "returned_goal": false,
+    "returned_clarification": false,
+    "catalog_access_observed": false,
+    "staged_catalog_attempted": false,
+    "model_calls": 0,
+    "executable_emitted": false,
+    "behavior_cases_executed": 0,
+    "behavior_cases_frozen": 13
+  },
+  "active_sha256": "1822836cbc91f88f4be6f49895747f59e5f65aab900d8fad09689b545b6038ff",
+  "production_changed": false
+}

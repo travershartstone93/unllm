@@ -611,6 +611,14 @@
       "sha256": "f21c022817a009b77234936b39573b5d4dc7569f4dcc5f769a520232f7e69739"
     },
     {
+      "id": "h6-integer-array-native-english",
+      "kind": "development",
+      "path": "docs/evidence/v5-h6/integer-array-native-english.json",
+      "store": "repo",
+      "check": "Pinned symbolic CLI replay of the original English with model off and a trace through the first parser error",
+      "sha256": "d390e325402c8f9abc2bc20fbad936e85627f38ca9acec3af7fd80d19f311e6b"
+    },
+    {
       "id": "planning",
       "kind": "development",
       "path": "docs/evidence/v5-h2/fixed-sequences.json",
@@ -1490,10 +1498,11 @@
             "h6-integer-array-cumulative-review",
             "h6-integer-array-rebuild-equivalence",
             "h6-integer-array-final-local-review",
-            "h6-integer-array-public-english"
+            "h6-integer-array-public-english",
+            "h6-integer-array-native-english"
           ],
-          "assessment": "The repaired e36d8bf5 pair matched all 24 compatibility memberships and both rebuilds and passed 13 public typed-entry cases. On ordinary public English input both pinned bundle overrides stopped at interpretation with zero model calls and zero behavior checks. The evaluator reports 0 of 1 on this exact pair. The private publisher and default runner refused local review status. Production remains on 1822836c.",
-          "next": "Keep the pair in local review. Resolve the English interpretation requirement before scoring public delivery under the zero-model protocol."
+          "assessment": "The repaired e36d8bf5 pair passed 13 public typed-entry cases and scored 0 of 1 on the evaluator's independent task. The integrated English runner required OpenCode. The native symbolic CLI stopped at the ACE word limit before catalog access, with zero model calls and zero behavior checks. The private publisher and default runner refused local review status. Production remains on 1822836c.",
+          "next": "Keep the pair in local review. Assess whether the native CLI can admit the unchanged English under the zero-model limit before repeating the catalog comparison."
         },
         {
           "id": "H6.scale",
