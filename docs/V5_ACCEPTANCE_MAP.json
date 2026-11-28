@@ -723,6 +723,14 @@
       "sha256": "174d457143a5d7effec7d874112a47f60fabdcc96041e62baed6a7b158fc1c58"
     },
     {
+      "id": "h5b-record-framing",
+      "kind": "development",
+      "path": "docs/evidence/v5-h5b/record-framing.json",
+      "store": "repo",
+      "check": "Cited LF framing and separator exclusion reach typed resolution, with omission and exact reader refusal controls",
+      "sha256": "dc3dba9f7502e793fff955d2dff25d3d36d2625dfd79c981612f1fd2dd889c1d"
+    },
+    {
       "id": "planning",
       "kind": "development",
       "path": "docs/evidence/v5-h2/fixed-sequences.json",
@@ -1526,10 +1534,11 @@
             "h5b-guided-file-questions",
             "h5b-guided-domain-delivery",
             "h5b-qt-source-review-delivery",
-            "h5b-lf-mode-comparison"
+            "h5b-lf-mode-comparison",
+            "h5b-record-framing"
           ],
-          "assessment": "Isolated Expert and Guided delivered the public integer-array count task. The single-session Guided widget passed all 13 cases twice and blocked export on unresolved and reopened source clauses. The browser matched both additive stages. On the second public task, native reached its enumeration limit, Guided left LF framing and separator exclusion open, and Expert lacked an exact qualified reader. The three modes emitted no executable. The separate archived scorer control passed all ten cases.",
-          "next": "Review the exact read_lines qualification join and representation of LF framing and newline exclusion before broader S3–S5 comparisons. Keep native enumeration, authoring burden, accessibility and clean/incremental parity visible."
+          "assessment": "Isolated Expert and Guided delivered the public integer-array count task. The single-session Guided widget passed all 13 cases twice and blocked export on unresolved and reopened source clauses. The browser matched both additive stages. On the public LF task, native reached its enumeration limit. The isolated follow-up carried LF framing and separator exclusion from both approved Qt exports to resolution. Both arms stopped at the missing exact read_lines contract and ran no delivery cases. The archived scorer control passed all ten cases separately.",
+          "next": "Review exact read_lines admission and its record-framing evidence before repeating bounded delivery. Broader S3–S5 comparison, authoring burden, accessibility and clean/incremental parity remain."
         }
       ]
     },

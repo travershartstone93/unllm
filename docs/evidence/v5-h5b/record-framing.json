@@ -1,0 +1,57 @@
+{
+  "decision": "guided_and_expert_preserved_lf_requirements_to_the_exact_reader_gate",
+  "base_revision": "1008009cc79226a9765548ed5bd625577a992f4c",
+  "isolated_revision": "f29a4d15817231844d070811fcc65090921bd7c8",
+  "patch_sha256": "14b08c9652dd04e6f04420f7e0e53ff19490d87a9180fb345f9ced3ae4254e2e",
+  "public_request_sha256": "9e41b14212aa298477980265b6c4deaab896b392cb6fc76d2ab627842b2051c5",
+  "catalog_sha256": "e36d8bf5ce6d2b68c75422bd1555db77f463e5be6264c4d69d07c16116223621",
+  "artifact_manifest_relative_to_corpus": "experiments/v5-h5b-record-framing-m6yruTjI/SHA256SUMS",
+  "artifact_manifest_sha256": "a568baa7757944a0dd289d2ce957ef02224f024cdf6664e1a04f7b1b76bc8911",
+  "receipt_sha256": "ed9c9d6e4262b61bce22a76c2a2870fb5da46887e99623fdc4a14c7b8a8096e0",
+  "typed_fields": {
+    "input.record_framing": "lf_delimited_bytes",
+    "input.separator_policy": "exclude_from_record",
+    "scope": "Plain text byte sequences. LF bounds a record, CR remains data, and a nonempty unterminated tail is accepted."
+  },
+  "guided": {
+    "answers": 10,
+    "source_confirmations": 3,
+    "approvals": 1,
+    "manual_goal_edits": 0,
+    "export_sha256": "c105ca74d0eed9695ba2b5edece6805e4643fb146cd4df93b72e40af1d2c7342"
+  },
+  "expert": {
+    "authored_links_files": 1,
+    "approvals": 1,
+    "export_sha256": "04b3fef08cf0fbd415b2477046aeb2f5f4bd3d2eb7456d2033bdf66c04599a2e"
+  },
+  "resolver": {
+    "exact_widget_export_bytes_received_per_arm": true,
+    "same_typed_fields": true,
+    "eligible_transform": "x19/byte_lengths",
+    "status_per_arm": "missing_evidence",
+    "first_blocker": "Reader lacks an exact qualified contract: x09/read_lines",
+    "build_calls": 0,
+    "mode_cases_run": 0
+  },
+  "controls": {
+    "unconfirmed_separator_clause_blocked_approval": true,
+    "relinked_confirmed_clause_blocked_approval": true,
+    "removed_field_refusals": 4,
+    "removed_clause_and_association_refusals": 1,
+    "archived_fixture_cases_passed_separately": 10,
+    "multibyte_cr_and_tail_witness": [3, 1, 2, 4, 0, 3],
+    "strict_int64_control_retained_verified_reader": true,
+    "ctests_passed": 6,
+    "protected_cli_replays_passed": 43
+  },
+  "detached_reference": {
+    "manifest_sha256": "9f96dcae0c9b6e6744ed9b3c4c7944858b3585652b5c10bad3411f7157e064e6",
+    "members_verified": 17,
+    "matches_catalog_reader_header_sha256": "aa4f5de8ed2779d6ec3592f3178fe0a6a4926fc0c455f03c32436a547bcc5ccc",
+    "used_for_selection": false
+  },
+  "runtime_model_calls": 0,
+  "production_changed": false,
+  "replay": "In the artifact directory run bash build.sh, then bash replay.sh with a fresh absolute child output directory."
+}
