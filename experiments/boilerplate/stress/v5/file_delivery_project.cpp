@@ -1,0 +1,56 @@
+#include "project_revision.h"
+
+#include <iostream>
+
+int main(int argc, char **argv) try {
+  using namespace v5;
+  check(argc == 4, "Usage: v5-file-delivery-project DELIVERY_IMPORT SHA256 NEW_PROJECT");
+  const auto descriptor = pinned_json(argv[1], argv[2]);
+  fields_only(descriptor, {"schema", "files"});
+  check(descriptor["schema"].text() == "unllm.file-goal-delivery-import/1",
+        "Expected a file-goal delivery import");
+  const auto files = descriptor["files"];
+  const Args names{"requirements.json", "emission.json", "project/program",
+                   "project/main.cpp", "project/component.hpp", "project/link-packages.json",
+                   "delivery.json", "score.json"};
+  check(files.is_object() && files.size() == names.size(),
+        "File delivery import must provide each original artifact");
+  const auto project = fs::absolute(argv[3]).lexically_normal();
+  check(fs::create_directory(project), "Use a fresh project directory");
+  const auto root = fs::canonical(project);
+  ProjectRevisionStore store(root);
+  const auto stage = root / "staged" / "delivery";
+  fs::create_directories(stage / "project");
+
+  auto artifacts = Json::object();
+  for (const auto &name : names) {
+    const auto source = files[name];
+    fields_only(source, {"path", "sha256"});
+    const auto path = fs::canonical(required_text(source, "path"));
+    check(fs::is_regular_file(path), "Import source is not a file: " + name);
+    const auto bytes = read_file(path), pin = required_text(source, "sha256");
+    check(sha256(bytes) == pin, "Import source pin differs: " + name);
+    save(stage / name, bytes);
+    artifacts.set(name, Json::string(pin));
+  }
+  fs::permissions(stage / "project/program", fs::perms::owner_read | fs::perms::owner_exec);
+  auto verification = Json::object();
+  verification.set("status", Json::string("passed"));
+  verification.set("binary_sha256", artifacts["project/program"]);
+  verification.set("score_sha256", artifacts["score.json"]);
+  const auto verification_bytes = canonical(verification);
+  save(stage / "verification.json", verification_bytes);
+  artifacts.set("verification.json", Json::string(sha256(verification_bytes)));
+
+  auto record = Json::object();
+  record.set("schema", Json::string("unllm.project-revision/1"));
+  record.set("artifact_profile", Json::string(file_delivery_profile));
+  record.set("project_sha256", Json::string(sha256(std::string(argv[2]) + ":file-goal-delivery")));
+  record.set("parent_revision_sha256", Json());
+  record.set("artifacts", artifacts);
+  std::cout << store.publish(stage, record, {}) << '\n';
+  return 0;
+} catch (const std::exception &error) {
+  std::cerr << error.what() << '\n';
+  return 1;
+}

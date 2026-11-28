@@ -618,9 +618,17 @@ target_link_libraries(v5-h5b-replay-checks PRIVATE unllm_native_core)
 add_dependencies(v5-h5b-replay-checks v5-goal-draft)
 
 add_library(v5-spec-builder-widgets STATIC
-  "${UNLLM_ROOT}/native/spec_builder.cpp" "${UNLLM_ROOT}/native/spec_catalog.cpp")
+  "${UNLLM_ROOT}/native/spec_builder.cpp" "${UNLLM_ROOT}/native/spec_catalog.cpp"
+  "${UNLLM_ROOT}/native/project_feedback.cpp")
 target_include_directories(v5-spec-builder-widgets PUBLIC "${UNLLM_ROOT}/native")
-target_link_libraries(v5-spec-builder-widgets PUBLIC v5-goal-draft-support Qt6::Widgets)
+target_compile_definitions(v5-spec-builder-widgets PRIVATE QT_NO_KEYWORDS)
+target_link_libraries(v5-spec-builder-widgets PUBLIC v5-goal-draft-support Qt6::Widgets PRIVATE v5-transfer-support)
+add_executable(v5-file-delivery-project "${V5_DIR}/file_delivery_project.cpp")
+target_link_libraries(v5-file-delivery-project PRIVATE v5-transfer-support)
+add_executable(v5-project-feedback-control
+  "${UNLLM_ROOT}/tests/cpp_migration/project_feedback.cpp")
+target_compile_definitions(v5-project-feedback-control PRIVATE QT_NO_KEYWORDS)
+target_link_libraries(v5-project-feedback-control PRIVATE v5-spec-builder-widgets v5-transfer-support)
 add_executable(v5-spec-builder "${UNLLM_ROOT}/native/spec_builder_main.cpp")
 target_link_libraries(v5-spec-builder PRIVATE v5-spec-builder-widgets)
 add_executable(v5-spec-builder-tests "${UNLLM_ROOT}/tests/cpp_migration/spec_builder.cpp")

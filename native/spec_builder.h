@@ -21,6 +21,7 @@ public:
   void open_draft(const QString &path);
   void open_request_text(const QString &path);
   void set_catalog_source(const CatalogSource &source);
+  void set_review_project(const QString &directory);
 
 private:
   void open_input(const QString &path, bool request_text);
@@ -44,10 +45,12 @@ private:
   Json question_;
   Json source_review_;
   std::string revision_id_;
+  QString review_project_;
 
   SpecCatalog *catalog_;
   QLabel *file_;
   QPushButton *save_;
+  QPushButton *review_project_button_;
   QPlainTextEdit *request_;
   QLabel *prompt_;
   QLabel *help_;

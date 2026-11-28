@@ -3,6 +3,8 @@
 #include <limits>
 
 namespace v5 {
+inline constexpr char file_delivery_profile[] = "unllm.file-goal-delivery/1";
+
 class ProjectRevisionStore {
 public:
   explicit ProjectRevisionStore(const fs::path &directory) : root(directory) {
@@ -22,6 +24,35 @@ public:
     const auto record = pinned_json(dir / "revision.json", id);
     verify(dir, record);
     return record;
+  }
+
+  std::string stage_request(const std::string &parent, const std::string &trial,
+                            const Json &feedback) {
+    JobLock lock(root);
+    require_current(parent);
+    require_digest(trial, "Invalid tried-version receipt digest");
+    const auto version = open(parent);
+    auto request = Json::object();
+    request.set("schema", Json::string("unllm.project-revision-request/1"));
+    request.set("project_sha256", version["project_sha256"]);
+    request.set("parent_revision_sha256", Json::string(parent));
+    request.set("base_requirements_sha256", version["artifacts"]["requirements.json"]);
+    request.set("trial_sha256", Json::string(trial));
+    request.set("feedback", feedback);
+    const auto bytes = canonical(request), pin = sha256(bytes);
+    const auto path = request_path(pin);
+    fs::create_directory(path.parent_path());
+    flush_job_path(root, true);
+    if (fs::exists(path)) (void)open_request(pin);
+    else atomic_install(path, bytes);
+    return pin;
+  }
+
+  Json open_request(const std::string &pin) const {
+    const auto request = pinned_json(request_path(pin), pin);
+    check(request["schema"].text() == "unllm.project-revision-request/1",
+          "Incompatible project revision request");
+    return request;
   }
 
   std::string
@@ -113,6 +144,10 @@ public:
 
 private:
   fs::path root;
+  fs::path request_path(const std::string &pin) const {
+    require_digest(pin, "Invalid revision request digest");
+    return root / "revision-requests" / (pin + ".json");
+  }
   struct Pointer {
     std::string revision, sha256;
     std::int64_t generation = 0;
@@ -163,9 +198,18 @@ private:
 
   void require_parent(const Json &record, const std::string &parent) const {
     const auto project = required_text(record, "project_sha256");
-    if (!parent.empty())
-      check(open(parent)["project_sha256"].text() == project,
-            "Staged revision belongs to a different project");
+    if (parent.empty()) return;
+    const auto base = open(parent);
+    check(base["project_sha256"].text() == project,
+          "Staged revision belongs to a different project");
+    if (record["artifact_profile"].text() == file_delivery_profile) {
+      const auto request = open_request(required_text(record, "revision_request_sha256"));
+      check(request["parent_revision_sha256"].text() == parent &&
+                request["project_sha256"].text() == project &&
+                request["base_requirements_sha256"].text() ==
+                    base["artifacts"]["requirements.json"].text(),
+            "Revision request belongs to a different base version");
+    }
   }
 
   static Json publication_intent(const Pointer &old, const std::string &id) {
@@ -220,10 +264,19 @@ private:
     check(record["schema"].text() == "unllm.project-revision/1",
           "Incompatible project revision");
     const auto artifacts = record["artifacts"];
-    for (const std::string name :
-         {"requirements.json", "emission.json", "project/materialization.json",
-          "project/source-map.json", "project/objects.json", "project/program",
-          "verification.json"})
+    const auto profile = record["artifact_profile"].text();
+    check(!record.contains("artifact_profile") || profile == file_delivery_profile,
+          "Unsupported revision artifact profile");
+    const auto file_delivery = profile == file_delivery_profile;
+    Args required{"requirements.json", "emission.json", "project/program",
+                  "verification.json"};
+    if (file_delivery)
+      required.insert(required.end(), {"project/main.cpp", "project/component.hpp",
+          "project/link-packages.json", "delivery.json", "score.json"});
+    else
+      required.insert(required.end(), {"project/materialization.json",
+          "project/source-map.json", "project/objects.json"});
+    for (const auto &name : required)
       check(artifacts[name].is_string(), "Missing revision artifact: " + name);
     for (const auto &[name, pin] : artifacts.members()) {
       const fs::path relative(name);
@@ -242,6 +295,29 @@ private:
               verification["binary_sha256"].text() ==
                   artifacts["project/program"].text(),
           "Revision is not independently verified");
+    if (file_delivery) {
+      const auto delivery = Json::parse(read_file(dir / "delivery.json"));
+      const auto score = Json::parse(read_file(dir / "score.json"));
+      const auto task = Json::parse(read_file(dir / "requirements.json"));
+      const auto plan = Json::parse(read_file(dir / "emission.json"))["providers"];
+      check(task["version"].text() == "unllm.semantic-task/1" &&
+                delivery["status"].text() == "built" &&
+                delivery["route"].text() == "confirmed_file_goal" &&
+                delivery["task_bytes_sha256"].text() == artifacts["requirements.json"].text() &&
+                delivery["program_sha256"].text() == artifacts["project/program"].text() &&
+                plan.is_array() && plan.size() == 1 && plan.at(0)["status"].text() == "complete" &&
+                sha256(plan.at(0)["source"].text()) == artifacts["project/component.hpp"].text() &&
+                canonical(plan.at(0)["plan"]["steps"]) == canonical(delivery["plan"]) &&
+                verification["score_sha256"].text() == artifacts["score.json"].text() &&
+                score["executed"].is_integer() && score["passed"].is_integer() &&
+                score["cases"].is_array() && score["cases"].size() > 0 &&
+                score["cases"].size() == static_cast<std::size_t>(score["executed"].integer()) &&
+                score["passed"].integer() == score["executed"].integer(),
+            "File delivery record or verification does not match its artifacts");
+      for (const auto &result : score["cases"].items())
+        check(result["passed"].flag() && !result["launcher_error"].flag(),
+              "File delivery score contains a failed case");
+    }
     const auto emission_key = "project/emission-ledger.json";
     check(artifacts.contains(emission_key) ==
                   verification.contains("emission_ledger_sha256") &&

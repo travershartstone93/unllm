@@ -20,7 +20,8 @@ int main(int argc, char **argv) try {
   const QCommandLineOption links("feature-links", "Reviewed feature links file", "FILE");
   const QCommandLineOption links_pin("feature-links-pin", "Feature links SHA-256 to verify", "SHA256");
   const QCommandLineOption request_text("request-text", "Open request text for guided review", "FILE");
-  parser.addOptions({catalog, pin, links, links_pin, request_text});
+  const QCommandLineOption review_project("review-project", "Review a delivered project version", "DIRECTORY");
+  parser.addOptions({catalog, pin, links, links_pin, request_text, review_project});
   parser.addPositionalArgument("registry", "Typed question registry", "QUESTIONS.json");
   parser.addPositionalArgument("draft", "Typed draft to open at launch", "[DRAFT.json]");
   parser.process(app);
@@ -36,6 +37,7 @@ int main(int argc, char **argv) try {
       QFile::encodeName(paths.front()).toStdString(), experiment::question_registry_file_limit));
   builder.set_catalog_source({parser.value(catalog), parser.value(pin),
                               parser.value(links), parser.value(links_pin)});
+  builder.set_review_project(parser.value(review_project));
   if (parser.isSet(request_text)) builder.open_request_text(parser.value(request_text));
   else if (paths.size() == 2) builder.open_draft(paths.back());
   builder.show();

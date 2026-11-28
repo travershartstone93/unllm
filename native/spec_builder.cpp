@@ -2,6 +2,7 @@
 
 #include "goal_citation_validation.h"
 #include "goal_guidance.h"
+#include "project_feedback.h"
 #include "spec_catalog.h"
 
 #include <QComboBox>
@@ -158,11 +159,14 @@ SpecBuilder::SpecBuilder(const std::string &registry_bytes)
   save_ = button("saveDraft", "&Save draft as…");
   save_->setToolTip("Save the typed draft and its submitted answers.");
   auto *browse = button("browseCatalog", "&Browse catalog…");
+  review_project_button_ = button("reviewProject", "Review delivered &version…");
+  review_project_button_->hide();
   file_ = plain_label("draftFile", "No draft open");
   file_row->addWidget(open);
   file_row->addWidget(save_);
   file_row->addWidget(file_, 1);
   file_row->addWidget(browse);
+  file_row->addWidget(review_project_button_);
   layout->addLayout(file_row);
 
   auto *request_group = new QGroupBox("Original request");
@@ -276,6 +280,15 @@ SpecBuilder::SpecBuilder(const std::string &registry_bytes)
     if (!path.isEmpty()) open_draft(path);
   });
   connect(browse, &QPushButton::clicked, this, [this] { catalog_->open_for(question_); });
+  connect(review_project_button_, &QPushButton::clicked, this, [this] {
+    try {
+      ProjectFeedback dialog(review_project_, this);
+      dialog.exec();
+    } catch (const std::exception &error) {
+      message_->setText(QString("Could not review project.\n%1").arg(QString::fromUtf8(error.what())));
+      message_->show();
+    }
+  });
   connect(save_, &QPushButton::clicked, this, &SpecBuilder::save_draft);
   connect(submit_, &QPushButton::clicked, this, [this] { submit_answer(); });
   connect(skip_, &QPushButton::clicked, this, [this] { submit_answer(true); });
@@ -295,6 +308,11 @@ SpecBuilder::SpecBuilder(const std::string &registry_bytes)
 
 void SpecBuilder::set_catalog_source(const CatalogSource &source) {
   catalog_->set_source(source);
+}
+
+void SpecBuilder::set_review_project(const QString &directory) {
+  review_project_ = directory;
+  review_project_button_->setVisible(!directory.isEmpty());
 }
 
 void SpecBuilder::open_draft(const QString &path) {
