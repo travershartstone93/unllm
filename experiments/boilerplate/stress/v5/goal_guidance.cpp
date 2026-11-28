@@ -1,4 +1,5 @@
 #include "goal_guidance.h"
+#include "semantic_task.h"
 
 #include <algorithm>
 #include <limits>
@@ -20,7 +21,7 @@ void check_field_path(const Json &path) {
                 key.text().find('\0') == std::string::npos,
             "Invalid question field path");
   auto top = path.at(0).text();
-  require(top != "schema" && top != "program" && top != "outcome",
+  require(top != "schema" && top != "program" && top != "outcome" && top != "version",
           "A question cannot change the native profile");
 }
 
@@ -54,6 +55,17 @@ bool overlaps(const Json &a, const Json &b) {
   return true;
 }
 
+bool file_descriptor(const Json &descriptor) {
+  return descriptor["profile"]["version"].text() == v5::semantic_task_schema;
+}
+
+bool file_field(const Json &path) {
+  const auto first = path.at(0).text(), last = path.at(path.size() - 1).text();
+  if (path.size() == 1) return first == "input_type" || first == "output_type";
+  return path.size() == 2 && (first == "input" || first == "output") &&
+         (last == "port" || last == "role" || last == "unit" || last == "cardinality");
+}
+
 std::map<std::string, Json> descriptors(const Json &registry) {
   fields_only(registry, {"schema", "questions"});
   const auto entries = registry["questions"];
@@ -72,14 +84,20 @@ std::map<std::string, Json> descriptors(const Json &registry) {
     required_text(entry, "prompt");
     required_text(entry, "help");
     const auto profile = entry["profile"];
-    fields_only(profile, {"schema", "program", "outcome"});
+    fields_only(profile, {"schema", "program", "outcome", "version"});
     require(profile.size() == 1, "Expected one native profile selector");
     required_text(profile, profile.members().front().first);
     check_field_path(entry["path"]);
+    if (profile.contains("version"))
+      require(file_descriptor(entry) && file_field(entry["path"]) &&
+                  !entry.contains("condition"),
+              "Expected an unconditional semantic file field");
 
     const auto widget = required_text(entry, "widget");
     const auto answer = entry["answer"];
     auto type = required_text(answer, "type");
+    require(!file_descriptor(entry) || type == "enum",
+            "A semantic file field needs selectable text values");
     if (type == "integer") {
       fields_only(answer, {"type", "unit", "minimum"});
       required_text(answer, "unit");
@@ -246,7 +264,93 @@ bool revisable(const Json &draft, const Json &entry, const Json &descriptor) {
          (!descriptor.contains("condition") ||
           branch_state(draft["native_goal"], descriptor["condition"]) == Branch::active);
 }
+
+std::string field_obligation(const std::string &question_id) {
+  return "field." + question_id;
+}
+
+Json cited_source(const Json &review, const Json &entry, const Json &descriptor) {
+  const auto id = required_text(entry, "id");
+  require(id == field_obligation(required_text(descriptor, "id")),
+          "File answer must belong to its own field obligation");
+  const auto draft = review["draft"];
+  for (const auto &derived : draft["goal"]["derived"].items()) {
+    if (derived["id"].text() != id) continue;
+    const auto from = derived["from"];
+    require(from.is_array() && from.size() == 1 &&
+                review["citations"]["locations"].contains(from.at(0).text()),
+            "File question needs one cited source obligation");
+    return from.at(0);
+  }
+  throw Unsupported("File question needs a separate field obligation");
+}
 } // namespace
+
+Json file_goal_options(const Json &registry, const Json &draft) {
+  const auto goal = draft["native_goal"];
+  const auto pending = draft["decisions"].items();
+  const bool asking = std::ranges::any_of(pending, [](const Json &entry) {
+    return entry["status"].text() == "unresolved" && entry.contains("question");
+  });
+  auto out = Json::object(), fields = Json::array();
+  bool known = false;
+  for (const auto &[id, descriptor] : descriptors(registry)) {
+    if (!file_descriptor(descriptor)) continue;
+    known = true;
+    if (!asking && matches_profile(goal, descriptor) && unoccupied(goal, descriptor))
+      fields.push(descriptor);
+  }
+  out.set("can_select", Json::boolean(known && goal.is_object() && !goal.size() &&
+                                     draft["goal"]["requirements"].size() &&
+                                     !draft["goal"]["derived"].size() && !asking));
+  out.set("fields", fields);
+  return out;
+}
+
+Json select_file_goal(const Json &registry, const Json &draft) {
+  require(file_goal_options(registry, draft)["can_select"].flag(),
+          "A file task requires an open unmapped request");
+  auto revised = draft.clone();
+  auto goal = Json::object();
+  goal.set("version", Json::string(v5::semantic_task_schema));
+  for (const auto *key : {"input", "output", "parameters"})
+    goal.set(key, Json::object());
+  revised.set("native_goal", goal);
+  auto profile = Json::object();
+  profile.set("path", Json::parse(R"(["version"])"));
+  profile.set("value", goal["version"]);
+  profile.set("reason", Json::string("Explicit file-to-file task selection"));
+  revised["assumptions"].push(profile);
+  return revised;
+}
+
+Json link_file_question(const Json &registry, const Json &draft,
+                        const std::string &question_id, const std::string &source_id) {
+  const auto review = review_draft(draft);
+  require(review["citations"]["locations"].contains(source_id),
+          "Choose a cited source obligation");
+  for (const auto &descriptor : file_goal_options(registry, draft)["fields"].items()) {
+    if (descriptor["id"].text() != question_id) continue;
+    auto revised = draft.clone();
+    const auto id = Json::string(field_obligation(question_id));
+    auto sources = Json::array();
+    sources.push(Json::string(source_id));
+    auto derived = Json::object();
+    derived.set("id", id);
+    derived.set("text", descriptor["prompt"]);
+    derived.set("from", sources);
+    revised["goal"]["derived"].push(derived);
+
+    auto decision = Json::object();
+    decision.set("id", id);
+    decision.set("status", Json::string("unresolved"));
+    decision.set("reason", Json::string("File field needs an explicit answer"));
+    decision.set("question", descriptor["id"]);
+    revised["decisions"].push(decision);
+    return revised;
+  }
+  throw Unsupported("Choose an available file field");
+}
 
 Json guide_draft(const Json &registry, const Json &draft, const ReadSubmission &read_answer,
                  std::string_view revise) {
@@ -321,6 +425,8 @@ Json guide_draft(const Json &registry, const Json &draft, const ReadSubmission &
   question.set("descriptor_sha256", Json::string(digest(descriptor)));
   question.set("obligation_id", decisions.at(selected)["id"]);
   question.set("review_sha256", out["review_sha256"]);
+  if (file_descriptor(descriptor))
+    question.set("source_obligation_id", cited_source(review, decisions.at(selected), descriptor));
   if (!revise.empty()) question.set("mode", Json::string("revise"));
   if (decisions.at(selected).contains("previous_answer"))
     question.set("previous_answer", decisions.at(selected)["previous_answer"]);

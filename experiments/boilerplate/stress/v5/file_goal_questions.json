@@ -1,0 +1,235 @@
+{
+  "schema": "unllm.goal-questions/1",
+  "questions": [
+    {
+      "id": "file.input.format",
+      "version": 1,
+      "profile": {
+        "version": "unllm.semantic-task/1"
+      },
+      "path": [
+        "input_type"
+      ],
+      "prompt": "What format is the input file?",
+      "help": "Choose the format of the source file. This leaves the accepted record syntax open.",
+      "widget": "select",
+      "required": true,
+      "answer": {
+        "type": "enum",
+        "options": [
+          {
+            "value": "application/json",
+            "label": "JSON"
+          },
+          {
+            "value": "text/plain",
+            "label": "Plain text"
+          }
+        ]
+      }
+    },
+    {
+      "id": "file.output.format",
+      "version": 1,
+      "profile": {
+        "version": "unllm.semantic-task/1"
+      },
+      "path": [
+        "output_type"
+      ],
+      "prompt": "What format should the output file use?",
+      "help": "Choose the format of the destination file.",
+      "widget": "select",
+      "required": true,
+      "answer": {
+        "type": "enum",
+        "options": [
+          {
+            "value": "application/json",
+            "label": "JSON"
+          },
+          {
+            "value": "text/plain",
+            "label": "Plain text"
+          }
+        ]
+      }
+    },
+    {
+      "id": "file.input.values",
+      "version": 1,
+      "profile": {
+        "version": "unllm.semantic-task/1"
+      },
+      "path": [
+        "input",
+        "port"
+      ],
+      "prompt": "What kind of values does the input contain?",
+      "help": "Choose the value type. Record limits and literal syntax still need review.",
+      "widget": "select",
+      "required": true,
+      "answer": {
+        "type": "enum",
+        "options": [
+          {
+            "value": "integers",
+            "label": "Integers"
+          },
+          {
+            "value": "strings",
+            "label": "Text records"
+          }
+        ]
+      }
+    },
+    {
+      "id": "file.output.values",
+      "version": 1,
+      "profile": {
+        "version": "unllm.semantic-task/1"
+      },
+      "path": [
+        "output",
+        "port"
+      ],
+      "prompt": "What kind of values does the output contain?",
+      "help": "Choose the result value type.",
+      "widget": "select",
+      "required": true,
+      "answer": {
+        "type": "enum",
+        "options": [
+          {
+            "value": "integers",
+            "label": "Integers"
+          },
+          {
+            "value": "strings",
+            "label": "Text records"
+          }
+        ]
+      }
+    },
+    {
+      "id": "file.input.cardinality",
+      "version": 1,
+      "profile": {
+        "version": "unllm.semantic-task/1"
+      },
+      "path": [
+        "input",
+        "cardinality"
+      ],
+      "prompt": "How many values may the input contain?",
+      "help": "Choose the shape of the input values.",
+      "widget": "select",
+      "required": true,
+      "answer": {
+        "type": "enum",
+        "options": [
+          {
+            "value": "sequence",
+            "label": "Sequence"
+          },
+          {
+            "value": "singleton",
+            "label": "Exactly one"
+          },
+          {
+            "value": "per_input_item",
+            "label": "One per input item"
+          }
+        ]
+      }
+    },
+    {
+      "id": "file.output.cardinality",
+      "version": 1,
+      "profile": {
+        "version": "unllm.semantic-task/1"
+      },
+      "path": [
+        "output",
+        "cardinality"
+      ],
+      "prompt": "How many values should the output contain?",
+      "help": "Choose the shape of the result.",
+      "widget": "select",
+      "required": true,
+      "answer": {
+        "type": "enum",
+        "options": [
+          {
+            "value": "sequence",
+            "label": "Sequence"
+          },
+          {
+            "value": "singleton",
+            "label": "Exactly one"
+          },
+          {
+            "value": "per_input_item",
+            "label": "One per input item"
+          }
+        ]
+      }
+    },
+    {
+      "id": "file.output.role",
+      "version": 1,
+      "profile": {
+        "version": "unllm.semantic-task/1"
+      },
+      "path": [
+        "output",
+        "role"
+      ],
+      "prompt": "What should the result measure?",
+      "help": "Choose the observable meaning of the result.",
+      "widget": "select",
+      "required": true,
+      "answer": {
+        "type": "enum",
+        "options": [
+          {
+            "value": "sequence_item_count",
+            "label": "Number of input items"
+          },
+          {
+            "value": "record_byte_length",
+            "label": "Byte length of each input record"
+          }
+        ]
+      }
+    },
+    {
+      "id": "file.output.unit",
+      "version": 1,
+      "profile": {
+        "version": "unllm.semantic-task/1"
+      },
+      "path": [
+        "output",
+        "unit"
+      ],
+      "prompt": "What unit should the result use?",
+      "help": "Choose the unit of the measure.",
+      "widget": "select",
+      "required": true,
+      "answer": {
+        "type": "enum",
+        "options": [
+          {
+            "value": "unitless",
+            "label": "No unit"
+          },
+          {
+            "value": "byte",
+            "label": "Bytes"
+          }
+        ]
+      }
+    }
+  ]
+}

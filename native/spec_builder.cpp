@@ -177,6 +177,28 @@ SpecBuilder::SpecBuilder(const std::string &registry_bytes)
   question_layout->addWidget(prompt_);
   question_layout->addWidget(help_);
   question_layout->addWidget(previous_);
+  file_task_ = button("selectFileTask", "Choose file-to-file task");
+  file_task_->hide();
+  question_layout->addWidget(file_task_);
+  file_choices_ = new QWidget;
+  auto *file_choices_layout = new QHBoxLayout(file_choices_);
+  file_choices_layout->setContentsMargins(0, 0, 0, 0);
+  file_question_ = new QComboBox;
+  file_question_->setObjectName("fileFieldChoice");
+  file_question_->setAccessibleName("File field");
+  file_question_->setPlaceholderText("Choose a file field");
+  file_source_ = new QComboBox;
+  file_source_->setObjectName("fileSourceChoice");
+  file_source_->setAccessibleName("Cited source requirement");
+  file_source_->setPlaceholderText("Choose its source");
+  for (auto *choice : {file_question_, file_source_}) {
+    choice->setMinimumContentsLength(16);
+    choice->setSizeAdjustPolicy(QComboBox::AdjustToMinimumContentsLengthWithIcon);
+    file_choices_layout->addWidget(choice, 1);
+  }
+  file_link_ = button("askFileQuestion", "Ask about this field");
+  file_choices_layout->addWidget(file_link_);
+  question_layout->addWidget(file_choices_);
   answers_ = new QStackedWidget;
   options_ = new QComboBox;
   options_->setObjectName("answerOptions");
@@ -201,8 +223,10 @@ SpecBuilder::SpecBuilder(const std::string &registry_bytes)
 
   auto *answer_actions = new QHBoxLayout;
   submit_ = button("submitAnswer", "&Submit answer");
+  skip_ = button("skipFileAnswer", "Skip answer");
   cancel_ = button("cancelRevision", "Cancel revision");
   answer_actions->addWidget(submit_);
+  answer_actions->addWidget(skip_);
   answer_actions->addWidget(cancel_);
   answer_actions->addStretch();
   question_layout->addLayout(answer_actions);
@@ -248,7 +272,12 @@ SpecBuilder::SpecBuilder(const std::string &registry_bytes)
   });
   connect(browse, &QPushButton::clicked, this, [this] { catalog_->open_for(question_); });
   connect(save_, &QPushButton::clicked, this, &SpecBuilder::save_draft);
-  connect(submit_, &QPushButton::clicked, this, &SpecBuilder::submit_answer);
+  connect(submit_, &QPushButton::clicked, this, [this] { submit_answer(); });
+  connect(skip_, &QPushButton::clicked, this, [this] { submit_answer(true); });
+  connect(file_task_, &QPushButton::clicked, this, [this] { update_file_draft(true); });
+  connect(file_link_, &QPushButton::clicked, this, [this] { update_file_draft(false); });
+  for (auto *choice : {file_question_, file_source_})
+    connect(choice, &QComboBox::currentIndexChanged, this, [this] { update_actions(); });
   connect(revise_, &QPushButton::clicked, this, &SpecBuilder::begin_revision);
   connect(cancel_, &QPushButton::clicked, this, &SpecBuilder::cancel_revision);
   connect(approve_, &QPushButton::clicked, this, &SpecBuilder::approve_draft);
@@ -317,7 +346,40 @@ void SpecBuilder::show_draft(Json decision, Json guidance) {
 
   const auto status = decision_["status"].text();
   status_->setText(status == "blocked" ? "Approval blocked" : "Ready for approval");
+  show_file_options(draft);
   show_question(guidance_);
+}
+
+void SpecBuilder::show_file_options(const Json &draft) {
+  const auto choices = file_goal_options(registry_, draft);
+  file_task_->setVisible(choices["can_select"].flag());
+  file_question_->clear();
+  file_source_->clear();
+  if (!choices["fields"].size()) return;
+  for (const auto &field : choices["fields"].items())
+    file_question_->addItem(text(field["prompt"]), text(field["id"]));
+  for (const auto &source : draft["goal"]["requirements"].items()) {
+    const auto id = text(source["id"]);
+    file_source_->addItem(id + "  " + text(source["quote"]), id);
+  }
+  file_question_->setCurrentIndex(-1);
+  file_source_->setCurrentIndex(-1);
+}
+
+void SpecBuilder::update_file_draft(bool select_profile) {
+  try {
+    const auto current = decision_["review"]["draft"];
+    const auto draft = select_profile
+        ? select_file_goal(registry_, current)
+        : link_file_question(registry_, current,
+                             file_question_->currentData().toString().toStdString(),
+                             file_source_->currentData().toString().toStdString());
+    show_draft(decide_draft(draft), guide_draft(registry_, draft));
+    message_->hide();
+  } catch (const std::exception &error) {
+    message_->setText(QString::fromUtf8(error.what()));
+    message_->show();
+  }
 }
 
 void SpecBuilder::show_question(const Json &guidance, const Json &current_value) {
@@ -326,11 +388,19 @@ void SpecBuilder::show_question(const Json &guidance, const Json &current_value)
   const bool has_question = !question.null();
   answers_->setVisible(has_question);
   submit_->setVisible(has_question);
+  skip_->setVisible(question.contains("source_obligation_id") && revision_id_.empty());
+  file_choices_->setVisible(!has_question && file_question_->count() > 0);
   cancel_->setVisible(!revision_id_.empty());
   revision_controls_->setVisible(revision_id_.empty() && revisions_->count() > 0);
   prompt_->setText(has_question ? text(descriptor["prompt"]) : guidance_message(guidance));
   help_->setVisible(has_question);
   help_->setText(text(descriptor["help"]));
+  if (question.contains("source_obligation_id")) {
+    const auto sources = decision_["review"]["draft"]["goal"]["requirements"];
+    for (const auto &source : sources.items())
+      if (source["id"].text() == question["source_obligation_id"].text())
+        help_->setText(help_->text() + "\n" + text(source["id"]) + "  " + text(source["quote"]));
+  }
   previous_->setVisible(question.contains("previous_answer"));
   previous_->setText(QString("Previous answer  %1").arg(
       display_value(question["previous_answer"]["value"])));
@@ -363,6 +433,7 @@ void SpecBuilder::update_actions() {
   submit_->setEnabled(type == "text" ||
       (type == "enum" && options_->currentIndex() >= 0) ||
       (type == "integer" && !duration_->text().isEmpty()));
+  file_link_->setEnabled(file_question_->currentIndex() >= 0 && file_source_->currentIndex() >= 0);
   approve_->setEnabled(decision_["status"].text() == "review_ready" && revision_id_.empty());
   save_->setEnabled(!decision_["review"]["draft"].null());
   export_->setEnabled(can_export());
@@ -399,28 +470,33 @@ void SpecBuilder::cancel_revision() {
   show_question(guidance_);
 }
 
-void SpecBuilder::submit_answer() {
+void SpecBuilder::submit_answer(bool skip) {
   try {
     const auto domain = question_["question"]["descriptor"]["answer"];
     const auto type = domain["type"].text();
     auto answer = Json::object();
     answer.set("question_sha256", question_["question_sha256"]);
-    answer.set("action", Json::string("answer"));
-    if (type == "integer") {
+    answer.set("action", Json::string(skip ? "skip" : "answer"));
+    if (!skip && type == "integer") {
       bool ok = false;
       const auto value = duration_->text().toLongLong(&ok);
       if (!ok) throw Unsupported("Enter a whole number in the displayed unit.");
       answer.set("value", Json::number(value));
       answer.set("unit", domain["unit"]);
-    } else if (type == "enum") {
+    } else if (!skip && type == "enum") {
       answer.set("value", Json::string(options_->currentData().toString().toStdString()));
-    } else if (type == "text") {
+    } else if (!skip && type == "text") {
       answer.set("value", Json::string(literal_->text().toStdString()));
-    } else {
+    } else if (!skip) {
       return;
     }
     const auto result = guide_draft(registry_, decision_["review"]["draft"],
                                     [&answer] { return answer; }, revision_id_);
+    if (result["status"].text() == "skipped") {
+      message_->setText("Answer skipped. This field is still unresolved.");
+      message_->show();
+      return;
+    }
     if (result["status"].text() != "answered") {
       message_->setText(result.contains("reason") ? text(result["reason"]) : guidance_message(result));
       message_->show();

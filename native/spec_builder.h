@@ -25,11 +25,13 @@ public:
 private:
   void open_input(const QString &path, bool request_text);
   void show_draft(Json decision, Json guidance);
+  void show_file_options(const Json &draft);
+  void update_file_draft(bool select_profile);
   void show_question(const Json &guidance, const Json &current_value = {});
   void update_actions();
   void begin_revision();
   void cancel_revision();
-  void submit_answer();
+  void submit_answer(bool skip = false);
   void approve_draft();
   void save_draft();
   void export_goal();
@@ -48,12 +50,18 @@ private:
   QLabel *prompt_;
   QLabel *help_;
   QLabel *previous_;
+  QPushButton *file_task_;
+  QWidget *file_choices_;
+  QComboBox *file_question_;
+  QComboBox *file_source_;
+  QPushButton *file_link_;
   QStackedWidget *answers_;
   QComboBox *options_;
   QLineEdit *duration_;
   QLabel *unit_;
   QLineEdit *literal_;
   QPushButton *submit_;
+  QPushButton *skip_;
   QPushButton *cancel_;
   QWidget *revision_controls_;
   QComboBox *revisions_;
