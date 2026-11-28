@@ -1,0 +1,43 @@
+{
+  "decision": "tester_ready_post_delivery_review",
+  "plan_revision": "5acf90e",
+  "isolated_revision": "bea17efcb1fe433c1b3076a5b6b6996be0905f09",
+  "patch_sha256": "5b510a313f18c0eb832d88ef6dae34387c470bedb1983f942810df4aeab3dcb1",
+  "artifact_manifest_relative_to_corpus": "experiments/v5-h5b-version-feedback-tCCLOApW/SHA256SUMS",
+  "artifact_manifest_sha256": "2b2236fb4b97f813b8a63c7c42645e6d1244869fed4f074f181afcf7f220bb5b",
+  "receipt_sha256": "ff8681bfe040bcb79b0cc0e43f402b8557d4470cb13472ef4d181f9807c1b53b",
+  "tester": {
+    "instructions_relative_to_corpus": "experiments/v5-h5b-version-feedback-tCCLOApW/TESTER.md",
+    "instructions_sha256": "629727523c5ef25daa586986cd3df34f64040a73831092a7fcca2d41f4bf0511",
+    "launcher_relative_to_corpus": "experiments/v5-h5b-version-feedback-tCCLOApW/launch.sh",
+    "initial_h3a_revision_sha256": "db58a23f4061c85d9dc6784d41658527ff76a0fedc9f9480acf5a8cbb0158e23",
+    "program_sha256": "b595fe6e5071fcea175da9d440209d00e478736d394905d7c5e93b03ee72c375",
+    "initial_trial_or_response_records": 0,
+    "workflow": "Open Review delivered version, choose an example file, Try this version, and answer Yes or No. Repeat the launcher to reopen the same project."
+  },
+  "revision_handoff": {
+    "request": "revision-requests/<digest>.json",
+    "binding": ["parent_revision_sha256", "base_requirements_sha256", "trial_sha256"],
+    "publication_requires_request_reference_for_successor": true,
+    "scope": "An H3a request supplies the reproducible example and reported behavior for subsequent repair. A verified child preserves the parent and requires a separate trial and response."
+  },
+  "scripted_controls": {
+    "try_result": [3, 1, 2, 4, 0, 3],
+    "incomplete_report_refused": true,
+    "saved_bug_and_trial_reopened": true,
+    "stale_acceptance_refused": true,
+    "same_binary_child_needed_fresh_trial_and_acceptance": true,
+    "prior_build_and_acceptance_preserved": true,
+    "confirmed_change_staged_after_reopening": true,
+    "synthetic_child_reuses_original_binary": true,
+    "qt_and_citation_suites_passed": 6,
+    "public_draft_cli_checks_passed": 43,
+    "legacy_h3a_publication_file_checks_passed": 9
+  },
+  "user_feedback_criterion": "open",
+  "real_reported_bug_observed": false,
+  "failing_then_passing_repair_observed": false,
+  "explicit_user_acceptance_observed": false,
+  "production_changed": false,
+  "replay": "In the artifact directory run bash build.sh v5-project-feedback-control, then bash replay.sh with a fresh absolute child directory."
+}

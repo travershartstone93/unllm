@@ -755,6 +755,14 @@
       "sha256": "096ed66357dc095f0dc8e54435d2c4b13fc499cbe76baea271707a6e7a97d84f"
     },
     {
+      "id": "h5b-user-feedback-handoff",
+      "kind": "development",
+      "path": "docs/evidence/v5-h5b/user-feedback-handoff.json",
+      "store": "repo",
+      "check": "Scripted native version trial, feedback persistence, linked H3a request and fresh response after publication",
+      "sha256": "c153e85e038d04c9697127c004d220f287f7ecdf4f09614f1f1870968d14e7e3"
+    },
+    {
       "id": "planning",
       "kind": "development",
       "path": "docs/evidence/v5-h2/fixed-sequences.json",
@@ -1571,9 +1579,9 @@
           "id": "H5b.user-feedback",
           "state": "uncovered",
           "requirement": "Let the user try a delivered version, accept it or request a revision, and retest the verified change.",
-          "evidence": [],
-          "assessment": "Post-delivery user feedback, retesting and explicit acceptance of a revised version remain unmeasured.",
-          "next": "Take a reproducible user-reported bug through the specification UI, regression check, repair, retest and explicit acceptance. Verify the accepted version can be reopened."
+          "evidence": ["h5b-user-feedback-handoff"],
+          "assessment": "The LF program is ready for a tester in the isolated Qt project. Scripted controls exercised save and reopen, version-specific acceptance and a linked H3a revision request. A scripted child with identical bytes required a fresh trial and separate acceptance. Real bug feedback, before-and-after repair evidence and explicit user acceptance remain unmeasured.",
+          "next": "Use the tester launcher to capture a reproducible report. Run its regression before and after repair, rerun the prior checks, and have the tester accept the verified revision after retrying it."
         }
       ]
     },
