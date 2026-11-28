@@ -59,11 +59,11 @@ cat "$work/run/result.json"
 
 On acceptance, `$work/run/project/converter` takes an input JPG and a fresh destination PDF path. For PDF text and JPEG extraction, use that task’s English request and `CHECK_CASE=B`. The evaluator chooses the fixtures. `BRICK_EDITOR=off` measures assembly with editing disabled. [Runner stages and provider order](../experiments/boilerplate/integrated/README.md)
 
-## Active row-report bundle
+## Active reviewed catalog
 
-The research USB's `boilerplate/active` link selects the 127-card bundle used for the ranking and eligibility trials. The runner discovers its pkg-config files and DuckDB runtime. Keep that bundle mounted when running generated programs. The editor and the row-report features use their production defaults when their environment overrides are unset.
+The research USB's `boilerplate/active` link selects reviewed package `1822836c`. The runner captures its executable bundle, including its pkg-config files and DuckDB runtime. Keep that bundle mounted when running generated programs. The editor and the row-report features use their production defaults when their environment overrides are unset. Repository maintenance callers set `CORPUS_ROOT` and `UNLLM_MAINTENANCE_CATALOG_SHA256` to the selected root and executable bundle pin. The active bundle pin is `436db92629463daee559de2cbbc1c81519e12306d5bf01cc6d2883f3140e779c`. [Verified activation and rollback target](evidence/v5-harness/t8-h1b-live-activation.json)
 
-To reproduce this setup on another copy of the corpus, select the bundle at `experiments/brick-miner/shared-needs-ot7p54bf/run-1/decisions/bundle` under `CORPUS_ROOT`. Its `SHA256SUMS` file has SHA-256 `e4564e3079f0b32b3379a411b170ce9af61ec80ab7938b6a974e724abd538328`. Use `BRICK_COMPONENT_CATALOG` for a one-run override. The previous default is at `experiments/boilerplate-B32-FObAiR/release-101`. [Runner setup](../experiments/boilerplate/integrated/README.md)
+The legacy ranking and eligibility bundle and the rollback target are at `experiments/brick-miner/shared-needs-ot7p54bf/run-1/decisions/bundle` under `CORPUS_ROOT`. Its `SHA256SUMS` file has SHA-256 `e4564e3079f0b32b3379a411b170ce9af61ec80ab7938b6a974e724abd538328`. Use `BRICK_COMPONENT_CATALOG` for a one-run bundle override. Historical release-101 remains at `experiments/boilerplate-B32-FObAiR/release-101`. [Runner setup](../experiments/boilerplate/integrated/README.md)
 
 ## Pilot evidence on disk
 

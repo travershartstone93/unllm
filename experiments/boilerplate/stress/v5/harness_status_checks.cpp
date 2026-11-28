@@ -19,14 +19,15 @@ Json report(const ProcessResult &result, int exit) {
   return document;
 }
 
-void expect_issue(const Json &document, const std::string &state) {
+void expect_issue(const Json &document, const std::string &state,
+                  const std::string &recorded_activation) {
   const auto receipt = find_id(document["evidence"], "active")["verification"];
   const auto criteria = find_id(document["gates"], "H1b")["criteria"];
   const auto accounting = find_id(criteria, "H1b.accounting");
   check(receipt["status"].text() == state && accounting["recorded_state"].text() == "satisfied" &&
             accounting["effective_state"].text() == state &&
             find_id(accounting["evidence_issues"], "active")["next"].is_string() &&
-            find_id(criteria, "H1b.activation")["recorded_state"].text() == "blocked",
+            find_id(criteria, "H1b.activation")["recorded_state"].text() == recorded_activation,
         "Audit lost a recorded assessment or accepted mismatched evidence");
 }
 } // namespace
@@ -49,9 +50,11 @@ int main(int argc, char **argv) try {
   check(h5["map_sha256"].text() == sha256(read_file(map_path)) && h5["gates"].size() == 1 &&
             find_id(h5["gates"].at(0)["criteria"], "H5.maintenance")["effective_state"].text() == "failed",
         "Scoped audit did not preserve the original maintenance result");
-  expect_issue(report(invoke({"--gate", "H1b"}), 2), "unavailable");
-
   auto map = Json::parse(read_file(map_path));
+  const auto activation = find_id(find_id(map["gates"], "H1b")["criteria"], "H1b.activation");
+  const auto recorded_activation = required_text(activation, "state");
+  expect_issue(report(invoke({"--gate", "H1b"}), 2), "unavailable", recorded_activation);
+
   auto active = find_id(map["evidence"], "active");
   const auto receipt_path = corpus / active["path"].text();
   const std::string receipt = "Synthetic frozen corpus receipt\n";
@@ -73,7 +76,7 @@ int main(int argc, char **argv) try {
 
   save(receipt_path, "Changed receipt\n");
   const auto changed = report(invoke(arguments), 1);
-  expect_issue(changed, "stale");
+  expect_issue(changed, "stale", recorded_activation);
   check(find_id(changed["evidence"], "active")["verification"]["observed_sha256"].text() == sha256(read_file(receipt_path)),
         "Stale evidence did not report the observed hash");
   auto markdown_arguments = arguments;
@@ -83,7 +86,7 @@ int main(int argc, char **argv) try {
             markdown.out.find("Recorded assessment **satisfied**") != std::string::npos,
         "Markdown hides stale evidence or its recorded assessment");
   fs::remove(receipt_path);
-  expect_issue(report(invoke(arguments), 2), "unavailable");
+  expect_issue(report(invoke(arguments), 2), "unavailable", recorded_activation);
 
   const auto outside = work / "outside.txt";
   save(outside, receipt);

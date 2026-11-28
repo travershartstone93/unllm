@@ -539,6 +539,14 @@
       "sha256": "e9f58369c863c69a876b0178f81f3e3bc46efd36989792488aa2245943f0287a"
     },
     {
+      "id": "t8-h1b-live-activation",
+      "kind": "development",
+      "path": "docs/evidence/v5-harness/t8-h1b-live-activation.json",
+      "store": "repo",
+      "check": "Approved live activation, ordinary runner and maintenance lookup, protected H010 and checksum, and pinned predecessor readback",
+      "sha256": "4e5ff867053bdd3c92bdf87ac432ac6c4bf38bd4060bb563a87bc0e37e49f710"
+    },
+    {
       "id": "planning",
       "kind": "development",
       "path": "docs/evidence/v5-h2/fixed-sequences.json",
@@ -967,7 +975,7 @@
             "t8-h1b-default-pointer"
           ],
           "assessment": "Bounded technical review accepted 1822836c and ledger f2eea6e3 for the audited inventory. All nine supported legacy locations reproduce their asset and provenance joins. Two repaired exports link 22 compatibility contracts, nine scoped opt-in contracts and one class to their exact reviewed-stage revisions. Loader support for other historical formats remains unverified.",
-          "next": "Carry the accepted catalog and ledger pins into the separate production decision. Establish loader support before expanding the audited inventory."
+          "next": "Carry the accepted catalog and ledger pins into H6. Establish loader support before expanding the audited inventory."
         },
         {
           "id": "H1b.enrichment",
@@ -1030,7 +1038,7 @@
         },
         {
           "id": "H1b.activation",
-          "state": "blocked",
+          "state": "satisfied",
           "requirement": "Demonstrate atomic catalog activation and rollback with protected delivery.",
           "evidence": [
             "active",
@@ -1052,10 +1060,11 @@
             "t8-h1b-exact-ledger-join",
             "t8-h1b-two-api-exit-review",
             "t8-h1b-default-pointer",
-            "t8-h1b-maintenance-pointer"
+            "t8-h1b-maintenance-pointer",
+            "t8-h1b-live-activation"
           ],
-          "assessment": "The ordinary runner captured package 1822836c with the catalog override unset. The private pointer rolled back before interpretation, and captured checksum lookup and H010 execution passed. The maintenance CLI used the same resolver and successfully searched each executable bundle with its exact pin. Three wrong-pin controls refused before reading component metadata. The exact catalog and ledger f2eea6e3 passed bounded technical review. Production remains pinned to e4564e30.",
-          "next": "Request separate production activation approval for 1822836c and ledger f2eea6e3, with e4564e30 as the pinned rollback target."
+          "assessment": "The approved live switch activated package 1822836c with ledger f2eea6e3. The default runner captured that exact package and passed H010 and the projected checksum. Repository maintenance searched the live bundle with pin 436db926. The independent private trial demonstrated atomic rollback to e4564e30, which remains verified and available.",
+          "next": "Use the exact live and legacy bundle pins for the H6 matched comparisons."
         }
       ]
     },
@@ -1404,14 +1413,15 @@
       "criteria": [
         {
           "id": "H6.promotion",
-          "state": "blocked",
+          "state": "pending_review",
           "requirement": "Demonstrate causal transfer or equal-delivery efficiency after a reviewed expanded promotion.",
           "evidence": [
             "active",
-            "widening"
+            "widening",
+            "t8-h1b-live-activation"
           ],
-          "assessment": "The pinned active catalog is the old baseline. Staged provider and planner results have scoped evidence.",
-          "next": "After the H1b gate, compare the expanded and old views on matched needed-capability and fresh transfer goals."
+          "assessment": "The reviewed generation is live and the legacy baseline is retained. Protected smoke checks passed. Causal transfer and equal-delivery efficiency remain unmeasured on the promoted pair.",
+          "next": "Compare the promoted and old views on matched needed-capability and independently authored fresh transfer goals."
         },
         {
           "id": "H6.scale",
@@ -1429,13 +1439,14 @@
         },
         {
           "id": "H6.maintenance",
-          "state": "blocked",
+          "state": "pending_review",
           "requirement": "Run both pinned catalog arms on frozen and independently selected unseen maintenance tasks.",
           "evidence": [
             "p7-routing",
-            "p7-fresh"
+            "p7-fresh",
+            "t8-h1b-live-activation"
           ],
-          "assessment": "The old-catalog anchor is pinned at its measured behavioral patch blocker.",
+          "assessment": "The old-catalog anchor is pinned at its measured behavioral patch blocker. The live smoke confirmed lookup on the expanded bundle. The matched H6 maintenance evaluation remains unscored.",
           "next": "Repeat on a promoted expanded catalog with the same builder, checkout, budgets and scoring. Attribute any change to the actual bindings used."
         }
       ]

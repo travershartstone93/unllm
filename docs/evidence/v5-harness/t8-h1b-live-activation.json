@@ -1,0 +1,43 @@
+{
+  "state": "activated",
+  "switched_utc": "2026-11-28T02:48:55Z",
+  "verified_utc": "2026-11-28T02:49:23Z",
+  "artifact_manifest_relative_to_corpus": "experiments/v5-h1b-live-activation-USeIHU7h/SHA256SUMS",
+  "artifact_manifest_sha256": "1654e5c9d2096f5cae9b008cb036566eb52d500cc4bb15aa59a2a0b1c7973849",
+  "receipt_sha256": "1d625d33a303463f1804e1034e430b5a159d9f31ba9e64fea4fdebdec1ed5822",
+  "active": {
+    "path_relative_to_corpus": "experiments/brick-miner/v5-qualified-category-stage-XXA2RjPW/stage/package",
+    "manifest_sha256": "1822836cbc91f88f4be6f49895747f59e5f65aab900d8fad09689b545b6038ff",
+    "ledger_sha256": "f2eea6e36ba7408627bb334c9bd606246e114bac3fec1c5c9e54dee4734a476e",
+    "pinned_stage_members": 1621,
+    "executable_bundle_sha256": "436db92629463daee559de2cbbc1c81519e12306d5bf01cc6d2883f3140e779c"
+  },
+  "maintenance": {
+    "deployed_checkout": "66bec61f2f0cafb59ae3cbd15c631a5e2895d503",
+    "worker_sha256": "6e9d3f9d796b51dec63e912fdad394d1dfe4446c0ee35410f80ae85b25d8c0a6",
+    "pin_scope": "Explicit maintenance caller environment. The installed unllm-upgrade launcher already uses the tested in-tree worker.",
+    "legacy_components_searched_before_switch": 84,
+    "reviewed_components_searched_after_switch": 87,
+    "patch_attempt": "missing_semantic_patch_constructor",
+    "runtime_model_calls": 0
+  },
+  "live_checks": {
+    "default_runner_capture": "Matches reviewed package and executable bundle pins",
+    "h010": {"development_passed": 3, "held_passed": 2, "runtime_model_calls": 0},
+    "checksum": {"binding": "line_xxh32", "passed": 5},
+    "maintenance_lookup": "Matched private release result using the live pointer and reviewed bundle pin",
+    "final_pointer_readback": "Matches reviewed package"
+  },
+  "legacy": {
+    "path_relative_to_corpus": "experiments/brick-miner/shared-needs-ot7p54bf/run-1/decisions/bundle",
+    "executable_bundle_sha256": "e4564e3079f0b32b3379a411b170ce9af61ec80ab7938b6a974e724abd538328",
+    "purpose": "Verified rollback target and frozen baseline for H6, mining and RSI",
+    "rolled_back": false
+  },
+  "miner_preflight": {
+    "evidence_relative_to_corpus": "experiments/brick-miner/v5-baseline-cutover-JXFEeTfq/evidence.sha256",
+    "evidence_sha256": "05f3e9113b7445624c00e90d3917e616b9391db7c2cb0873422958fad43d7b24",
+    "ordinary_jobs_passed": 18,
+    "matched_rsi_input_pins": 6
+  }
+}
