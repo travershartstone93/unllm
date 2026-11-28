@@ -1,0 +1,66 @@
+{
+  "recommendation": "Advance candidate 1822836c and repaired ledger f2eea6e3 to bounded H1b review for the audited inventory and approved API scope. Keep production on its existing generation pending separate activation approval.",
+  "miner_commit": "e3ea3b96c23246af8886f36b4c6b11ad0037a6e9",
+  "artifact_manifest_relative_to_corpus": "experiments/v5-h1b-two-api-audit-dN5u2SqZ/SHA256SUMS",
+  "artifact_manifest_sha256": "01c8f77dc41595e91692f837e8179fde1caae15cef0d130d58ef2ec32a7da1a7",
+  "ordinary_mining": {
+    "producer_manifest_sha256": "1a1b95566d7e3f87bf52fb6cdb7017cfe9e6dba2cb18c96d1e3a8873b2c81c55",
+    "clean_replay_manifest_sha256": "48a25553c9d98a3724699ececeb0d3aa62e3e846df7908a39e700c5fcadfa443",
+    "clean_replay_manifest_files": 1231,
+    "clean_pilot_completed_jobs": 18,
+    "clean_pilot_wall_seconds": 137.486,
+    "contract_sqlite_semantic_ports_bundle_and_ordinary_receipts_byte_equal": true,
+    "approved_api_profile_source_ids": ["xxhash", "gcc-libstdcxx"],
+    "shared_gate": "unllm.pilot-api-qualification/2",
+    "shared_checks": [
+      "Approved source and header identity joined to the exact raw planner binding and direct receipt",
+      "Ordinary plan selection, executable probes, baseline and exact-removal refusals",
+      "Compiled-program and checkpoint receipt joins, contract fingerprint assembly, staged verification"
+    ],
+    "profile_specific_checks": {
+      "line_xxh32": "Signed xxHash runtime and frozen XXH32 API extraction, direct client in two fresh processes, wrong-seed and embedded-NUL truncation mutants, and the seven checksum oracle cases.",
+      "reverse_record_bytes": "The by-value byte-sequence client, original oracle and identity mutation, plus the additional ordinary JSON sequence arm with both destination states."
+    },
+    "replayed_xxh32_checks": {"successes": 5, "expected_refusals": 2, "historical_main_oracle_successes": 5},
+    "independent_fingerprints": {
+      "line_xxh32": "30d921980fb6c337275e3fa456911390aa6a7c87f8b96772a7ea406553693c1a",
+      "reverse_record_bytes": "e1b9b5e5b12a2f656c86918b029aafbcaac4b87966efb764454807d05204c1dc"
+    },
+    "live_lookup": {
+      "tantivy_checksum_result": "line_xxh32",
+      "sqlite_output_role": "record_xxh32_seed_zero",
+      "sqlite_unit_status": "not-applicable",
+      "sqlite_cardinality": "per_input_item",
+      "souffle_tested_transform": ["line_xxh32", "strings", "integers"]
+    },
+    "scope": "Both reviewed V5 API jobs are covered. The profile dispatch is explicit. Direct and composition routes keep their own qualification paths. The experiment requalifies a known API."
+  },
+  "withheld_direct_evidence": {
+    "removed": "line_xxh32.shared_direct",
+    "repinned_checkpoint_sha256": "2d3fcd8f9f2a13d385c6f037ee4f467bcaa50ce88b1a0bc796a4ec11bdddc2e2",
+    "queue_wall_seconds": 27.261,
+    "materials_committed": true,
+    "integration_attempts": 1,
+    "integration_failure": "Missing or inconsistent shared API direct evidence: line_xxh32",
+    "stage_attempts": 0,
+    "recorded_and_released_disposable_programs": 9,
+    "independent_queue_receipt_sha256": "cf7fe828044a20f51a5bead7fa0e025929475ec9950645f1710190957d7b17e6"
+  },
+  "h1b_clauses": {
+    "inventory_and_pending_scope": {
+      "candidate_sha256": "1822836cbc91f88f4be6f49895747f59e5f65aab900d8fad09689b545b6038ff",
+      "repaired_ledger_sha256": "f2eea6e36ba7408627bb334c9bd606246e114bac3fec1c5c9e54dee4734a476e",
+      "fresh_harness_receipt_sha256": "b1143ef94d07c3f86e958c6c24cdbfd339dbb0e2699c73befcf9e200ccaea834",
+      "active_bindings_accounted": 105,
+      "known_legacy_locations_audited": 9,
+      "exact_admitted_entries_linked": 32,
+      "excluded_active_rows": {"detached_evidence": 49, "pending_qualification": 28},
+      "open_scope": "Compressed and nonstandard historical loader formats outside the audited set still require support determination."
+    },
+    "qualification_and_synchronized_projections": "Existing exact-candidate evidence covers 32 versioned assessments, 115 live row memberships, four typed class memberships and five class aliases. All 77 excluded active bindings stayed outside qualified lookup.",
+    "rebuild_recovery_and_integrity": "Both category rebuilds passed strict equivalence after generated segment IDs were mapped. The earlier interrupted export and resume receipts apply. Private copies refused rule and vocabulary changes under the original pin and a repinned duplicate provider.",
+    "ordinary_mining_before_bulk_expansion": "The common prepublication API gate passed both currently approved API profiles. The independent missing-evidence arm stopped in integration before staging. This evidence applies to the mining pilot, whose manifest differs from the isolated review candidate.",
+    "protected_delivery_and_atomic_rehearsal": "The exact review candidate retains the matching B63, H010, checksum, and private activation/rollback receipts. The checksum's prior partial-write limitation stays in scope when write preservation is required.",
+    "production_decision": "Technical evidence is ready for review of the pinned scope. A production pointer change requires separate approval. No broader corpus expansion or approval is established by the pilot."
+  }
+}

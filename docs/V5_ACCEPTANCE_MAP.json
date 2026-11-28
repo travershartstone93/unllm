@@ -515,6 +515,14 @@
       "sha256": "344af8b82e3240979d9106641799586c4d59f158e776f25c950bd9b1dae1df66"
     },
     {
+      "id": "t8-h1b-two-api-exit-review",
+      "kind": "development",
+      "path": "docs/evidence/v5-harness/t8-h1b-two-api-exit-review.json",
+      "store": "repo",
+      "check": "Independent ordinary two-API mining replay, missing-evidence refusal, and scope-specific H1b exit review",
+      "sha256": "7acd725d6175acc951250ef5bd1d6df36e953d6e875d1edfedcb703573cf1942"
+    },
+    {
       "id": "planning",
       "kind": "development",
       "path": "docs/evidence/v5-h2/fixed-sequences.json",
@@ -938,7 +946,8 @@
             "t8-h1b-category-readback",
             "t8-h1b-category-discovery",
             "t8-h1b-class-exit-review",
-            "t8-h1b-exact-ledger-join"
+            "t8-h1b-exact-ledger-join",
+            "t8-h1b-two-api-exit-review"
           ],
           "assessment": "All nine supported legacy locations for 1822836c reproduce their asset and provenance joins. Two repaired ledger exports link 22 compatibility contracts, nine scoped opt-in contracts and one class to their exact reviewed-stage revisions. A count-preserving wrong link fails the harness. Loader support for other historical formats remains unverified.",
           "next": "Keep the known supported scope pinned for exit review and resolve any additional supported historical locations by loader evidence."
@@ -995,10 +1004,11 @@
             "t8-h1b-category-discovery",
             "t8-h1b-category-equivalence",
             "t8-h1b-class-exit-review",
-            "t8-h1b-exact-ledger-join"
+            "t8-h1b-exact-ledger-join",
+            "t8-h1b-two-api-exit-review"
           ],
-          "assessment": "1822836c matches all 115 row memberships, four typed u84 memberships and five class alias matches in live Tantivy, SQLite and Soufflé, with no hits from 77 excluded active bindings. Both rebuilds pass the strict segment-ID comparison. All 32 admitted contracts carry versioned fingerprint and claim assessments. Shared prepublication mining integration is verified on one reviewed API.",
-          "next": "Exercise the shared enrichment gate on another eligible approved source through ordinary intake and check refusal of incomplete qualification."
+          "assessment": "1822836c matches all 115 row memberships, four typed u84 memberships and five class alias matches in live Tantivy, SQLite and Soufflé, with no hits from 77 excluded active bindings. Both rebuilds pass strict segment-ID comparison and all 32 admitted contracts carry versioned assessments. Independent ordinary mining replay verified shared prepublication enrichment for both approved API profiles and refused missing direct evidence before staging.",
+          "next": "Review the pinned catalog and ledger against the audited scope. Continue profile validation as additional approved APIs enter the queue."
         },
         {
           "id": "H1b.activation",
@@ -1021,10 +1031,11 @@
             "t8-h1b-category-discovery",
             "t8-h1b-category-equivalence",
             "t8-h1b-class-exit-review",
-            "t8-h1b-exact-ledger-join"
+            "t8-h1b-exact-ledger-join",
+            "t8-h1b-two-api-exit-review"
           ],
-          "assessment": "Exact successor 1822836c preserved H010 and the in-flight checksum through private rollback. All seven B63 outcomes matched the legacy baseline. The exact ledger join now passes. H1b remains open for the ordinary mining integration requirement and reviewed activation.",
-          "next": "Seal and independently review a synchronized successor before requesting approval for an exact eligible production generation."
+          "assessment": "Exact successor 1822836c preserved H010 and the in-flight checksum through private rollback. All seven B63 outcomes matched the legacy baseline. The exact repaired ledger and approved API gate passed independent checks. The candidate is ready for bounded review, and production remains pinned to the existing catalog.",
+          "next": "Review the exact candidate and repaired ledger. Production activation requires a separate approval for the reviewed pin."
         }
       ]
     },
