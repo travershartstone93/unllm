@@ -739,6 +739,14 @@
       "sha256": "22bdee656761fb2cb6f728d4c3043268f76b573027c38a6f898ae673633feb8f"
     },
     {
+      "id": "h5b-input-claim-consumer",
+      "kind": "development",
+      "path": "docs/evidence/v5-h5b/input-claim-consumer.json",
+      "store": "repo",
+      "check": "Resolve-only numeric input claim attachment with exact connector, full strict-domain and release refusal controls",
+      "sha256": "59ebe2dcda725cc79801e052f283bd01da8538a20bc243f12a3b1cde2c39ad63"
+    },
+    {
       "id": "planning",
       "kind": "development",
       "path": "docs/evidence/v5-h2/fixed-sequences.json",
@@ -1544,10 +1552,11 @@
             "h5b-qt-source-review-delivery",
             "h5b-lf-mode-comparison",
             "h5b-record-framing",
-            "h5b-framing-claim-review"
+            "h5b-framing-claim-review",
+            "h5b-input-claim-consumer"
           ],
-          "assessment": "Isolated Expert and Guided delivered the public integer-array count task. The single-session Guided widget passed all 13 cases twice and blocked export on unresolved and reopened source clauses. The browser matched both additive stages. On the public LF task, native reached its enumeration limit. Both approved Qt exports carried LF framing and separator exclusion to resolution and stopped at the missing exact read_lines contract. The offline verifier checked a fixture for both claims against pinned detached evidence and rejected sibling and omission controls. The archived scorer control passed all ten cases separately.",
-          "next": "Review a typed claim attachment on the exact read_lines binding before repeating bounded delivery. Broader S3–S5 comparison, authoring burden, accessibility and clean/incremental parity remain."
+          "assessment": "Isolated Expert and Guided delivered the public integer-array count task. The single-session Guided widget passed all 13 cases twice and blocked export on unresolved and reopened source clauses. The browser matched both additive stages. On the public LF task, native reached its enumeration limit. Both approved Qt exports carried LF framing and separator exclusion to resolution and stopped at the missing exact read_lines contract. The offline LF fixture passed pinned witness checks. A disposable numeric attachment passed independent resolve-only review with the original strict-domain evidence checks. The app refused the disposable status and both LF exports remained blocked.",
+          "next": "Review claim authority for the exact read_lines binding before repeating bounded delivery. Broader S3–S5 comparison, authoring burden, accessibility and clean/incremental parity remain."
         }
       ]
     },

@@ -1,0 +1,45 @@
+{
+  "decision": "numeric_attachment_verified_in_resolve_only_review",
+  "isolated_revision": "efa24f2974bb2f4e59439ddab42a9d0b18958702",
+  "patch_sha256": "927662111a32802f1e15a3cabec87775d344a87f7103aa540bc21aa0b1ba12ab",
+  "producer_revision": "41234ab45ed49b5fe941ca21eb6a57e1a13c72f7",
+  "trial_catalog_sha256": "80f54781149ae8dd87968de155ec4edd4a02dd459512fe052db8e8d4b8b878bd",
+  "parent_catalog_sha256": "e36d8bf5ce6d2b68c75422bd1555db77f463e5be6264c4d69d07c16116223621",
+  "artifact_manifest_relative_to_corpus": "experiments/v5-h5b-input-claim-consumer-T77VXMd2/SHA256SUMS",
+  "artifact_manifest_sha256": "082145f0a98831d4f2adcb266c89e295b5c9bc32a4580e61aa4aaec8813ff928",
+  "receipt_sha256": "088a014240de659aad3686c69343672a4556e7be6b3253023a8d0b497b64afa2",
+  "numeric": {
+    "guided_export_sha256": "9aacccc0ffd820438fa5b9ff52ae5a47d37fe9f8e614cbe8e80bc5e7ba640376",
+    "approval_registry_sha256": "92ff734d3042dec4051a041631334ab21dd323a574b71a285de85e7711fcee32",
+    "attachment_sha256": "00243d77e70749e3d30fa363998f95173ae751ef8419b5ed15ae352503282bc6",
+    "reader_connector": "read_json_integer_array_input",
+    "named_reader": "read_json_integer_array",
+    "attachment_binding": "3f42d5044f94a697f4f2d7cd89b411bb45bab5fedac9d805b80a742451c8d7fc",
+    "qualification_manifest_sha256": "d957f036a1b8cff849a85b6b5818b70174fcf47a6ffef5045cc1fe34f174a272",
+    "attachment_witnesses": 10,
+    "full_direct_case_records": 22,
+    "full_ordinary_count_consumer_observations": 44,
+    "parent_resolve_matches_prior": true,
+    "trial_resolve_status": "selected"
+  },
+  "refusal_controls": [
+    "Missing input-record claims interface",
+    "Missing input-record claim for the exact reader",
+    "Input-record claim binding pins differ from the approved reader",
+    "Unapproved reader connector identity",
+    "Strict reader witness fingerprint differs"
+  ],
+  "lf": {
+    "guided_and_expert_trial": "missing_evidence",
+    "both_parent_resolver_decisions_match_prior": true,
+    "diagnostic": "Reader lacks an exact qualified contract: x09/read_lines"
+  },
+  "release": {
+    "ordinary_app_diagnostic": "Expected a pinned local file catalog",
+    "ordinary_app_resolver_invocations": 0,
+    "prototype_build_refused": true,
+    "case_executions": 0,
+    "production_changed": false
+  },
+  "replay": "In the artifact directory run bash build.sh, then bash replay.sh with a fresh absolute child directory."
+}
