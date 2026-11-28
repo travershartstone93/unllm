@@ -166,11 +166,14 @@ void verify_lexical(const fs::path &pack, const fs::path &index_path, const std:
   int rc;
   while ((rc = sqlite3_step(stmt.get())) == SQLITE_ROW) {
     const auto path = cell(stmt.get(), 3), url = cell(stmt.get(), 6);
-    constexpr std::string_view namespace_prefix = "unllm:category-binding:";
-    require_membership(url.starts_with(namespace_prefix), "Tantivy source URL namespace");
-    auto row = split(url.substr(namespace_prefix.size()), '/');
+    constexpr std::string_view row_prefix = "unllm:category-binding:", class_prefix = "unllm:category-class:";
+    const bool is_class = url.starts_with(class_prefix);
+    require_membership(is_class || url.starts_with(row_prefix), "Tantivy source URL namespace");
+    auto row = split(url.substr((is_class ? class_prefix : row_prefix).size()), '/');
+    if (is_class) row.insert(row.begin(), "library-class");
     require_membership(row.size() == 4 && by_path.contains(path) && cell(stmt.get(), 2) == "category/" + path,
                        "Tantivy source role or binding identity");
+    require_membership(is_class == (row[0] == "library-class"), "Tantivy row and class namespaces overlap");
     const auto title = graph.title_by_id.find({row[0], row[1]});
     require_membership(title != graph.title_by_id.end() && title->second == cell(stmt.get(), 5),
                        "Tantivy source binding title");
@@ -213,17 +216,15 @@ void verify_lexical(const fs::path &pack, const fs::path &index_path, const std:
   }
   live("category/unregistered", "categorymembership", {});
 }
-} // namespace
 
-Json class_category_expectations(const Json &contracts, const Json &vocabulary) {
-  std::vector<Member> classes;
-  CategoryRows facets;
+void add_classes(const Json &contracts, std::vector<Member> &classes, CategoryRows &facets) {
   check(contracts.is_array(), "Invalid class contract set");
   for (const auto &contract : contracts.items()) {
     check(contract["qualification"]["level"].text() == "ordinary-header-tested" &&
           contract["interface"]["kind"].text() == "library-class", "Unqualified class category contract");
     const auto id = required_text(contract, "provider_id");
-    classes.push_back({{"library-class", id}, required_text(contract["interface"], "type"), {},
+    classes.push_back({{"library-class", id}, id + " " + required_text(contract["interface"], "type"),
+                       required_text(contract["source"], "implementation_sha256"),
                        record_hash(contract), required_text(contract, "primary_family")});
     for (const auto *dimension : {"technical_hierarchy", "application"}) {
       const auto values = contract["facets"][dimension];
@@ -233,6 +234,76 @@ Json class_category_expectations(const Json &contracts, const Json &vocabulary) 
               "Invalid class category facet: " + id);
     }
   }
+}
+
+Json rows_json(const CategoryRows &rows) {
+  auto result = Json::array();
+  for (const auto &row : rows) {
+    auto item = Json::array();
+    for (const auto &value : row) item.push(Json::string(value));
+    result.push(item);
+  }
+  return result;
+}
+
+Json verify_classes(const Json &contracts, const fs::path &root, const Json &files, sqlite3 *db,
+                    const Graph &graph, const fs::path &facts, const fs::path &deduced) {
+  std::map<std::string, Args> identities;
+  CategoryRows keys, direct, members, aliases;
+  for (const auto &contract : contracts.items()) {
+    const auto interface = contract["interface"], source = contract["source"];
+    const auto header = required_text(interface, "header");
+    check(fs::path(header).filename() == header && required_text(source, "header") == "headers/" + header,
+          "Class contract header differs from its source identity");
+    const auto member = "bundle/headers/" + header, expected = required_text(source, "implementation_sha256");
+    require_membership(required_text(files, member) == expected && fs::canonical(root / member) == root / member &&
+                       sha256(read_file(root / member, 2 * 1024 * 1024)) == expected, "Class implementation pin");
+    const auto id = required_text(contract, "provider_id");
+    Args key{id, required_text(interface, "type"), header, expected, record_hash(contract)};
+    check(identities.emplace(id, key).second, "Repeated class provider");
+    keys.insert(key);
+  }
+  for (const auto &row : graph.direct)
+    if (row[1] == "library-class") direct.insert({row[0], row[2]});
+  for (const auto &row : graph.members) {
+    if (row[1] != "library-class") continue;
+    auto key = identities.at(row[2]);
+    key.insert(key.begin(), row[0]);
+    members.insert(key);
+    for (const auto &alias : graph.aliases) {
+      if (alias[1] != row[0]) continue;
+      auto match = key;
+      match.insert(match.begin(), alias[0]);
+      aliases.insert(std::move(match));
+    }
+  }
+  compare_query(db, "SELECT provider,cpp_type,header,implementation_sha256,contract_sha256 FROM category_class_identity",
+                keys, "SQLite class identity");
+  compare_query(db, "SELECT category,provider FROM category_class_direct", direct, "SQLite direct class membership");
+  compare_query(db, "SELECT category,provider,cpp_type,header,implementation_sha256,contract_sha256 FROM category_class_membership",
+                members, "SQLite class membership");
+  compare_query(db, "SELECT alias,c.category,c.provider,c.cpp_type,c.header,c.implementation_sha256,c.contract_sha256 "
+                    "FROM category_alias a JOIN category_class_membership c USING(category)",
+                aliases, "SQLite class alias membership");
+  require_membership(read_relation(facts / "ClassKey.facts") == keys &&
+                     read_relation(facts / "DirectClassCategory.facts") == direct, "Soufflé typed class facts");
+  for (const auto &[relation, expected] :
+       {std::pair{"ClassCategoryMembership.csv", &members}, std::pair{"ClassCategoryAlias.csv", &aliases}})
+    require_membership(read_relation(deduced / relation) == *expected &&
+                       read_relation(facts / relation) == *expected, std::string("Soufflé ") + relation);
+  auto result = Json::object();
+  result.set("typed_identities", rows_json(keys));
+  result.set("direct_memberships", rows_json(direct));
+  result.set("exact_memberships", rows_json(members));
+  result.set("exact_alias_memberships", rows_json(aliases));
+  return result;
+}
+} // namespace
+
+Json class_category_expectations(const Json &contracts, const Json &vocabulary) {
+  std::vector<Member> classes;
+  CategoryRows facets;
+  add_classes(contracts, classes, facets);
   const auto graph = derive(classes, facets, vocabulary);
   auto expectations = Json::array();
   for (const auto &row : graph.members) {
@@ -251,16 +322,22 @@ Json class_category_expectations(const Json &contracts, const Json &vocabulary) 
 
 Json category_discovery_readback(const fs::path &root, const Json &manifest, sqlite3 *db,
                                   const CategoryRows &bindings, const CategoryRows &facets,
-                                  const fs::path &work) {
+                                  const Json &class_contracts, const fs::path &work) {
   auto result = Json::object();
   result.set("matches", Json::boolean(false));
   try {
     const auto spec = manifest["interfaces"]["category_discovery"], files = manifest["files"];
-    const std::map<std::string, std::string> schema{{"version", "unllm.qualified-category-discovery/1"},
+    const bool typed_classes = spec["version"].text() == "unllm.qualified-category-discovery/2";
+    std::map<std::string, std::string> schema{{"version", typed_classes ? "unllm.qualified-category-discovery/2" :
+                                                                        "unllm.qualified-category-discovery/1"},
         {"lexical_pack", "packs/qualified-categories"}, {"facts", "category-facts"}, {"rules", "category-rules.dl"},
         {"nodes", "category_node"}, {"parents", "category_parent"}, {"aliases", "category_alias"},
         {"direct", "category_direct"}, {"membership", "category_membership"}, {"lexical_role_prefix", "category/"},
         {"lexical_query", "categorymembership"}};
+    if (typed_classes)
+      schema.insert({{"class_alias_logic_relation", "ClassCategoryAlias"}, {"class_direct", "category_class_direct"},
+          {"class_identity", "category_class_identity"}, {"class_lexical_target_prefix", "unllm:category-class:"},
+          {"class_logic_relation", "ClassCategoryMembership"}, {"class_membership", "category_class_membership"}});
     check(spec.size() == schema.size() && std::ranges::all_of(schema, [&](const auto &kv) {
       return spec[kv.first].text() == kv.second;
     }), "Unsupported category discovery interface");
@@ -287,35 +364,38 @@ Json category_discovery_readback(const fs::path &root, const Json &manifest, sql
     std::vector<Member> providers;
     for (const auto &binding : bindings)
       providers.push_back({{binding[0], binding[1]}, binding[3], binding[6], binding[7], binding[9]});
-    const auto graph = derive(providers, facets, vocabulary["primary_families"]);
+    auto all_facets = facets;
+    if (typed_classes) add_classes(class_contracts, providers, all_facets);
+    const auto graph = derive(providers, all_facets, vocabulary["primary_families"]);
+    CategoryRows row_direct, row_members;
+    for (const auto &row : graph.direct)
+      if (row[1] != "library-class") row_direct.insert(row);
+    for (const auto &row : graph.members)
+      if (row[1] != "library-class") row_members.insert(row);
     compare_query(db, "SELECT id,label FROM category_node", graph.nodes, "SQLite nodes");
     compare_query(db, "SELECT alias,category FROM category_alias", graph.aliases, "SQLite aliases");
     compare_query(db, "SELECT child,parent FROM category_parent", graph.edges, "SQLite parent paths");
     compare_query(db, "SELECT child,ancestor FROM category_ancestor", graph.ancestors, "SQLite inherited paths");
-    compare_query(db, "SELECT category,view,logical_id FROM category_direct", graph.direct, "SQLite direct membership");
+    compare_query(db, "SELECT category,view,logical_id FROM category_direct", row_direct, "SQLite direct membership");
     compare_query(db, "SELECT category,view,logical_id,binding_sha256,contract_sha256 FROM category_membership",
-                  graph.members, "SQLite inherited membership");
+                  row_members, "SQLite inherited membership");
     const auto deduced = work / "deduced";
     check(fs::create_directory(deduced), "Expected a fresh category relation directory");
     const fs::path facts = root / "category-facts";
     run({fs::path(UNLLM_SOURCE_DIR) / ".deps/bin/souffle", "-F", facts, "-D", deduced, root / "category-rules.dl"});
     require_membership(read_relation(deduced / "CategoryAncestor.csv") == graph.ancestors &&
                           read_relation(facts / "CategoryAncestor.csv") == graph.ancestors, "Soufflé ancestor paths");
-    require_membership(read_relation(deduced / "CategoryMembership.csv") == graph.members &&
-                          read_relation(facts / "CategoryMembership.csv") == graph.members, "Soufflé membership");
+    require_membership(read_relation(deduced / "CategoryMembership.csv") == row_members &&
+                          read_relation(facts / "CategoryMembership.csv") == row_members, "Soufflé membership");
+    if (typed_classes)
+      result.set("classes", verify_classes(class_contracts, root, files, db, graph, facts, deduced));
     verify_lexical(root / "packs/qualified-categories", index,
                    required_text(files, "packs/qualified-categories/shard-000.sqlite"), graph);
-    auto memberships = Json::array();
-    for (const auto &row : graph.members) {
-      auto binding = Json::array();
-      for (const auto &value : row) binding.push(Json::string(value));
-      memberships.push(binding);
-    }
     result.set("paths", Json::number(graph.nodes.size()));
     result.set("aliases", Json::number(graph.aliases.size()));
-    result.set("direct_memberships", Json::number(graph.direct.size()));
-    result.set("inherited_memberships", Json::number(graph.members.size() - graph.direct.size()));
-    result.set("exact_memberships", memberships);
+    result.set("direct_memberships", Json::number(row_direct.size()));
+    result.set("inherited_memberships", Json::number(row_members.size() - row_direct.size()));
+    result.set("exact_memberships", rows_json(row_members));
     result.set("matches", Json::boolean(true));
   } catch (const MembershipMismatch &error) {
     result.set("mismatch", Json::string(error.what()));

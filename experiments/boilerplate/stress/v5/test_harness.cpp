@@ -117,7 +117,7 @@ Runner parse_runner(const Json &entry) {
   if (name == "main.h1b_legacy_coverage") {
     expect_oracle("h1b_legacy_coverage/1");
     fields_only(inputs, {"run", "catalog_sha256", "snapshot", "profile_sha256", "ledger_sha256", "summary_sha256"});
-    (void)miner_run({}, inputs, "v5-queue-");
+    (void)category_stage({}, inputs);
     fields_only(inputs["snapshot"], {"run"});
     (void)miner_run({}, inputs["snapshot"], "v5-migration-");
     for (const auto *key : {"catalog_sha256", "profile_sha256", "ledger_sha256", "summary_sha256"}) (void)pin(inputs, key);
@@ -443,7 +443,7 @@ Args prepare(const Test &test, const fs::path &bin, const fs::path &work,
             pin(pins, "git_leads_sha256"), registry, pin(pins["registry"], "sha256"), work / "trial"};
   }
   case Runner::h1b_legacy_coverage: {
-    const auto stage = miner_run(capture, pins, "v5-queue-") / "stage/package";
+    const auto stage = category_stage(capture, pins);
     const auto snapshot = miner_run(capture, pins["snapshot"], "v5-migration-") / "snapshot";
     return {bin / "v5-h1b-legacy-coverage", capture / "unllm", fixtures / "h1b_legacy_sources.json",
             pin(pins, "profile_sha256"), stage / "manifest.json", pin(pins, "catalog_sha256"),
@@ -920,6 +920,12 @@ Json verify(const Test &test, const fs::path &work, const Json &inputs,
           "Incomplete or unbound H1b category receipt");
     const auto discovery = result["discovery"];
     check(discovery["matches"].is_boolean(), "Missing live category discovery verdict");
+    const auto classes = discovery["classes"];
+    if (!classes.null()) {
+      fields_only(classes, {"typed_identities", "direct_memberships", "exact_memberships", "exact_alias_memberships"});
+      for (const auto *name : {"typed_identities", "direct_memberships", "exact_memberships", "exact_alias_memberships"})
+        check(classes[name].is_array(), "Incomplete typed class readback");
+    }
     bool passed = result["unqualified_lookup_hits"].integer() == 0 && discovery["matches"].flag();
     for (const auto &[_, comparison] : comparisons.members()) {
       const auto missing = comparison["missing"], unexpected = comparison["unexpected"], duplicates = comparison["duplicates"];
@@ -945,6 +951,9 @@ Json verify(const Test &test, const fs::path &work, const Json &inputs,
                 "Incomplete equivalent replay evidence");
           for (const auto *relation : {"CategoryAncestor.csv", "CategoryMembership.csv"})
             artifact(artifacts, work, fs::path("trial") / name / "deduced" / relation);
+          if (!classes.null())
+            for (const auto *relation : {"ClassCategoryMembership.csv", "ClassCategoryAlias.csv"})
+              artifact(artifacts, work, fs::path("trial") / name / "deduced" / relation);
         } else {
           (void)required_text(arm, "mismatch");
         }
@@ -961,6 +970,9 @@ Json verify(const Test &test, const fs::path &work, const Json &inputs,
     check(passed == result["passed"].flag(), "Incorrect H1b category verdict");
     if (discovery.contains("exact_memberships"))
       for (const auto *name : {"CategoryAncestor.csv", "CategoryMembership.csv"})
+        artifact(artifacts, work, fs::path("trial/deduced") / name);
+    if (!classes.null())
+      for (const auto *name : {"ClassCategoryMembership.csv", "ClassCategoryAlias.csv"})
         artifact(artifacts, work, fs::path("trial/deduced") / name);
     observed = result;
   } else if (test.runner == Runner::miner_batch) {
@@ -1168,7 +1180,7 @@ Json run_test(const Test &test, const fs::path &bin, const fs::path &work,
     if (test.runner == Runner::h1b_legacy_coverage) {
       if (capture.empty() || !selected_package.empty()) throw InputError("H1b legacy coverage requires --fixtures CORPUS_MOUNT");
       const auto pins = test.spec["inputs"];
-      const auto stage = miner_run(capture, pins, "v5-queue-") / "stage/package";
+      const auto stage = category_stage(capture, pins);
       const auto snapshot = miner_run(capture, pins["snapshot"], "v5-migration-") / "snapshot";
       const auto profile = fixtures / "h1b_legacy_sources.json";
       verify_file(inputs, "profile_sha256", profile, pins);

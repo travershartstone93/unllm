@@ -338,7 +338,8 @@ int main(int argc, char **argv) try {
   const auto discovery_spec = package.manifest["interfaces"]["category_discovery"];
   if (!discovery_spec.null()) {
 #ifdef UNLLM_V5_CATEGORY_SEARCH_SHA256
-    discovery = category_discovery_readback(root, package.manifest, db.get(), binding_categories, binding_facets, work);
+    discovery = category_discovery_readback(root, package.manifest, db.get(), binding_categories, binding_facets,
+                                            class_contracts, work);
 #else
     throw Unsupported("Category discovery readback requires the pinned Tantivy reference library");
 #endif
@@ -380,7 +381,8 @@ int main(int argc, char **argv) try {
   if (argc == 8) {
     check(!discovery_spec.null(), "Rebuild comparison requires category discovery");
     const auto comparison = category_rebuild_comparison(root, pin, package.manifest, discovery,
-                                                        binding_categories, binding_facets, work, Args(argv + 4, argv + 8));
+                                                        binding_categories, binding_facets, class_contracts,
+                                                        work, Args(argv + 4, argv + 8));
     receipt.set("rebuild_comparison", comparison);
     passed = passed && comparison["equivalent"].flag();
     receipt.set("passed", Json::boolean(passed));

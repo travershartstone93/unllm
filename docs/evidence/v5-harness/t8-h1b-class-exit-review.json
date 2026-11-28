@@ -1,0 +1,63 @@
+{
+  "recommendation": "Keep H1b open and the candidate isolated. The class and row projections, rebuild checks and protected trials pass. The candidate-bound migration ledger omits exact contract links for nine opt-in bindings.",
+  "candidate_sha256": "1822836cbc91f88f4be6f49895747f59e5f65aab900d8fad09689b545b6038ff",
+  "miner_commit": "5056d8b8a5ba1a91ccd112b722e7718ad962b07d",
+  "artifact_manifest_relative_to_corpus": "experiments/v5-h1b-class-exit-review-zCI1DRvZ/SHA256SUMS",
+  "artifact_manifest_sha256": "7af47b466030ae480d5535cc7d45d97295d6895d3c79db9ba8c8d820e59ad570",
+  "live_projections": {
+    "harness_receipt_sha256": "2c633ee3af66f7841a29c4dc48e9b745afb9f0b3e4477970612d5bb821523152",
+    "class_identity": ["u84", "unllm::UniqueFifo", "unique_fifo.hpp", "f9133c0c1750a52700ab1c35efbce3b0534835c1c3081dbc9d98f342c9601b17", "0d32b12a2d2d1e78ff57b394f32e1c168f38c0199eda438f0fc5638d7f6b6a43"],
+    "frozen_class_expectations_reproduced": true,
+    "direct_class_memberships": 3,
+    "inherited_class_memberships": 1,
+    "exact_class_alias_memberships": 5,
+    "exact_row_memberships_match_parent": 115,
+    "row_bindings": 31,
+    "distinct_row_capabilities": 28,
+    "excluded_active_rows": 77,
+    "unqualified_lookup_hits": 0,
+    "prior_discovery_schema_replayed": true,
+    "rehashed_wrong_class_type_refused": true,
+    "known_supported_legacy_receipt_sha256": "ca7503984fa238afe03f535d07f34ff239aec762071b9d7f44bb428eb7fc20a9"
+  },
+  "independent_rebuilds": {
+    "clean_sha256": "ed776bff4868eff206dd20c06f68c7aa416e6a417a3b2e3e196b002e38f4971c",
+    "incremental_sha256": "2ae049444b8256607abd91874e97207cd358e586208092374b9dda1eaa6d92e1",
+    "verified_manifest_files_per_arm": 1621,
+    "equivalent_payloads_and_live_results": true,
+    "strict_segment_id_only": true
+  },
+  "qualification_scope": {
+    "unchanged_versioned_fingerprint_and_claim_assessments": 32,
+    "assessment_sha256": "1bb3e15d9219d49621ef5254cc143c01468a28426ae63e7194757c792968d2d8",
+    "active_projected_rows": 28,
+    "detached_active_rows": 49,
+    "active_rows_pending_qualification": 28,
+    "ordinary_mining_pilot_sha256": "60b4e6dd88b584edc6f608a494f484c9dce78f06482037efc0983a63ab4232b8",
+    "ordinary_mining_scope": "The recovered standard pilot queue generates shared prepublication qualification and the contract for one reviewed reverse_record_bytes API. Broader acquisition through the same gate is unverified."
+  },
+  "protected_delivery": {
+    "b63_receipt_sha256": "35cac1d5889f1a4d1b546e1bd9a3d8b2b93060c0005d842cd15239b1c25e68bd",
+    "b63_delivered_refused_and_checks_per_arm": [5, 2, 25],
+    "snapshot_receipt_sha256": "15b92b88959d6d5aa2203ae50b4cbdc722b9112e7236482099d89cc444b672a7",
+    "h010_checks_per_arm": 5,
+    "checksum_checks_per_active_and_in_flight_arm": 5,
+    "mixed_projection_refused_before_build": true,
+    "production_activation": false,
+    "checksum_scope": "Prior forced short-write evidence still permits partial checksum output. The protected checksum fixture checks successful output."
+  },
+  "first_unmet_requirement": {
+    "gate": "H1b.full_inventory",
+    "plan_scope": "Section 4.5 requires an itemized provider/version/digest ledger with exact disposition and qualification provenance for all views.",
+    "miner_snapshot": "brick-miner/v5-migration-XXM4W9yw/snapshot/ledger.sqlite",
+    "ledger_sha256": "ca94550c26d46ec1718e33696d231b8a0104a1cfd92b2b0f8e7e03c15cf0eeb9",
+    "exact_join_sha256": "2daa7432da50c29e9238eabfe1bb627ff8f377356f28f9f0aaf392c444c083cd",
+    "exact_stage_raw_binding_digests_matched": 31,
+    "ledger_compatibility_contract_links_matched": 22,
+    "ledger_opt_in_contract_links_missing": 9,
+    "witness": "The exact staged x01/named_lists is searchable and its raw binding hash agrees with the reviewed-stage occurrence, which still has a pending disposition and an empty contract hash.",
+    "cause": "The migration ledger's admitted() input reads the compatibility contract set and the class projection. Exact opt-in contracts enter the separate live preflight only.",
+    "owner": "brick-miner owns the migration ledger. Main owns the independent exact join and H1b exit review.",
+    "smallest_repair": "Join the qualified_bindings manifest view into the candidate-bound migration ledger by exact raw binding, header and contract digest, preserve opt-in provenance and legacy scope, then repeat the audit."
+  }
+}

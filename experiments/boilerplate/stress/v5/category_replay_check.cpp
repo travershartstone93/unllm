@@ -115,7 +115,7 @@ Content content(const fs::path &root, const Json &manifest, Json &arm) {
 
 Json compare_arm(const fs::path &root, const std::string &pin, const Content &base,
                  const Json &expected_live, const CategoryRows &bindings, const CategoryRows &facets,
-                 const fs::path &work) {
+                 const Json &class_contracts, const fs::path &work) {
   auto arm = Json::object();
   arm.set("catalog_sha256", Json::string(pin));
   try {
@@ -135,7 +135,7 @@ Json compare_arm(const fs::path &root, const std::string &pin, const Content &ba
     arm.set("verified_payloads_match", Json::boolean(true));
     const PinnedDatabase db(root / "contracts.sqlite", required_text(manifest["files"], "contracts.sqlite"));
     check(fs::create_directory(work), "Expected a fresh category replay directory");
-    const auto live = category_discovery_readback(root, manifest, db.get(), bindings, facets, work);
+    const auto live = category_discovery_readback(root, manifest, db.get(), bindings, facets, class_contracts, work);
     check(live["matches"].flag(), "Replay live discovery failed: " + live["mismatch"].text());
     check(expected_live["matches"].flag() && canonical(live) == canonical(expected_live),
           "Replay live discovery differs from the pinned candidate");
@@ -151,7 +151,7 @@ Json compare_arm(const fs::path &root, const std::string &pin, const Content &ba
 
 Json category_rebuild_comparison(const fs::path &root, const std::string &pin, const Json &manifest,
                                  const Json &discovery, const CategoryRows &bindings, const CategoryRows &facets,
-                                 const fs::path &work, const Args &rebuilds) {
+                                 const Json &class_contracts, const fs::path &work, const Args &rebuilds) {
   auto result = Json::object(), base_record = Json::object();
   const auto base = content(root, manifest, base_record);
   base_record.set("catalog_sha256", Json::string(pin));
@@ -161,7 +161,7 @@ Json category_rebuild_comparison(const fs::path &root, const std::string &pin, c
   size_t index = 0;
   for (const auto *name : {"clean", "incremental"}) {
     const auto arm = compare_arm(fs::canonical(rebuilds.at(index)), rebuilds.at(index + 1), base,
-                                 discovery, bindings, facets, work / name);
+                                 discovery, bindings, facets, class_contracts, work / name);
     index += 2;
     equivalent = equivalent && arm["equivalent"].flag();
     strict = strict && arm["strict_segment_id_only"].flag();

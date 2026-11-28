@@ -3,7 +3,7 @@
   "tests": [
     {
       "id": "main.h1b_legacy_coverage",
-      "revision": 3,
+      "revision": 4,
       "owner": "unllm-upgrade",
       "runner": "main.h1b_legacy_coverage",
       "suite": "development",
@@ -13,14 +13,14 @@
       ],
       "obligations": [],
       "inputs": {
-        "run": "v5-queue-XXk1tahQ",
-        "catalog_sha256": "6f61746dd99d14505eae2ad5717f27d2cde4a72e27147fcee445ae6e61d56fe6",
+        "run": "v5-qualified-category-stage-XXA2RjPW",
+        "catalog_sha256": "1822836cbc91f88f4be6f49895747f59e5f65aab900d8fad09689b545b6038ff",
         "snapshot": {
-          "run": "v5-migration-XXCBRone"
+          "run": "v5-migration-XXM4W9yw"
         },
         "profile_sha256": "c03aef38d3a3d46215c4c8fbe1d7909561f1a261fdeebe4311997b0f0155f059",
-        "ledger_sha256": "a1a4025c98cad4c9682db25e3a414248e2fd6cc9031d03b74297dd3c04f3c6e2",
-        "summary_sha256": "fca3f427375c1736fe2585b724e3728c1b730188345deb5b8d87e4b4db8993a0"
+        "ledger_sha256": "ca94550c26d46ec1718e33696d231b8a0104a1cfd92b2b0f8e7e03c15cf0eeb9",
+        "summary_sha256": "5953caa56c477f34c778f8773f20673328694aabd0ddee29b6e40f4aea4f256f"
       },
       "oracle": {
         "id": "h1b_legacy_coverage/1",

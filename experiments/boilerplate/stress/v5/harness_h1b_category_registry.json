@@ -3,7 +3,7 @@
   "tests": [
     {
       "id": "main.h1b_category",
-      "revision": 4,
+      "revision": 5,
       "owner": "unllm-upgrade",
       "runner": "main.h1b_category",
       "suite": "development",
@@ -13,16 +13,16 @@
       ],
       "obligations": [],
       "inputs": {
-        "run": "v5-qualified-category-stage-XXKgLKJD",
-        "catalog_sha256": "88848f72d5d797f7bd92a0a8a99b0184122832f7e704d28f6d55a3dfc25c0cef",
+        "run": "v5-qualified-category-stage-XXA2RjPW",
+        "catalog_sha256": "1822836cbc91f88f4be6f49895747f59e5f65aab900d8fad09689b545b6038ff",
         "rebuilds": {
           "clean": {
-            "run": "v5-qualified-category-stage-XXpdVXiA",
-            "catalog_sha256": "9a760450575e70b5e0e6a0d63cf1cb0b40895b76cbb0f869f79c2f81b479640b"
+            "run": "v5-qualified-category-stage-XXRhnMAH",
+            "catalog_sha256": "ed776bff4868eff206dd20c06f68c7aa416e6a417a3b2e3e196b002e38f4971c"
           },
           "incremental": {
-            "run": "v5-qualified-category-stage-XXTkul3J",
-            "catalog_sha256": "dfffa40bebc20264dcfe61c8bfc29891adb87373ffea8d3f0b1b8c43cec8300a"
+            "run": "v5-qualified-category-stage-XXIKOJ6M",
+            "catalog_sha256": "2ae049444b8256607abd91874e97207cd358e586208092374b9dda1eaa6d92e1"
           }
         }
       },

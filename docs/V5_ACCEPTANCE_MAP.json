@@ -499,6 +499,14 @@
       "sha256": "b08a267a3b3ce8aa0ce0b862c0291645a9f400d99dd5bf59d615a63ee180a6b9"
     },
     {
+      "id": "t8-h1b-class-exit-review",
+      "kind": "development",
+      "path": "docs/evidence/v5-harness/t8-h1b-class-exit-review.json",
+      "store": "repo",
+      "check": "Class category parity, strict clean and incremental replay, protected rollback and exact migration ledger join",
+      "sha256": "2c759c88d6cd6fc94e280c22b3ea41ce9e5ab2ea23da9f4f8faa86ac666fa588"
+    },
+    {
       "id": "planning",
       "kind": "development",
       "path": "docs/evidence/v5-h2/fixed-sequences.json",
@@ -911,7 +919,7 @@
         },
         {
           "id": "H1b.full_inventory",
-          "state": "pending_review",
+          "state": "failed",
           "requirement": "Account for and process all retained implementation revisions under the §4.5 enrichment policy, including supported legacy and archived inventory.",
           "evidence": [
             "t8-h1b-exit-review",
@@ -920,14 +928,15 @@
             "t8-h1b-template-ledger-replay",
             "t8-h1b-supported-legacy-replay",
             "t8-h1b-category-readback",
-            "t8-h1b-category-discovery"
+            "t8-h1b-category-discovery",
+            "t8-h1b-class-exit-review"
           ],
-          "assessment": "Independent replay of ledger a1a4025c found zero metadata-only or missing entries in the frozen supported scope. All 43 B16 revisions, 11 B19 ordered roles and 32 B15 aliases are accounted for and explicitly pending. Earlier picker and template joins agree. Loader support for other historical formats remains unverified.",
-          "next": "Preserve the verified scope in the next category generation. Review support for historical locations outside the pinned scope separately."
+          "assessment": "All nine supported legacy locations for 1822836c reproduce the repaired asset and provenance joins. The candidate-bound ledger links 22 compatibility contracts and leaves all nine admitted opt-in occurrences pending without their contract digests. Loader support for other historical formats remains unverified.",
+          "next": "Brick-miner should join the validated exact binding view into the ledger while preserving legacy scope and opt-in distinction. Main can repeat the exact join and supported-inventory audit."
         },
         {
           "id": "H1b.enrichment",
-          "state": "failed",
+          "state": "pending_review",
           "requirement": "Complete enrichment processing and regenerate synchronized lexical, structured, deductive, category and coverage views.",
           "evidence": [
             "active",
@@ -975,10 +984,11 @@
             "t8-h1b-supported-legacy-replay",
             "t8-h1b-category-readback",
             "t8-h1b-category-discovery",
-            "t8-h1b-category-equivalence"
+            "t8-h1b-category-equivalence",
+            "t8-h1b-class-exit-review"
           ],
-          "assessment": "88848f72 matches 115 exact row memberships and 59 aliases across live Tantivy, SQLite and Soufflé. Clean and incremental content match under the pinned Tantivy filename-set semantics and differ in strict managed-file bytes. The separately qualified u84 class still lacks live category coverage on this pin.",
-          "next": "Verify the class successor against the independently derived direct paths, inherited path and aliases. Rerun equivalent-content and protection checks on that pin."
+          "assessment": "1822836c matches all 115 row memberships, four typed u84 memberships and five class alias matches in live Tantivy, SQLite and Soufflé, with no hits from 77 excluded active bindings. Both rebuilds pass the strict segment-ID comparison. All 32 admitted contracts carry versioned fingerprint and claim assessments. Shared prepublication mining integration is verified on one reviewed API.",
+          "next": "Reconcile the migration ledger and exercise the ordinary acquisition route beyond the single reviewed API before bulk expansion."
         },
         {
           "id": "H1b.activation",
@@ -999,9 +1009,10 @@
             "t8-h1b-full-inventory-dispatch",
             "t8-h1b-category-readback",
             "t8-h1b-category-discovery",
-            "t8-h1b-category-equivalence"
+            "t8-h1b-category-equivalence",
+            "t8-h1b-class-exit-review"
           ],
-          "assessment": "Exact successor 88848f72 preserved H010 and the in-flight checksum through private rollback. All seven B63 outcomes matched the legacy baseline. The candidate stays isolated pending live class category readback and H1b exit review.",
+          "assessment": "Exact successor 1822836c preserved H010 and the in-flight checksum through private rollback. All seven B63 outcomes matched the legacy baseline. The migration ledger correction and H1b exit review are pending.",
           "next": "Seal and independently review a synchronized successor before requesting approval for an exact eligible production generation."
         }
       ]
