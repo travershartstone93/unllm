@@ -691,6 +691,14 @@
       "sha256": "40c8b709d7168b239bc6a7a609faa5570086db4f8178fe8b80c423ef1ec19150"
     },
     {
+      "id": "h5b-guided-file-questions",
+      "kind": "development",
+      "path": "docs/evidence/v5-h5b/guided-file-questions.json",
+      "store": "repo",
+      "check": "Registry-driven file questions, exact cited answers, skip refusal and residual source coverage",
+      "sha256": "83a26bcf3dd2cf1f2f8033c28217348210ec4ffd38017ddaf954b445f9fd04ef"
+    },
+    {
       "id": "planning",
       "kind": "development",
       "path": "docs/evidence/v5-h2/fixed-sequences.json",
@@ -1490,10 +1498,11 @@
             "h5b-file-goal-review-export",
             "h5b-expert-file-goal-build",
             "h5b-additive-catalog-discovery",
-            "h5b-guided-text-review"
+            "h5b-guided-text-review",
+            "h5b-guided-file-questions"
           ],
-          "assessment": "The isolated Expert path delivered all 13 cases from an approved Qt export. The read-only browser matched both additive stages. Guided text intake preserved six cited spans and stopped before typed questions or approval.",
-          "next": "Review the partial file-goal representation and its question selectors. Run S3–S5 across distinct tasks and record retained intent, burden, accessibility and clean/incremental parity."
+          "assessment": "The isolated Expert path delivered all 13 cases. The browser matched both additive stages. Guided text intake captured eight cited field answers and kept all six original obligations unresolved. No Guided export reached the build.",
+          "next": "Review strict file input domain representation and source obligation completion. Run S3–S5 across distinct tasks and record retained intent, burden, accessibility and clean/incremental parity."
         }
       ]
     },

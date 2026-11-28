@@ -1,0 +1,62 @@
+{
+  "decision": "verified_cited_field_answers_source_obligations_still_open",
+  "scope": "One public request through the isolated Qt Guided text and file selection path.",
+  "base_revision": "49253bcfbc82f7213862a83b58360c05ff26591b",
+  "isolated_revision": "99a5409225226e55e9ddc1fdc4b06ddda4644e2f",
+  "patch_sha256": "435147d5b7a9bbada3c912d166ef23d21b39b77da4730d9704c529da5efca912",
+  "artifact_manifest_relative_to_corpus": "experiments/v5-h5b-guided-file-rCK8U9jV/SHA256SUMS",
+  "artifact_manifest_sha256": "931b8dfca7cdac6d9764d745c2dddad7630c4a1ce0a7c9a8a84760421f7d1de7",
+  "input": {
+    "request_sha256": "f4b941897a4a0d38e27b9a93751f25447b093fa348dfff61c92b83b5ed299012",
+    "combined_question_registry_sha256": "4c558a2d1aa70f487293f5931b4f7e450cab724ebf3ba99f0a0245cabb594ffb",
+    "file_question_fragment_sha256": "f32e4d7afc94dcf75b3a3bd8a99c54c331185e6f8b8c4dfd73c48c54a8d6ee27",
+    "scoring_goal_and_prior_exports_masked": true,
+    "prelinked_questions": 0,
+    "supplied_operations": 0
+  },
+  "interaction": {
+    "method": "A scripted user selected the profile, field, source citation and displayed answer through Qt. The original request supplied the answer evidence.",
+    "text_imports": 1,
+    "profile_selections": 1,
+    "question_selections": 8,
+    "source_selections": 8,
+    "answers_entered": 8,
+    "skip_actions": 1,
+    "direct_goal_edits": 0,
+    "user_time_measured": false,
+    "answer_transcript_sha256": "2b41794a69e474510b4c89b405150f639295e0ef45fce7fb3042b1c67855a0b7",
+    "answers": [
+      {"field":"input_type","source":"S2","value":"application/json"},
+      {"field":"output_type","source":"S3","value":"application/json"},
+      {"field":"input.port","source":"S2","value":"integers"},
+      {"field":"output.port","source":"S3","value":"integers"},
+      {"field":"input.cardinality","source":"S2","value":"sequence"},
+      {"field":"output.cardinality","source":"S3","value":"singleton"},
+      {"field":"output.role","source":"S3","value":"sequence_item_count"},
+      {"field":"output.unit","source":"S3","value":"unitless"}
+    ]
+  },
+  "review": {
+    "mapped_field_obligations": 8,
+    "unresolved_original_source_ids": ["S1", "S2", "S3", "S4", "S5", "S6"],
+    "final_draft_sha256": "a20bf183318362b2c5a8f25d5f0c1a6d744ca174e9f2d427ba5113cfecddde8c",
+    "skipped_field_remained_unresolved": true,
+    "approval_result_sha256": "4d0bbbb5e5a92fdd38d87cabbe5543ca72e70055bf84185ed63a4bf354e74a23",
+    "native_blocker": "Expected confirmed typed obligations for the semantic task",
+    "produced_export": false,
+    "public_cases_executed": 0
+  },
+  "first_missing_interface": {
+    "owner": "H5b Guided source obligation coverage and typed file-goal validation",
+    "reason": "A mapped field supplies one fact. The full source obligation still needs reviewed coverage. In particular the current input port schema has no field for the strict signed 64-bit JSON literal and rejection policy.",
+    "domain_probe_diagnostic": "Unknown field: domain",
+    "domain_probe_sha256": "e12cc324b319ed889917bbc817ac07c31f47739810d4fe1fdd4bf3eae8a585be"
+  },
+  "controls": {
+    "repeat_field_snapshots_and_reviews_byte_identical": true,
+    "ctest_passed": 6,
+    "existing_public_cli_cases_passed": 43
+  },
+  "replay": "In the corpus artifact directory run bash build.sh, then bash replay.sh with a fresh child output directory as an absolute path.",
+  "production_changed": false
+}
