@@ -1,6 +1,7 @@
 // H1 consumer of reviewed per-port claims. Selection never receives an expected
 // provider.
 #include "capability_gap.h"
+#include "file_input_evidence.h"
 #include "package_record.h"
 #include "pinned_database.h"
 #include "transfer_support.h"
@@ -221,8 +222,17 @@ Json resolve(const fs::path &pkg, const std::string &pin, const Json &task) {
       insufficient = true;
   }
   decision.set("search_complete", Json::boolean(true));
-  if (eligible.size() == 1)
+  if (eligible.size() == 1) {
+    if (in.contains("domain")) {
+      try {
+        decision.set("input_domain_evidence", verify_strict_int64_reader(pkg, manifest, task));
+      } catch (const std::exception &error) {
+        decision.set("input_domain_diagnostic", Json::string(error.what()));
+        return finish("missing_evidence");
+      }
+    }
     return finish("selected");
+  }
   if (eligible.size() > 1)
     return finish("ambiguous");
   if (!records.size())
@@ -274,6 +284,11 @@ int main(int argc, char **argv) try {
     check(plan["status"].text() == "complete" && plan["uncovered"].is_array() &&
               !plan["uncovered"].size(),
           "Incomplete program plan");
+    if (answer.contains("input_domain_evidence"))
+      check(plan["plan"]["steps"].size() &&
+                plan["plan"]["steps"].at(0)["provider"].text() ==
+                    answer["input_domain_evidence"]["connector"].text(),
+            "File plan did not use the verified domain reader");
   } catch (const std::exception &) {
     write_gap(dir, identity, answer, "planning_failed");
     throw;

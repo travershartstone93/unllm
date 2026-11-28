@@ -8,6 +8,8 @@ inline Json replay_admission(const Json &identity) {
   a.set("kind", Json::string("confirmed-typed-input"));
   a.set("goal_id", identity["goal_id"]);
   a.set("obligation_ids", identity["obligation_ids"]);
+  if (identity.contains("input_domain_obligations"))
+    a.set("input_domain_obligations", identity["input_domain_obligations"]);
   t.set("admission", a);
   return t;
 }

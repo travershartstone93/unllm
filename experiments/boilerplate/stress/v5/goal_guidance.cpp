@@ -62,6 +62,7 @@ bool file_descriptor(const Json &descriptor) {
 bool file_field(const Json &path) {
   const auto first = path.at(0).text(), last = path.at(path.size() - 1).text();
   if (path.size() == 1) return first == "input_type" || first == "output_type";
+  if (path.size() == 2 && first == "input" && last == "domain") return true;
   return path.size() == 2 && (first == "input" || first == "output") &&
          (last == "port" || last == "role" || last == "unit" || last == "cardinality");
 }
@@ -239,16 +240,41 @@ Json with_answer(const Json &draft, std::size_t selected, const Json &descriptor
     require(revision < std::numeric_limits<std::int64_t>::max(), "Guidance revision exhausted");
     updated.set("guidance_revision", Json::number(revision + 1));
   }
-  const auto goal = updated["native_goal"], path = descriptor["path"];
-  field_parent(goal, path).set(path.at(path.size() - 1).text(), value);
+  auto goal = updated["native_goal"];
+  const auto path = descriptor["path"];
+  auto parent = field_parent(goal, path);
+  const auto leaf = path.at(path.size() - 1).text();
+  const bool changed = canonical(parent[leaf]) != canonical(value);
+  parent.set(leaf, value);
   auto decisions = Json::array();
   const auto prior = updated["decisions"];
+  std::set<std::string> sources;
+  if (file_descriptor(descriptor) && changed)
+    for (const auto &source : updated["goal"]["requirements"].items())
+      sources.insert(required_text(source, "id"));
+  if (!sources.empty() && goal.contains("admission")) {
+    goal.erase("admission");
+    auto retained = Json::array();
+    for (const auto &fact : updated["assumptions"].items())
+      if (fact["path"].at(0).text() != "admission") retained.push(fact);
+    updated.set("assumptions", retained);
+  }
   for (std::size_t i = 0; i < prior.size(); ++i) {
     auto entry = prior.at(i);
     if (i == selected)
       entry = mapped_decision(entry, descriptor, value);
     else if (entry["condition"]["parent"].text() == descriptor["id"].text())
       revise_branch(goal, entry);
+    else if (sources.contains(entry["id"].text()) && entry["status"].text() == "mapped" &&
+             std::ranges::any_of(entry["bindings"].items(), [&](const Json &link) {
+               return canonical(link["path"]) == canonical(path);
+             })) {
+      const auto id = entry["id"];
+      entry = Json::object();
+      entry.set("id", id);
+      entry.set("status", Json::string("unresolved"));
+      entry.set("reason", Json::string("A reviewed field changed. Confirm source coverage again."));
+    }
     decisions.push(entry);
   }
   updated.set("decisions", decisions);
@@ -319,7 +345,7 @@ Json select_file_goal(const Json &registry, const Json &draft) {
   auto profile = Json::object();
   profile.set("path", Json::parse(R"(["version"])"));
   profile.set("value", goal["version"]);
-  profile.set("reason", Json::string("Explicit file-to-file task selection"));
+  profile.set("reason", Json::string(file_profile_selection));
   revised["assumptions"].push(profile);
   return revised;
 }
@@ -350,6 +376,74 @@ Json link_file_question(const Json &registry, const Json &draft,
     return revised;
   }
   throw Unsupported("Choose an available file field");
+}
+
+Json confirm_file_source(const Json &draft, const std::string &source_id,
+                         const Json &field_paths) {
+  const auto review = review_draft(draft);
+  require(draft["native_goal"]["version"].text() == v5::semantic_task_schema &&
+              review["citations"]["locations"].contains(source_id),
+          "Confirm a cited file-task source obligation");
+  require(field_paths.is_array() && field_paths.size() && field_paths.size() <= 32,
+          "Choose reviewed facts that cover this source obligation");
+  std::map<std::string, Json> reviewed_fields;
+  for (const auto &entry : draft["decisions"].items())
+    if (entry["status"].text() == "mapped" && entry["origin"]["kind"].text() == "explicit_answer")
+      for (const auto &link : entry["bindings"].items())
+        reviewed_fields.emplace(canonical(link["path"]), link);
+  for (const auto &fact : draft["assumptions"].items())
+    if (canonical(fact["path"]) == R"(["version"])" &&
+        fact["reason"].text() == file_profile_selection)
+      reviewed_fields.emplace(canonical(fact["path"]), binding_for(fact["path"], fact["value"]).at(0));
+  auto chosen = Json::array();
+  std::set<std::string> seen;
+  for (const auto &path : field_paths.items()) {
+    const auto name = canonical(path);
+    require(seen.insert(name).second && reviewed_fields.contains(name),
+            "Choose distinct explicitly reviewed fields");
+    chosen.push(reviewed_fields.at(name));
+  }
+  require(seen.size() > 1 || !seen.contains(R"(["version"])"),
+          "A file-task selection needs a reviewed field to cover the source");
+  auto revised = draft.clone();
+  auto decisions = Json::array(), obligations = Json::array(), domain_ids = Json::array();
+  bool confirmed = false, complete = true;
+  for (auto entry : revised["decisions"].items()) {
+    const auto id = entry["id"];
+    if (id.text() == source_id) {
+      require(entry["status"].text() == "unresolved" && !entry.contains("question"),
+              "Confirm an unresolved source obligation without a pending field question");
+      entry = Json::object();
+      entry.set("id", id);
+      entry.set("status", Json::string("mapped"));
+      entry.set("bindings", chosen);
+      confirmed = true;
+    }
+    complete &= entry["status"].text() == "mapped";
+    obligations.push(id);
+    for (const auto &link : entry["bindings"].items())
+      if (canonical(link["path"]) == R"(["input","domain"])") domain_ids.push(id);
+    decisions.push(entry);
+  }
+  require(confirmed, "No unresolved source obligation was selected");
+  revised.set("decisions", decisions);
+  if (complete) {
+    auto admission = Json::object();
+    admission.set("kind", Json::string("confirmed-typed-input"));
+    admission.set("goal_id", Json::string("guided." + digest(revised["goal"])));
+    admission.set("obligation_ids", obligations);
+    if (domain_ids.size()) admission.set("input_domain_obligations", domain_ids);
+    revised["native_goal"].set("admission", admission);
+    for (const auto &[key, value] : admission.members()) {
+      auto path = Json::parse(R"(["admission"])");
+      path.push(Json::string(key));
+      auto fact = binding_for(path, value).at(0);
+      fact.set("reason", Json::string("Derived from confirmed source review"));
+      revised["assumptions"].push(fact);
+    }
+  }
+  (void)review_draft(revised);
+  return revised;
 }
 
 Json guide_draft(const Json &registry, const Json &draft, const ReadSubmission &read_answer,

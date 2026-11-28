@@ -15,6 +15,13 @@ experiment::ReadSubmission submission_file(const char *path) {
 } // namespace
 
 int main(int argc, char **argv) try {
+  if (argc >= 2 && std::string_view(argv[1]) == "--confirm-source") {
+    if (argc != 5)
+      throw Unsupported("usage: v5-goal-draft --confirm-source DRAFT SOURCE_ID REVIEWED_PATHS_JSON");
+    const auto draft = Json::parse(read_file(argv[2], experiment::draft_file_limit));
+    std::cout << canonical(experiment::confirm_file_source(draft, argv[3], Json::parse(argv[4]))) << '\n';
+    return 0;
+  }
   if (argc >= 2 && std::string_view(argv[1]) == "--from-text") {
     if (argc != 3) throw Unsupported("usage: v5-goal-draft --from-text REQUEST.txt");
     std::cout << canonical(experiment::draft_from_request(

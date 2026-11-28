@@ -193,7 +193,11 @@ void inspect_decisions(const Json &draft, Json &blockers) {
     fields_only(assumption, {"path", "value", "reason"});
     required_text(assumption, "reason");
     auto field = field_link(goal, assumption);
-    require(links.insert(field).second, "Conflicting field evidence: " + field);
+    // Explicit profile selection may also be cited when reviewing a source.
+    require(links.insert(field).second ||
+                (field == R"(["version"])" && goal["version"].text() == v5::semantic_task_schema &&
+                 assumption["reason"].text() == experiment::file_profile_selection),
+            "Conflicting field evidence: " + field);
   }
   if (goal.is_object()) check_coverage(goal, Json::array(), links, blockers);
 }
@@ -268,6 +272,16 @@ Json unllm::native::experiment::review_draft(const Json &draft) {
   inspect_decisions(draft, blockers);
   try {
     admit(draft["native_goal"], intent);
+    const auto native = draft["native_goal"];
+    if (native["version"].text() == v5::semantic_task_schema && native["input"].contains("domain")) {
+      std::set<std::string> declared, mapped;
+      for (const auto &id : native["admission"]["input_domain_obligations"].items())
+        declared.insert(id.text());
+      for (const auto &entry : draft["decisions"].items())
+        for (const auto &link : entry["bindings"].items())
+          if (canonical(link["path"]) == R"(["input","domain"])") mapped.insert(entry["id"].text());
+      require(declared == mapped, "Confirmed input domain obligations differ from the reviewed links");
+    }
   } catch (const Unsupported &error) {
     blocker(blockers, "native_goal", error.what());
   }

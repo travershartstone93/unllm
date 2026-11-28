@@ -2,6 +2,25 @@
   "schema": "unllm.goal-questions/1",
   "questions": [
     {
+      "id": "file.input.domain",
+      "version": 1,
+      "profile": {"version": "unllm.semantic-task/1"},
+      "path": ["input", "domain"],
+      "prompt": "Which input should the program accept?",
+      "help": "Choose the exact accepted representation. Leave the question open for other domains or rejection policies.",
+      "widget": "select",
+      "required": true,
+      "answer": {
+        "type": "enum",
+        "options": [
+          {
+            "value": "strict_json_int64_array",
+            "label": "One JSON array of signed 64-bit integer literals. Reject malformed or out-of-range input."
+          }
+        ]
+      }
+    },
+    {
       "id": "file.input.format",
       "version": 1,
       "profile": {

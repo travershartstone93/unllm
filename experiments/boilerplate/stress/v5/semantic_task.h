@@ -11,6 +11,7 @@ using unllm::native::fields_only;
 using unllm::native::required_text;
 
 inline constexpr char semantic_task_schema[] = "unllm.semantic-task/1";
+inline constexpr char strict_int64_array_domain[] = "strict_json_int64_array";
 
 inline void validate_semantic_envelope(const Json &task) {
   fields_only(task, {"version", "input", "output", "input_type", "output_type",
@@ -28,8 +29,13 @@ inline bool semantic_ports_resolved(const Json &task) {
   bool resolved = true;
   for (const auto *direction : {"input", "output"}) {
     const auto port = task[direction];
-    fields_only(port, {"port", "role", "unit", "unit_status", "cardinality"});
+    fields_only(port, {"port", "role", "unit", "unit_status", "cardinality", "domain"});
     required_text(port, "port");
+    if (port.contains("domain") &&
+        (std::string_view(direction) != "input" ||
+         required_text(port, "domain") != strict_int64_array_domain ||
+         task["input_type"].text() != "application/json" || port["port"].text() != "integers"))
+      throw Unsupported("Strict JSON int64 input domain requires a JSON integer input");
     for (const auto *key : {"role", "unit", "cardinality"})
       if (port.contains(key))
         required_text(port, key);
@@ -49,10 +55,13 @@ inline bool semantic_ports_resolved(const Json &task) {
 // The caller supplies only an admitted task. The scorer's examples, expected
 // outputs, and the identities of reference providers have no field here.
 inline Json admitted_identity(const Json &task) {
-  if (!task.contains("admission"))
+  const bool strict_domain = task["input"].contains("domain");
+  if (!task.contains("admission")) {
+    if (strict_domain) throw Unsupported("Strict input domain requires confirmed obligations");
     return {};
+  }
   const auto admission = task["admission"];
-  fields_only(admission, {"kind", "goal_id", "obligation_ids"});
+  fields_only(admission, {"kind", "goal_id", "obligation_ids", "input_domain_obligations"});
   if (required_text(admission, "kind") != "confirmed-typed-input")
     throw Unsupported("Only explicit typed obligations can be exported");
   auto id = [](const Json &value) {
@@ -79,6 +88,21 @@ inline Json admitted_identity(const Json &task) {
       typed.set(key, value);
   identity.set("goal_id", Json::string(id(admission["goal_id"])));
   identity.set("obligation_ids", normalized);
+  if (strict_domain || admission.contains("input_domain_obligations")) {
+    const auto requirements = admission["input_domain_obligations"];
+    if (!strict_domain || !requirements.is_array() || !requirements.size() ||
+        requirements.size() > ids.size())
+      throw Unsupported("Confirmed input domain and its obligations must travel together");
+    std::set<std::string> domain_ids;
+    for (const auto &value : requirements.items()) {
+      const auto name = id(value);
+      if (!ids.contains(name) || !domain_ids.insert(name).second)
+        throw Unsupported("Invalid input domain obligation identity");
+    }
+    auto domain = Json::array();
+    for (const auto &name : domain_ids) domain.push(Json::string(name));
+    identity.set("input_domain_obligations", domain);
+  }
   identity.set("typed_task", typed);
   return identity;
 }
