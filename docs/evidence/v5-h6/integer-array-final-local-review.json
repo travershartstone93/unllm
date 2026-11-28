@@ -1,0 +1,61 @@
+{
+  "decision": "local_checks_pass_release_held",
+  "candidate_sha256": "e36d8bf5ce6d2b68c75422bd1555db77f463e5be6264c4d69d07c16116223621",
+  "candidate_status": "local additive staged review",
+  "active_sha256": "1822836cbc91f88f4be6f49895747f59e5f65aab900d8fad09689b545b6038ff",
+  "miner_revision": "25804a4f123557dc9b9da4209fcf88d3fea14dff",
+  "artifact_manifest_relative_to_corpus": "experiments/v5-h6-reviewed-pair-UXcR9KL0/SHA256SUMS",
+  "artifact_manifest_sha256": "ea8c4a34fc5c5d824183c228259d2a9d8aee5b419a85fe46a3d9b249a47b976e",
+  "compatibility_coverage": {
+    "historical_memberships": 22,
+    "historical_coverage_sha256": "9b664f4300e919b6b5ae78271f45db4694bfc36118b73ca0dc3de6e7cfa6adc8",
+    "historical_parent_manifest_sha256": "616209773211a95028ce6344e287efff1174704bc45a53826e43ab4d8afe9e88",
+    "reader_only_sha256": "cb664994c9cbf1aa7489bd6e4f1ff7740f4609fa52b820afefe6be9a21793f47",
+    "reader_only_matches": 23,
+    "reader_only_receipt_sha256": "dd47aa673c3b8b5939c1ada8ad9cbd6cfc154eb3113a76bd290695e74ea0b65a",
+    "pair_matches": 24,
+    "pair_coverage_sha256": "dc0e43016daa54c352136ff3c810931e4d1e1c8e2e8350c72c9f2a134bc802fa",
+    "pair_added": [
+      ["algorithms", "integer_sequence_count"],
+      ["files_storage", "read_json_integer_array"]
+    ]
+  },
+  "rebuild": {
+    "method": "two full staging runs using the same clean build of the frozen miner revision",
+    "first_sha256": "fd20337bba7b3fd5a663c2bc36da64873ae67f64d5b5c01e74de278b8606acf0",
+    "second_sha256": "d19ac5df32cb7ab9a43fa6c79b554bd72d8986bdadd40c84c3a7836223ee5500",
+    "receipt_sha256": "2d25c8295ebfaa8638c0989e785f518e35ac48f725c18f0db1ec7db822002584",
+    "command": "bash <artifact-dir>/replay-checker.sh <new-empty-work-dir> build/native/v5-h1b-category-check",
+    "repeat_receipts_byte_identical": true,
+    "equivalent": true,
+    "strict_segment_id_only": false,
+    "files_verified_per_package": 1649,
+    "live_compatibility_documents": 25,
+    "live_compatibility_title_queries": 13,
+    "live_row_memberships": 121,
+    "live_class_memberships": 4,
+    "excluded_raw_rows": 78,
+    "excluded_lookup_hits": 0
+  },
+  "public": {
+    "entry": "dedicated_typed_entry",
+    "ordinary_application_cli_exercised": false,
+    "cases_passed": 13,
+    "cases_executed": 13,
+    "runtime_model_calls": 0,
+    "selected_bindings": ["read_json_integer_array_input", "integer_sequence_count", "write_numbers"],
+    "executable_sha256": "339cfba6a2e309506d5d84316e87a90c0299ee596f1a9533985eace7361652e6",
+    "receipt_sha256": "e8e2e23b0e10cb3595e1e9ae6897f7b56cfed8378d6e9e9f00445cec2b8c355f"
+  },
+  "independent_transfer": {"source": "evaluator", "passed": 0, "attempted": 1},
+  "release": {
+    "publisher_exit": 1,
+    "publisher_diagnostic": "Only a regular reviewed stage can be selected",
+    "default_runner_exit": 1,
+    "default_runner_diagnostic": "Expected a regular reviewed catalog package",
+    "candidate_protected_cases_executed": 0,
+    "private_active_h010_cases_before_and_after_restore": [5, 5],
+    "private_active_checksum_cases_after_restore": 5,
+    "production_changed": false
+  }
+}

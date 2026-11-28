@@ -595,6 +595,14 @@
       "sha256": "32ff20207afe9e60365a272d55d6576de6f3227fdda4064dda868fd76e19f23e"
     },
     {
+      "id": "h6-integer-array-final-local-review",
+      "kind": "development",
+      "path": "docs/evidence/v5-h6/integer-array-final-local-review.json",
+      "store": "repo",
+      "check": "Repaired exact coverage, two equivalent rebuilds, frozen public regression and private release refusals",
+      "sha256": "86587f017a43e06b57eaa1c66760ef9bf14858762a3a22be7d3725de282aed95"
+    },
+    {
       "id": "planning",
       "kind": "development",
       "path": "docs/evidence/v5-h2/fixed-sequences.json",
@@ -1472,10 +1480,11 @@
             "h6-integer-array-gcc15",
             "h6-integer-array-candidate",
             "h6-integer-array-cumulative-review",
-            "h6-integer-array-rebuild-equivalence"
+            "h6-integer-array-rebuild-equivalence",
+            "h6-integer-array-final-local-review"
           ],
-          "assessment": "The cumulative numeric candidate passed 13 public cases, restored all four inherited interfaces and passed the shared rebuild equivalence check for both indexes. Compatibility coverage still reports 22 of 24 expected memberships. The protected default entry refused the package's local review status. The evaluator reports 0 of 1 twice on the independent transfer. Production remains on 1822836c.",
-          "next": "Keep the candidate isolated. Replay the shared check on a successor with corrected compatibility coverage and reassess promotion against independent transfer and protected release evidence."
+          "assessment": "The repaired e36d8bf5 pair matched all 24 compatibility memberships and both rebuilds and passed 13 public typed-entry cases. The evaluator reports 0 of 1 on this exact pair. The private publisher and default runner refused local review status, so the candidate ran zero protected cases. Production remains on 1822836c.",
+          "next": "Keep the pair in local review. Let the evaluator review the independent transfer miss before choosing the next H6 comparison."
         },
         {
           "id": "H6.scale",
