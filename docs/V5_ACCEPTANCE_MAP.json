@@ -555,6 +555,14 @@
       "sha256": "694390467c5dcb7fc9df65d7b6f65f2b5150aa1e64772deccbc14cb46e236f42"
     },
     {
+      "id": "h6-integer-array-acceptance",
+      "kind": "development",
+      "path": "docs/evidence/v5-h6/integer-array-acceptance.json",
+      "store": "repo",
+      "check": "Replayable frozen goal scoring, distinct typed-route blockers, and seeded behavior-verification control",
+      "sha256": "a391c55d0807f3e0e7e57abec268c4bfaf99a8814dcbb1ae7f05d7a55b81a179"
+    },
+    {
       "id": "planning",
       "kind": "development",
       "path": "docs/evidence/v5-h2/fixed-sequences.json",
@@ -1427,10 +1435,11 @@
             "active",
             "widening",
             "t8-h1b-live-activation",
-            "h6-integer-array-demand"
+            "h6-integer-array-demand",
+            "h6-integer-array-acceptance"
           ],
-          "assessment": "The reviewed generation is live and the legacy baseline is retained. The public integer-array count scored 0 of 1 on each arm. The legacy entry stopped at package layout, and the live builder and raw inventory establish separate reader and measure gaps. Causal transfer and equal-delivery efficiency remain unmeasured.",
-          "next": "Freeze an independent transfer and review the first reader acquisition request. Keep the admitted development goal and the original failure pinned for the closure comparison."
+          "assessment": "The public integer-array count scored 0 of 1 on each arm. The replay command preserves the layout refusal and qualified-provider gap and verifies behavior only after emission. A seeded wrong executable failed the public oracle. The independent transfer is sealed with the evaluator. Causal transfer and equal-delivery efficiency remain unmeasured.",
+          "next": "Replay the unchanged goal on a reviewed acquisition successor and have the evaluator score the sealed transfer separately."
         },
         {
           "id": "H6.scale",

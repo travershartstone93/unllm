@@ -1063,4 +1063,18 @@ The development task counts signed 64-bit JSON readings and writes a singleton J
 
 Read-only inventory found neither `in:application/json → integers` nor `integers → integers` among 105 legacy raw rows, 108 live raw rows and nine live opt-in rows. Five distinct JSON reader implementations refused a nonempty integer array in both bundles and accepted their existing positive shapes. The same live builder selected `x20/item_count` and `j85/write_numbers` for four text records and produced `[4]`. This localizes the first catalog gap to the reader, with a separate integer measure still open. The ordinary gap review scheduled zero jobs.
 
-To reproduce the matched attempts, copy `task.json` and `protocol.json` from the sealed run into a fresh corpus run directory. Invoke `bash SEALED_RUN/replay.sh "$PWD" NEW_RUN legacy` and repeat with `live`. The public handoff includes the goal, its original gap receipt and the first edge for scoped source review. The earlier count lead has the same requested behavior, and the independently scored cumulative-byte-length task takes text input. An evaluator still needs to freeze a structurally different transfer using the integer-array reader and retain its fixtures. [Baseline and public handoff pins](evidence/v5-h6/integer-array-demand.json)
+To reproduce the original matched attempts, copy `task.json` and `protocol.json` from the sealed run into a fresh corpus run directory. Invoke `bash SEALED_RUN/replay.sh "$PWD" NEW_RUN legacy` and repeat with `live`. The public handoff includes the goal, its original gap receipt and the first edge for scoped source review. The earlier count lead has the same requested behavior, and the independently scored cumulative-byte-length task takes text input. A structurally different transfer was pending at this checkpoint. [Baseline and public handoff pins](evidence/v5-h6/integer-array-demand.json)
+
+### H6 integer-array acceptance replay
+
+Build and run the same command for the legacy bundle, live catalog or a future reviewed successor. Use the catalog's executable checksum pin for legacy layout or package manifest pin for the reviewed layout. The frozen input directory stays fixed.
+
+```sh
+cmake --build build --target v5-demand-acceptance
+freeze="$CORPUS_ROOT/experiments/v5-h6-integer-array-demand-2p8AXElF"
+build/native/v5-demand-acceptance build "$CATALOG" "$CATALOG_SHA256" "$freeze" "$NEW_RUN"
+```
+
+The runner verifies the three frozen inputs and gives the dedicated typed builder only the task. It preserves the 30-second construction limit and the 1 MiB output limit. A separate 30-second scoring budget covers all 13 public cases after successful emission. The receipt records the native decision, selected plan steps, emitted executable digest, per-case outputs and verdicts, or the first blocking stage. The command exits 0 for a passing build, 2 for a blocked build, 3 for incorrect behavior and 1 for invalid input or an infrastructure failure. This command exercises `v5-semantic-build`. The application `unllm --spec` dispatcher remains a separate intake path.
+
+Both baseline arms reproduced their original outcomes and executed zero behavior checks. The live gap and decision were byte-identical to the frozen baseline. The two C++ scorer controls used `score-control PROGRAM SHA256 "$freeze" NEW_RUN`. The reference passed 13/13, and the seeded empty-input error failed the sole changed case at 12/13. Both controls carry zero construction credit. The original text-count control compiled in the same restricted sandbox and reproduced its prior plan and executable. Four receipt repeats matched byte for byte, and wrong catalog, oracle and control pins were refused. The independently sealed transfer `ada703b2` remains with the evaluator. [Replay and control receipts](evidence/v5-h6/integer-array-acceptance.json)

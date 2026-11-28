@@ -1,0 +1,40 @@
+{
+  "command": "v5-demand-acceptance build CATALOG PIN FROZEN_DIR NEW_DIR",
+  "entry": "Dedicated typed v5-semantic-build route",
+  "ordinary_application_cli_exercised": false,
+  "frozen_directory_relative_to_corpus": "experiments/v5-h6-integer-array-demand-2p8AXElF",
+  "task_sha256": "8e65b5f5b6e676d6821989f5e24d01ffb205b302941fc06450b7d8629fa90a2a",
+  "oracle_sha256": "5c148be2b90b9cfa47922bc267ffe58bcf69f3adc6f5ae27730229d60c1446d4",
+  "protocol_sha256": "881b14c501fd6683a3667faaed38dba77a04ef85126a34a372ac1a0dd849e6dd",
+  "builder_sha256": "ec4495b39e4ca7555e58ead1c092963f6c6c4560b2a87d446a5d6c0ef1b7de45",
+  "artifact_manifest_relative_to_corpus": "experiments/v5-h6-demand-acceptance-qMCkwLLE/SHA256SUMS",
+  "artifact_manifest_sha256": "cc8f0939e69e7f36851dda25d129ab55ccec22b14928323c98468e5bc33e9e4f",
+  "summary_sha256": "0b1a4914bab72f2039f6965875b359ac9cafe483f73c2bc005e0843962268cad",
+  "legacy": {
+    "subject_sha256": "e4564e3079f0b32b3379a411b170ce9af61ec80ab7938b6a974e724abd538328",
+    "first_blocking_stage": "legacy_package_layout",
+    "receipt_sha256": "c26f876da506ae1f5f20f8c52a87aa217d398515ef0ab5be792e803fef1bf7dc",
+    "executed_behavior_cases": 0
+  },
+  "live": {
+    "subject_sha256": "1822836cbc91f88f4be6f49895747f59e5f65aab900d8fad09689b545b6038ff",
+    "first_blocking_stage": "qualified_provider_lookup",
+    "lookup_status": "no_qualified_provider",
+    "receipt_sha256": "e7359382d36482a166d9a8cc45e884f1722cb7c3aa1b6d00a6c2394398684e59",
+    "executed_behavior_cases": 0
+  },
+  "scorer_controls": {
+    "reference": {"passed": 13, "executed": 13, "receipt_sha256": "d1fb3cad521217b0e169c7540767a4b1c53edaa33368a8f1c2fad9dc0ade2b98"},
+    "empty_count_defect": {"passed": 12, "executed": 13, "receipt_sha256": "25c44ac621d50f463d25f20a4f731be7c9089cec1c5ca454ff6f4279e1f78cba"},
+    "application_build_credit": 0
+  },
+  "verification": {
+    "identical_receipt_repeats": 4,
+    "wrong_pins_refused": 3,
+    "restricted_text_count_build_matches_prior_plan_and_binary": true,
+    "runtime_model_calls": 0,
+    "supplied_operations": 0,
+    "production_changed": false
+  },
+  "independent_transfer": {"freeze": "ada703b2", "custody": "evaluator"}
+}
