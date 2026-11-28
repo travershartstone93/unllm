@@ -763,6 +763,14 @@
       "sha256": "c153e85e038d04c9697127c004d220f287f7ecdf4f09614f1f1870968d14e7e3"
     },
     {
+      "id": "h5b-creation-review-handoff",
+      "kind": "development",
+      "path": "docs/evidence/v5-h5b/creation-review-handoff.json",
+      "store": "repo",
+      "check": "Fresh Guided build offers the verified version for review and export or compiler failure leaves review unoffered",
+      "sha256": "4a1ff3ae1767d987d4ff4b7bbe9738dce8d84a04b8bc6c1e7346bedd199ce050"
+    },
+    {
       "id": "planning",
       "kind": "development",
       "path": "docs/evidence/v5-h2/fixed-sequences.json",
@@ -1579,8 +1587,8 @@
           "id": "H5b.user-feedback",
           "state": "uncovered",
           "requirement": "Let the user try a delivered version, accept it or request a revision, and retest the verified change.",
-          "evidence": ["h5b-user-feedback-handoff"],
-          "assessment": "The LF program is ready for a tester in the isolated Qt project. Scripted controls exercised save and reopen, version-specific acceptance and a linked H3a revision request. A scripted child with identical bytes required a fresh trial and separate acceptance. Real bug feedback, before-and-after repair evidence and explicit user acceptance remain unmeasured.",
+          "evidence": ["h5b-user-feedback-handoff", "h5b-creation-review-handoff"],
+          "assessment": "The LF program is ready for a tester in the isolated Qt project. Scripted controls exercised save and reopen, version-specific acceptance and a linked H3a revision request. A fresh Guided build also offered its verified version in the creation window. Export and compiler failure left the offer absent. Real bug feedback, before-and-after repair evidence and explicit user acceptance remain unmeasured.",
           "next": "Use the tester launcher to capture a reproducible report. Run its regression before and after repair, rerun the prior checks, and have the tester accept the verified revision after retrying it."
         }
       ]

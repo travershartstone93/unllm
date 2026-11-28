@@ -1,0 +1,38 @@
+{
+  "decision": "verified_file_delivery_offers_review_in_the_creation_window",
+  "isolated_source_revision": "0a00af7d631db3ce9accfb58fbc30367768ae7ed",
+  "patch_sha256": "600170fcc2b9d232abb69ea800d249bcd12b49ae759aecb769b0574b63c02e71",
+  "artifact_manifest_relative_to_corpus": "experiments/v5-h5b-creation-review-ZdlXfIQu/SHA256SUMS",
+  "artifact_manifest_sha256": "96965e1733b36045f08392f874387be19dcf66f657919e2a98ce1b5e220d0419",
+  "receipt_sha256": "41eeaf08cf555fde9f42a4da9138ad1f2ba83378216e0285bd0cc13492e804a9",
+  "launcher_relative_to_corpus": "experiments/v5-h5b-creation-review-ZdlXfIQu/launch-creation.sh",
+  "replay_instructions_relative_to_corpus": "experiments/v5-h5b-creation-review-ZdlXfIQu/REPLAY.md",
+  "replay_instructions_sha256": "b45594356a11558a1d41f061596287f479deaf3eef7f665a53167a0ab50ac884",
+  "fresh_guided_build": {
+    "request_source": "Frozen public LF request text",
+    "cited_answers": 10,
+    "source_confirmations": 3,
+    "same_approved_goal_sha256": "c105ca74d0eed9695ba2b5edece6805e4643fb146cd4df93b72e40af1d2c7342",
+    "catalog_sha256": "0a7449074b90d2ed13c1a85966a636ddfa6be5eec448beaaa033615088c22e1f",
+    "ordinary_chain": ["read_lines", "byte_lengths", "write_numbers"],
+    "verified_behavior_cases": 10,
+    "published_revision_sha256": "d769e6c86cc16996a4ba53deb4c68577be3fc13d951097b3859e2cd53e763faa",
+    "program_sha256": "b595fe6e5071fcea175da9d440209d00e478736d394905d7c5e93b03ee72c375",
+    "same_window_offer": true,
+    "separate_review_project_launch": false,
+    "try_available_on_offer": true,
+    "response_allowed_before_trial": false,
+    "trial_acceptance_or_request_records_after_dismissal": 0
+  },
+  "scripted_controls": {
+    "export_only": {"goal_saved": true, "build_jobs": 0, "feedback_offered": false},
+    "compiler_failure": {"compiler_invoked": true, "verified_projects": 0, "feedback_offered": false},
+    "qt_and_citation_suites_passed": 6,
+    "public_draft_cli_replays_passed": 43
+  },
+  "reused": ["Isolated confirmed-file CLI", "Frozen byte and exit scorer", "H3a file-delivery importer and publication", "Qt version review dialog"],
+  "prior_tester_project_and_launcher_match": true,
+  "real_feedback_repair_and_acceptance": "open",
+  "runtime_model_calls": 0,
+  "production_changed": false
+}
