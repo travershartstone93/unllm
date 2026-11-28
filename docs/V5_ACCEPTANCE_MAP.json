@@ -443,6 +443,14 @@
       "sha256": "9353ebe26aec79748ecacbee2d0765763935811db8af9c7021afff3a656ed2e0"
     },
     {
+      "id": "t8-h1b-picker-ledger-replay",
+      "kind": "development",
+      "path": "docs/evidence/v5-harness/t8-h1b-picker-ledger-replay.json",
+      "store": "repo",
+      "check": "Independent clean replay of the installed picker ledger, exact pending exclusions and installed template revision audit",
+      "sha256": "6d09270a562928a1600c64d13806216b173780d0d4a4c757417d5401302a96d4"
+    },
+    {
       "id": "planning",
       "kind": "development",
       "path": "docs/evidence/v5-h2/fixed-sequences.json",
@@ -858,10 +866,11 @@
           "state": "failed",
           "requirement": "Account for and process all retained implementation revisions under the §4.5 enrichment policy, including supported legacy and archived inventory.",
           "evidence": [
-            "t8-h1b-exit-review"
+            "t8-h1b-exit-review",
+            "t8-h1b-picker-ledger-replay"
           ],
-          "assessment": "Candidate 6f61746d accounts for all 105 active row bindings. The frozen ledger explicitly dispositions its scanned historical revisions. The installed picker-library-v2 records 32 description-only card revisions and omits the payload and provenance inputs covering 82 verified asset files.",
-          "next": "Brick-miner should join the installed catalog, payload and provenance by ID, pin implementation and donor digests, and record exact pending dispositions in the candidate-bound inventory."
+          "assessment": "A clean replay of the candidate-bound companion ledger joined all 32 installed picker revisions to 82 payloads and 64 donor references. All 32 remain explicitly pending. The supported installed cpp-namespace-file-pair is recorded by catalog metadata alone, with its two template files and license missing from exact revision identity. Historical locations beyond the frozen scan remain unverified.",
+          "next": "Brick-miner should extend the existing template-package inventory importer to pin the installed files and license with the declared upstream identity and retain the explicit pending disposition. Main can replay and verify exclusions."
         },
         {
           "id": "H1b.enrichment",
@@ -912,7 +921,7 @@
             "t8-h1b-exit-review"
           ],
           "assessment": "The replayed dispatcher staged one of 78 active rows using inherited evidence, set aside 76 and flagged one for lineage review. Admission deferred all 28 retained rows and one fresh lead before compilation. The independently verified signed JSON sink passed 14 direct checks and 40 ordinary checks on the existing byte-length and item-count paths. New integer reader approval and qualification remain pending.",
-          "next": "Resolve the installed-library implementation join first. Carry the observed partial write effect into the writer contract and ordinary checks before claiming preservation."
+          "next": "Resolve the installed template implementation identity first. Carry the observed partial write effect into the writer contract and ordinary checks before claiming preservation."
         },
         {
           "id": "H1b.activation",

@@ -1,0 +1,68 @@
+{
+  "decision": "Candidate 6f61746d still fails H1b.full_inventory. Keep it isolated.",
+  "prior_main_review_commit": "ffd92b096f2ba922be6d4960d43007aa015986a6",
+  "miner_commit": "419e0433c219130395a6660eb3542483d6f5cd7a",
+  "artifact_manifest_relative_to_corpus": "experiments/v5-picker-ledger-review-8a2trCLa/SHA256SUMS",
+  "artifact_manifest_sha256": "1706ea177aa9f4e36745af20d3177fe088ed3236fa2ee53b99561a08e3f7c659",
+  "candidate": {
+    "manifest_sha256": "6f61746dd99d14505eae2ad5717f27d2cde4a72e27147fcee445ae6e61d56fe6",
+    "member_pins_verified": 1598,
+    "bundle_sha256": "436db92629463daee559de2cbbc1c81519e12306d5bf01cc6d2883f3140e779c",
+    "active_membership_receipt_sha256": "8a136891ff8a8d35f7d17228b04f2222343b69ada03cd859bd315634321860b8",
+    "active_legacy": 105,
+    "projected": 28,
+    "detached_evidence_only": 49,
+    "pending_qualification": 28
+  },
+  "clean_replay": {
+    "frozen_prior_ledger_sha256": "304356b713d780760d05a075031901c6bedec7181f8970ffcfc26de9fbf12b40",
+    "installed_library_input_sha256": "474db5c1b6f2aa1fe7acd56e1a5f51f89d0594243292ad8433ba1d74ee3f29d5",
+    "ledger_sha256": "dd611b6694994f5422f7d752c187ed69c03a8fd4271d00cb6c969019847df492",
+    "summary_sha256": "ffbf69447e2f9d2910dc091588cf7f2e942fe444f7817f6cd260f38a9aeab9ea",
+    "byte_identical_ledger_and_summary": true,
+    "path_limit": "A clean checkout under the corpus failed with unsupported frozen inventory location. The clean sibling checkout under repo-work preserved the original absolute location of the main checkout recorded in the frozen ledger.",
+    "candidate_binding": "The pinned picker input names the outer candidate and all three installed manifests. The pinned summary joins that input, the outer candidate and the ledger; the ledger generation rows identify the active legacy bundle and the candidate's embedded bundle. The ledger is external to the candidate.",
+    "different_candidate_refusal": "Picker inventory input does not belong to the candidate"
+  },
+  "installed_picker_library": {
+    "original_card_row_digests_preserved": 32,
+    "exact_implementation_revisions_recomputed": 32,
+    "payload_files_verified": 82,
+    "donor_references_verified": 64,
+    "distinct_donor_paths_verified": 57,
+    "explicit_legacy_only_pending": 32,
+    "picker_ids_in_either_candidate_sql_view": 0,
+    "pending": "Rendering, dependency and rights scope, and independent construction qualification",
+    "activated": 0
+  },
+  "failed_criterion": {
+    "id": "H1b.full_inventory",
+    "installed_catalog_relative_to_corpus": "boilerplate/catalog.json",
+    "installed_catalog_sha256": "213f1876235c66544ebaa699773d093a05881fbfba48b15d04363925dde845f8",
+    "package": "cpp-namespace-file-pair",
+    "metadata_revision": "0fcf78526345239e0a5b7f24fb103b27d954fe916486d40e1fcaf48309f3c277",
+    "disposition": "legacy-only pending review",
+    "verified_installed_files_missing_from_revision_identity": {
+      "header.h.j2": "b418a2cf381de31425a9e1c9655d652a4b14ec988f4c468f5d492c662062948f",
+      "source.cpp.j2": "57db33d435b7238b609a698836dab6b82a982452b923fca6a18bacad6e5877f2",
+      "LICENSE": "e52f804e74f0fbd34e8927962319df346166b8194094309a0aee318693df44df"
+    },
+    "owner": "brick-miner",
+    "smallest_repair": "Extend the existing legacy template-package importer to safely resolve and pin declared template and license bytes with the upstream identity in the exact revision. Retain its explicit pending disposition. Main independently replays the ledger and checks exclusions.",
+    "unverified_scope": "Historical locations and formats outside the frozen unpacked scan, including compressed and nonstandard packages. The frozen ledger's explicit historical dispositions still stand within their recorded scope."
+  },
+  "detached_reader_handoff": {
+    "receipt_relative_to_corpus": "experiments/brick-miner/v5-retained-file-value-qualification-XXIHzTfC/receipt.json",
+    "receipt_sha256": "78c1bcf1f6e03453fa66ff70400be4cbf2ac230e2f56adf9ca35a47d3662beb5",
+    "passes": 6,
+    "staged": 0
+  },
+  "protected_writer_effects": {
+    "prior_evidence": "docs/evidence/v5-harness/t8-h1b-exit-review.json",
+    "same_pinned_candidate": true,
+    "text_short_write_preservation_checks_passed": 12,
+    "numeric_checksum_partial_write_failures": 2,
+    "checksum_preservation_required_by_protected_fixture": false
+  },
+  "production_activation": false
+}
