@@ -1,0 +1,50 @@
+{
+  "decision": "verified_local_additive_discovery",
+  "scope": "Read-only Qt and shared discovery backend on two exact local review packages.",
+  "base_revision": "71d9a99b3470eed0932e371f3b0320813a012a10",
+  "isolated_revision": "91475fe3fb8721f076283f56c43c41e9d81b0c4a",
+  "patch_sha256": "c15b2263bdae5634b3a90864019e63cbcba3d417f900e952d0dc88de52a72a11",
+  "artifact_manifest_relative_to_corpus": "experiments/v5-h5b-additive-discovery-gKH3mWhp/SHA256SUMS",
+  "artifact_manifest_sha256": "44ccf1fc4a501a419f8f3e7bf6496df78bdff368034546f9c233800a2bf56a22",
+  "source_view": "unllm.qualified-category-discovery/2 in the manifest-pinned immutable SQLite projection with exact contract and binding identity",
+  "catalogs": {
+    "reader_only": {
+      "manifest_sha256": "cb664994c9cbf1aa7489bd6e4f1ff7740f4609fa52b820afefe6be9a21793f47",
+      "existing_readback_sha256": "dd47aa673c3b8b5939c1ada8ad9cbd6cfc154eb3113a76bd290695e74ea0b65a",
+      "widget_receipt_sha256": "6e9b2892ce0f2ca43c8f0338a92a9a211a69b5be7afcec40b5d6d24818c7753f",
+      "reader_in_files_storage": 1,
+      "counter_in_algorithms": 0
+    },
+    "pair": {
+      "manifest_sha256": "e36d8bf5ce6d2b68c75422bd1555db77f463e5be6264c4d69d07c16116223621",
+      "existing_readback_sha256": "2d25c8295ebfaa8638c0989e785f518e35ac48f725c18f0db1ec7db822002584",
+      "widget_receipt_sha256": "f9110272ec5f647df05e7ed7fed0d1a4bd9ae3e7e394005e02c4be1ac382dce9",
+      "reader_in_files_storage": 1,
+      "counter_in_algorithms": 1
+    }
+  },
+  "controls": {
+    "excluded_raw_binding": "k42/threshold_rows",
+    "excluded_widget_hits_each": 0,
+    "qualified_sibling_visible_each": "k42/threshold_keys",
+    "wrong_pin_diagnostic_each": "Catalog unavailable. Digest mismatch for manifest.json",
+    "wrong_pin_rows_each": 0,
+    "correct_pin_recovered_each": true,
+    "draft_approval_state_preserved_each": true,
+    "repeat_widget_receipts_byte_identical": true,
+    "ctest_passed": 3,
+    "existing_public_cli_cases_passed": 43
+  },
+  "release": {
+    "ordinary_capture_exit_each": 1,
+    "ordinary_capture_diagnostic_each": "Expected a regular reviewed catalog package",
+    "pinned_prior_publisher_exit_on_pair": 1,
+    "production_changed": false
+  },
+  "reused_expert_score": {
+    "receipt_sha256": "ccabd23fb55c6c94648374089bbf92d36768a3b72714e68fcde50c6340dda548",
+    "public_cases_passed": 13,
+    "public_cases_run_in_discovery_trial": 0
+  },
+  "replay": "In the corpus artifact directory run bash build.sh, then bash replay.sh with a fresh child output directory as an absolute path."
+}

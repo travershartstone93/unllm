@@ -675,6 +675,14 @@
       "sha256": "c7f306329134ab3453e56dd1a43711dda88d30988e2398d0c4387292e6e656af"
     },
     {
+      "id": "h5b-additive-catalog-discovery",
+      "kind": "development",
+      "path": "docs/evidence/v5-h5b/additive-catalog-discovery.json",
+      "store": "repo",
+      "check": "Paired Qt readback of exact qualified additions, exclusions, manifest digest refusal and separate release guard",
+      "sha256": "552c48bf461b151ae130c878bb80c9029e693fba4285542ad03d3c142bbea4b5"
+    },
+    {
       "id": "planning",
       "kind": "development",
       "path": "docs/evidence/v5-h2/fixed-sequences.json",
@@ -1472,10 +1480,11 @@
             "categories",
             "feature",
             "h5b-file-goal-review-export",
-            "h5b-expert-file-goal-build"
+            "h5b-expert-file-goal-build",
+            "h5b-additive-catalog-discovery"
           ],
-          "assessment": "The isolated Expert path approved and exported the frozen typed public goal through Qt and delivered all 13 cases through the audited CLI. The separate browser check refused the additive manifest.",
-          "next": "Review pinned additive catalog discovery. Run S3–S5 across distinct tasks and record retained intent, burden, accessibility and clean/incremental parity."
+          "assessment": "The isolated Expert path approved and exported the frozen typed public goal through Qt and delivered all 13 cases through the audited CLI. The read-only Qt browser reproduced the separately verified category memberships on both pinned additive stages.",
+          "next": "Review the isolated Qt changes together. Run S3–S5 across distinct tasks and record retained intent, burden, accessibility and clean/incremental parity."
         }
       ]
     },
