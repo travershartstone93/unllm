@@ -587,6 +587,14 @@
       "sha256": "e8a1b302081004e8cd5d2d27d18e6239bd5d4d90a17ea46fe6df9bbef8c1bc44"
     },
     {
+      "id": "h6-integer-array-rebuild-equivalence",
+      "kind": "development",
+      "path": "docs/evidence/v5-h6/integer-array-rebuild-equivalence.json",
+      "store": "repo",
+      "check": "Shared clean and incremental content comparison, live readback and mutation controls for both Tantivy indexes",
+      "sha256": "32ff20207afe9e60365a272d55d6576de6f3227fdda4064dda868fd76e19f23e"
+    },
+    {
       "id": "planning",
       "kind": "development",
       "path": "docs/evidence/v5-h2/fixed-sequences.json",
@@ -1463,10 +1471,11 @@
             "h6-integer-array-acceptance",
             "h6-integer-array-gcc15",
             "h6-integer-array-candidate",
-            "h6-integer-array-cumulative-review"
+            "h6-integer-array-cumulative-review",
+            "h6-integer-array-rebuild-equivalence"
           ],
-          "assessment": "The cumulative numeric candidate passed 13 public cases and restored all four inherited interfaces. Compatibility coverage still omits the two numeric capabilities, and the shared rebuild gate and protected default entry refused the package. The evaluator reports 0 of 1 twice on the independent transfer. Production remains on 1822836c.",
-          "next": "Keep the candidate isolated. Repair the current compatibility coverage reference and rebuild normalization. Reassess promotion against the independent transfer evidence and the protected release gates."
+          "assessment": "The cumulative numeric candidate passed 13 public cases, restored all four inherited interfaces and passed the shared rebuild equivalence check for both indexes. Compatibility coverage still reports 22 of 24 expected memberships. The protected default entry refused the package's local review status. The evaluator reports 0 of 1 twice on the independent transfer. Production remains on 1822836c.",
+          "next": "Keep the candidate isolated. Replay the shared check on a successor with corrected compatibility coverage and reassess promotion against independent transfer and protected release evidence."
         },
         {
           "id": "H6.scale",

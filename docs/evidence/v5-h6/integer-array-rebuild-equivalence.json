@@ -1,0 +1,53 @@
+{
+  "decision": "rebuild_equivalence_verified_catalog_held",
+  "candidate_sha256": "1862d4b874397ab26d5687b4dfd802007ed0a3f61e0158ed2dd6a254e948cfea",
+  "clean_sha256": "b119fbfd4621efbf7a4616dadfa63643cebf8148557879c41df22784b140d836",
+  "incremental_sha256": "9cf8435119f6cd2edbbd6b0d64a0a765baa56e63b4d67a30354ca125efd587e6",
+  "artifact_manifest_relative_to_corpus": "experiments/v5-h6-dual-index-rebuild-u0gBEffF/SHA256SUMS",
+  "artifact_manifest_sha256": "d1eac1447a00a2fc30ae3684b4eae36f6b498849d5395b1459092c79220803f8",
+  "replay": {
+    "source": "experiments/boilerplate/stress/v5/category_replay_check.cpp",
+    "checker_sha256": "e83c51e0692cf6c69c8d046bb4db28db08d90f493ef2d057cd76e2bbc99f5f6e",
+    "command": "bash <artifact-dir>/replay.sh <new-empty-work-dir> build/native/v5-h1b-category-check",
+    "receipt": "genuine/receipt.json",
+    "receipt_sha256": "ffae68c0bd5af62b4be079953a8b4255c106de54f6a474b0dad440ba21d061ff",
+    "repeat_receipt": "repeat/genuine/receipt.json",
+    "repeat_byte_identical": true,
+    "verified_pinned_files_per_catalog": 1646,
+    "equivalent": true,
+    "strict_segment_id_only": false,
+    "tantivy_namespaces": [
+      "packs/brickcontracts/tantivy/",
+      "packs/qualified-categories/tantivy/"
+    ],
+    "live_compatibility_documents": 25,
+    "live_compatibility_queries": 13,
+    "live_exact_row_memberships": 121,
+    "live_class_memberships": 4,
+    "excluded_raw_rows": 78,
+    "excluded_lookup_hits": 0
+  },
+  "controls": {
+    "altered_store_rejected_in_both_indexes": true,
+    "omitted_managed_filename_rejected_in_both_indexes": true,
+    "permuted_managed_filenames_equivalent_with_strict_verdict_false": true,
+    "identity_equivalent_with_strict_verdict_true": true,
+    "historical_category_and_class_harness_replays_passed": 2
+  },
+  "remaining_gate": {
+    "comparison": "retained_family_capabilities",
+    "reported": 22,
+    "expected": 24,
+    "missing": [
+      ["algorithms", "integer_sequence_count"],
+      ["files_storage", "read_json_integer_array"]
+    ],
+    "artifact": "evidence/qualified-category-parent.json",
+    "owner": "brick-miner"
+  },
+  "release": {
+    "candidate_status": "local additive staged review",
+    "prior_protection_evidence": "docs/evidence/v5-h6/integer-array-cumulative-review.json",
+    "active_readback_sha256": "1822836cbc91f88f4be6f49895747f59e5f65aab900d8fad09689b545b6038ff"
+  }
+}
