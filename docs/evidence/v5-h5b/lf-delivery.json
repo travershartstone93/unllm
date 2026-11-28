@@ -1,0 +1,44 @@
+{
+  "decision": "guided_and_expert_lf_exports_delivered_in_an_opt_in_local_cli_trial",
+  "isolated_revision": "7222f89bf999e1191a7cc5f120d0b82e03ca8ad5",
+  "resolver_patch_sha256": "bb9cdc4d83398f6c62be4aa831d5e6a809ab1f3f7267c197b27eafb6e36ade25",
+  "bridge_patch_sha256": "2a6a20d34bee7adb557794cfaef56fea391484c9e316c931519b229ad191dbfa",
+  "producer_revision": "9a6482d",
+  "trial_catalog_sha256": "0a7449074b90d2ed13c1a85966a636ddfa6be5eec448beaaa033615088c22e1f",
+  "parent_catalog_sha256": "e36d8bf5ce6d2b68c75422bd1555db77f463e5be6264c4d69d07c16116223621",
+  "artifact_manifest_relative_to_corpus": "experiments/v5-h5b-lf-delivery-drQz6Cy0/SHA256SUMS",
+  "artifact_manifest_sha256": "1250ed17d4fc6ac795307e15d2646c8da98b450fc91e543e39ffd0c1fdf7dec7",
+  "receipt_sha256": "0641800b55148225500fc8f93dc37b4ed543718ecbc098069861504878435f9c",
+  "reader": {
+    "binding": "x09/read_lines",
+    "logical_id": "46f10b77e23fbbc4cafb0bf0c85114ee38decfea08261da10d26c3ea5555ccd0",
+    "raw_binding_sha256": "fd2c90ae69f814a660554800e1085d7b5981245266a688ebdd8b691eb0becf35",
+    "detached_contract_sha256": "071d27f24ae73ea6e0276576d46945719b1b0bbb2da00bb3c9feb95d115d4e0b",
+    "detached_manifest_sha256": "9f96dcae0c9b6e6744ed9b3c4c7944858b3585652b5c10bad3411f7157e064e6",
+    "claims": ["lf_delimited_bytes", "exclude_from_record"],
+    "distinct_witness_cases": 6,
+    "stored_direct_and_ordinary_observations_verified": 18
+  },
+  "delivery": {
+    "chain": ["read_lines", "byte_lengths", "write_numbers"],
+    "guided": {"export_unchanged": true, "cases_passed": 10, "cases_run": 10},
+    "expert": {"export_unchanged": true, "cases_passed": 10, "cases_run": 10},
+    "same_component_source_and_program": true,
+    "program_sha256": "b595fe6e5071fcea175da9d440209d00e478736d394905d7c5e93b03ee72c375",
+    "program_relative_to_corpus": "experiments/v5-h5b-lf-delivery-drQz6Cy0/verified/delivered/program",
+    "multibyte_cr_and_tail_case": [3, 1, 2, 4, 0, 3],
+    "runtime_model_calls": 0
+  },
+  "controls": {
+    "sort_lines_attachment_refused_before_build": true,
+    "insufficient_separator_evidence_refused_before_build": true,
+    "default_cli_refused_before_resolution": true,
+    "default_builder_refused_before_construction": true,
+    "original_numeric_claim_decision_matches": true
+  },
+  "recovery": "The preliminary isolated install lacked the logic worker's relative shared-library path. The matched replay colocated the builder and pinned worker with the existing lib sibling.",
+  "production_changed": false,
+  "feedback_plan_revision_read": "5acf90e",
+  "explicit_user_acceptance_measured": false,
+  "replay": "In the artifact directory run bash build.sh, then bash replay.sh with a fresh absolute child directory."
+}

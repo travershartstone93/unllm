@@ -747,6 +747,14 @@
       "sha256": "59ebe2dcda725cc79801e052f283bd01da8538a20bc243f12a3b1cde2c39ad63"
     },
     {
+      "id": "h5b-lf-delivery",
+      "kind": "development",
+      "path": "docs/evidence/v5-h5b/lf-delivery.json",
+      "store": "repo",
+      "check": "Exact qualified LF witness consumption and paired CLI behavior scoring in an opt-in local trial",
+      "sha256": "096ed66357dc095f0dc8e54435d2c4b13fc499cbe76baea271707a6e7a97d84f"
+    },
+    {
       "id": "planning",
       "kind": "development",
       "path": "docs/evidence/v5-h2/fixed-sequences.json",
@@ -1553,10 +1561,11 @@
             "h5b-lf-mode-comparison",
             "h5b-record-framing",
             "h5b-framing-claim-review",
-            "h5b-input-claim-consumer"
+            "h5b-input-claim-consumer",
+            "h5b-lf-delivery"
           ],
-          "assessment": "Isolated Expert and Guided delivered the public integer-array count task. The single-session Guided widget passed all 13 cases twice and blocked export on unresolved and reopened source clauses. The browser matched both additive stages. On the public LF task, native reached its enumeration limit. Both approved Qt exports carried LF framing and separator exclusion to resolution and stopped at the missing exact read_lines contract. The offline LF fixture passed pinned witness checks. A disposable numeric attachment passed independent resolve-only review with the original strict-domain evidence checks. The app refused the disposable status and both LF exports remained blocked.",
-          "next": "Review claim authority for the exact read_lines binding before repeating bounded delivery. Broader S3–S5 comparison, authoring burden, accessibility and clean/incremental parity remain."
+          "assessment": "Isolated Expert and Guided delivered the public integer-array count task. The single-session Guided widget passed all 13 cases twice and blocked export on unresolved and reopened source clauses. The browser matched both additive stages. Guided and Expert LF exports later delivered ten of ten cases each in an opt-in CLI trial that verifies the exact reader and both claims. Two reader-evidence controls stopped before build and the default entry still refused trial status. Native LF intake reached its enumeration limit in the earlier frozen comparison.",
+          "next": "Broaden the matched S3–S5 comparison and measure authoring burden, accessibility and clean/incremental parity."
         },
         {
           "id": "H5b.user-feedback",
