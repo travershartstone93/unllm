@@ -1,0 +1,51 @@
+{
+  "decision": "blocked_before_guided_approval_and_export",
+  "scope": "Isolated guided and Expert handoff check using the frozen public structured goal.",
+  "qt_revision": "02206a06eeb71376be27d8942bc54e93e9ea4544",
+  "artifact_manifest_relative_to_corpus": "experiments/v5-h5b-file-export-handoff-gP2yI8wz/SHA256SUMS",
+  "artifact_manifest_sha256": "bb081a3d41a936676c3451184d25d84e06a59e1f80c19e39530de504af02d5a5",
+  "public_input": {
+    "relative_to_corpus": "experiments/v5-h6-integer-array-demand-2p8AXElF",
+    "request_sha256": "f4b941897a4a0d38e27b9a93751f25447b093fa348dfff61c92b83b5ed299012",
+    "goal_sha256": "8e65b5f5b6e676d6821989f5e24d01ffb205b302941fc06450b7d8629fa90a2a",
+    "obligation_ids": ["R1"],
+    "preparation": "Mechanical draft wrapper copied the original request and complete native goal. It linked the existing R1 to the 12 unchanged goal leaves and cited the original request text. No goal interpretation was scored."
+  },
+  "review": {
+    "owner": "H5b draft review and admission",
+    "source": "experiments/boilerplate/stress/v5/goal_draft_review.cpp:22",
+    "draft_matches_frozen_goal_and_obligations": true,
+    "cited_source_bytes": [0, 427],
+    "status": "blocked",
+    "first_blocker": "No supported native goal profile selected",
+    "review_sha256": "a3526af1fd75e9aad2fcd815a3dbeed8df8eda3c47d7f326ffb30e32fa91c3ff",
+    "approval_attempt_status": "blocked",
+    "approval_button_enabled": false,
+    "export_button_enabled": false,
+    "produced_file_goal": false,
+    "cli_dispatches": 0,
+    "public_cases_executed": 0
+  },
+  "catalog_browser": {
+    "owner": "H5b catalog discovery",
+    "source": "experiments/boilerplate/stress/v5/goal_discovery.cpp:78",
+    "manifest_relative_to_corpus": "experiments/brick-miner/v5-reviewed-local-batch-XXfALVsI/package/manifest.json",
+    "manifest_sha256": "e36d8bf5ce6d2b68c75422bd1555db77f463e5be6264c4d69d07c16116223621",
+    "manifest_status": "local additive staged review",
+    "required_status_at_qt_revision": "local staged review",
+    "diagnostic": "Catalog unavailable. Expected a staged acquisition package",
+    "category_rows": 0
+  },
+  "controls": {
+    "supported_draft_approved_and_exported": true,
+    "supported_export_sha256": "9227cf54d5e737b2649fe383a8dfb4e96ca0dc08ef3baa260a133350e3022bfc",
+    "persistence_suite_passed": true,
+    "keyboard_suite_passed": true,
+    "existing_offscreen_focus_expected_failures": 2,
+    "repeat_review_widget_and_supported_export_match": true
+  },
+  "prior_structured_result": "../v5-h5a/reader-connector-audit.json",
+  "replay": "In the corpus artifact directory run bash build.sh, then bash replay.sh with a fresh child output directory as an absolute path. Compare public.draft.json, review.json, approval-decision.json and qt-probe.json with primary/.",
+  "qt_checkout_changed": false,
+  "production_changed": false
+}

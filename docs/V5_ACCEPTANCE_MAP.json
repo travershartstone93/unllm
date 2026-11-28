@@ -659,6 +659,14 @@
       "sha256": "d99d07dc43651e4d61f65d1012cb6a702e551c9e43db2d264f6fe4e53c0769da"
     },
     {
+      "id": "h5b-file-goal-review-export",
+      "kind": "development",
+      "path": "docs/evidence/v5-h5b/file-goal-review-export.json",
+      "store": "repo",
+      "check": "Frozen public draft match, unsupported file-goal review, additive catalog refusal, and known supported Qt export",
+      "sha256": "92057dafc3a46863504b43d78c1e2bc3d258dd805801d0774ab577385fb2a941"
+    },
+    {
       "id": "planning",
       "kind": "development",
       "path": "docs/evidence/v5-h2/fixed-sequences.json",
@@ -1454,10 +1462,11 @@
           "evidence": [
             "guidance",
             "categories",
-            "feature"
+            "feature",
+            "h5b-file-goal-review-export"
           ],
-          "assessment": "Independent adoption evidence remains scoped to the registered draft and category controls.",
-          "next": "Run S3–S5 on distinct tasks and record retained intent, burden, accessibility and clean/incremental parity."
+          "assessment": "The Qt control approved and exported its supported draft. The frozen public file goal stopped at native profile admission, and the browser refused the pinned additive stage at its status check. No public file delivery was scored in this trial.",
+          "next": "Review lossless file-goal admission and pinned additive discovery before retrying the export handoff. Run S3–S5 across distinct tasks and record retained intent, burden, accessibility and clean/incremental parity."
         }
       ]
     },
