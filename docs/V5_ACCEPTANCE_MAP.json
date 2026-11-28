@@ -707,6 +707,14 @@
       "sha256": "c07acb7c379f445a656763dda7bdbc6fb6fb5c395dad10c458aa1216ea3b6bdd"
     },
     {
+      "id": "h5b-qt-source-review-delivery",
+      "kind": "development",
+      "path": "docs/evidence/v5-h5b/qt-source-review-delivery.json",
+      "store": "repo",
+      "check": "Single-session Qt source review, unresolved and revised refusal, exact export and public scoring",
+      "sha256": "7da9a513015add240d26375cd84e557c024a7143976160fb958d9777f814b846"
+    },
+    {
       "id": "planning",
       "kind": "development",
       "path": "docs/evidence/v5-h2/fixed-sequences.json",
@@ -1508,10 +1516,11 @@
             "h5b-additive-catalog-discovery",
             "h5b-guided-text-review",
             "h5b-guided-file-questions",
-            "h5b-guided-domain-delivery"
+            "h5b-guided-domain-delivery",
+            "h5b-qt-source-review-delivery"
           ],
-          "assessment": "Isolated Expert and operator-assisted Guided each delivered the same public task. Guided required nine cited field answers and six source confirmations, and passed all 13 cases in each of two runs. The browser matched both additive stages.",
-          "next": "Review the Guided constraint and source-confirmation interfaces. Run S3–S5 across distinct tasks and record retained intent, burden, accessibility and clean/incremental parity."
+          "assessment": "Isolated Expert and Guided delivered the same public task. The single-session Guided widget passed all 13 cases twice and blocked export on unresolved and reopened source clauses. The browser matched both additive stages.",
+          "next": "Review the Guided widget handoff. Run S3–S5 across distinct tasks and record retained intent, burden, accessibility and clean/incremental parity."
         }
       ]
     },

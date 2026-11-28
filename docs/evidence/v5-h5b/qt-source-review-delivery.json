@@ -1,0 +1,56 @@
+{
+  "decision": "verified_single_session_qt_source_review_and_delivery",
+  "scope": "One public Guided request with scripted user choices in the real Qt widget.",
+  "base_revision": "d54af2a93b0dc122ce3f4ec00fde2f87c3a8816f",
+  "isolated_revision": "1008009cc79226a9765548ed5bd625577a992f4c",
+  "patch_sha256": "a3ad93e97da671e144ee8f207e1611691b07d1dac043143d7d2ea47f75a2aa10",
+  "artifact_manifest_relative_to_corpus": "experiments/v5-h5b-qt-source-review-gW1WBAPU/SHA256SUMS",
+  "artifact_manifest_sha256": "77f4d787c58b019578b3318e7e531420c44a7ede81c1458ea80664b8129e6eda",
+  "user_choices_per_replay": {
+    "text_imports": 1,
+    "file_profile_selections": 1,
+    "cited_field_answers": 9,
+    "field_skip_actions": 1,
+    "initial_source_confirmations": 6,
+    "leave_unresolved_actions": 1,
+    "answer_revisions": 2,
+    "source_reconfirmations": 1,
+    "approvals": 2,
+    "exports": 1,
+    "user_time_measured": false,
+    "transcript_sha256": "0ca0e7e0ab8289fa068dffc27885d78a9006a6904bfef706ff0e6d50a82d1d7c"
+  },
+  "authored_setup": {
+    "request_sha256": "f4b941897a4a0d38e27b9a93751f25447b093fa348dfff61c92b83b5ed299012",
+    "method": "The C++ replay driver specifies the public-task answers and which displayed facts the scripted user selects. Qt generates its clause and fact choices from the current review.",
+    "question_registry_catalog_and_scorer": "Reused from the pinned prior Guided trial.",
+    "external_clause_mapping_files": 0,
+    "cli_draft_rewrites": 0,
+    "direct_goal_edits": 0,
+    "scoring_goal_masked_until_scoring": true
+  },
+  "controls": {
+    "leave_unresolved": "Left S6 pending, with identical draft bytes and approval blocked.",
+    "left_unresolved_review_sha256": "510d36c311dc5e68a6e56bc87370d0eea8f1d8d457930eca650e9c5b4753aea2",
+    "revision": "Changing the linked output unit reopened S3, removed admission and disabled export. Restoring the value still required source reconfirmation and fresh approval.",
+    "revised_review_sha256": "6f13475e28c6aa5a2f5a007b77d2c6578a399e4cceea4dc65865b8be85461fb5",
+    "ctest_passed": 6,
+    "existing_public_cli_cases_passed": 43
+  },
+  "delivery": {
+    "catalog_sha256": "e36d8bf5ce6d2b68c75422bd1555db77f463e5be6264c4d69d07c16116223621",
+    "qt_export_bytes_sha256": "9aacccc0ffd820438fa5b9ff52ae5a47d37fe9f8e614cbe8e80bc5e7ba640376",
+    "cli_received_exact_export_bytes": true,
+    "strict_input_domain": "strict_json_int64_array",
+    "reader": "read_json_integer_array_input",
+    "program_sha256": "339cfba6a2e309506d5d84316e87a90c0299ee596f1a9533985eace7361652e6",
+    "score_receipt_sha256": "ccabd23fb55c6c94648374089bbf92d36768a3b72714e68fcde50c6340dda548",
+    "public_cases_passed_per_run": 13,
+    "public_cases_executed_per_run": 13,
+    "runs": 2,
+    "runtime_model_calls": 0,
+    "repeat_transcript_reviews_export_source_and_score_match": true
+  },
+  "replay": "In the corpus artifact directory run bash build.sh, then bash replay.sh with a fresh child output directory as an absolute path.",
+  "production_changed": false
+}
