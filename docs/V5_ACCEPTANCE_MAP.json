@@ -531,6 +531,14 @@
       "sha256": "a60c1f03c5a1cc7f5d069c7f11b29d78e3746902c30958ca6314d218d42f9599"
     },
     {
+      "id": "t8-h1b-maintenance-pointer",
+      "kind": "development",
+      "path": "docs/evidence/v5-harness/t8-h1b-maintenance-pointer.json",
+      "store": "repo",
+      "check": "Ordinary maintenance CLI on both private pointer layouts with exact bundle pins, wrong-pin refusal and protected rollback replay",
+      "sha256": "e9f58369c863c69a876b0178f81f3e3bc46efd36989792488aa2245943f0287a"
+    },
+    {
       "id": "planning",
       "kind": "development",
       "path": "docs/evidence/v5-h2/fixed-sequences.json",
@@ -1043,9 +1051,10 @@
             "t8-h1b-class-exit-review",
             "t8-h1b-exact-ledger-join",
             "t8-h1b-two-api-exit-review",
-            "t8-h1b-default-pointer"
+            "t8-h1b-default-pointer",
+            "t8-h1b-maintenance-pointer"
           ],
-          "assessment": "The ordinary runner captured package 1822836c with the catalog override unset. The private pointer rolled back before interpretation, and captured checksum lookup and H010 execution passed. The following default run used e4564e30. The exact catalog and ledger f2eea6e3 passed bounded technical review. Production remains pinned to e4564e30.",
+          "assessment": "The ordinary runner captured package 1822836c with the catalog override unset. The private pointer rolled back before interpretation, and captured checksum lookup and H010 execution passed. The maintenance CLI used the same resolver and successfully searched each executable bundle with its exact pin. Three wrong-pin controls refused before reading component metadata. The exact catalog and ledger f2eea6e3 passed bounded technical review. Production remains pinned to e4564e30.",
           "next": "Request separate production activation approval for 1822836c and ledger f2eea6e3, with e4564e30 as the pinned rollback target."
         }
       ]

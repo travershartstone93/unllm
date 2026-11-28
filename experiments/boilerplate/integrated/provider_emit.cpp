@@ -1,4 +1,5 @@
 // Only trusted bundle metadata supplies C++ types, functions, and headers.
+#include "catalog_snapshot.h"
 #include "group_report.h"
 #include "report_goal.h"
 #include "source_words.h"
@@ -19,31 +20,12 @@ struct InvalidParameter : std::runtime_error {
 Json load(const char *path) { return Json::parse(read_file(path)); }
 
 Json capture_catalog(const std::filesystem::path &selected) {
-  namespace fs = std::filesystem;
-  const auto package = fs::canonical(selected);
-  auto read_member = [&](const char *name) {
-    const auto file = package / name;
-    if (!fs::is_regular_file(file) || fs::canonical(file) != file)
-      throw Unsupported("Missing or redirected catalog member: " + std::string(name));
-    return read_file(file, 64 * 1024 * 1024);
-  };
-  const auto bytes = read_member("manifest.json");
-  const auto manifest = Json::parse(bytes);
-  if (manifest["schema"].text() != "unllm.staged-acquisition/1" ||
-      manifest["status"].text() != "local staged review" ||
-      manifest["contract_version"].text() != "unllm.brick-contract/1")
-    throw Unsupported("Expected a regular reviewed catalog package");
-  const auto files = manifest["files"];
-  const auto bundle_pin = sha256(read_member("bundle/SHA256SUMS"));
-  if (bundle_pin != manifest["bundle_sha256"].text() ||
-      bundle_pin != files["bundle/SHA256SUMS"].text() ||
-      sha256(read_member("bundle/providers/contracts.json")) != files["bundle/providers/contracts.json"].text())
-    throw Unsupported("Reviewed catalog bundle differs from its manifest");
+  const auto snapshot = capture_reviewed_catalog(selected);
   auto result = Json::object();
-  result.set("package", Json::string(package.string()));
-  result.set("manifest_sha256", Json::string(sha256(bytes)));
-  result.set("bundle", Json::string((package / "bundle").string()));
-  result.set("bundle_sha256", Json::string(bundle_pin));
+  result.set("package", Json::string(snapshot.package.string()));
+  result.set("manifest_sha256", Json::string(snapshot.manifest_sha256));
+  result.set("bundle", Json::string(snapshot.bundle.string()));
+  result.set("bundle_sha256", Json::string(snapshot.bundle_sha256));
   return result;
 }
 

@@ -1,0 +1,51 @@
+{
+  "artifact_manifest_relative_to_corpus": "experiments/v5-h1b-maintenance-pointer-SU6ObDdF/SHA256SUMS",
+  "artifact_manifest_sha256": "7d1ad3d778d7607de9814b168a3b435728693cfacedf83e9a3f089dcc8afae0a",
+  "comparison_sha256": "4f02277de6b887e61106eea65cc87ee93ce3e06331b34c14c5f2d8074f74cdeb",
+  "previous_revision": "886ac315917b26d8fd1420380e594159e74d33b0",
+  "task": {
+    "path": "experiments/boilerplate/stress/v5/maintenance/pre-expansion-task.json",
+    "sha256": "0e1f6cd599f99ab92684f7d244c82a82b0eaec6f21548fb21d362b1760a3de19",
+    "checkout": "003d16f0378ced1e850ee48650d3ecdd66f122d5",
+    "ordinary_entry": "unllm --engine symbolic --code cpp --spec INPUT --json",
+    "probe_sha256": "1e6abe2d12a96d1cba6cedfbf4ef3a5944fb17ad64916cb534bdc220c5174f25",
+    "runtime_model_calls": 0,
+    "patches_emitted": 0
+  },
+  "reproduction": "The legacy pointer reached catalog lookup. The reviewed pointer failed opening top-level active/SHA256SUMS with ENOENT.",
+  "reviewed": {
+    "package_sha256": "1822836cbc91f88f4be6f49895747f59e5f65aab900d8fad09689b545b6038ff",
+    "ledger_sha256": "f2eea6e36ba7408627bb334c9bd606246e114bac3fec1c5c9e54dee4734a476e",
+    "maintenance_bundle_pin": "436db92629463daee559de2cbbc1c81519e12306d5bf01cc6d2883f3140e779c",
+    "components_searched": 87,
+    "lookup_hits": 8,
+    "patch_attempt": "missing_semantic_patch_constructor"
+  },
+  "restored_legacy": {
+    "maintenance_bundle_pin": "e4564e3079f0b32b3379a411b170ce9af61ec80ab7938b6a974e724abd538328",
+    "components_searched": 84,
+    "lookup_hits": 8,
+    "result_matches_baseline": true
+  },
+  "wrong_pin_controls": {
+    "reviewed_with_legacy_pin": "refused",
+    "reviewed_with_package_manifest_pin": "refused",
+    "legacy_with_reviewed_bundle_pin": "refused",
+    "stage": "Before reading the catalog components.json"
+  },
+  "reader_audit": {
+    "production_default_readers": ["experiments/boilerplate/integrated/run.sh", "src/symbolic/repository_task.cpp"],
+    "historical_replay_dependencies": {
+      "experiments/boilerplate/stress/end-user-100/benchmark.cpp": "The implicit comparison requires the frozen release-101 path to equal active. The explicit arm accepts --catalog and --digest.",
+      "experiments/boilerplate/stress/mined-rows/replay.cpp": "If its explicit bundle has no DuckDB runtime, the fallback reads the legacy active/runtime/duckdb/lib layout. B42_RUNTIME can pin the runtime explicitly."
+    }
+  },
+  "regressions": {
+    "ordinary_capture_bytes_equal": true,
+    "private_protected_rehearsal_sha256": "85600e1fd7551184f0a89eb3c2534534021674361b2fdc8bb4cd56446143eee2",
+    "private_protected_rehearsal_matches_prior": true,
+    "ctests_passed": 5,
+    "production_pointer_changed": false
+  },
+  "decision": "The two default consumers passed private release checks. The exact reviewed catalog and ledger await a separate production decision."
+}

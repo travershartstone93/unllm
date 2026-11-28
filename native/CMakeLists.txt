@@ -88,6 +88,7 @@ target_sources(unllm_native_core PRIVATE "${UNLLM_ROOT}/src/symbolic/proof.cpp")
 target_sources(unllm_native_core PRIVATE "${UNLLM_ROOT}/src/symbolic/semantics.cpp")
 target_sources(unllm_native_core PRIVATE "${UNLLM_ROOT}/src/symbolic/linking.cpp")
 target_sources(unllm_native_core PRIVATE "${UNLLM_ROOT}/src/symbolic/engine.cpp"
+  "${UNLLM_ROOT}/src/symbolic/catalog_snapshot.cpp"
   "${UNLLM_ROOT}/src/symbolic/repository_task.cpp"
   "${UNLLM_ROOT}/src/symbolic/dispatch_repair.cpp"
   "${UNLLM_ROOT}/src/symbolic/search_refinement.cpp")

@@ -1,4 +1,5 @@
 #include "repository_task.h"
+#include "catalog_snapshot.h"
 #include "dispatch_repair.h"
 #include "search_refinement.h"
 
@@ -53,7 +54,10 @@ Json search_catalog(const std::string &text) {
   const auto *root = std::getenv("CORPUS_ROOT");
   const auto *pin = std::getenv("UNLLM_MAINTENANCE_CATALOG_SHA256");
   require(root && *root && pin && *pin, "Provide the maintenance catalog and its manifest pin");
-  const auto bundle = fs::path(root) / "boilerplate/active";
+  auto bundle = fs::canonical(fs::path(root) / "boilerplate/active");
+  if (!fs::is_regular_file(bundle / "SHA256SUMS") &&
+      fs::is_regular_file(bundle / "manifest.json"))
+    bundle = capture_reviewed_catalog(bundle).bundle;
   const auto manifest = read_file(bundle / "SHA256SUMS", 2 * 1024 * 1024);
   require(sha256(manifest) == pin, "Maintenance catalog pin mismatch");
   const auto cards = read_file(bundle / "components.json", 4 * 1024 * 1024);
