@@ -3,9 +3,11 @@
 #include "goal_citation_validation.h"
 #include "goal_guidance.h"
 #include "project_feedback.h"
+#include "project_revision.h"
 #include "spec_catalog.h"
 
 #include <QComboBox>
+#include <QCoreApplication>
 #include <QDialog>
 #include <QDialogButtonBox>
 #include <QFile>
@@ -18,10 +20,12 @@
 #include <QLineEdit>
 #include <QLockFile>
 #include <QPlainTextEdit>
+#include <QProcess>
 #include <QPushButton>
 #include <QSaveFile>
 #include <QStackedWidget>
 #include <QStringList>
+#include <QTemporaryDir>
 #include <QVBoxLayout>
 
 #include <map>
@@ -150,6 +154,7 @@ QString requirements_text(const Json &draft) {
 
 SpecBuilder::SpecBuilder(const std::string &registry_bytes)
     : registry_(Json::parse(registry_bytes)),
+      delivery_process_(new QProcess(this)),
       catalog_(new SpecCatalog(registry_, sha256(registry_bytes), this)) {
   setWindowTitle("Interactive Specification Builder");
   resize(760, 690);
@@ -265,9 +270,12 @@ SpecBuilder::SpecBuilder(const std::string &registry_bytes)
   status_ = plain_label("approvalStatus", "Open a draft to review it.");
   approve_ = button("approveDraft", "&Approve draft");
   export_ = button("exportGoal", "&Export goal…");
+  build_ = button("buildVerifiedGoal", "Build and &verify");
+  build_->hide();
   approval_row->addWidget(status_, 1);
   approval_row->addWidget(approve_);
   approval_row->addWidget(export_);
+  approval_row->addWidget(build_);
   review_layout->addLayout(approval_row);
   layout->addWidget(review_group, 1);
 
@@ -301,6 +309,13 @@ SpecBuilder::SpecBuilder(const std::string &registry_bytes)
   connect(cancel_, &QPushButton::clicked, this, &SpecBuilder::cancel_revision);
   connect(approve_, &QPushButton::clicked, this, &SpecBuilder::approve_draft);
   connect(export_, &QPushButton::clicked, this, &SpecBuilder::export_goal);
+  connect(build_, &QPushButton::clicked, this, &SpecBuilder::build_approved_goal);
+  connect(delivery_process_, &QProcess::finished, this, [this](int exit, QProcess::ExitStatus status) {
+    complete_delivery(exit == 0 && status == QProcess::NormalExit);
+  });
+  connect(delivery_process_, &QProcess::errorOccurred, this, [this](QProcess::ProcessError error) {
+    if (error == QProcess::FailedToStart) complete_delivery(false);
+  });
   connect(options_, &QComboBox::currentIndexChanged, this, [this] { update_actions(); });
   connect(duration_, &QLineEdit::textChanged, this, [this] { update_actions(); });
   show_question({});
@@ -313,6 +328,15 @@ void SpecBuilder::set_catalog_source(const CatalogSource &source) {
 void SpecBuilder::set_review_project(const QString &directory) {
   review_project_ = directory;
   review_project_button_->setVisible(!directory.isEmpty());
+}
+
+void SpecBuilder::set_delivery_source(const QString &profile, const QString &pin,
+                                      const QString &workspace) {
+  delivery_profile_ = profile;
+  delivery_pin_ = pin;
+  delivery_workspace_ = workspace;
+  build_->setVisible(!profile.isEmpty());
+  update_actions();
 }
 
 void SpecBuilder::open_draft(const QString &path) {
@@ -539,6 +563,8 @@ void SpecBuilder::update_actions() {
   approve_->setEnabled(decision_["status"].text() == "review_ready" && revision_id_.empty());
   save_->setEnabled(!decision_["review"]["draft"].null());
   export_->setEnabled(can_export());
+  build_->setEnabled(!delivery_profile_.isEmpty() && can_export() &&
+                     delivery_process_->state() == QProcess::NotRunning);
 }
 
 void SpecBuilder::begin_revision() {
@@ -651,6 +677,69 @@ void SpecBuilder::save_draft() {
 
 bool SpecBuilder::can_export() const {
   return revision_id_.empty() && decision_["status"].text() == "approved";
+}
+
+void SpecBuilder::build_approved_goal() try {
+  if (!can_export() || delivery_profile_.isEmpty() ||
+      delivery_process_->state() != QProcess::NotRunning)
+    return;
+  const auto approved = submit_approval(decision_);
+  v5::check(approved["status"].text() == "approved" &&
+                approved["approval_sha256"].text() == decision_["approval_sha256"].text(),
+            "Approve the current draft before building");
+  const auto workspace = QFileInfo(delivery_workspace_).canonicalFilePath();
+  v5::check(!workspace.isEmpty() && QFileInfo(workspace).isDir(),
+            "Choose an existing local delivery workspace");
+  QTemporaryDir job(workspace + "/file-build-XXXXXX");
+  v5::check(job.isValid(), "Could not create a private file build job");
+  const auto task = job.filePath("approved.json");
+  write_json(task, approved["frozen_goal"], OutputKind::goal);
+  delivery_task_pin_ = sha256(read_file(QFile::encodeName(task).toStdString(), draft_file_limit));
+  delivery_job_ = job.path();
+  job.setAutoRemove(false);
+  message_->setText("Building and verifying the approved file goal…");
+  message_->show();
+  setEnabled(false);
+  const auto program = QCoreApplication::applicationDirPath() + "/v5-guided-file-delivery";
+  delivery_process_->start(program, {delivery_profile_, delivery_pin_, delivery_job_,
+                                      QString::fromStdString(delivery_task_pin_)});
+} catch (const std::exception &error) {
+  message_->setText(QString("Could not start delivery.\n%1").arg(QString::fromUtf8(error.what())));
+  message_->show();
+}
+
+void SpecBuilder::complete_delivery(bool completed) try {
+  namespace fs = std::filesystem;
+  setEnabled(true);
+  update_actions();
+  const auto diagnostic = delivery_process_->readAllStandardError();
+  if (!completed)
+    throw Unsupported(diagnostic.isEmpty() ? delivery_process_->errorString().toStdString() :
+                                            diagnostic.toStdString());
+  const auto job = fs::canonical(QFile::encodeName(delivery_job_).toStdString());
+  const auto handoff = Json::parse(read_file(job / "handoff.json", 65536));
+  const auto project = job / "project";
+  v5::check(handoff["schema"].text() == "unllm.guided-file-delivery/1" &&
+                handoff["project"].text() == project.string() &&
+                fs::canonical(project) == project &&
+                handoff["task_sha256"].text() == delivery_task_pin_,
+            "Delivery handoff differs from the approved job");
+  const auto revision = required_text(handoff, "revision_sha256");
+  v5::ProjectRevisionStore store(project);
+  const auto version = store.open(revision);
+  v5::check(store.current() == revision &&
+                version["artifacts"]["requirements.json"].text() == delivery_task_pin_ &&
+                version["artifacts"]["project/program"].text() == handoff["program_sha256"].text(),
+            "Verified revision differs from the delivery handoff");
+  const auto path = QFile::decodeName(project.c_str());
+  ProjectFeedback dialog(path, this, revision);
+  set_review_project(path);
+  message_->setText("Verified build ready.");
+  message_->show();
+  dialog.exec();
+} catch (const std::exception &error) {
+  message_->setText(QString("Delivery did not complete.\n%1").arg(QString::fromUtf8(error.what())));
+  message_->show();
 }
 
 void SpecBuilder::export_goal() {

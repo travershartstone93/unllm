@@ -9,6 +9,7 @@ class QLabel;
 class QLineEdit;
 class QPlainTextEdit;
 class QPushButton;
+class QProcess;
 class QStackedWidget;
 
 namespace unllm::native::experiment {
@@ -22,6 +23,7 @@ public:
   void open_request_text(const QString &path);
   void set_catalog_source(const CatalogSource &source);
   void set_review_project(const QString &directory);
+  void set_delivery_source(const QString &profile, const QString &pin, const QString &workspace);
 
 private:
   void open_input(const QString &path, bool request_text);
@@ -37,6 +39,8 @@ private:
   void approve_draft();
   void save_draft();
   void export_goal();
+  void build_approved_goal();
+  void complete_delivery(bool completed);
   bool can_export() const;
 
   Json registry_;
@@ -46,6 +50,9 @@ private:
   Json source_review_;
   std::string revision_id_;
   QString review_project_;
+  QString delivery_profile_, delivery_pin_, delivery_workspace_, delivery_job_;
+  std::string delivery_task_pin_;
+  QProcess *delivery_process_;
 
   SpecCatalog *catalog_;
   QLabel *file_;
@@ -78,5 +85,6 @@ private:
   QLabel *message_;
   QPushButton *approve_;
   QPushButton *export_;
+  QPushButton *build_;
 };
 } // namespace unllm::native::experiment

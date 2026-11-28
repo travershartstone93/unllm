@@ -21,7 +21,11 @@ int main(int argc, char **argv) try {
   const QCommandLineOption links_pin("feature-links-pin", "Feature links SHA-256 to verify", "SHA256");
   const QCommandLineOption request_text("request-text", "Open request text for guided review", "FILE");
   const QCommandLineOption review_project("review-project", "Review a delivered project version", "DIRECTORY");
-  parser.addOptions({catalog, pin, links, links_pin, request_text, review_project});
+  const QCommandLineOption delivery_profile("delivery-profile", "Pinned verified file delivery profile", "FILE");
+  const QCommandLineOption delivery_pin("delivery-pin", "Verified file delivery profile SHA-256", "SHA256");
+  const QCommandLineOption delivery_workspace("delivery-workspace", "Local directory for new delivery projects", "DIRECTORY");
+  parser.addOptions({catalog, pin, links, links_pin, request_text, review_project,
+                     delivery_profile, delivery_pin, delivery_workspace});
   parser.addPositionalArgument("registry", "Typed question registry", "QUESTIONS.json");
   parser.addPositionalArgument("draft", "Typed draft to open at launch", "[DRAFT.json]");
   parser.process(app);
@@ -29,7 +33,9 @@ int main(int argc, char **argv) try {
   if (paths.size() < 1 || paths.size() > 2 ||
       (paths.size() == 2 && parser.isSet(request_text))) parser.showHelp(2);
   if (parser.isSet(catalog) != parser.isSet(pin) ||
-      parser.isSet(links) != parser.isSet(links_pin))
+      parser.isSet(links) != parser.isSet(links_pin) ||
+      parser.isSet(delivery_profile) != parser.isSet(delivery_pin) ||
+      parser.isSet(delivery_profile) != parser.isSet(delivery_workspace))
     parser.showHelp(2);
 
   using namespace unllm::native;
@@ -38,6 +44,8 @@ int main(int argc, char **argv) try {
   builder.set_catalog_source({parser.value(catalog), parser.value(pin),
                               parser.value(links), parser.value(links_pin)});
   builder.set_review_project(parser.value(review_project));
+  builder.set_delivery_source(parser.value(delivery_profile), parser.value(delivery_pin),
+                              parser.value(delivery_workspace));
   if (parser.isSet(request_text)) builder.open_request_text(parser.value(request_text));
   else if (paths.size() == 2) builder.open_draft(paths.back());
   builder.show();

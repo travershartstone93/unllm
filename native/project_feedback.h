@@ -13,7 +13,8 @@ namespace unllm::native::experiment {
 
 class ProjectFeedback : public QDialog {
 public:
-  ProjectFeedback(const QString &directory, QWidget *parent);
+  ProjectFeedback(const QString &directory, QWidget *parent,
+                  const std::string &expected_revision = {});
 
 private:
   void refresh();

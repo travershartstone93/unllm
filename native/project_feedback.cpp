@@ -164,7 +164,8 @@ Json feedback_form(QWidget *parent) {
 
 } // namespace
 
-ProjectFeedback::ProjectFeedback(const QString &directory, QWidget *parent)
+ProjectFeedback::ProjectFeedback(const QString &directory, QWidget *parent,
+                                 const std::string &expected_revision)
     : QDialog(parent), root_(fs::canonical(from_path(directory))) {
   check(fs::is_regular_file(root_ / "current.json"), "Expected an existing H3a project");
   setWindowTitle("Review delivered program");
@@ -209,6 +210,9 @@ ProjectFeedback::ProjectFeedback(const QString &directory, QWidget *parent)
   connect(no_, &QPushButton::clicked, this, &ProjectFeedback::decline_version);
   connect(reload, &QPushButton::clicked, this, &ProjectFeedback::refresh);
   refresh();
+  if (!expected_revision.empty())
+    check(revision_ == expected_revision && try_->isEnabled(),
+          "The delivered project changed before review");
 }
 
 void ProjectFeedback::report_error(const std::exception &error) {
