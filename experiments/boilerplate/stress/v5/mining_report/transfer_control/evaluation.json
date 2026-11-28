@@ -1,0 +1,41 @@
+{
+  "schema": "unllm.mining-task-transfer-evaluation/1",
+  "visibility": "public",
+  "evidence_class": "synthetic-control",
+  "qualification_catalog_sha256": "1a1b95566d7e3f87bf52fb6cdb7017cfe9e6dba2cb18c96d1e3a8873b2c81c55",
+  "binding": {
+    "component_id": "miner_line_xxh32",
+    "binding_id": "line_xxh32",
+    "from": "strings",
+    "to": "integers"
+  },
+  "capability_id": "line_xxh32",
+  "qualification_task": {
+    "goal_sha256": "a3c72153aee3ebfcdf71fdc2462af43df0e3162e8450c966c7ba7bead80ec204",
+    "operations_per_output": [
+      1
+    ]
+  },
+  "fresh_task": {
+    "goal_sha256": "9261d4e407232e439280d552f88fa4c344d8bf922d0f3c5c2032cb70149e625e",
+    "operations_per_output": [
+      2
+    ]
+  },
+  "qualification_program_sha256": "a09c50a7d2ec9aa8af6adbb262255868a9bf90e204318b13bacf70961d34a2ff",
+  "execution_receipt_sha256": "c8546a07ab6929896e13bb856de7c2a2f3ec9ba7e18bc817f1a9768b7e2f0755",
+  "independence": {
+    "qualification_author": "fixture-qualifier",
+    "task_author": "fixture-author",
+    "evaluator": "fixture-reviewer",
+    "fresh_admitted_task": true
+  },
+  "verification": {
+    "status": "passed",
+    "oracle_sha256": "ad3bcbef3175197e0c2c43a6f05be3cfa6cb5d94d89c1e277e3b3fd4fc57c1ce",
+    "goal_sha256": "9261d4e407232e439280d552f88fa4c344d8bf922d0f3c5c2032cb70149e625e",
+    "program_sha256": "897cbdb6e8e86487824836cc7c14241ff7c6ec715b29219d9bec831294287048",
+    "passed": 3,
+    "failed": 0
+  }
+}

@@ -1,5 +1,6 @@
 #include "package_record.h"
 
+#include <algorithm>
 #include <array>
 #include <cmath>
 #include <iostream>
@@ -148,6 +149,13 @@ std::string raw_key(const Json &raw) {
                      required_text(raw, "from"), required_text(raw, "to"));
 }
 
+std::string evidence_binding_key(const Json &key) {
+  fields_only(key, {"component_id", "binding_id", "from", "to"});
+  return binding_key(required_text(key, "component_id"),
+                     required_text(key, "binding_id"),
+                     required_text(key, "from"), required_text(key, "to"));
+}
+
 using Rows = std::map<std::string, Json>;
 
 Rows rows(const Json &table) {
@@ -205,7 +213,8 @@ struct Metrics {
     requalified,
     retained,
     new_capabilities,
-    reuse,
+    reproduced_api,
+    task_transfers,
     promoted,
     kind_count
   };
@@ -213,9 +222,13 @@ struct Metrics {
 
   Json counts() const {
     static constexpr const char *names[] = {
-        "completed_mining_jobs",        "candidates_tested",
-        "known_operations_requalified", "retained_operations_first_qualified",
-        "distinct_new_capabilities",    "independently_verified_reuse",
+        "completed_mining_jobs",
+        "candidates_tested",
+        "known_operations_requalified",
+        "retained_operations_first_qualified",
+        "distinct_new_capabilities",
+        "reproduced_api_profiles",
+        "documented_fresh_task_transfers",
         "earlier_operations_promoted"};
     auto result = Json::object();
     for (std::size_t i = 0; i < identities.size(); ++i)
@@ -440,12 +453,13 @@ Report pilot(const Roots &roots, const Json &input) {
     require(qualified.contains(name) && !older.contains(name),
             "New capability was already qualified: " + name);
   const auto fingerprints = review["independent_fingerprints"];
-  require(fingerprints.is_object(), "Missing independent reuse identity");
+  require(fingerprints.is_object(),
+          "Missing independent reproduction identity");
   for (const auto &[name, pin] : fingerprints.members()) {
     require(pin.text() == required_text(qualified.at(name)["fingerprint"],
                                         "observations_sha256"),
             "Independent fingerprint differs for " + name);
-    metrics.identities[Metrics::reuse].insert(name);
+    metrics.identities[Metrics::reproduced_api].insert(name);
   }
   metrics.identities[Metrics::requalified] = known;
   metrics.identities[Metrics::new_capabilities] = added;
@@ -457,7 +471,7 @@ Report pilot(const Roots &roots, const Json &input) {
            {"shared_api_candidates", Json::number(fingerprints.size())},
            {"known_requalifications", list(known)},
            {"new_capabilities", list(added)},
-           {"independent_reuse_fingerprints", fingerprints},
+           {"reproduced_api_fingerprints", fingerprints},
            {"matching_observation_pins", shared},
            {"producer_job_status", original.jobs},
            {"repeat_job_status", repeated.jobs},
@@ -515,9 +529,7 @@ std::string retained_key(const Json &binding) {
   const auto key = binding["key"];
   require(digest(key) == required_text(binding, "logical_id"),
           "Retained binding logical identity differs");
-  return binding_key(required_text(key, "component_id"),
-                     required_text(key, "binding_id"),
-                     required_text(key, "from"), required_text(key, "to"));
+  return evidence_binding_key(key);
 }
 
 Report retained(const Roots &roots, const Json &input) {
@@ -617,7 +629,7 @@ Report retained(const Roots &roots, const Json &input) {
                     {"hand_authored_oracle_tables",
                      final["hand_authored_oracle_tables"]},
                     {"human_seconds", Json{}}})},
-           {"reuse_note",
+           {"resume_note",
             Json::string("Prior passes survived resume. No independent repeat "
                          "of this batch is supplied.")}})};
 }
@@ -724,6 +736,169 @@ Report release(const Roots &roots, const Json &input) {
                   {"changed_previous_bindings", changed},
                   {"earlier_qualification_stage", Json::string(earlier.pin)}})};
 }
+
+std::string required_sha(const Json &value, const std::string &field) {
+  const auto pin = required_text(value, field);
+  require(pin.size() == 64 &&
+              pin.find_first_not_of("0123456789abcdef") == pin.npos,
+          "Invalid SHA-256: " + field);
+  return pin;
+}
+
+std::vector<std::size_t> task_topology(const Json &task) {
+  fields_only(task, {"goal_sha256", "operations_per_output"});
+  const auto outputs = task["operations_per_output"];
+  require(outputs.is_array() && outputs.size() > 0 && outputs.size() <= 64,
+          "Expected a public file workflow with one or more output chains");
+  std::vector<std::size_t> lengths;
+  for (const auto &length : outputs.items()) {
+    require(length.is_integer() && length.integer() > 0 &&
+                length.integer() <= 64,
+            "Invalid required operation count for output chain");
+    lengths.push_back(length.integer());
+  }
+  std::sort(lengths.begin(), lengths.end());
+  return lengths;
+}
+
+Report task_transfer(const Roots &roots, const Json &input) {
+  fields_only(input,
+              {"schema", "kind", "label", "qualification_stage",
+               "execution_stage", "evaluation_receipt", "execution_receipt"});
+  for (const auto *name : {"evaluation_receipt", "execution_receipt"})
+    fields_only(input[name], {"path", "sha256", "root"});
+  for (const auto *name : {"qualification_stage", "execution_stage"})
+    if (input.contains(name))
+      fields_only(input[name], {"path", "sha256"});
+  const auto evaluation = roots.json(input["evaluation_receipt"]);
+  const auto execution = roots.json(input["execution_receipt"]);
+  expect_schema(evaluation, "unllm.mining-task-transfer-evaluation/1");
+  expect_schema(execution, "unllm.mining-task-transfer-execution/1");
+  fields_only(evaluation,
+              {"schema", "visibility", "evidence_class",
+               "qualification_catalog_sha256", "binding", "capability_id",
+               "qualification_task", "fresh_task",
+               "qualification_program_sha256", "execution_receipt_sha256",
+               "independence", "verification"});
+  fields_only(execution, {"schema", "visibility", "evidence_class", "route",
+                          "status", "catalog_sha256", "goal_sha256",
+                          "program_sha256", "used_bindings"});
+  const auto evidence_class = required_text(evaluation, "evidence_class");
+  const bool synthetic = evidence_class == "synthetic-control";
+  require((synthetic || evidence_class == "independent-evaluation") &&
+              execution["evidence_class"].text() == evidence_class &&
+              evaluation["visibility"].text() == "public" &&
+              execution["visibility"].text() == "public",
+          "Task transfer requires public evaluation and execution receipts of "
+          "the same evidence class");
+  require(required_sha(evaluation, "execution_receipt_sha256") ==
+              input["execution_receipt"]["sha256"].text(),
+          "Evaluation refers to a different execution receipt");
+
+  const auto independence = evaluation["independence"];
+  fields_only(independence, {"qualification_author", "task_author", "evaluator",
+                             "fresh_admitted_task"});
+  const auto qualifier = required_text(independence, "qualification_author");
+  require(required_text(independence, "task_author") != qualifier &&
+              required_text(independence, "evaluator") != qualifier &&
+              independence["fresh_admitted_task"].is_boolean() &&
+              independence["fresh_admitted_task"].flag(),
+          "Missing independent authorship or fresh task attestation");
+
+  const auto baseline = evaluation["qualification_task"],
+             fresh = evaluation["fresh_task"];
+  const auto old_topology = task_topology(baseline),
+             new_topology = task_topology(fresh);
+  const auto goal = required_sha(fresh, "goal_sha256");
+  require(required_sha(baseline, "goal_sha256") != goal &&
+              old_topology != new_topology,
+          "Self-replay: fresh task must have a different goal and output-chain "
+          "structure");
+  const auto old_program =
+      required_sha(evaluation, "qualification_program_sha256");
+  const auto program = required_sha(execution, "program_sha256");
+  require(program != old_program,
+          "Self-replay: execution reused the qualification program");
+
+  const auto source = stage(roots, input["qualification_stage"]);
+  const auto active = input.contains("execution_stage")
+                          ? stage(roots, input["execution_stage"])
+                          : source;
+  const auto name = required_text(evaluation, "capability_id");
+  const auto key = evidence_binding_key(evaluation["binding"]);
+  const auto origin = staged_rows(source).at(key);
+  const auto prior = contracts(source).at(name);
+  const auto integration = source.json("evidence/integration.json")[name];
+  const auto shared = integration["shared_api"];
+  const auto header = implementation(source, prior);
+  require(required_sha(evaluation, "qualification_catalog_sha256") ==
+                  source.pin &&
+              describes(prior, origin) &&
+              prior["qualification"]["level"].text() ==
+                  "ordinary-emission-tested" &&
+              shared["schema"].text() == "unllm.pilot-api-qualification/2" &&
+              evidence_binding_key(shared["binding"]) == key &&
+              shared["binding_sha256"].text() == digest(origin) &&
+              shared["header_sha256"].text() == header &&
+              integration["staged"]["result"].text() == "passed" &&
+              integration["staged"]["binary_sha256"].text() == old_program,
+          "Qualification stage does not establish the original ordinary "
+          "binding and program");
+  const auto selected = staged_rows(active).at(key);
+  const auto contract = contracts(active).at(name);
+  require(canonical(selected) == canonical(origin) &&
+              describes(contract, selected) &&
+              contract["qualification"]["level"].text() ==
+                  "ordinary-emission-tested" &&
+              implementation(active, contract) == header &&
+              required_sha(execution, "catalog_sha256") == active.pin &&
+              required_sha(execution, "goal_sha256") == goal &&
+              execution["route"].text() == "ordinary" &&
+              execution["status"].text() == "executed" &&
+              execution["used_bindings"].is_array(),
+          "Ordinary execution, catalog or fresh goal differs from the claimed "
+          "transfer");
+  std::size_t uses = 0;
+  for (const auto &used : execution["used_bindings"].items()) {
+    fields_only(used, {"binding", "binding_sha256", "implementation_sha256"});
+    if (evidence_binding_key(used["binding"]) == key) {
+      require(required_sha(used, "binding_sha256") == digest(selected) &&
+                  required_sha(used, "implementation_sha256") == header,
+              "Executed binding revision differs from the qualified binding");
+      ++uses;
+    }
+  }
+  require(uses > 0, "No ordinary execution evidence for the claimed binding");
+  const auto verification = evaluation["verification"];
+  fields_only(verification, {"status", "oracle_sha256", "goal_sha256",
+                             "program_sha256", "passed", "failed"});
+  const auto oracle = required_sha(verification, "oracle_sha256");
+  require(required_sha(verification, "goal_sha256") == goal &&
+              required_sha(verification, "program_sha256") == program &&
+              verification["status"].text() == "passed" &&
+              count(verification, "passed") > 0 &&
+              count(verification, "failed") == 0,
+          "Independent oracle did not pass for the executed fresh task and "
+          "program");
+
+  const auto identity = tuple({key, goal});
+  Metrics metrics;
+  if (!synthetic)
+    metrics.identities[Metrics::task_transfers].insert(identity);
+  return {digest(object({{"evidence_class", Json::string(evidence_class)},
+                         {"binding_task", Json::string(identity)}})),
+          metrics,
+          object({{"evidence_class", Json::string(evidence_class)},
+                  {"binding", evaluation["binding"]},
+                  {"qualification_task", baseline},
+                  {"fresh_task", fresh},
+                  {"program_sha256", Json::string(program)},
+                  {"oracle_sha256", Json::string(oracle)},
+                  {"passed_checks", verification["passed"]},
+                  {"validation",
+                   Json::string(synthetic ? "synthetic_control_passed"
+                                          : "documented_transfer")}})};
+}
 } // namespace
 
 int main(int argc, char **argv) try {
@@ -734,6 +909,7 @@ int main(int argc, char **argv) try {
   auto batches = Json::array(), duplicates = Json::array();
   Metrics cumulative;
   Ids seen;
+  std::size_t synthetic_controls = 0;
   for (int i = 3; i < argc; i += 2) {
     const auto input = Json::parse(verify_bytes(argv[i], argv[i + 1]));
     expect_schema(input, "unllm.mining-report-input/1");
@@ -745,6 +921,8 @@ int main(int argc, char **argv) try {
       result = retained(roots, input);
     else if (kind == "production-release")
       result = release(roots, input);
+    else if (kind == "task-transfer")
+      result = task_transfer(roots, input);
     else
       throw std::runtime_error("Unsupported mining evidence kind: " + kind);
     if (!seen.insert(tuple({kind, result.id})).second) {
@@ -752,6 +930,8 @@ int main(int argc, char **argv) try {
                               {"input_sha256", Json::string(argv[i + 1])}}));
       continue;
     }
+    if (result.detail["validation"].text() == "synthetic_control_passed")
+      ++synthetic_controls;
     cumulative.add(result.metrics);
     batches.push(object({{"kind", Json::string(kind)},
                          {"batch_id", Json::string(result.id)},
@@ -761,9 +941,14 @@ int main(int argc, char **argv) try {
                          {"details", result.detail},
                          {"inputs", input}}));
   }
-  std::cout << object({{"schema", Json::string("unllm.mining-report/1")},
+  const bool measured = !cumulative.identities[Metrics::task_transfers].empty();
+  const auto transfer =
+      object({{"status", Json::string(measured ? "documented" : "unmeasured")},
+              {"synthetic_controls_passed", Json::number(synthetic_controls)}});
+  std::cout << object({{"schema", Json::string("unllm.mining-report/2")},
                        {"batches", batches},
                        {"duplicate_inputs", duplicates},
+                       {"task_transfer", transfer},
                        {"cumulative", cumulative.counts()}})
                    .dump()
             << '\n';

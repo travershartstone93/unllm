@@ -1,0 +1,19 @@
+{
+  "schema": "unllm.mining-report-input/1",
+  "kind": "task-transfer",
+  "label": "Synthetic checksum-to-minimum receipt validation control",
+  "qualification_stage": {
+    "path": "experiments/brick-miner/v5-queue-XX0fkQBq/stage/package/manifest.json",
+    "sha256": "1a1b95566d7e3f87bf52fb6cdb7017cfe9e6dba2cb18c96d1e3a8873b2c81c55"
+  },
+  "evaluation_receipt": {
+    "root": "repo",
+    "path": "experiments/boilerplate/stress/v5/mining_report/transfer_control/evaluation.json",
+    "sha256": "67e12fe78e4db7a2eb6b10c3a45dfe1a292befa6203d3c2d7d00990a44b0bb4a"
+  },
+  "execution_receipt": {
+    "root": "repo",
+    "path": "experiments/boilerplate/stress/v5/mining_report/transfer_control/execution.json",
+    "sha256": "c8546a07ab6929896e13bb856de7c2a2f3ec9ba7e18bc817f1a9768b7e2f0755"
+  }
+}
