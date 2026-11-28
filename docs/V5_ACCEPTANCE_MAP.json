@@ -603,6 +603,14 @@
       "sha256": "86587f017a43e06b57eaa1c66760ef9bf14858762a3a22be7d3725de282aed95"
     },
     {
+      "id": "h6-integer-array-public-english",
+      "kind": "development",
+      "path": "docs/evidence/v5-h6/integer-array-public-english.json",
+      "store": "repo",
+      "check": "Documented English file-to-file entry under matched zero-model bundle overrides and private default pointer controls",
+      "sha256": "f21c022817a009b77234936b39573b5d4dc7569f4dcc5f769a520232f7e69739"
+    },
+    {
       "id": "planning",
       "kind": "development",
       "path": "docs/evidence/v5-h2/fixed-sequences.json",
@@ -1481,10 +1489,11 @@
             "h6-integer-array-candidate",
             "h6-integer-array-cumulative-review",
             "h6-integer-array-rebuild-equivalence",
-            "h6-integer-array-final-local-review"
+            "h6-integer-array-final-local-review",
+            "h6-integer-array-public-english"
           ],
-          "assessment": "The repaired e36d8bf5 pair matched all 24 compatibility memberships and both rebuilds and passed 13 public typed-entry cases. The evaluator reports 0 of 1 on this exact pair. The private publisher and default runner refused local review status, so the candidate ran zero protected cases. Production remains on 1822836c.",
-          "next": "Keep the pair in local review. Let the evaluator review the independent transfer miss before choosing the next H6 comparison."
+          "assessment": "The repaired e36d8bf5 pair matched all 24 compatibility memberships and both rebuilds and passed 13 public typed-entry cases. On ordinary public English input both pinned bundle overrides stopped at interpretation with zero model calls and zero behavior checks. The evaluator reports 0 of 1 on this exact pair. The private publisher and default runner refused local review status. Production remains on 1822836c.",
+          "next": "Keep the pair in local review. Resolve the English interpretation requirement before scoring public delivery under the zero-model protocol."
         },
         {
           "id": "H6.scale",

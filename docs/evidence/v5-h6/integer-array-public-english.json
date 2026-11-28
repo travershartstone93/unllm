@@ -1,0 +1,48 @@
+{
+  "decision": "public_english_blocked_at_intake",
+  "entry": "experiments/boilerplate/integrated/run.sh",
+  "entry_revision": "626ec96a6a67d24f4e28aedb50f05be8ab80b04a",
+  "request_sha256": "f4b941897a4a0d38e27b9a93751f25447b093fa348dfff61c92b83b5ed299012",
+  "request_source": "experiments/v5-h6-integer-array-demand-2p8AXElF/public-request.txt",
+  "artifact_manifest_relative_to_corpus": "experiments/v5-h6-public-english-FNECIXxW/SHA256SUMS",
+  "artifact_manifest_sha256": "fb8f9b63f45a4802b80b692448c01fab84897f4f58aef31fa5d5f0134cbef37c",
+  "paired_receipt_sha256": "3556ec1276a800ea155b20e44d1e6cbc227c3091dc675ff6f92b1a7dad1cc21e",
+  "replay": {
+    "run": "bash <artifact-dir>/replay.sh <repo> <new-empty-work-dir>",
+    "check": "bash <artifact-dir>/check-result.sh <work-dir>",
+    "repeat_receipt_byte_identical": true
+  },
+  "matched_settings": {
+    "gcc_version": "15.3.0",
+    "compiler_executed_by_runner": false,
+    "wall_ms_per_arm": 30000,
+    "max_output_bytes_per_file": 1048576,
+    "network": false,
+    "runtime_model_calls": 0,
+    "supplied_operations": 0,
+    "supplied_interpretation": false,
+    "public_behavior_cases_frozen": 13,
+    "public_behavior_cases_executed_per_arm": 0
+  },
+  "matched_bundle_override": {
+    "live_package_sha256": "1822836cbc91f88f4be6f49895747f59e5f65aab900d8fad09689b545b6038ff",
+    "live_bundle_sha256": "436db92629463daee559de2cbbc1c81519e12306d5bf01cc6d2883f3140e779c",
+    "staged_package_sha256": "e36d8bf5ce6d2b68c75422bd1555db77f463e5be6264c4d69d07c16116223621",
+    "staged_bundle_sha256": "16e70c4f462f2b2197c38859d69edf8201927806d2f8b2124c0c6e208f43810a",
+    "both_read_selected_bundle_contracts": true,
+    "both_prompt_sha256": "4fa8c191fa732a4822c2ed7412d231981cdb55ebd120e3fe6257e09af4890c1a",
+    "both_first_stop": "interpret_response_failed",
+    "cause": "The integrated runner invokes opencode-call.sh for fresh interpretation. With OpenCode unavailable in the offline sandbox, the script stops at command discovery before a model attempt.",
+    "first_builds_per_arm": 0,
+    "clarifications_per_arm": 0
+  },
+  "private_default_pointer_controls": {
+    "live": "Package and bundle digests captured. Same prompt and interpretation failure as the override.",
+    "staged": "Manifest read, then Expected a regular reviewed catalog package. Bundle contracts and English interpretation were not reached.",
+    "production_changed": false
+  },
+  "separate_scores": {
+    "staged_public_typed_entry_cases": "13/13",
+    "staged_independent_transfer": "0/1 as reported by the evaluator"
+  }
+}
