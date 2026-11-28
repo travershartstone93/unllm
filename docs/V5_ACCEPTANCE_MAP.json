@@ -563,6 +563,14 @@
       "sha256": "a391c55d0807f3e0e7e57abec268c4bfaf99a8814dcbb1ae7f05d7a55b81a179"
     },
     {
+      "id": "h6-integer-array-gcc15",
+      "kind": "development",
+      "path": "docs/evidence/v5-h6/integer-array-gcc15.json",
+      "store": "repo",
+      "check": "GCC 15 compiler and header selection proven on ordinary emission, runtime digest and matched legacy/live replays",
+      "sha256": "0a174df1b6dcc7aefe9555d54e482fc7acab1b0c6f09430ea80b1262ea536b7c"
+    },
+    {
       "id": "planning",
       "kind": "development",
       "path": "docs/evidence/v5-h2/fixed-sequences.json",
@@ -1436,10 +1444,11 @@
             "widening",
             "t8-h1b-live-activation",
             "h6-integer-array-demand",
-            "h6-integer-array-acceptance"
+            "h6-integer-array-acceptance",
+            "h6-integer-array-gcc15"
           ],
-          "assessment": "The public integer-array count scored 0 of 1 on each arm. The replay command preserves the layout refusal and qualified-provider gap and verifies behavior only after emission. A seeded wrong executable failed the public oracle. The independent transfer is sealed with the evaluator. Causal transfer and equal-delivery efficiency remain unmeasured.",
-          "next": "Replay the unchanged goal on a reviewed acquisition successor and have the evaluator score the sealed transfer separately."
+          "assessment": "The public integer-array count scored 0 of 1 on both GCC 16 and matched GCC 15 baseline arms. The GCC 15 control verified actual compiler and header use and the pinned installed runtime. The replay command preserves the layout refusal and qualified-provider gap and verifies behavior after emission. The independent transfer is sealed with the evaluator. Causal transfer and equal-delivery efficiency remain unmeasured.",
+          "next": "Replay the unchanged goal with the pinned GCC 15 profile on a reviewed acquisition successor and have the evaluator score the sealed transfer separately."
         },
         {
           "id": "H6.scale",

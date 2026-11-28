@@ -1,0 +1,42 @@
+{
+  "purpose": "Matched baselines with the compiler and header identified by the std::size source screen",
+  "frozen_goal_sha256": "8e65b5f5b6e676d6821989f5e24d01ffb205b302941fc06450b7d8629fa90a2a",
+  "builder_sha256": "ec4495b39e4ca7555e58ead1c092963f6c6c4560b2a87d446a5d6c0ef1b7de45",
+  "scorer_sha256": "ecfc10203ad95f7a4af4a1bdf2d503325df52b839a4b745c42a2edf8c220974c",
+  "artifact_manifest_relative_to_corpus": "experiments/v5-h6-gcc15-comparison-zouvvdO0/SHA256SUMS",
+  "artifact_manifest_sha256": "70bf78f97ec26ef5ffb1405402238c824c42dadef525fa2e7f32a6ed928d2628",
+  "summary_sha256": "1272dc8816c8164c3df7483d8102cc676c7193253eb10af9f0a31d9d23bbcb7e",
+  "replay": {
+    "path": "replay-gcc15.sh",
+    "sha256": "3ef3612e95d7e941ccc13b25e200704837807a57d1690950ebaf7560df512b11",
+    "arguments": ["REPO", "CATALOG", "CATALOG_PIN", "NEW_DIR"],
+    "toolchain_manifest_sha256": "acbfbc9ee590b9f8e1b1bf22fb065ac7f2e6775667ced64c1ed043e5e666411a"
+  },
+  "toolchain": {
+    "driver": "/usr/bin/g++-15",
+    "driver_version": "15.3.0",
+    "driver_sha256": "7c1ff2182981fb185022a8cdd699abaab64b8ea0965e30855754dd95a6c09d15",
+    "header": "/usr/lib/gcc/x86_64-pc-linux-gnu/15.3.0/include/c++/bits/range_access.h",
+    "header_sha256": "d823b0c0f6614d541c77d906f151e194997d0e6c495262b189b8451006f8e4e5",
+    "runtime": "/usr/lib/libstdc++.so.6.0.36",
+    "runtime_package_version": "16.2.1+r23+gd564253eb6c8-3",
+    "runtime_sha256": "8fa09826e4c4d357a956eb7268e5af77750280f777d57eeea6789e87ec4b8842"
+  },
+  "baselines": {
+    "legacy": {"first_blocking_stage": "legacy_package_layout", "receipt_sha256": "ec772e25d1682ff8b5ef80b3bde746129c4476da155222aef71bdab253c1d1d5"},
+    "live": {"first_blocking_stage": "qualified_provider_lookup", "receipt_sha256": "d035ed9ce369c812c97950148f72035a8b601415b0145aa41ec9d942dcc5461b"},
+    "behavior_cases_executed_per_arm": 0,
+    "repeat_receipts_match": true,
+    "gcc16_receipts_match_except_generated_program_compiler_pin": true
+  },
+  "positive_control": {
+    "bindings": ["read_lines", "item_count", "write_numbers"],
+    "observed_output": [4],
+    "program_sha256": "cf31f8fcd78b9acec29c1427a380ec4f8e45833f0972281829c03f8fca43fa57",
+    "observed_gcc15_frontend_header_and_runtime_in_trace": true,
+    "integer_array_construction_credit": 0
+  },
+  "wrong_runtime_pin_refused": true,
+  "system_default_changed": false,
+  "production_changed": false
+}

@@ -1078,3 +1078,16 @@ build/native/v5-demand-acceptance build "$CATALOG" "$CATALOG_SHA256" "$freeze" "
 The runner verifies the three frozen inputs and gives the dedicated typed builder only the task. It preserves the 30-second construction limit and the 1 MiB output limit. A separate 30-second scoring budget covers all 13 public cases after successful emission. The receipt records the native decision, selected plan steps, emitted executable digest, per-case outputs and verdicts, or the first blocking stage. The command exits 0 for a passing build, 2 for a blocked build, 3 for incorrect behavior and 1 for invalid input or an infrastructure failure. This command exercises `v5-semantic-build`. The application `unllm --spec` dispatcher remains a separate intake path.
 
 Both baseline arms reproduced their original outcomes and executed zero behavior checks. The live gap and decision were byte-identical to the frozen baseline. The two C++ scorer controls used `score-control PROGRAM SHA256 "$freeze" NEW_RUN`. The reference passed 13/13, and the seeded empty-input error failed the sole changed case at 12/13. Both controls carry zero construction credit. The original text-count control compiled in the same restricted sandbox and reproduced its prior plan and executable. Four receipt repeats matched byte for byte, and wrong catalog, oracle and control pins were refused. The independently sealed transfer `ada703b2` remains with the evaluator. [Replay and control receipts](evidence/v5-h6/integer-array-acceptance.json)
+
+### H6 GCC 15 comparison
+
+The screened `std::size` header matches the installed GCC 15.3.0 header byte for byte. The replay mounts `/usr/bin/g++-15` over the builder's `/usr/bin/c++` inside a private namespace. The original builder, scorer, 13 cases and budgets stay pinned. Emitting the existing text-count control executed GCC 15's frontend and opened the exact screened header. The generated executable returned `[4]` and loaded the installed `libstdc++.so.6.0.36` from the GCC 16.2.1 package. The replay pins that shared runtime and rejects a changed digest.
+
+Both baselines remain 0/1. Legacy stops at package layout, and live stops at qualified-provider lookup. Each repeat matches its receipt byte for byte. The only receipt difference from the GCC 16 run is the generated-program compiler pin. The system compiler remains GCC 16.2.1 and production remains on `1822836c`.
+
+```sh
+run="$CORPUS_ROOT/experiments/v5-h6-gcc15-comparison-zouvvdO0"
+bash "$run/replay-gcc15.sh" "$PWD" "$CATALOG" "$CATALOG_SHA256" "$NEW_RUN"
+```
+
+Run from the main checkout with its pinned native binaries and a fresh corpus output directory. Use the same command for a reviewed candidate. [Toolchain, trace and baseline pins](evidence/v5-h6/integer-array-gcc15.json)
