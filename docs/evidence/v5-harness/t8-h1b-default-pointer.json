@@ -1,0 +1,41 @@
+{
+  "decision": "The bounded H1b technical review was accepted for the exact catalog and repaired ledger. The ordinary default pointer rehearsal passed. Production activation awaits separate approval.",
+  "accepted_scope": {
+    "catalog_sha256": "1822836cbc91f88f4be6f49895747f59e5f65aab900d8fad09689b545b6038ff",
+    "ledger_sha256": "f2eea6e36ba7408627bb334c9bd606246e114bac3fec1c5c9e54dee4734a476e",
+    "review": "docs/evidence/v5-harness/t8-h1b-two-api-exit-review.json",
+    "review_sha256": "7acd725d6175acc951250ef5bd1d6df36e953d6e875d1edfedcb703573cf1942",
+    "mining_evidence_scope": "The separate ordinary two-API pilot supplies mining integration evidence. This rehearsal selects the reviewed catalog."
+  },
+  "artifact_manifest_relative_to_corpus": "experiments/v5-h1b-default-pointer-evidence-OXq7XxOI/SHA256SUMS",
+  "artifact_manifest_sha256": "1c39819db381c2076e36efb980c2472187d0cf2218f18632c796f5b55f4a4227",
+  "baseline_failure": {
+    "ordinary_catalog_override_unset": true,
+    "pointer_target": "Reviewed package containing bundle/providers/contracts.json",
+    "planning_config_written": false,
+    "protected_result": "editor_disabled",
+    "cause": "The default path only checked providers/contracts.json at the top level of the pointer target."
+  },
+  "private_procedure": {
+    "publication_fixture_relative_to_corpus": "experiments/v5-h1b-default-pointer-evidence-OXq7XxOI/publication.json",
+    "publication_fixture_sha256": "6d7e0cc5376f9e676afbd3976a352eb23a975614bfdcaaf85bed1cd130f3f2ba",
+    "snapshot_fixture_sha256": "7b65aaf2bd3efb12a64b368e43326eaf25a818b9d2c71e9decc1fe93759abc72",
+    "mode": "--default-pointer",
+    "receipt_sha256": "85600e1fd7551184f0a89eb3c2534534021674361b2fdc8bb4cd56446143eee2",
+    "verified_stage_members": 1621,
+    "captured_catalog_sha256": "669b07fce0cbc38b7f8eb8414bb5a7d3f26cf51f8fdfac30e5711a55d588388f",
+    "captured_bundle_sha256": "436db92629463daee559de2cbbc1c81519e12306d5bf01cc6d2883f3140e779c",
+    "lookup_decision_sha256": "300d088b0a65c4344000d941e939dd2a2f16f9e87ea334489d1fd045db446ba5",
+    "rollback_before_interpretation": true,
+    "captured_lookup": {"binding": "line_xxh32", "passed_file_checks": 5},
+    "protected_delivery": {"id": "H010", "development_per_arm": 3, "held_per_arm": 2, "runtime_model_calls": 0},
+    "restored_bundle_sha256": "e4564e3079f0b32b3379a411b170ce9af61ec80ab7938b6a974e724abd538328",
+    "restored_default_lookup": "view_unavailable",
+    "explicit_legacy_override_while_package_selected": "passed",
+    "prior_explicit_snapshot_receipt_reproduced_sha256": "15b92b88959d6d5aa2203ae50b4cbdc722b9112e7236482099d89cc444b672a7",
+    "mixed_projection_refused_before_build": true,
+    "resolver_refused_detached_and_stale_bundle": true,
+    "production_activation": false
+  },
+  "next": "Request a separate decision on production activation of the exact reviewed catalog and ledger. Keep the legacy generation as the digest-pinned rollback target."
+}

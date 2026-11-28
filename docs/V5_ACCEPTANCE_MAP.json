@@ -523,6 +523,14 @@
       "sha256": "7acd725d6175acc951250ef5bd1d6df36e953d6e875d1edfedcb703573cf1942"
     },
     {
+      "id": "t8-h1b-default-pointer",
+      "kind": "development",
+      "path": "docs/evidence/v5-harness/t8-h1b-default-pointer.json",
+      "store": "repo",
+      "check": "Accepted H1b scope, default runner capture, in-flight lookup and protected execution after private rollback",
+      "sha256": "a60c1f03c5a1cc7f5d069c7f11b29d78e3746902c30958ca6314d218d42f9599"
+    },
+    {
       "id": "planning",
       "kind": "development",
       "path": "docs/evidence/v5-h2/fixed-sequences.json",
@@ -947,10 +955,11 @@
             "t8-h1b-category-discovery",
             "t8-h1b-class-exit-review",
             "t8-h1b-exact-ledger-join",
-            "t8-h1b-two-api-exit-review"
+            "t8-h1b-two-api-exit-review",
+            "t8-h1b-default-pointer"
           ],
-          "assessment": "All nine supported legacy locations for 1822836c reproduce their asset and provenance joins. Two repaired ledger exports link 22 compatibility contracts, nine scoped opt-in contracts and one class to their exact reviewed-stage revisions. A count-preserving wrong link fails the harness. Loader support for other historical formats remains unverified.",
-          "next": "Keep the known supported scope pinned for exit review and resolve any additional supported historical locations by loader evidence."
+          "assessment": "Bounded technical review accepted 1822836c and ledger f2eea6e3 for the audited inventory. All nine supported legacy locations reproduce their asset and provenance joins. Two repaired exports link 22 compatibility contracts, nine scoped opt-in contracts and one class to their exact reviewed-stage revisions. Loader support for other historical formats remains unverified.",
+          "next": "Carry the accepted catalog and ledger pins into the separate production decision. Establish loader support before expanding the audited inventory."
         },
         {
           "id": "H1b.enrichment",
@@ -1005,10 +1014,11 @@
             "t8-h1b-category-equivalence",
             "t8-h1b-class-exit-review",
             "t8-h1b-exact-ledger-join",
-            "t8-h1b-two-api-exit-review"
+            "t8-h1b-two-api-exit-review",
+            "t8-h1b-default-pointer"
           ],
           "assessment": "1822836c matches all 115 row memberships, four typed u84 memberships and five class alias matches in live Tantivy, SQLite and Soufflé, with no hits from 77 excluded active bindings. Both rebuilds pass strict segment-ID comparison and all 32 admitted contracts carry versioned assessments. Independent ordinary mining replay verified shared prepublication enrichment for both approved API profiles and refused missing direct evidence before staging.",
-          "next": "Review the pinned catalog and ledger against the audited scope. Continue profile validation as additional approved APIs enter the queue."
+          "next": "The exact catalog and ledger passed bounded technical review. Continue profile validation as additional approved APIs enter the queue."
         },
         {
           "id": "H1b.activation",
@@ -1032,10 +1042,11 @@
             "t8-h1b-category-equivalence",
             "t8-h1b-class-exit-review",
             "t8-h1b-exact-ledger-join",
-            "t8-h1b-two-api-exit-review"
+            "t8-h1b-two-api-exit-review",
+            "t8-h1b-default-pointer"
           ],
-          "assessment": "Exact successor 1822836c preserved H010 and the in-flight checksum through private rollback. All seven B63 outcomes matched the legacy baseline. The exact repaired ledger and approved API gate passed independent checks. The candidate is ready for bounded review, and production remains pinned to the existing catalog.",
-          "next": "Review the exact candidate and repaired ledger. Production activation requires a separate approval for the reviewed pin."
+          "assessment": "The ordinary runner captured package 1822836c with the catalog override unset. The private pointer rolled back before interpretation, and captured checksum lookup and H010 execution passed. The following default run used e4564e30. The exact catalog and ledger f2eea6e3 passed bounded technical review. Production remains pinned to e4564e30.",
+          "next": "Request separate production activation approval for 1822836c and ledger f2eea6e3, with e4564e30 as the pinned rollback target."
         }
       ]
     },

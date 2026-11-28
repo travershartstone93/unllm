@@ -16,8 +16,15 @@ test -f "$request" && test -x "$suite"
 mkdir -- "$2"
 run=$(realpath "$2")
 root=${CORPUS_ROOT:-/run/media/whisper/UNLLM_CORPUS/unllm}
-if [[ ! -v BRICK_COMPONENT_CATALOG && -f $root/boilerplate/active/providers/contracts.json ]]; then
-    export BRICK_COMPONENT_CATALOG="$root/boilerplate/active"
+if [[ ! -v BRICK_COMPONENT_CATALOG && -e $root/boilerplate/active ]]; then
+    selected_catalog=$(realpath -e -- "$root/boilerplate/active")
+    if [[ -f $selected_catalog/providers/contracts.json ]]; then
+        export BRICK_COMPONENT_CATALOG="$selected_catalog"
+    elif [[ -f $selected_catalog/manifest.json ]]; then
+        "$here/../../../build/native/brick-provider-plan" capture-catalog "$selected_catalog" > "$run/catalog-snapshot.json"
+        BRICK_COMPONENT_CATALOG=$(jq -er .bundle "$run/catalog-snapshot.json")
+        export BRICK_COMPONENT_CATALOG
+    fi
 elif [[ ${BRICK_COMPONENT_CATALOG:-} == off ]]; then
     unset BRICK_COMPONENT_CATALOG
 fi

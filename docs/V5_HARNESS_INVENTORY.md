@@ -1020,3 +1020,21 @@ A clean miner checkout at `e3ea3b9` ran `.build/v5-miner pilot`. All 18 jobs com
 The shared gate checks exact binding, implementation and source identity, joins direct and ordinary receipts to their programs and checkpoints, checks controls, derives observation fingerprints and seals the stage. The approved XXH32 profile retains its signed runtime and extraction checks, direct client, seed and NUL mutants and checksum oracle. The byte-reversal profile retains its byte-sequence client, identity mutant and extra JSON sequence oracle. A private copy of the fresh queue removed only `line_xxh32.shared_direct` from committed materials, refreshed the materials tree and ledger receipt, and ran ordinary `resume`. Integration failed on that exact missing field and staging recorded zero attempts.
 
 Review `1822836c` with ledger `f2eea6e3` as the separate isolated catalog. Its audited inventory includes 105 active bindings, nine legacy locations and 32 exact admitted contracts. Earlier live category and strict rebuild evidence applies. B63, H010, checksum and atomic private rollback apply to that exact pin. Existing interruption receipts and the new stale-rule, stale-vocabulary and duplicate-provider refusals support integrity review. Both currently approved API profiles passed the ordinary shared gate. Broader API profiles and unverified historical loader formats remain outside this evidence. The candidate is ready for bounded H1b review. Production activation requires separate approval for the reviewed pin. [Independent receipts and clause review](evidence/v5-harness/t8-h1b-two-api-exit-review.json)
+
+### H1b ordinary default pointer rehearsal
+
+The bounded technical review accepted catalog `1822836c` with ledger `f2eea6e3`, using the separate two-API pilot as mining integration evidence. The ordinary runner first failed with `BRICK_COMPONENT_CATALOG` unset. The pointer selected the reviewed package, and the runner looked for `providers/contracts.json` at its top level. H010 reached the disabled editor without a catalog planning configuration.
+
+The ordinary runner now resolves the default pointer to a path once. Legacy bundles use that path directly. For reviewed packages, `brick-provider-plan capture-catalog` checks the manifest and executable bundle join and records both paths and digests in `catalog-snapshot.json`. The ordinary planner and compiler consume the captured bundle path. The checksum lookup consumes the captured package path and manifest digest. Explicit legacy bundle overrides and the disabled selector retain their established behavior.
+
+The private trial uses a writer lock, stage verification, an atomic pointer rename and the pinned predecessor. It pauses the ordinary offline interpretation after default capture, rolls the private pointer back to `e4564e30`, checks the captured checksum lookup and then lets H010 finish. All five checksum and all five H010 cases passed. A fresh default H010 run used the restored predecessor, and an explicit legacy override passed while the package was selected. Mixed projections, a detached package and a stale bundle checksum were refused. The original override-based snapshot receipt reproduced byte for byte.
+
+```sh
+cmake --build build --target v5-catalog-publication-trial
+evidence="$CORPUS_MOUNT/unllm/experiments/v5-h1b-default-pointer-evidence-OXq7XxOI"
+build/native/v5-catalog-publication-trial "$CORPUS_MOUNT" "$evidence/publication.json" \
+  "$BGE_DIR" "$NEW_RUN_DIRECTORY" \
+  experiments/boilerplate/stress/v5/catalog_snapshot_fixture.json --default-pointer
+```
+
+Use a new run directory directly under the mounted corpus's `unllm/experiments` directory. The trial writes its pointer only inside that run. Production activation requires separate approval for the accepted catalog and ledger, with `e4564e30` as the rollback target. [Pinned procedure and receipts](evidence/v5-harness/t8-h1b-default-pointer.json)

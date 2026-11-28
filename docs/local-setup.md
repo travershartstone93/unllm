@@ -7,7 +7,7 @@ The repository contains the runner, planner, picker source and test protocols. T
 | Location on the research machine | Used for |
 |---|---|
 | `/run/media/whisper/UNLLM_CORPUS/unllm` | USB corpus root. The runner reads the active bundle and experiment archives from here. |
-| `$CORPUS_ROOT/boilerplate/active` | Component cards, trained selection weights, provider contracts and reusable headers. |
+| `$CORPUS_ROOT/boilerplate/active` | Catalog selector for a legacy executable bundle or a reviewed package containing its executable bundle. |
 | `$CORPUS_ROOT/experiments/boilerplate-B16` | Converter catalog, reviews, UDPipe annotator and terms, fixture files and independent evaluator. |
 | `$CORPUS_ROOT/experiments/boilerplate-B19` | Base C++ bricks, library definitions, emitter and Clang fix-it executable. |
 | `$CORPUS_ROOT/experiments/boilerplate-B27/replay-tools/brick-picker` | Native picker binary. It can also be built from the [picker source](../experiments/boilerplate/picker/README.md). |
@@ -36,7 +36,8 @@ Check the required assets and build the native targets before making a hosted ca
   test -x "$PICKER"
   test -r "$UDPIPE_MODEL"
   test -r "$BGE_DIR/model.onnx"
-  test -r "$CORPUS_ROOT/boilerplate/active/providers/contracts.json"
+  test -r "$CORPUS_ROOT/boilerplate/active/providers/contracts.json" ||
+    test -r "$CORPUS_ROOT/boilerplate/active/bundle/providers/contracts.json"
   test -x "$CORPUS_ROOT/experiments/boilerplate-B16/replay-tools/brick-requirements"
   test -x "$PWD/build/native/brick-converter-check"
   test -x "$CORPUS_ROOT/experiments/boilerplate-B19/emit"
@@ -91,7 +92,7 @@ experiments/boilerplate/integrated/run.sh "$work/request.txt" "$work/run" "$PWD/
 cat "$work/run/result.json"
 if [ -x "$work/run/project/converter" ]; then
   mkdir "$work/held"
-  BRICK_COMPONENT_CATALOG="$CORPUS_ROOT/boilerplate/active" \
+  BRICK_COMPONENT_CATALOG="$(jq -er .catalog "$work/run/planning-config.json")" \
     "$PWD/build/native/brick-report-check" "$work/run/project/converter" "$work/held" held
 fi
 ```
