@@ -8,6 +8,18 @@
 #include <set>
 
 namespace v5 {
+struct ReaderApprovalRegistry {
+  Json document;
+  std::string pin;
+};
+
+struct StrictReaderEvidence {
+  Json proof;
+  Json named;
+  std::map<std::string, std::string> evidence;
+  std::map<std::string, Json> trials;
+};
+
 inline Json input_connector(const Json &rows, const Json &task) {
   Json connector;
   for (const auto &row : rows.items()) {
@@ -41,8 +53,9 @@ inline Json exact_reader_contract(const Json &contracts, const Json &connector) 
 
 // Evidence is read from the pinned, reviewed row. The goal carries only the
 // requested domain and its obligations.
-inline Json verify_strict_int64_reader(const fs::path &package,
-                                       const Json &manifest, const Json &task) {
+inline StrictReaderEvidence verify_strict_int64_reader(
+    const fs::path &package, const Json &manifest, const Json &task,
+    const ReaderApprovalRegistry *external = nullptr) {
   const auto files = manifest["files"];
   const auto member = [&](const std::string &name) {
     return pinned_json(package / name, required_text(files, name));
@@ -55,14 +68,29 @@ inline Json verify_strict_int64_reader(const fs::path &package,
   check(contract["claims"]["effects"]["status"].text() == "observed",
         "Reader lacks reviewed refusal claims");
   const auto selection = member("evidence/reviewed-local-selection.json");
-  const auto approval = member("evidence/reviewed-local-approval.json")["members"][capability];
+  const auto batch = member("evidence/reviewed-local-approval.json");
+  const auto view = manifest["interfaces"]["reviewed_local_batch"];
+  if (external) {
+    const auto registry = external->document;
+    const auto reviewed = registry["batches"][required_text(selection, "batch")];
+    check(view["approval_registry_sha256"].text() == external->pin &&
+              view["selection_sha256"].text() == files["evidence/reviewed-local-selection.json"].text() &&
+              registry["schema"].text() == "unllm.reviewed-local-batches/1" &&
+              selection["schema"].text() == "unllm.reviewed-local-selection/1" &&
+              reviewed.is_object() &&
+              reviewed["parent_sha256"].text() == view["parent_sha256"].text() &&
+              reviewed["qualification_sha256"].text() == view["qualification_sha256"].text() &&
+              canonical(reviewed) == canonical(batch),
+          "Reader approval differs from the pinned batch");
+  }
+  const auto approval = batch["members"][capability];
   const auto contract_pin = required_text(approval, "contract_sha256");
-  check(manifest["interfaces"]["reviewed_local_batch"]["version"].text() ==
-              "unllm.reviewed-local-batch/1" &&
+  check(view["version"].text() == "unllm.reviewed-local-batch/1" &&
             selection["members"][capability].text() == contract_pin &&
-            record_hash(contract) == contract_pin &&
-            approval["connectors"][connector_id].text() == digest(connector),
+            record_hash(contract) == contract_pin,
         "Reader domain is outside the reviewed connector selection");
+  check(approval["connectors"][connector_id].text() == digest(connector),
+        "Unapproved reader connector identity");
   Json named;
   for (const auto &row : rows.items())
     if (row["id"].text() == capability) {
@@ -72,9 +100,10 @@ inline Json verify_strict_int64_reader(const fs::path &package,
   check(named["effect"].text() == capability &&
             digest(named) == approval["binding_sha256"].text(),
         "Strict named reader differs from its reviewed binding");
-  named.set("id", connector["id"]);
-  named.erase("effect");
-  check(canonical(named) == canonical(connector), "Strict connector differs from its named reader");
+  auto alias = named.clone();
+  alias.set("id", connector["id"]);
+  alias.erase("effect");
+  check(canonical(alias) == canonical(connector), "Strict connector differs from its named reader");
   const auto header = required_text(connector, "header");
   const auto implementation = required_text(contract["source"], "implementation_sha256");
   check(fs::path(header).filename() == header &&
@@ -169,6 +198,6 @@ inline Json verify_strict_int64_reader(const fs::path &package,
   proof.set("evidence", pins);
   proof.set("direct_cases", Json::number(direct.size()));
   proof.set("ordinary_cases", Json::number(ordinary.size()));
-  return proof;
+  return {proof, named, std::move(evidence), std::move(trials)};
 }
 } // namespace v5

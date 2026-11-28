@@ -1,7 +1,7 @@
 // H1 consumer of reviewed per-port claims. Selection never receives an expected
 // provider.
 #include "capability_gap.h"
-#include "file_input_evidence.h"
+#include "input_record_claims.h"
 #include "package_record.h"
 #include "pinned_database.h"
 #include "transfer_support.h"
@@ -60,7 +60,8 @@ void verify_fact(const Json &fact, const Json &vocabulary,
   for (const auto &ref : refs.items())
     evidence.check_reference(ref.text());
 }
-Json resolve(const fs::path &pkg, const std::string &pin, const Json &task) {
+Json resolve(const fs::path &pkg, const std::string &pin, const Json &task,
+             const InputClaimReview *claim_review) {
   validate_semantic_envelope(task);
   const auto in = task["input"], out = task["output"];
   auto decision = Json::object(), eligible = Json::array(),
@@ -79,6 +80,8 @@ Json resolve(const fs::path &pkg, const std::string &pin, const Json &task) {
   check(manifest["schema"].text() == "unllm.staged-acquisition/1" &&
             manifest["contract_version"].text() == "unllm.brick-contract/1",
         "Unsupported package");
+  check(claim_review || manifest["status"].text() != input_claim_trial_status,
+        "Disposable input claim package requires resolve-only review");
   if (!semantic_ports_resolved(task))
     return finish("clarify");
   auto view = manifest["interfaces"]["semantic_ports"];
@@ -242,12 +245,19 @@ Json resolve(const fs::path &pkg, const std::string &pin, const Json &task) {
     }
     if (in.contains("domain")) {
       try {
-        decision.set("input_domain_evidence", verify_strict_int64_reader(pkg, manifest, task));
+        const auto reader = verify_strict_int64_reader(
+            pkg, manifest, task, claim_review ? &claim_review->registry : nullptr);
+        decision.set("input_domain_evidence", reader.proof);
+        if (claim_review)
+          decision.set("input_record_claim_evidence",
+                       reviewed_input_record_claim(pkg, manifest, task, reader, *claim_review));
       } catch (const std::exception &error) {
         decision.set("input_domain_diagnostic", Json::string(error.what()));
         return finish("missing_evidence");
       }
     }
+    if (claim_review && !in.contains("domain"))
+      return finish("missing_evidence");
     return finish("selected");
   }
   if (eligible.size() > 1)
@@ -258,19 +268,22 @@ Json resolve(const fs::path &pkg, const std::string &pin, const Json &task) {
 }
 } // namespace
 int main(int argc, char **argv) try {
-  check(argc == 5 || argc == 6, "Usage: v5-semantic-build resolve PACKAGE PIN "
-                                "TASK | build PACKAGE PIN TASK NEW_DIRECTORY");
+  check(argc >= 2, "Expected a semantic builder command");
   std::string mode = argv[1];
-  check((mode == "resolve" && argc == 5) || (mode == "build" && argc == 6),
-        "Invalid command or argument count");
+  const bool review = mode == "review-input-claims";
+  check((mode == "resolve" && argc == 5) || (mode == "build" && argc == 6) ||
+            (review && argc == 7),
+        "Usage: v5-semantic-build resolve PACKAGE PIN TASK | build PACKAGE PIN TASK NEW_DIRECTORY | "
+        "review-input-claims PACKAGE PIN TASK AUTHORITY PIN");
   const auto pkg = fs::canonical(argv[2]);
   const auto task = Json::parse(read_file(argv[4], 64 * 1024));
   const auto identity = admitted_identity(task);
   const auto normalized = identity.null() ? task : replay_admission(identity);
   // Validate the original envelope before any normalization can remove fields.
-  auto answer = resolve(pkg, argv[3], task);
+  const auto authority = review ? input_claim_review(argv[5], argv[6]) : InputClaimReview{};
+  auto answer = resolve(pkg, argv[3], task, review ? &authority : nullptr);
   answer.set("task_sha256", Json::string(digest(normalized)));
-  if (mode == "resolve") {
+  if (mode == "resolve" || review) {
     std::cout << canonical(answer) << '\n';
     return 0;
   }
