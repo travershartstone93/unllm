@@ -1051,6 +1051,14 @@
       "sha256": "b39410457b24dbdf074a2bcb50240e882f10f350b13ffbd68cd16f4f8b939b73"
     },
     {
+      "id": "h5b-expert-import-ace-cache",
+      "kind": "development",
+      "path": "docs/evidence/v5-h5b/expert-import-ace-cache.json",
+      "store": "repo",
+      "check": "Two matched Qt import orders and fresh review, exact exports, ACE launches and cold and cached visible update timing",
+      "sha256": "18070fdb1967d3fb270ad1ec3be14b1ef35c9277658ce8cd2b73780fa1a99b47"
+    },
+    {
       "id": "planning",
       "kind": "development",
       "path": "docs/evidence/v5-h2/fixed-sequences.json",
@@ -1888,10 +1896,11 @@
             "h5b-expert-import-source-audit",
             "h5b-expert-import-direction",
             "h5b-expert-import-paraphrases",
-            "h5b-expert-import-ace-roles"
+            "h5b-expert-import-ace-roles",
+            "h5b-expert-import-ace-cache"
           ],
           "assessment": "Isolated Expert and Guided delivered the public integer-array count task. The single-session Guided widget passed all 13 cases twice and blocked export on unresolved and reopened source clauses. The browser matched both additive stages. Guided and Expert LF exports later delivered ten of ten cases each in an opt-in CLI trial that verifies the exact reader and both claims. Two reader-evidence controls stopped before build and the default entry still refused trial status. Native LF intake reached its enumeration limit in the earlier frozen comparison. S5 edits and reopened drafts matched fresh exports after reconfirmation. The isolated incremental question check matched full recomputation on LF, JSON and a conditional edit, reusing 1,428 of 1,740 applicability checks. At 15, 24 and 32 registry rows, the fixed LF case kept parity and both modes stayed below the provisional 200 ms update target. A 33-row control reached the existing registry limit. S4 explicit searches found both expected categories. The pinned catalog provides their qualified memberships, and the legacy reviewed link reader rejected the category field and both file-question probes. The matched S3 runner confirmed LF 10/10 and JSON 13/13 in both Guided and Expert. Quick and targeted confirmation stopped before catalog-dependent construction on both tasks. The JSON Expert draft was approved without the explicit strict input-domain field, although the selected reader passed the behavior checks.",
-          "next": "On the same ten development imports, the isolated ACE fallback detects three of eight crossed citations, up from one, and stops three of four crossed drafts. Both mixed imports and the uncued control remain reviewable. Cold native review median rises from 52 ms to 1.13 s. Review whether to compute and pin role evidence before approval under a measured latency budget before fresh evaluation or promotion."
+          "next": "The isolated ACE cache now reviews misses after eviction. Both Qt import orders match fresh field blockers, approval and exports on the ten development imports. Cached-edit p95 was 7.845 ms with zero ACE calls and cold first-import p95 was 4.480 s. Review cancellable precomputation under a measured cold-latency budget before persistent storage, fresh evaluation or promotion."
         },
         {
           "id": "H5b.user-feedback",

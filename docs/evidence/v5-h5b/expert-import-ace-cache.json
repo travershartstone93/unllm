@@ -1,0 +1,114 @@
+{
+  "schema": "unllm.h5b-expert-import-ace-cache/1",
+  "parent_revision": "87ce5a4969f89f0606233dd7d306972dcbde0c8a",
+  "candidate_revision": "1cab2e1a6f14ba4068b0dd6bb3efa51bb265c089",
+  "frozen_development_imports_sha256": "b8d9fddf8e87047a737f21fd015cc3bfcd4dc6bc1a10ae45200c50c73eb8042a",
+  "artifact_manifest_relative_to_corpus": "experiments/v5-h5b-ace-session-cache-YuPnXR4S/SHA256SUMS",
+  "artifact_manifest_sha256": "5ea046929c7aed84cbb0328d3be81f6e16d2756c62296aaa4210c8c42cdc7aa5",
+  "replay_relative_to_corpus": "experiments/v5-h5b-ace-session-cache-YuPnXR4S/REPLAY.md",
+  "replay_sha256": "1a26cd88073f2577ea1f177e18afc99f97a66c2e09ca0b75f8e122eef5182e03",
+  "scorecard_sha256": "4e12c1f5a285117c60d6ae5fe35d0ce4ac13736ef285b57dccd57b5b132158ab",
+  "timing_sha256": "b75ed6d6d251da8780a5e34182a235e573021c39ed74de44a291406e72a7e3cf",
+  "identical_nontiming_replays": 2,
+  "paired_session_orders_per_arm": 2,
+  "drafts_per_order": 10,
+  "candidate_matches_fresh_on_every_visit": true,
+  "target": {
+    "case": "02",
+    "distinct_filler_quotes": 8,
+    "parent_exported_when_opened_after_fill": true,
+    "candidate_exported_when_opened_after_fill": false,
+    "parent_ace_calls_when_opened_after_fill": 0,
+    "candidate_ace_calls_when_opened_after_fill": 2
+  },
+  "parser_calls_by_order": {
+    "candidate": {
+      "early": 12,
+      "late": 10
+    },
+    "parent": {
+      "early": 7,
+      "late": 6
+    }
+  },
+  "comparison": {
+    "early": {
+      "candidate": {
+        "conflicting_fields": 8,
+        "conflicts_blocked": 3,
+        "conflicting_drafts_stopped": 3,
+        "wrong_source_link_exports": 2,
+        "valid_fields_blocked": 0,
+        "mixed_drafts_fully_reviewable": 2
+      },
+      "parent": {
+        "conflicting_fields": 8,
+        "conflicts_blocked": 3,
+        "conflicting_drafts_stopped": 3,
+        "wrong_source_link_exports": 2,
+        "valid_fields_blocked": 0,
+        "mixed_drafts_fully_reviewable": 2
+      }
+    },
+    "late": {
+      "candidate": {
+        "conflicting_fields": 8,
+        "conflicts_blocked": 3,
+        "conflicting_drafts_stopped": 3,
+        "wrong_source_link_exports": 2,
+        "valid_fields_blocked": 0,
+        "mixed_drafts_fully_reviewable": 2
+      },
+      "parent": {
+        "conflicting_fields": 8,
+        "conflicts_blocked": 2,
+        "conflicting_drafts_stopped": 2,
+        "wrong_source_link_exports": 4,
+        "valid_fields_blocked": 0,
+        "mixed_drafts_fully_reviewable": 2
+      }
+    }
+  },
+  "timing": {
+    "cached_edit": {
+      "candidate": {
+        "max_us": 7961,
+        "p50_us": 6000,
+        "p95_us": 7845,
+        "parser_calls": 0,
+        "samples": 24
+      },
+      "parent": {
+        "max_us": 8019,
+        "p50_us": 6128,
+        "p95_us": 8009,
+        "parser_calls": 0,
+        "samples": 24
+      }
+    },
+    "cached_edit_provisional_target_us": 200000,
+    "candidate_cached_edit_p95_within_target": true,
+    "candidate_warm_reopen": {
+      "max_us": 5759,
+      "p50_us": 2913,
+      "p95_us": 4785,
+      "parser_calls": 0,
+      "samples": 42
+    },
+    "cold_first_import": {
+      "max_us": 5213541,
+      "p50_us": 861451,
+      "p95_us": 4479523,
+      "parser_calls": 30,
+      "samples": 20
+    },
+    "schema": "unllm.h5b-ace-session-cache-timing/1",
+    "timing_source": "Qt elapsed timer around open or Submit through event processing, with exec-only strace"
+  },
+  "protected_suites_passed": 8,
+  "protected_results_sha256": "505ad458250d430f6218ba5fe45bb1bd984347f215e77db35ba473dc1fdd9033",
+  "scripted_choices": true,
+  "app_builds": 0,
+  "production_changed": false,
+  "proposed_next": "Review cancellable precomputation of role evidence under a measured cold-latency budget before any persistent storage, fresh evaluation or promotion."
+}
