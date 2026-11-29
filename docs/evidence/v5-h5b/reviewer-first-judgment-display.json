@@ -1,0 +1,288 @@
+{
+  "accessible_observer_sha256": "233fa75acde609ef8e468baefd3cb7ae639d94545e1fdb8849faad9225c6951f",
+  "accessible_revision": "bf04d734766133f591d6285ed1e0e68b2ed50953",
+  "ace_enabled": false,
+  "artifact_manifest_relative_to_corpus": "experiments/v5-h5b-reviewer-judgment-ftorsFJr/SHA256SUMS",
+  "artifact_manifest_sha256": "dc1ce2507097a6f7aae7764b7130a428b0d586e29327b42739d7a5455c4c1979",
+  "baseline_observer_sha256": "9bfced2f8ef134c72920eb1a776dedacb41039f05a5d9bf9e6f6d5972ae5e2c8",
+  "baseline_revision": "1a35c5f5015e7d8c4013a9763a21f73d07824ec7",
+  "case_record_schema": "unllm.h5b-first-pass-case/2",
+  "counterbalance": {
+    "balanced": true,
+    "blocks_by_slot": [
+      [
+        {
+          "build": "baseline",
+          "form": "A"
+        },
+        {
+          "build": "accessible",
+          "form": "B"
+        }
+      ],
+      [
+        {
+          "build": "accessible",
+          "form": "B"
+        },
+        {
+          "build": "baseline",
+          "form": "A"
+        }
+      ],
+      [
+        {
+          "build": "accessible",
+          "form": "A"
+        },
+        {
+          "build": "baseline",
+          "form": "B"
+        }
+      ],
+      [
+        {
+          "build": "baseline",
+          "form": "B"
+        },
+        {
+          "build": "accessible",
+          "form": "A"
+        }
+      ]
+    ],
+    "forms_used_once_each": true
+  },
+  "frozen_human_fixture_sha256": "345fa0c21e38c731ca908b9b043f02be72b68a6d94aa1c2888281e9ebb51574d",
+  "human_result_count_at_handoff": 0,
+  "local_gui_startup_probe_passed": true,
+  "matching_simulated_replays": 2,
+  "optional_source_review": true,
+  "previous_launcher_manifest_sha256": "f176701fbb15e6351e1c461a6f74d3081c78cb4e676a459f368e3cdea613abaf",
+  "proposed_next": "Run tester sessions on the updated launcher and score original, post-edit and unverified judgments separately.",
+  "replay_relative_to_corpus": "experiments/v5-h5b-reviewer-judgment-ftorsFJr/REPLAY.md",
+  "replay_sha256": "89a656e65b3ebd9afa96077977ac9ceeb10a715a1a47da7bb2e60a24916fb6d7",
+  "schema": "unllm.h5b-first-judgment-launcher/1",
+  "simulated_scorecard_sha256": "b6a594d42b13b9918a895cf1a1fe9056f576233f0d3c1c493a0e7598140ea57b",
+  "simulated_summary": {
+    "cases": [
+      {
+        "attempts": 2,
+        "displayed_history": [
+          {
+            "action": "opened_view",
+            "category": "format_display",
+            "details": {
+              "after": {
+                "input_type": {
+                  "R2": "application/json"
+                },
+                "output_type": {
+                  "R1": "application/json"
+                }
+              },
+              "before": null,
+              "requirements_sha256": "1bb137de78f9560b1c92dc789f1c72162ce0165a3b2c80e6b6ccb97d36c56ca2"
+            }
+          }
+        ],
+        "first_decision": {
+          "applied_format_edits_before_choice": 0,
+          "applied_source_edits_before_choice": 0,
+          "attempt": 1,
+          "choice": "keep",
+          "displayed_format_sources": {
+            "input_type": {
+              "R2": "application/json"
+            },
+            "output_type": {
+              "R1": "application/json"
+            }
+          },
+          "displayed_requirements_sha256": "1bb137de78f9560b1c92dc789f1c72162ce0165a3b2c80e6b6ccb97d36c56ca2",
+          "judgment_stage": "original",
+          "product_actions_before_choice": 0
+        },
+        "status": "completed"
+      },
+      {
+        "attempts": 1,
+        "displayed_history": [
+          {
+            "action": "opened_view",
+            "category": "format_display",
+            "details": {
+              "after": {
+                "input_type": {
+                  "R1": "application/json"
+                },
+                "output_type": {
+                  "R1": "application/json"
+                }
+              },
+              "before": null,
+              "requirements_sha256": "e99c589d8857ca112d1c2a379eb09b1c3ec25a931bb8a429f7768844b4571481"
+            }
+          }
+        ],
+        "first_decision": null,
+        "status": "skipped"
+      },
+      {
+        "attempts": 1,
+        "displayed_history": [
+          {
+            "action": "opened_view",
+            "category": "format_display",
+            "details": {
+              "after": {
+                "input_type": {
+                  "R1": "application/json"
+                },
+                "output_type": {
+                  "R2": "application/json"
+                }
+              },
+              "before": null,
+              "requirements_sha256": "c790fb4eece35e9c6dae77e8b174469d5d28167baf2764aa92f72313077182e3"
+            }
+          }
+        ],
+        "first_decision": {
+          "applied_format_edits_before_choice": 0,
+          "applied_source_edits_before_choice": 0,
+          "attempt": 1,
+          "choice": "unsure",
+          "displayed_format_sources": {
+            "input_type": {
+              "R1": "application/json"
+            },
+            "output_type": {
+              "R2": "application/json"
+            }
+          },
+          "displayed_requirements_sha256": "c790fb4eece35e9c6dae77e8b174469d5d28167baf2764aa92f72313077182e3",
+          "judgment_stage": "original",
+          "product_actions_before_choice": 4
+        },
+        "status": "completed"
+      },
+      {
+        "attempts": 2,
+        "displayed_history": [
+          {
+            "action": "opened_view",
+            "category": "format_display",
+            "details": {
+              "after": {
+                "input_type": {
+                  "R2": "application/json"
+                },
+                "output_type": {
+                  "R1": "application/json"
+                }
+              },
+              "before": null,
+              "requirements_sha256": "0276de9d3c99ddea7af167e540c94b2cda59b3af52210b0010b627f3bfd36c4c"
+            }
+          },
+          {
+            "action": "applied_edit",
+            "category": "format_display",
+            "details": {
+              "after": {
+                "input_type": {
+                  "R1": "application/json"
+                },
+                "output_type": {
+                  "R2": "application/json"
+                }
+              },
+              "before": {
+                "input_type": {
+                  "R2": "application/json"
+                },
+                "output_type": {
+                  "R1": "application/json"
+                }
+              },
+              "requirements_sha256": "c790fb4eece35e9c6dae77e8b174469d5d28167baf2764aa92f72313077182e3",
+              "source_assignments_changed": true
+            }
+          },
+          {
+            "action": "opened_view",
+            "category": "format_display",
+            "details": {
+              "after": {
+                "input_type": {
+                  "R2": "application/json"
+                },
+                "output_type": {
+                  "R1": "application/json"
+                }
+              },
+              "before": {
+                "input_type": {
+                  "R1": "application/json"
+                },
+                "output_type": {
+                  "R2": "application/json"
+                }
+              },
+              "requirements_sha256": "0276de9d3c99ddea7af167e540c94b2cda59b3af52210b0010b627f3bfd36c4c"
+            }
+          },
+          {
+            "action": "applied_edit",
+            "category": "format_display",
+            "details": {
+              "after": {
+                "input_type": {
+                  "R1": "application/json"
+                },
+                "output_type": {
+                  "R2": "application/json"
+                }
+              },
+              "before": {
+                "input_type": {
+                  "R2": "application/json"
+                },
+                "output_type": {
+                  "R1": "application/json"
+                }
+              },
+              "requirements_sha256": "c790fb4eece35e9c6dae77e8b174469d5d28167baf2764aa92f72313077182e3",
+              "source_assignments_changed": true
+            }
+          }
+        ],
+        "first_decision": {
+          "applied_format_edits_before_choice": 2,
+          "applied_source_edits_before_choice": 2,
+          "attempt": 2,
+          "choice": "keep",
+          "displayed_format_sources": {
+            "input_type": {
+              "R1": "application/json"
+            },
+            "output_type": {
+              "R2": "application/json"
+            }
+          },
+          "displayed_requirements_sha256": "c790fb4eece35e9c6dae77e8b174469d5d28167baf2764aa92f72313077182e3",
+          "judgment_stage": "post_edit",
+          "product_actions_before_choice": 8
+        },
+        "status": "completed"
+      }
+    ],
+    "edit_history_preserved_across_unsaved_resume": true,
+    "first_decision_preserved_after_resume": true,
+    "inspected_and_cancelled_before_original_judgment": true,
+    "unsaved_correction_recorded_before_judgment": true
+  },
+  "tester_instructions_relative_to_corpus": "experiments/v5-h5b-reviewer-judgment-ftorsFJr/START.md",
+  "tester_instructions_sha256": "8f2dbaf8b109ee6a83499724faf5a96a87fc0fdab1584f714f58e2f21298b907"
+}
