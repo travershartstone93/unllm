@@ -1,0 +1,116 @@
+{
+  "schema": "unllm.h5b-quick-routing-evidence/1",
+  "product_revision": "30e9681695fd47a52e61ffbff1df9effd5e4fcad",
+  "product_source_edits": 0,
+  "scope": "Same-window routing on a new independently authored public LF request and a previously supported native count control.",
+  "freeze_relative_to_corpus": "experiments/v5-s3-handoff-routing-BKd5PWTE",
+  "freeze_sha256sums_sha256": "aa35fa2abbdef223bec923046420e9fa30267280d682f32fa240394a1feae695",
+  "artifact_manifest_relative_to_corpus": "experiments/v5-h5b-quick-routing-t2CmTwBX/SHA256SUMS",
+  "artifact_manifest_sha256": "ffc7b382f77506dd431dbe552809d2935f26fb54f080bbc888476d68c97ce275",
+  "replay_relative_to_corpus": "experiments/v5-h5b-quick-routing-t2CmTwBX/REPLAY.md",
+  "replay_sha256": "9c2b629bed981113c4ba351b65987291f55b15cce3d5846acade3be42c5663f2",
+  "routing_verdict_sha256": "f4f0b0d59c3462f234d17d4de7fc5ead99b6dfcad3fa0bd2d21b7b95aea6984c",
+  "identical_routing_verdicts": 2,
+  "raw_scorecards": [
+    {
+      "sha256": "4098e79e0c78fefd8c88661ef8b54a6528bcc4ba33d8d3f92e7046fb05dea683",
+      "lf_quick_status": "resource_limit",
+      "lf_quick_diagnostic": "ACE could not complete program enumeration: timeout, ran out of time while unpacking"
+    },
+    {
+      "sha256": "9c911a1b97d9719cb63f1ae715799f9c3ccd9e7a7f290460e99e9d97dd1254c7",
+      "lf_quick_status": "unsupported",
+      "lf_quick_diagnostic": "The grammar could not analyze this request within its budget."
+    }
+  ],
+  "budgets": {
+    "cli_wall_ms": 30000,
+    "network": false,
+    "runtime_model_calls": 0,
+    "lf_and_standard_launch_file_cap_bytes": 1048576,
+    "positive_control_only_launch_file_cap_bytes": 8388608,
+    "positive_example_runtime_file_cap_bytes": 1048576,
+    "positive_example_runtime_wall_ms": 5000
+  },
+  "trials": [
+    {
+      "arm": "lf",
+      "guided": {
+        "answers": 10,
+        "approvals": 1,
+        "behavior_executed": 8,
+        "behavior_passed": 8,
+        "bindings": [
+          "read_lines",
+          "byte_lengths",
+          "write_numbers"
+        ],
+        "builds": 1,
+        "catalog_sha256": "0a7449074b90d2ed13c1a85966a636ddfa6be5eec448beaaa033615088c22e1f",
+        "clauses_open_at_entry": 3,
+        "confirmations": 3,
+        "intent_executed": 10,
+        "intent_passed": 10,
+        "program_sha256": "b595fe6e5071fcea175da9d440209d00e478736d394905d7c5e93b03ee72c375",
+        "proposals": 0,
+        "started": true,
+        "task_sha256": "bb06aa66648e9474cdbce34bf23fca57d01a18e96ceee321d5e0c411b0540df9",
+        "unresolved_clauses_at_approval": 0,
+        "voluntary_retest_offered": true
+      },
+      "quick": {
+        "catalog_read": false,
+        "continue_visible": true,
+        "decline_visible": true,
+        "launch_file_cap_bytes": 1048576,
+        "outcome": "incomplete",
+        "programs": 0
+      },
+      "request_reentries": 0,
+      "request_sha256": "07221915fe00d2c66d9440035f1567a1abb44cd128aa8016ff60c3e8c74c70f2"
+    },
+    {
+      "arm": "quick-standard",
+      "guided": {
+        "builds": 0,
+        "started": false
+      },
+      "quick": {
+        "continue_visible": false,
+        "decline_visible": false,
+        "launch_file_cap_bytes": 1048576,
+        "link_file_cap_diagnostic": true,
+        "status": "failed",
+        "validator_cases": 0,
+        "validator_stage": "compile"
+      },
+      "request_reentries": 0
+    },
+    {
+      "arm": "quick-link",
+      "guided": {
+        "builds": 0,
+        "started": false
+      },
+      "quick": {
+        "continue_visible": false,
+        "decline_visible": false,
+        "example_exit": 0,
+        "example_file_cap_bytes": 1048576,
+        "example_stdout": "3\n",
+        "launch_file_cap_bytes": 8388608,
+        "program_sha256": "9a0da81219ff774fdecf6ea30cfaf219adf7b7f4941f4526b017eeec40a645a7",
+        "sanitized_executable_bytes": 2215800,
+        "source_sha256": "4d5dc304efbc7a685910c16adc5c028a4849f3f808900bc1915961c581e3deef",
+        "status": "validated",
+        "validator_cases": 74
+      },
+      "request_reentries": 0
+    }
+  ],
+  "prior_decline_and_skip_controls": "docs/evidence/v5-h5b/quick-guided-handoff.json",
+  "first_remaining_gap": "The standard 1 MiB native launch cap prevents linking the sanitized Quick control. The 8 MiB control profile alone allows that link. The Qt flow hides the incomplete-request fallback after a compile failure.",
+  "next_track": "Review separate launch and behavior budgets for native Quick validation and define the appropriate UI for a build-stage failure.",
+  "production_changed": false,
+  "personal_acceptance": "open"
+}
