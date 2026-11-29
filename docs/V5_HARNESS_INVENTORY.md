@@ -1342,6 +1342,12 @@ The isolated browser uses the exact parent category projection of trial catalog 
 
 The same Guided window builds the exact approved goal through the existing file worker. Both runs match 10/10 intent fields and 10/10 behavior cases and retain the previous executable digest. Wrong catalog and authority pins refuse browsing. A wrong link pin withholds advice. The default browser and CLI refuse the trial, and all controls start zero builds. Eight protected suites passed. All choices are scripted development evidence. [Evidence and replay](evidence/v5-h5b/lf-discovery-delivery.json)
 
+### H5b Guided caption length contrast
+
+The frozen byte and Unicode code-point requests start in separate Guided sessions on `a000206` with trial catalog `0a744907`. Neither ranked list contains **text processing**. Ordinary search finds the card, and explicit selection offers `file.output.unit` for both requests.
+
+The byte goal records `record_byte_length` and `byte`. Its verified program passes all five public cases. The code-point unit menu offers No unit and Bytes. The scripted skip leaves the exact code-point clause open. Approval remains blocked, with zero builds and zero behavior cases executed on that arm. The already observed byte outputs differ from the code-point expectations on two witnesses. Two non-timing scorecards match. [Evidence and replay](evidence/v5-h5b/guided-length-contrast.json)
+
 ### H5b Expert clause approval
 
 The isolated shared draft reviewer identifies all six uncovered clauses in the unchanged coarse Expert import and blocks approval, export and build. The Qt reviewer retains the proposed file values, opens the clauses independently, and records one explicit strict-domain answer and six confirmations. The resulting export reaches 9/9 intent fields and 13/13 behavior cases on the same catalog and program digest as the parent.

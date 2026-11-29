@@ -899,6 +899,14 @@
       "sha256": "2597d7c4a723c9de2d1b213be8fdc6766b7371c9f8bffde9c682841618976359"
     },
     {
+      "id": "h5b-guided-length-contrast",
+      "kind": "development",
+      "path": "docs/evidence/v5-h5b/guided-length-contrast.json",
+      "store": "repo",
+      "check": "Fresh Guided byte and code-point requests with ranked discovery, explicit review, and externally scored delivery",
+      "sha256": "31647eb3d2561f264a8dbc2a9d30929537f8e0e894e529f0a21e356caeadf844"
+    },
+    {
       "id": "h5b-expert-clause-approval",
       "kind": "development",
       "path": "docs/evidence/v5-h5b/expert-clause-approval.json",
@@ -1960,6 +1968,7 @@
             "h5b-s4-indexed-ranking",
             "h5b-s3-intake-delivery",
             "h5b-lf-discovery-delivery",
+            "h5b-guided-length-contrast",
             "h5b-expert-clause-approval",
             "h5b-native-file-clarification",
             "h5b-reviewer-effort",

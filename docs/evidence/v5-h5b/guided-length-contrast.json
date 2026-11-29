@@ -1,0 +1,117 @@
+{
+  "advice_generation_sha256": "e36d8bf5ce6d2b68c75422bd1555db77f463e5be6264c4d69d07c16116223621",
+  "artifact_manifest_relative_to_corpus": "experiments/v5-h5b-guided-contrast-replay-aeRPLiHD/SHA256SUMS",
+  "artifact_manifest_sha256": "aa8ac8f17088bbcb219deebe2e103543202f0ca4d4b0deb685b3f736ea0a894d",
+  "byte_outputs_compared_to_code_point_expectations": {
+    "disagreements": [
+      "mixed",
+      "cr_before_lf"
+    ],
+    "reused_observations": 5
+  },
+  "catalog_sha256": "0a7449074b90d2ed13c1a85966a636ddfa6be5eec448beaaa033615088c22e1f",
+  "fixture_manifest_relative_to_corpus": "experiments/v5-h5b-guided-length-contrast-8r7rvxjp/SHA256SUMS",
+  "fixture_sha256": "e166728b4e855483ab9723dd7e890255fa8da5070025d5d56ccd4e2e4a5bbfac",
+  "identical_non_timing_replays": 2,
+  "initial_ranked_cards": [
+    "integer records",
+    "inventory",
+    "monitoring"
+  ],
+  "product_revision": "a000206eac938a4535e77733c102cc381b92201b",
+  "proposed_next": "Add reviewed code-point measurement role and unit choices, then verify the matching construction route on the same contrast.",
+  "replay_relative_to_corpus": "experiments/v5-h5b-guided-contrast-replay-aeRPLiHD/REPLAY.md",
+  "replay_sha256": "d7aded7f8bcfffde3feaebfd8f67c680daff2dc06497dd3f2c46d0a8f1ec2dbe",
+  "results": [
+    {
+      "advice": [
+        "file.output.unit"
+      ],
+      "answers": 10,
+      "approvals": 1,
+      "approved_goal_sha256": "27ce15d067c3c7c0f1b6f977662590bc4ed29f2be896cffaf35acab7a2423197",
+      "arm": "bytes",
+      "behavior": {
+        "executed": 5,
+        "expected": 5,
+        "passed": 5
+      },
+      "build_jobs": 1,
+      "first_blocker": null,
+      "initial_text_processing_rank": null,
+      "open_clauses": [],
+      "program_sha256": "b595fe6e5071fcea175da9d440209d00e478736d394905d7c5e93b03ee72c375",
+      "search_rank": 1,
+      "selected_category": "application/text_processing",
+      "skips": [],
+      "source_confirmations": 4
+    },
+    {
+      "advice": [
+        "file.output.unit"
+      ],
+      "answers": 8,
+      "approvals": 0,
+      "approved_goal_sha256": null,
+      "arm": "scalars",
+      "behavior": {
+        "executed": 0,
+        "expected": 5,
+        "passed": 0
+      },
+      "build_jobs": 0,
+      "first_blocker": {
+        "detail": "unresolved  ·  S4: Source text needs a reviewed native mapping\nunresolved  ·  field.file.output.unit: File field needs an explicit answer\nnative goal  ·  Input record_framing requires confirmed obligations",
+        "stage": "guided_approval"
+      },
+      "initial_text_processing_rank": null,
+      "open_clauses": [
+        {
+          "id": "S4",
+          "quote": "For each entry, give the number of Unicode code points in the caption.",
+          "status": "unresolved",
+          "text": "For each entry, give the number of Unicode code points in the caption.",
+          "words": [
+            46,
+            60
+          ]
+        }
+      ],
+      "program_sha256": null,
+      "search_rank": 1,
+      "selected_category": "application/text_processing",
+      "skips": [
+        {
+          "diagnostic": "Answer skipped. This field is still unresolved.",
+          "offered": [
+            {
+              "label": "No unit",
+              "value": "unitless"
+            },
+            {
+              "label": "Bytes",
+              "value": "byte"
+            }
+          ],
+          "prompt": "What unit should the result use?",
+          "question": "file.output.unit",
+          "source": "For each entry, give the number of Unicode code points in the caption.",
+          "status": "skipped",
+          "value": null
+        },
+        {
+          "active_question": "file.output.unit",
+          "question": "file.output.role",
+          "source": "For each entry, give the number of Unicode code points in the caption.",
+          "status": "field_unavailable",
+          "value": null
+        }
+      ],
+      "source_confirmations": 3
+    }
+  ],
+  "reviewed_bundle_sha256": "6c63f183e9886e6c840348bcb25096b0159bf742eb66387c979ba3f79ec3167b",
+  "schema": "unllm.h5b-guided-length-contrast-evidence/1",
+  "scorecard_sha256": "3ad3e7c8a763b6c15c0ca4894b126a544b3121aaa70c976d3745a542d27ff8fd",
+  "scripted_choices": true
+}
