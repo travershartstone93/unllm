@@ -1,5 +1,6 @@
 #include "file_intent_clarification.h"
 
+#include "file_format_proposals.h"
 #include "goal_citation_validation.h"
 #include "goal_guidance.h"
 
@@ -17,7 +18,7 @@ struct Turn {
 };
 
 Turn next_turn(const Json &registry, const Json &draft, const std::string &request_pin,
-               const std::string &registry_pin, std::size_t index) {
+               const std::string &registry_pin, std::size_t index, bool propose_formats) {
   const auto guidance = guide_draft(registry, draft);
   const auto review = guidance["review"];
   auto ticket = Json::object();
@@ -38,6 +39,7 @@ Turn next_turn(const Json &registry, const Json &draft, const std::string &reque
     ticket.set("cited_clauses", draft["goal"]["requirements"]);
     ticket.set("source_review", file_source_review_options(review));
     ticket.set("approve_available", Json::boolean(!review["blockers"].size()));
+    if (propose_formats) ticket.set("format_proposals", file_format_proposals(registry, draft));
     // The file profile needs an input type. Let the user choose its source
     // from the original request before asking the registered question.
     for (const auto &field : fields.items())
@@ -68,7 +70,7 @@ Json answer_question(const Json &registry, const Json &draft, const Json &ticket
 
 Json clarify_file_request(const std::filesystem::path &registry_path,
                           const std::filesystem::path &request_path,
-                          const std::filesystem::path &submissions_path) {
+                          const std::filesystem::path &submissions_path, bool propose_formats) {
   const auto request = read_file(request_path, goal_request_byte_limit);
   const auto registry_bytes = read_file(registry_path, question_registry_file_limit);
   const auto registry = Json::parse(registry_bytes);
@@ -83,13 +85,16 @@ Json clarify_file_request(const std::filesystem::path &registry_path,
   std::size_t index = 0;
   for (const auto &submission : submissions.items()) {
     require(decision.null(), "Clarification is already closed");
-    const auto turn = next_turn(registry, draft, request_pin, registry_pin, index++);
+    const auto turn = next_turn(registry, draft, request_pin, registry_pin, index++, propose_formats);
     const auto ticket = turn.ticket;
     require(required_text(submission, "ticket_sha256") == digest(ticket),
             "Submission belongs to a different clarification turn");
     const auto action = required_text(submission, "action");
     if (ticket["kind"].text() == "question") {
       draft = answer_question(registry, draft, ticket, submission, action);
+    } else if (action == "review_formats" && propose_formats) {
+      fields_only(submission, {"ticket_sha256", "action", "selections"});
+      draft = review_file_formats(registry, draft, submission["selections"]);
     } else if (action == "choose_field") {
       fields_only(submission, {"ticket_sha256", "action", "question_id", "source_id"});
       draft = link_file_question(registry, draft, required_text(submission, "question_id"),
@@ -118,7 +123,7 @@ Json clarify_file_request(const std::filesystem::path &registry_path,
   out.set("registry_sha256", Json::string(registry_pin));
   out.set("accepted_submissions", Json::number(index));
   if (decision.null()) {
-    const auto turn = next_turn(registry, draft, request_pin, registry_pin, index);
+    const auto turn = next_turn(registry, draft, request_pin, registry_pin, index, propose_formats);
     out.set("status", Json::string("clarify"));
     out.set("review", turn.review);
     out.set("ticket", turn.ticket);

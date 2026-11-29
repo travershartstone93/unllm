@@ -1,5 +1,6 @@
 #include "spec_builder.h"
 
+#include "file_format_proposals.h"
 #include "goal_citation_validation.h"
 #include "goal_guidance.h"
 #include "project_feedback.h"
@@ -216,6 +217,9 @@ SpecBuilder::SpecBuilder(const std::string &registry_bytes, bool incremental_gui
   reopen_sources_ = button("reopenFileSources", "Review file clauses separately");
   reopen_sources_->hide();
   question_layout->addWidget(reopen_sources_);
+  review_formats_ = button("reviewFileFormats", "Review suggested file formats…");
+  review_formats_->hide();
+  question_layout->addWidget(review_formats_);
   review_source_ = button("reviewSourceClause", "Review source clause…");
   question_layout->addWidget(review_source_);
   answers_ = new QStackedWidget;
@@ -310,6 +314,7 @@ SpecBuilder::SpecBuilder(const std::string &registry_bytes, bool incremental_gui
   connect(file_task_, &QPushButton::clicked, this, [this] { update_file_draft(true); });
   connect(file_link_, &QPushButton::clicked, this, [this] { update_file_draft(false); });
   connect(reopen_sources_, &QPushButton::clicked, this, &SpecBuilder::reopen_file_review);
+  connect(review_formats_, &QPushButton::clicked, this, &SpecBuilder::review_format_proposals);
   connect(review_source_, &QPushButton::clicked, this, &SpecBuilder::review_file_source);
   for (auto *choice : {file_question_, file_source_})
     connect(choice, &QComboBox::currentIndexChanged, this, [this] { update_actions(); });
@@ -388,6 +393,7 @@ void SpecBuilder::show_draft(const Json &draft, bool answer_update) {
   }
   decision_ = std::move(decision);
   source_review_ = file_source_review_options(review);
+  if (propose_formats_) format_proposals_ = file_format_proposals(registry_, draft);
   revision_id_.clear();
   request_->setPlainText(text(draft["request"]));
   requirements_->setPlainText(requirements_text(draft));
@@ -468,6 +474,62 @@ void SpecBuilder::update_file_draft(bool select_profile) {
 
 void SpecBuilder::reopen_file_review() try {
   show_draft(reopen_file_sources(decision_["review"]["draft"]));
+  message_->hide();
+} catch (const std::exception &error) {
+  message_->setText(QString::fromUtf8(error.what()));
+  message_->show();
+}
+
+void SpecBuilder::review_format_proposals() try {
+  const auto proposals = format_proposals_;
+  const auto current = decision_["review_sha256"].text();
+  QDialog dialog(this);
+  dialog.setObjectName("fileFormatDialog");
+  dialog.setWindowTitle("Suggested file formats");
+  auto *layout = new QVBoxLayout(&dialog);
+  std::vector<QComboBox *> values;
+  for (const auto &proposal : proposals.items()) {
+    auto *label = plain_label("formatEvidence", text(proposal["prompt"]) + "\n" +
+                             text(proposal["source_quote"]));
+    label->setWordWrap(true);
+    layout->addWidget(label);
+    auto *choice = new QComboBox;
+    choice->setObjectName("fileFormatSelection");
+    choice->setAccessibleName(text(proposal["prompt"]));
+    choice->setProperty("proposal", QString::fromStdString(canonical(proposal)));
+    choice->addItem("Leave this field open");
+    for (const auto &option : proposal["options"].items()) {
+      const auto value = text(option["value"]);
+      const auto suggested = value == text(proposal["value"]);
+      choice->addItem(text(option["label"]) + (suggested ? " (suggested)" : ""), value);
+    }
+    layout->addWidget(choice);
+    values.push_back(choice);
+  }
+  auto *use = button("useSuggestedFormats", "Select suggested formats");
+  layout->addWidget(use);
+  connect(use, &QPushButton::clicked, &dialog, [&] {
+    for (std::size_t i = 0; i < values.size(); ++i)
+      values[i]->setCurrentIndex(values[i]->findData(text(proposals.at(i)["value"])));
+  });
+  auto *actions = new QDialogButtonBox(QDialogButtonBox::Apply | QDialogButtonBox::Cancel);
+  auto *apply = actions->button(QDialogButtonBox::Apply);
+  apply->setObjectName("applySelectedFormats");
+  connect(apply, &QPushButton::clicked, &dialog, &QDialog::accept);
+  connect(actions, &QDialogButtonBox::rejected, &dialog, &QDialog::reject);
+  layout->addWidget(actions);
+  if (dialog.exec() != QDialog::Accepted) return;
+  if (decision_["review_sha256"].text() != current)
+    throw Unsupported("The draft changed while reviewing file formats");
+  auto selections = Json::array();
+  for (std::size_t i = 0; i < values.size(); ++i) {
+    auto selection = Json::object();
+    selection.set("question_id", proposals.at(i)["question_id"]);
+    const auto value = values[i]->currentData();
+    selection.set("value", value.isValid() ? Json::string(value.toString().toStdString()) : Json{});
+    selections.push(selection);
+  }
+  show_draft(review_file_formats(registry_, decision_["review"]["draft"], selections));
   message_->hide();
 } catch (const std::exception &error) {
   message_->setText(QString::fromUtf8(error.what()));
@@ -558,6 +620,7 @@ void SpecBuilder::show_question(const Json &guidance, const Json &current_value)
   skip_->setVisible(question.contains("source_obligation_id") && revision_id_.empty());
   file_choices_->setVisible(!has_question && file_question_->count() > 0);
   reopen_sources_->setVisible(!has_question && source_review_["can_reopen"].flag());
+  review_formats_->setVisible(!has_question && propose_formats_ && format_proposals_.size() > 0);
   review_source_->setVisible(!has_question && source_review_["sources"].size() &&
                              source_review_["facts"].size());
   cancel_->setVisible(!revision_id_.empty());

@@ -25,6 +25,7 @@ public:
   void open_draft(const QString &path);
   void open_request_text(const QString &path);
   void set_catalog_source(const CatalogSource &source);
+  void set_format_proposals(bool enabled) { propose_formats_ = enabled; }
   void set_review_project(const QString &directory);
   void set_delivery_source(const QString &profile, const QString &pin, const QString &workspace);
   void set_revision_source(const RevisionBuildSource &source);
@@ -37,6 +38,7 @@ private:
   void suggest_file_questions(const QStringList &ids);
   void update_file_draft(bool select_profile);
   void reopen_file_review();
+  void review_format_proposals();
   void review_file_source();
   void show_question(const Json &guidance, const Json &current_value = {});
   void update_actions();
@@ -56,6 +58,8 @@ private:
   Json guidance_;
   Json question_;
   Json source_review_;
+  Json format_proposals_;
+  bool propose_formats_ = false;
   std::string revision_id_;
   QStringList suggested_questions_;
   QString review_project_;
@@ -78,6 +82,7 @@ private:
   QComboBox *file_source_;
   QPushButton *file_link_;
   QPushButton *reopen_sources_;
+  QPushButton *review_formats_;
   QPushButton *review_source_;
   QStackedWidget *answers_;
   QComboBox *options_;

@@ -608,7 +608,8 @@ add_executable(v5-intent-clarification EXCLUDE_FROM_ALL
 target_include_directories(v5-intent-clarification PRIVATE "${UNLLM_ROOT}/src/symbolic")
 target_link_libraries(v5-intent-clarification PRIVATE unllm_native_core v5-goal-draft-support)
 add_library(v5-goal-draft-support STATIC
-  "${V5_DIR}/goal_draft_review.cpp" "${V5_DIR}/goal_guidance.cpp" "${V5_DIR}/goal_discovery.cpp")
+  "${V5_DIR}/goal_draft_review.cpp" "${V5_DIR}/goal_guidance.cpp" "${V5_DIR}/goal_discovery.cpp"
+  "${V5_DIR}/file_format_proposals.cpp")
 target_include_directories(v5-goal-draft-support PUBLIC "${V5_DIR}" PRIVATE "${UNLLM_ROOT}/src/symbolic"
   "${UNLLM_ROOT}/experiments/boilerplate/integrated")
 target_link_libraries(v5-goal-draft-support PUBLIC v5-goal-citation-support PRIVATE ${SQLITE_TARGET} Qt6::Core)

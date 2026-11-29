@@ -161,11 +161,12 @@ Json run(const fs::path &root, const fs::path &logic, const fs::path &work,
 } // namespace
 
 int main(int argc, char **argv) try {
-  if (argc > 1 && std::string_view(argv[1]) == "--file-request") {
+  const std::string_view mode = argc > 1 ? argv[1] : "";
+  if (mode == "--file-request" || mode == "--file-request-proposals") {
     if (argc != 4 && argc != 5)
-      throw Unsupported("usage: v5-intent-clarification --file-request QUESTIONS.json REQUEST.txt [SUBMISSIONS.json]");
+      throw Unsupported("usage: v5-intent-clarification --file-request[-proposals] QUESTIONS.json REQUEST.txt [SUBMISSIONS.json]");
     std::cout << canonical(experiment::clarify_file_request(
-        argv[2], argv[3], argc == 5 ? fs::path(argv[4]) : fs::path{})) << '\n';
+        argv[2], argv[3], argc == 5 ? fs::path(argv[4]) : fs::path{}, mode == "--file-request-proposals")) << '\n';
     return 0;
   }
   if (argc != 5 && argc != 6)

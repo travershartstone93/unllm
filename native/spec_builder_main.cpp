@@ -23,6 +23,7 @@ int main(int argc, char **argv) try {
   const QCommandLineOption category_questions_pin("category-question-links-pin", "Category questions SHA-256", "SHA256");
   const QCommandLineOption rank_request("rank-request-categories", "Suggest application categories from the request");
   const QCommandLineOption request_text("request-text", "Open request text for guided review", "FILE");
+  const QCommandLineOption format_proposals("propose-file-formats", "Offer cited file formats for review");
   const QCommandLineOption review_project("review-project", "Review a delivered project version", "DIRECTORY");
   const QCommandLineOption delivery_profile("delivery-profile", "Pinned verified file delivery profile", "FILE");
   const QCommandLineOption delivery_pin("delivery-pin", "Verified file delivery profile SHA-256", "SHA256");
@@ -33,7 +34,7 @@ int main(int argc, char **argv) try {
   const QCommandLineOption incremental_guidance("incremental-guidance",
                                                "Reuse applicable question checks after a Guided answer");
   parser.addOptions({catalog, pin, links, links_pin, category_questions, category_questions_pin, rank_request,
-                     request_text, review_project,
+                     request_text, format_proposals, review_project,
                      delivery_profile, delivery_pin, delivery_workspace,
                      revision_profile, revision_pin, revision_workspace, incremental_guidance});
   parser.addPositionalArgument("registry", "Typed question registry", "QUESTIONS.json");
@@ -59,6 +60,7 @@ int main(int argc, char **argv) try {
                               parser.value(links), parser.value(links_pin),
                               parser.value(category_questions), parser.value(category_questions_pin),
                               parser.isSet(rank_request)});
+  builder.set_format_proposals(parser.isSet(format_proposals));
   builder.set_review_project(parser.value(review_project));
   builder.set_delivery_source(parser.value(delivery_profile), parser.value(delivery_pin),
                               parser.value(delivery_workspace));
