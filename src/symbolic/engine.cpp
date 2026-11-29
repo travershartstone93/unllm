@@ -598,8 +598,7 @@ Json Engine::generate(Json request, Context &ctx, const std::string &question) {
     if (language != "cpp")
       throw Unsupported("Repository maintenance requires C++");
     return build_repository_task(spec, artifacts, deadline);
-  }
-  if (is_simulated_dashboard_goal(spec)) {
+  } else if (is_simulated_dashboard_goal(spec)) {
     if (language != "cpp")
       throw Unsupported("Simulated dashboards require C++");
     result = build_simulated_dashboard(spec, resources_, artifacts, deadline, emit);
