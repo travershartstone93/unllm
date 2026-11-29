@@ -971,6 +971,14 @@
       "sha256": "fb618c5f814de9717798ce3ca6549504826be9417cde13ce56901e2d96503280"
     },
     {
+      "id": "h5b-quick-post-delivery",
+      "kind": "development",
+      "path": "docs/evidence/v5-h5b/quick-post-delivery.json",
+      "store": "repo",
+      "check": "Same-window trial of the exact Quick executable, version-scoped feedback, dismiss, reopen and link failure",
+      "sha256": "99b8788d369c19454f72389139f2ce1106c67ea038e8884fd1d7f5059e972bda"
+    },
+    {
       "id": "planning",
       "kind": "development",
       "path": "docs/evidence/v5-h2/fixed-sequences.json",
@@ -1809,9 +1817,9 @@
           "id": "H5b.user-feedback",
           "state": "uncovered",
           "requirement": "Let the user try a delivered version, accept it or request a revision, and retest the verified change.",
-          "evidence": ["h5b-user-feedback-handoff", "h5b-creation-review-handoff", "h5b-failed-write-revision", "h5b-file-goal-revision-build", "h5b-qt-revision-handoff"],
+          "evidence": ["h5b-user-feedback-handoff", "h5b-creation-review-handoff", "h5b-failed-write-revision", "h5b-file-goal-revision-build", "h5b-qt-revision-handoff", "h5b-quick-post-delivery"],
           "assessment": "The evaluator reported that an eight-byte limit left partial JSON over an existing result. Qt saves the report and offers the supported output policy for explicit selection and confirmation. Cancelling keeps the parent current. The ordinary file builder verifies the 11 revised cases before H3a publishes the child. A scripted Qt retest preserved the previous result. A separate tester project starts at the original version for a tester-operated retest and explicit acceptance.",
-          "next": "Have the tester run the verified revision and record their answer in the linked H3a project."
+          "next": "Have the tester run the verified file revision and record their answer in the linked H3a project. Successful Quick stream builds now offer a version-linked trial. Use a tester-reported stream change to exercise the corresponding H3a revision and retest."
         }
       ]
     },
