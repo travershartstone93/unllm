@@ -1414,6 +1414,12 @@ In a copy of the archived Quick sum project, the scripted tester tried the progr
 
 Reopening showed the exact wording and retained trial output, kept the parent current and removed the unresolved report from the build choices. The separate supported request remained selectable. The unresolved path started zero builds, and a direct worker control refused before creating build outputs. The supported sum-plus-count replay still returned `15 4`, passed 74 validation launches and all 12 paired preservation checks, and reopened for retest. Two scripted scorecards matched. Personal acceptance remains open. [Evidence and replay](evidence/v5-h5b/quick-feedback-follow-up.json)
 
+### H5b Quick fixed-decimal revision
+
+The isolated Qt review reopens the exact saved two-decimal report and keeps its original trial and parent. The reviewer selects the decimal places and previews a single sum before confirming. Cancel and Keep unresolved start zero builds. The worker also refuses an unsupported precision and an edit missing the exact follow-up link before reaching the native builder.
+
+The normal native builder verified the confirmed change with 74 regular and sanitized launches. The saved input produced `15` on the parent and `15.00` on the child. Both stdin and the file argument passed nine paired checks, including negative and zero totals, rounding and input errors. The sum-plus-count control retained its executable digest and output. Both scripted scorecards matched, and the child reopens with its own trial and a satisfaction prompt. The launcher opens a separate tester copy. Personal acceptance remains open. [Evidence, replay and retest](evidence/v5-h5b/quick-decimal-revision.json)
+
 ### H5b Guided to Expert mode check
 
 Two scripted replays of Groundwork's frozen shipment-log fixture reached identical partial drafts in the ordinary Qt window. Eight cited answers and the confirmed output clause were saved. Framing and two source clauses remained open, so the shared validator and window blocked approval, export and build. The switch arm stopped at the missing Expert action. The typed-draft import entry opens a document, and the window offers no Expert view of the active draft.

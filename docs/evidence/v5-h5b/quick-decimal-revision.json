@@ -1,0 +1,360 @@
+{
+  "actual_tester_acceptance": "open",
+  "artifact_manifest_relative_to_corpus": "experiments/v5-h5b-quick-decimal-XwnP1qPw/SHA256SUMS",
+  "artifact_manifest_sha256": "a12153f39393554cbb8757de55168d6a35333d2d790740fb2e33ae3e4fb72f7a",
+  "baseline_revision": "794f9b96fdfb62df38534e5a75581ed16ba8d082",
+  "candidate_revision": "d897835b3ab5be94948b1aea4c62c9b05b816ede",
+  "identical_replays": 2,
+  "independent_scripted_file_review_sha256": "b17a6644dc4182326e077680be6ceeb468e3808555bf054341efe7b6bd6a638d",
+  "profile_sha256": "009a4afe2636cb71d18699a1755d12ffeacb3132be1b3e67daf20f9b7d37de38",
+  "proposed_next": "Have a tester try the retained verified revision and answer for that exact version.",
+  "protected_results_sha256": "28dcbb31fcb20394a8e1471e41223159325e8cd7b6fea7314d6b1b7fcef74de9",
+  "protected_suites_passed": 8,
+  "replay_relative_to_corpus": "experiments/v5-h5b-quick-decimal-XwnP1qPw/REPLAY.md",
+  "replay_sha256": "c01b61409100b207d1ae4c8adeb9c1ced6fca2858ae324da37417a6fc86e5315",
+  "runtime_manifest_sha256": "c2e494a44b9658220e961d2bca8552c5c8821e6cfe3df9a4af1372e431b81316",
+  "schema": "unllm.h5b-quick-decimal-evidence/1",
+  "scope": "One to six fixed decimal places for an untransformed numeric sum on the isolated C++ stream target.",
+  "scorecard": {
+    "decimal": {
+      "acceptances": 0,
+      "cancel_and_unsupported_jobs": 0,
+      "child_passed_revised_check": true,
+      "child_stdout": "15.00\n",
+      "follow_up_sha256": "798ef94a162e987eca9af5d590148779ca052d2752d99d5e158a7225a6bba01e",
+      "fresh_prompt_after_trial": true,
+      "native_jobs": 1,
+      "paired_preservation_cases": 18,
+      "parent_and_original_report_preserved": true,
+      "parent_passed_revised_check": false,
+      "parent_revision": "5ef831eadea0f7a27f34192d955945add0f3031ac19f7dd1273bc10ca3a42e5f",
+      "parent_stdout": "15\n",
+      "places": 2,
+      "reopened_child": true,
+      "request_sha256": "116e942d79f3295eab704fff7395711811024224c5999316cf8a05120c23378d",
+      "retained_versions": 2,
+      "scripted_actions": [
+        {
+          "action": "cancel",
+          "alternative_preview": "Example output for a sum of 15\n15.000\nOne value on standard output.",
+          "preview": "Example output for a sum of 15\n15.00\nOne value on standard output.",
+          "unsupported_in_menu": false
+        },
+        {
+          "action": "unsupported",
+          "alternative_preview": "Example output for a sum of 15\n15.000\nOne value on standard output.",
+          "preview": "Example output for a sum of 15\n15.00\nOne value on standard output.",
+          "unsupported_in_menu": false
+        },
+        {
+          "action": "confirm",
+          "alternative_preview": "Example output for a sum of 15\n15.000\nOne value on standard output.",
+          "preview": "Example output for a sum of 15\n15.00\nOne value on standard output.",
+          "unsupported_in_menu": false
+        }
+      ],
+      "trial_sha256": "18f7ed2807dd8ac73e9adc61c07d5a47dd0d7d9f3326ce4b9994e90e8ccb1e31",
+      "validator_launches": 74,
+      "verification": {
+        "child_sha256": "b7dbf19d21a2c5291ea59d21f953a7ec72848ed757543547fdb4e0743ba871f2",
+        "observations": [
+          {
+            "child": {
+              "exit": 0,
+              "stderr": "",
+              "stdout": "15.00\n"
+            },
+            "entry": "stdin",
+            "id": "retained_trial",
+            "parent": {
+              "exit": 0,
+              "stderr": "",
+              "stdout": "15\n"
+            },
+            "passed": true
+          },
+          {
+            "child": {
+              "exit": 0,
+              "stderr": "",
+              "stdout": "15.00\n"
+            },
+            "entry": "file_argument",
+            "id": "retained_trial",
+            "parent": {
+              "exit": 0,
+              "stderr": "",
+              "stdout": "15\n"
+            },
+            "passed": true
+          },
+          {
+            "child": {
+              "exit": 0,
+              "stderr": "",
+              "stdout": "-3.00\n"
+            },
+            "entry": "stdin",
+            "id": "negative_sum",
+            "parent": {
+              "exit": 0,
+              "stderr": "",
+              "stdout": "-3\n"
+            },
+            "passed": true
+          },
+          {
+            "child": {
+              "exit": 0,
+              "stderr": "",
+              "stdout": "-3.00\n"
+            },
+            "entry": "file_argument",
+            "id": "negative_sum",
+            "parent": {
+              "exit": 0,
+              "stderr": "",
+              "stdout": "-3\n"
+            },
+            "passed": true
+          },
+          {
+            "child": {
+              "exit": 0,
+              "stderr": "",
+              "stdout": "0.00\n"
+            },
+            "entry": "stdin",
+            "id": "zero_sum",
+            "parent": {
+              "exit": 0,
+              "stderr": "",
+              "stdout": "0\n"
+            },
+            "passed": true
+          },
+          {
+            "child": {
+              "exit": 0,
+              "stderr": "",
+              "stdout": "0.00\n"
+            },
+            "entry": "file_argument",
+            "id": "zero_sum",
+            "parent": {
+              "exit": 0,
+              "stderr": "",
+              "stdout": "0\n"
+            },
+            "passed": true
+          },
+          {
+            "child": {
+              "exit": 0,
+              "stderr": "",
+              "stdout": "0.00\n"
+            },
+            "entry": "stdin",
+            "id": "empty",
+            "parent": {
+              "exit": 0,
+              "stderr": "",
+              "stdout": "0\n"
+            },
+            "passed": true
+          },
+          {
+            "child": {
+              "exit": 0,
+              "stderr": "",
+              "stdout": "0.00\n"
+            },
+            "entry": "file_argument",
+            "id": "empty",
+            "parent": {
+              "exit": 0,
+              "stderr": "",
+              "stdout": "0\n"
+            },
+            "passed": true
+          },
+          {
+            "child": {
+              "exit": 0,
+              "stderr": "",
+              "stdout": "0.50\n"
+            },
+            "entry": "stdin",
+            "id": "decimal_crlf_and_blank",
+            "parent": {
+              "exit": 0,
+              "stderr": "",
+              "stdout": "0.5\n"
+            },
+            "passed": true
+          },
+          {
+            "child": {
+              "exit": 0,
+              "stderr": "",
+              "stdout": "0.50\n"
+            },
+            "entry": "file_argument",
+            "id": "decimal_crlf_and_blank",
+            "parent": {
+              "exit": 0,
+              "stderr": "",
+              "stdout": "0.5\n"
+            },
+            "passed": true
+          },
+          {
+            "child": {
+              "exit": 0,
+              "stderr": "",
+              "stdout": "3.38\n"
+            },
+            "entry": "stdin",
+            "id": "round_to_even",
+            "parent": {
+              "exit": 0,
+              "stderr": "",
+              "stdout": "3.375\n"
+            },
+            "passed": true
+          },
+          {
+            "child": {
+              "exit": 0,
+              "stderr": "",
+              "stdout": "3.38\n"
+            },
+            "entry": "file_argument",
+            "id": "round_to_even",
+            "parent": {
+              "exit": 0,
+              "stderr": "",
+              "stdout": "3.375\n"
+            },
+            "passed": true
+          },
+          {
+            "child": {
+              "exit": 0,
+              "stderr": "",
+              "stdout": "0.00\n"
+            },
+            "entry": "stdin",
+            "id": "signed_bounds",
+            "parent": {
+              "exit": 0,
+              "stderr": "",
+              "stdout": "0\n"
+            },
+            "passed": true
+          },
+          {
+            "child": {
+              "exit": 0,
+              "stderr": "",
+              "stdout": "0.00\n"
+            },
+            "entry": "file_argument",
+            "id": "signed_bounds",
+            "parent": {
+              "exit": 0,
+              "stderr": "",
+              "stdout": "0\n"
+            },
+            "passed": true
+          },
+          {
+            "child": {
+              "exit": 2,
+              "stderr": "error: line 2: expected a decimal number\n",
+              "stdout": ""
+            },
+            "entry": "stdin",
+            "id": "invalid_number",
+            "parent": {
+              "exit": 2,
+              "stderr": "error: line 2: expected a decimal number\n",
+              "stdout": ""
+            },
+            "passed": true
+          },
+          {
+            "child": {
+              "exit": 2,
+              "stderr": "error: line 2: expected a decimal number\n",
+              "stdout": ""
+            },
+            "entry": "file_argument",
+            "id": "invalid_number",
+            "parent": {
+              "exit": 2,
+              "stderr": "error: line 2: expected a decimal number\n",
+              "stdout": ""
+            },
+            "passed": true
+          },
+          {
+            "child": {
+              "exit": 2,
+              "stderr": "error: line 1: number outside the finite +/-1e15 domain\n",
+              "stdout": ""
+            },
+            "entry": "stdin",
+            "id": "out_of_range",
+            "parent": {
+              "exit": 2,
+              "stderr": "error: line 1: number outside the finite +/-1e15 domain\n",
+              "stdout": ""
+            },
+            "passed": true
+          },
+          {
+            "child": {
+              "exit": 2,
+              "stderr": "error: line 1: number outside the finite +/-1e15 domain\n",
+              "stdout": ""
+            },
+            "entry": "file_argument",
+            "id": "out_of_range",
+            "parent": {
+              "exit": 2,
+              "stderr": "error: line 1: number outside the finite +/-1e15 domain\n",
+              "stdout": ""
+            },
+            "passed": true
+          }
+        ],
+        "parent_sha256": "fbaff9cc8e8a5c62fc02721c1ea0f46b4f79e89af8e8cbcd8d34d06293683846"
+      },
+      "worker_refusals": 2
+    },
+    "schema": "unllm.h5b-quick-decimal-revision/1",
+    "scripted_choices": true,
+    "sum_plus_count": {
+      "acceptances": 0,
+      "child_passed_revised_check": true,
+      "child_stdout": "15 4\n",
+      "fresh_prompt_after_trial": true,
+      "native_jobs": 1,
+      "paired_preservation_cases": 12,
+      "parent_passed_revised_check": false,
+      "parent_preserved": true,
+      "parent_stdout": "15\n",
+      "program_after_sha256": "9730233b1e9dfe9ad588e80cd5caae9fb13e7a4d0ceea09c679c767963919bba",
+      "program_before_sha256": "fbaff9cc8e8a5c62fc02721c1ea0f46b4f79e89af8e8cbcd8d34d06293683846",
+      "reopened_child": true,
+      "retained_versions": 2,
+      "scripted_action": "confirm",
+      "validator_launches": 74
+    }
+  },
+  "scorecard_sha256": "bf70ecb55d0ee32bfdfe098af6f86fd70aba74f40ca25e27f8610771b5c00b90",
+  "source_report_artifact_manifest_sha256": "57687712a746c6d750cb859e800f922df6933d70eb4cc84214e7a5f0bf705a93",
+  "tester_child_revision_sha256": "c5a4bb2fc4dc6c4efb7ac3056d635e62f0c22bad00a0d3d0b049ea1ca878634f",
+  "tester_launcher_relative_to_corpus": "experiments/v5-h5b-quick-decimal-XwnP1qPw/open-retest.sh"
+}

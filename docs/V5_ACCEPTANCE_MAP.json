@@ -995,6 +995,14 @@
       "sha256": "9b7a0325aced588b66d7e72b1247ee6cf9ffdd44b82601f742305ceb6d6b5d49"
     },
     {
+      "id": "h5b-quick-decimal-revision",
+      "kind": "development",
+      "path": "docs/evidence/v5-h5b/quick-decimal-revision.json",
+      "store": "repo",
+      "check": "Saved Quick follow-up to a confirmed fixed-decimal sum, normal native verification and an exact child retest",
+      "sha256": "e4b2961ef416793f4b49eb8bc5c62bc4907b039ae1efa4efa6168363593219c4"
+    },
+    {
       "id": "h5b-expert-mode-switch",
       "kind": "development",
       "path": "docs/evidence/v5-h5b/expert-mode-switch.json",
@@ -1968,9 +1976,9 @@
           "id": "H5b.user-feedback",
           "state": "uncovered",
           "requirement": "Let the user try a delivered version, accept it or request a revision, and retest the verified change.",
-          "evidence": ["h5b-user-feedback-handoff", "h5b-creation-review-handoff", "h5b-failed-write-revision", "h5b-file-goal-revision-build", "h5b-qt-revision-handoff", "h5b-quick-post-delivery", "h5b-quick-stream-revision", "h5b-quick-feedback-follow-up"],
+          "evidence": ["h5b-user-feedback-handoff", "h5b-creation-review-handoff", "h5b-failed-write-revision", "h5b-file-goal-revision-build", "h5b-qt-revision-handoff", "h5b-quick-post-delivery", "h5b-quick-stream-revision", "h5b-quick-feedback-follow-up", "h5b-quick-decimal-revision"],
           "assessment": "The evaluator reported that an eight-byte limit left partial JSON over an existing result. Qt saves the report and offers the supported output policy for explicit selection and confirmation. Cancelling keeps the parent current. The ordinary file builder verifies the 11 revised cases before H3a publishes the child. A scripted Qt retest preserved the previous result. A separate tester project starts at the original version for a tester-operated retest and explicit acceptance.",
-          "next": "Have the tester run the verified file revision and record their answer in the linked H3a project. The scripted Quick stream edit and fresh child trial pass. The isolated unresolved option retains a mismatched request and its exact trial with zero builds. Exercise a tester-reported stream change, using follow-up if the proposal misses, and record explicit acceptance only after a verified retest."
+          "next": "Have a tester try the verified file revision and record their answer in the linked H3a project. The isolated Quick decimal revision reopens the saved follow-up, verifies the explicitly selected output and offers the exact child for retest. Its Qt launcher opens a separate tester copy. Personal acceptance remains open."
         }
       ]
     },
