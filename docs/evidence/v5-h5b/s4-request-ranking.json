@@ -1,0 +1,63 @@
+{
+  "decision": "bounded_request_ranking_reproduced_with_lf_ordering_error",
+  "product_revision": "52f43fe0ceba3308ca785cbacb20944ca47127d0",
+  "catalog_sha256": "e36d8bf5ce6d2b68c75422bd1555db77f463e5be6264c4d69d07c16116223621",
+  "artifact_manifest_relative_to_corpus": "experiments/v5-h5b-s4-request-ranking-aC7I9lyV/SHA256SUMS",
+  "artifact_manifest_sha256": "3592c852ff93c48e01d8d44c17395a67d66289ad68278f1f198955b1a48f42c5",
+  "replay_relative_to_corpus": "experiments/v5-h5b-s4-request-ranking-aC7I9lyV/REPLAY.md",
+  "replay_sha256": "a7b97de729e9009eef44bffb9e6e1a7857d53802e11ea56df57e185402ebaeda",
+  "scorecard_sha256": "6e722c1bdbe7466203854f5c1f281f537cc2b1e01fb087140410db362c91ae02",
+  "repeat_scorecard_sha256": "0177689ce349b231559cdddd302458affd1f3e301202e3a2b982874e3b1255a4",
+  "matched_nontiming_verdicts_sha256": "96625250ebecc5ad845136ebe05b40f49c4dcba730309190015206acc9640ec3",
+  "cases": [
+    {
+      "id": "lf",
+      "expected_application_category": "application/text_processing",
+      "flat_rank": 28,
+      "suggested_rank": 2,
+      "shown": ["application/integer_records", "application/text_processing", "application/reporting"],
+      "flat_first_view_p95_ms": [71.28, 64.82],
+      "ranked_first_view_p95_ms": [63.86, 59.18]
+    },
+    {
+      "id": "json",
+      "expected_application_category": "application/integer_records",
+      "flat_rank": 17,
+      "suggested_rank": 1,
+      "shown": ["application/integer_records", "application/reporting", "application/text_processing"],
+      "flat_first_view_p95_ms": [72.02, 68.38],
+      "ranked_first_view_p95_ms": [63.89, 61.86]
+    },
+    {
+      "id": "custom",
+      "expected_application_category": null,
+      "shown": [],
+      "flat_first_view_p95_ms": [70.74, 67.22],
+      "ranked_first_view_p95_ms": [62.15, 56.76],
+      "requirements_preserved": 6,
+      "active_question": "sampling.interval.v1",
+      "explicit_no_match_reproduced": true,
+      "approval_blocked": true
+    }
+  ],
+  "measurement": "Twenty warm alternating-order observations in each case and arm, in each of two offscreen runs. The measurement starts at Browse and ends after view event processing. Full flat pagination is recorded separately.",
+  "first_ranking_error": {
+    "case": "lf",
+    "cause": "The integer reader matched read from the input clause and JSON array from the output clause.",
+    "qualified_members_readback_sha256": "bbb46a9c60dab9f5d02366ee3d6fe4cd164d8f424fba1e717550e80e5cba3b78"
+  },
+  "controls": {
+    "expected_categories_missed": 0,
+    "no_automatic_category_choice": true,
+    "flat_and_ranked_drafts_byte_identical": true,
+    "browse_all_matches_flat": true,
+    "wrong_manifest_pin_refused": true,
+    "qualified_member_readback_matches_widget": true,
+    "protected_suites_passed_each_replay": 6
+  },
+  "next_dependency": "Replay the widget with the miner's reviewed links, then measure material questions and irrelevant prompts. Clause-scoped matching is a proposed follow-up for the reproduced LF ranking error.",
+  "matched_adaptive_question_metrics": "unmeasured",
+  "scale_and_human_latency": "unmeasured",
+  "production_changed": false,
+  "personal_acceptance": "open"
+}

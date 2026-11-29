@@ -1299,3 +1299,9 @@ The present handoff stops at an evidence-backed relation from application catego
 ### H5b S4 category-question consumer trial
 
 The isolated Guided widget surfaced the LF output-unit and JSON input-domain questions only after explicit category confirmation. A cited clause was still required to open either question. Switching or declining cleared the suggestion. Twenty invalid records were refused. Both saved drafts stayed byte-identical through the category actions and both approvals stayed blocked. Two replays agreed on every verdict, including the historical prefix control and six protected suites. The relationship fixtures used verified catalog memberships and test-only review findings. The producer still needs to supply reviewed relationships for the pinned generation. Request ranking and the matched S4 metrics remain unmeasured. [Consumer, format and replay](evidence/v5-h5b/s4-category-question-consumer.json)
+
+### H5b S4 request-ranked application cards
+
+The isolated widget ranked text processing second for LF and integer records first for JSON. The flat application list put them at 28 and 17. The first LF suggestion was the integer reader, whose terms matched across the text input and JSON output clauses. The custom draft received no suggestions and preserved all six requirements and its cadence question. Browse-all matched the flat arm. Every saved draft and approval state agreed across arms.
+
+At this catalog size, warm offscreen p95 for the first view ranged from 57 to 64 ms for ranking and 65 to 72 ms for flat browse across the two replays. All six protected suites passed in both. These timings cover the widget's first view. Real reviewed question links, matched question relevance and larger catalog sizes remain open. [Rankings, timings and replay](evidence/v5-h5b/s4-request-ranking.json)
