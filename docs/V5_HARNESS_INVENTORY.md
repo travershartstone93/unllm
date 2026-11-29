@@ -1368,6 +1368,12 @@ Two scorecards and both raw gap receipts match on repeat. Each code-point arm pe
 
 The independent return consumer reads both miner receipt pairs against the sealed gaps and catalog. Both readbacks repeat byte for byte as `recorded_open` and `returned_to_intake`. The typed task and S1 citation checks preserve the confirmed premise and the unspecified encoding in their respective arms. Both crossed returns fail the gap digest. Repinning either to the other gap still fails the typed goal and obligation check. [Return evidence and replay](evidence/v5-h5b/utf8-gap-return.json)
 
+### H5b Guided direct-provider miss
+
+With the frozen strict integer-array count goal, the parent Guided window shows the resolver status and saves no gap. The isolated worker classifies the reader-only catalog's complete direct lookup as `catalog_review` and checks its gap. Qt shows the missing provider, the confirmed output and S3. The receipt retains the exact approved goal and catalog and records `mining_authorized: false`. The process trace shows one lookup and zero planning or compilation.
+
+On the paired catalog the same approval selects the JSON reader, integer count and JSON writer. It preserves the earlier executable hash and passes 13/13 public checks. Both scorecards repeat byte for byte. The code-point control retains its distinct intake diagnosis and original gap bytes. Six protected suites pass. [Evidence and replay](evidence/v5-h5b/guided-catalog-miss.json)
+
 ### H5b Expert clause approval
 
 The isolated shared draft reviewer identifies all six uncovered clauses in the unchanged coarse Expert import and blocks approval, export and build. The Qt reviewer retains the proposed file values, opens the clauses independently, and records one explicit strict-domain answer and six confirmations. The resulting export reaches 9/9 intent fields and 13/13 behavior cases on the same catalog and program digest as the parent.

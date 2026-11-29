@@ -1,0 +1,116 @@
+{
+  "artifact_manifest": {
+    "path": "experiments/v5-h5b-catalog-miss-E4myqk15/SHA256SUMS",
+    "sha256": "80fec57a1f7438c0ddf5b65806f89102385ea172c83e32eea83eed9fdfec9157"
+  },
+  "code_point_control": {
+    "byte_identical": true,
+    "gap_id": "d2b37508f3ab34be30b897976224c98fdeaead9c8f21e59a9e9088b27b707944",
+    "gap_sha256": "ee90f729ef2b542c0a548854ef1315a08f7dce6f26d0f201da3808a190375461",
+    "kind": "unsupported_semantics",
+    "previous_return_checkpoint": "c26c060",
+    "reply_status": "incompatible"
+  },
+  "decision": "Guided reports the completed direct lookup miss as catalog review. The paired catalog delivers the same approved goal.",
+  "isolated_revision": "9981f9441e339345b7a7b7cf2a927ff700f702d8",
+  "pair": {
+    "approved_goal_sha256": "9aacccc0ffd820438fa5b9ff52ae5a47d37fe9f8e614cbe8e80bc5e7ba640376",
+    "arm": "pair",
+    "catalog_sha256": "e36d8bf5ce6d2b68c75422bd1555db77f463e5be6264c4d69d07c16116223621",
+    "input_domain_evidence": {
+      "connector": "read_json_integer_array_input",
+      "contract_sha256": "c4c50e6027f4f0db828ba6244ec9d8ce573a6b36892a06fb7ade917cbc75bf6f",
+      "direct_cases": 22,
+      "domain": "strict_json_int64_array",
+      "evidence": {
+        "integration.json": "09c1940521a5181ab4ec4bdce8c2664199cfe07a58d74cd762a96bd5d79f6c91",
+        "spec.json": "e92760d09e2e1357d1edc9982f6dc1eb4b67a893a0a056d26a6814682ffa9d0d",
+        "standalone.json": "6456a3026e888c37bed7a3da18c421a8c359a88d0af497b9ee113f9bc56fcf7f"
+      },
+      "ordinary_cases": 44
+    },
+    "program_sha256": "339cfba6a2e309506d5d84316e87a90c0299ee596f1a9533985eace7361652e6",
+    "public_cases": {
+      "executed": 13,
+      "passed": 13
+    },
+    "selected_bindings": [
+      "read_json_integer_array_input",
+      "integer_sequence_count",
+      "write_numbers"
+    ],
+    "status": "built"
+  },
+  "parent_miss": {
+    "diagnostic": "Delivery did not complete.\nFile build did not deliver: no_qualified_provider\n",
+    "gap_saved": false,
+    "status": "no_qualified_provider",
+    "summary": "experiments/v5-h5b-catalog-miss-E4myqk15/parent-miss/summary.json"
+  },
+  "protected": {
+    "passed": 6,
+    "path": "experiments/v5-h5b-catalog-miss-E4myqk15/protected-default/results.log",
+    "sha256": "a343b6ca682df30e7d6150258b45e5119a9282cb970eb00dee9c328ae249eb94",
+    "total": 6
+  },
+  "prototype_parent": "fac54a1911deb8129afd7955f84d1fda9a60074a",
+  "reader_only": {
+    "approved_goal": "experiments/v5-h5b-catalog-miss-E4myqk15/verified-a/reader-only/approved.json",
+    "approved_goal_sha256": "9aacccc0ffd820438fa5b9ff52ae5a47d37fe9f8e614cbe8e80bc5e7ba640376",
+    "catalog_sha256": "cb664994c9cbf1aa7489bd6e4f1ff7740f4609fa52b820afefe6be9a21793f47",
+    "checked_gap": {
+      "application_delivered": false,
+      "diagnosis": {
+        "candidates": [],
+        "complete_within_scope": true,
+        "kind": "no_qualified_provider",
+        "route": "catalog_review",
+        "scope": "qualified_direct_bindings",
+        "unrecognized": []
+      },
+      "first_failed_stage": "qualified_provider_lookup",
+      "gap_id": "0f8687ccde47016f95bb23e765823bea3ecae33f6533997887084fa1f6cf42c6",
+      "goal_id": "guided.7d74984a5f7381fbc319bfabdabba3449215d174e462d9d747ac9df81ca3da6f",
+      "obligation_ids": [
+        "S1",
+        "S2",
+        "S3",
+        "S4",
+        "S5",
+        "S6",
+        "field.file.input.cardinality",
+        "field.file.input.domain",
+        "field.file.input.format",
+        "field.file.input.values",
+        "field.file.output.cardinality",
+        "field.file.output.format",
+        "field.file.output.role",
+        "field.file.output.unit",
+        "field.file.output.values"
+      ],
+      "observed_status": "construction_failure"
+    },
+    "compiler_started": false,
+    "gap": "experiments/v5-h5b-catalog-miss-E4myqk15/verified-a/reader-only/jobs/file-build-ACDMrw/gap.json",
+    "gap_sha256": "bf9fb1191ed0a4539e8deb0613b93556aee5d9eda89638608fc1816a812ef636",
+    "mining_authorized": false,
+    "planner_started": false,
+    "public_cases": {
+      "executed": 0,
+      "passed": 0
+    },
+    "reply_status": "no_qualified_provider",
+    "resolver_calls": 1,
+    "visible_message": "Delivery did not complete.\nThe reviewed catalog has no qualified direct provider for this goal.\nDirect lookup · integers → integers\nOutput role · sequence_item_count\nOutput unit · unitless\nOutput cardinality · singleton\nS1 · Build a C++ file-to-file utility for counting ballast-sensor readings.\nS3 · Write a JSON array containing exactly one integer, the number of readings in the source array.\nS4 · Count repeated readings and all values, including zero and negative readings.\nS5 · An empty array yields a count of zero.\nSaved gap receipt · gap.json",
+    "wrong_goal_pin_refused": true
+  },
+  "repeat": {
+    "first": "experiments/v5-h5b-catalog-miss-E4myqk15/verified-a/scorecard.json",
+    "match": true,
+    "second": "experiments/v5-h5b-catalog-miss-E4myqk15/verified-b/scorecard.json",
+    "sha256": "e82f1944fb51acb08ae1e1918bf565975551b32f4ff3ca2b8e1aed129a5f4767"
+  },
+  "replay": "experiments/v5-h5b-catalog-miss-E4myqk15/REPLAY.md",
+  "schema": "unllm.h5b-guided-catalog-miss-evidence/1",
+  "scripted_approval": true
+}
