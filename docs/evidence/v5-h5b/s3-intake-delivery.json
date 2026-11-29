@@ -1,0 +1,318 @@
+{
+  "schema": "unllm.h5b-s3-intake-delivery-evidence/1",
+  "scope": "Two known public development tasks; matched offline construction and behavior limits within each task.",
+  "artifact_manifest_relative_to_corpus": "experiments/v5-h5b-s3-intake-delivery-aZb4Wjxb/SHA256SUMS",
+  "artifact_manifest_sha256": "57f79dba229359ca44c7ae5dcc4dc8ead7bc55525c4a07e8a3cd42af319946df",
+  "replay_relative_to_corpus": "experiments/v5-h5b-s3-intake-delivery-aZb4Wjxb/REPLAY.md",
+  "replay_sha256": "40fc2e7c2b5a3373c38fe2ed5d6527686081b888ac1a1ba169ecd32357501d1f",
+  "input_manifest_sha256": "cfdab0294dcaa58ad8b76f283ca3c770c9388156c70e1d4a38041ddb6417ce73",
+  "intent_oracle_sha256": "42f3203f758ea722f32602881381e578c7e7af0369fdcc43aaa056ee71caaa9d",
+  "widget_driver_sha256": "310434c5f0494a4f3d2ead6bdecf38ed9d0faca8bb5ae3ac125f90388333dc79",
+  "widget_product_revision": "4ba19f421519cf88dbe4a8d34d8a981b27c2b86e",
+  "builder_sha256": "c98ee4f0d3104754837c4d2343e96a0450c3455b28cf5488a1c82cc40b366d58",
+  "catalogs": [
+    {
+      "task": "lf",
+      "catalog_sha256": "0a7449074b90d2ed13c1a85966a636ddfa6be5eec448beaaa033615088c22e1f"
+    },
+    {
+      "task": "json",
+      "catalog_sha256": "e36d8bf5ce6d2b68c75422bd1555db77f463e5be6264c4d69d07c16116223621"
+    }
+  ],
+  "reviewed_links_sha256": "6c63f183e9886e6c840348bcb25096b0159bf742eb66387c979ba3f79ec3167b",
+  "primary_scorecard_sha256": "158e7315878544fb7218c6a232b921c69cb5e816cef58665199fcded44d0791b",
+  "repeat_scorecard_sha256": "ac71914192a054d752230898979d397cba28474f6792376b1b419f0b6c797f26",
+  "combined_command_scorecard_sha256": "7f699aefedf2d4097788a18dc69fb2b164d156e6eb3220cd8abc8d290585f159",
+  "matched_stable_verdicts_sha256": "93a859182b67a9c76723545ad22f2c3c7d77c59555d0eca4aa09788bab4dd17c",
+  "protected_qt": {
+    "passed": 6,
+    "total": 6,
+    "log_sha256": "9ffe6a54acd24184e746038781adeffbf17dc5c2d11e578b6adee8fd65ab8578"
+  },
+  "targeted_calculator_control": {
+    "questions": 1,
+    "receipt_sha256": "b5ce8991d596ade1049b670928c7c57c69dd2e0407b7e68fbe3bada6cd6879df"
+  },
+  "totals_per_replay": {
+    "behavior_checks": 46,
+    "incomplete_approvals": 1,
+    "programs": 4,
+    "verified_programs": 4
+  },
+  "outcomes": [
+    {
+      "task": "lf",
+      "arm": "quick",
+      "catalog_readback": {
+        "construction": false,
+        "widget": false
+      },
+      "builder_executed": false,
+      "intent_fields_matched": 0,
+      "intent_fields_required": 10,
+      "unmatched_approved_intent": [],
+      "scripted_approvals": 0,
+      "questions": 0,
+      "scripted_source_reviews": 0,
+      "profile_choices": 0,
+      "category_advice": null,
+      "authored_expert_draft_sha256": null,
+      "first_blocker": {
+        "diagnostic": "No complete program contract among the first 128 grammatical readings. Observed reasons: Unsupported programming concept: _delimit_v_1 | Unsupported programming concept: excl",
+        "stage": "native_intake",
+        "status": "resource_limit"
+      },
+      "behavior": {
+        "executed": 0,
+        "frozen_cases": 10,
+        "passed": 0
+      },
+      "selected_bindings": [],
+      "program_sha256": null
+    },
+    {
+      "task": "lf",
+      "arm": "targeted",
+      "catalog_readback": {
+        "construction": false,
+        "widget": false
+      },
+      "builder_executed": false,
+      "intent_fields_matched": 0,
+      "intent_fields_required": 10,
+      "unmatched_approved_intent": [],
+      "scripted_approvals": 0,
+      "questions": 0,
+      "scripted_source_reviews": 0,
+      "profile_choices": 0,
+      "category_advice": null,
+      "authored_expert_draft_sha256": null,
+      "first_blocker": {
+        "construction": "not_attempted",
+        "diagnostic": "parser_error",
+        "grounding": "not_attempted",
+        "stage": "confirmation_intake",
+        "status": "outside_confirmation_scope"
+      },
+      "behavior": {
+        "executed": 0,
+        "frozen_cases": 10,
+        "passed": 0
+      },
+      "selected_bindings": [],
+      "program_sha256": null
+    },
+    {
+      "task": "lf",
+      "arm": "guided",
+      "catalog_readback": {
+        "construction": true,
+        "widget": true
+      },
+      "builder_executed": true,
+      "intent_fields_matched": 10,
+      "intent_fields_required": 10,
+      "unmatched_approved_intent": [],
+      "scripted_approvals": 1,
+      "questions": 10,
+      "scripted_source_reviews": 3,
+      "profile_choices": 1,
+      "category_advice": {
+        "confirmed": false,
+        "diagnostic": "Catalog unavailable. Expected a staged acquisition package"
+      },
+      "authored_expert_draft_sha256": null,
+      "first_blocker": null,
+      "behavior": {
+        "executed": 10,
+        "frozen_cases": 10,
+        "passed": 10
+      },
+      "selected_bindings": [
+        "read_lines",
+        "byte_lengths",
+        "write_numbers"
+      ],
+      "program_sha256": "b595fe6e5071fcea175da9d440209d00e478736d394905d7c5e93b03ee72c375"
+    },
+    {
+      "task": "lf",
+      "arm": "expert",
+      "catalog_readback": {
+        "construction": true,
+        "widget": false
+      },
+      "builder_executed": true,
+      "intent_fields_matched": 10,
+      "intent_fields_required": 10,
+      "unmatched_approved_intent": [],
+      "scripted_approvals": 1,
+      "questions": 0,
+      "scripted_source_reviews": 0,
+      "profile_choices": 0,
+      "category_advice": null,
+      "authored_expert_draft_sha256": "78365ed50258c20ae3416b2c88b5ef30d9e62de89cffe9ef5293f7ecfc4ae88d",
+      "first_blocker": null,
+      "behavior": {
+        "executed": 10,
+        "frozen_cases": 10,
+        "passed": 10
+      },
+      "selected_bindings": [
+        "read_lines",
+        "byte_lengths",
+        "write_numbers"
+      ],
+      "program_sha256": "b595fe6e5071fcea175da9d440209d00e478736d394905d7c5e93b03ee72c375"
+    },
+    {
+      "task": "json",
+      "arm": "quick",
+      "catalog_readback": {
+        "construction": false,
+        "widget": false
+      },
+      "builder_executed": false,
+      "intent_fields_matched": 0,
+      "intent_fields_required": 9,
+      "unmatched_approved_intent": [],
+      "scripted_approvals": 0,
+      "questions": 0,
+      "scripted_source_reviews": 0,
+      "profile_choices": 0,
+      "category_advice": null,
+      "authored_expert_draft_sha256": null,
+      "first_blocker": {
+        "diagnostic": "ACE program parser error: too many words",
+        "stage": "native_intake",
+        "status": "error"
+      },
+      "behavior": {
+        "executed": 0,
+        "frozen_cases": 13,
+        "passed": 0
+      },
+      "selected_bindings": [],
+      "program_sha256": null
+    },
+    {
+      "task": "json",
+      "arm": "targeted",
+      "catalog_readback": {
+        "construction": false,
+        "widget": false
+      },
+      "builder_executed": false,
+      "intent_fields_matched": 0,
+      "intent_fields_required": 9,
+      "unmatched_approved_intent": [],
+      "scripted_approvals": 0,
+      "questions": 0,
+      "scripted_source_reviews": 0,
+      "profile_choices": 0,
+      "category_advice": null,
+      "authored_expert_draft_sha256": null,
+      "first_blocker": {
+        "construction": "not_attempted",
+        "diagnostic": "Expected a JSON string containing one bounded input line",
+        "grounding": "not_attempted",
+        "stage": "confirmation_intake",
+        "status": "input_refusal"
+      },
+      "behavior": {
+        "executed": 0,
+        "frozen_cases": 13,
+        "passed": 0
+      },
+      "selected_bindings": [],
+      "program_sha256": null
+    },
+    {
+      "task": "json",
+      "arm": "guided",
+      "catalog_readback": {
+        "construction": true,
+        "widget": true
+      },
+      "builder_executed": true,
+      "intent_fields_matched": 9,
+      "intent_fields_required": 9,
+      "unmatched_approved_intent": [],
+      "scripted_approvals": 1,
+      "questions": 9,
+      "scripted_source_reviews": 6,
+      "profile_choices": 1,
+      "category_advice": {
+        "advice": [
+          "file.input.domain"
+        ],
+        "category": "application/integer_records",
+        "confirmed": true
+      },
+      "authored_expert_draft_sha256": null,
+      "first_blocker": null,
+      "behavior": {
+        "executed": 13,
+        "frozen_cases": 13,
+        "passed": 13
+      },
+      "selected_bindings": [
+        "read_json_integer_array_input",
+        "integer_sequence_count",
+        "write_numbers"
+      ],
+      "program_sha256": "339cfba6a2e309506d5d84316e87a90c0299ee596f1a9533985eace7361652e6"
+    },
+    {
+      "task": "json",
+      "arm": "expert",
+      "catalog_readback": {
+        "construction": true,
+        "widget": false
+      },
+      "builder_executed": true,
+      "intent_fields_matched": 8,
+      "intent_fields_required": 9,
+      "unmatched_approved_intent": [
+        {
+          "observed": null,
+          "path": [
+            "input",
+            "domain"
+          ],
+          "value": "strict_json_int64_array"
+        }
+      ],
+      "scripted_approvals": 1,
+      "questions": 0,
+      "scripted_source_reviews": 0,
+      "profile_choices": 0,
+      "category_advice": null,
+      "authored_expert_draft_sha256": "1a30746274938dfad9488b4675717b97439d00c1eb098c856031e4c92c9b0201",
+      "first_blocker": null,
+      "behavior": {
+        "executed": 13,
+        "frozen_cases": 13,
+        "passed": 13
+      },
+      "selected_bindings": [
+        "read_json_integer_array_input",
+        "integer_sequence_count",
+        "write_numbers"
+      ],
+      "program_sha256": "339cfba6a2e309506d5d84316e87a90c0299ee596f1a9533985eace7361652e6"
+    }
+  ],
+  "timing_scope": "Wall times include launcher, tracing and scripted actions; manual preparation and human answer time unmeasured.",
+  "observed_lf_targeted_diagnostics": [
+    "parser_error",
+    "candidate_limit"
+  ],
+  "decision": "H5b.flow remains uncovered. Guided and Expert reach scoped file delivery. Quick and targeted confirmation stop before the shared builder.",
+  "next_track": "Test a shared native file-intent handoff on these same requests, with a decision to ask about unresolved fields before construction. Keep complete intent and output verification as separate scores.",
+  "personal_acceptance": "open",
+  "private_transfer": "outside trial",
+  "runtime_models_enabled": false,
+  "production_changed": false
+}
