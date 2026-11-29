@@ -29,6 +29,7 @@
 #include <QTemporaryDir>
 #include <QVBoxLayout>
 
+#include <filesystem>
 #include <map>
 #include <set>
 
@@ -157,6 +158,7 @@ SpecBuilder::SpecBuilder(const std::string &registry_bytes, bool incremental_gui
     : registry_(Json::parse(registry_bytes)),
       applicability_(incremental_guidance),
       delivery_process_(new QProcess(this)),
+      quick_process_(new QProcess(this)),
       catalog_(new SpecCatalog(registry_, sha256(registry_bytes),
           [this](const QStringList &ids) { suggest_file_questions(ids); }, this)) {
   setWindowTitle("Interactive Specification Builder");
@@ -182,9 +184,24 @@ SpecBuilder::SpecBuilder(const std::string &registry_bytes, bool incremental_gui
   request_ = readout("request", "Original request");
   request_->setMaximumHeight(92);
   request_layout->addWidget(request_);
+  auto *quick_actions = new QHBoxLayout;
+  quick_attempt_ = button("quickAttempt", "Try &Quick");
+  continue_guided_ = button("continueInGuided", "Continue in &Guided");
+  decline_guided_ = button("declineGuided", "&Decline");
+  for (auto *action : {quick_attempt_, continue_guided_, decline_guided_}) {
+    action->hide();
+    quick_actions->addWidget(action);
+  }
+  quick_actions->addStretch();
+  request_layout->addLayout(quick_actions);
+  quick_status_ = plain_label("quickStatus");
+  quick_status_->setWordWrap(true);
+  quick_status_->hide();
+  request_layout->addWidget(quick_status_);
   layout->addWidget(request_group);
 
   auto *question_group = new QGroupBox("Guided question");
+  question_panel_ = question_group;
   auto *question_layout = new QVBoxLayout(question_group);
   prompt_ = plain_label("questionPrompt");
   help_ = plain_label("questionHelp");
@@ -329,6 +346,20 @@ SpecBuilder::SpecBuilder(const std::string &registry_bytes, bool incremental_gui
   connect(delivery_process_, &QProcess::errorOccurred, this, [this](QProcess::ProcessError error) {
     if (error == QProcess::FailedToStart) complete_delivery(false);
   });
+  connect(quick_attempt_, &QPushButton::clicked, this, &SpecBuilder::start_quick);
+  connect(continue_guided_, &QPushButton::clicked, this, &SpecBuilder::continue_in_guided);
+  connect(decline_guided_, &QPushButton::clicked, this, [this] {
+    if (quick_phase_ != QuickPhase::offer) return;
+    quick_phase_ = QuickPhase::stopped;
+    quick_status_->setText(quick_status_->text() + "\nGuided review declined.");
+    update_actions();
+  });
+  connect(quick_process_, &QProcess::finished, this, [this](int exit, QProcess::ExitStatus status) {
+    complete_quick(exit == 0 && status == QProcess::NormalExit);
+  });
+  connect(quick_process_, &QProcess::errorOccurred, this, [this](QProcess::ProcessError error) {
+    if (error == QProcess::FailedToStart) complete_quick(false);
+  });
   connect(options_, &QComboBox::currentIndexChanged, this, [this] { update_actions(); });
   connect(duration_, &QLineEdit::textChanged, this, [this] { update_actions(); });
   show_question({});
@@ -371,6 +402,9 @@ void SpecBuilder::open_input(const QString &path, bool request_text) {
     const auto draft = request_text ? draft_from_request(bytes) : Json::parse(bytes);
     suggested_questions_.clear();
     show_draft(draft);
+    quick_phase_ = quick_start_ && request_text ? QuickPhase::ready : QuickPhase::guided;
+    quick_status_->hide();
+    update_actions();
     file_->setText(QFileInfo(path).fileName());
     file_->setToolTip(path);
     message_->hide();
@@ -668,7 +702,12 @@ void SpecBuilder::update_actions() {
       (type == "enum" && options_->currentIndex() >= 0) ||
       (type == "integer" && !duration_->text().isEmpty()));
   file_link_->setEnabled(file_question_->currentIndex() >= 0 && file_source_->currentIndex() >= 0);
-  approve_->setEnabled(decision_["status"].text() == "review_ready" && revision_id_.empty());
+  const bool guided = quick_phase_ == QuickPhase::guided;
+  question_panel_->setEnabled(guided);
+  quick_attempt_->setVisible(quick_phase_ == QuickPhase::ready);
+  continue_guided_->setVisible(quick_phase_ == QuickPhase::offer);
+  decline_guided_->setVisible(quick_phase_ == QuickPhase::offer);
+  approve_->setEnabled(guided && decision_["status"].text() == "review_ready" && revision_id_.empty());
   save_->setEnabled(!decision_["review"]["draft"].null());
   export_->setEnabled(can_export());
   build_->setEnabled(!delivery_profile_.isEmpty() && can_export() &&
@@ -784,7 +823,75 @@ void SpecBuilder::save_draft() {
 }
 
 bool SpecBuilder::can_export() const {
-  return revision_id_.empty() && decision_["status"].text() == "approved";
+  return quick_phase_ == QuickPhase::guided && revision_id_.empty() &&
+         decision_["status"].text() == "approved";
+}
+
+void SpecBuilder::start_quick() try {
+  if (quick_phase_ != QuickPhase::ready) return;
+  const auto request = required_text(decision_["review"]["draft"], "request");
+  const auto workspace = QFileInfo(delivery_workspace_).canonicalFilePath();
+  v5::check(!delivery_profile_.isEmpty() && !delivery_pin_.isEmpty() &&
+                !workspace.isEmpty() && QFileInfo(workspace).isDir(),
+            "Quick needs a pinned delivery profile and a local workspace");
+  QTemporaryDir job(workspace + "/quick-XXXXXX");
+  v5::check(job.isValid(), "Could not create a private Quick job");
+  QSaveFile input(job.filePath("request.txt"));
+  v5::check(input.open(QIODevice::WriteOnly) &&
+                input.write(request.data(), static_cast<qint64>(request.size())) ==
+                    static_cast<qint64>(request.size()) && input.commit(),
+            "Could not capture the Quick request");
+  quick_request_pin_ = sha256(request);
+  quick_job_ = job.path();
+  job.setAutoRemove(false);
+  quick_phase_ = QuickPhase::running;
+  quick_status_->setText("Quick is attempting the request…");
+  quick_status_->show();
+  update_actions();
+  setEnabled(false);
+  quick_process_->start(QCoreApplication::applicationDirPath() + "/v5-guided-file-delivery",
+      {"--quick", delivery_profile_, delivery_pin_, quick_job_, QString::fromStdString(quick_request_pin_)});
+} catch (const std::exception &error) {
+  quick_status_->setText(QString("Quick could not start.\n%1").arg(QString::fromUtf8(error.what())));
+  quick_status_->show();
+}
+
+void SpecBuilder::complete_quick(bool completed) try {
+  quick_phase_ = QuickPhase::stopped;
+  setEnabled(true);
+  update_actions();
+  if (!completed) {
+    const auto error = quick_process_->readAllStandardError();
+    throw Unsupported(error.isEmpty() ? quick_process_->errorString().toStdString() : error.toStdString());
+  }
+  const auto job = std::filesystem::canonical(QFile::encodeName(quick_job_).toStdString());
+  const auto receipt = Json::parse(read_file(job / "quick.json", 65536));
+  const auto raw = read_file(job / "cli/reply.json", 1024 * 1024);
+  const auto reply = Json::parse(raw);
+  v5::check(receipt["schema"].text() == "unllm.quick-file-attempt/1" &&
+                receipt["request_sha256"].text() == quick_request_pin_ &&
+                sha256(required_text(decision_["review"]["draft"], "request")) == quick_request_pin_ &&
+                receipt["reply_sha256"].text() == sha256(raw) &&
+                receipt["status"].text() == reply["status"].text(),
+            "Quick result differs from the selected request or CLI reply");
+  quick_status_->setText(QString("Quick result: %1\n%2").arg(text(reply["status"]), text(reply["text"])));
+  quick_status_->setToolTip(QFile::decodeName((job / "cli/reply.json").c_str()));
+  if (receipt["offer_guided"].flag()) quick_phase_ = QuickPhase::offer;
+  update_actions();
+} catch (const std::exception &error) {
+  quick_status_->setText(QString("Quick did not complete.\n%1").arg(QString::fromUtf8(error.what())));
+}
+
+void SpecBuilder::continue_in_guided() try {
+  if (quick_phase_ != QuickPhase::offer) return;
+  const auto guided = select_file_goal(registry_, decision_["review"]["draft"]);
+  quick_phase_ = QuickPhase::guided;
+  show_draft(guided);
+} catch (const std::exception &error) {
+  quick_phase_ = QuickPhase::offer;
+  message_->setText(QString::fromUtf8(error.what()));
+  message_->show();
+  update_actions();
 }
 
 void SpecBuilder::build_approved_goal() try {

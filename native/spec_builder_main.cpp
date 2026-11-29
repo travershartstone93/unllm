@@ -24,6 +24,7 @@ int main(int argc, char **argv) try {
   const QCommandLineOption rank_request("rank-request-categories", "Suggest application categories from the request");
   const QCommandLineOption request_text("request-text", "Open request text for guided review", "FILE");
   const QCommandLineOption format_proposals("propose-file-formats", "Offer cited file formats for review");
+  const QCommandLineOption quick_start("quick-start", "Offer a Quick attempt before reviewing a file request");
   const QCommandLineOption review_project("review-project", "Review a delivered project version", "DIRECTORY");
   const QCommandLineOption delivery_profile("delivery-profile", "Pinned verified file delivery profile", "FILE");
   const QCommandLineOption delivery_pin("delivery-pin", "Verified file delivery profile SHA-256", "SHA256");
@@ -34,7 +35,7 @@ int main(int argc, char **argv) try {
   const QCommandLineOption incremental_guidance("incremental-guidance",
                                                "Reuse applicable question checks after a Guided answer");
   parser.addOptions({catalog, pin, links, links_pin, category_questions, category_questions_pin, rank_request,
-                     request_text, format_proposals, review_project,
+                     request_text, format_proposals, quick_start, review_project,
                      delivery_profile, delivery_pin, delivery_workspace,
                      revision_profile, revision_pin, revision_workspace, incremental_guidance});
   parser.addPositionalArgument("registry", "Typed question registry", "QUESTIONS.json");
@@ -42,7 +43,9 @@ int main(int argc, char **argv) try {
   parser.process(app);
   const auto paths = parser.positionalArguments();
   if (paths.size() < 1 || paths.size() > 2 ||
-      (paths.size() == 2 && parser.isSet(request_text))) parser.showHelp(2);
+      (paths.size() == 2 && parser.isSet(request_text)) ||
+      (parser.isSet(quick_start) && (!parser.isSet(request_text) || !parser.isSet(delivery_profile))))
+    parser.showHelp(2);
   if (parser.isSet(catalog) != parser.isSet(pin) ||
       parser.isSet(links) != parser.isSet(links_pin) ||
       parser.isSet(category_questions) != parser.isSet(category_questions_pin) ||
@@ -61,6 +64,7 @@ int main(int argc, char **argv) try {
                               parser.value(category_questions), parser.value(category_questions_pin),
                               parser.isSet(rank_request)});
   builder.set_format_proposals(parser.isSet(format_proposals));
+  builder.set_quick_start(parser.isSet(quick_start));
   builder.set_review_project(parser.value(review_project));
   builder.set_delivery_source(parser.value(delivery_profile), parser.value(delivery_pin),
                               parser.value(delivery_workspace));

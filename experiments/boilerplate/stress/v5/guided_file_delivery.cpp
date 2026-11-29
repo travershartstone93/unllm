@@ -1,3 +1,4 @@
+#include "goal_citation_validation.h"
 #include "project_revision.h"
 #include "semantic_task.h"
 
@@ -18,6 +19,48 @@ fs::path pinned_file(const Json &profile, const std::string &name) {
 void run_stage(const Args &args, const fs::path &directory, Deadline deadline) {
   const auto result = Process(args, directory.string(), 1024 * 1024).finish(deadline);
   check(result.exit_code == 0, "Delivery stage failed: " + result.err);
+}
+
+struct CheckedLauncher {
+  fs::path runner, install, bridge, fixtures;
+};
+
+CheckedLauncher checked_launcher(const Json &profile, const fs::path &job, Deadline deadline) {
+  const auto runtime = pinned_file(profile, "runtime"), fixture_pins = pinned_file(profile, "fixtures");
+  CheckedLauncher launcher{pinned_file(profile, "cli_runner"),
+                           fs::canonical(required_text(profile, "install")),
+                           pinned_file(profile, "bridge"), fixture_pins.parent_path()};
+  run_stage({"/usr/bin/sha256sum", "--strict", "--quiet", "-c", runtime.string()}, job, deadline);
+  run_stage({"/usr/bin/sha256sum", "--strict", "--quiet", "-c", fixture_pins.string()},
+            launcher.fixtures, deadline);
+  return launcher;
+}
+
+void quick_attempt(const CheckedLauncher &launcher, const fs::path &job, const std::string &pin,
+                   Deadline deadline) {
+  const auto request = job / "request.txt";
+  check(sha256(read_file(request, unllm::native::experiment::goal_request_byte_limit)) == pin,
+        "Quick request differs from the selected request");
+  const auto cli = job / "cli";
+  run_stage({"/usr/bin/bash", launcher.runner.string(), "native", cli.string(),
+             launcher.install.string(), launcher.bridge.string(), request.string(), pin,
+             launcher.fixtures.string()}, job, deadline);
+  check(read_file(cli / "exit") == "0\n", "Quick CLI exited unsuccessfully");
+  const auto reply_file = cli / "reply.json";
+  const auto bytes = read_file(reply_file, 1024 * 1024);
+  const auto reply = Json::parse(bytes);
+  const auto status = required_text(reply, "status");
+  const auto detail = reply["text"].text();
+  const bool incomplete = status == "resource_limit" || status == "unsupported" ||
+      status == "clarify" || (status == "error" && detail.starts_with("ACE program parser error:"));
+  auto receipt = Json::object();
+  receipt.set("schema", Json::string("unllm.quick-file-attempt/1"));
+  receipt.set("request_sha256", Json::string(pin));
+  receipt.set("reply_sha256", Json::string(sha256(bytes)));
+  receipt.set("status", reply["status"]);
+  receipt.set("offer_guided", Json::boolean(incomplete && !reply.contains("program") &&
+                                           !reply.contains("program_sha256")));
+  save(job / "quick.json", canonical(receipt));
 }
 
 void add_artifact(Json &files, const std::string &name, const fs::path &candidate,
@@ -80,10 +123,12 @@ Json prepare_revision(const fs::path &project, const std::string &parent,
 int main(int argc, char **argv) try {
   using namespace v5;
   const bool revise = argc == 10 && std::string_view(argv[1]) == "--revise";
-  check(argc == 5 || revise,
+  const bool quick = argc == 6 && std::string_view(argv[1]) == "--quick";
+  check(argc == 5 || revise || quick,
         "Usage: v5-guided-file-delivery PROFILE PIN JOB APPROVED_TASK_PIN | "
-        "--revise PROFILE PIN JOB PROJECT EXPECTED_PARENT REQUEST_PIN EDIT EDIT_PIN");
-  const int first = revise ? 2 : 1;
+        "--revise PROFILE PIN JOB PROJECT EXPECTED_PARENT REQUEST_PIN EDIT EDIT_PIN | "
+        "--quick PROFILE PIN JOB REQUEST_PIN");
+  const int first = revise || quick ? 2 : 1;
   const auto deadline = after_ms(90000);
   const auto profile = pinned_json(argv[first], argv[first + 1]);
   fields_only(profile, {"schema", "cli_runner", "install", "bridge", "runtime",
@@ -91,6 +136,10 @@ int main(int argc, char **argv) try {
   check(profile["schema"].text() == "unllm.guided-file-delivery-profile/1",
         "Unsupported verified delivery profile");
   const auto job = fs::canonical(argv[first + 2]);
+  if (quick) {
+    quick_attempt(checked_launcher(profile, job, deadline), job, argv[first + 3], deadline);
+    return 0;
+  }
   const auto task_path = job / "approved.json";
   const auto project = revise ? fs::canonical(argv[5]) : job / "project";
   const std::string parent = revise ? argv[6] : "", request = revise ? argv[7] : "";
@@ -101,19 +150,15 @@ int main(int argc, char **argv) try {
   validate_semantic_envelope(goal);
   check(semantic_ports_resolved(goal) && !admitted_identity(goal).null(),
         "Delivery needs an approved, resolved file goal");
-  const auto runner = pinned_file(profile, "cli_runner"), scorer = pinned_file(profile, "scorer");
-  const auto bridge_file = pinned_file(profile, "bridge");
-  const auto bridge = Json::parse(read_file(bridge_file));
-  const auto install = fs::canonical(required_text(profile, "install"));
-  const auto runtime = pinned_file(profile, "runtime"), fixture_pins = pinned_file(profile, "fixtures");
-  const auto fixtures = fixture_pins.parent_path();
-  run_stage({"/usr/bin/sha256sum", "--strict", "--quiet", "-c", runtime.string()}, job, deadline);
-  run_stage({"/usr/bin/sha256sum", "--strict", "--quiet", "-c", fixture_pins.string()}, fixtures, deadline);
+  const auto launcher = checked_launcher(profile, job, deadline);
+  const auto scorer = pinned_file(profile, "scorer");
+  const auto bridge = Json::parse(read_file(launcher.bridge));
+  const auto &fixtures = launcher.fixtures;
   const auto cases = Json::parse(read_file(fixtures / "oracle/cases.json"))["cases"];
   check(cases.is_array() && cases.size() != 0, "Expected frozen behavior checks");
   const auto cli = job / "cli";
-  run_stage({"/usr/bin/bash", runner.string(), "spec", cli.string(), install.string(),
-             bridge_file.string(), task_path.string(), goal_pin, fixtures.string()}, job, deadline);
+  run_stage({"/usr/bin/bash", launcher.runner.string(), "spec", cli.string(), launcher.install.string(),
+             launcher.bridge.string(), task_path.string(), goal_pin, fixtures.string()}, job, deadline);
   const auto reply_file = cli / "reply.json";
   check(read_file(cli / "exit") == "0\n", "File CLI exited unsuccessfully");
   const auto reply = Json::parse(read_file(reply_file));

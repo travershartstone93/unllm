@@ -26,6 +26,7 @@ public:
   void open_request_text(const QString &path);
   void set_catalog_source(const CatalogSource &source);
   void set_format_proposals(bool enabled) { propose_formats_ = enabled; }
+  void set_quick_start(bool enabled) { quick_start_ = enabled; }
   void set_review_project(const QString &directory);
   void set_delivery_source(const QString &profile, const QString &pin, const QString &workspace);
   void set_revision_source(const RevisionBuildSource &source);
@@ -51,6 +52,9 @@ private:
   void build_approved_goal();
   void complete_delivery(bool completed);
   bool can_export() const;
+  void start_quick();
+  void complete_quick(bool completed);
+  void continue_in_guided();
 
   Json registry_;
   QuestionApplicability applicability_;
@@ -60,6 +64,9 @@ private:
   Json source_review_;
   Json format_proposals_;
   bool propose_formats_ = false;
+  bool quick_start_ = false;
+  enum class QuickPhase { guided, ready, running, offer, stopped };
+  QuickPhase quick_phase_ = QuickPhase::guided;
   std::string revision_id_;
   QStringList suggested_questions_;
   QString review_project_;
@@ -67,12 +74,20 @@ private:
   QString delivery_profile_, delivery_pin_, delivery_workspace_, delivery_job_;
   std::string delivery_task_pin_;
   QProcess *delivery_process_;
+  QProcess *quick_process_;
+  QString quick_job_;
+  std::string quick_request_pin_;
 
   SpecCatalog *catalog_;
   QLabel *file_;
   QPushButton *save_;
   QPushButton *review_project_button_;
   QPlainTextEdit *request_;
+  QWidget *question_panel_;
+  QLabel *quick_status_;
+  QPushButton *quick_attempt_;
+  QPushButton *continue_guided_;
+  QPushButton *decline_guided_;
   QLabel *prompt_;
   QLabel *help_;
   QLabel *previous_;
