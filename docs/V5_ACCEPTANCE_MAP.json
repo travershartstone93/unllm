@@ -931,6 +931,14 @@
       "sha256": "cd6517141da981e0bd6cf6fa8bb38b3f1acd2292ca7333d30812b1e9b9515fd8"
     },
     {
+      "id": "h5b-guided-utf8-gap-return",
+      "kind": "development",
+      "path": "docs/evidence/v5-h5b/utf8-gap-return.json",
+      "store": "repo",
+      "check": "The independent consumer preserves each gap's input premise and refuses both crossed miner returns before and after repinning",
+      "sha256": "dc9df1a9212f196038d3f6015b3b072690974a724b58fe58caa61b20df3eb7dd"
+    },
+    {
       "id": "h5b-expert-clause-approval",
       "kind": "development",
       "path": "docs/evidence/v5-h5b/expert-clause-approval.json",
@@ -1996,6 +2004,7 @@
             "h5b-code-point-intent-gap",
             "h5b-guided-gap-display",
             "h5b-guided-utf8-premise",
+            "h5b-guided-utf8-gap-return",
             "h5b-expert-clause-approval",
             "h5b-native-file-clarification",
             "h5b-reviewer-effort",

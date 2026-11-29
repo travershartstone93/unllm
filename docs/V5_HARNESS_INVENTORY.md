@@ -1366,6 +1366,8 @@ The scripted reviewer explicitly links promised well-formed UTF-8 to S1. The sav
 
 Two scorecards and both raw gap receipts match on repeat. Each code-point arm performs one lookup and reproduces the frozen unsupported-output diagnosis before planning or compilation. The byte control retains its executable hash and passes 5/5. Six protected Qt and citation suites pass. [Evidence, replay and miner handoff](evidence/v5-h5b/utf8-premise.json)
 
+The independent return consumer reads both miner receipt pairs against the sealed gaps and catalog. Both readbacks repeat byte for byte as `recorded_open` and `returned_to_intake`. The typed task and S1 citation checks preserve the confirmed premise and the unspecified encoding in their respective arms. Both crossed returns fail the gap digest. Repinning either to the other gap still fails the typed goal and obligation check. [Return evidence and replay](evidence/v5-h5b/utf8-gap-return.json)
+
 ### H5b Expert clause approval
 
 The isolated shared draft reviewer identifies all six uncovered clauses in the unchanged coarse Expert import and blocks approval, export and build. The Qt reviewer retains the proposed file values, opens the clauses independently, and records one explicit strict-domain answer and six confirmations. The resulting export reaches 9/9 intent fields and 13/13 behavior cases on the same catalog and program digest as the parent.

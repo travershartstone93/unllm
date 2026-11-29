@@ -1,0 +1,110 @@
+{
+  "arms": [
+    {
+      "activated": false,
+      "approved_goal_sha256": "aee9fed387e1d4d2f3c25784b6b801d3bb998c473ec23507469486178dcee6ad",
+      "arm": "confirmed",
+      "cited_source": {
+        "id": "S1",
+        "quote": "The source is a UTF-8 text file containing one caption per line."
+      },
+      "gap_sha256": "ee90f729ef2b542c0a548854ef1315a08f7dce6f26d0f201da3808a190375461",
+      "input_domain": "valid_utf8",
+      "input_domain_obligations": [
+        "S1",
+        "field.file.input.domain"
+      ],
+      "malformed_input_behavior": "unspecified",
+      "mining_authorized": false,
+      "proposed_providers": 0,
+      "readback": {
+        "disposition": "returned_to_intake",
+        "gap_id": "d2b37508f3ab34be30b897976224c98fdeaead9c8f21e59a9e9088b27b707944",
+        "receipt_sha256": "7785c60338b68faf5dc277ade52bbaff13473190c0d083fb20ebb9c2445d8714",
+        "reviewed_catalog": "0a7449074b90d2ed13c1a85966a636ddfa6be5eec448beaaa033615088c22e1f",
+        "status": "recorded_open"
+      },
+      "reopened_draft_sha256": "b9322e28a3e6f1ddfa737a17e09657347c9a20b8b18b19ce21cf04ed6f240ca7",
+      "scheduled_jobs": 0,
+      "typed_task_sha256": "08316a53528ac6ad0619706e6f9d6a1c590714a8841b21829f5441d735aea3f7"
+    },
+    {
+      "activated": false,
+      "approved_goal_sha256": "f6b22efcc946064af2b2d0abb8a4e79a7868b2488633d29448a616784e423b33",
+      "arm": "plain",
+      "cited_source": {
+        "id": "S1",
+        "quote": "The source is a text file containing one caption per line."
+      },
+      "gap_sha256": "a2989aa96e50224dbde7163935e719f1b81bc2bfcb1d58bea5090d17a29b2661",
+      "input_domain": null,
+      "input_domain_obligations": [],
+      "malformed_input_behavior": "unspecified",
+      "mining_authorized": false,
+      "proposed_providers": 0,
+      "readback": {
+        "disposition": "returned_to_intake",
+        "gap_id": "ba518627d3bb897cef5f5396783149b8afc65e0021502924ff0d40082279036d",
+        "receipt_sha256": "bb83a5a4a6948247f2b04ea7861037237e4931b351443f094fadaaf69ae9b951",
+        "reviewed_catalog": "0a7449074b90d2ed13c1a85966a636ddfa6be5eec448beaaa033615088c22e1f",
+        "status": "recorded_open"
+      },
+      "reopened_draft_sha256": "a41f89b641d2a294b2a27fa18f1937e3c793debd5f3b7cc574c886ec51874c47",
+      "scheduled_jobs": 0,
+      "typed_task_sha256": "572076b4fe124f39de6a248cce5605944ffa15bd57aa05678e026af20a0b79b1"
+    }
+  ],
+  "artifact_manifest": {
+    "path": "experiments/v5-h5b-gap-return-3LznMTIP/SHA256SUMS",
+    "sha256": "eeb9aac572dd49f334b80cbeb14452bd7736956cfa6cb7166f85618ab296b38f"
+  },
+  "carried_forward": {
+    "isolated_revision": "86e25d69b544c03a27f8d4468ca40a8cefb93873",
+    "receipt_path": "experiments/brick-miner/v5-gap-review-XXXS6FMt/receipt.json",
+    "receipt_sha256": "402e2ae109332ecbf30cd495af3870345eb34b8822ed395fcceef58d2b35f7ba",
+    "result": "Previously read back; the older default checker refused the framed identity."
+  },
+  "catalog_sha256": "0a7449074b90d2ed13c1a85966a636ddfa6be5eec448beaaa033615088c22e1f",
+  "controls": [
+    {
+      "control": "confirmed_return_plain_gap",
+      "diagnostic": "Digest mismatch for gap.json",
+      "exit": 1,
+      "recorded_open": false
+    },
+    {
+      "control": "plain_return_confirmed_gap",
+      "diagnostic": "Digest mismatch for gap.json",
+      "exit": 1,
+      "recorded_open": false
+    },
+    {
+      "control": "repinned_confirmed_return_plain_gap",
+      "diagnostic": "Obligations or typed goal changed",
+      "exit": 1,
+      "recorded_open": false
+    },
+    {
+      "control": "repinned_plain_return_confirmed_gap",
+      "diagnostic": "Obligations or typed goal changed",
+      "exit": 1,
+      "recorded_open": false
+    }
+  ],
+  "decision": "Both gaps remain recorded open and returned to intake. No provider was proposed, and malformed-input behavior remains unspecified.",
+  "isolated_revision": "fac54a1911deb8129afd7955f84d1fda9a60074a",
+  "miner_pins": {
+    "path": "experiments/brick-miner/v5-gap-controls-XX7gtEXw/external-pins.sha256",
+    "sha256": "385bd05ed55afe0fc662a64ddf5bf7a58dbcf32e1d0a541582115030a9643c14"
+  },
+  "miner_revision": "89b9bfa",
+  "repetitions": {
+    "first": "experiments/v5-h5b-gap-return-3LznMTIP/verified-a/scorecard.json",
+    "match": true,
+    "second": "experiments/v5-h5b-gap-return-3LznMTIP/verified-b/scorecard.json",
+    "sha256": "5dd4a204f578fc6c8908014b3d95f49576918562e1e8df3d646c1f071415c404"
+  },
+  "replay": "experiments/v5-h5b-gap-return-3LznMTIP/REPLAY.md",
+  "reviewer_sha256": "6e7c3e42d64220b60b67fe3c5651d4e1c07ddda877cb7abb86043d309684d228",
+  "schema": "unllm.h5b-gap-return-readback-evidence/1"
+}
