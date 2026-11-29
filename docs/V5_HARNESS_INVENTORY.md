@@ -1360,6 +1360,12 @@ The isolated Guided worker writes and checks the capability-gap receipt from the
 
 Two replays match. The code-point arm performs one lookup and stops before planning or compilation. The gap is byte-identical to the previous receipt and keeps `mining_authorized: false`. A wrong goal pin refuses. The byte control passes 5/5, Skip stays blocked and the reviewed-link pin control passes. Six protected Qt and citation suites pass. [Evidence and replay](evidence/v5-h5b/guided-gap-display.json)
 
+### H5b Guided UTF-8 input premise
+
+The scripted reviewer explicitly links promised well-formed UTF-8 to S1. The saved draft retains the quote, the approved goal retains the domain and obligation IDs, and the ordinary CLI preserves that premise in the lookup and checked gap. The plain-text control omits only the encoding qualifier from S1 and leaves encoding unspecified. Malformed-input behavior remains unspecified in both arms.
+
+Two scorecards and both raw gap receipts match on repeat. Each code-point arm performs one lookup and reproduces the frozen unsupported-output diagnosis before planning or compilation. The byte control retains its executable hash and passes 5/5. Six protected Qt and citation suites pass. [Evidence, replay and miner handoff](evidence/v5-h5b/utf8-premise.json)
+
 ### H5b Expert clause approval
 
 The isolated shared draft reviewer identifies all six uncovered clauses in the unchanged coarse Expert import and blocks approval, export and build. The Qt reviewer retains the proposed file values, opens the clauses independently, and records one explicit strict-domain answer and six confirmations. The resulting export reaches 9/9 intent fields and 13/13 behavior cases on the same catalog and program digest as the parent.

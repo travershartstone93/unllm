@@ -923,6 +923,14 @@
       "sha256": "bc2a610dfeca477896e095852e0f419976230180a2708c5a3b78956b2071fd19"
     },
     {
+      "id": "h5b-guided-utf8-premise",
+      "kind": "development",
+      "path": "docs/evidence/v5-h5b/utf8-premise.json",
+      "store": "repo",
+      "check": "A reviewed UTF-8 premise survives Guided reopen, approval, ordinary lookup and the checked gap, while an unspecified encoding stays open",
+      "sha256": "cd6517141da981e0bd6cf6fa8bb38b3f1acd2292ca7333d30812b1e9b9515fd8"
+    },
+    {
       "id": "h5b-expert-clause-approval",
       "kind": "development",
       "path": "docs/evidence/v5-h5b/expert-clause-approval.json",
@@ -1987,6 +1995,7 @@
             "h5b-guided-length-contrast",
             "h5b-code-point-intent-gap",
             "h5b-guided-gap-display",
+            "h5b-guided-utf8-premise",
             "h5b-expert-clause-approval",
             "h5b-native-file-clarification",
             "h5b-reviewer-effort",

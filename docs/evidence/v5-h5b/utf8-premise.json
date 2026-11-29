@@ -1,0 +1,313 @@
+{
+  "advice_generation_sha256": "e36d8bf5ce6d2b68c75422bd1555db77f463e5be6264c4d69d07c16116223621",
+  "artifact_manifest": {
+    "path": "experiments/v5-h5b-utf8-premise-JzmeTSwS/SHA256SUMS",
+    "sha256": "a4bac0c850e58a0ae7de9aac30dcb26491fcf669339f5a82b053ebdb4a79d36a"
+  },
+  "byte_control": {
+    "approved_goal_sha256": "27ce15d067c3c7c0f1b6f977662590bc4ed29f2be896cffaf35acab7a2423197",
+    "executed": 5,
+    "passed": 5,
+    "program_sha256": "b595fe6e5071fcea175da9d440209d00e478736d394905d7c5e93b03ee72c375",
+    "selected_bindings": [
+      "read_lines",
+      "byte_lengths",
+      "write_numbers"
+    ]
+  },
+  "catalog_sha256": "0a7449074b90d2ed13c1a85966a636ddfa6be5eec448beaaa033615088c22e1f",
+  "decision": "The confirmed UTF-8 premise survives the ordinary handoff. The output remains unsupported in the pinned vocabulary. Malformed input behavior and production delivery remain unmeasured.",
+  "fixture_sha256": "e166728b4e855483ab9723dd7e890255fa8da5070025d5d56ccd4e2e4a5bbfac",
+  "isolated_revision": "fac54a1911deb8129afd7955f84d1fda9a60074a",
+  "patch_sha256": "8ea3168d0323d3f67a0fa2a7c419cf7db2f4460b4a98824fd674ffa41daec289",
+  "plain_text": {
+    "approved_goal": "experiments/v5-h5b-utf8-premise-JzmeTSwS/verified-a/plain/approved.json",
+    "approved_goal_sha256": "f6b22efcc946064af2b2d0abb8a4e79a7868b2488633d29448a616784e423b33",
+    "baseline_diagnosis_matches": true,
+    "baseline_gap_sha256": "55aa4afffdedd32abb7dd830be4c0a196ce441dbb9d30a4f75b10d2a58e53a7b",
+    "checked_gap": {
+      "application_delivered": false,
+      "diagnosis": {
+        "candidates": [
+          {
+            "binding": "line_xxh32",
+            "mismatches": [
+              "output.role",
+              "output.unit"
+            ],
+            "provider": "miner_line_xxh32",
+            "unknown": []
+          },
+          {
+            "binding": "byte_lengths",
+            "mismatches": [
+              "output.role",
+              "output.unit"
+            ],
+            "provider": "x19",
+            "unknown": []
+          },
+          {
+            "binding": "item_count",
+            "mismatches": [
+              "output.role",
+              "output.unit",
+              "output.cardinality"
+            ],
+            "provider": "x20",
+            "unknown": []
+          }
+        ],
+        "complete_within_scope": true,
+        "kind": "unsupported_semantics",
+        "route": "intake",
+        "scope": "qualified_direct_bindings",
+        "unrecognized": [
+          "output.role",
+          "output.unit"
+        ]
+      },
+      "first_failed_stage": "intake",
+      "gap_id": "ba518627d3bb897cef5f5396783149b8afc65e0021502924ff0d40082279036d",
+      "goal_id": "guided.556e4040015d69389a68c48cf58428f4c48cc97df0ae2bdc027c5c806773004b",
+      "obligation_ids": [
+        "S1",
+        "S2",
+        "S3",
+        "S4",
+        "field.file.input.cardinality",
+        "field.file.input.format",
+        "field.file.input.record_framing",
+        "field.file.input.separator_policy",
+        "field.file.input.values",
+        "field.file.output.cardinality",
+        "field.file.output.format",
+        "field.file.output.role",
+        "field.file.output.unit",
+        "field.file.output.values"
+      ],
+      "observed_status": "unsupported"
+    },
+    "compiler_started": false,
+    "gap": "experiments/v5-h5b-utf8-premise-JzmeTSwS/verified-a/plain/jobs/file-build-reKjqD/gap.json",
+    "gap_receipt_sha256": "a2989aa96e50224dbde7163935e719f1b81bc2bfcb1d58bea5090d17a29b2661",
+    "input_domain": {
+      "malformed_input_behavior": "unspecified",
+      "provenance": "unspecified",
+      "source": {
+        "id": "S1",
+        "quote": "The source is a text file containing one caption per line."
+      },
+      "value": null
+    },
+    "mining_authorized": false,
+    "ordinary_cli_status": "incompatible",
+    "planner_started": false,
+    "reopened_draft": "experiments/v5-h5b-utf8-premise-JzmeTSwS/verified-a/plain/reopened-draft.json",
+    "resolver_calls": 1,
+    "scoped_lookup": {
+      "considered": [
+        {
+          "binding": "line_xxh32",
+          "mismatches": [
+            "output.role",
+            "output.unit"
+          ],
+          "provider": "miner_line_xxh32",
+          "unknown": []
+        },
+        {
+          "binding": "byte_lengths",
+          "mismatches": [
+            "output.role",
+            "output.unit"
+          ],
+          "provider": "x19",
+          "unknown": []
+        },
+        {
+          "binding": "item_count",
+          "mismatches": [
+            "output.role",
+            "output.unit",
+            "output.cardinality"
+          ],
+          "provider": "x20",
+          "unknown": []
+        }
+      ],
+      "eligible": [],
+      "package": "0a7449074b90d2ed13c1a85966a636ddfa6be5eec448beaaa033615088c22e1f",
+      "search_complete": true,
+      "status": "incompatible",
+      "task_sha256": "32fe85ddec76ea216094827b6353c549589ca49c8ba13fad88aa9aa298730648",
+      "unrecognized": [
+        "output.role",
+        "output.unit"
+      ]
+    },
+    "visible_reason_checked": true,
+    "wrong_goal_pin_refused": true
+  },
+  "prior_gap": {
+    "id": "854d6f38344f1c4af9394f9f86bc973227a89eaa24c68a949b6ff1d570937160",
+    "sha256": "55aa4afffdedd32abb7dd830be4c0a196ce441dbb9d30a4f75b10d2a58e53a7b"
+  },
+  "protected": {
+    "passed": 6,
+    "path": "experiments/v5-h5b-utf8-premise-JzmeTSwS/protected-default/results.log",
+    "sha256": "426d9d19ff8da08db105168ce2421897e560fc874101bd450cb3e2f2c3cf8e7b",
+    "total": 6
+  },
+  "prototype_parent": "86e25d69b544c03a27f8d4468ca40a8cefb93873",
+  "public_handoff": "experiments/v5-h5b-utf8-premise-JzmeTSwS/PUBLIC_HANDOFF.md",
+  "repeated_scorecards": {
+    "first": "experiments/v5-h5b-utf8-premise-JzmeTSwS/verified-a/scorecard.json",
+    "match": true,
+    "second": "experiments/v5-h5b-utf8-premise-JzmeTSwS/verified-b/scorecard.json",
+    "sha256": "a17dfdfe5840c573b1954f3954c0eedc39ba0d4c4ad0d5498a864964b4119dde"
+  },
+  "replay": "experiments/v5-h5b-utf8-premise-JzmeTSwS/REPLAY.md",
+  "reviewed_bundle_sha256": "6c63f183e9886e6c840348bcb25096b0159bf742eb66387c979ba3f79ec3167b",
+  "schema": "unllm.h5b-guided-utf8-premise-evidence/1",
+  "scripted_choices": true,
+  "source_screen": {
+    "adapter_qualified": false,
+    "miner_revision": "1cb8ea2",
+    "path": "experiments/brick-miner/v5-code-point-source-screen-7aFd5LKI/source-screen.json",
+    "sha256": "801bf7a504fa6986d8ac1410f5b076656bb48a48162cdecab39f915e30ec92f7"
+  },
+  "utf8": {
+    "approved_goal": "experiments/v5-h5b-utf8-premise-JzmeTSwS/verified-a/scalars/approved.json",
+    "approved_goal_sha256": "aee9fed387e1d4d2f3c25784b6b801d3bb998c473ec23507469486178dcee6ad",
+    "baseline_diagnosis_matches": true,
+    "baseline_gap_sha256": "55aa4afffdedd32abb7dd830be4c0a196ce441dbb9d30a4f75b10d2a58e53a7b",
+    "checked_gap": {
+      "application_delivered": false,
+      "diagnosis": {
+        "candidates": [
+          {
+            "binding": "line_xxh32",
+            "mismatches": [
+              "output.role",
+              "output.unit"
+            ],
+            "provider": "miner_line_xxh32",
+            "unknown": []
+          },
+          {
+            "binding": "byte_lengths",
+            "mismatches": [
+              "output.role",
+              "output.unit"
+            ],
+            "provider": "x19",
+            "unknown": []
+          },
+          {
+            "binding": "item_count",
+            "mismatches": [
+              "output.role",
+              "output.unit",
+              "output.cardinality"
+            ],
+            "provider": "x20",
+            "unknown": []
+          }
+        ],
+        "complete_within_scope": true,
+        "kind": "unsupported_semantics",
+        "route": "intake",
+        "scope": "qualified_direct_bindings",
+        "unrecognized": [
+          "output.role",
+          "output.unit"
+        ]
+      },
+      "first_failed_stage": "intake",
+      "gap_id": "d2b37508f3ab34be30b897976224c98fdeaead9c8f21e59a9e9088b27b707944",
+      "goal_id": "guided.a4d2515fbfd33ebe294a5bbfd3f7fb0ac7705eccac2d94e21abaa317450fcdbe",
+      "obligation_ids": [
+        "S1",
+        "S2",
+        "S3",
+        "S4",
+        "field.file.input.cardinality",
+        "field.file.input.domain",
+        "field.file.input.format",
+        "field.file.input.record_framing",
+        "field.file.input.separator_policy",
+        "field.file.input.values",
+        "field.file.output.cardinality",
+        "field.file.output.format",
+        "field.file.output.role",
+        "field.file.output.unit",
+        "field.file.output.values"
+      ],
+      "observed_status": "unsupported"
+    },
+    "compiler_started": false,
+    "gap": "experiments/v5-h5b-utf8-premise-JzmeTSwS/verified-a/scalars/jobs/file-build-VeAQLY/gap.json",
+    "gap_receipt_sha256": "ee90f729ef2b542c0a548854ef1315a08f7dce6f26d0f201da3808a190375461",
+    "input_domain": {
+      "descriptor_sha256": "afd15ed664cebd77e547deb3399bc0647042c34761c88f988d5426870f65dcc4",
+      "malformed_input_behavior": "unspecified",
+      "meaning": "caller_input_premise",
+      "provenance": "explicit_answer",
+      "source": {
+        "id": "S1",
+        "quote": "The source is a UTF-8 text file containing one caption per line."
+      },
+      "value": "valid_utf8"
+    },
+    "mining_authorized": false,
+    "ordinary_cli_status": "incompatible",
+    "planner_started": false,
+    "reopened_draft": "experiments/v5-h5b-utf8-premise-JzmeTSwS/verified-a/scalars/reopened-draft.json",
+    "resolver_calls": 1,
+    "scoped_lookup": {
+      "considered": [
+        {
+          "binding": "line_xxh32",
+          "mismatches": [
+            "output.role",
+            "output.unit"
+          ],
+          "provider": "miner_line_xxh32",
+          "unknown": []
+        },
+        {
+          "binding": "byte_lengths",
+          "mismatches": [
+            "output.role",
+            "output.unit"
+          ],
+          "provider": "x19",
+          "unknown": []
+        },
+        {
+          "binding": "item_count",
+          "mismatches": [
+            "output.role",
+            "output.unit",
+            "output.cardinality"
+          ],
+          "provider": "x20",
+          "unknown": []
+        }
+      ],
+      "eligible": [],
+      "input_domain_premise": "valid_utf8",
+      "package": "0a7449074b90d2ed13c1a85966a636ddfa6be5eec448beaaa033615088c22e1f",
+      "search_complete": true,
+      "status": "incompatible",
+      "task_sha256": "8050fea45a76f9c9ba0d56c675abedbb32fae40345e4319a390863ffff83a0b5",
+      "unrecognized": [
+        "output.role",
+        "output.unit"
+      ]
+    },
+    "visible_reason_checked": true,
+    "wrong_goal_pin_refused": true
+  }
+}
