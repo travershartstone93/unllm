@@ -1,11 +1,13 @@
 #pragma once
 
+#include "file_format_roles.h"
 #include "goal_guidance.h"
 #include "project_feedback.h"
 #include "unllm/symbolic/common.h"
 
 #include <QWidget>
 #include <QStringList>
+#include <thread>
 
 class QComboBox;
 class QGroupBox;
@@ -23,6 +25,7 @@ struct CatalogSource;
 class SpecBuilder : public QWidget {
 public:
   explicit SpecBuilder(const std::string &registry_bytes, bool incremental_guidance = false);
+  ~SpecBuilder() override;
   void open_draft(const QString &path);
   void open_request_text(const QString &path);
   void set_catalog_source(const CatalogSource &source);
@@ -35,6 +38,10 @@ public:
 
 private:
   void open_input(const QString &path, bool request_text);
+  void discard_import_review();
+  void start_import_review();
+  void complete_import_review(std::size_t generation, DraftFormatRoles roles, const QString &error);
+  void show_draft_text(const Json &draft);
   void show_draft(const Json &draft, bool answer_update = false);
   void show_file_options(const Json &draft);
   void suggest_file_questions(const QStringList &ids);
@@ -83,6 +90,13 @@ private:
   QString quick_job_;
   std::string quick_request_pin_;
 
+  enum class ImportReviewPhase { idle, pending, retry };
+  ImportReviewPhase import_phase_ = ImportReviewPhase::idle;
+  std::size_t import_generation_ = 0;
+  std::string import_bytes_, reviewed_import_bytes_;
+  DraftFormatRoles draft_format_roles_, import_seed_roles_;
+  std::jthread import_worker_;
+
   SpecCatalog *catalog_;
   QLabel *file_;
   QPushButton *save_;
@@ -123,6 +137,7 @@ private:
   QPlainTextEdit *requirements_;
   QPlainTextEdit *blockers_;
   QLabel *status_;
+  QPushButton *import_review_action_;
   QLabel *message_;
   QPushButton *approve_;
   QPushButton *export_;

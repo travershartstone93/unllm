@@ -146,9 +146,13 @@ void Process::pump(Deadline deadline, bool writable, int poll_limit_ms) {
       drain(error_, errors_);
   }
 }
-void Process::write(const std::string &data, Deadline deadline) {
+void Process::write(const std::string &data, Deadline deadline, std::stop_token stop_token) {
   std::size_t offset = 0;
   while (offset < data.size()) {
+    if (stop_token.stop_requested()) {
+      stop();
+      throw ProcessCancelled("Child process cancelled");
+    }
     if (input_ < 0)
       throw std::runtime_error("Child input is closed");
     auto n = ::write(input_, data.data() + offset, data.size() - offset);
@@ -157,7 +161,7 @@ void Process::write(const std::string &data, Deadline deadline) {
     else if (n < 0 && errno == EINTR)
       continue;
     else if (n < 0 && (errno == EAGAIN || errno == EWOULDBLOCK))
-      pump(deadline, true);
+      pump(deadline, true, stop_token.stop_possible() ? 25 : 1000);
     else {
       stop();
       throw std::runtime_error("Child closed its input");
@@ -168,8 +172,12 @@ void Process::write(const std::string &data, Deadline deadline) {
     }
   }
 }
-std::string Process::line(Deadline deadline) {
+std::string Process::line(Deadline deadline, std::stop_token stop_token) {
   while (true) {
+    if (stop_token.stop_requested()) {
+      stop();
+      throw ProcessCancelled("Child process cancelled");
+    }
     auto end = pending_.find('\n');
     if (end != std::string::npos) {
       auto result = pending_.substr(0, end);
@@ -181,7 +189,7 @@ std::string Process::line(Deadline deadline) {
     if (output_ < 0)
       throw std::runtime_error("Child exited before response completed: " +
                                errors_);
-    pump(deadline);
+    pump(deadline, false, stop_token.stop_possible() ? 25 : 1000);
   }
 }
 ProcessResult Process::finish(Deadline deadline, bool (*cancelled)()) {

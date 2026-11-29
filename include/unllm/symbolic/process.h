@@ -1,6 +1,7 @@
 #pragma once
 #include "common.h"
 #include <chrono>
+#include <stop_token>
 #include <sys/types.h>
 #include <vector>
 
@@ -29,8 +30,8 @@ public:
   ~Process();
   Process(const Process &) = delete;
   Process &operator=(const Process &) = delete;
-  void write(const std::string &data, Deadline deadline);
-  std::string line(Deadline deadline);
+  void write(const std::string &data, Deadline deadline, std::stop_token stop = {});
+  std::string line(Deadline deadline, std::stop_token stop = {});
   ProcessResult finish(Deadline deadline, bool (*cancelled)() = nullptr);
   void reset_output_budget();
   const std::string &errors() const { return errors_; }

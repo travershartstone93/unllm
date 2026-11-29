@@ -12,6 +12,7 @@
 
 namespace unllm::native::experiment {
 namespace {
+thread_local DraftFormatRoleScope *draft_role_scope = nullptr;
 
 std::string ascii_lower(std::string word) {
   for (auto &ch : word)
@@ -145,9 +146,9 @@ Json reading_evidence(const Mrs &reading, const Anchor &anchor, const std::strin
   result.set("actions", actions);
   return result;
 }
-} // namespace
-
-Json file_format_role_evidence(const std::string &quote, const std::filesystem::path &resources) {
+Json review_file_format_role(const std::string &quote, const std::filesystem::path &resources,
+                             std::stop_token stop) {
+  if (stop.stop_requested()) throw ProcessCancelled("Format role review cancelled");
   auto result = Json::object();
   const auto finish = [&](const char *status) {
     result.set("status", Json::string(status));
@@ -163,7 +164,8 @@ Json file_format_role_evidence(const std::string &quote, const std::filesystem::
                                                       anchor->format.end - anchor->format.begin)));
   try {
     AceClient client(resources, 4, 128, "root_informal");
-    const auto parsed = client.parse(quote, after_ms(6000));
+    const auto parsed = client.parse(quote, after_ms(6000), stop);
+    if (stop.stop_requested()) throw ProcessCancelled("Format role review cancelled");
     result.set("readings", Json::number(parsed.analyses.size()));
     if (!parsed.error.empty()) {
       result.set("diagnostic", Json::string(parsed.error));
@@ -188,15 +190,47 @@ Json file_format_role_evidence(const std::string &quote, const std::filesystem::
       return finish("no_unanimous_role");
     result.set("role", Json::string(*directions.begin()));
     return finish("role_evidence");
+  } catch (const ProcessCancelled &) {
+    throw;
   } catch (const std::exception &error) {
     result.set("diagnostic", Json::string(error.what()));
     return finish("parser_unavailable");
   }
 }
+} // namespace
+
+Json file_format_role_evidence(const std::string &quote, const std::filesystem::path &resources) {
+  return review_file_format_role(quote, resources, {});
+}
+
+bool ace_format_roles_enabled() {
+  const auto *resources = std::getenv("UNLLM_ACE_FORMAT_ROLE_RESOURCES");
+  return resources && *resources;
+}
+
+DraftFormatRoleScope::DraftFormatRoleScope(DraftFormatRoles &roles, std::stop_token stop)
+    : roles_(roles), stop_(stop), previous_(draft_role_scope) {
+  draft_role_scope = this;
+}
+
+DraftFormatRoleScope::~DraftFormatRoleScope() {
+  draft_role_scope = previous_;
+}
 
 bool ace_file_format_source_conflicts(const std::string &quote, const std::string &field) {
   const auto *resources = std::getenv("UNLLM_ACE_FORMAT_ROLE_RESOURCES");
   if (!resources || !*resources) return false;
+  const auto conflicts = [&](const std::string &role) {
+    return (field == "input_type" && role == "output") ||
+           (field == "output_type" && role == "input");
+  };
+  const auto scope = draft_role_scope;
+  const auto stop = scope ? scope->stop_ : std::stop_token{};
+  if (stop.stop_requested()) throw ProcessCancelled("Format role review cancelled");
+  if (scope) {
+    const auto reviewed = scope->roles_.find(quote);
+    if (reviewed != scope->roles_.end()) return conflicts(reviewed->second);
+  }
   // Cache capacity controls retention. A miss always reviews the quote.
   constexpr std::size_t capacity = 8;
   using Key = std::pair<std::string, std::string>;
@@ -205,14 +239,15 @@ bool ace_file_format_source_conflicts(const std::string &quote, const std::strin
   Key key{resources, quote};
   const auto found = std::ranges::find(cache, key, &Entry::first);
   if (found == cache.end()) {
-    auto reviewed = file_format_role_evidence(quote, resources);
+    auto reviewed = review_file_format_role(quote, resources, stop);
+    if (stop.stop_requested()) throw ProcessCancelled("Format role review cancelled");
     if (cache.size() == capacity) cache.pop_back();
     cache.emplace_front(std::move(key), std::move(reviewed));
   } else {
     cache.splice(cache.begin(), cache, found);
   }
   const auto role = cache.front().second["role"].text();
-  return (field == "input_type" && role == "output") ||
-         (field == "output_type" && role == "input");
+  if (scope) scope->roles_.emplace(quote, role);
+  return conflicts(role);
 }
 } // namespace unllm::native::experiment

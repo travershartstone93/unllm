@@ -317,11 +317,14 @@ SpecBuilder::SpecBuilder(const std::string &registry_bytes, bool incremental_gui
   review_layout->addWidget(blockers_);
   auto *approval_row = new QHBoxLayout;
   status_ = plain_label("approvalStatus", "Open a draft to review it.");
+  import_review_action_ = button("importReviewAction", "Cancel review");
+  import_review_action_->hide();
   approve_ = button("approveDraft", "&Approve draft");
   export_ = button("exportGoal", "&Export goal…");
   build_ = button("buildVerifiedGoal", "Build and &verify");
   build_->hide();
   approval_row->addWidget(status_, 1);
+  approval_row->addWidget(import_review_action_);
   approval_row->addWidget(approve_);
   approval_row->addWidget(export_);
   approval_row->addWidget(build_);
@@ -364,6 +367,20 @@ SpecBuilder::SpecBuilder(const std::string &registry_bytes, bool incremental_gui
   connect(revise_, &QPushButton::clicked, this, &SpecBuilder::begin_revision);
   connect(cancel_, &QPushButton::clicked, this, &SpecBuilder::cancel_revision);
   connect(approve_, &QPushButton::clicked, this, &SpecBuilder::approve_draft);
+  connect(import_review_action_, &QPushButton::clicked, this, [this] {
+    if (import_phase_ == ImportReviewPhase::pending) {
+      ++import_generation_;
+      import_worker_.request_stop();
+      import_phase_ = ImportReviewPhase::retry;
+      status_->setText("Review cancelled");
+    } else if (import_phase_ == ImportReviewPhase::retry) {
+      import_phase_ = ImportReviewPhase::pending;
+      status_->setText("Review pending");
+      message_->hide();
+      start_import_review();
+    }
+    update_actions();
+  });
   connect(export_, &QPushButton::clicked, this, &SpecBuilder::export_goal);
   connect(build_, &QPushButton::clicked, this, &SpecBuilder::build_approved_goal);
   connect(delivery_process_, &QProcess::finished, this, [this](int exit, QProcess::ExitStatus status) {
@@ -389,6 +406,13 @@ SpecBuilder::SpecBuilder(const std::string &registry_bytes, bool incremental_gui
   connect(options_, &QComboBox::currentIndexChanged, this, [this] { update_actions(); });
   connect(duration_, &QLineEdit::textChanged, this, [this] { update_actions(); });
   show_question({});
+}
+
+SpecBuilder::~SpecBuilder() {
+  if (import_worker_.joinable()) {
+    import_worker_.request_stop();
+    import_worker_.join();
+  }
 }
 
 void SpecBuilder::set_catalog_source(const CatalogSource &source) {
@@ -427,13 +451,36 @@ void SpecBuilder::open_input(const QString &path, bool request_text) {
                                  request_text ? goal_request_byte_limit : draft_file_limit);
     const auto draft = request_text ? draft_from_request(bytes) : Json::parse(bytes);
     suggested_questions_.clear();
-    show_draft(draft);
-    quick_phase_ = quick_start_ && request_text ? QuickPhase::ready : QuickPhase::guided;
-    quick_status_->hide();
+    if (!request_text && ace_format_roles_enabled()) {
+      discard_import_review();
+      quick_phase_ = QuickPhase::guided;
+      quick_status_->hide();
+      message_->hide();
+      if (bytes == reviewed_import_bytes_) import_seed_roles_ = draft_format_roles_;
+      draft_format_roles_.clear();
+      reviewed_import_bytes_.clear();
+      import_bytes_ = bytes;
+      import_phase_ = ImportReviewPhase::pending;
+      decision_ = guidance_ = source_review_ = imported_field_options_ = format_proposals_ = Json{};
+      revision_id_.clear();
+      blockers_->clear();
+      blockers_->hide();
+      show_draft_text(draft);
+      show_question({});
+      status_->setText("Review pending");
+      start_import_review();
+    } else {
+      show_draft(draft);
+      discard_import_review();
+      draft_format_roles_.clear();
+      reviewed_import_bytes_.clear();
+      quick_phase_ = quick_start_ && request_text ? QuickPhase::ready : QuickPhase::guided;
+      quick_status_->hide();
+      message_->hide();
+    }
     update_actions();
     file_->setText(QFileInfo(path).fileName());
     file_->setToolTip(path);
-    message_->hide();
   } catch (const std::exception &error) {
     message_->setText(QString(request_text ? "Could not open request.\n%1" : "Could not open draft.\n%1")
                           .arg(QString::fromUtf8(error.what())));
@@ -441,7 +488,74 @@ void SpecBuilder::open_input(const QString &path, bool request_text) {
   }
 }
 
+void SpecBuilder::discard_import_review() {
+  ++import_generation_;
+  import_worker_.request_stop();
+  import_phase_ = ImportReviewPhase::idle;
+  import_bytes_.clear();
+  import_seed_roles_.clear();
+}
+
+void SpecBuilder::start_import_review() try {
+  // At most one worker and one pending import. On a switch, finish cancelling
+  // the old parser before starting the newest import.
+  if (import_worker_.joinable()) return;
+  const auto generation = import_generation_;
+  import_worker_ = std::jthread([this, generation, bytes = import_bytes_,
+                                roles = std::move(import_seed_roles_)](std::stop_token stop) mutable {
+    QString error;
+    try {
+      DraftFormatRoleScope review(roles, stop);
+      (void)decide_draft(Json::parse(bytes));
+    } catch (const std::exception &failure) {
+      error = QString::fromUtf8(failure.what());
+    }
+    QMetaObject::invokeMethod(this, [this, generation, roles = std::move(roles), error]() mutable {
+      complete_import_review(generation, std::move(roles), error);
+    }, Qt::QueuedConnection);
+  });
+} catch (const std::exception &failure) {
+  import_phase_ = ImportReviewPhase::retry;
+  status_->setText("Review could not start");
+  message_->setText(QString::fromUtf8(failure.what()));
+  message_->show();
+  update_actions();
+}
+
+void SpecBuilder::complete_import_review(std::size_t generation, DraftFormatRoles roles,
+                                         const QString &error) {
+  import_worker_.join();
+  if (import_phase_ != ImportReviewPhase::pending) return;
+  if (generation != import_generation_) {
+    start_import_review();
+    return;
+  }
+  try {
+    if (!error.isEmpty()) throw Unsupported(error.toStdString());
+    draft_format_roles_ = std::move(roles);
+    show_draft(Json::parse(import_bytes_));
+    reviewed_import_bytes_ = std::move(import_bytes_);
+    import_phase_ = ImportReviewPhase::idle;
+  } catch (const std::exception &failure) {
+    decision_ = Json{};
+    draft_format_roles_.clear();
+    import_phase_ = ImportReviewPhase::retry;
+    status_->setText("Review failed");
+    message_->setText(QString::fromUtf8(failure.what()));
+    message_->show();
+  }
+  update_actions();
+}
+
+void SpecBuilder::show_draft_text(const Json &draft) {
+  request_->setPlainText(text(draft["request"]));
+  const auto goal = draft["native_goal"];
+  typed_goal_->setPlainText(goal.null() ? QString{} : display_value(goal));
+  requirements_->setPlainText(requirements_text(draft));
+}
+
 void SpecBuilder::show_draft(const Json &draft, bool answer_update) {
+  DraftFormatRoleScope roles(draft_format_roles_);
   auto decision = decide_draft(draft);
   const auto review = decision["review"];
   applicability_.set_goal(draft["native_goal"], answer_update);
@@ -456,10 +570,7 @@ void SpecBuilder::show_draft(const Json &draft, bool answer_update) {
   imported_field_options_ = imported_file_field_options(registry_, review);
   if (propose_formats_) format_proposals_ = file_format_proposals(registry_, draft);
   revision_id_.clear();
-  request_->setPlainText(text(draft["request"]));
-  const auto goal = draft["native_goal"];
-  typed_goal_->setPlainText(goal.null() ? QString{} : display_value(goal));
-  requirements_->setPlainText(requirements_text(draft));
+  show_draft_text(draft);
 
   QStringList issues;
   for (const auto &issue : review["blockers"].items()) {
@@ -512,6 +623,7 @@ void SpecBuilder::show_file_options(const Json &draft) {
 void SpecBuilder::suggest_file_questions(const QStringList &ids) {
   if (ids == suggested_questions_) return;
   suggested_questions_ = ids;
+  if (import_phase_ != ImportReviewPhase::idle) return;
   const auto field = file_question_->currentData(), source = file_source_->currentData();
   show_file_options(decision_["review"]["draft"]);
   file_question_->setCurrentIndex(file_question_->findData(field));
@@ -521,6 +633,7 @@ void SpecBuilder::suggest_file_questions(const QStringList &ids) {
 
 void SpecBuilder::update_file_draft(bool select_profile) {
   try {
+    DraftFormatRoleScope roles(draft_format_roles_);
     const auto current = decision_["review"]["draft"];
     const auto draft = select_profile
         ? select_file_goal(registry_, current)
@@ -536,6 +649,7 @@ void SpecBuilder::update_file_draft(bool select_profile) {
 }
 
 void SpecBuilder::reopen_file_review() try {
+  DraftFormatRoleScope roles(draft_format_roles_);
   show_draft(reopen_file_sources(decision_["review"]["draft"]));
   message_->hide();
 } catch (const std::exception &error) {
@@ -584,6 +698,7 @@ void SpecBuilder::review_format_proposals() try {
   if (dialog.exec() != QDialog::Accepted) return;
   if (decision_["review_sha256"].text() != current)
     throw Unsupported("The draft changed while reviewing file formats");
+  DraftFormatRoleScope roles(draft_format_roles_);
   auto selections = Json::array();
   for (std::size_t i = 0; i < values.size(); ++i) {
     auto selection = Json::object();
@@ -647,7 +762,8 @@ void SpecBuilder::review_file_source() {
     confirm->setEnabled(source->currentIndex() >= 0 && substantive);
   };
   connect(facts, &QListWidget::itemChanged, &dialog, update);
-  connect(source, &QComboBox::currentIndexChanged, &dialog, [=](int index) {
+  connect(source, &QComboBox::currentIndexChanged, &dialog, [=, this](int index) {
+    DraftFormatRoleScope roles(draft_format_roles_);
     const auto clause = index < 0 ? Json{} : clauses.at(index);
     const auto source_text = clause["quote"].text();
     const bool correcting = clause["correct_format"].flag();
@@ -670,6 +786,7 @@ void SpecBuilder::review_file_source() {
   try {
     if (decision_["review_sha256"].text() != review_pin)
       throw Unsupported("The draft changed while reviewing this clause.");
+    DraftFormatRoleScope roles(draft_format_roles_);
     auto paths = Json::array();
     for (int i = 0; i < facts->count(); ++i) {
       const auto *item = facts->item(i);
@@ -743,7 +860,11 @@ void SpecBuilder::update_actions() {
       (type == "enum" && options_->currentIndex() >= 0) ||
       (type == "integer" && !duration_->text().isEmpty()));
   file_link_->setEnabled(file_question_->currentIndex() >= 0 && file_source_->currentIndex() >= 0);
-  const bool editing_draft = quick_phase_ == QuickPhase::guided;
+  const bool import_ready = import_phase_ == ImportReviewPhase::idle;
+  const bool editing_draft = quick_phase_ == QuickPhase::guided && import_ready;
+  import_review_action_->setVisible(!import_ready);
+  import_review_action_->setText(import_phase_ == ImportReviewPhase::pending
+      ? "Cancel review" : "Retry review");
   const bool have_draft = !decision_["review"]["draft"].null();
   const bool expert = editor_mode_->currentData().toBool();
   editor_mode_row_->setVisible(editing_draft && have_draft);
@@ -761,7 +882,7 @@ void SpecBuilder::update_actions() {
   continue_guided_->setVisible(quick_phase_ == QuickPhase::offer);
   decline_guided_->setVisible(quick_phase_ == QuickPhase::offer);
   approve_->setEnabled(editing_draft && decision_["status"].text() == "review_ready" && revision_id_.empty());
-  save_->setEnabled(have_draft);
+  save_->setEnabled(import_ready && have_draft);
   export_->setEnabled(can_export());
   build_->setEnabled(!delivery_profile_.isEmpty() && can_export() &&
                      delivery_process_->state() == QProcess::NotRunning);
@@ -805,6 +926,7 @@ void SpecBuilder::link_imported_field() {
     try {
       if (decision_["review_sha256"].text() != initial_review)
         throw Unsupported("The active draft changed. Reopen the field link.");
+      DraftFormatRoleScope roles(draft_format_roles_);
       const auto selected = options.at(choice->currentIndex());
       show_draft(link_imported_file_field(registry_, decision_["review"]["draft"],
           required_text(selected["descriptor"], "id"), required_text(selected["source"], "id")));
@@ -852,6 +974,7 @@ void SpecBuilder::edit_typed_goal() {
       if (bytes.contains('\0')) throw Unsupported("Formal goal contains a NUL byte");
       if (decision_["review_sha256"].text() != initial_review)
         throw Unsupported("The active draft changed. Reopen the formal editor.");
+      DraftFormatRoleScope roles(draft_format_roles_);
       const auto revised = revise_file_goal(registry_, initial, Json::parse(bytes.toStdString()));
       if (canonical(revised) != canonical(initial)) show_draft(revised, true);
       message_->hide();
@@ -867,6 +990,7 @@ void SpecBuilder::edit_typed_goal() {
 
 void SpecBuilder::begin_revision() {
   try {
+    DraftFormatRoleScope roles(draft_format_roles_);
     const auto id = revisions_->currentData().toString().toStdString();
     if (id.empty()) return;
     const auto draft = decision_["review"]["draft"];
@@ -898,6 +1022,7 @@ void SpecBuilder::cancel_revision() {
 
 void SpecBuilder::submit_answer(bool skip) {
   try {
+    DraftFormatRoleScope roles(draft_format_roles_);
     const auto domain = question_["question"]["descriptor"]["answer"];
     const auto type = domain["type"].text();
     auto answer = Json::object();
@@ -940,6 +1065,7 @@ void SpecBuilder::submit_answer(bool skip) {
 void SpecBuilder::approve_draft() {
   if (!approve_->isEnabled()) return;
   try {
+    DraftFormatRoleScope roles(draft_format_roles_);
     decision_ = submit_approval(decision_);
     const auto status = decision_["status"].text();
     if (status == "approved") {
@@ -974,7 +1100,7 @@ void SpecBuilder::save_draft() {
 }
 
 bool SpecBuilder::can_export() const {
-  return quick_phase_ == QuickPhase::guided && revision_id_.empty() &&
+  return import_phase_ == ImportReviewPhase::idle && quick_phase_ == QuickPhase::guided && revision_id_.empty() &&
          decision_["status"].text() == "approved";
 }
 
@@ -1075,6 +1201,7 @@ void SpecBuilder::build_approved_goal() try {
   if (!can_export() || delivery_profile_.isEmpty() ||
       delivery_process_->state() != QProcess::NotRunning)
     return;
+  DraftFormatRoleScope roles(draft_format_roles_);
   const auto approved = submit_approval(decision_);
   v5::check(approved["status"].text() == "approved" &&
                 approved["approval_sha256"].text() == decision_["approval_sha256"].text(),
@@ -1146,6 +1273,7 @@ void SpecBuilder::export_goal() {
   try {
     if (!can_export() || decision_["approval_sha256"].text() != approved["approval_sha256"].text())
       throw Unsupported("Approve the current draft before exporting.");
+    DraftFormatRoleScope roles(draft_format_roles_);
     const auto checked = submit_approval(decision_);
     if (checked["status"].text() != "approved" ||
         checked["approval_sha256"].text() != approved["approval_sha256"].text() ||
