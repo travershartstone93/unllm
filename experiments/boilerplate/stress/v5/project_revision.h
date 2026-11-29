@@ -88,6 +88,32 @@ public:
     return request;
   }
 
+  bool request_unresolved(const std::string &pin) const {
+    const auto path = follow_up_path(pin);
+    if (!fs::exists(path)) return false;
+    const auto expected = follow_up_record(pin, open_request(pin));
+    check(read_file(path, 4096) == canonical(expected),
+          "Unresolved follow-up belongs to a different request or trial");
+    return true;
+  }
+
+  void keep_request_unresolved(const std::string &parent, const std::string &pin) {
+    JobLock lock(root);
+    require_current(parent);
+    const auto request = open_request(pin);
+    const auto version = open(parent);
+    check(request["parent_revision_sha256"].text() == parent &&
+              request["project_sha256"].text() == version["project_sha256"].text() &&
+              request["base_requirements_sha256"].text() ==
+                  version["artifacts"]["requirements.json"].text(),
+          "Follow-up belongs to a different base version");
+    if (request_unresolved(pin)) return;
+    const auto path = follow_up_path(pin);
+    fs::create_directory(path.parent_path());
+    flush_job_path(root, true);
+    atomic_install(path, canonical(follow_up_record(pin, request)));
+  }
+
   std::string
   publish(const fs::path &stage, const Json &record,
           const std::string &expected,
@@ -97,6 +123,9 @@ public:
     check(record["parent_revision_sha256"].text() == expected &&
               stage.parent_path() == root / "staged" && fs::is_directory(stage),
           "Staged revision has incompatible provenance");
+    if (!expected.empty() && record["revision_request_sha256"].is_string())
+      check(!request_unresolved(record["revision_request_sha256"].text()),
+            "Revision request is unresolved for follow-up");
     require_parent(record, expected);
     verify(stage, record);
     const auto bytes = canonical(record), id = sha256(bytes);
@@ -158,6 +187,9 @@ public:
       flush_job_path(root, true);
       return false;
     }
+    if (!parent.empty() && record["revision_request_sha256"].is_string())
+      check(!request_unresolved(record["revision_request_sha256"].text()),
+            "Revision request is unresolved for follow-up");
     sync_seal(sealed);
     select(bytes);
     return true;
@@ -177,6 +209,21 @@ public:
 
 private:
   fs::path root;
+  fs::path follow_up_path(const std::string &pin) const {
+    require_digest(pin, "Invalid revision request digest");
+    return root / "revision-follow-ups" / (pin + ".json");
+  }
+
+  static Json follow_up_record(const std::string &pin, const Json &request) {
+    auto record = Json::object();
+    record.set("schema", Json::string("unllm.project-revision-follow-up/1"));
+    record.set("status", Json::string("unresolved"));
+    record.set("revision_request_sha256", Json::string(pin));
+    record.set("parent_revision_sha256", request["parent_revision_sha256"]);
+    record.set("trial_sha256", request["trial_sha256"]);
+    return record;
+  }
+
   fs::path request_path(const std::string &pin) const {
     require_digest(pin, "Invalid revision request digest");
     return root / "revision-requests" / (pin + ".json");

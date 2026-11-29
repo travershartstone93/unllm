@@ -190,6 +190,7 @@ Json prepare_revision(const fs::path &project, const std::string &parent,
   check(store.current() == parent, "Project version changed before revision build");
   const auto previous = store.open(parent);
   const auto request = store.open_request(request_pin);
+  check(!store.request_unresolved(request_pin), "Revision request is unresolved for follow-up");
   const auto base_pin = required_text(previous["artifacts"], "requirements.json");
   check(previous["artifact_profile"].text() == file_delivery_profile &&
             request["parent_revision_sha256"].text() == parent &&
@@ -234,6 +235,7 @@ void revise_stream(const Json &profile, const fs::path &job, StreamRevision revi
   const auto previous = store.open(revision.parent);
   const auto base = previous["artifacts"]["requirements.json"].text();
   const auto request = store.open_request(revision.request);
+  check(!store.request_unresolved(revision.request), "Revision request is unresolved for follow-up");
   const auto feedback = request["feedback"];
   check(previous["artifact_profile"].text() == quick_stream_profile &&
             request["parent_revision_sha256"].text() == revision.parent &&

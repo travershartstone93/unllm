@@ -193,7 +193,9 @@ Json feedback_form(QWidget *parent) {
   return report;
 }
 
-bool confirm_revision(QWidget *parent, const Json &request, bool stream) {
+enum class RevisionChoice { cancel, build, unresolved };
+
+RevisionChoice confirm_revision(QWidget *parent, const Json &request, bool stream) {
   QDialog dialog(parent);
   dialog.setWindowTitle("Confirm a change for this version");
   auto *layout = new QVBoxLayout(&dialog);
@@ -213,6 +215,8 @@ bool confirm_revision(QWidget *parent, const Json &request, bool stream) {
   else
     layout->addWidget(label("For local regular files. If there was no result, a failed write leaves it absent.",
                             "revisionPolicyScope"));
+  layout->addWidget(label("Build only if this proposal covers your request. You can keep the request unresolved for follow-up.",
+                          "revisionProposalFit"));
   auto *actions = new QDialogButtonBox(QDialogButtonBox::Ok | QDialogButtonBox::Cancel);
   auto *confirm = actions->button(QDialogButtonBox::Ok);
   confirm->setObjectName("confirmRevisionBuild");
@@ -220,11 +224,31 @@ bool confirm_revision(QWidget *parent, const Json &request, bool stream) {
   confirm->setEnabled(false);
   actions->button(QDialogButtonBox::Cancel)->setObjectName("cancelRevisionBuild");
   actions->button(QDialogButtonBox::Cancel)->setDefault(true);
+  auto *follow_up = actions->addButton("Keep unresolved", QDialogButtonBox::ActionRole);
+  follow_up->setObjectName("leaveRevisionUnresolved");
   layout->addWidget(actions);
+  bool unresolved = false;
+  QObject::connect(follow_up, &QPushButton::clicked, &dialog, [&] {
+    unresolved = true;
+    dialog.reject();
+  });
   QObject::connect(choice, &QCheckBox::toggled, confirm, &QPushButton::setEnabled);
   QObject::connect(actions, &QDialogButtonBox::accepted, &dialog, &QDialog::accept);
   QObject::connect(actions, &QDialogButtonBox::rejected, &dialog, &QDialog::reject);
-  return dialog.exec() == QDialog::Accepted && choice->isChecked();
+  const auto result = dialog.exec();
+  if (unresolved) return RevisionChoice::unresolved;
+  return result == QDialog::Accepted && choice->isChecked() ? RevisionChoice::build : RevisionChoice::cancel;
+}
+
+void verify_request_trial(const fs::path &dir, const Json &request, const std::string &revision,
+                          const std::string &program) {
+  const auto feedback = request["feedback"];
+  auto selected = Json::object();
+  selected.set("directory", feedback["trial_directory"]);
+  selected.set("trial_sha256", request["trial_sha256"]);
+  const auto attempt = load_attempt(dir, selected, revision, program);
+  check(attempt["receipt"]["input_sha256"].text() == required_text(feedback, "input_sha256"),
+        "Retained input differs from the feedback trial");
 }
 
 } // namespace
@@ -376,6 +400,12 @@ void ProjectFeedback::refresh() try {
       const auto feedback = request["feedback"];
       const auto bug = feedback["kind"].text() == "bug";
       const auto summary = bug ? feedback["steps"].text() : feedback["proposed_requirement"].text();
+      if (store.request_unresolved(pin)) {
+        verify_request_trial(dir, request, revision_, program);
+        state += QString("\nUnresolved follow-up for this version: %1 (%2)")
+                     .arg(from_text(summary), from_text(pin.substr(0, 12)));
+        continue;
+      }
       if (offer_revision && (!stream || feedback["kind"].text() == "change") &&
           request["project_sha256"].text() == revision["project_sha256"].text() &&
           request["base_requirements_sha256"].text() == revision["artifacts"]["requirements.json"].text())
@@ -539,15 +569,25 @@ void ProjectFeedback::start_revision() try {
   ProjectRevisionStore store(root_);
   check(store.current() == revision_, "Project version changed. Reload before revising it.");
   const auto request = store.open_request(request_pin);
+  check(!store.request_unresolved(request_pin), "Revision request is unresolved for follow-up");
   check(request["parent_revision_sha256"].text() == revision_,
         "Saved feedback belongs to a different version");
   const auto parent = store.open(revision_);
   const bool stream = parent["artifact_profile"].text() == v5::quick_stream_profile;
-  if (!confirm_revision(this, request, stream)) {
+  const auto choice = confirm_revision(this, request, stream);
+  if (choice == RevisionChoice::cancel) {
     status_->setText(status_->text() + "\nRevision cancelled. Your feedback is saved.");
     return;
   }
+  if (choice == RevisionChoice::unresolved) {
+    verify_request_trial(review_dir(root_, revision_), request, revision_,
+                         required_text(parent["artifacts"], "project/program"));
+    store.keep_request_unresolved(revision_, request_pin);
+    refresh();
+    return;
+  }
   check(store.current() == revision_, "Project version changed during confirmation. Reload before revising it.");
+  check(!store.request_unresolved(request_pin), "Revision request is unresolved for follow-up");
   const auto workspace = QFileInfo(build_.workspace).canonicalFilePath();
   check(!workspace.isEmpty() && QFileInfo(workspace).isDir(), "Choose an existing local revision workspace");
   QTemporaryDir job(workspace + (stream ? "/stream-revision-XXXXXX" : "/file-revision-XXXXXX"));
