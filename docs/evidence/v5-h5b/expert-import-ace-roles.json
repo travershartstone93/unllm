@@ -1,0 +1,52 @@
+{
+  "schema": "unllm.h5b-expert-import-ace-role-evidence/1",
+  "parent_revision": "1fb1ab2e4d22fa80c75edc9b0ab23bfa30dab4b2",
+  "candidate_revision": "87ce5a4969f89f0606233dd7d306972dcbde0c8a",
+  "frozen_development_imports_sha256": "b8d9fddf8e87047a737f21fd015cc3bfcd4dc6bc1a10ae45200c50c73eb8042a",
+  "h5a_parser_receipt_manifest_sha256": "5d59c897aa4e3ca9b172f9bafbb27d7966796ac8ecd33c77c3ba5d7ebac8367a",
+  "method_sha256": "ddf16a95e71a6b8c37c4309628c4fbc98b232e833798e2e1f52134865455e98a",
+  "artifact_manifest_relative_to_corpus": "experiments/v5-h5b-ace-format-roles-bYy1IJJm/SHA256SUMS",
+  "artifact_manifest_sha256": "828aeb9f5a663eb49d986908a91bf873fe1ccbaa8373eed741687b292d4610d6",
+  "replay_relative_to_corpus": "experiments/v5-h5b-ace-format-roles-bYy1IJJm/REPLAY.md",
+  "replay_sha256": "89bb09b02bb36324a32504bf02c025b000d549a653c7c1be67c1bc1da4e75d04",
+  "scorecard_sha256": "3438e7dcfa63b70f1af4f75f0d94b4cbb09d177ab1fe3b3892276339037c3aa4",
+  "new_blockers_sha256": "67682a6fc1f2dd2c10ae1913d5202a2ef9693a8e0d5e022eefd9b3b42a9dc622",
+  "cost_sha256": "e8a14ae2cbd637c189abf47fdff8b24276f36ac9958c7fc8e1a9f3b6a6c0668d",
+  "identical_nontiming_replays": 2,
+  "comparison": {
+    "drafts_per_arm": 10,
+    "conflicts_per_arm": 8,
+    "conflicting_drafts_per_arm": 4,
+    "parent_detected": 1,
+    "candidate_detected": 3,
+    "candidate_detected_input_field": 0,
+    "candidate_detected_output_field": 3,
+    "parent_conflicting_drafts_stopped": 1,
+    "candidate_conflicting_drafts_stopped": 3,
+    "candidate_drafts_with_both_conflicts_detected": 0,
+    "parent_wrong_source_link_exports": 6,
+    "candidate_wrong_source_link_exports": 2,
+    "valid_citations_blocked_either_arm": 0,
+    "mixed_drafts_fully_reviewable_either_arm": 2,
+    "uncued_control_initial_and_link_exports_passed": true,
+    "filename_only_role_proofs": 0
+  },
+  "new_role_proofs": [
+    {"case": "02", "action": "arrive", "format_span": [33, 37], "relation": "_in_p_state", "role": "input", "readings_agreeing": 3},
+    {"case": "05", "action": "supplied", "format_span": [2, 6], "relation": "ARG2 supplied to processor", "role": "input", "readings_agreeing": 2}
+  ],
+  "timing": {
+    "scope": "Cold native draft review including sandbox startup. Twenty observations per arm with opposite arm order on the two repeats.",
+    "parent_median_us": 51913,
+    "candidate_median_us": 1128050,
+    "parent_p95_us": 53122,
+    "candidate_p95_us": 4651690
+  },
+  "remaining_gap": "The crossed named-file draft still exports after both quotations reach the 128-reading ceiling. Other unresolved readings leave three companion conflicts undetected in stopped drafts.",
+  "protected_suites_passed": 8,
+  "protected_results_sha256": "b68f546897bafdc5ae67395639ec12f72e18ffafc83e3c9619f0ed03710a0883",
+  "scripted_choices": true,
+  "app_builds": 0,
+  "production_changed": false,
+  "proposed_next": "Review whether to compute and pin role evidence before approval under a measured latency budget, before any fresh evaluation or promotion."
+}

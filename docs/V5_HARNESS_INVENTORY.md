@@ -1449,3 +1449,9 @@ Both aligned exports match the prior audit. The mixed-direction clause still acc
 On ten frozen imports, the candidate detected one of eight wrong format citations, compared with zero on its parent. It detected one of four output-field conflicts and zero of four input-field conflicts. Draft 08 lost both linked exports and its initial export because the validator detected its output-field conflict. Its input-field conflict remained undetected. The other three conflicting drafts still exported and each had two wrong links reach export.
 
 All twelve valid citations exported in both arms, including all four links on the two mixed drafts. The matched replay twice recorded the draft verdicts, the two direction decisions per draft, the actual export bytes and the verbatim missed quotes. Confirmations were scripted. [Evidence and replay](evidence/v5-h5b/expert-import-paraphrases.json)
+
+### H5b bounded offline format roles
+
+An isolated opt-in fallback joins an exact JSON array span to its governing ACE/ERG action and argument or preposition. It requires agreement across complete readings. Two new input-role proofs, for numbers arriving in a JSON array and a JSON array supplied to a counter, identify crossed output citations. The named-file controls abstain. The crossed draft with the filenames still exports after its readings hit the ceiling. The other three crossed drafts stop after one of their two conflicts is detected.
+
+On the same ten development drafts, detected conflicts increased from 1/8 to 3/8 and wrong links reaching export fell from six to two. All twelve valid format citations and both mixed drafts stayed reviewable. Median cold native review rose from 52 ms to 1.13 s and p95 from 53 ms to 4.65 s, including the sandbox launch. This comparison measures scripted import and export. [Evidence and replay](evidence/v5-h5b/expert-import-ace-roles.json)
