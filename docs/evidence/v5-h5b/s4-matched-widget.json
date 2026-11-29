@@ -1,0 +1,64 @@
+{
+  "decision": "matched_widget_replay_verified_at_one_catalog_size",
+  "product_revision": "52f43fe0ceba3308ca785cbacb20944ca47127d0",
+  "test_driver_revision": "c6a0c925f189d43757793acbe372ade9ffea81c4",
+  "catalog_sha256": "e36d8bf5ce6d2b68c75422bd1555db77f463e5be6264c4d69d07c16116223621",
+  "reviewed_link_bundle_sha256": "6c63f183e9886e6c840348bcb25096b0159bf742eb66387c979ba3f79ec3167b",
+  "artifact_manifest_relative_to_corpus": "experiments/v5-h5b-s4-matched-widget-wlnqLrsL/SHA256SUMS",
+  "artifact_manifest_sha256": "6ef5d54143b55dccd705428e3edecbe0c01c7eec7232a1a2c87c3d6d64ec900e",
+  "replay_relative_to_corpus": "experiments/v5-h5b-s4-matched-widget-wlnqLrsL/REPLAY.md",
+  "replay_sha256": "a8df258f2cb9f9eb2605fcd354ea17b9873640ba8b0a868b73513b2d4d86a703",
+  "scorecard_sha256": "3139a2535eb6957f86f7d350866c70baf29661f2dcafe34a119d6b7fb2ceaf73",
+  "repeat_scorecard_sha256": "0e27b6bfdbb061664eac437d92b00306bb1f374cbff42c521a63b8b6dba9479f",
+  "matched_nontiming_verdicts_sha256": "0fa388ca8883245446a6d0fc194138c5f30249e5a330a9da2c77725c6040a564",
+  "cases": [
+    {
+      "id": "lf",
+      "material_questions_accessible_in_each_arm": 10,
+      "other_selectable_fields_in_each_arm": ["file.input.domain"],
+      "flat_category_position": 28,
+      "ranked_first_choice": "application/integer_records",
+      "ranked_first_choice_advice": [],
+      "ranked_category_chosen": "application/text_processing",
+      "ranked_category_position": 2,
+      "ranked_contextual_advice": ["file.output.unit"],
+      "flat_question_ready_p95_ms": [153.36, 150.69],
+      "ranked_question_ready_p95_ms": [97.11, 99.98]
+    },
+    {
+      "id": "json",
+      "material_questions_accessible_in_each_arm": 9,
+      "flat_category_position": 17,
+      "ranked_category_chosen": "application/integer_records",
+      "ranked_category_position": 1,
+      "ranked_contextual_advice": ["file.input.domain"],
+      "external_domain_observations": 10,
+      "domain_claim": "Advisory evidence. A discoverable typed input-domain claim remains open on this generation.",
+      "flat_question_ready_p95_ms": [149.00, 153.47],
+      "ranked_question_ready_p95_ms": [98.38, 97.86]
+    },
+    {
+      "id": "custom",
+      "ranked_application_suggestions": [],
+      "ranked_contextual_advice": [],
+      "ordinary_question_in_both_arms": "sampling.interval.v1",
+      "requirements_preserved": 6,
+      "manual_cadence_ms": 10,
+      "flat_question_ready_p95_ms": [70.09, 68.69],
+      "ranked_question_ready_p95_ms": [66.63, 60.14]
+    }
+  ],
+  "measurement": "Twenty offscreen warm scripted samples per case, arm and replay. Time starts at Browse and ends with the question ready. The script already knows the intended category, field and clause. Separate first-view and category-choice times are in the scorecards.",
+  "controls": {
+    "irrelevant_contextual_questions": 0,
+    "switch_and_both_decline_actions_clear_advice": true,
+    "category_actions_preserve_byte_identical_draft": true,
+    "questions_open_only_after_explicit_field_and_clause_choice_for_files": true,
+    "explicit_answers_leave_byte_identical_drafts_across_arms": true,
+    "answers_start_unselected_and_approval_stays_blocked": true,
+    "protected_suites_passed_each_replay": 6
+  },
+  "next_track": "Test clause-scoped request ranking to address the reproduced LF first-choice error. Keep this exact trial as a control and evaluate on additional requests and catalog sizes.",
+  "production_changed": false,
+  "personal_acceptance": "open"
+}
