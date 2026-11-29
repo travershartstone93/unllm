@@ -4,6 +4,7 @@
 #include "pinned_database.h"
 #include "semantic_task.h"
 #include "source_words.h"
+#include "unllm/symbolic/sentences.h"
 
 #include <algorithm>
 #include <map>
@@ -470,6 +471,8 @@ std::size_t overlap(const Texts &first, const Texts &second) {
 struct RequestMatch {
   Match card;
   std::tuple<bool, std::size_t, std::size_t, std::size_t, std::size_t> relevance;
+  const Record *member;
+  SourceSpan member_span;
 };
 
 std::vector<RequestMatch> rank_request(const std::map<std::string, Card> &cards,
@@ -477,8 +480,16 @@ std::vector<RequestMatch> rank_request(const std::map<std::string, Card> &cards,
   const auto query = ranking_terms(request);
   std::vector<RequestMatch> results;
   if (query.empty()) return results;
+  std::vector<std::pair<SourceSpan, Texts>> clauses;
+  std::size_t begin = 0;
+  for (const auto end : sentence_ends(request)) {
+    auto words = ranking_terms(request.substr(begin, end - begin));
+    if (!words.empty()) clauses.emplace_back(SourceSpan{begin, end}, std::move(words));
+    begin = end;
+  }
   struct Signals {
-    std::size_t name = 0, evidence = 0;
+    std::pair<std::size_t, std::size_t> counts;
+    SourceSpan span{};
   };
   std::map<const Record *, Signals> similarities;
   for (const auto &[id, card] : cards) {
@@ -492,21 +503,31 @@ std::vector<RequestMatch> rank_request(const std::map<std::string, Card> &cards,
       label_terms = std::max(label_terms, hits);
       label_match |= hits >= 2 && hits == words.size();
     }
-    // Keep a card anchored to one qualified member. Words scattered across
-    // unrelated members do not establish a match.
+    // A qualified member must get its name and corroborating terms from one
+    // request clause. Clause boundaries follow the existing sentence splitter.
     Match match{id, card, 1, {}};
-    std::pair<std::size_t, std::size_t> best;
+    Signals best;
+    const Record *member = nullptr;
     for (const auto &[feature, providers] : card.members) {
       for (const auto *record : providers) {
         if (!similarities.contains(record)) {
           const auto name = ranking_terms(record->id);
           auto evidence = ranking_terms(record->description + " " + record->semantic_ports);
           for (const auto &term : name) evidence.erase(term);
-          similarities.emplace(record, Signals{overlap(name, query), overlap(evidence, query)});
+          Signals signal;
+          for (const auto &[span, words] : clauses) {
+            const auto counts = std::pair{overlap(name, words), overlap(evidence, words)};
+            if (counts > signal.counts) signal = {counts, span};
+          }
+          similarities.emplace(record, signal);
         }
-        const auto [name, evidence] = similarities.at(record);
+        const auto &signal = similarities.at(record);
+        const auto [name, evidence] = signal.counts;
         if (name < 2 && (name != 1 || evidence < 2)) continue;
-        best = std::max(best, std::pair{name, evidence});
+        if (signal.counts > best.counts) {
+          best = signal;
+          member = record;
+        }
         match.matching.insert(feature);
       }
     }
@@ -514,7 +535,8 @@ std::vector<RequestMatch> rank_request(const std::map<std::string, Card> &cards,
     if (match.matching.empty()) match.rank = 2;
     const auto support = match.matching.size();
     results.push_back({std::move(match),
-                        {label_match, best.first, label_terms, best.second, support}});
+                        {label_match, best.counts.first, label_terms, best.counts.second, support},
+                        member, best.span});
   }
   return results;
 }
@@ -684,6 +706,20 @@ Json discover(const std::filesystem::path &package, const std::string &pin,
   for (auto i = std::size_t(offset); i < order.size() && page.size() < std::size_t(limit); ++i) {
     const auto &match = *order[i];
     auto card = summarize(match, link_request ? &links : nullptr);
+    if (ranked) {
+      const auto &ranked_match = *ranked_order.at(i);
+      if (const auto *member = ranked_match.member) {
+        const auto span = ranked_match.member_span;
+        auto evidence = Json::object();
+        evidence.set("provider_id", Json::string(member->provider));
+        evidence.set("binding_id", Json::string(member->binding));
+        evidence.set("logical_id", Json::string(member->logical_id));
+        evidence.set("byte_begin", Json::number(span.begin));
+        evidence.set("byte_end", Json::number(span.end));
+        evidence.set("quote", Json::string(request.substr(span.begin, span.end - span.begin)));
+        card.set("qualified_member_match", evidence);
+      }
+    }
     if (!category_questions.scope.empty() && match.id.starts_with("application/")) {
       auto ids = Json::array();
       if (const auto found = category_questions.questions.find(match.id);
