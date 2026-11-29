@@ -779,6 +779,14 @@
       "sha256": "b2d2dca39a3a3545f479f70c0850d103c6859e33ede9f939c4e1eb3d912c096d"
     },
     {
+      "id": "h5b-file-goal-revision-build",
+      "kind": "development",
+      "path": "docs/evidence/v5-h5b/file-goal-revision-build.json",
+      "store": "repo",
+      "check": "Ordinary file build selects the output policy from a confirmed edit and publishes a scored H3a revision",
+      "sha256": "71a63961e950146e1805768d4689bb627ab300fef2ab129d3a04b7774ff8f17e"
+    },
+    {
       "id": "planning",
       "kind": "development",
       "path": "docs/evidence/v5-h2/fixed-sequences.json",
@@ -1595,8 +1603,8 @@
           "id": "H5b.user-feedback",
           "state": "uncovered",
           "requirement": "Let the user try a delivered version, accept it or request a revision, and retest the verified change.",
-          "evidence": ["h5b-user-feedback-handoff", "h5b-creation-review-handoff", "h5b-failed-write-revision"],
-          "assessment": "The evaluator reported that an eight-byte limit left partial JSON over an existing result. A scripted Qt session reproduced the failure and submitted the report to H3a. The separately compiled revision preserves the result, passes all 11 revised checks and retains all eight unaffected frozen outcomes. The revised build was reopened and retested through Qt. Tester-operated retest and explicit acceptance remain open.",
+          "evidence": ["h5b-user-feedback-handoff", "h5b-creation-review-handoff", "h5b-failed-write-revision", "h5b-file-goal-revision-build"],
+          "assessment": "The evaluator reported that an eight-byte limit left partial JSON over an existing result. A scripted Qt session reproduced the failure and submitted the report to H3a. The ordinary file build now selects the preservation behavior from an explicitly confirmed revision edit and publishes after scoring. The revised version passed all 11 checks and retained all eight unaffected frozen outcomes. The scripted Qt retest preserved the prior result. Tester-operated retest and explicit acceptance remain open.",
           "next": "Have the tester run the verified revision and record their answer in the linked H3a project."
         }
       ]
