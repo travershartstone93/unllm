@@ -97,7 +97,7 @@ std::vector<std::string> split(const std::string &s, char delim) {
   }
 }
 } // namespace
-bool output_matches(const Json &expected, const std::string &output) {
+bool output_matches(const Json &expected, const std::string &output, char separator) {
   if (!expected.is_array())
     return false;
   std::string text = output;
@@ -115,7 +115,7 @@ bool output_matches(const Json &expected, const std::string &output) {
         return false;
       continue;
     }
-    auto fields = split(rows[i], '\t');
+    auto fields = split(rows[i], separator);
     if (fields.size() != gold.size())
       return false;
     for (size_t j = 0; j < fields.size(); ++j) {

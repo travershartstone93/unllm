@@ -1,11 +1,18 @@
 #include "goal_citation_validation.h"
 #include "project_revision.h"
 #include "semantic_task.h"
+#include "unllm/symbolic/stream_contract.h"
+#include "unllm/symbolic/target.h"
 
+#include <algorithm>
 #include <iostream>
 
 namespace {
 using namespace v5;
+using unllm::native::Program;
+using unllm::native::output_matches;
+using unllm::native::run_stream_target;
+using unllm::native::stream_reference;
 
 fs::path pinned_file(const Json &profile, const std::string &name) {
   const auto ref = profile[name];
@@ -48,8 +55,15 @@ void add_artifact(Json &files, const std::string &name, const fs::path &candidat
   files.set(name, ref);
 }
 
+struct StreamRevision {
+  fs::path project;
+  std::string parent, request;
+  Json edit;
+};
+
 Json publish_quick_stream(const fs::path &job, const fs::path &reply_file, const Json &reply,
-                          const std::string &request_pin, Deadline deadline) {
+                          const std::string &request_pin, Deadline deadline,
+                          const StreamRevision *revision_source = nullptr) {
   const auto attempt = verified_stream_attempt(reply);
   const auto program_pin = required_text(attempt, "binary_sha256");
   const auto native_job = fs::canonical(required_text(reply, "job"));
@@ -66,17 +80,24 @@ Json publish_quick_stream(const fs::path &job, const fs::path &reply_file, const
   add_artifact(files, "project/main.cpp", native_job / "program.cpp", job);
   add_artifact(files, "project/program", native_job / "program", job);
   add_artifact(files, "delivery.json", reply_file, job);
+  if (revision_source) add_artifact(files, "regression.json", job / "regression.json", job);
   check(files["request.txt"]["sha256"].text() == request_pin &&
             files["project/program"]["sha256"].text() == program_pin,
         "Quick request or validated executable changed before publication");
   auto descriptor = Json::object();
   descriptor.set("schema", Json::string("unllm.quick-stream-delivery-import/1"));
   descriptor.set("files", files);
+  if (revision_source) descriptor.set("goal_delta", revision_source->edit);
   const auto bytes = canonical(descriptor);
-  const auto import = job / "delivery-import.json", project = job / "project";
+  const auto import = job / "delivery-import.json";
+  const auto project = revision_source ? revision_source->project : job / "project";
   save(import, bytes);
   const auto publisher = fs::canonical("/proc/self/exe").parent_path() / "v5-file-delivery-project";
-  run_stage({publisher.string(), import.string(), sha256(bytes), project.string()}, job, deadline);
+  Args publish{publisher.string()};
+  if (revision_source) publish.push_back("--revise");
+  publish.insert(publish.end(), {import.string(), sha256(bytes), project.string()});
+  if (revision_source) publish.insert(publish.end(), {revision_source->parent, revision_source->request});
+  run_stage(publish, job, deadline);
   ProjectRevisionStore store(project);
   const auto revision = store.current();
   const auto verified = store.open(revision);
@@ -89,7 +110,30 @@ Json publish_quick_stream(const fs::path &job, const fs::path &reply_file, const
   handoff.set("project", Json::string(project.string()));
   handoff.set("revision_sha256", Json::string(revision));
   handoff.set("program_sha256", Json::string(program_pin));
+  handoff.set("schema", Json::string(quick_stream_profile));
+  handoff.set("task_sha256", verified["artifacts"]["requirements.json"]);
   return handoff;
+}
+
+Args stream_command(const CheckedLauncher &launcher, const fs::path &cli, const fs::path &input,
+                    const std::string &pin, const Json &limits, bool typed = false) {
+  Args command{"/usr/bin/bash", launcher.runner.string(), "native", cli.string(),
+               launcher.install.string(), launcher.bridge.string(), input.string(), pin,
+               launcher.fixtures.string()};
+  if (limits.null()) {
+    check(!typed, "Stream revision needs a verified Quick file-limit profile");
+    return command;
+  }
+  constexpr std::int64_t mib = 1024 * 1024;
+  fields_only(limits, {"build_file_bytes", "execution_file_bytes"});
+  const auto build = limits["build_file_bytes"], execution = limits["execution_file_bytes"];
+  check(build.is_integer() && build.integer() >= mib && build.integer() <= 8 * mib &&
+            execution.is_integer() && execution.integer() == mib,
+        "Invalid Quick build or execution file-size limit");
+  command[2] = typed ? "stream-spec-limits" : "native-limits";
+  command.push_back(std::to_string(build.integer()));
+  command.push_back(std::to_string(execution.integer()));
+  return command;
 }
 
 void quick_attempt(const CheckedLauncher &launcher, const fs::path &job, const std::string &pin,
@@ -98,21 +142,7 @@ void quick_attempt(const CheckedLauncher &launcher, const fs::path &job, const s
   check(sha256(read_file(request, unllm::native::experiment::goal_request_byte_limit)) == pin,
         "Quick request differs from the selected request");
   const auto cli = job / "cli";
-  Args command{"/usr/bin/bash", launcher.runner.string(), "native", cli.string(),
-               launcher.install.string(), launcher.bridge.string(), request.string(), pin,
-               launcher.fixtures.string()};
-  if (!limits.null()) {
-    constexpr std::int64_t mib = 1024 * 1024;
-    fields_only(limits, {"build_file_bytes", "execution_file_bytes"});
-    const auto build = limits["build_file_bytes"], execution = limits["execution_file_bytes"];
-    check(build.is_integer() && build.integer() >= mib && build.integer() <= 8 * mib &&
-              execution.is_integer() && execution.integer() == mib,
-          "Invalid Quick build or execution file-size limit");
-    command[2] = "native-limits";
-    command.push_back(std::to_string(build.integer()));
-    command.push_back(std::to_string(execution.integer()));
-  }
-  run_stage(command, job, deadline);
+  run_stage(stream_command(launcher, cli, request, pin, limits), job, deadline);
   check(read_file(cli / "exit") == "0\n", "Quick CLI exited unsuccessfully");
   const auto reply_file = cli / "reply.json";
   const auto bytes = read_file(reply_file, 1024 * 1024);
@@ -196,17 +226,112 @@ Json prepare_revision(const fs::path &project, const std::string &parent,
   edit.set("edit_sha256", Json::string(edit_pin));
   return edit;
 }
+
+void revise_stream(const Json &profile, const fs::path &job, StreamRevision revision,
+                   const std::string &edit_pin, Deadline deadline) {
+  ProjectRevisionStore store(revision.project);
+  check(store.current() == revision.parent, "Project version changed before stream revision");
+  const auto previous = store.open(revision.parent);
+  const auto base = previous["artifacts"]["requirements.json"].text();
+  const auto request = store.open_request(revision.request);
+  const auto feedback = request["feedback"];
+  check(previous["artifact_profile"].text() == quick_stream_profile &&
+            request["parent_revision_sha256"].text() == revision.parent &&
+            request["project_sha256"].text() == previous["project_sha256"].text() &&
+            request["base_requirements_sha256"].text() == base && feedback["kind"].text() == "change",
+        "The saved change belongs to a different stream version");
+  fields_only(revision.edit, {"schema", "confirmation", "revision_request_sha256", "output"});
+  check(revision.edit["schema"].text() == stream_revision_edit_schema &&
+            revision.edit["confirmation"].text() == "confirmed" &&
+            revision.edit["revision_request_sha256"].text() == revision.request &&
+            revision.edit["output"].text() == "sum_count",
+        "Expected an explicitly confirmed sum-then-count output");
+  revision.edit.set("edit_sha256", Json::string(edit_pin));
+  const auto parent_dir = store.directory(revision.parent);
+  const auto specification = pinned_json(parent_dir / "requirements.json", base);
+  const auto changed = with_stream_count(specification);
+  const auto original = Program::from(specification), revised = Program::from(changed);
+
+  const auto trial_name = required_text(feedback, "trial_directory");
+  check(trial_name.starts_with("trial-") && trial_name.size() == 12 &&
+            trial_name.find_first_not_of("abcdefghijklmnopqrstuvwxyzABCDEFGHIJKLMNOPQRSTUVWXYZ0123456789-") ==
+                trial_name.npos, "Invalid retained stream trial location");
+  const auto trial_dir = revision.project / "reviews" / revision.parent / trial_name;
+  check(fs::canonical(trial_dir) == trial_dir, "Retained stream trial crosses a symlink");
+  const auto trial_pin = required_text(request, "trial_sha256");
+  const auto trial = pinned_json(trial_dir / "trial.json", trial_pin);
+  const auto input = read_file(trial_dir / "input", 1024 * 1024);
+  const auto input_pin = sha256(input);
+  const auto parent_program = required_text(previous["artifacts"], "project/program");
+  check(trial["schema"].text() == "unllm.project-trial/1" && trial["io"].text() == "stdin_stdout" &&
+            trial["exit"].is_integer() && trial["exit"].integer() == 0 &&
+            trial["revision_sha256"].text() == revision.parent && trial["program_sha256"].text() == parent_program &&
+            trial["input_sha256"].text() == input_pin && feedback["input_sha256"].text() == input_pin,
+        "Expected a successful retained trial of this stream version");
+  const auto run = [&](const fs::path &directory) {
+    return run_stream_target(directory, {"/job/program"}, input,
+                             std::min(deadline, after_ms(5000)), false, 1024 * 1024);
+  };
+  const auto before = run(parent_dir / "project");
+  const auto original_result = stream_reference(original, input), revised_result = stream_reference(revised, input);
+  const bool parent_original = before.exit_code == 0 && before.err.empty() &&
+      sha256(before.out) == trial["output_sha256"].text() &&
+      output_matches(original_result, before.out, original.output_separator());
+  const bool parent_changed = output_matches(revised_result, before.out, revised.output_separator());
+  check(parent_original && !parent_changed, "Retained trial did not reproduce the requested output change");
+
+  const auto launcher = checked_launcher(profile, job, deadline);
+  const auto task_path = job / "approved.json", cli = job / "cli";
+  const auto task = canonical(changed);
+  save(task_path, task);
+  const auto limits = profile["quick_file_limits"];
+  run_stage(stream_command(launcher, cli, task_path, sha256(task), limits, true), job, deadline);
+  check(read_file(cli / "exit") == "0\n", "Stream revision CLI exited unsuccessfully");
+  const auto reply_file = cli / "reply.json";
+  const auto reply = Json::parse(read_file(reply_file, 1024 * 1024));
+  const auto attempt = verified_stream_attempt(reply);
+  check(canonical(reply["specification"]) == task && canonical(reply["file_limits"]) == canonical(limits),
+        "Native stream builder changed the confirmed edit or file limits");
+  const auto native = fs::canonical(required_text(reply, "job"));
+  check(native.parent_path() == cli / "artifacts" &&
+            sha256(read_file(native / "program")) == attempt["binary_sha256"].text(),
+        "Revised executable differs from native validation");
+  const auto after = run(native);
+  const bool child_changed = after.exit_code == 0 && after.err.empty() &&
+      output_matches(revised_result, after.out, revised.output_separator());
+  check(child_changed, "Verified stream revision failed the retained trial");
+  auto regression = Json::object();
+  regression.set("schema", Json::string("unllm.stream-revision-regression/1"));
+  regression.set("parent_revision_sha256", Json::string(revision.parent));
+  regression.set("revision_request_sha256", Json::string(revision.request));
+  regression.set("trial_sha256", Json::string(trial_pin));
+  regression.set("input_sha256", Json::string(input_pin));
+  regression.set("parent_program_sha256", Json::string(parent_program));
+  regression.set("child_program_sha256", attempt["binary_sha256"]);
+  regression.set("parent_stdout", Json::string(before.out));
+  regression.set("child_stdout", Json::string(after.out));
+  regression.set("parent_matches_original", Json::boolean(parent_original));
+  regression.set("parent_matches_revision", Json::boolean(parent_changed));
+  regression.set("child_matches_revision", Json::boolean(child_changed));
+  save(job / "regression.json", canonical(regression));
+  const auto original_request = read_file(parent_dir / "request.txt");
+  save(job / "request.txt", original_request);
+  const auto handoff = publish_quick_stream(job, reply_file, reply, sha256(original_request), deadline, &revision);
+  save(job / "handoff.json", canonical(handoff));
+}
 } // namespace
 
 int main(int argc, char **argv) try {
   using namespace v5;
   const bool revise = argc == 10 && std::string_view(argv[1]) == "--revise";
+  const bool stream_revision = argc == 10 && std::string_view(argv[1]) == "--revise-stream";
   const bool quick = argc == 6 && std::string_view(argv[1]) == "--quick";
-  check(argc == 5 || revise || quick,
+  check(argc == 5 || revise || stream_revision || quick,
         "Usage: v5-guided-file-delivery PROFILE PIN JOB APPROVED_TASK_PIN | "
         "--revise PROFILE PIN JOB PROJECT EXPECTED_PARENT REQUEST_PIN EDIT EDIT_PIN | "
+        "--revise-stream PROFILE PIN JOB PROJECT EXPECTED_PARENT REQUEST_PIN EDIT EDIT_PIN | "
         "--quick PROFILE PIN JOB REQUEST_PIN");
-  const int first = revise || quick ? 2 : 1;
+  const int first = revise || stream_revision || quick ? 2 : 1;
   const auto deadline = after_ms(90000);
   const auto profile = pinned_json(argv[first], argv[first + 1]);
   fields_only(profile, {"schema", "cli_runner", "install", "bridge", "runtime",
@@ -217,6 +342,12 @@ int main(int argc, char **argv) try {
   if (quick) {
     quick_attempt(checked_launcher(profile, job, deadline), job, argv[first + 3],
                   profile["quick_file_limits"], deadline);
+    return 0;
+  }
+  if (stream_revision) {
+    revise_stream(profile, job,
+                  {fs::canonical(argv[5]), argv[6], argv[7], pinned_json(argv[8], argv[9])},
+                  argv[9], deadline);
     return 0;
   }
   const auto task_path = job / "approved.json";

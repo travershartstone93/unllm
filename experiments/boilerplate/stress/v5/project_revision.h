@@ -5,6 +5,20 @@
 namespace v5 {
 inline constexpr char file_delivery_profile[] = "unllm.file-goal-delivery/1";
 inline constexpr char quick_stream_profile[] = "unllm.quick-stream-delivery/1";
+inline constexpr char stream_revision_edit_schema[] = "unllm.stream-revision-edit/1";
+
+inline bool can_add_stream_count(const Json &specification) {
+  return specification["schema"].integer() == 1 && specification["input"].text() == "numbers" &&
+      specification["output"].text() == "sum" && specification["steps"].is_array() &&
+      specification["steps"].size() == 0;
+}
+
+inline Json with_stream_count(const Json &specification) {
+  check(can_add_stream_count(specification), "Expected an untransformed numeric sum");
+  auto changed = specification.clone();
+  changed.set("output", Json::string("sum_count"));
+  return changed;
+}
 
 inline Json verified_stream_attempt(const Json &delivery) {
   const auto attempts = delivery["attempts"];
@@ -221,13 +235,25 @@ private:
     const auto base = open(parent);
     check(base["project_sha256"].text() == project,
           "Staged revision belongs to a different project");
-    if (record["artifact_profile"].text() == file_delivery_profile) {
+    const auto profile = record["artifact_profile"].text();
+    if (profile == file_delivery_profile || profile == quick_stream_profile) {
       const auto request = open_request(required_text(record, "revision_request_sha256"));
       check(request["parent_revision_sha256"].text() == parent &&
                 request["project_sha256"].text() == project &&
                 request["base_requirements_sha256"].text() ==
                     base["artifacts"]["requirements.json"].text(),
             "Revision request belongs to a different base version");
+      if (profile == quick_stream_profile) {
+        const auto specification = Json::parse(read_file(directory(parent) / "requirements.json"));
+        const auto edit = record["goal_delta"];
+        check(base["artifact_profile"].text() == quick_stream_profile &&
+                  request["feedback"]["kind"].text() == "change" &&
+                  edit["schema"].text() == stream_revision_edit_schema &&
+                  edit["confirmation"].text() == "confirmed" && edit["output"].text() == "sum_count" &&
+                  edit["revision_request_sha256"].text() == record["revision_request_sha256"].text() &&
+                  digest(with_stream_count(specification)) == record["artifacts"]["requirements.json"].text(),
+              "Stream revision changes more than the confirmed output");
+      }
     }
   }
 
@@ -294,8 +320,10 @@ private:
     if (file_delivery)
       required.insert(required.end(), {"project/main.cpp", "project/component.hpp",
           "project/link-packages.json", "delivery.json", "score.json"});
-    else if (stream_delivery)
+    else if (stream_delivery) {
       required.insert(required.end(), {"request.txt", "delivery.json", "project/main.cpp"});
+      if (!record["parent_revision_sha256"].text().empty()) required.push_back("regression.json");
+    }
     else
       required.insert(required.end(), {"project/materialization.json",
           "project/source-map.json", "project/objects.json"});
@@ -357,6 +385,18 @@ private:
                               "emitted_specification", "attempts", "file_limits"})
         check(canonical(emission[key]) == canonical(delivery[key]),
               std::string("Stream runtime report differs from the native job: ") + key);
+      if (!record["parent_revision_sha256"].text().empty()) {
+        const auto regression = Json::parse(read_file(dir / "regression.json"));
+        check(regression["schema"].text() == "unllm.stream-revision-regression/1" &&
+                  regression["parent_revision_sha256"].text() == record["parent_revision_sha256"].text() &&
+                  regression["revision_request_sha256"].text() == record["revision_request_sha256"].text() &&
+                  regression["child_program_sha256"].text() == artifacts["project/program"].text() &&
+                  regression["parent_matches_original"].flag() &&
+                  regression["parent_matches_revision"].is_boolean() &&
+                  !regression["parent_matches_revision"].flag() &&
+                  regression["child_matches_revision"].flag(),
+              "Stream revision has no passing replay of its retained trial");
+      }
     }
     const auto emission_key = "project/emission-ledger.json";
     check(artifacts.contains(emission_key) ==

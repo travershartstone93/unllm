@@ -12,5 +12,5 @@ ProcessResult run_stream_target(const std::filesystem::path &job,
                                 const std::string &input, Deadline deadline,
                                 bool sanitized = false,
                                 std::optional<std::int64_t> file_limit = std::nullopt);
-bool output_matches(const Json &expected, const std::string &output);
+bool output_matches(const Json &expected, const std::string &output, char separator = '\t');
 } // namespace unllm::native

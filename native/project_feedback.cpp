@@ -193,7 +193,7 @@ Json feedback_form(QWidget *parent) {
   return report;
 }
 
-bool confirm_preservation(QWidget *parent, const Json &request) {
+bool confirm_revision(QWidget *parent, const Json &request, bool stream) {
   QDialog dialog(parent);
   dialog.setWindowTitle("Confirm a change for this version");
   auto *layout = new QVBoxLayout(&dialog);
@@ -204,11 +204,15 @@ bool confirm_preservation(QWidget *parent, const Json &request) {
                  from_text(feedback["observed"].text()))
       : QString("Requested change: %1").arg(from_text(feedback["proposed_requirement"].text()));
   layout->addWidget(label(report, "confirmedRevisionReport"));
-  auto *preserve = new QCheckBox("Keep the previous result if writing fails");
-  preserve->setObjectName("selectPreserveResult");
-  layout->addWidget(preserve);
-  layout->addWidget(label("For local regular files. If there was no result, a failed write leaves it absent.",
-                          "revisionPolicyScope"));
+  auto *choice = new QCheckBox(stream ? "Use sum then count separated by one space"
+                                      : "Keep the previous result if writing fails");
+  choice->setObjectName(stream ? "selectSumCountOutput" : "selectPreserveResult");
+  layout->addWidget(choice);
+  if (stream)
+    layout->addWidget(label("Proposed output\nsum count\nOne line on standard output.", "revisionOutputPreview"));
+  else
+    layout->addWidget(label("For local regular files. If there was no result, a failed write leaves it absent.",
+                            "revisionPolicyScope"));
   auto *actions = new QDialogButtonBox(QDialogButtonBox::Ok | QDialogButtonBox::Cancel);
   auto *confirm = actions->button(QDialogButtonBox::Ok);
   confirm->setObjectName("confirmRevisionBuild");
@@ -217,10 +221,10 @@ bool confirm_preservation(QWidget *parent, const Json &request) {
   actions->button(QDialogButtonBox::Cancel)->setObjectName("cancelRevisionBuild");
   actions->button(QDialogButtonBox::Cancel)->setDefault(true);
   layout->addWidget(actions);
-  QObject::connect(preserve, &QCheckBox::toggled, confirm, &QPushButton::setEnabled);
+  QObject::connect(choice, &QCheckBox::toggled, confirm, &QPushButton::setEnabled);
   QObject::connect(actions, &QDialogButtonBox::accepted, &dialog, &QDialog::accept);
   QObject::connect(actions, &QDialogButtonBox::rejected, &dialog, &QDialog::reject);
-  return dialog.exec() == QDialog::Accepted && preserve->isChecked();
+  return dialog.exec() == QDialog::Accepted && choice->isChecked();
 }
 
 } // namespace
@@ -333,9 +337,9 @@ void ProjectFeedback::refresh() try {
   reproduction_->setRowVisible(initial_result_, !stream);
   input_->setAccessibleName(stream ? "Example stdin file" : "Example input file");
   input_->setPlaceholderText(input_->accessibleName());
-  const bool offer_revision = !stream && !build_.profile.isEmpty() &&
-      !Json::parse(read_file(store.directory(revision_) / "requirements.json"))
-           ["output"].contains(v5::output_write_failure.key);
+  const auto specification = Json::parse(read_file(store.directory(revision_) / "requirements.json"));
+  const bool offer_revision = !build_.profile.isEmpty() && (stream ? v5::can_add_stream_count(specification) :
+      !specification["output"].contains(v5::output_write_failure.key));
   const auto program = required_text(revision["artifacts"], "project/program");
   version_->setText("Verified version " + from_text(revision_.substr(0, 12)));
   version_->setToolTip(from_text(revision_));
@@ -372,7 +376,7 @@ void ProjectFeedback::refresh() try {
       const auto feedback = request["feedback"];
       const auto bug = feedback["kind"].text() == "bug";
       const auto summary = bug ? feedback["steps"].text() : feedback["proposed_requirement"].text();
-      if (offer_revision &&
+      if (offer_revision && (!stream || feedback["kind"].text() == "change") &&
           request["project_sha256"].text() == revision["project_sha256"].text() &&
           request["base_requirements_sha256"].text() == revision["artifacts"]["requirements.json"].text())
         revision_requests_->addItem(QString("%1 (%2)")
@@ -537,22 +541,28 @@ void ProjectFeedback::start_revision() try {
   const auto request = store.open_request(request_pin);
   check(request["parent_revision_sha256"].text() == revision_,
         "Saved feedback belongs to a different version");
-  if (!confirm_preservation(this, request)) {
+  const auto parent = store.open(revision_);
+  const bool stream = parent["artifact_profile"].text() == v5::quick_stream_profile;
+  if (!confirm_revision(this, request, stream)) {
     status_->setText(status_->text() + "\nRevision cancelled. Your feedback is saved.");
     return;
   }
   check(store.current() == revision_, "Project version changed during confirmation. Reload before revising it.");
   const auto workspace = QFileInfo(build_.workspace).canonicalFilePath();
   check(!workspace.isEmpty() && QFileInfo(workspace).isDir(), "Choose an existing local revision workspace");
-  QTemporaryDir job(workspace + "/file-revision-XXXXXX");
-  check(job.isValid(), "Could not create a private file revision job");
+  QTemporaryDir job(workspace + (stream ? "/stream-revision-XXXXXX" : "/file-revision-XXXXXX"));
+  check(job.isValid(), "Could not create a private revision job");
   const auto path = job.filePath("confirmed-edit.json");
-  auto policy = Json::object(), edit = Json::object();
-  policy.set(v5::output_write_failure.key, Json::string(v5::preserve_on_write_failure));
-  edit.set("schema", Json::string(v5::file_revision_edit_schema));
+  auto edit = Json::object();
+  edit.set("schema", Json::string(stream ? v5::stream_revision_edit_schema : v5::file_revision_edit_schema));
   edit.set("confirmation", Json::string("confirmed"));
   edit.set("revision_request_sha256", Json::string(request_pin));
-  edit.set("output", policy);
+  if (stream) edit.set("output", Json::string("sum_count"));
+  else {
+    auto policy = Json::object();
+    policy.set(v5::output_write_failure.key, Json::string(v5::preserve_on_write_failure));
+    edit.set("output", policy);
+  }
   atomic_json(from_path(path), edit);
   build_edit_ = digest(edit);
   build_request_ = request_pin;
@@ -562,7 +572,8 @@ void ProjectFeedback::start_revision() try {
   revision_requests_->setEnabled(false);
   status_->setText("Building and verifying your change…");
   const auto program = QCoreApplication::applicationDirPath() + "/v5-guided-file-delivery";
-  revision_process_->start(program, {"--revise", build_.profile, build_.pin, revision_job_,
+  revision_process_->start(program, {stream ? "--revise-stream" : "--revise",
+                                     build_.profile, build_.pin, revision_job_,
                                      QFile::decodeName(root_.c_str()), from_text(revision_),
                                      from_text(build_request_), path, from_text(build_edit_)});
 } catch (const std::exception &error) {
@@ -583,7 +594,10 @@ void ProjectFeedback::complete_revision(bool completed) {
     const auto child = required_text(handoff, "revision_sha256");
     ProjectRevisionStore store(root_);
     const auto verified = store.open(child);
-    check(handoff["schema"].text() == "unllm.guided-file-delivery/1" &&
+    const auto profile = verified["artifact_profile"].text();
+    const auto schema = profile == v5::quick_stream_profile ? v5::quick_stream_profile :
+                                                            "unllm.guided-file-delivery/1";
+    check(handoff["schema"].text() == schema &&
               handoff["project"].text() == root_.string() && store.current() == child &&
               verified["parent_revision_sha256"].text() == revision_ &&
               verified["revision_request_sha256"].text() == build_request_ &&

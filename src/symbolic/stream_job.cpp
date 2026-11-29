@@ -106,7 +106,7 @@ Json validate_stream(const Program &original, const std::filesystem::path &job,
       }
       ++checked;
       bool passed = valid_input ? result.exit_code == 0 &&
-                                      output_matches(expected, result.out)
+                                      output_matches(expected, result.out, original.output_separator())
                                 : result.exit_code == 2 && result.out.empty() &&
                                       result.err.starts_with("error: ");
       if (!passed) {

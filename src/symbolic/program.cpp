@@ -29,7 +29,7 @@ Program Program::from(const Json &data) {
   if (data.contains("output"))
     p.output = required_text(data, "output");
   if (!std::set<std::string>{"values", "sum", "mean", "min", "max", "count",
-                             "stats", "frequencies"}
+                             "stats", "frequencies", "sum_count"}
            .contains(p.output))
     throw Unsupported("Unsupported output contract.");
   if (data.contains("invalid"))
@@ -76,6 +76,8 @@ Program Program::from(const Json &data) {
     throw Unsupported("Text output supports values, count and frequencies.");
   if (p.input != "lines" && p.output == "frequencies")
     throw Unsupported("Frequency output currently needs text input.");
+  if (p.output == "sum_count" && (p.input != "numbers" || !p.steps.empty()))
+    throw Unsupported("Sum and input count requires an untransformed numeric stream.");
   if (data.contains("name"))
     p.name = required_text(data, "name");
   static const std::set<std::string> keywords{
@@ -149,6 +151,7 @@ Catalog stream_catalog() {
   for (auto op : {"lowercase", "strip", "words"})
     add(op, "lines", "lines");
   add("frequencies", "lines", "report");
+  add("sum_count", "numbers", "report");
   for (std::string kind : {"numbers", "lines", "records"})
     add("read_" + kind, "stream", kind == "records" ? "groups" : kind);
   for (auto name : {"implements", "accepts", "produces", "compatible"}) {

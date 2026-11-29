@@ -16,6 +16,7 @@ struct Program {
   std::vector<std::string> assumptions;
   static Program from(const Json &data);
   Json data() const;
+  char output_separator() const { return output == "sum_count" ? ' ' : '\t'; }
 };
 struct Catalog {
   Json facts = Json::array(), relations = Json::array();

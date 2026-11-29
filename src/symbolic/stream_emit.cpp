@@ -140,9 +140,10 @@ std::string python(const Program &p) {
     c.open("if not values:");
     c.line(p.output == "sum"
                ? "return [\"0\"]"
+               : p.output == "sum_count" ? "return [\"0 0\"]"
                : "raise ValueError(\"no numeric values remain\")");
     c.close();
-    if (p.output == "sum" || p.output == "mean" || p.output == "stats") {
+    if (p.output == "sum" || p.output == "sum_count" || p.output == "mean" || p.output == "stats") {
       c.line("total = 0.0");
       c.open("for value in values:");
       c.line("total += value");
@@ -160,10 +161,13 @@ std::string python(const Program &p) {
           "for x in (total, minimum, maximum, average))]");
     else {
       const std::map<std::string, std::string> names{{"sum", "total"},
+                                                     {"sum_count", "total"},
                                                      {"mean", "average"},
                                                      {"min", "minimum"},
                                                      {"max", "maximum"}};
-      c.line("return [format_number(" + names.at(p.output) + ")]");
+      auto result = "format_number(" + names.at(p.output) + ")";
+      if (p.output == "sum_count") result += " + \" \" + str(len(values))";
+      c.line("return [" + result + "]");
     }
   }
   c.close();
@@ -318,9 +322,10 @@ std::string cpp(const Program &p, const std::filesystem::path &root) {
   } else {
     c.line(p.output == "sum"
                ? "if(values.empty()) return {\"0\"};"
+               : p.output == "sum_count" ? "if(values.empty()) return {\"0 0\"};"
                : "if(values.empty()) throw std::runtime_error(\"no numeric "
                  "values remain\");");
-    if (p.output == "sum" || p.output == "mean" || p.output == "stats") {
+    if (p.output == "sum" || p.output == "sum_count" || p.output == "mean" || p.output == "stats") {
       c.line("double total=0;");
       c.line("for(double x:values) total+=x;");
     }
@@ -334,6 +339,7 @@ std::string cpp(const Program &p, const std::filesystem::path &root) {
       c.line("const double average=checked_number(total/values.size());");
     const std::map<std::string, std::string> outputs{
         {"sum", "format_number(total)"},
+        {"sum_count", "format_number(total)+\" \"+std::to_string(values.size())"},
         {"mean", "format_number(average)"},
         {"min", "format_number(minimum)"},
         {"max", "format_number(maximum)"},

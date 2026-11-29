@@ -13,17 +13,18 @@ int main(int argc, char **argv) try {
   const auto descriptor = pinned_json(argv[first], descriptor_pin);
   fields_only(descriptor, {"schema", "files", "goal_delta"});
   const bool stream = descriptor["schema"].text() == "unllm.quick-stream-delivery-import/1";
-  check((stream && !revise) || descriptor["schema"].text() == "unllm.file-goal-delivery-import/1",
+  check(stream || descriptor["schema"].text() == "unllm.file-goal-delivery-import/1",
         "Expected a verified delivery import");
   check(revise ? descriptor["goal_delta"].is_object() && descriptor["goal_delta"].size() != 0
                : !descriptor.contains("goal_delta"),
         "A revision needs a confirmed goal delta");
   const auto files = descriptor["files"];
-  const Args names = stream ? Args{"requirements.json", "emission.json", "project/program",
+  Args names = stream ? Args{"requirements.json", "emission.json", "project/program",
                                   "project/main.cpp", "request.txt", "delivery.json"} :
       Args{"requirements.json", "emission.json", "project/program",
                    "project/main.cpp", "project/component.hpp", "project/link-packages.json",
                    "delivery.json", "score.json"};
+  if (stream && revise) names.push_back("regression.json");
   check(files.is_object() && files.size() == names.size(),
         "Delivery import must provide each original artifact");
   const auto project = fs::absolute(argv[first + 2]).lexically_normal();
@@ -36,9 +37,9 @@ int main(int argc, char **argv) try {
   const auto previous = revise ? store.open(parent) : Json{};
   if (revise) {
     const auto request = store.open_request(request_pin);
-    check(previous["artifact_profile"].text() == file_delivery_profile &&
+    check(previous["artifact_profile"].text() == (stream ? quick_stream_profile : file_delivery_profile) &&
               request["parent_revision_sha256"].text() == parent,
-          "The revision request does not address this file delivery");
+          "The revision request does not address this delivery");
   }
   const auto stage = root / "staged" / (revise ? "delivery-" + descriptor_pin : "delivery");
   check(fs::create_directory(stage), "Use a fresh revision stage");
@@ -64,6 +65,15 @@ int main(int argc, char **argv) try {
     verification.set("cases", attempt["cases"]);
     verification.set("request_sha256", artifacts["request.txt"]);
     verification.set("delivery_sha256", artifacts["delivery.json"]);
+    if (revise) {
+      const auto regression = Json::parse(read_file(stage / "regression.json"));
+      const auto request = store.open_request(request_pin);
+      check(regression["parent_program_sha256"].text() == previous["artifacts"]["project/program"].text() &&
+                regression["trial_sha256"].text() == request["trial_sha256"].text() &&
+                regression["input_sha256"].text() == request["feedback"]["input_sha256"].text() &&
+                artifacts["request.txt"].text() == previous["artifacts"]["request.txt"].text(),
+            "The stream revision differs from the retained request or trial");
+    }
   } else {
     verification.set("score_sha256", artifacts["score.json"]);
   }
