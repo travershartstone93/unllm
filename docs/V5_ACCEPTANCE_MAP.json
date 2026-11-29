@@ -979,6 +979,14 @@
       "sha256": "99b8788d369c19454f72389139f2ce1106c67ea038e8884fd1d7f5059e972bda"
     },
     {
+      "id": "h5b-quick-stream-revision",
+      "kind": "development",
+      "path": "docs/evidence/v5-h5b/quick-stream-revision.json",
+      "store": "repo",
+      "check": "Confirmed Quick output edit, failed parent regression, passing child, preservation, cancel and a fresh retest",
+      "sha256": "cab2ff77d4d80b7dc1028533ab70089db6028b3a008b98948128f5ab454acfbd"
+    },
+    {
       "id": "planning",
       "kind": "development",
       "path": "docs/evidence/v5-h2/fixed-sequences.json",
@@ -1817,9 +1825,9 @@
           "id": "H5b.user-feedback",
           "state": "uncovered",
           "requirement": "Let the user try a delivered version, accept it or request a revision, and retest the verified change.",
-          "evidence": ["h5b-user-feedback-handoff", "h5b-creation-review-handoff", "h5b-failed-write-revision", "h5b-file-goal-revision-build", "h5b-qt-revision-handoff", "h5b-quick-post-delivery"],
+          "evidence": ["h5b-user-feedback-handoff", "h5b-creation-review-handoff", "h5b-failed-write-revision", "h5b-file-goal-revision-build", "h5b-qt-revision-handoff", "h5b-quick-post-delivery", "h5b-quick-stream-revision"],
           "assessment": "The evaluator reported that an eight-byte limit left partial JSON over an existing result. Qt saves the report and offers the supported output policy for explicit selection and confirmation. Cancelling keeps the parent current. The ordinary file builder verifies the 11 revised cases before H3a publishes the child. A scripted Qt retest preserved the previous result. A separate tester project starts at the original version for a tester-operated retest and explicit acceptance.",
-          "next": "Have the tester run the verified file revision and record their answer in the linked H3a project. Successful Quick stream builds now offer a version-linked trial. Use a tester-reported stream change to exercise the corresponding H3a revision and retest."
+          "next": "Have the tester run the verified file revision and record their answer in the linked H3a project. The scripted Quick stream edit and fresh child trial also pass. Exercise a tester-reported stream change and record explicit acceptance of the verified version."
         }
       ]
     },

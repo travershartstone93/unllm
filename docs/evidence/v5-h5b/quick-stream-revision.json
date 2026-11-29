@@ -1,0 +1,87 @@
+{
+  "schema": "unllm.h5b-quick-stream-revision-evidence/1",
+  "base_revision": "dd532749b1958b16605b35af9735340bda7eadd9",
+  "product_revision": "211631e633674163e61762c4fdca0c7bd5fe28a4",
+  "scope": "Isolated automated revision and retest of the archived numeric sum Quick project.",
+  "archived_parent": {
+    "artifact_manifest_sha256": "10738b08fb169e3488fca332945474d6c9d0a676df1ba5a9fbeb04e415d7c01b",
+    "revision_sha256": "5ef831eadea0f7a27f34192d955945add0f3031ac19f7dd1273bc10ca3a42e5f",
+    "request_sha256": "7f70932da4d2a998bdc908d8ebb0560c8c1c5f368ac258cdb21bbcfa8bfe7597",
+    "scripted_change": "Report the input count alongside the result."
+  },
+  "frozen_inputs_sha256": "f4519dff1b611b3235ffe1c0c5d20ac4c4d0835d83f5ebc6f9992972792e9749",
+  "artifact_manifest_relative_to_corpus": "experiments/v5-h5b-quick-stream-revision-Jd86YJ3u/SHA256SUMS",
+  "artifact_manifest_sha256": "5bcc37a8779c32bca49eb496b9bfb926e1ff037ceeceb1675bd448456e7f1201",
+  "replay_relative_to_corpus": "experiments/v5-h5b-quick-stream-revision-Jd86YJ3u/REPLAY.md",
+  "replay_sha256": "99eb189648595cd144aa006961dac5c49417ca299721daa1e5ba5bfc9ba33135",
+  "runtime_pins_sha256": "5a1885a7fe5ffc0a2e50b36c7cbe8bfb8eec4697a4e013c5048a8970c65186eb",
+  "scorecard_sha256": "5150eeb1da916be6399b162bc718ec3ffbca5b6fb69603c0f22c8f4cbeb1e49d",
+  "identical_replays": 2,
+  "confirmation": "The reviewer selected sum then count separated by one space on a single stdout line. The ordinary native builder generated the typed output edit.",
+  "builder": {
+    "operations": [
+      "read_numbers",
+      "sum_count"
+    ],
+    "regular_checks": 37,
+    "sanitized_checks": 37,
+    "build_file_limit_bytes": 8388608,
+    "execution_file_limit_bytes": 1048576,
+    "runtime_model_calls": 0
+  },
+  "revised_trial": {
+    "stdin_numbers": [
+      -3,
+      0,
+      9,
+      9
+    ],
+    "before_stdout": "15\n",
+    "after_stdout": "15 4\n",
+    "check_required_before_publication": true
+  },
+  "preservation": {
+    "frozen_inputs": 6,
+    "entry_points": [
+      "stdin",
+      "optional input-file argument"
+    ],
+    "paired_checks_per_replay": 12,
+    "original_sum_and_error_checks_passed": true,
+    "other_specification_fields_preserved": true
+  },
+  "observations": [
+    {
+      "acceptances": 0,
+      "native_jobs": 0,
+      "parent_preserved": true,
+      "scripted_action": "cancel"
+    },
+    {
+      "acceptances": 0,
+      "child_passed_revised_check": true,
+      "child_stdout": "15 4\n",
+      "fresh_prompt_after_trial": true,
+      "native_jobs": 1,
+      "paired_preservation_cases": 12,
+      "parent_passed_revised_check": false,
+      "parent_preserved": true,
+      "parent_stdout": "15\n",
+      "program_after_sha256": "9730233b1e9dfe9ad588e80cd5caae9fb13e7a4d0ceea09c679c767963919bba",
+      "program_before_sha256": "fbaff9cc8e8a5c62fc02721c1ea0f46b4f79e89af8e8cbcd8d34d06293683846",
+      "reopened_child": true,
+      "retained_versions": 2,
+      "scripted_action": "confirm",
+      "validator_launches": 74
+    }
+  ],
+  "protected": {
+    "suites_passed": 8,
+    "suites_executed": 8,
+    "scripted_file_goal_review_sha256": "27678e9ee6bbc4dc08aa6cd940186efee552cf16cb3adf2e5ab4b69be688c54f"
+  },
+  "actual_tester_acceptance": "open",
+  "decision": "The scripted Quick change-and-retest loop passed. The separate tester-operated feedback and acceptance gate remains open.",
+  "next_track": "Exercise the H3a repair and retest path with a tester-reported behavior change and explicit version acceptance.",
+  "production_changed": false
+}
