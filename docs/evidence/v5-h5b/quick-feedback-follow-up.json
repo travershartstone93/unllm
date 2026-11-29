@@ -1,0 +1,81 @@
+{
+  "actual_tester_acceptance": "open",
+  "archived_parent_manifest_sha256": "10738b08fb169e3488fca332945474d6c9d0a676df1ba5a9fbeb04e415d7c01b",
+  "artifact_manifest_relative_to_corpus": "experiments/v5-h5b-quick-follow-up-JbI1Mibk/SHA256SUMS",
+  "artifact_manifest_sha256": "57687712a746c6d750cb859e800f922df6933d70eb4cc84214e7a5f0bf705a93",
+  "baseline_revision": "bf04d734766133f591d6285ed1e0e68b2ed50953",
+  "candidate_revision": "794f9b96fdfb62df38534e5a75581ed16ba8d082",
+  "frozen_quick_runtime_manifest_sha256": "5a1885a7fe5ffc0a2e50b36c7cbe8b8eec4697a4e013c5048a8970c65186eb",
+  "identical_replays": 2,
+  "independent_scripted_file_review_sha256": "b6bc21c2a6085cabb3d8a771570d509005226346266ab107a44549328f537758",
+  "profile_sha256": "91f868e35a67732d3c5f0d48017eae8c08b18be9676bf1900b634d3ebb33d00f",
+  "proposed_next": "Let a tester use the unresolved option when a proposed edit misses their request. Review the retained requirement and qualify a matching change before any build.",
+  "protected_results_sha256": "a4994eef834a578c10e0338958894f7a3c3738d210fad8030bd1923d9978959e",
+  "protected_suites_passed": 8,
+  "replay_relative_to_corpus": "experiments/v5-h5b-quick-follow-up-JbI1Mibk/REPLAY.md",
+  "replay_sha256": "b427962e1d20b518da38e43f22394c234a82966ee929638230437f33e06f77c6",
+  "schema": "unllm.h5b-quick-feedback-follow-up-evidence/1",
+  "scorecard": {
+    "observations": [
+      {
+        "acceptances": 0,
+        "native_builds": 0,
+        "parent_current": true,
+        "parent_program_sha256": "fbaff9cc8e8a5c62fc02721c1ea0f46b4f79e89af8e8cbcd8d34d06293683846",
+        "parent_revision": "5ef831eadea0f7a27f34192d955945add0f3031ac19f7dd1273bc10ca3a42e5f",
+        "preview": "Proposed output\nsum count\nOne line on standard output.",
+        "proposed_choice": "Use sum then count separated by one space",
+        "responses": [
+          "Confirm and build",
+          "Cancel"
+        ],
+        "scripted_action": "baseline-mismatch",
+        "unresolved_excluded_from_build_choices": false,
+        "wording": "Keep the sum as the only output value and show it with two decimal places.",
+        "wording_and_trial_preserved": true
+      },
+      {
+        "acceptances": 0,
+        "native_builds": 0,
+        "parent_current": true,
+        "parent_program_sha256": "fbaff9cc8e8a5c62fc02721c1ea0f46b4f79e89af8e8cbcd8d34d06293683846",
+        "parent_revision": "5ef831eadea0f7a27f34192d955945add0f3031ac19f7dd1273bc10ca3a42e5f",
+        "preview": "Proposed output\nsum count\nOne line on standard output.",
+        "proposed_choice": "Use sum then count separated by one space",
+        "responses": [
+          "Confirm and build",
+          "Cancel",
+          "Keep unresolved"
+        ],
+        "scripted_action": "unresolved",
+        "unresolved_excluded_from_build_choices": true,
+        "wording": "Keep the sum as the only output value and show it with two decimal places.",
+        "wording_and_trial_preserved": true
+      },
+      {
+        "acceptances": 0,
+        "child_passed_revised_check": true,
+        "child_stdout": "15 4\n",
+        "fresh_prompt_after_trial": true,
+        "native_jobs": 1,
+        "paired_preservation_cases": 12,
+        "parent_passed_revised_check": false,
+        "parent_preserved": true,
+        "parent_stdout": "15\n",
+        "program_after_sha256": "9730233b1e9dfe9ad588e80cd5caae9fb13e7a4d0ceea09c679c767963919bba",
+        "program_before_sha256": "fbaff9cc8e8a5c62fc02721c1ea0f46b4f79e89af8e8cbcd8d34d06293683846",
+        "reopened_child": true,
+        "retained_versions": 2,
+        "scripted_action": "confirm",
+        "validator_launches": 74
+      }
+    ],
+    "schema": "unllm.h5b-quick-unresolved-follow-up/1",
+    "scripted_choices": true,
+    "worker_control": {
+      "direct_worker_refused_unresolved_before_build": true,
+      "job_outputs": 0
+    }
+  },
+  "scorecard_sha256": "462ea36b7c900f465d2dea31ff605df601b0cb912d72cb8986f974b6020ada43"
+}

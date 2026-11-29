@@ -1408,6 +1408,12 @@ The scripted reviewer opens the archived sum project’s saved change and confir
 
 Cancel leaves the copied parent project byte-identical and starts zero jobs. Confirm retains both exact versions. Reopening the child starts with a blank trial and offers the satisfaction prompt after running it. Two scorecards matched, all eight protected suites passed and the file-goal review control passed. This evidence records scripted actions and leaves tester acceptance open. [Evidence, replay and Qt launch](evidence/v5-h5b/quick-stream-revision.json)
 
+### H5b Quick feedback follow-up
+
+In a copy of the archived Quick sum project, the scripted tester tried the program, chose No and asked to keep a single sum with two decimal places. The parent profile proposed sum then count on one line. The baseline offered Confirm and build and Cancel. The revised dialog adds Keep unresolved, which records a follow-up against the existing request, trial and version.
+
+Reopening showed the exact wording and retained trial output, kept the parent current and removed the unresolved report from the build choices. The separate supported request remained selectable. The unresolved path started zero builds, and a direct worker control refused before creating build outputs. The supported sum-plus-count replay still returned `15 4`, passed 74 validation launches and all 12 paired preservation checks, and reopened for retest. Two scripted scorecards matched. Personal acceptance remains open. [Evidence and replay](evidence/v5-h5b/quick-feedback-follow-up.json)
+
 ### H5b Guided to Expert mode check
 
 Two scripted replays of Groundwork's frozen shipment-log fixture reached identical partial drafts in the ordinary Qt window. Eight cited answers and the confirmed output clause were saved. Framing and two source clauses remained open, so the shared validator and window blocked approval, export and build. The switch arm stopped at the missing Expert action. The typed-draft import entry opens a document, and the window offers no Expert view of the active draft.
