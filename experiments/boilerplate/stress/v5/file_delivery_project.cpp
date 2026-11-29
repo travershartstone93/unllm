@@ -4,22 +4,41 @@
 
 int main(int argc, char **argv) try {
   using namespace v5;
-  check(argc == 4, "Usage: v5-file-delivery-project DELIVERY_IMPORT SHA256 NEW_PROJECT");
-  const auto descriptor = pinned_json(argv[1], argv[2]);
-  fields_only(descriptor, {"schema", "files"});
+  const bool revise = argc == 7 && std::string_view(argv[1]) == "--revise";
+  check(argc == 4 || revise,
+        "Usage: v5-file-delivery-project DELIVERY_IMPORT SHA256 NEW_PROJECT | "
+        "--revise DELIVERY_IMPORT SHA256 PROJECT EXPECTED_PARENT REQUEST_PIN");
+  const int first = revise ? 2 : 1;
+  const std::string descriptor_pin = argv[first + 1];
+  const auto descriptor = pinned_json(argv[first], descriptor_pin);
+  fields_only(descriptor, {"schema", "files", "goal_delta"});
   check(descriptor["schema"].text() == "unllm.file-goal-delivery-import/1",
         "Expected a file-goal delivery import");
+  check(revise ? descriptor["goal_delta"].is_object() && descriptor["goal_delta"].size() != 0
+               : !descriptor.contains("goal_delta"),
+        "A revision needs a confirmed goal delta");
   const auto files = descriptor["files"];
   const Args names{"requirements.json", "emission.json", "project/program",
                    "project/main.cpp", "project/component.hpp", "project/link-packages.json",
                    "delivery.json", "score.json"};
   check(files.is_object() && files.size() == names.size(),
         "File delivery import must provide each original artifact");
-  const auto project = fs::absolute(argv[3]).lexically_normal();
-  check(fs::create_directory(project), "Use a fresh project directory");
+  const auto project = fs::absolute(argv[first + 2]).lexically_normal();
+  if (!revise) check(fs::create_directory(project), "Use a fresh project directory");
   const auto root = fs::canonical(project);
   ProjectRevisionStore store(root);
-  const auto stage = root / "staged" / "delivery";
+  const std::string parent = revise ? argv[5] : "";
+  const std::string request_pin = revise ? argv[6] : "";
+  check(store.current() == parent, "Project version changed before staging");
+  const auto previous = revise ? store.open(parent) : Json{};
+  if (revise) {
+    const auto request = store.open_request(request_pin);
+    check(previous["artifact_profile"].text() == file_delivery_profile &&
+              request["parent_revision_sha256"].text() == parent,
+          "The revision request does not address this file delivery");
+  }
+  const auto stage = root / "staged" / (revise ? "delivery-" + descriptor_pin : "delivery");
+  check(fs::create_directory(stage), "Use a fresh revision stage");
   fs::create_directories(stage / "project");
 
   auto artifacts = Json::object();
@@ -45,10 +64,15 @@ int main(int argc, char **argv) try {
   auto record = Json::object();
   record.set("schema", Json::string("unllm.project-revision/1"));
   record.set("artifact_profile", Json::string(file_delivery_profile));
-  record.set("project_sha256", Json::string(sha256(std::string(argv[2]) + ":file-goal-delivery")));
-  record.set("parent_revision_sha256", Json());
+  record.set("project_sha256", revise ? previous["project_sha256"] :
+                                      Json::string(sha256(descriptor_pin + ":file-goal-delivery")));
+  record.set("parent_revision_sha256", revise ? Json::string(parent) : Json());
   record.set("artifacts", artifacts);
-  std::cout << store.publish(stage, record, {}) << '\n';
+  if (revise) {
+    record.set("goal_delta", descriptor["goal_delta"]);
+    record.set("revision_request_sha256", Json::string(request_pin));
+  }
+  std::cout << store.publish(stage, record, parent) << '\n';
   return 0;
 } catch (const std::exception &error) {
   std::cerr << error.what() << '\n';

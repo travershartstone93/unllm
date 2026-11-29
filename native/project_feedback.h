@@ -8,6 +8,7 @@ class QLabel;
 class QLineEdit;
 class QPlainTextEdit;
 class QPushButton;
+class QSpinBox;
 
 namespace unllm::native::experiment {
 
@@ -28,6 +29,8 @@ private:
   QLabel *version_;
   QLabel *status_;
   QLineEdit *input_;
+  QLineEdit *initial_result_;
+  QSpinBox *output_limit_;
   QPlainTextEdit *output_;
   QPushButton *try_;
   QPushButton *yes_;
