@@ -4,6 +4,25 @@
 
 namespace v5 {
 inline constexpr char file_delivery_profile[] = "unllm.file-goal-delivery/1";
+inline constexpr char quick_stream_profile[] = "unllm.quick-stream-delivery/1";
+
+inline Json verified_stream_attempt(const Json &delivery) {
+  const auto attempts = delivery["attempts"];
+  check(delivery["status"].text() == "validated" && delivery["language"].text() == "cpp" &&
+            delivery["specification"].is_object() && attempts.is_array() && attempts.size() != 0 &&
+            delivery["file_limits"]["execution_file_bytes"].integer() == 1024 * 1024,
+        "Expected a verified native stream delivery");
+  const auto attempt = attempts.at(attempts.size() - 1);
+  check(attempt["valid"].flag() && attempt["sanitizers"].flag() && attempt["cases"].is_integer() &&
+            attempt["cases"].integer() > 0 && attempt["compilation"].is_array() &&
+            attempt["compilation"].size() == 2 &&
+            !required_text(attempt, "binary_sha256").empty(),
+        "Missing independent stream executable validation");
+  for (const auto &compilation : attempt["compilation"].items())
+    check(compilation["returncode"].is_integer() && compilation["returncode"].integer() == 0,
+          "Stream validation contains a failed build");
+  return attempt;
+}
 
 class ProjectRevisionStore {
 public:
@@ -265,14 +284,18 @@ private:
           "Incompatible project revision");
     const auto artifacts = record["artifacts"];
     const auto profile = record["artifact_profile"].text();
-    check(!record.contains("artifact_profile") || profile == file_delivery_profile,
+    check(!record.contains("artifact_profile") || profile == file_delivery_profile ||
+              profile == quick_stream_profile,
           "Unsupported revision artifact profile");
     const auto file_delivery = profile == file_delivery_profile;
+    const auto stream_delivery = profile == quick_stream_profile;
     Args required{"requirements.json", "emission.json", "project/program",
                   "verification.json"};
     if (file_delivery)
       required.insert(required.end(), {"project/main.cpp", "project/component.hpp",
           "project/link-packages.json", "delivery.json", "score.json"});
+    else if (stream_delivery)
+      required.insert(required.end(), {"request.txt", "delivery.json", "project/main.cpp"});
     else
       required.insert(required.end(), {"project/materialization.json",
           "project/source-map.json", "project/objects.json"});
@@ -317,6 +340,23 @@ private:
       for (const auto &result : score["cases"].items())
         check(result["passed"].flag() && !result["launcher_error"].flag(),
               "File delivery score contains a failed case");
+    }
+    if (stream_delivery) {
+      const auto delivery = Json::parse(read_file(dir / "delivery.json"));
+      const auto emission = Json::parse(read_file(dir / "emission.json"));
+      const auto attempt = verified_stream_attempt(delivery);
+      const auto specification = canonical(delivery["specification"]);
+      check(attempt["binary_sha256"].text() == artifacts["project/program"].text() &&
+                sha256(specification) == artifacts["requirements.json"].text() &&
+                delivery["source_sha256"]["program.cpp"].text() == artifacts["project/main.cpp"].text() &&
+                verification["request_sha256"].text() == artifacts["request.txt"].text() &&
+                verification["delivery_sha256"].text() == artifacts["delivery.json"].text() &&
+                verification["cases"].integer() == attempt["cases"].integer(),
+            "Stream delivery record differs from the verified program, request or specification");
+      for (const auto *key : {"status", "job", "source", "source_sha256", "specification",
+                              "emitted_specification", "attempts", "file_limits"})
+        check(canonical(emission[key]) == canonical(delivery[key]),
+              std::string("Stream runtime report differs from the native job: ") + key);
     }
     const auto emission_key = "project/emission-ledger.json";
     check(artifacts.contains(emission_key) ==

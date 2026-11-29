@@ -1,5 +1,6 @@
 #pragma once
 #include "process.h"
+#include <optional>
 namespace unllm::native {
 inline constexpr char stream_target_file_env[] = "UNLLM_STREAM_TARGET_FILE_BYTES";
 std::int64_t stream_target_file_bytes();
@@ -9,6 +10,7 @@ std::int64_t stream_target_file_bytes();
 ProcessResult run_stream_target(const std::filesystem::path &job,
                                 const std::vector<std::string> &command,
                                 const std::string &input, Deadline deadline,
-                                bool sanitized = false);
+                                bool sanitized = false,
+                                std::optional<std::int64_t> file_limit = std::nullopt);
 bool output_matches(const Json &expected, const std::string &output);
 } // namespace unllm::native

@@ -36,6 +36,62 @@ CheckedLauncher checked_launcher(const Json &profile, const fs::path &job, Deadl
   return launcher;
 }
 
+void add_artifact(Json &files, const std::string &name, const fs::path &candidate,
+                  const fs::path &local_root) {
+  const auto path = fs::canonical(candidate);
+  check(path == candidate && path.string().starts_with(local_root.string() + "/") &&
+            fs::is_regular_file(path),
+        "Delivery artifact is outside the build job: " + name);
+  auto ref = Json::object();
+  ref.set("path", Json::string(path.string()));
+  ref.set("sha256", Json::string(sha256(read_file(path))));
+  files.set(name, ref);
+}
+
+Json publish_quick_stream(const fs::path &job, const fs::path &reply_file, const Json &reply,
+                          const std::string &request_pin, Deadline deadline) {
+  const auto attempt = verified_stream_attempt(reply);
+  const auto program_pin = required_text(attempt, "binary_sha256");
+  const auto native_job = fs::canonical(required_text(reply, "job"));
+  check(native_job.parent_path() == job / "cli/artifacts" &&
+            native_job.filename().string().starts_with("job-") &&
+            reply["source"].text() == (native_job / "program.cpp").string(),
+        "Quick delivery refers to a different native build");
+  const auto requirements = job / "stream-requirements.json";
+  save(requirements, canonical(reply["specification"]));
+  auto files = Json::object();
+  add_artifact(files, "request.txt", job / "request.txt", job);
+  add_artifact(files, "requirements.json", requirements, job);
+  add_artifact(files, "emission.json", native_job / "report.json", job);
+  add_artifact(files, "project/main.cpp", native_job / "program.cpp", job);
+  add_artifact(files, "project/program", native_job / "program", job);
+  add_artifact(files, "delivery.json", reply_file, job);
+  check(files["request.txt"]["sha256"].text() == request_pin &&
+            files["project/program"]["sha256"].text() == program_pin,
+        "Quick request or validated executable changed before publication");
+  auto descriptor = Json::object();
+  descriptor.set("schema", Json::string("unllm.quick-stream-delivery-import/1"));
+  descriptor.set("files", files);
+  const auto bytes = canonical(descriptor);
+  const auto import = job / "delivery-import.json", project = job / "project";
+  save(import, bytes);
+  const auto publisher = fs::canonical("/proc/self/exe").parent_path() / "v5-file-delivery-project";
+  run_stage({publisher.string(), import.string(), sha256(bytes), project.string()}, job, deadline);
+  ProjectRevisionStore store(project);
+  const auto revision = store.current();
+  const auto verified = store.open(revision);
+  check(verified["artifact_profile"].text() == quick_stream_profile &&
+            verified["artifacts"]["request.txt"].text() == request_pin &&
+            verified["artifacts"]["delivery.json"].text() == files["delivery.json"]["sha256"].text() &&
+            verified["artifacts"]["project/program"].text() == program_pin,
+        "Published Quick revision differs from the verified build");
+  auto handoff = Json::object();
+  handoff.set("project", Json::string(project.string()));
+  handoff.set("revision_sha256", Json::string(revision));
+  handoff.set("program_sha256", Json::string(program_pin));
+  return handoff;
+}
+
 void quick_attempt(const CheckedLauncher &launcher, const fs::path &job, const std::string &pin,
                    const Json &limits, Deadline deadline) {
   const auto request = job / "request.txt";
@@ -91,20 +147,10 @@ void quick_attempt(const CheckedLauncher &launcher, const fs::path &job, const s
         }
       }
     }
+    if (status == "validated")
+      receipt.set("delivery", publish_quick_stream(job, reply_file, reply, pin, deadline));
   }
   save(job / "quick.json", canonical(receipt));
-}
-
-void add_artifact(Json &files, const std::string &name, const fs::path &candidate,
-                  const fs::path &local_root) {
-  const auto path = fs::canonical(candidate);
-  check(path == candidate && path.string().starts_with(local_root.string() + "/") &&
-            fs::is_regular_file(path),
-        "Delivery artifact is outside the build job: " + name);
-  auto ref = Json::object();
-  ref.set("path", Json::string(path.string()));
-  ref.set("sha256", Json::string(sha256(read_file(path))));
-  files.set(name, ref);
 }
 
 Json prepare_revision(const fs::path &project, const std::string &parent,

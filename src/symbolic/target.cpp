@@ -25,10 +25,15 @@ std::int64_t stream_target_file_bytes() {
 ProcessResult run_stream_target(const std::filesystem::path &job,
                                 const std::vector<std::string> &command,
                                 const std::string &input, Deadline deadline,
-                                bool sanitized) {
+                                bool sanitized, std::optional<std::int64_t> file_limit) {
   if (command.empty())
     throw Unsupported("Missing target executable");
-  const auto file_bytes = std::to_string(stream_target_file_bytes());
+  auto limit = stream_target_file_bytes();
+  if (file_limit) {
+    if (*file_limit <= 0) throw Unsupported("Invalid requested stream file-size limit");
+    limit = std::min(limit, *file_limit);
+  }
+  const auto file_bytes = std::to_string(limit);
   std::vector<std::string> args{"/usr/bin/bwrap",
                                 "--unshare-all",
                                 "--die-with-parent",

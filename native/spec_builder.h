@@ -51,6 +51,7 @@ private:
   void export_goal();
   void build_approved_goal();
   void complete_delivery(bool completed);
+  void present_review(const std::filesystem::path &project, const std::string &revision);
   bool can_export() const;
   void start_quick();
   void complete_quick(bool completed);

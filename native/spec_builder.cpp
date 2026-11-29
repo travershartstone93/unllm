@@ -844,6 +844,7 @@ void SpecBuilder::start_quick() try {
   quick_request_pin_ = sha256(request);
   quick_job_ = job.path();
   job.setAutoRemove(false);
+  set_review_project({});
   quick_phase_ = QuickPhase::running;
   quick_status_->setText("Quick is attempting the request…");
   quick_status_->show();
@@ -884,6 +885,25 @@ void SpecBuilder::complete_quick(bool completed) try {
   quick_status_->setToolTip(QFile::decodeName((job / "cli/reply.json").c_str()));
   if (receipt["offer_guided"].flag()) quick_phase_ = QuickPhase::offer;
   update_actions();
+  if (receipt.contains("delivery")) {
+    const auto delivery = receipt["delivery"];
+    const auto project = job / "project";
+    const auto revision = required_text(delivery, "revision_sha256");
+    const auto attempt = v5::verified_stream_attempt(reply);
+    v5::check(!receipt["offer_guided"].flag() && delivery["project"].text() == project.string() &&
+                  std::filesystem::canonical(project) == project,
+              "Quick review refers to a different project");
+    v5::ProjectRevisionStore store(project);
+    const auto version = store.open(revision);
+    const auto artifacts = version["artifacts"];
+    v5::check(store.current() == revision && version["artifact_profile"].text() == v5::quick_stream_profile &&
+                  artifacts["request.txt"].text() == quick_request_pin_ &&
+                  artifacts["delivery.json"].text() == receipt["reply_sha256"].text() &&
+                  artifacts["project/program"].text() == delivery["program_sha256"].text() &&
+                  delivery["program_sha256"].text() == attempt["binary_sha256"].text(),
+              "Quick review differs from the delivered executable");
+    present_review(project, revision);
+  }
 } catch (const std::exception &error) {
   quick_status_->setText(QString("Quick did not complete.\n%1").arg(QString::fromUtf8(error.what())));
 }
@@ -952,15 +972,19 @@ void SpecBuilder::complete_delivery(bool completed) try {
                 version["artifacts"]["requirements.json"].text() == delivery_task_pin_ &&
                 version["artifacts"]["project/program"].text() == handoff["program_sha256"].text(),
             "Verified revision differs from the delivery handoff");
-  const auto path = QFile::decodeName(project.c_str());
-  ProjectFeedback dialog(path, this, revision, revision_build_);
-  set_review_project(path);
   message_->setText("Verified build ready.");
   message_->show();
-  dialog.exec();
+  present_review(project, revision);
 } catch (const std::exception &error) {
   message_->setText(QString("Delivery did not complete.\n%1").arg(QString::fromUtf8(error.what())));
   message_->show();
+}
+
+void SpecBuilder::present_review(const std::filesystem::path &project, const std::string &revision) {
+  const auto path = QFile::decodeName(project.c_str());
+  ProjectFeedback dialog(path, this, revision, revision_build_);
+  set_review_project(path);
+  dialog.exec();
 }
 
 void SpecBuilder::export_goal() {

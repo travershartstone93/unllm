@@ -12,17 +12,20 @@ int main(int argc, char **argv) try {
   const std::string descriptor_pin = argv[first + 1];
   const auto descriptor = pinned_json(argv[first], descriptor_pin);
   fields_only(descriptor, {"schema", "files", "goal_delta"});
-  check(descriptor["schema"].text() == "unllm.file-goal-delivery-import/1",
-        "Expected a file-goal delivery import");
+  const bool stream = descriptor["schema"].text() == "unllm.quick-stream-delivery-import/1";
+  check((stream && !revise) || descriptor["schema"].text() == "unllm.file-goal-delivery-import/1",
+        "Expected a verified delivery import");
   check(revise ? descriptor["goal_delta"].is_object() && descriptor["goal_delta"].size() != 0
                : !descriptor.contains("goal_delta"),
         "A revision needs a confirmed goal delta");
   const auto files = descriptor["files"];
-  const Args names{"requirements.json", "emission.json", "project/program",
+  const Args names = stream ? Args{"requirements.json", "emission.json", "project/program",
+                                  "project/main.cpp", "request.txt", "delivery.json"} :
+      Args{"requirements.json", "emission.json", "project/program",
                    "project/main.cpp", "project/component.hpp", "project/link-packages.json",
                    "delivery.json", "score.json"};
   check(files.is_object() && files.size() == names.size(),
-        "File delivery import must provide each original artifact");
+        "Delivery import must provide each original artifact");
   const auto project = fs::absolute(argv[first + 2]).lexically_normal();
   if (!revise) check(fs::create_directory(project), "Use a fresh project directory");
   const auto root = fs::canonical(project);
@@ -56,16 +59,24 @@ int main(int argc, char **argv) try {
   auto verification = Json::object();
   verification.set("status", Json::string("passed"));
   verification.set("binary_sha256", artifacts["project/program"]);
-  verification.set("score_sha256", artifacts["score.json"]);
+  if (stream) {
+    const auto attempt = verified_stream_attempt(Json::parse(read_file(stage / "delivery.json")));
+    verification.set("cases", attempt["cases"]);
+    verification.set("request_sha256", artifacts["request.txt"]);
+    verification.set("delivery_sha256", artifacts["delivery.json"]);
+  } else {
+    verification.set("score_sha256", artifacts["score.json"]);
+  }
   const auto verification_bytes = canonical(verification);
   save(stage / "verification.json", verification_bytes);
   artifacts.set("verification.json", Json::string(sha256(verification_bytes)));
 
   auto record = Json::object();
   record.set("schema", Json::string("unllm.project-revision/1"));
-  record.set("artifact_profile", Json::string(file_delivery_profile));
+  record.set("artifact_profile", Json::string(stream ? quick_stream_profile : file_delivery_profile));
+  const auto project_kind = stream ? ":quick-stream-delivery" : ":file-goal-delivery";
   record.set("project_sha256", revise ? previous["project_sha256"] :
-                                      Json::string(sha256(descriptor_pin + ":file-goal-delivery")));
+                                      Json::string(sha256(descriptor_pin + project_kind)));
   record.set("parent_revision_sha256", revise ? Json::string(parent) : Json());
   record.set("artifacts", artifacts);
   if (revise) {

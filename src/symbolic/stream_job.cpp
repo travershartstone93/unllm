@@ -81,6 +81,7 @@ Json validate_stream(const Program &original, const std::filesystem::path &job,
       commands.push_back({{"/job/" + std::string(name)}, sanitized});
     }
   }
+  const auto binary_pin = language == "cpp" ? sha256(read_file(job / "program")) : std::string{};
   size_t checked = 0;
   for (auto &input : stream_cases(original)) {
     Json expected;
@@ -130,6 +131,11 @@ Json validate_stream(const Program &original, const std::filesystem::path &job,
       "sandbox",
       Json::string("bubblewrap; read-only job; no network; CPU/output limits"));
   out.set("sanitizers", Json::boolean(language == "cpp"));
+  if (!binary_pin.empty()) {
+    if (sha256(read_file(job / "program")) != binary_pin)
+      return failure("artifact_changed", checked, compilation);
+    out.set("binary_sha256", Json::string(binary_pin));
+  }
   out.set(
       "proof",
       Json::string("tested executable behavior, not unrestricted correctness"));

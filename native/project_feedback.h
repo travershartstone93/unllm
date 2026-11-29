@@ -6,6 +6,7 @@
 
 class QLabel;
 class QComboBox;
+class QFormLayout;
 class QLineEdit;
 class QPlainTextEdit;
 class QProcess;
@@ -40,6 +41,8 @@ private:
   std::string build_request_, build_edit_;
   QLabel *version_;
   QLabel *status_;
+  QLabel *satisfaction_;
+  QFormLayout *reproduction_;
   QLineEdit *input_;
   QLineEdit *initial_result_;
   QSpinBox *output_limit_;

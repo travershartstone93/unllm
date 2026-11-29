@@ -2,6 +2,7 @@
 
 #include "project_revision.h"
 #include "semantic_task.h"
+#include "unllm/symbolic/target.h"
 
 #include <QApplication>
 #include <QCheckBox>
@@ -21,6 +22,8 @@
 #include <QSpinBox>
 #include <QTemporaryDir>
 #include <QVBoxLayout>
+
+#include <algorithm>
 
 namespace unllm::native::experiment {
 namespace {
@@ -91,6 +94,9 @@ Json load_attempt(const fs::path &dir, const Json &selected, const std::string &
     check(fs::is_regular_file(output) && !fs::is_symlink(output) &&
               sha256(read_file(output, maximum_file_bytes)) == receipt["output_sha256"].text(),
           "Retained trial output changed");
+  if (receipt.contains("stderr_sha256"))
+    check(sha256(read_file(path / "stderr", maximum_file_bytes)) == receipt["stderr_sha256"].text(),
+          "Retained trial diagnostic changed");
   auto result = selected.clone();
   result.set("receipt", receipt);
   return result;
@@ -111,7 +117,23 @@ QString attempt_result(const fs::path &dir, const Json &attempt) {
     check(sha256(output) == receipt["output_sha256"].text(), "Retained trial output changed");
     text += "\n" + from_text(output);
   }
+  if (receipt.contains("stderr_sha256"))
+    text += "\nStandard error\n" +
+        from_text(read_file(dir / attempt["directory"].text() / "stderr", maximum_file_bytes));
   return text;
+}
+
+ProcessResult run_file_trial(const fs::path &path, std::int64_t limit) {
+  const auto limit_text = std::to_string(limit);
+  const v5::Args args{"/usr/bin/bwrap", "--unshare-all", "--die-with-parent", "--new-session",
+                     "--clearenv", "--ro-bind", "/usr", "/usr", "--symlink", "usr/lib", "/lib",
+                     "--symlink", "usr/lib", "/lib64", "--dev", "/dev", "--tmpfs", "/tmp",
+                     "--ro-bind", (path / "program").string(), "/program", "--ro-bind",
+                     (path / "input").string(), "/input", "--bind", (path / "out").string(), "/out",
+                     "--chdir", "/out", "--", "/usr/bin/env", "--ignore-signal=XFSZ",
+                     "/usr/bin/prlimit", "--core=0", "--fsize=" + limit_text + ":" + limit_text,
+                     "--", "/program", "/input", "/out/result"};
+  return Process(args, path.string(), 65536).finish(after_ms(5000));
 }
 
 Json feedback_form(QWidget *parent) {
@@ -225,25 +247,26 @@ ProjectFeedback::ProjectFeedback(const QString &directory, QWidget *parent,
   files->addWidget(choose);
   files->addWidget(try_);
   layout->addLayout(files);
-  auto *reproduction = new QFormLayout;
+  reproduction_ = new QFormLayout;
   initial_result_ = new QLineEdit;
   initial_result_->setObjectName("reviewInitialResult");
   initial_result_->setAccessibleName("Initial result file");
   initial_result_->setPlaceholderText("Optional file to copy into the trial result");
   output_limit_ = new QSpinBox;
   output_limit_->setObjectName("reviewOutputLimit");
-  output_limit_->setAccessibleName("Output limit in bytes");
+  output_limit_->setAccessibleName("File size limit in bytes");
   output_limit_->setRange(1, static_cast<int>(maximum_file_bytes));
   output_limit_->setValue(static_cast<int>(maximum_file_bytes));
-  reproduction->addRow("Initial result file", initial_result_);
-  reproduction->addRow("Output limit in bytes", output_limit_);
-  layout->addLayout(reproduction);
+  reproduction_->addRow("Initial result file", initial_result_);
+  reproduction_->addRow("File size limit in bytes", output_limit_);
+  layout->addLayout(reproduction_);
   output_ = new QPlainTextEdit;
   output_->setObjectName("trialOutput");
   output_->setAccessibleName("Trial result");
   output_->setReadOnly(true);
   layout->addWidget(output_);
-  layout->addWidget(label("Are you satisfied with this version?", "satisfactionPrompt"));
+  satisfaction_ = label("Are you satisfied with this version?", "satisfactionPrompt");
+  layout->addWidget(satisfaction_);
   auto *responses = new QHBoxLayout;
   yes_ = button("Yes", "acceptDeliveredVersion");
   no_ = button("No", "declineDeliveredVersion");
@@ -304,9 +327,13 @@ void ProjectFeedback::refresh() try {
   ProjectRevisionStore store(root_);
   revision_ = store.current();
   const auto revision = store.open(revision_);
-  check(revision["artifact_profile"].text() == v5::file_delivery_profile,
-        "This review runner needs a verified file-to-file delivery");
-  const bool offer_revision = !build_.profile.isEmpty() &&
+  const auto profile = revision["artifact_profile"].text();
+  const bool stream = profile == v5::quick_stream_profile;
+  check(stream || profile == v5::file_delivery_profile, "This version has no supported trial interface");
+  reproduction_->setRowVisible(initial_result_, !stream);
+  input_->setAccessibleName(stream ? "Example stdin file" : "Example input file");
+  input_->setPlaceholderText(input_->accessibleName());
+  const bool offer_revision = !stream && !build_.profile.isEmpty() &&
       !Json::parse(read_file(store.directory(revision_) / "requirements.json"))
            ["output"].contains(v5::output_write_failure.key);
   const auto program = required_text(revision["artifacts"], "project/program");
@@ -315,6 +342,7 @@ void ProjectFeedback::refresh() try {
   const auto dir = review_dir(root_, revision_);
   const auto attempt = load_last_attempt(dir, revision_, program);
   output_->setPlainText(attempt.null() ? QString{} : attempt_result(dir, attempt));
+  satisfaction_->setVisible(!attempt.null());
   yes_->setEnabled(!attempt.null());
   no_->setEnabled(!attempt.null());
   try_->setEnabled(true);
@@ -361,6 +389,7 @@ void ProjectFeedback::refresh() try {
   yes_->setEnabled(false);
   no_->setEnabled(false);
   try_->setEnabled(false);
+  satisfaction_->hide();
   report_error(error);
 }
 
@@ -368,6 +397,7 @@ void ProjectFeedback::try_version() try {
   ProjectRevisionStore store(root_);
   check(store.current() == revision_, "Project version changed. Reload before trying it.");
   const auto revision = store.open(revision_);
+  const bool stream = revision["artifact_profile"].text() == v5::quick_stream_profile;
   const auto pin = required_text(revision["artifacts"], "project/program");
   const auto program = read_file(store.directory(revision_) / "project/program");
   check(sha256(program) == pin, "Trial program digest differs");
@@ -385,7 +415,7 @@ void ProjectFeedback::try_version() try {
   v5::save(path / "input", bytes);
   fs::create_directory(path / "out");
   const auto output = path / "out/result";
-  const bool seeded = !initial_result_->text().isEmpty();
+  const bool seeded = !stream && !initial_result_->text().isEmpty();
   if (seeded) {
     const auto initial = from_path(initial_result_->text());
     check(fs::is_regular_file(initial), "Choose a regular initial result file.");
@@ -393,24 +423,23 @@ void ProjectFeedback::try_version() try {
     v5::save(path / "initial-result", baseline);
     v5::save(output, baseline);
   }
-  const auto limit = output_limit_->value();
-  const auto limit_text = std::to_string(limit);
-  const v5::Args args{"/usr/bin/bwrap", "--unshare-all", "--die-with-parent", "--new-session",
-                     "--clearenv", "--ro-bind", "/usr", "/usr", "--symlink", "usr/lib", "/lib",
-                     "--symlink", "usr/lib", "/lib64", "--dev", "/dev", "--tmpfs", "/tmp",
-                     "--ro-bind", executable.string(), "/program", "--ro-bind",
-                     (path / "input").string(), "/input", "--bind", (path / "out").string(), "/out",
-                     "--chdir", "/out", "--", "/usr/bin/env", "--ignore-signal=XFSZ",
-                     "/usr/bin/prlimit", "--core=0", "--fsize=" + limit_text + ":" + limit_text,
-                     "--", "/program", "/input", "/out/result"};
+  std::int64_t limit = output_limit_->value();
+  if (stream) limit = std::min(limit, stream_target_file_bytes());
   auto status = 124;
   QApplication::setOverrideCursor(Qt::WaitCursor);
   try {
-    const auto result = Process(args, path.string(), 65536).finish(after_ms(5000));
+    const auto result = stream ? run_stream_target(path, {"/job/program"}, bytes, after_ms(5000), false, limit)
+                               : run_file_trial(path, limit);
     check(!result.err.starts_with("bwrap:") && !result.err.starts_with("prlimit:") &&
               !result.err.starts_with("/usr/bin/env:"),
           "Could not start the isolated trial: " + result.err);
     status = result.exit_code;
+    if (stream) {
+      check(result.out.size() <= maximum_file_bytes && result.err.size() <= maximum_file_bytes,
+            "Trial output exceeded the review size limit");
+      v5::save(output, result.out);
+      if (!result.err.empty()) v5::save(path / "stderr", result.err);
+    }
     QApplication::restoreOverrideCursor();
   } catch (const ProcessDeadlineExceeded &) {
     QApplication::restoreOverrideCursor();
@@ -425,6 +454,9 @@ void ProjectFeedback::try_version() try {
   receipt.set("program_sha256", Json::string(pin));
   receipt.set("input_sha256", Json::string(sha256(bytes)));
   receipt.set("file_limit_bytes", Json::number(limit));
+  if (stream) receipt.set("io", Json::string("stdin_stdout"));
+  if (stream && fs::is_regular_file(path / "stderr"))
+    receipt.set("stderr_sha256", Json::string(sha256(read_file(path / "stderr", maximum_file_bytes))));
   if (seeded)
     receipt.set("initial_output_sha256",
                 Json::string(sha256(read_file(path / "initial-result", maximum_file_bytes))));
@@ -440,6 +472,7 @@ void ProjectFeedback::try_version() try {
     v5::flush_job_path(path / "input");
     if (seeded) v5::flush_job_path(path / "initial-result");
     if (receipt.contains("output_sha256")) v5::flush_job_path(output);
+    if (receipt.contains("stderr_sha256")) v5::flush_job_path(path / "stderr");
     v5::flush_job_path(path / "out", true);
     atomic_json(path / "trial.json", receipt);
     attempt.setAutoRemove(false);
