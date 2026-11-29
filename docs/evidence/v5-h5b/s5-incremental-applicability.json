@@ -1,0 +1,33 @@
+{
+  "decision": "question_applicability_reuse_verified_with_full_reference_parity",
+  "isolated_source_revision": "b6d96c80262d04a1ee762ab5f2c0c45c2e53a5dc",
+  "patch_sha256": "312451a92b9550b1f85ca124b2bb1954644ad39ee0531fc309892a799a468b97",
+  "artifact_manifest_relative_to_corpus": "experiments/v5-h5b-s5-incremental-eTorqNyF/SHA256SUMS",
+  "artifact_manifest_sha256": "27446a0d674fd8f6d7884245a25323c69112c14fef28194166c3e32b13a15a85",
+  "scorecard_relative_to_corpus": "experiments/v5-h5b-s5-incremental-eTorqNyF/scorecard.json",
+  "scorecard_sha256": "da8f453148a94610597393ab1551159e25226862df9ac47d8e38d2d73b16c113",
+  "replay_instructions_relative_to_corpus": "experiments/v5-h5b-s5-incremental-eTorqNyF/REPLAY.md",
+  "replay_instructions_sha256": "95b63af30811028cd5d16fcf8e99d61c06261064b1389cd1367a7f098752bc44",
+  "opt_in": "--incremental-guidance",
+  "matched_repeats_per_case": 12,
+  "applicability_totals": {"full": 1740, "incremental_recomputed": 312, "incremental_reused": 1428},
+  "conditional_branch_totals": {"full": 36, "incremental_recomputed": 24, "incremental_reused": 12},
+  "median_qt_update_ms": {
+    "lf": {"full": 35.65, "incremental": 35.38},
+    "json": {"full": 35.34, "incremental": 35.16},
+    "conditional": {"full": 7.75, "incremental": 7.86}
+  },
+  "checks": {
+    "intermediate_question_ids_stale_answers_and_source_clauses_match": true,
+    "approval_and_export_eligibility_match": true,
+    "all_final_exports_match_prior_evidence": true,
+    "conditional_question_disappears_and_returns_unresolved": true,
+    "fallback_reused_no_predicates_on_open_reopen_or_source_reconfirmation": true,
+    "protected_qt_suites_passed": 6
+  },
+  "scope": "Applicability predicates reuse registry-declared dependencies grouped by top-level native-goal field. Independent full draft review and approval checking remain in the tested path.",
+  "timing_decision": "The matched task medians are close and move in both directions. A speedup remains unestablished.",
+  "prior_tester_package_verified": true,
+  "personal_acceptance": "open",
+  "production_changed": false
+}

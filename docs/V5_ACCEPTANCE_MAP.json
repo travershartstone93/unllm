@@ -803,6 +803,14 @@
       "sha256": "102dd7ff1d7adf37e8e9b2636480523a62cd6c84e066fc0c49174f1ebf2e1714"
     },
     {
+      "id": "h5b-s5-incremental-applicability",
+      "kind": "development",
+      "path": "docs/evidence/v5-h5b/s5-incremental-applicability.json",
+      "store": "repo",
+      "check": "Matched Qt edits compare registry-dependent question applicability reuse with full evaluation",
+      "sha256": "97548ce4c8c808c414cc6576b2f0613501ee2d9c39d058ed726b1bce820ad7db"
+    },
+    {
       "id": "planning",
       "kind": "development",
       "path": "docs/evidence/v5-h2/fixed-sequences.json",
@@ -1611,9 +1619,10 @@
             "h5b-framing-claim-review",
             "h5b-input-claim-consumer",
             "h5b-lf-delivery",
-            "h5b-s5-guided-draft-parity"
+            "h5b-s5-guided-draft-parity",
+            "h5b-s5-incremental-applicability"
           ],
-          "assessment": "Isolated Expert and Guided delivered the public integer-array count task. The single-session Guided widget passed all 13 cases twice and blocked export on unresolved and reopened source clauses. The browser matched both additive stages. Guided and Expert LF exports later delivered ten of ten cases each in an opt-in CLI trial that verifies the exact reader and both claims. Two reader-evidence controls stopped before build and the default entry still refused trial status. Native LF intake reached its enumeration limit in the earlier frozen comparison. S5 Guided edits and reopened drafts matched fresh exports and final question IDs on both tasks after reconfirmation. The verified path recomputes the full draft review and question guidance.",
+          "assessment": "Isolated Expert and Guided delivered the public integer-array count task. The single-session Guided widget passed all 13 cases twice and blocked export on unresolved and reopened source clauses. The browser matched both additive stages. Guided and Expert LF exports later delivered ten of ten cases each in an opt-in CLI trial that verifies the exact reader and both claims. Two reader-evidence controls stopped before build and the default entry still refused trial status. Native LF intake reached its enumeration limit in the earlier frozen comparison. S5 edits and reopened drafts matched fresh exports after reconfirmation. The isolated incremental question check matched full recomputation on LF, JSON and a conditional edit, reusing 1,428 of 1,740 applicability checks. The matched timings leave a speedup unestablished.",
           "next": "Broaden the matched S3–S5 comparison and measure authoring burden, accessibility and clean/incremental parity."
         },
         {
