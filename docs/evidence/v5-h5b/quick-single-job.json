@@ -1,0 +1,99 @@
+{
+  "schema": "unllm.h5b-quick-single-job-evidence/1",
+  "scope": "Isolated Quick native stream dispatch on the frozen numeric count and LF routing requests.",
+  "base_revision": "c7edf13dd36ee087c78b4a5061919f005b5ab9fe",
+  "product_revision": "3557fd07e463740c581601636bac18ab0ac4a6ed",
+  "frozen_inputs_sha256": "aa35fa2abbdef223bec923046420e9fa30267280d682f32fa240394a1feae695",
+  "artifact_manifest_relative_to_corpus": "experiments/v5-h5b-quick-single-job-RGW7VhuL/SHA256SUMS",
+  "artifact_manifest_sha256": "296ca72e72c9770f7936675661395ab3474c3f4a9b1df68d1b861ae3dd2caf28",
+  "replay_relative_to_corpus": "experiments/v5-h5b-quick-single-job-RGW7VhuL/REPLAY.md",
+  "replay_sha256": "4c018af7e46b812227c7dfe3cc4105d10d8fe424e38f00dccc0e188f2ca4cfe0",
+  "caller_trace_sha256": "81a3656ca4efc8b2bca3050fbedeac006859f41f643cfde7acd3af0d34a9eef6",
+  "comparison_sha256": "c29fd50981bd3c087fce77cbbbaac1b99739bbf57e82e2cc3a6f52d2172c829c",
+  "routing_verdict_sha256": "28e1c412b797f0958f07743b5da1a408b9f7ab423b2c227afba40524234ba4d0",
+  "candidate_runtime_pins_sha256": "803135516bc040ef0926cd9fc0d737241cdd0b5095bea3cb2702109ad5029889",
+  "cause": {
+    "entry": "One native request reached Engine::generate.",
+    "first_caller": "Phase-aware stream dispatch at baseline src/symbolic/engine.cpp:594.",
+    "second_caller": "Final stream branch of the following dispatch at baseline src/symbolic/engine.cpp:621.",
+    "published_result": "The second assignment replaced the first job result before the worker reply, session update and Qt handoff.",
+    "resolution": "The single dispatch chain returns the already verified result from the phase-aware branch.",
+    "archived_job_ids": [
+      "job-TA7Glb",
+      "job-pUTvVD"
+    ]
+  },
+  "matched_pairs": [
+    {
+      "before": {
+        "wall_ms": 10929,
+        "engine_wall_ms": 10655.964424,
+        "job_count": 2,
+        "validator_launches": 148
+      },
+      "after": {
+        "wall_ms": 5586,
+        "engine_wall_ms": 5327.323825,
+        "job_count": 1,
+        "validator_launches": 74
+      },
+      "report_and_program_match": true
+    },
+    {
+      "before": {
+        "wall_ms": 10870,
+        "engine_wall_ms": 10575.441759,
+        "job_count": 2,
+        "validator_launches": 148
+      },
+      "after": {
+        "wall_ms": 5537,
+        "engine_wall_ms": 5379.241788,
+        "job_count": 1,
+        "validator_launches": 74
+      },
+      "report_and_program_match": true
+    }
+  ],
+  "verified_result": {
+    "regular_runs": 37,
+    "sanitized_runs": 37,
+    "build_file_cap_bytes": 8388608,
+    "execution_file_cap_bytes": 1048576,
+    "independent_reference_checks": 74,
+    "program_sha256": "9a0da81219ff774fdecf6ea30cfaf219adf7b7f4941f4526b017eeec40a645a7",
+    "source_sha256": "4d5dc304efbc7a685910c16adc5c028a4849f3f808900bc1915961c581e3deef",
+    "example_exit": 0,
+    "example_stdout": "3\n",
+    "identical_routing_verdicts": 2
+  },
+  "controls": {
+    "forced_link": {
+      "jobs": 1,
+      "generated_target_launches": 0,
+      "limit_bytes": 1048576,
+      "stage": "link",
+      "request_preserved": true,
+      "guided_builds": 0
+    },
+    "lf_guided": {
+      "request_reentries": 0,
+      "intent": "10/10",
+      "behavior": "8/8",
+      "raw_quick_statuses": [
+        "unsupported",
+        "resource_limit"
+      ]
+    },
+    "runtime_write_probe": {
+      "regular": "EFBIG one byte past limit",
+      "sanitized": "EFBIG one byte past limit"
+    }
+  },
+  "protected": {
+    "passed": 8,
+    "executed": 8
+  },
+  "next_track": "Replay another independently frozen supported stream Quick request before broadening the phase profile.",
+  "production_changed": false
+}

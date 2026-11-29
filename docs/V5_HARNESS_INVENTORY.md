@@ -1389,3 +1389,9 @@ The numeric Quick control failed at the sanitized link under the 1 MiB launch al
 The isolated native stream profile uses 8 MiB for compile and link, and the target runner applies 1 MiB to execution. The numeric Quick result reported 74 checks and its executable returned `3` through the same target runner. The trace showed two validation jobs and 148 successful kernel limit settings at 1 MiB. Regular and sanitized write probes accepted the boundary byte and refused the next. A widened probe detected the extra byte.
 
 The 1 MiB build control showed the link stage and file limit in Qt, preserved the draft and started zero Guided builds. The LF request still entered Guided with zero re-entry, and passed 8/8 after explicit approval. Two scorecards matched, and all eight protected native and Qt suites passed with private test state. [Limits, routing receipts and replay](evidence/v5-h5b/quick-phase-limits.json)
+
+### H5b one native validation job per Quick request
+
+The phase-aware dispatch called the stream builder and then reached the ordinary stream branch in the same native request. Both jobs compiled and checked the identical specification. The second job replaced the first in the result returned to Qt. The fixed dispatch returns the result from one job.
+
+In two matched local pairs, numeric Quick fell from two jobs and 148 target launches to one job and 74 launches, evenly split between regular and sanitized targets. Qt wall times were 10.929 s to 5.586 s and 10.870 s to 5.537 s. Both executables matched byte for byte and the candidate returned `3`. The forced link failure still named the stage and limit, with zero target launches and zero Guided builds. LF retained 8/8 behavior and zero re-entry. Both routing verdicts matched, and all eight protected suites passed. [Caller trace, timing receipts and replay](evidence/v5-h5b/quick-single-job.json)
