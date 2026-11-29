@@ -2,12 +2,15 @@
 #include "spec_builder.h"
 
 #include <QApplication>
+#include <QCheckBox>
 #include <QComboBox>
 #include <QDialog>
+#include <QEventLoop>
 #include <QLabel>
 #include <QLineEdit>
 #include <QPlainTextEdit>
 #include <QPushButton>
+#include <QSpinBox>
 #include <QTimer>
 
 #include <exception>
@@ -15,6 +18,7 @@
 
 using namespace v5;
 using unllm::native::experiment::SpecBuilder;
+using unllm::native::experiment::RevisionBuildSource;
 
 namespace {
 template <typename Widget>
@@ -54,9 +58,11 @@ void modal(QWidget &within, const char *name, Action action) {
 }
 
 template <typename Action>
-void reopen(const std::string &registry, const fs::path &root, Action action) {
+void reopen(const std::string &registry, const fs::path &root, Action action,
+            const RevisionBuildSource &revision = {}) {
   SpecBuilder window(registry);
   window.set_review_project(QString::fromStdString(root.string()));
+  window.set_revision_source(revision);
   window.show();
   QApplication::processEvents();
   modal(window, "reviewProject", action);
@@ -121,11 +127,154 @@ std::string publish_scripted_child(ProjectRevisionStore &store, const fs::path &
 Json acceptance(const fs::path &root, const std::string &id) {
   return Json::parse(read_file(root / "reviews" / id / "acceptance.json"));
 }
+
+void try_limited_write(QWidget &view, const fs::path &oracle, const std::string &expected) {
+  control<QLineEdit>(view, "reviewInput").setText(QString::fromStdString((oracle / "records").string()));
+  control<QLineEdit>(view, "reviewInitialResult").setText(QString::fromStdString((oracle / "report-seed").string()));
+  control<QSpinBox>(view, "reviewOutputLimit").setValue(8);
+  click(view, "tryDeliveredVersion");
+  check(control<QPlainTextEdit>(view, "trialOutput").toPlainText() ==
+            "Exit status 1\n" + QString::fromStdString(expected),
+        "Unexpected result for the limited write: " + status(view).toStdString());
+}
+
+void wait_for_revision(QWidget &view) {
+  QEventLoop loop;
+  QTimer poll;
+  QObject::connect(&poll, &QTimer::timeout, &loop, [&] {
+    if (!status(view).startsWith("Building and verifying")) loop.quit();
+  });
+  poll.start(20);
+  QTimer::singleShot(35000, &loop, &QEventLoop::quit);
+  loop.exec();
+  check(status(view).startsWith("Verified revision ready"), status(view).toStdString());
+}
+
+void revision_choice(QWidget &view, const Json &report, bool confirm) {
+  modal(view, "reviewSavedRevision", [&](QDialog &form) {
+    auto &policy = control<QCheckBox>(form, "selectPreserveResult");
+    auto &build = control<QPushButton>(form, "confirmRevisionBuild");
+    check(!policy.isChecked() && !build.isEnabled(), "Saved prose preselected the change");
+    check(control<QLabel>(form, "confirmedRevisionReport").text().contains(
+              QString::fromStdString(report["steps"].text())),
+          "The confirmation omitted the selected report");
+    policy.click();
+    check(build.isEnabled(), "Explicit policy selection did not enable confirmation");
+    click(form, confirm ? "confirmRevisionBuild" : "cancelRevisionBuild");
+  });
+}
+
+int confirmed_revision(int argc, char **argv) {
+  check(argc == 10, "Usage: --confirmed-revision REGISTRY PROJECT PROFILE PIN WORKSPACE ORACLE REPORT BASELINE_OUTPUT");
+  const auto registry = read_file(argv[2]);
+  const auto root = fs::canonical(argv[3]), workspace = fs::canonical(argv[6]);
+  const RevisionBuildSource source{QString::fromUtf8(argv[4]), QString::fromUtf8(argv[5]),
+                                   QString::fromUtf8(argv[6])};
+  const fs::path oracle = argv[7];
+  const auto report = Json::parse(read_file(argv[8]));
+  ProjectRevisionStore store(root);
+  const auto parent = store.current();
+  const auto prior = store.open(parent);
+  const auto pointer = read_file(root / "current.json");
+  const auto seed = read_file(oracle / "report-seed");
+  check(fs::is_empty(workspace), "Use a fresh revision workspace");
+  reopen(registry, root, [&](QDialog &view) {
+    expect_requires_trial(view);
+    check(!control<QPushButton>(view, "reviewSavedRevision").isVisible(),
+          "A revision was offered before feedback");
+    try_limited_write(view, oracle, read_file(argv[9]));
+    modal(view, "declineDeliveredVersion", [&](QDialog &form) {
+      check(control<QComboBox>(form, "feedbackKind").currentData() == "bug", "Expected a bug form");
+      for (const auto &[widget, key] : {std::pair{"feedbackSteps", "steps"},
+                                      {"feedbackExpected", "expected"}, {"feedbackObserved", "observed"}})
+        control<QLineEdit>(form, widget).setText(QString::fromStdString(required_text(report, key)));
+      click(form, "saveRevisionRequest");
+    });
+  }, source);
+  check(fs::is_empty(workspace) && read_file(root / "current.json") == pointer,
+        "Saving feedback started a build or changed the active version");
+  const auto request_pin = known_request(root);
+  const auto request = store.open_request(request_pin);
+  check(request["parent_revision_sha256"].text() == parent &&
+            request["base_requirements_sha256"].text() == prior["artifacts"]["requirements.json"].text() &&
+            request["feedback"]["kind"].text() == "bug" &&
+            request["feedback"]["file_limit_bytes"].integer() == 8 &&
+            request["feedback"]["initial_output_sha256"].text() == sha256(seed),
+        "Saved feedback has the wrong parent or trial");
+
+  std::string child;
+  reopen(registry, root, [&](QDialog &view) {
+    auto &requests = control<QComboBox>(view, "savedRevisionRequest");
+    check(requests.isVisible() && requests.currentIndex() == 0 &&
+              !control<QPushButton>(view, "reviewSavedRevision").isEnabled(),
+          "The dialog selected a report without a user action");
+    const auto index = requests.findData(QString::fromStdString(request_pin));
+    check(index > 0, "The saved report was unavailable after reopening");
+    requests.setCurrentIndex(index);
+    revision_choice(view, report, false);
+    check(status(view).contains("Revision cancelled") && fs::is_empty(workspace) &&
+              read_file(root / "current.json") == pointer && !store.open_request(request_pin).null(),
+          "Cancelling changed the parent, lost the report or started a build");
+    revision_choice(view, report, true);
+    wait_for_revision(view);
+    child = store.current();
+    check(child != parent &&
+              control<QLabel>(view, "deliveredVersion").toolTip().toStdString() == child,
+          "Success did not offer the exact verified child");
+    expect_requires_trial(view);
+    try_limited_write(view, oracle, seed);
+  }, source);
+  reopen(registry, root, [&](QDialog &view) {
+    check(control<QLabel>(view, "deliveredVersion").toolTip().toStdString() == child &&
+              control<QPlainTextEdit>(view, "trialOutput").toPlainText() ==
+                  "Exit status 1\n" + QString::fromStdString(seed),
+          "The child retest did not reopen");
+  }, source);
+
+  const auto version = store.open(child);
+  const auto trial_dir = root / "reviews" / child;
+  const auto trial_pointer = Json::parse(read_file(trial_dir / "latest-trial.json"));
+  const auto trial = trial_dir / required_text(trial_pointer, "directory");
+  const auto trial_receipt = pinned_json(trial / "trial.json", required_text(trial_pointer, "trial_sha256"));
+  check(trial_receipt["revision_sha256"].text() == child &&
+            trial_receipt["program_sha256"].text() == version["artifacts"]["project/program"].text() &&
+            trial_receipt["exit"].integer() == 1 && trial_receipt["file_limit_bytes"].integer() == 8 &&
+            read_file(trial / "out/result") == seed &&
+            !fs::exists(trial_dir / "acceptance.json") &&
+            !fs::exists(root / "reviews" / parent / "acceptance.json"),
+        "The retest changed the preserved bytes or recorded acceptance");
+  auto jobs = fs::directory_iterator(workspace);
+  check(jobs != fs::directory_iterator{}, "Confirmation started no revision job");
+  const auto work = jobs->path();
+  check(++jobs == fs::directory_iterator{}, "Confirmation started multiple revision jobs");
+  const auto edit = Json::parse(read_file(work / "confirmed-edit.json"));
+  check(version["parent_revision_sha256"].text() == parent &&
+            version["revision_request_sha256"].text() == request_pin &&
+            version["goal_delta"]["edit_sha256"].text() == digest(edit) &&
+            edit["confirmation"].text() == "confirmed" &&
+            edit["revision_request_sha256"].text() == request_pin,
+        "Published revision does not reference the edit created by Qt");
+  auto receipt = Json::object();
+  receipt.set("parent", Json::string(parent));
+  receipt.set("child", Json::string(child));
+  receipt.set("request_sha256", Json::string(request_pin));
+  receipt.set("edit_sha256", Json::string(digest(edit)));
+  receipt.set("retest_sha256", trial_pointer["trial_sha256"]);
+  receipt.set("retest_directory", Json::string(trial.string()));
+  receipt.set("revision_job", Json::string(work.string()));
+  receipt.set("cancel_without_build", Json::boolean(true));
+  receipt.set("scripted_confirmation_and_retest", Json::boolean(true));
+  receipt.set("accepted", Json::boolean(false));
+  std::cout << canonical(receipt) << '\n';
+  return 0;
+}
 } // namespace
 
 int main(int argc, char **argv) try {
   QApplication::setAttribute(Qt::AA_DontUseNativeDialogs);
   QApplication application(argc, argv);
+  if (argc > 1 && std::string_view(argv[1]) == "--confirmed-revision")
+    return confirmed_revision(argc, argv);
   check(argc == 5, "Usage: v5-project-feedback-control REGISTRY PROJECT EXAMPLE EXPECTED_OUTPUT");
   const auto registry = read_file(argv[1]);
   const auto root = fs::canonical(argv[2]);

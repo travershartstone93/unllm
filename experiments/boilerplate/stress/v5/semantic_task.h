@@ -16,6 +16,7 @@ inline constexpr char strict_int64_array_domain[] = "strict_json_int64_array";
 inline constexpr char lf_delimited_bytes[] = "lf_delimited_bytes";
 inline constexpr char exclude_record_separator[] = "exclude_from_record";
 inline constexpr char preserve_on_write_failure[] = "preserve_on_write_failure";
+inline constexpr char file_revision_edit_schema[] = "unllm.file-goal-revision-edit/1";
 
 struct ConfirmedField {
   const char *key;

@@ -1,5 +1,6 @@
 #pragma once
 
+#include "project_feedback.h"
 #include "unllm/symbolic/common.h"
 
 #include <QWidget>
@@ -24,6 +25,7 @@ public:
   void set_catalog_source(const CatalogSource &source);
   void set_review_project(const QString &directory);
   void set_delivery_source(const QString &profile, const QString &pin, const QString &workspace);
+  void set_revision_source(const RevisionBuildSource &source);
 
 private:
   void open_input(const QString &path, bool request_text);
@@ -50,6 +52,7 @@ private:
   Json source_review_;
   std::string revision_id_;
   QString review_project_;
+  RevisionBuildSource revision_build_;
   QString delivery_profile_, delivery_pin_, delivery_workspace_, delivery_job_;
   std::string delivery_task_pin_;
   QProcess *delivery_process_;

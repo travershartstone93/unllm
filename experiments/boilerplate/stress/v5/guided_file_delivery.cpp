@@ -47,7 +47,7 @@ Json prepare_revision(const fs::path &project, const std::string &parent,
         "Revision request belongs to a different file-goal version");
   auto edit = pinned_json(edit_path, edit_pin);
   fields_only(edit, {"schema", "confirmation", "revision_request_sha256", "output"});
-  check(edit["schema"].text() == "unllm.file-goal-revision-edit/1" &&
+  check(edit["schema"].text() == file_revision_edit_schema &&
             edit["confirmation"].text() == "confirmed" &&
             edit["revision_request_sha256"].text() == request_pin,
         "Expected an explicitly confirmed edit for this revision request");

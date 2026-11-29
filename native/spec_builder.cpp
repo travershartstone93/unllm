@@ -290,7 +290,7 @@ SpecBuilder::SpecBuilder(const std::string &registry_bytes)
   connect(browse, &QPushButton::clicked, this, [this] { catalog_->open_for(question_); });
   connect(review_project_button_, &QPushButton::clicked, this, [this] {
     try {
-      ProjectFeedback dialog(review_project_, this);
+      ProjectFeedback dialog(review_project_, this, {}, revision_build_);
       dialog.exec();
     } catch (const std::exception &error) {
       message_->setText(QString("Could not review project.\n%1").arg(QString::fromUtf8(error.what())));
@@ -328,6 +328,10 @@ void SpecBuilder::set_catalog_source(const CatalogSource &source) {
 void SpecBuilder::set_review_project(const QString &directory) {
   review_project_ = directory;
   review_project_button_->setVisible(!directory.isEmpty());
+}
+
+void SpecBuilder::set_revision_source(const RevisionBuildSource &source) {
+  revision_build_ = source;
 }
 
 void SpecBuilder::set_delivery_source(const QString &profile, const QString &pin,
@@ -732,7 +736,7 @@ void SpecBuilder::complete_delivery(bool completed) try {
                 version["artifacts"]["project/program"].text() == handoff["program_sha256"].text(),
             "Verified revision differs from the delivery handoff");
   const auto path = QFile::decodeName(project.c_str());
-  ProjectFeedback dialog(path, this, revision);
+  ProjectFeedback dialog(path, this, revision, revision_build_);
   set_review_project(path);
   message_->setText("Verified build ready.");
   message_->show();

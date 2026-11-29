@@ -24,8 +24,12 @@ int main(int argc, char **argv) try {
   const QCommandLineOption delivery_profile("delivery-profile", "Pinned verified file delivery profile", "FILE");
   const QCommandLineOption delivery_pin("delivery-pin", "Verified file delivery profile SHA-256", "SHA256");
   const QCommandLineOption delivery_workspace("delivery-workspace", "Local directory for new delivery projects", "DIRECTORY");
+  const QCommandLineOption revision_profile("revision-profile", "Pinned file revision verification profile", "FILE");
+  const QCommandLineOption revision_pin("revision-pin", "File revision profile SHA-256", "SHA256");
+  const QCommandLineOption revision_workspace("revision-workspace", "Local directory for file revision builds", "DIRECTORY");
   parser.addOptions({catalog, pin, links, links_pin, request_text, review_project,
-                     delivery_profile, delivery_pin, delivery_workspace});
+                     delivery_profile, delivery_pin, delivery_workspace,
+                     revision_profile, revision_pin, revision_workspace});
   parser.addPositionalArgument("registry", "Typed question registry", "QUESTIONS.json");
   parser.addPositionalArgument("draft", "Typed draft to open at launch", "[DRAFT.json]");
   parser.process(app);
@@ -35,7 +39,9 @@ int main(int argc, char **argv) try {
   if (parser.isSet(catalog) != parser.isSet(pin) ||
       parser.isSet(links) != parser.isSet(links_pin) ||
       parser.isSet(delivery_profile) != parser.isSet(delivery_pin) ||
-      parser.isSet(delivery_profile) != parser.isSet(delivery_workspace))
+      parser.isSet(delivery_profile) != parser.isSet(delivery_workspace) ||
+      parser.isSet(revision_profile) != parser.isSet(revision_pin) ||
+      parser.isSet(revision_profile) != parser.isSet(revision_workspace))
     parser.showHelp(2);
 
   using namespace unllm::native;
@@ -46,6 +52,8 @@ int main(int argc, char **argv) try {
   builder.set_review_project(parser.value(review_project));
   builder.set_delivery_source(parser.value(delivery_profile), parser.value(delivery_pin),
                               parser.value(delivery_workspace));
+  builder.set_revision_source({parser.value(revision_profile), parser.value(revision_pin),
+                               parser.value(revision_workspace)});
   if (parser.isSet(request_text)) builder.open_request_text(parser.value(request_text));
   else if (paths.size() == 2) builder.open_draft(paths.back());
   builder.show();
