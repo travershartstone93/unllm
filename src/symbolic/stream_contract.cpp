@@ -2,6 +2,8 @@
 #include "unllm/symbolic/stream_contract.h"
 #include <algorithm>
 #include <cstdlib>
+#include <iomanip>
+#include <locale>
 #include <map>
 #include <random>
 #include <sstream>
@@ -165,6 +167,15 @@ Json render(const Values &values, const Program &p) {
     out.push(row({Json::string("value"), Json::string("count")}));
     for (auto &[key, n] : counts)
       out.push(row({Json::string(key), Json::number(n)}));
+    return out;
+  }
+  if (p.output_decimal_places) {
+    double sum = 0;
+    for (auto v : values) sum += v.real();
+    std::ostringstream text;
+    text.imbue(std::locale::classic());
+    text << std::fixed << std::setprecision(*p.output_decimal_places) << checked(sum);
+    out.push(row({Json::string(text.str())}));
     return out;
   }
   if (values.empty()) {

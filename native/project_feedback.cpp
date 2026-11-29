@@ -195,7 +195,12 @@ Json feedback_form(QWidget *parent) {
 
 enum class RevisionChoice { cancel, build, unresolved };
 
-RevisionChoice confirm_revision(QWidget *parent, const Json &request, bool stream) {
+struct RevisionSelection {
+  RevisionChoice choice;
+  int decimal_places = 0;
+};
+
+RevisionSelection confirm_revision(QWidget *parent, const Json &request, bool stream) {
   QDialog dialog(parent);
   dialog.setWindowTitle("Confirm a change for this version");
   auto *layout = new QVBoxLayout(&dialog);
@@ -210,11 +215,24 @@ RevisionChoice confirm_revision(QWidget *parent, const Json &request, bool strea
                                       : "Keep the previous result if writing fails");
   choice->setObjectName(stream ? "selectSumCountOutput" : "selectPreserveResult");
   layout->addWidget(choice);
-  if (stream)
-    layout->addWidget(label("Proposed output\nsum count\nOne line on standard output.", "revisionOutputPreview"));
-  else
+  QComboBox *precision = nullptr;
+  QLabel *preview = nullptr;
+  if (stream) {
+    precision = new QComboBox;
+    precision->setObjectName("sumDecimalPlaces");
+    precision->setAccessibleName("Decimal places for the sum");
+    precision->addItem("Keep this option unselected", 0);
+    for (int n = 1; n <= Program::max_sum_decimal_places; ++n)
+      precision->addItem(QString::number(n), n);
+    auto *format = new QFormLayout;
+    format->addRow("Decimal places for the sum only", precision);
+    layout->addLayout(format);
+    preview = label("Select an output change to preview it.", "revisionOutputPreview");
+    layout->addWidget(preview);
+  } else {
     layout->addWidget(label("For local regular files. If there was no result, a failed write leaves it absent.",
                             "revisionPolicyScope"));
+  }
   layout->addWidget(label("Build only if this proposal covers your request. You can keep the request unresolved for follow-up.",
                           "revisionProposalFit"));
   auto *actions = new QDialogButtonBox(QDialogButtonBox::Ok | QDialogButtonBox::Cancel);
@@ -232,12 +250,36 @@ RevisionChoice confirm_revision(QWidget *parent, const Json &request, bool strea
     unresolved = true;
     dialog.reject();
   });
-  QObject::connect(choice, &QCheckBox::toggled, confirm, &QPushButton::setEnabled);
+  if (stream) {
+    const auto update = [=] {
+      const auto places = precision->currentData().toInt();
+      confirm->setEnabled(choice->isChecked() || places != 0);
+      if (places != 0)
+        preview->setText("Example output for a sum of 15\n15." + QString(places, '0') +
+                         "\nOne value on standard output.");
+      else if (choice->isChecked())
+        preview->setText("Proposed output\nsum count\nOne line on standard output.");
+      else
+        preview->setText("Select an output change to preview it.");
+    };
+    QObject::connect(choice, &QCheckBox::toggled, &dialog, [=](bool checked) {
+      if (checked) precision->setCurrentIndex(0);
+      update();
+    });
+    QObject::connect(precision, &QComboBox::currentIndexChanged, &dialog, [=](int index) {
+      if (index != 0) choice->setChecked(false);
+      update();
+    });
+  } else {
+    QObject::connect(choice, &QCheckBox::toggled, confirm, &QPushButton::setEnabled);
+  }
   QObject::connect(actions, &QDialogButtonBox::accepted, &dialog, &QDialog::accept);
   QObject::connect(actions, &QDialogButtonBox::rejected, &dialog, &QDialog::reject);
   const auto result = dialog.exec();
-  if (unresolved) return RevisionChoice::unresolved;
-  return result == QDialog::Accepted && choice->isChecked() ? RevisionChoice::build : RevisionChoice::cancel;
+  if (unresolved) return {RevisionChoice::unresolved};
+  if (result == QDialog::Accepted && confirm->isEnabled())
+    return {RevisionChoice::build, precision ? precision->currentData().toInt() : 0};
+  return {RevisionChoice::cancel};
 }
 
 void verify_request_trial(const fs::path &dir, const Json &request, const std::string &revision,
@@ -362,7 +404,7 @@ void ProjectFeedback::refresh() try {
   input_->setAccessibleName(stream ? "Example stdin file" : "Example input file");
   input_->setPlaceholderText(input_->accessibleName());
   const auto specification = Json::parse(read_file(store.directory(revision_) / "requirements.json"));
-  const bool offer_revision = !build_.profile.isEmpty() && (stream ? v5::can_add_stream_count(specification) :
+  const bool offer_revision = !build_.profile.isEmpty() && (stream ? v5::can_revise_stream_sum(specification) :
       !specification["output"].contains(v5::output_write_failure.key));
   const auto program = required_text(revision["artifacts"], "project/program");
   version_->setText("Verified version " + from_text(revision_.substr(0, 12)));
@@ -400,21 +442,23 @@ void ProjectFeedback::refresh() try {
       const auto feedback = request["feedback"];
       const auto bug = feedback["kind"].text() == "bug";
       const auto summary = bug ? feedback["steps"].text() : feedback["proposed_requirement"].text();
-      if (store.request_unresolved(pin)) {
+      const bool unresolved = store.request_unresolved(pin);
+      if (unresolved) {
         verify_request_trial(dir, request, revision_, program);
         state += QString("\nUnresolved follow-up for this version: %1 (%2)")
                      .arg(from_text(summary), from_text(pin.substr(0, 12)));
-        continue;
       }
-      if (offer_revision && (!stream || feedback["kind"].text() == "change") &&
+      if (offer_revision && (!stream ? !unresolved : feedback["kind"].text() == "change") &&
           request["project_sha256"].text() == revision["project_sha256"].text() &&
           request["base_requirements_sha256"].text() == revision["artifacts"]["requirements.json"].text())
         revision_requests_->addItem(QString("%1 (%2)")
-                                        .arg(bug ? "Bug report" : "Change request",
+                                        .arg(unresolved ? "Unresolved follow-up" :
+                                                 bug ? "Bug report" : "Change request",
                                              from_text(pin.substr(0, 12))), from_text(pin));
-      state += QString("\n%1 staged for this version: %2 (%3)")
-                   .arg(bug ? "Bug report" : "Change request", from_text(summary),
-                        from_text(pin.substr(0, 12)));
+      if (!unresolved)
+        state += QString("\n%1 staged for this version: %2 (%3)")
+                     .arg(bug ? "Bug report" : "Change request", from_text(summary),
+                          from_text(pin.substr(0, 12)));
     }
   revision_controls_->setVisible(revision_requests_->count() > 1);
   status_->setText(state);
@@ -569,12 +613,13 @@ void ProjectFeedback::start_revision() try {
   ProjectRevisionStore store(root_);
   check(store.current() == revision_, "Project version changed. Reload before revising it.");
   const auto request = store.open_request(request_pin);
-  check(!store.request_unresolved(request_pin), "Revision request is unresolved for follow-up");
   check(request["parent_revision_sha256"].text() == revision_,
         "Saved feedback belongs to a different version");
   const auto parent = store.open(revision_);
   const bool stream = parent["artifact_profile"].text() == v5::quick_stream_profile;
-  const auto choice = confirm_revision(this, request, stream);
+  const auto follow_up = store.follow_up_digest(request_pin);
+  check(stream || follow_up.empty(), "Revision request is unresolved for follow-up");
+  const auto [choice, decimal_places] = confirm_revision(this, request, stream);
   if (choice == RevisionChoice::cancel) {
     status_->setText(status_->text() + "\nRevision cancelled. Your feedback is saved.");
     return;
@@ -587,7 +632,10 @@ void ProjectFeedback::start_revision() try {
     return;
   }
   check(store.current() == revision_, "Project version changed during confirmation. Reload before revising it.");
-  check(!store.request_unresolved(request_pin), "Revision request is unresolved for follow-up");
+  check(store.follow_up_digest(request_pin) == follow_up, "Saved feedback changed during confirmation");
+  if (stream)
+    verify_request_trial(review_dir(root_, revision_), request, revision_,
+                         required_text(parent["artifacts"], "project/program"));
   const auto workspace = QFileInfo(build_.workspace).canonicalFilePath();
   check(!workspace.isEmpty() && QFileInfo(workspace).isDir(), "Choose an existing local revision workspace");
   QTemporaryDir job(workspace + (stream ? "/stream-revision-XXXXXX" : "/file-revision-XXXXXX"));
@@ -597,7 +645,11 @@ void ProjectFeedback::start_revision() try {
   edit.set("schema", Json::string(stream ? v5::stream_revision_edit_schema : v5::file_revision_edit_schema));
   edit.set("confirmation", Json::string("confirmed"));
   edit.set("revision_request_sha256", Json::string(request_pin));
-  if (stream) edit.set("output", Json::string("sum_count"));
+  if (stream) {
+    edit.set("output", Json::string(decimal_places ? "sum" : "sum_count"));
+    if (decimal_places) edit.set("output_decimal_places", Json::number(decimal_places));
+    if (!follow_up.empty()) edit.set("follow_up_sha256", Json::string(follow_up));
+  }
   else {
     auto policy = Json::object();
     policy.set(v5::output_write_failure.key, Json::string(v5::preserve_on_write_failure));

@@ -1,5 +1,6 @@
 #pragma once
 #include "object_job.h"
+#include "unllm/symbolic/program.h"
 #include <limits>
 
 namespace v5 {
@@ -7,16 +8,30 @@ inline constexpr char file_delivery_profile[] = "unllm.file-goal-delivery/1";
 inline constexpr char quick_stream_profile[] = "unllm.quick-stream-delivery/1";
 inline constexpr char stream_revision_edit_schema[] = "unllm.stream-revision-edit/1";
 
-inline bool can_add_stream_count(const Json &specification) {
+inline bool can_revise_stream_sum(const Json &specification) {
   return specification["schema"].integer() == 1 && specification["input"].text() == "numbers" &&
       specification["output"].text() == "sum" && specification["steps"].is_array() &&
-      specification["steps"].size() == 0;
+      specification["steps"].size() == 0 && !specification.contains("output_decimal_places");
 }
 
-inline Json with_stream_count(const Json &specification) {
-  check(can_add_stream_count(specification), "Expected an untransformed numeric sum");
+inline Json apply_stream_edit(const Json &specification, const Json &edit, const std::string &request) {
+  fields_only(edit, {"schema", "confirmation", "revision_request_sha256", "output",
+                    "output_decimal_places", "follow_up_sha256", "edit_sha256"});
+  check(can_revise_stream_sum(specification), "Expected an untransformed numeric sum");
+  check(edit["schema"].text() == stream_revision_edit_schema &&
+            edit["confirmation"].text() == "confirmed" &&
+            edit["revision_request_sha256"].text() == request,
+        "Expected an explicitly confirmed edit for this revision request");
   auto changed = specification.clone();
-  changed.set("output", Json::string("sum_count"));
+  if (edit["output"].text() == "sum_count" && !edit.contains("output_decimal_places")) {
+    changed.set("output", Json::string("sum_count"));
+  } else {
+    const auto places = edit["output_decimal_places"];
+    check(edit["output"].text() == "sum" && places.is_integer() && places.integer() >= 1 &&
+              places.integer() <= unllm::native::Program::max_sum_decimal_places,
+          "Unsupported stream output change");
+    changed.set("output_decimal_places", places);
+  }
   return changed;
 }
 
@@ -88,13 +103,27 @@ public:
     return request;
   }
 
-  bool request_unresolved(const std::string &pin) const {
+  std::string follow_up_digest(const std::string &pin) const {
     const auto path = follow_up_path(pin);
-    if (!fs::exists(path)) return false;
-    const auto expected = follow_up_record(pin, open_request(pin));
-    check(read_file(path, 4096) == canonical(expected),
+    if (!fs::exists(path)) return {};
+    const auto expected = canonical(follow_up_record(pin, open_request(pin)));
+    check(read_file(path, 4096) == expected,
           "Unresolved follow-up belongs to a different request or trial");
-    return true;
+    return sha256(expected);
+  }
+
+  bool request_unresolved(const std::string &pin) const {
+    return !follow_up_digest(pin).empty();
+  }
+
+  void require_stream_review(const std::string &pin, const Json &edit) const {
+    const auto follow_up = follow_up_digest(pin);
+    if (follow_up.empty()) {
+      check(!edit.contains("follow_up_sha256"), "This request has no saved follow-up");
+      return;
+    }
+    check(edit["follow_up_sha256"].text() == follow_up,
+          "Revision request is unresolved for follow-up");
   }
 
   void keep_request_unresolved(const std::string &parent, const std::string &pin) {
@@ -123,7 +152,8 @@ public:
     check(record["parent_revision_sha256"].text() == expected &&
               stage.parent_path() == root / "staged" && fs::is_directory(stage),
           "Staged revision has incompatible provenance");
-    if (!expected.empty() && record["revision_request_sha256"].is_string())
+    if (!expected.empty() && record["artifact_profile"].text() != quick_stream_profile &&
+        record["revision_request_sha256"].is_string())
       check(!request_unresolved(record["revision_request_sha256"].text()),
             "Revision request is unresolved for follow-up");
     require_parent(record, expected);
@@ -187,7 +217,8 @@ public:
       flush_job_path(root, true);
       return false;
     }
-    if (!parent.empty() && record["revision_request_sha256"].is_string())
+    if (!parent.empty() && record["artifact_profile"].text() != quick_stream_profile &&
+        record["revision_request_sha256"].is_string())
       check(!request_unresolved(record["revision_request_sha256"].text()),
             "Revision request is unresolved for follow-up");
     sync_seal(sealed);
@@ -284,7 +315,8 @@ private:
           "Staged revision belongs to a different project");
     const auto profile = record["artifact_profile"].text();
     if (profile == file_delivery_profile || profile == quick_stream_profile) {
-      const auto request = open_request(required_text(record, "revision_request_sha256"));
+      const auto request_pin = required_text(record, "revision_request_sha256");
+      const auto request = open_request(request_pin);
       check(request["parent_revision_sha256"].text() == parent &&
                 request["project_sha256"].text() == project &&
                 request["base_requirements_sha256"].text() ==
@@ -293,12 +325,11 @@ private:
       if (profile == quick_stream_profile) {
         const auto specification = Json::parse(read_file(directory(parent) / "requirements.json"));
         const auto edit = record["goal_delta"];
+        require_stream_review(request_pin, edit);
         check(base["artifact_profile"].text() == quick_stream_profile &&
                   request["feedback"]["kind"].text() == "change" &&
-                  edit["schema"].text() == stream_revision_edit_schema &&
-                  edit["confirmation"].text() == "confirmed" && edit["output"].text() == "sum_count" &&
-                  edit["revision_request_sha256"].text() == record["revision_request_sha256"].text() &&
-                  digest(with_stream_count(specification)) == record["artifacts"]["requirements.json"].text(),
+                  digest(apply_stream_edit(specification, edit, request_pin)) ==
+                      record["artifacts"]["requirements.json"].text(),
               "Stream revision changes more than the confirmed output");
       }
     }

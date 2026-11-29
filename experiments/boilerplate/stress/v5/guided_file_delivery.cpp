@@ -235,23 +235,18 @@ void revise_stream(const Json &profile, const fs::path &job, StreamRevision revi
   const auto previous = store.open(revision.parent);
   const auto base = previous["artifacts"]["requirements.json"].text();
   const auto request = store.open_request(revision.request);
-  check(!store.request_unresolved(revision.request), "Revision request is unresolved for follow-up");
   const auto feedback = request["feedback"];
   check(previous["artifact_profile"].text() == quick_stream_profile &&
             request["parent_revision_sha256"].text() == revision.parent &&
             request["project_sha256"].text() == previous["project_sha256"].text() &&
             request["base_requirements_sha256"].text() == base && feedback["kind"].text() == "change",
         "The saved change belongs to a different stream version");
-  fields_only(revision.edit, {"schema", "confirmation", "revision_request_sha256", "output"});
-  check(revision.edit["schema"].text() == stream_revision_edit_schema &&
-            revision.edit["confirmation"].text() == "confirmed" &&
-            revision.edit["revision_request_sha256"].text() == revision.request &&
-            revision.edit["output"].text() == "sum_count",
-        "Expected an explicitly confirmed sum-then-count output");
-  revision.edit.set("edit_sha256", Json::string(edit_pin));
+  check(!revision.edit.contains("edit_sha256"), "Provide the original confirmed stream edit");
+  store.require_stream_review(revision.request, revision.edit);
   const auto parent_dir = store.directory(revision.parent);
   const auto specification = pinned_json(parent_dir / "requirements.json", base);
-  const auto changed = with_stream_count(specification);
+  const auto changed = apply_stream_edit(specification, revision.edit, revision.request);
+  revision.edit.set("edit_sha256", Json::string(edit_pin));
   const auto original = Program::from(specification), revised = Program::from(changed);
 
   const auto trial_name = required_text(feedback, "trial_directory");

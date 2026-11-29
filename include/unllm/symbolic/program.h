@@ -10,8 +10,10 @@ struct Step {
   Json data() const;
 };
 struct Program {
+  static constexpr int max_sum_decimal_places = 6;
   std::string input, output = "values", invalid = "error",
                      name = "process_data";
+  std::optional<int> output_decimal_places;
   std::vector<Step> steps;
   std::vector<std::string> assumptions;
   static Program from(const Json &data);

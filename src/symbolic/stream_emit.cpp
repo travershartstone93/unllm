@@ -229,6 +229,16 @@ std::string python(const Program &p) {
 std::string cpp(const Program &p, const std::filesystem::path &root) {
   Code c;
   c.text = read_file(root / "resources/targets/streams/common.cpp.inc");
+  if (p.output_decimal_places) {
+    c.line("#include <charconv>");
+    c.open("std::string format_fixed_sum(double total) {");
+    c.line("char text[32];");
+    c.line("const auto [end, error] = std::to_chars(text, text + sizeof(text), checked_number(total), "
+           "std::chars_format::fixed, " + std::to_string(*p.output_decimal_places) + ");");
+    c.line("if (error != std::errc{}) throw std::runtime_error(\"could not format sum\");");
+    c.line("return std::string(text, end);");
+    c.close("}");
+  }
   bool numeric = p.input != "lines";
   std::string scalar = numeric ? "double" : "std::string";
   c.line("using Values = std::vector<" + scalar + ">;");
@@ -319,6 +329,10 @@ std::string cpp(const Program &p, const std::filesystem::path &root) {
     c.line("for(const auto& [value,count]:counts) "
            "out.push_back(value+\"\\t\"+std::to_string(count));");
     c.line("return out;");
+  } else if (p.output_decimal_places) {
+    c.line("double total=0;");
+    c.line("for(double x:values) total+=x;");
+    c.line("return {format_fixed_sum(total)};");
   } else {
     c.line(p.output == "sum"
                ? "if(values.empty()) return {\"0\"};"
@@ -398,6 +412,8 @@ std::string cpp(const Program &p, const std::filesystem::path &root) {
 std::string emit_stream(const Program &program, const std::string &language,
                         const std::filesystem::path &resources) {
   auto checked = Program::from(program.data());
+  if (checked.output_decimal_places && language != "cpp")
+    throw Unsupported("Fixed decimal sum output requires the C++ target.");
   if (language == "python")
     return python(checked);
   if (language == "cpp")
