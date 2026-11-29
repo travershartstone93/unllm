@@ -200,9 +200,27 @@ SpecBuilder::SpecBuilder(const std::string &registry_bytes, bool incremental_gui
   request_layout->addWidget(quick_status_);
   layout->addWidget(request_group);
 
+  editor_mode_row_ = new QWidget;
+  auto *editor_mode_layout = new QHBoxLayout(editor_mode_row_);
+  editor_mode_layout->setContentsMargins(0, 0, 0, 0);
+  auto *editor_mode_label = plain_label("draftEditorModeLabel", "Editing &mode");
+  editor_mode_ = new QComboBox;
+  editor_mode_->setObjectName("draftEditorMode");
+  editor_mode_->setAccessibleName("Draft editing mode");
+  editor_mode_->addItem("Guided", false);
+  editor_mode_->addItem("Expert", true);
+  editor_mode_label->setBuddy(editor_mode_);
+  editor_mode_layout->addWidget(editor_mode_label);
+  editor_mode_layout->addWidget(editor_mode_);
+  editor_mode_layout->addStretch();
+  layout->addWidget(editor_mode_row_);
+
   auto *question_group = new QGroupBox("Guided question");
   question_panel_ = question_group;
   auto *question_layout = new QVBoxLayout(question_group);
+  typed_goal_ = readout("expertTypedGoal", "Current typed goal");
+  typed_goal_->setMaximumHeight(120);
+  question_layout->addWidget(typed_goal_);
   prompt_ = plain_label("questionPrompt");
   help_ = plain_label("questionHelp");
   previous_ = plain_label("previousAnswer");
@@ -333,6 +351,7 @@ SpecBuilder::SpecBuilder(const std::string &registry_bytes, bool incremental_gui
   connect(reopen_sources_, &QPushButton::clicked, this, &SpecBuilder::reopen_file_review);
   connect(review_formats_, &QPushButton::clicked, this, &SpecBuilder::review_format_proposals);
   connect(review_source_, &QPushButton::clicked, this, &SpecBuilder::review_file_source);
+  connect(editor_mode_, &QComboBox::currentIndexChanged, this, &SpecBuilder::update_actions);
   for (auto *choice : {file_question_, file_source_})
     connect(choice, &QComboBox::currentIndexChanged, this, [this] { update_actions(); });
   connect(revise_, &QPushButton::clicked, this, &SpecBuilder::begin_revision);
@@ -430,6 +449,8 @@ void SpecBuilder::show_draft(const Json &draft, bool answer_update) {
   if (propose_formats_) format_proposals_ = file_format_proposals(registry_, draft);
   revision_id_.clear();
   request_->setPlainText(text(draft["request"]));
+  const auto goal = draft["native_goal"];
+  typed_goal_->setPlainText(goal.null() ? QString{} : display_value(goal));
   requirements_->setPlainText(requirements_text(draft));
 
   QStringList issues;
@@ -702,13 +723,20 @@ void SpecBuilder::update_actions() {
       (type == "enum" && options_->currentIndex() >= 0) ||
       (type == "integer" && !duration_->text().isEmpty()));
   file_link_->setEnabled(file_question_->currentIndex() >= 0 && file_source_->currentIndex() >= 0);
-  const bool guided = quick_phase_ == QuickPhase::guided;
-  question_panel_->setEnabled(guided);
+  const bool editing_draft = quick_phase_ == QuickPhase::guided;
+  const bool have_draft = !decision_["review"]["draft"].null();
+  const bool expert = editor_mode_->currentData().toBool();
+  editor_mode_row_->setVisible(editing_draft && have_draft);
+  question_panel_->setEnabled(editing_draft);
+  question_panel_->setTitle(expert ? "Expert fields" : "Guided question");
+  typed_goal_->setVisible(editing_draft && have_draft && expert);
+  file_link_->setText(expert ? "Edit this field" : "Ask about this field");
+  submit_->setText(expert ? "Apply field value" : "&Submit answer");
   quick_attempt_->setVisible(quick_phase_ == QuickPhase::ready);
   continue_guided_->setVisible(quick_phase_ == QuickPhase::offer);
   decline_guided_->setVisible(quick_phase_ == QuickPhase::offer);
-  approve_->setEnabled(guided && decision_["status"].text() == "review_ready" && revision_id_.empty());
-  save_->setEnabled(!decision_["review"]["draft"].null());
+  approve_->setEnabled(editing_draft && decision_["status"].text() == "review_ready" && revision_id_.empty());
+  save_->setEnabled(have_draft);
   export_->setEnabled(can_export());
   build_->setEnabled(!delivery_profile_.isEmpty() && can_export() &&
                      delivery_process_->state() == QProcess::NotRunning);

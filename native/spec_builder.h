@@ -8,6 +8,7 @@
 #include <QStringList>
 
 class QComboBox;
+class QGroupBox;
 class QLabel;
 class QLineEdit;
 class QPlainTextEdit;
@@ -84,7 +85,10 @@ private:
   QPushButton *save_;
   QPushButton *review_project_button_;
   QPlainTextEdit *request_;
-  QWidget *question_panel_;
+  QWidget *editor_mode_row_;
+  QComboBox *editor_mode_;
+  QGroupBox *question_panel_;
+  QPlainTextEdit *typed_goal_;
   QLabel *quick_status_;
   QPushButton *quick_attempt_;
   QPushButton *continue_guided_;
