@@ -584,6 +584,49 @@ Json confirm_file_source(const Json &draft, const std::string &source_id,
   return revised;
 }
 
+Json revise_file_goal(const Json &registry, const Json &draft, const Json &proposed) {
+  auto current = draft["native_goal"].clone();
+  require(current["version"].text() == v5::semantic_task_schema,
+          "Formal editing requires a versioned file goal");
+  current.erase("admission");
+  const auto proposed_bytes = canonical(proposed);
+  if (proposed_bytes == canonical(current)) return draft;
+
+  v5::validate_semantic_envelope(proposed);
+  require(!proposed.contains("admission"), "Review metadata is set by source confirmation");
+  (void)v5::semantic_ports_resolved(proposed);
+  const auto questions = descriptors(registry);
+  std::string selected;
+  Json value;
+  for (const auto &entry : draft["decisions"].items()) {
+    const auto id = entry["origin"]["question_id"].text();
+    const auto found = questions.find(id);
+    if (entry["status"].text() != "mapped" || found == questions.end() ||
+        !file_descriptor(found->second)) continue;
+    const auto path = found->second["path"];
+    const auto leaf = path.at(path.size() - 1).text();
+    const auto candidate_value = field_parent(proposed, path)[leaf];
+    auto changed = current.clone();
+    field_parent(changed, path).set(leaf, candidate_value);
+    if (canonical(changed) != proposed_bytes) continue;
+    require(selected.empty(), "The edited field has more than one registered answer");
+    selected = id;
+    value = candidate_value;
+  }
+  require(!selected.empty(), "Edit one previously answered file field at a time");
+  const auto question = guide_draft(registry, draft, {}, selected);
+  require(question["status"].text() == "question", "The edited field is unavailable for revision");
+  const auto revised = guide_draft(registry, draft, [&] {
+    auto answer = Json::object();
+    answer.set("question_sha256", question["question_sha256"]);
+    answer.set("action", Json::string("answer"));
+    answer.set("value", value);
+    return answer;
+  }, selected);
+  require(revised["status"].text() == "answered", revised["reason"].text("Could not revise the field"));
+  return revised["review"]["draft"];
+}
+
 Json guide_draft(const Json &registry, const Json &draft, const ReadSubmission &read_answer,
                  std::string_view revise, QuestionApplicability *bound) {
   const auto questions = descriptors(registry);

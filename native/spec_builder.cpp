@@ -5,6 +5,7 @@
 #include "goal_guidance.h"
 #include "project_feedback.h"
 #include "project_revision.h"
+#include "semantic_task.h"
 #include "spec_catalog.h"
 
 #include <QComboBox>
@@ -221,6 +222,8 @@ SpecBuilder::SpecBuilder(const std::string &registry_bytes, bool incremental_gui
   typed_goal_ = readout("expertTypedGoal", "Current typed goal");
   typed_goal_->setMaximumHeight(120);
   question_layout->addWidget(typed_goal_);
+  edit_typed_goal_ = button("editTypedGoal", "Edit formal goal…");
+  question_layout->addWidget(edit_typed_goal_);
   prompt_ = plain_label("questionPrompt");
   help_ = plain_label("questionHelp");
   previous_ = plain_label("previousAnswer");
@@ -352,6 +355,7 @@ SpecBuilder::SpecBuilder(const std::string &registry_bytes, bool incremental_gui
   connect(review_formats_, &QPushButton::clicked, this, &SpecBuilder::review_format_proposals);
   connect(review_source_, &QPushButton::clicked, this, &SpecBuilder::review_file_source);
   connect(editor_mode_, &QComboBox::currentIndexChanged, this, &SpecBuilder::update_actions);
+  connect(edit_typed_goal_, &QPushButton::clicked, this, &SpecBuilder::edit_typed_goal);
   for (auto *choice : {file_question_, file_source_})
     connect(choice, &QComboBox::currentIndexChanged, this, [this] { update_actions(); });
   connect(revise_, &QPushButton::clicked, this, &SpecBuilder::begin_revision);
@@ -730,6 +734,9 @@ void SpecBuilder::update_actions() {
   question_panel_->setEnabled(editing_draft);
   question_panel_->setTitle(expert ? "Expert fields" : "Guided question");
   typed_goal_->setVisible(editing_draft && have_draft && expert);
+  edit_typed_goal_->setVisible(typed_goal_->isVisibleTo(this) &&
+      decision_["review"]["draft"]["native_goal"]["version"].text() == v5::semantic_task_schema);
+  edit_typed_goal_->setEnabled(revision_id_.empty());
   file_link_->setText(expert ? "Edit this field" : "Ask about this field");
   submit_->setText(expert ? "Apply field value" : "&Submit answer");
   quick_attempt_->setVisible(quick_phase_ == QuickPhase::ready);
@@ -740,6 +747,53 @@ void SpecBuilder::update_actions() {
   export_->setEnabled(can_export());
   build_->setEnabled(!delivery_profile_.isEmpty() && can_export() &&
                      delivery_process_->state() == QProcess::NotRunning);
+}
+
+void SpecBuilder::edit_typed_goal() {
+  const auto initial = decision_["review"]["draft"];
+  const auto initial_review = decision_["review_sha256"].text();
+  auto goal = initial["native_goal"].clone();
+  goal.erase("admission");
+
+  QDialog dialog(this);
+  dialog.setObjectName("formalGoalDialog");
+  dialog.setWindowTitle("Edit formal goal");
+  dialog.resize(650, 380);
+  auto *layout = new QVBoxLayout(&dialog);
+  auto *hint = plain_label("formalGoalHint",
+      "Edit one previously answered file field. Review any affected source clauses again before approval.");
+  layout->addWidget(hint);
+  auto *editor = new QPlainTextEdit(display_value(goal));
+  editor->setObjectName("formalGoalEditor");
+  editor->setAccessibleName("Formal goal JSON");
+  layout->addWidget(editor, 1);
+  auto *error = plain_label("formalGoalError");
+  error->hide();
+  layout->addWidget(error);
+  auto *actions = new QDialogButtonBox(QDialogButtonBox::Apply | QDialogButtonBox::Cancel);
+  auto *apply = actions->button(QDialogButtonBox::Apply);
+  apply->setObjectName("applyFormalGoal");
+  layout->addWidget(actions);
+  connect(actions, &QDialogButtonBox::rejected, &dialog, &QDialog::reject);
+  connect(apply, &QPushButton::clicked, &dialog, [&] {
+    try {
+      const auto bytes = editor->toPlainText().toUtf8();
+      if (std::size_t(bytes.size()) > draft_file_limit)
+        throw ResourceLimit("Formal goal exceeds the draft byte limit");
+      if (bytes.contains('\0')) throw Unsupported("Formal goal contains a NUL byte");
+      if (decision_["review_sha256"].text() != initial_review)
+        throw Unsupported("The active draft changed. Reopen the formal editor.");
+      const auto revised = revise_file_goal(registry_, initial, Json::parse(bytes.toStdString()));
+      if (canonical(revised) != canonical(initial)) show_draft(revised, true);
+      message_->hide();
+      dialog.accept();
+    } catch (const std::exception &failure) {
+      error->setText(QString::fromUtf8(failure.what()));
+      error->show();
+    }
+  });
+  editor->setFocus();
+  dialog.exec();
 }
 
 void SpecBuilder::begin_revision() {

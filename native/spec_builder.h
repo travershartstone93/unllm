@@ -42,6 +42,7 @@ private:
   void reopen_file_review();
   void review_format_proposals();
   void review_file_source();
+  void edit_typed_goal();
   void show_question(const Json &guidance, const Json &current_value = {});
   void update_actions();
   void begin_revision();
@@ -89,6 +90,7 @@ private:
   QComboBox *editor_mode_;
   QGroupBox *question_panel_;
   QPlainTextEdit *typed_goal_;
+  QPushButton *edit_typed_goal_;
   QLabel *quick_status_;
   QPushButton *quick_attempt_;
   QPushButton *continue_guided_;

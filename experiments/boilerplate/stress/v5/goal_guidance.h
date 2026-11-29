@@ -49,6 +49,7 @@ Json file_source_review_options(const Json &review);
 Json reopen_file_sources(const Json &draft);
 Json confirm_file_source(const Json &draft, const std::string &source_id,
                          const Json &field_paths);
+Json revise_file_goal(const Json &registry, const Json &draft, const Json &proposed);
 Json guide_draft(const Json &registry, const Json &draft,
                  const ReadSubmission &answer = {},
                  std::string_view revise = {},
