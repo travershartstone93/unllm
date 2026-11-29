@@ -1,0 +1,30 @@
+{
+  "decision": "blocked_before_matched_s4_comparison",
+  "product_revision": "b6d96c80262d04a1ee762ab5f2c0c45c2e53a5dc",
+  "catalog_sha256": "e36d8bf5ce6d2b68c75422bd1555db77f463e5be6264c4d69d07c16116223621",
+  "artifact_manifest_relative_to_corpus": "experiments/v5-h5b-s4-discovery-T1D8u277/SHA256SUMS",
+  "artifact_manifest_sha256": "1ed630af10e1dd0812187a50aaa140999c4ca958e9e53912d054e37ec9b4e71f",
+  "frozen_expectations_sha256": "58320fff64850fdedf422966f73fd892f13d6051908595bfaecf91cd2e42889b",
+  "scorecard_sha256": "db82481c66bc8d43f7f7063c471cbc3e497d8007801d6d4e340121f0b891244d",
+  "replay_instructions_relative_to_corpus": "experiments/v5-h5b-s4-discovery-T1D8u277/REPLAY.md",
+  "replay_instructions_sha256": "a31832eb30ec064451e712c2b86cd9e732f5483a7b64be1a8a733dcdb9c26c9f",
+  "flat_application_cards": 29,
+  "public_cases": [
+    {"id":"lf","expected_application_category":"application/text_processing","flat_hit":true,"raw_request_hit":false,"explicit_label_hit":true,"material_questions":10},
+    {"id":"json","expected_application_category":"application/integer_records","flat_hit":true,"raw_request_hit":false,"explicit_label_hit":true,"material_questions":9}
+  ],
+  "technical_capability_controls": ["byte_lengths","read_json_integer_array","integer_sequence_count"],
+  "ordinary_guidance_equal_to_direct_in_all_three_cases": true,
+  "custom": {"status":"no_match","retained_requirements":6,"unsupported_id":"R6","question":"sampling.interval.v1","approval_after_answer":"blocked"},
+  "first_missing_interface": {
+    "owner": "Main H5b discovery and Guided intake consumer",
+    "boundary": "Request-driven ranked user-facing category suggestions with context for question guidance",
+    "observed": "The existing browser reads pinned SQLite projections for explicit lexical search. The CLI attaches the independent guide result, and neither full public request returns a category."
+  },
+  "adaptive_question_recall_and_interaction_p95": "Unmeasured at the missing interface",
+  "two_replays_matched": true,
+  "tester_package_verified": true,
+  "personal_acceptance": "open",
+  "product_changed": false,
+  "production_changed": false
+}
