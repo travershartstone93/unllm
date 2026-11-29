@@ -1,0 +1,195 @@
+{
+  "schema": "unllm.h5b-native-file-clarification-evidence/1",
+  "isolated_source_revision": "c1177fa9b281298495f65e4b36266a079908b8d3",
+  "source_parent": "5d9b660c0116a978fbdacd953d982aa17794c3aa",
+  "patch_sha256": "ca016dc1f7b2caefd0f8f86a46f5560d0db0bd92dc3e4df860f97e7c0c250675",
+  "clarification_tool_sha256": "ac89c41064701e1fd3cb61b0bdb8026f27be58abb8fe8756efc270f0122c76a3",
+  "artifact_manifest_relative_to_corpus": "experiments/v5-h5b-native-file-clarification-49SNluNV/SHA256SUMS",
+  "artifact_manifest_sha256": "b7807ef31cf6c178b78b6368a3069e7080fd873c9a64180783e3728093d74c6f",
+  "replay_relative_to_corpus": "experiments/v5-h5b-native-file-clarification-49SNluNV/REPLAY.md",
+  "replay_sha256": "9ce683ffd4dd178eac143bc704722954396db8a41bec52d38df24f7ddf86b261",
+  "scorecard_sha256": "9f282c281bbc5d567b6fa7607ab5a8fcf8e04fe6b8305d7ede08cb0298fa47f2",
+  "repeat_scorecard_sha256": "db748b766671e398e01ad36246659eb62b3a79b9b180e18e0a414bf38b2df6cd",
+  "matched_nontiming_scorecard_sha256": "219744cdb1ebaef8461d7313833d8af36e2bd8361adc43445333e04bb99ff46d",
+  "protected_qt": {
+    "passed": 6,
+    "total": 6,
+    "log_sha256": "431ce7121b7a9676b7323bf48860cd17fff764d0d47d8b5fa259b365a99686a8"
+  },
+  "legacy_calculator": {
+    "same_question": true,
+    "receipt_sha256": "b5ce8991d596ade1049b670928c7c57c69dd2e0407b7e68fbe3bada6cd6879df"
+  },
+  "scope": "Opt-in native file request mode in the existing targeted clarification CLI. Two known public development requests.",
+  "exact_request_bytes": true,
+  "explicit_file_mode": true,
+  "approved_goals_match_prior_guided": true,
+  "outcomes": [
+    {
+      "quick": {
+        "behavior_executed": 0,
+        "build_attempted": false,
+        "catalog_read": false,
+        "diagnostic": "No complete program contract among the first 128 grammatical readings. Observed reasons: Unsupported programming concept: _delimit_v_1 | Unsupported programming concept: excl",
+        "questions": 0,
+        "status": "resource_limit"
+      },
+      "registry_sha256": "ed0b85d9966e729b0363884983da1db1acf44e875d56eb54e328256ae3b05eee",
+      "request_sha256": "9e41b14212aa298477980265b6c4deaab896b392cb6fc76d2ab627842b2051c5",
+      "targeted": {
+        "approval_sha256": "fb964988fc9c2d278db01706d368e8434c3c0ff1d76c8733656288f56139df31",
+        "behavior": {
+          "executed": 10,
+          "passed": 10
+        },
+        "build_status": "built",
+        "canonical_goal_sha256": "5a1d3883f38acce84dc593ecfbf372c3242d6d57e88b2ba6508cd99da34935de",
+        "catalog_sha256": "0a7449074b90d2ed13c1a85966a636ddfa6be5eec448beaaa033615088c22e1f",
+        "controls": {
+          "answered_without_source_review_refused": true,
+          "changed_request_refused": true,
+          "declined_no_goal": true,
+          "invalid_value_refused": true,
+          "old_ticket_refused": true,
+          "premature_approval_refused": true,
+          "skip_open": true
+        },
+        "final_obligations": [
+          "S1",
+          "S2",
+          "S3",
+          "field.file.input.format",
+          "field.file.input.values",
+          "field.file.input.cardinality",
+          "field.file.output.format",
+          "field.file.output.values",
+          "field.file.output.cardinality",
+          "field.file.output.role",
+          "field.file.output.unit",
+          "field.file.input.record_framing",
+          "field.file.input.separator_policy"
+        ],
+        "first_offer": "file.input.format",
+        "first_prompt": "What format is the input file?",
+        "goal_file_sha256": "c105ca74d0eed9695ba2b5edece6805e4643fb146cd4df93b72e40af1d2c7342",
+        "initial_cited_clauses": 3,
+        "intent": {
+          "matched": 10,
+          "required": 10,
+          "unmatched": []
+        },
+        "program_sha256": "b595fe6e5071fcea175da9d440209d00e478736d394905d7c5e93b03ee72c375",
+        "provider_chain": [
+          "read_lines",
+          "byte_lengths",
+          "write_numbers"
+        ],
+        "scripted_approvals": 1,
+        "scripted_dialog_ms": 4975,
+        "still_unresolved_after_field_answers": [
+          "S1",
+          "S2",
+          "S3"
+        ],
+        "submitted_turns": 24,
+        "questions_count": 10,
+        "source_confirmations_count": 3
+      },
+      "task": "lf"
+    },
+    {
+      "quick": {
+        "behavior_executed": 0,
+        "build_attempted": false,
+        "catalog_read": false,
+        "diagnostic": "ACE program parser error: too many words",
+        "questions": 0,
+        "status": "error"
+      },
+      "registry_sha256": "5f7774b0534b57bd459ed131af1dd69932ad96647d67055e514f7493488730d9",
+      "request_sha256": "f4b941897a4a0d38e27b9a93751f25447b093fa348dfff61c92b83b5ed299012",
+      "targeted": {
+        "approval_sha256": "5f164e994699c2618aa318debeab46d20b554a7474920011658c972fc67937a8",
+        "behavior": {
+          "executed": 13,
+          "passed": 13
+        },
+        "build_status": "built",
+        "canonical_goal_sha256": "881964bfd94634abde173751481b5e6a3a25486620a606de1ab2411d5b7a7cb2",
+        "catalog_sha256": "e36d8bf5ce6d2b68c75422bd1555db77f463e5be6264c4d69d07c16116223621",
+        "controls": {
+          "answered_without_source_review_refused": true,
+          "changed_request_refused": true,
+          "declined_no_goal": true,
+          "invalid_value_refused": true,
+          "old_ticket_refused": true,
+          "premature_approval_refused": true,
+          "skip_open": true
+        },
+        "final_obligations": [
+          "S1",
+          "S2",
+          "S3",
+          "S4",
+          "S5",
+          "S6",
+          "field.file.input.format",
+          "field.file.output.format",
+          "field.file.input.values",
+          "field.file.output.values",
+          "field.file.input.cardinality",
+          "field.file.output.cardinality",
+          "field.file.output.role",
+          "field.file.output.unit",
+          "field.file.input.domain"
+        ],
+        "first_offer": "file.input.format",
+        "first_prompt": "What format is the input file?",
+        "goal_file_sha256": "9aacccc0ffd820438fa5b9ff52ae5a47d37fe9f8e614cbe8e80bc5e7ba640376",
+        "initial_cited_clauses": 6,
+        "intent": {
+          "matched": 9,
+          "required": 9,
+          "unmatched": []
+        },
+        "program_sha256": "339cfba6a2e309506d5d84316e87a90c0299ee596f1a9533985eace7361652e6",
+        "provider_chain": [
+          "read_json_integer_array_input",
+          "integer_sequence_count",
+          "write_numbers"
+        ],
+        "scripted_approvals": 1,
+        "scripted_dialog_ms": 5547,
+        "still_unresolved_after_field_answers": [
+          "S1",
+          "S2",
+          "S3",
+          "S4",
+          "S5",
+          "S6"
+        ],
+        "submitted_turns": 25,
+        "questions_count": 9,
+        "source_confirmations_count": 6
+      },
+      "task": "json"
+    }
+  ],
+  "repeat_dialog_ms": [
+    {
+      "task": "lf",
+      "ms": 4831
+    },
+    {
+      "task": "json",
+      "ms": 5766
+    }
+  ],
+  "attribution": "The experiment reused frozen Guided answer policies as explicit native submissions. The frontend supplied prompts and citations. The scripted reviewer supplied field choices, answers and clause meaning.",
+  "decision": "The explicit native route reaches the shared approved builder on both tasks. S3 Quick still stops before the catalog. H5b.flow remains open.",
+  "next_track": "Measure whether the explicit native handoff reduces review effort on independently authored file requests before integrating it into default intake.",
+  "offline": true,
+  "runtime_models_enabled": false,
+  "production_changed": false,
+  "private_transfer": "outside trial"
+}
