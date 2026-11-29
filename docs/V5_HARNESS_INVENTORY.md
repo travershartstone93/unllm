@@ -1383,3 +1383,9 @@ The approved goal matched 9/9 intent fields and the emitted executable passed 13
 On the sealed candidate, Quick returned `resource_limit` and `unsupported` on separate replays of the new LF request. Both parser diagnostics preceded catalog access and both offered Continue and Decline. The scripted reviewer continued with zero request re-entry, answered ten fields, confirmed the three carried clauses and approved one build per replay. Guided matched 10/10 intent fields and passed 8/8 behavior cases each time.
 
 The numeric Quick control failed at the sanitized link under the 1 MiB launch allowance. At the documented 8 MiB launch allowance, it passed 74 native checks. Its actual executable returned `3` for lines `5`, `5` and `-2` under the 1 MiB behavior allowance. The failed link and successful Quick result both kept the Guided offer hidden with zero Guided builds. The raw scorecards retain the LF status difference, and the routing verdicts match exactly. [Frozen inputs, receipts and replay](evidence/v5-h5b/quick-outcome-routing.json)
+
+### H5b Quick compile and execution limits
+
+The isolated native stream profile uses 8 MiB for compile and link, and the target runner applies 1 MiB to execution. The numeric Quick result reported 74 checks and its executable returned `3` through the same target runner. The trace showed two validation jobs and 148 successful kernel limit settings at 1 MiB. Regular and sanitized write probes accepted the boundary byte and refused the next. A widened probe detected the extra byte.
+
+The 1 MiB build control showed the link stage and file limit in Qt, preserved the draft and started zero Guided builds. The LF request still entered Guided with zero re-entry, and passed 8/8 after explicit approval. Two scorecards matched, and all eight protected native and Qt suites passed with private test state. [Limits, routing receipts and replay](evidence/v5-h5b/quick-phase-limits.json)

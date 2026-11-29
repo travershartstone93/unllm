@@ -1,0 +1,175 @@
+{
+  "schema": "unllm.h5b-quick-phase-limits-evidence/1",
+  "base_revision": "30e9681695fd47a52e61ffbff1df9effd5e4fcad",
+  "product_revision": "c7edf13dd36ee087c78b4a5061919f005b5ab9fe",
+  "scope": "Isolated native stream Quick profile and ordinary Guided file delivery. The native phase profile dispatches stream programs through the shared target sandbox.",
+  "frozen_input_manifest_sha256": "aa35fa2abbdef223bec923046420e9fa30267280d682f32fa240394a1feae695",
+  "runtime_pins_sha256": "19f6726306364564e16a9d3e3727eccc9bd0bc7223c7c69e8a3330d668fcf811",
+  "artifact_manifest_relative_to_corpus": "experiments/v5-h5b-quick-phase-limits-tw1HD5ve/SHA256SUMS",
+  "artifact_manifest_sha256": "93fd229fb42c24ec36aba13d1780691f0f4f51395dfed468599a4eee0b90faaa",
+  "replay_relative_to_corpus": "experiments/v5-h5b-quick-phase-limits-tw1HD5ve/REPLAY.md",
+  "replay_sha256": "52c287b085886463d607dc25feb6239f508074ab4eb5b88595b13ba29b4ef870",
+  "routing_verdict_sha256": "657863141ab7f394de601e8c9a8b246727c4ab35dd293dba015df5d64a02c455",
+  "raw_scorecard_sha256": "adc71f045c1d1a6144c27128504478347130a468a78cf2c7c55e790b0e58bc4a",
+  "identical_replays": 2,
+  "limits": {
+    "cli_wall_ms": 30000,
+    "native_compile_link_file_bytes": 8388608,
+    "stream_execution_file_bytes": 1048576,
+    "stream_execution_deadline_ms": 5000,
+    "stream_execution_cpu_seconds": 3,
+    "network": false,
+    "runtime_models": false
+  },
+  "lf_quick_status": "resource_limit",
+  "trials": [
+    {
+      "arm": "lf",
+      "guided": {
+        "answers": 10,
+        "approvals": 1,
+        "behavior_executed": 8,
+        "behavior_passed": 8,
+        "bindings": [
+          "read_lines",
+          "byte_lengths",
+          "write_numbers"
+        ],
+        "builds": 1,
+        "catalog_sha256": "0a7449074b90d2ed13c1a85966a636ddfa6be5eec448beaaa033615088c22e1f",
+        "clauses_open_at_entry": 3,
+        "confirmations": 3,
+        "intent_executed": 10,
+        "intent_passed": 10,
+        "program_sha256": "b595fe6e5071fcea175da9d440209d00e478736d394905d7c5e93b03ee72c375",
+        "proposals": 0,
+        "started": true,
+        "task_sha256": "bb06aa66648e9474cdbce34bf23fca57d01a18e96ceee321d5e0c411b0540df9",
+        "unresolved_clauses_at_approval": 0,
+        "voluntary_retest_offered": true
+      },
+      "quick": {
+        "catalog_read": false,
+        "configured_file_limits": {
+          "build_file_bytes": 8388608,
+          "execution_file_bytes": 1048576
+        },
+        "continue_visible": true,
+        "decline_visible": true,
+        "outcome": "incomplete",
+        "programs": 0
+      },
+      "request_reentries": 0,
+      "request_sha256": "07221915fe00d2c66d9440035f1567a1abb44cd128aa8016ff60c3e8c74c70f2"
+    },
+    {
+      "arm": "quick-standard",
+      "guided": {
+        "builds": 0,
+        "started": false
+      },
+      "quick": {
+        "continue_visible": false,
+        "decline_visible": false,
+        "failure": {
+          "limit_bytes": 1048576,
+          "resource": "file_size",
+          "stage": "link"
+        },
+        "link_file_cap_diagnostic": true,
+        "observed_file_limits": {
+          "build_file_bytes": 1048576,
+          "execution_file_bytes": 1048576
+        },
+        "status": "failed",
+        "validator_cases": 0,
+        "validator_stage": "compile"
+      },
+      "request_reentries": 0
+    },
+    {
+      "arm": "quick-link",
+      "guided": {
+        "builds": 0,
+        "started": false
+      },
+      "quick": {
+        "continue_visible": false,
+        "decline_visible": false,
+        "example_exit": 0,
+        "example_file_cap_bytes": 1048576,
+        "example_stdout": "3\n",
+        "observed_file_limits": {
+          "build_file_bytes": 8388608,
+          "execution_file_bytes": 1048576
+        },
+        "program_sha256": "9a0da81219ff774fdecf6ea30cfaf219adf7b7f4941f4526b017eeec40a645a7",
+        "sanitized_executable_bytes": 2215824,
+        "source_sha256": "4d5dc304efbc7a685910c16adc5c028a4849f3f808900bc1915961c581e3deef",
+        "status": "validated",
+        "validator_cases": 74,
+        "validator_jobs": 2,
+        "validator_limit_launches": 148
+      },
+      "request_reentries": 0
+    }
+  ],
+  "runtime_cap_probe": [
+    {
+      "exit": 0,
+      "observed": {
+        "boundary_write": 1,
+        "file_bytes": 1048576,
+        "hard": 1048576,
+        "past_boundary_refused": true,
+        "soft": 1048576
+      },
+      "sanitized": false
+    },
+    {
+      "exit": 0,
+      "observed": {
+        "boundary_write": 1,
+        "file_bytes": 1048576,
+        "hard": 1048576,
+        "past_boundary_refused": true,
+        "soft": 1048576
+      },
+      "sanitized": true
+    }
+  ],
+  "widened_probe_control": [
+    {
+      "exit": 1,
+      "observed": {
+        "boundary_write": 1,
+        "file_bytes": 1048577,
+        "hard": 2097152,
+        "past_boundary_refused": false,
+        "soft": 2097152
+      },
+      "sanitized": false
+    },
+    {
+      "exit": 1,
+      "observed": {
+        "boundary_write": 1,
+        "file_bytes": 1048577,
+        "hard": 2097152,
+        "past_boundary_refused": false,
+        "soft": 2097152
+      },
+      "sanitized": true
+    }
+  ],
+  "forced_link_status_ui": "Stage: link. File-size limit: 1048576 bytes.",
+  "protected": {
+    "passed": 8,
+    "executed": 8,
+    "initial_sandbox_retry": "Use private writable test state for the native suites."
+  },
+  "decision": "The scoped profile resolves the link mismatch and enforces the execution cap. Both validation jobs in each numeric run applied a 1 MiB kernel limit to every launch. H5b.flow remains open.",
+  "next_track": "Trace the additional validation job on the ordinary Quick CLI before optimizing or widening the phase-aware profile.",
+  "production_changed": false,
+  "personal_acceptance": "open"
+}
