@@ -1,0 +1,57 @@
+{
+  "schema": "unllm.h5b-expert-import-direction-evidence/1",
+  "base_revision": "1a96d67a72e1f52ec6607c1fb1bf869fe074cca1",
+  "product_revision": "1fb1ab2e4d22fa80c75edc9b0ab23bfa30dab4b2",
+  "frozen_imports_manifest_sha256": "b1a3dd9c2ac0fe70f42488c05f3b2e0a67377042241f6091aeca330ba5893f2a",
+  "mixed_draft_sha256": "b788da6fdb6ea4695997cddf03bbffea797720645c8de70e949be2021fc18e2d",
+  "artifact_manifest_relative_to_corpus": "experiments/v5-h5b-import-direction-u7EBlK6A/SHA256SUMS",
+  "artifact_manifest_sha256": "790ca1f9aed96f025410af394a45a82ca1741e334b4390ff797ed0124982b49e",
+  "replay_relative_to_corpus": "experiments/v5-h5b-import-direction-u7EBlK6A/REPLAY.md",
+  "replay_sha256": "3553e2838c2f42a0baaecaa13995cf935d728c517466c875d930932700131f7a",
+  "scorecard_sha256": "5c48c201b74278b1939dbc51a894023e7a0cf9169f32bd3e31701a48729e431f",
+  "identical_replays": 2,
+  "aligned": {
+    "valid_format_links_exported": 2,
+    "wrong_format_links_refused": 2,
+    "widget_and_export_receipts_matched_baseline": true
+  },
+  "swapped": {
+    "initial_review": "blocked",
+    "blocked_approval_export_and_build_at_import": true,
+    "wrong_imported_links_refused": 2,
+    "wrong_source_corrections_refused": 2,
+    "still_blocked_after_first_correction": true,
+    "explicit_corrections": [
+      {
+        "source": "R1",
+        "quote": "The input file holds a JSON array of integers.",
+        "location": {"begin": 0, "end": 46},
+        "field": "input_type"
+      },
+      {
+        "source": "R2",
+        "quote": "Write a JSON array containing one integer, the unitless count of the input items.",
+        "location": {"begin": 47, "end": 128},
+        "field": "output_type"
+      }
+    ],
+    "source_locations_request_and_unrelated_facts_preserved": true,
+    "old_approval_refused": true,
+    "corrected_export_sha256": "ed80508cb5aeb129a31f6cc277342da946238ab52a86ad58c8ed3f20da3e8254",
+    "corrected_link_exports_match_aligned": true
+  },
+  "controls": {
+    "mixed_clause": "Write a JSON array from a plain text file.",
+    "mixed_clause_both_formats_explicitly_reviewable": true,
+    "mixed_clause_direction_blockers": 0,
+    "uncued_import_review_ready": true,
+    "uncued_format_links_exported": 2,
+    "scripted_actions": true,
+    "app_builds_started": 0,
+    "protected_suites_passed": 8,
+    "protected_results_sha256": "c641bfe993371ac639504e0d58e56e2f51466b51bbd4f57ce681eab32037d733"
+  },
+  "scope": "Affirmative explicit file-format direction cues in the shared draft review. Missing and mixed cues remain available for reviewer judgment.",
+  "proposed_next": "Independently score paraphrased and mixed citations before widening the direction guard.",
+  "production_changed": false
+}

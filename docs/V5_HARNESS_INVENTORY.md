@@ -1437,3 +1437,9 @@ Changing the unit to byte in Expert and restoring unitless in Guided opened R1 a
 The frozen aligned import offered input format from R1 and output format from R2. Both scripted confirmations reached export after fresh approval. Cancelling preserved the saved draft and approval. The crossed choices were absent and both exact requests were refused by the shared link validator.
 
 Swapping the two imported format mappings left the initial draft eligible for approval. The dialog offered both crossed links with the verbatim quotes, and scripted confirmation and fresh approval exported both. The corresponding aligned and swapped exports matched byte for byte. The shared validation checks whether the cited imported mapping binds the field and value. Judging whether the quote supports the input or output direction remained with the reviewer. Two scorecards matched and no app build ran. [Evidence and replay](evidence/v5-h5b/expert-import-source-audit.json)
+
+### H5b explicit format direction validation
+
+The isolated shared validator blocks the two explicit direction contradictions on the frozen swapped import. Qt disables approval, export and build. The backend refuses both imported links and both wrong source corrections. A scripted reviewer corrects the two mappings through source review, preserving the original citations and unrelated bindings. The intermediate draft still blocks approval, and the corrected draft requires a fresh approval. Its link exports match the aligned controls byte for byte.
+
+Both aligned exports match the prior audit. The mixed-direction clause still accepts explicit review of both formats. The optional-domain import with no recognized cue remains approval-ready and exports both format links. Two scorecards matched, all eight protected suites passed, and the replay started zero app builds. [Evidence and replay](evidence/v5-h5b/expert-import-direction.json)
