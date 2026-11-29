@@ -1,0 +1,54 @@
+{
+  "decision": "indexed_readback_verified_keep_clause_baseline_for_this_catalog_size",
+  "indexed_ranker_revision": "f25f5a5ec47c0af8e98143772873bb984b2e9131",
+  "clause_ranking_reference_revision": "4ba19f421519cf88dbe4a8d34d8a981b27c2b86e",
+  "catalog_sha256": "e36d8bf5ce6d2b68c75422bd1555db77f463e5be6264c4d69d07c16116223621",
+  "reviewed_link_bundle_sha256": "6c63f183e9886e6c840348bcb25096b0159bf742eb66387c979ba3f79ec3167b",
+  "tantivy_reader_sha256": "4ff7b707889ab46f8be9f1972e18d24dce3cf924fd3e67cad0045dbc2b98dce5",
+  "artifact_manifest_relative_to_corpus": "experiments/v5-h5b-s4-indexed-ranking-6SKmj5Gc/SHA256SUMS",
+  "artifact_manifest_sha256": "c82b39632da6fffe8439f10e429cc7f91f97dc100261465610355286f3ffe83a",
+  "replay_relative_to_corpus": "experiments/v5-h5b-s4-indexed-ranking-6SKmj5Gc/REPLAY.md",
+  "replay_sha256": "794b4c66e4c1ba1ffa08f5a71f959f9a735fb21653710ca6dbb5296c573fd804",
+  "scorecard_sha256": "2185b8248ff7a0e4a249f210d6c2837bf6bea2b2c26a8bf62836f7879749813f",
+  "repeat_scorecard_sha256": "3e0c8ede6510f018d110ec9bbc7e33440f90ceb151b70b7ed76d8daa59ff650a",
+  "matched_nontiming_verdicts_sha256": "da0f2b24c624a78aa9f1d4a29bbaa5a3ba1afe61fdf23ed86d878ba3f0eb295a",
+  "index_hit_readback_sha256": "35c038499fa04e0ca660f1a3396dca6e5cc217fe7348376ca63c1d6a406dc157",
+  "exact_escape_sha256": "fef03ce1e67b3654cee5798f361c4c63025576401e802ec1ebe0e459c1846f75",
+  "joined_hits_by_pack": {"brickcontracts":72,"qualified-bindings":43,"qualified-categories":71},
+  "original_development_file_cases": {
+    "first_choice_both_arms":"4/4",
+    "all_card_advice_both_arms":{"relevant":3,"irrelevant":1,"absent":6},
+    "first_action_p95_ms_clause":[65.75,76.07],
+    "first_action_p95_ms_indexed":[83.23,91.08]
+  },
+  "previously_independent_now_known_file_cases": {
+    "first_choice_both_arms":"2/4",
+    "intended_and_alternate_category_misses":["role-a","role-c"],
+    "all_card_advice_both_arms":{"relevant":2,"irrelevant":2,"absent":4},
+    "first_action_p95_ms_clause":[66.25,72.00],
+    "first_action_p95_ms_indexed":[82.18,86.67]
+  },
+  "custom": {
+    "joined_index_hits":16,
+    "suggestions_in_either_arm":0,
+    "requirements_preserved":6,
+    "ordinary_question":"sampling.interval.v1",
+    "first_action_p95_ms_clause":[58.49,14.23],
+    "first_action_p95_ms_indexed":[79.85,76.59]
+  },
+  "controls": {
+    "clause_arm_reproduced_prior_all_card_verdicts":true,
+    "every_card_replayed_from_fresh_draft":true,
+    "widget_hit_counts_match_cli":true,
+    "changed_segment_refused_by_indexed_arm":true,
+    "changed_segment_clause_output_byte_identical":true,
+    "exact_named_category_and_binding_kept":true,
+    "zero_hit_shortlist_kept_exact_unique_lines":true,
+    "drafts_preserved_and_approval_blocked":true,
+    "protected_suites_passed_per_arm_and_replay":6
+  },
+  "measurement": "Twenty warm offscreen samples per offered card and replay. The first-action comparison times Browse through first confirmation or Custom. The indexed arm verifies and opens request-owned index copies. Ranges summarize two replays at one catalog size.",
+  "next_track": "Reuse a verified index snapshot across widget interactions and measure candidate recall and first-action time on larger pinned generations and a newly authored set.",
+  "production_changed":false,
+  "personal_acceptance":"open"
+}
