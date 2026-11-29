@@ -16,6 +16,7 @@ struct CatalogSource {
   QString package, pin, links, links_pin;
   QString category_questions = {}, category_questions_pin = {};
   bool rank_request = false;
+  QString input_claim_authority = {}, input_claim_authority_pin = {};
 };
 
 class SpecCatalog : public QDialog {
@@ -33,6 +34,7 @@ private:
   std::string registry_sha256_;
   std::function<void(const QStringList &)> select_questions_;
   QString category_questions_, category_questions_pin_;
+  QString input_claim_authority_, input_claim_authority_pin_;
   Json request_;
   bool rank_request_ = false;
   int offset_ = 0;

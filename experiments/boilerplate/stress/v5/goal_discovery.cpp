@@ -1,5 +1,6 @@
 #include "goal_discovery.h"
 #include "goal_citation_validation.h"
+#include "input_record_claims.h"
 #include "package_record.h"
 #include "pinned_database.h"
 #include "semantic_task.h"
@@ -101,6 +102,7 @@ struct Catalog {
   Json files;
   std::vector<Record> records;
   std::map<std::string, Category> categories;
+  std::string category_parent;
 };
 
 void load_projected_categories(const std::filesystem::path &package,
@@ -209,20 +211,37 @@ void load_projected_categories(const std::filesystem::path &package,
     require(!record.categories.empty(), "Missing qualified category membership");
 }
 
-Catalog records(const std::filesystem::path &package, const std::string &pin) {
+Catalog records(const std::filesystem::path &package, const std::string &pin,
+                const CatalogClaimRequest *claim_request) {
   const auto manifest = v5::pinned_json(package / "manifest.json", pin);
   const bool additive = manifest["status"].text() == "local additive staged review";
+  const bool claim_trial = manifest["status"].text() == v5::input_claim_trial_status && claim_request;
   require(manifest["schema"].text() == "unllm.staged-acquisition/1" &&
-              (additive || manifest["status"].text() == "local staged review") &&
+              (additive || claim_trial || manifest["status"].text() == "local staged review") &&
               manifest["contract_version"].text() == "unllm.brick-contract/1",
           "Expected a staged acquisition package");
   const auto files = manifest["files"], interfaces = manifest["interfaces"];
-  const auto read = [&](const char *name) {
-    return v5::pinned_json(package / name, required_text(files, name));
-  };
   Rows expected_rows, expected_classes, expected_facets;
   Texts providers;
-  Catalog result{files, {}, {}};
+  Catalog result{files, {}, {}, {}};
+  if (claim_request) {
+    const auto review = v5::input_claim_review(claim_request->path, claim_request->pin);
+    require(claim_trial && pin == review.build_catalog_pin, "Expected the authorized claim catalog");
+    auto inherited = v5::input_claim_parent_projection(package, manifest, review);
+    // Restrict the browser to the reviewed projection. Detached reader
+    // qualification members are for construction and cannot supply browse evidence.
+    for (const auto &[name, hash] : inherited["files"].members())
+      require(files[name].text() == hash.text(), "Claim catalog changes an inherited file pin");
+    inherited.set("files", files);
+    require(canonical(inherited) == canonical(manifest), "Claim catalog changes its parent interfaces");
+    (void)v5::pinned_input_claim_review(package, files, review);
+    const auto parent_file = required_text(interfaces["input_record_claims"], "parent_manifest");
+    result.files = v5::pinned_json(package / parent_file, review.parent_pin)["files"];
+    result.category_parent = review.parent_pin;
+  }
+  const auto read = [&](const char *name) {
+    return v5::pinned_json(package / name, required_text(result.files, name));
+  };
   auto load = [&](const Json &list, bool row) {
     require(list.is_array() && list.size() <= 50000, "Invalid contract inventory");
     for (const auto &record : list.items()) {
@@ -245,7 +264,7 @@ Catalog records(const std::filesystem::path &package, const std::string &pin) {
     load(read("class-contracts.json"), false);
   }
   v5::PinnedDatabase database(package / "contracts.sqlite",
-                             required_text(files, "contracts.sqlite"));
+                             required_text(result.files, "contracts.sqlite"));
   auto *db = database.get();
   require(read_rows(db, "SELECT provider,capability,level FROM provider") == expected_rows,
           "Row identity or qualification projection differs");
@@ -255,7 +274,7 @@ Catalog records(const std::filesystem::path &package, const std::string &pin) {
   require(read_rows(db, "SELECT provider,name,value FROM facet WHERE name IN ('application','technical_hierarchy')") ==
               expected_facets,
           "Facet projection differs from canonical records");
-  if (additive) load_projected_categories(package, interfaces, db, result);
+  if (additive || claim_trial) load_projected_categories(package, interfaces, db, result);
   std::ranges::stable_sort(result.records, {}, &Record::provider);
   return result;
 }
@@ -592,7 +611,7 @@ Json summarize(const Match &match, const Links *links) {
 
 Json discover(const std::filesystem::path &package, const std::string &pin,
               const Json &selection, const FeatureLinkRequest *link_request,
-              const CategoryQuestionRequest *category_request) {
+              const CategoryQuestionRequest *category_request, const CatalogClaimRequest *claim_request) {
   fields_only(selection, {"query", "category_id", "offset", "limit", "request"});
   const auto ranked = selection.contains("request");
   const auto request = selection["request"].text();
@@ -612,7 +631,7 @@ Json discover(const std::filesystem::path &package, const std::string &pin,
   const auto query = terms(query_text);
   const auto query_key = key(query_text);
   const bool browse = query_key.empty();
-  const auto catalog = records(package, pin);
+  const auto catalog = records(package, pin, claim_request);
   const auto &all = catalog.records;
   Links links;
   const char *link_status = "unassessed";
@@ -630,7 +649,8 @@ Json discover(const std::filesystem::path &package, const std::string &pin,
   std::string category_error;
   if (category_request) {
     try {
-      category_questions = reviewed_category_questions(package, pin, catalog, *category_request);
+      const auto &generation = catalog.category_parent.empty() ? pin : catalog.category_parent;
+      category_questions = reviewed_category_questions(package, generation, catalog, *category_request);
     } catch (const std::exception &error) {
       category_error = error.what();
     }
@@ -732,6 +752,8 @@ Json discover(const std::filesystem::path &package, const std::string &pin,
   auto report = Json::object();
   report.set("schema", Json::string("unllm.provisional-category-view/1"));
   report.set("generation_sha256", Json::string(pin));
+  if (!catalog.category_parent.empty())
+    report.set("category_parent_sha256", Json::string(catalog.category_parent));
   report.set("selection", selection);
   report.set("status", Json::string(!category.empty() && !cards.contains(category) ?
                                   "unknown_category" : order.empty() ? "no_match" : "listed"));

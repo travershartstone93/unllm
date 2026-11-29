@@ -208,6 +208,8 @@ void SpecCatalog::set_source(const CatalogSource &source) {
   select_questions_({});
   category_questions_ = source.category_questions;
   category_questions_pin_ = source.category_questions_pin;
+  input_claim_authority_ = source.input_claim_authority;
+  input_claim_authority_pin_ = source.input_claim_authority_pin;
   rank_request_ = source.rank_request;
   request_ = {};
   categories_->clear();
@@ -232,6 +234,7 @@ void SpecCatalog::load_page(int offset) {
   previous_->setEnabled(false);
   next_->setEnabled(false);
   diagnostic_->hide();
+  summary_->setToolTip({});
   const auto ranking = !request_.null();
   browse_all_->setVisible(ranking);
   if (package_->text().isEmpty() || pin_->text().trimmed().isEmpty()) {
@@ -252,10 +255,14 @@ void SpecCatalog::load_page(int offset) {
         QFile::encodeName(category_questions_).toStdString(),
         category_questions_pin_.trimmed().toStdString(), registry_sha256_, registry_};
     const bool has_category_questions = !category_questions.path.empty() || !category_questions.pin.empty();
+    const CatalogClaimRequest claim_authority{
+        QFile::encodeName(input_claim_authority_).toStdString(), input_claim_authority_pin_.trimmed().toStdString()};
+    const bool has_claim_authority = !claim_authority.path.empty() || !claim_authority.pin.empty();
     const auto report = discover(QFile::encodeName(package_->text()).toStdString(),
                                  pin_->text().trimmed().toStdString(),
                                  selection, has_links ? &links : nullptr,
-                                 has_category_questions ? &category_questions : nullptr);
+                                 has_category_questions ? &category_questions : nullptr,
+                                 has_claim_authority ? &claim_authority : nullptr);
     offset_ = offset;
     show_report(report);
   } catch (const std::exception &error) {
@@ -265,6 +272,9 @@ void SpecCatalog::load_page(int offset) {
 }
 
 void SpecCatalog::show_report(const Json &report) {
+  if (report.contains("category_parent_sha256"))
+    summary_->setToolTip(QString("Catalog: %1\nReviewed category generation: %2")
+                             .arg(text(report["generation_sha256"]), text(report["category_parent_sha256"])));
   const auto cards = report["categories"];
   for (const auto &card : cards.items()) {
     const auto counts = QString("%1 row capabilities · %2 class types")

@@ -612,7 +612,8 @@ add_library(v5-goal-draft-support STATIC
   "${V5_DIR}/file_format_proposals.cpp" "${V5_DIR}/file_format_roles.cpp")
 target_include_directories(v5-goal-draft-support PUBLIC "${V5_DIR}" PRIVATE "${UNLLM_ROOT}/src/symbolic"
   "${UNLLM_ROOT}/experiments/boilerplate/integrated")
-target_link_libraries(v5-goal-draft-support PUBLIC v5-goal-citation-support PRIVATE ${SQLITE_TARGET} Qt6::Core)
+target_link_libraries(v5-goal-draft-support PUBLIC v5-goal-citation-support
+  PRIVATE v5-transfer-support ${SQLITE_TARGET} Qt6::Core)
 add_executable(v5-goal-draft EXCLUDE_FROM_ALL "${V5_DIR}/goal_draft.cpp")
 target_link_libraries(v5-goal-draft PRIVATE v5-goal-draft-support)
 add_executable(v5-h5b-replay-checks "${V5_DIR}/h5b_replay_checks.cpp")
