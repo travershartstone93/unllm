@@ -874,7 +874,13 @@ void SpecBuilder::complete_quick(bool completed) try {
                 receipt["reply_sha256"].text() == sha256(raw) &&
                 receipt["status"].text() == reply["status"].text(),
             "Quick result differs from the selected request or CLI reply");
-  quick_status_->setText(QString("Quick result: %1\n%2").arg(text(reply["status"]), text(reply["text"])));
+  auto summary = QString("Quick result: %1\n%2").arg(text(reply["status"]), text(reply["text"]));
+  const auto failure = receipt["failure"];
+  if (failure["resource"].text() == "file_size") {
+    summary += QString("\nStage: %1. File-size limit: %2 bytes.")
+        .arg(text(failure["stage"])).arg(static_cast<qlonglong>(failure["limit_bytes"].integer()));
+  }
+  quick_status_->setText(summary);
   quick_status_->setToolTip(QFile::decodeName((job / "cli/reply.json").c_str()));
   if (receipt["offer_guided"].flag()) quick_phase_ = QuickPhase::offer;
   update_actions();

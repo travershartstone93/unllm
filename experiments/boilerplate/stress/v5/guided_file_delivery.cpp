@@ -37,14 +37,26 @@ CheckedLauncher checked_launcher(const Json &profile, const fs::path &job, Deadl
 }
 
 void quick_attempt(const CheckedLauncher &launcher, const fs::path &job, const std::string &pin,
-                   Deadline deadline) {
+                   const Json &limits, Deadline deadline) {
   const auto request = job / "request.txt";
   check(sha256(read_file(request, unllm::native::experiment::goal_request_byte_limit)) == pin,
         "Quick request differs from the selected request");
   const auto cli = job / "cli";
-  run_stage({"/usr/bin/bash", launcher.runner.string(), "native", cli.string(),
-             launcher.install.string(), launcher.bridge.string(), request.string(), pin,
-             launcher.fixtures.string()}, job, deadline);
+  Args command{"/usr/bin/bash", launcher.runner.string(), "native", cli.string(),
+               launcher.install.string(), launcher.bridge.string(), request.string(), pin,
+               launcher.fixtures.string()};
+  if (!limits.null()) {
+    constexpr std::int64_t mib = 1024 * 1024;
+    fields_only(limits, {"build_file_bytes", "execution_file_bytes"});
+    const auto build = limits["build_file_bytes"], execution = limits["execution_file_bytes"];
+    check(build.is_integer() && build.integer() >= mib && build.integer() <= 8 * mib &&
+              execution.is_integer() && execution.integer() == mib,
+          "Invalid Quick build or execution file-size limit");
+    command[2] = "native-limits";
+    command.push_back(std::to_string(build.integer()));
+    command.push_back(std::to_string(execution.integer()));
+  }
+  run_stage(command, job, deadline);
   check(read_file(cli / "exit") == "0\n", "Quick CLI exited unsuccessfully");
   const auto reply_file = cli / "reply.json";
   const auto bytes = read_file(reply_file, 1024 * 1024);
@@ -60,6 +72,26 @@ void quick_attempt(const CheckedLauncher &launcher, const fs::path &job, const s
   receipt.set("status", reply["status"]);
   receipt.set("offer_guided", Json::boolean(incomplete && !reply.contains("program") &&
                                            !reply.contains("program_sha256")));
+  if (!limits.null()) {
+    receipt.set("configured_file_limits", limits);
+    if (reply.contains("job")) {
+      const auto actual = reply["file_limits"];
+      check(canonical(actual) == canonical(limits), "Quick worker did not apply the pinned file-size limits");
+      receipt.set("observed_file_limits", actual);
+      const auto attempts = reply["attempts"];
+      if (status == "failed" && attempts.is_array() && attempts.size() != 0) {
+        const auto attempt = attempts.at(attempts.size() - 1);
+        const auto phase = attempt["resource_phase"].text();
+        if (attempt["resource_limit"].text() == "file_size" && (phase == "link" || phase == "compile")) {
+          auto failure = Json::object();
+          failure.set("stage", attempt["resource_phase"]);
+          failure.set("resource", attempt["resource_limit"]);
+          failure.set("limit_bytes", actual["build_file_bytes"]);
+          receipt.set("failure", failure);
+        }
+      }
+    }
+  }
   save(job / "quick.json", canonical(receipt));
 }
 
@@ -132,12 +164,13 @@ int main(int argc, char **argv) try {
   const auto deadline = after_ms(90000);
   const auto profile = pinned_json(argv[first], argv[first + 1]);
   fields_only(profile, {"schema", "cli_runner", "install", "bridge", "runtime",
-                        "scorer", "fixtures"});
+                        "scorer", "fixtures", "quick_file_limits"});
   check(profile["schema"].text() == "unllm.guided-file-delivery-profile/1",
         "Unsupported verified delivery profile");
   const auto job = fs::canonical(argv[first + 2]);
   if (quick) {
-    quick_attempt(checked_launcher(profile, job, deadline), job, argv[first + 3], deadline);
+    quick_attempt(checked_launcher(profile, job, deadline), job, argv[first + 3],
+                  profile["quick_file_limits"], deadline);
     return 0;
   }
   const auto task_path = job / "approved.json";

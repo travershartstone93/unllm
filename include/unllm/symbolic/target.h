@@ -1,6 +1,8 @@
 #pragma once
 #include "process.h"
 namespace unllm::native {
+inline constexpr char stream_target_file_env[] = "UNLLM_STREAM_TARGET_FILE_BYTES";
+std::int64_t stream_target_file_bytes();
 // Run a generated stream target with no network, read-only job/tools, bounded
 // output and OS resource limits. Python, when requested, is a target
 // executable.
