@@ -1431,3 +1431,9 @@ Invalid JSON, an unregistered option and a direct edit to admission metadata pre
 The ordinary Qt import contains a unitless output with a mapped R1 citation and no registered answer origin. The previous editor refused the change. The new Expert action lets the reviewer confirm the existing field and displayed R1 source before editing. An omitted or cancelled link preserves the saved draft and its approval.
 
 Changing the unit to byte in Expert and restoring unitless in Guided opened R1 and disabled both delivery actions in each mode. The reviewer reconfirmed the original file facts and explicitly approved the revised draft. The stale approval was refused. The restored export preserved the original request and source facts, with the input domain still unspecified and a new admission record for the linked field. Its file semantics, executable and 13 behavior verdicts matched the archived optional-domain control twice. [Evidence and replay](evidence/v5-h5b/expert-imported-field.json)
+
+### H5b imported format source audit
+
+The frozen aligned import offered input format from R1 and output format from R2. Both scripted confirmations reached export after fresh approval. Cancelling preserved the saved draft and approval. The crossed choices were absent and both exact requests were refused by the shared link validator.
+
+Swapping the two imported format mappings left the initial draft eligible for approval. The dialog offered both crossed links with the verbatim quotes, and scripted confirmation and fresh approval exported both. The corresponding aligned and swapped exports matched byte for byte. The shared validation checks whether the cited imported mapping binds the field and value. Judging whether the quote supports the input or output direction remained with the reviewer. Two scorecards matched and no app build ran. [Evidence and replay](evidence/v5-h5b/expert-import-source-audit.json)

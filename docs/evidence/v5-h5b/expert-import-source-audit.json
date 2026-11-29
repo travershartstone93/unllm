@@ -1,0 +1,43 @@
+{
+  "schema": "unllm.h5b-expert-import-source-audit-evidence/1",
+  "product_revision": "1a96d67a72e1f52ec6607c1fb1bf869fe074cca1",
+  "frozen_imports_manifest_sha256": "b1a3dd9c2ac0fe70f42488c05f3b2e0a67377042241f6091aeca330ba5893f2a",
+  "artifact_manifest_relative_to_corpus": "experiments/v5-h5b-import-source-audit-hjzV86Mp/SHA256SUMS",
+  "artifact_manifest_sha256": "b69ec5e4f6081f955eaa0fa4fddebd2d084e43063fbc83a9abb1ec41443fd21e",
+  "replay_relative_to_corpus": "experiments/v5-h5b-import-source-audit-hjzV86Mp/REPLAY.md",
+  "replay_sha256": "9fa7c0763a491c7305ab1ee5d75245feeed4e02d2c384dfd10d8f27cc0f0bf3b",
+  "scorecard_sha256": "8c8f24a660a9cd102cb3c71bd25b72b6e164929a2cadb18e29296fa4062dfbb7",
+  "identical_replays": 2,
+  "source_quotes": {
+    "R1": "The input file holds a JSON array of integers.",
+    "R2": "Write a JSON array containing one integer, the unitless count of the input items."
+  },
+  "aligned": {
+    "import_sha256": "927ea42b39438f201e73e349fe657dfd4be42715c46f83bc95526ab576678ab1",
+    "all_offered_pairs": 8,
+    "format_sources_offered": {"file.input.format": "R1", "file.output.format": "R2"},
+    "text_aligned_format_links_confirmed_and_exported": 2,
+    "crossed_format_links_offered": 0,
+    "crossed_format_links_refused_by_backend": 2
+  },
+  "swapped": {
+    "import_sha256": "e94dc0e1be2bfc2c5070980bf341287c94842128139d869880e6bb36a6d1c9a8",
+    "initial_structural_review": "review_ready",
+    "all_offered_pairs": 8,
+    "format_sources_offered": {"file.input.format": "R2", "file.output.format": "R1"},
+    "crossed_format_links_offered": 2,
+    "crossed_format_links_confirmed": 2,
+    "crossed_format_links_exported_after_fresh_approval": 2
+  },
+  "checks": {
+    "dialog_quotes_matched_the_selected_source_verbatim": true,
+    "cancellation_preserved_draft_and_approval": true,
+    "link_required_fresh_approval_and_stale_ticket_was_refused": true,
+    "corresponding_aligned_and_swapped_exports_were_byte_identical": true,
+    "choices_and_approvals_scripted": true,
+    "builds_started": 0
+  },
+  "decision": "The validator checks the imported field path, value and cited location. It accepts a structurally valid imported mapping with the wrong input or output source. The displayed quote enables human review, whose accuracy was outside this trial.",
+  "proposed_next": "Review an input/output citation check at import and link review so a conflicting direction stays unresolved before export.",
+  "product_changed": false
+}
