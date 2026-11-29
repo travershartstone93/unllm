@@ -1,0 +1,41 @@
+{
+  "decision": "qt_confirmation_builds_and_offers_verified_h3a_child",
+  "isolated_source_revision": "2b6538ddc9b079a414b87caf806d5e41c08309fc",
+  "patch_sha256": "876cd104269d474db0690fb527d54ed7e1bf8f77a2617e19698ceabd9d7423c1",
+  "artifact_manifest_relative_to_corpus": "experiments/v5-h5b-qt-revision-avjJj0oa/SHA256SUMS",
+  "artifact_manifest_sha256": "cab3e3852316ad93b2fe6c0ad22fba914364c635f92cf0b14d1ff93a4fb67efd",
+  "receipt_sha256": "f923e95d19d1d0bc940f5d3f313a3436a7231fa27a79783344cbb3b49b9662c5",
+  "tester_instructions_relative_to_corpus": "experiments/v5-h5b-qt-revision-avjJj0oa/REPLAY.md",
+  "tester_instructions_sha256": "1e0dd69f3685e9fb6bd72ca7b0ccb5f200b1773d00fd8c907fdd14d0441a2cc5",
+  "tester_launcher_relative_to_corpus": "experiments/v5-h5b-qt-revision-avjJj0oa/launch.sh",
+  "catalog_sha256": "0a7449074b90d2ed13c1a85966a636ddfa6be5eec448beaaa033615088c22e1f",
+  "revision_profile_sha256": "8c4484bc1fb81eab9aa921365da26dbc4c1f080ed481f24d5a94bc75402025cb",
+  "scripted_parent_revision_sha256": "29f0bd4f6f3777d6908e825c3c4dff8af460ea85dd4b05ddd6e49c0de92263ef",
+  "scripted_child_revision_sha256": "272d2a8b6b805adb9b342ec9ec19788f014b431893a78101227d4dacebe4ce28",
+  "scripted_revision_request_sha256": "a49c9d5f546f421c74a32bdeaa49efd5896775a0c09cb48e92868975f4f4f6e7",
+  "qt_confirmed_edit_sha256": "066d79485890ed2de769a4d073910e8b9dedf13c9ee35193e745018a3f2243c5",
+  "fresh_tester_starting_revision_sha256": "dc071a360d5e9b205f0ee3139ad1fc67d4ce3d465f0fdf8a66ce7d88f39df56e",
+  "scores": {
+    "parent_frozen": {"passed": 10, "executed": 10},
+    "parent_revised": {"passed": 8, "executed": 11},
+    "child_revised": {"passed": 11, "executed": 11}
+  },
+  "controls": {
+    "saving_report_started_no_build": true,
+    "saved_report_and_policy_required_explicit_selection": true,
+    "prebuild_cancellation_preserved_current_pointer_and_report": true,
+    "confirmation_started_one_revision_job": true,
+    "verified_child_offered_in_same_dialog": true,
+    "child_required_fresh_trial_before_response": true,
+    "scripted_child_retest_preserved_17_bytes_and_reopened": true,
+    "same_compiler_and_provider_chain": true,
+    "fresh_repeat_matched_scores_and_program_pins": true,
+    "protected_qt_suites_passed": 6
+  },
+  "attribution": "Evaluator supplied the report. Codex connected the Qt review and existing worker. Automated test actions selected the saved report, confirmed the policy and retested the scored child.",
+  "scope": "Isolated Qt review using a pinned file-revision profile for the supported local regular-file policy.",
+  "prior_tester_package_verified": true,
+  "fresh_tester_has_no_scripted_feedback": true,
+  "personal_acceptance": "open",
+  "production_changed": false
+}
