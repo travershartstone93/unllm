@@ -1,0 +1,51 @@
+{
+  "schema": "unllm.h5b-expert-mode-replay-evidence/1",
+  "base_revision": "211631e633674163e61762c4fdca0c7bd5fe28a4",
+  "product_revision": "f720bcacafe2ac5b594994352a57ccfcac5f4f08",
+  "diagnostic_checkpoint": "aa320d18aed00a0180df89cc2f24da7c53fbe6d3",
+  "frozen_tasks_sha256": "613984133cdda28f82532a670fcbaeada52a9ec54f7ba495ade9c3e27d8a0be4",
+  "artifact_manifest_relative_to_corpus": "experiments/v5-h5b-mode-switch-Cz1P0Mi7/SHA256SUMS",
+  "artifact_manifest_sha256": "402b3083265fb4083c0e8b3968f587c9e5cc06d176357a38375322874ebe6dae",
+  "replay_relative_to_corpus": "experiments/v5-h5b-mode-switch-Cz1P0Mi7/REPLAY.md",
+  "replay_sha256": "441ac5373d208c52521834566156a394bbcde693c75b2fe4e1615176c902803e",
+  "scorecard_sha256": "95e9cb62c4274595da4d77ef7ccf91c0b113f4f89d6a8fe58f79842024d5836b",
+  "identical_replays": 2,
+  "no_edit_round_trip": {
+    "request_sha256": "e9276e37633e757b181a6af539573e4701f3f092f7e0fb031fff272a069fc069",
+    "request_reentries": 0,
+    "draft_sha256": "0014390407bfd5ea1c68d5c3ad892ab607c5ed7f79c672304ec98b8bced0ad85",
+    "answers_preserved": 8,
+    "confirmed_sources_preserved": ["S2"],
+    "unresolved_sources_preserved": ["S1", "S3"],
+    "open_question_preserved": "file.input.record_framing",
+    "approvals": 0,
+    "exports": 0,
+    "builds": 0
+  },
+  "expert_edit": {
+    "question": "file.input.record_framing",
+    "answer": "lf_delimited_bytes",
+    "citation": "S1",
+    "draft_sha256": "808adbd6910eaf2aace5218c5ae4176a014b50785bf1465035aa5c000c1bb1db",
+    "matches_guided_control": true,
+    "approval_remained_blocked": true
+  },
+  "delivery_per_arm_per_replay": {
+    "scripted_answers_after_checkpoint": 2,
+    "scripted_source_confirmations_after_checkpoint": 2,
+    "explicit_approvals": 1,
+    "export_sha256": "29999d2641ef4989b0a0366e2db0046c4b9805b28db7115afd5a1f564bd90ab8",
+    "catalog_sha256": "0a7449074b90d2ed13c1a85966a636ddfa6be5eec448beaaa033615088c22e1f",
+    "bindings": ["read_lines", "byte_lengths", "write_numbers"],
+    "program_sha256": "b595fe6e5071fcea175da9d440209d00e478736d394905d7c5e93b03ee72c375",
+    "intent_checks_passed": 10,
+    "behavior_cases_executed": 8,
+    "behavior_cases_passed": 8
+  },
+  "protected_suites_passed": 8,
+  "protected_results_sha256": "a6e82f04bb9808bf1b2b5656e82d0540fc190193d560a8769861ede2f37ba6a7",
+  "decision": "Guided and Expert preserve one active draft on the frozen shipment-log task, including its open requirements and the cited framing edit.",
+  "proposed_next": "Replay a cross-mode revision of a previously confirmed field on the structurally distinct JSON task and verify explicit reconfirmation before export.",
+  "actual_tester_acceptance": "open",
+  "production_changed": false
+}

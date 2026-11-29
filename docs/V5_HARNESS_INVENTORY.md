@@ -1413,3 +1413,9 @@ Cancel leaves the copied parent project byte-identical and starts zero jobs. Con
 Two scripted replays of Groundwork's frozen shipment-log fixture reached identical partial drafts in the ordinary Qt window. Eight cited answers and the confirmed output clause were saved. Framing and two source clauses remained open, so the shared validator and window blocked approval, export and build. The switch arm stopped at the missing Expert action. The typed-draft import entry opens a document, and the window offers no Expert view of the active draft.
 
 The staying-in-Guided control used two more answers, two source confirmations and explicit approval with zero request re-entry. Its exact export matched 10/10 intent checks. The isolated native CLI selected read_lines, byte_lengths and write_numbers and the emitted program passed the eight frozen behavior cases in both runs. The repeated scorecards match. [Evidence and replay](evidence/v5-h5b/expert-mode-switch.json)
+
+### H5b Guided and Expert draft continuity
+
+The isolated Qt window now switches between Guided and Expert on the active draft. Expert shows the typed goal and applies field values through the same cited controls. Switching to Expert and back with eight submitted answers preserved the original request, decisions, citations and open framing question. Approval, export and build stayed blocked. The scripted Expert edit applied the frozen LF framing value. It retained the source citation on returning to Guided and produced the same partial draft as answering in Guided. The remaining separator and source review still blocked approval.
+
+Both arms finished the remaining review and explicitly approved the same export. The exact exports and emitted programs matched byte for byte, with 10/10 intent checks and 8/8 behavior cases per arm. Two non-timing scorecards matched. This is a scripted development result on one task. [Evidence and replay](evidence/v5-h5b/expert-mode-replay.json)
