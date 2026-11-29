@@ -1,0 +1,31 @@
+{
+  "decision": "isolated_consumer_verified_on_labeled_fixture_relationships",
+  "product_revision": "a23d4c17d1133acdacc4f6ee3fb48cbe5d837c12",
+  "catalog_sha256": "e36d8bf5ce6d2b68c75422bd1555db77f463e5be6264c4d69d07c16116223621",
+  "artifact_manifest_relative_to_corpus": "experiments/v5-h5b-s4-category-questions-5r2fjhqa/SHA256SUMS",
+  "artifact_manifest_sha256": "79e28d8f2894a2772abb2b516148596acce433fecb9042e1e55258b741cd40b6",
+  "scorecard_sha256": "410ff700115422436361b0412ee573d3678a200ccf47b41a53fe66799a10097a",
+  "replay_instructions_relative_to_corpus": "experiments/v5-h5b-s4-category-questions-5r2fjhqa/REPLAY.md",
+  "replay_instructions_sha256": "25c063f50ee793229f000d6a2215521609dc26195ac22a44fab81fa480588d9c",
+  "format": ["unllm.category-question-links/1", "unllm.category-question-review/1"],
+  "widget_results": [
+    {"category_id": "application/text_processing", "question_id": "file.output.unit", "negative_records_refused": 10},
+    {"category_id": "application/integer_records", "question_id": "file.input.domain", "negative_records_refused": 10}
+  ],
+  "controls": {
+    "browsing_does_not_confirm": true,
+    "explicit_citation_required_to_open_question": true,
+    "switch_and_decline_restore_unsuggested_fields": true,
+    "saved_drafts_byte_identical_after_category_actions": true,
+    "approval_and_export_stayed_blocked": true,
+    "historical_prefix_control_passed": true,
+    "protected_ctest_suites_passed": 6,
+    "keyboard_expected_offscreen_focus_failures": 2,
+    "two_replays_have_matching_verdicts": true
+  },
+  "scope": "The positive cases use compatibility rows and labeled consumer fixture relationships. Catalog review and publication of the relationships are separate.",
+  "next_dependency": "Brick miner provides independently reviewed relationships against the same catalog and registries. H5b then verifies readback and measures ordinary request ranking before the matched S4 comparison.",
+  "request_ranking_and_s4_metrics": "unmeasured",
+  "personal_acceptance": "open",
+  "production_changed": false
+}
