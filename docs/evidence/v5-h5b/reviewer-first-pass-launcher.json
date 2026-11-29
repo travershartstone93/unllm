@@ -1,0 +1,153 @@
+{
+  "accessible_observer_sha256": "1aea27cf8d7dcf84239dc2b4a81876be50708bf2032269bb35ca1352d36580e4",
+  "accessible_revision": "bf04d734766133f591d6285ed1e0e68b2ed50953",
+  "ace_enabled": false,
+  "artifact_manifest_relative_to_corpus": "experiments/v5-h5b-reviewer-launch-dsIklYNt/SHA256SUMS",
+  "artifact_manifest_sha256": "f176701fbb15e6351e1c461a6f74d3081c78cb4e676a459f368e3cdea613abaf",
+  "baseline_observer_sha256": "8ad953994f80a14cfbde2fc246bda048e88c1f249f301b6c9a47b0d653d2954c",
+  "baseline_revision": "1a35c5f5015e7d8c4013a9763a21f73d07824ec7",
+  "counterbalance": {
+    "balanced": true,
+    "blocks_by_slot": [
+      [
+        {
+          "build": "baseline",
+          "form": "A"
+        },
+        {
+          "build": "accessible",
+          "form": "B"
+        }
+      ],
+      [
+        {
+          "build": "accessible",
+          "form": "B"
+        },
+        {
+          "build": "baseline",
+          "form": "A"
+        }
+      ],
+      [
+        {
+          "build": "accessible",
+          "form": "A"
+        },
+        {
+          "build": "baseline",
+          "form": "B"
+        }
+      ],
+      [
+        {
+          "build": "baseline",
+          "form": "B"
+        },
+        {
+          "build": "accessible",
+          "form": "A"
+        }
+      ]
+    ],
+    "forms_used_once_each": true
+  },
+  "frozen_human_fixture_sha256": "345fa0c21e38c731ca908b9b043f02be72b68a6d94aa1c2888281e9ebb51574d",
+  "human_cases_per_token": 8,
+  "human_result_count_at_handoff": 0,
+  "local_gui_startup_probe_passed": true,
+  "matching_simulated_replays": 2,
+  "optional_source_review": true,
+  "proposed_next": "Run the human comparison with one assigned token per tester. Review first-pass choices separately from later changes and distinguish skips and resumed cases.",
+  "replay_relative_to_corpus": "experiments/v5-h5b-reviewer-launch-dsIklYNt/REPLAY.md",
+  "replay_sha256": "04702ae72c6f6d0aa4f94de33f38e1e869c5333c71e31a0d5e6c1f378476012a",
+  "schema": "unllm.h5b-first-pass-launcher/1",
+  "simulated_scorecard_sha256": "a1f6672b3c7c1cb292c38974935b8d86411ad61ca93203138304f52dceefd0e9",
+  "simulated_smoke": {
+    "cases": [
+      {
+        "artifact_kinds": [
+          "draft",
+          "goal"
+        ],
+        "attempts": 2,
+        "citation_choices": {
+          "input_type": "R2",
+          "output_type": "R1"
+        },
+        "first_decision": {
+          "attempt": 1,
+          "choice": "keep",
+          "product_actions_before_choice": 0
+        },
+        "product_actions": 3,
+        "saved_format_sources": {
+          "input_type": [
+            "R2"
+          ],
+          "output_type": [
+            "R1"
+          ]
+        },
+        "status": "completed"
+      },
+      {
+        "artifact_kinds": [],
+        "attempts": 1,
+        "citation_choices": {},
+        "first_decision": null,
+        "product_actions": 0,
+        "saved_format_sources": null,
+        "status": "skipped"
+      },
+      {
+        "artifact_kinds": [
+          "draft",
+          "goal"
+        ],
+        "attempts": 2,
+        "citation_choices": {
+          "input_type": "R1",
+          "output_type": "R2"
+        },
+        "first_decision": {
+          "attempt": 2,
+          "choice": "change",
+          "product_actions_before_choice": 0
+        },
+        "product_actions": 7,
+        "saved_format_sources": {
+          "input_type": [
+            "R1"
+          ],
+          "output_type": [
+            "R2"
+          ]
+        },
+        "status": "completed"
+      },
+      {
+        "artifact_kinds": [],
+        "attempts": 1,
+        "citation_choices": {},
+        "first_decision": {
+          "attempt": 1,
+          "choice": "unsure",
+          "product_actions_before_choice": 0
+        },
+        "product_actions": 0,
+        "saved_format_sources": null,
+        "status": "completed"
+      }
+    ],
+    "completed_session_unchanged_on_reopen": true,
+    "first_decision_preserved_after_resume": true,
+    "intended_citations_preserved_after_resume": true,
+    "mode": "simulated",
+    "paused_before_decision_then_recorded": true,
+    "saved_draft_reopened": true,
+    "schema": "unllm.h5b-first-pass-smoke/1"
+  },
+  "tester_instructions_relative_to_corpus": "experiments/v5-h5b-reviewer-launch-dsIklYNt/START.md",
+  "tester_instructions_sha256": "b5f1283eeb4963b24fe6158a4878325de4779efe1dab263761b9fdfc0a3f4f6d"
+}
