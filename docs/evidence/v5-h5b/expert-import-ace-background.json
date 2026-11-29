@@ -1,0 +1,149 @@
+{
+  "artifact_manifest_relative_to_corpus": "experiments/v5-h5b-ace-background-JPdbLh45/SHA256SUMS",
+  "artifact_manifest_sha256": "8c8661b46504f91fe2aab2ed609342b01aba551ad8d1f4177d75a304ad57968e",
+  "cached_edit_draft_parity": true,
+  "candidate_revision": "1a35c5f5015e7d8c4013a9763a21f73d07824ec7",
+  "comparison": {
+    "candidate": {
+      "conflicting_drafts_stopped": 3,
+      "conflicting_fields": 8,
+      "conflicts_blocked": 3,
+      "mixed_drafts_fully_reviewable": 2,
+      "valid_fields_blocked": 0,
+      "wrong_source_link_exports": 2
+    },
+    "parent": {
+      "conflicting_drafts_stopped": 3,
+      "conflicting_fields": 8,
+      "conflicts_blocked": 3,
+      "mixed_drafts_fully_reviewable": 2,
+      "valid_fields_blocked": 0,
+      "wrong_source_link_exports": 2
+    }
+  },
+  "completed_widget_parity": true,
+  "default_protected_suites_passed": 8,
+  "drafts_per_arm_per_replay": 10,
+  "frozen_development_imports_sha256": "b8d9fddf8e87047a737f21fd015cc3bfcd4dc6bc1a10ae45200c50c73eb8042a",
+  "identical_nontiming_replays": 2,
+  "interruption": {
+    "cancelled_child_reaped": true,
+    "cancelled_no_delivery": true,
+    "current_only_approval": true,
+    "old_approval_cleared": true,
+    "replaced_child_reaped": true,
+    "retry_blocked": true,
+    "switched_export_sha256": "dac7de60d0742b37221593504009e61d90bc92f33c704aa1cdfa9cb2a5c759a9"
+  },
+  "opt_in": true,
+  "opted_in_controls_started_application_jobs": 0,
+  "parent_revision": "1cab2e1a6f14ba4068b0dd6bb3efa51bb265c089",
+  "parser_launches_per_replay": {
+    "candidate": 15,
+    "parent": 15
+  },
+  "production_changed": false,
+  "proposed_next": "Review the isolated workflow before independent public evaluation. Keep multi-second full review and the remaining crossed citation in scope when evaluating usability and correctness.",
+  "protected_results_sha256": "930f6febc3b9fcd0b78ae461532009803e950658c3ca584485374549baedd13c",
+  "replay_relative_to_corpus": "experiments/v5-h5b-ace-background-JPdbLh45/REPLAY.md",
+  "replay_sha256": "a90ce49bcf4602831fe24fbb49e6ab4234473ef2a0bae5e947540df9ae3ceb18",
+  "schema": "unllm.h5b-expert-import-ace-background/1",
+  "scorecard_sha256": "754e6a4d62f05b4d5ed26da4a965bb3ab3efe4f803729f5c5cf41d32b40d6b9a",
+  "scripted_choices": true,
+  "timing": {
+    "cached_edit_provisional_target_us": 200000,
+    "candidate": {
+      "first_view": {
+        "max_us": 15735,
+        "p50_us": 12006,
+        "p95_us": 14614,
+        "parser_calls": 16,
+        "samples": 20
+      },
+      "full_review": {
+        "max_us": 4853118,
+        "p50_us": 625471,
+        "p95_us": 3932357,
+        "parser_calls": 30,
+        "samples": 20
+      },
+      "warm_edit": {
+        "max_us": 7833,
+        "p50_us": 6086,
+        "p95_us": 7680,
+        "parser_calls": 0,
+        "samples": 24
+      },
+      "warm_reopen": {
+        "max_us": 21034,
+        "p50_us": 14692,
+        "p95_us": 19820,
+        "parser_calls": 0,
+        "samples": 20
+      }
+    },
+    "control_samples": {
+      "cancel_reap": {
+        "max_us": 29327,
+        "p50_us": 29323,
+        "p95_us": 29327,
+        "parser_calls": 0,
+        "samples": 2
+      },
+      "cancel_visible": {
+        "max_us": 368,
+        "p50_us": 360,
+        "p95_us": 368,
+        "parser_calls": 0,
+        "samples": 2
+      },
+      "retry_full": {
+        "max_us": 714977,
+        "p50_us": 572908,
+        "p95_us": 714977,
+        "parser_calls": 4,
+        "samples": 2
+      },
+      "switch_full": {
+        "max_us": 2365235,
+        "p50_us": 1872648,
+        "p95_us": 2365235,
+        "parser_calls": 4,
+        "samples": 2
+      }
+    },
+    "method": "Qt steady-clock elapsed time through event dispatch, with exec and process-lifecycle tracing",
+    "parent": {
+      "first_view": {
+        "max_us": 5212373,
+        "p50_us": 966254,
+        "p95_us": 4548197,
+        "parser_calls": 30,
+        "samples": 20
+      },
+      "full_review": {
+        "max_us": 5213110,
+        "p50_us": 966808,
+        "p95_us": 4548927,
+        "parser_calls": 30,
+        "samples": 20
+      },
+      "warm_edit": {
+        "max_us": 8207,
+        "p50_us": 6145,
+        "p95_us": 8204,
+        "parser_calls": 0,
+        "samples": 24
+      },
+      "warm_reopen": {
+        "max_us": 6004,
+        "p50_us": 5388,
+        "p95_us": 5635,
+        "parser_calls": 0,
+        "samples": 20
+      }
+    },
+    "schema": "unllm.h5b-ace-background-timing/1"
+  },
+  "timing_sha256": "704c683e7aa0275f15336236e073d1133d23d0a7e9d9332c4dc0571b43838602"
+}
