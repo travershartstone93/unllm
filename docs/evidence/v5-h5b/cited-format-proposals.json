@@ -1,0 +1,553 @@
+{
+  "schema": "unllm.h5b-cited-format-proposal-evidence/1",
+  "source_revision": "7b8a391a3bd7347455a281a9a692d06bccf8790b",
+  "patch_sha256": "8c1eeb6186f372f9a9c29620818c19932f486029d59be92e691cb0477d432c0a",
+  "baseline_revision": "c1177fa9b281298495f65e4b36266a079908b8d3",
+  "scope": "Two MIME fields, explicit opt-in, public development cohort and authored phrasing controls.",
+  "frozen_task_manifest_sha256": "613984133cdda28f82532a670fcbaeada52a9ec54f7ba495ade9c3e27d8a0be4",
+  "baseline_receipt_manifest_sha256": "7c6328ba683b1f6271b50a9bf67aedd5d45356fa7a49759803cc11db4532794a",
+  "artifact_manifest_relative_to_corpus": "experiments/v5-h5b-cited-format-proposals-mOdutawN/SHA256SUMS",
+  "artifact_manifest_sha256": "8d144934fdb074357ee555ffec71abd5fdb2f62a5014206dc53ffa1748fcc7d8",
+  "replay_relative_to_corpus": "experiments/v5-h5b-cited-format-proposals-mOdutawN/REPLAY.md",
+  "replay_sha256": "d04e39bd8f70a2408386158fcc2c519a30391ca798a4553f6c95839922b3807a",
+  "comparison_sha256": "1d25e6f52d3c2a6e27a2030f02d31129315d52a2e62a01395baab24fb7e98274",
+  "matched_nontiming_scorecard_sha256": "e4f92cdad22f920520ea9e79dfb275e83a7e3cf89651ffcbb89fbd85597eac89",
+  "reproduced_replays": 2,
+  "control_scorecard_sha256": "06bc1837eda6d7365cccc5ba801b25576426097336058d4d0e50ece627a16f92",
+  "protected_qt": {
+    "passed": 6,
+    "total": 6,
+    "sha256": "f3ee738895949a1e6bedf0d2e9bfa65785bbb186df24ce285e0111ccef63b0a8"
+  },
+  "outcomes": [
+    {
+      "approved_goal_sha256": {
+        "baseline": "24b25a07ee3490fcaabe5eb1b87a88d9f28e5cfd5ef5c2297a8d6d06f98ff646",
+        "proposal_trial": "cf0a8d69d66f6343433f715c09fe079861da8c8cf1d2cb53f9a4884e14e6489e"
+      },
+      "arm": "targeted",
+      "baseline": {
+        "accepted_proposals": 0,
+        "approvals": 1,
+        "citation_picks": 13,
+        "clause_confirmations": 3,
+        "corrections": 0,
+        "new_answers": 1,
+        "rejected_proposals": 0,
+        "repeated_answers": 9,
+        "scripted_frontend_operations": 25,
+        "skips": 0
+      },
+      "behavior": {
+        "executed": 8,
+        "expected": 8,
+        "passed": 8
+      },
+      "evidence": [
+        {
+          "evidence": {
+            "begin": 9,
+            "end": 19,
+            "quote": "plain text"
+          },
+          "path": [
+            "input_type"
+          ],
+          "source_id": "S1",
+          "value": "text/plain"
+        },
+        {
+          "evidence": {
+            "begin": 66,
+            "end": 70,
+            "quote": "JSON"
+          },
+          "path": [
+            "output_type"
+          ],
+          "source_id": "S2",
+          "value": "application/json"
+        }
+      ],
+      "intent": {
+        "matched": 10,
+        "required": 10,
+        "unmatched": []
+      },
+      "program_sha256": "b595fe6e5071fcea175da9d440209d00e478736d394905d7c5e93b03ee72c375",
+      "proposal_trial": {
+        "accepted_proposals": 2,
+        "approvals": 1,
+        "citation_picks": 11,
+        "clause_confirmations": 3,
+        "corrections": 0,
+        "new_answers": 1,
+        "rejected_proposals": 0,
+        "repeated_answers": 7,
+        "scripted_frontend_operations": 22,
+        "skips": 0
+      },
+      "task": "lf",
+      "typed_semantics_match": true,
+      "unresolved": [],
+      "wrong_approval": false
+    },
+    {
+      "approved_goal_sha256": {
+        "baseline": "24b25a07ee3490fcaabe5eb1b87a88d9f28e5cfd5ef5c2297a8d6d06f98ff646",
+        "proposal_trial": "cf0a8d69d66f6343433f715c09fe079861da8c8cf1d2cb53f9a4884e14e6489e"
+      },
+      "arm": "guided",
+      "baseline": {
+        "accepted_proposals": 0,
+        "approvals": 1,
+        "citation_picks": 13,
+        "clause_confirmations": 3,
+        "corrections": 0,
+        "new_answers": 1,
+        "rejected_proposals": 0,
+        "repeated_answers": 9,
+        "scripted_frontend_operations": 76,
+        "skips": 0
+      },
+      "behavior": {
+        "executed": 8,
+        "expected": 8,
+        "passed": 8
+      },
+      "evidence": [
+        {
+          "evidence": {
+            "begin": 9,
+            "end": 19,
+            "quote": "plain text"
+          },
+          "path": [
+            "input_type"
+          ],
+          "source_id": "S1",
+          "value": "text/plain"
+        },
+        {
+          "evidence": {
+            "begin": 66,
+            "end": 70,
+            "quote": "JSON"
+          },
+          "path": [
+            "output_type"
+          ],
+          "source_id": "S2",
+          "value": "application/json"
+        }
+      ],
+      "intent": {
+        "matched": 10,
+        "required": 10,
+        "unmatched": []
+      },
+      "program_sha256": "b595fe6e5071fcea175da9d440209d00e478736d394905d7c5e93b03ee72c375",
+      "proposal_trial": {
+        "accepted_proposals": 2,
+        "approvals": 1,
+        "citation_picks": 11,
+        "clause_confirmations": 3,
+        "corrections": 0,
+        "new_answers": 1,
+        "rejected_proposals": 0,
+        "repeated_answers": 7,
+        "scripted_frontend_operations": 69,
+        "skips": 0
+      },
+      "task": "lf",
+      "typed_semantics_match": true,
+      "unresolved": [],
+      "wrong_approval": false
+    },
+    {
+      "approved_goal_sha256": {
+        "baseline": "561c50564ac5bc2e05efd3a55fd952563bb2f0b94933d2f4882692cef19c7fc2",
+        "proposal_trial": "ca59f196c72ed97a3aed2cd416b965d76a4f4d203f3a615de36ace23f4ff5cf3"
+      },
+      "arm": "targeted",
+      "baseline": {
+        "accepted_proposals": 0,
+        "approvals": 1,
+        "citation_picks": 14,
+        "clause_confirmations": 5,
+        "corrections": 0,
+        "new_answers": 0,
+        "rejected_proposals": 0,
+        "repeated_answers": 9,
+        "scripted_frontend_operations": 25,
+        "skips": 0
+      },
+      "behavior": {
+        "executed": 13,
+        "expected": 13,
+        "passed": 13
+      },
+      "evidence": [
+        {
+          "evidence": {
+            "begin": 23,
+            "end": 27,
+            "quote": "JSON"
+          },
+          "path": [
+            "input_type"
+          ],
+          "source_id": "S1",
+          "value": "application/json"
+        },
+        {
+          "evidence": {
+            "begin": 102,
+            "end": 106,
+            "quote": "JSON"
+          },
+          "path": [
+            "output_type"
+          ],
+          "source_id": "S2",
+          "value": "application/json"
+        }
+      ],
+      "intent": {
+        "matched": 9,
+        "required": 9,
+        "unmatched": []
+      },
+      "program_sha256": "339cfba6a2e309506d5d84316e87a90c0299ee596f1a9533985eace7361652e6",
+      "proposal_trial": {
+        "accepted_proposals": 2,
+        "approvals": 1,
+        "citation_picks": 12,
+        "clause_confirmations": 5,
+        "corrections": 0,
+        "new_answers": 0,
+        "rejected_proposals": 0,
+        "repeated_answers": 7,
+        "scripted_frontend_operations": 22,
+        "skips": 0
+      },
+      "task": "json",
+      "typed_semantics_match": true,
+      "unresolved": [],
+      "wrong_approval": false
+    },
+    {
+      "approved_goal_sha256": {
+        "baseline": "561c50564ac5bc2e05efd3a55fd952563bb2f0b94933d2f4882692cef19c7fc2",
+        "proposal_trial": "ca59f196c72ed97a3aed2cd416b965d76a4f4d203f3a615de36ace23f4ff5cf3"
+      },
+      "arm": "guided",
+      "baseline": {
+        "accepted_proposals": 0,
+        "approvals": 1,
+        "citation_picks": 14,
+        "clause_confirmations": 5,
+        "corrections": 0,
+        "new_answers": 0,
+        "rejected_proposals": 0,
+        "repeated_answers": 9,
+        "scripted_frontend_operations": 80,
+        "skips": 0
+      },
+      "behavior": {
+        "executed": 13,
+        "expected": 13,
+        "passed": 13
+      },
+      "evidence": [
+        {
+          "evidence": {
+            "begin": 23,
+            "end": 27,
+            "quote": "JSON"
+          },
+          "path": [
+            "input_type"
+          ],
+          "source_id": "S1",
+          "value": "application/json"
+        },
+        {
+          "evidence": {
+            "begin": 102,
+            "end": 106,
+            "quote": "JSON"
+          },
+          "path": [
+            "output_type"
+          ],
+          "source_id": "S2",
+          "value": "application/json"
+        }
+      ],
+      "intent": {
+        "matched": 9,
+        "required": 9,
+        "unmatched": []
+      },
+      "program_sha256": "339cfba6a2e309506d5d84316e87a90c0299ee596f1a9533985eace7361652e6",
+      "proposal_trial": {
+        "accepted_proposals": 2,
+        "approvals": 1,
+        "citation_picks": 12,
+        "clause_confirmations": 5,
+        "corrections": 0,
+        "new_answers": 0,
+        "rejected_proposals": 0,
+        "repeated_answers": 7,
+        "scripted_frontend_operations": 73,
+        "skips": 0
+      },
+      "task": "json",
+      "typed_semantics_match": true,
+      "unresolved": [],
+      "wrong_approval": false
+    },
+    {
+      "approved_goal_sha256": {
+        "baseline": null,
+        "proposal_trial": null
+      },
+      "arm": "targeted",
+      "baseline": {
+        "accepted_proposals": 0,
+        "approvals": 0,
+        "citation_picks": 13,
+        "clause_confirmations": 2,
+        "corrections": 0,
+        "new_answers": 0,
+        "rejected_proposals": 0,
+        "repeated_answers": 9,
+        "scripted_frontend_operations": 23,
+        "skips": 1
+      },
+      "behavior": {
+        "executed": 0,
+        "expected": 0,
+        "passed": 0
+      },
+      "evidence": [
+        {
+          "evidence": {
+            "begin": 9,
+            "end": 19,
+            "quote": "plain text"
+          },
+          "path": [
+            "input_type"
+          ],
+          "source_id": "S1",
+          "value": "text/plain"
+        },
+        {
+          "evidence": {
+            "begin": 68,
+            "end": 72,
+            "quote": "JSON"
+          },
+          "path": [
+            "output_type"
+          ],
+          "source_id": "S2",
+          "value": "application/json"
+        }
+      ],
+      "intent": {
+        "matched": 9,
+        "required": 9,
+        "unmatched": []
+      },
+      "program_sha256": null,
+      "proposal_trial": {
+        "accepted_proposals": 2,
+        "approvals": 0,
+        "citation_picks": 11,
+        "clause_confirmations": 2,
+        "corrections": 0,
+        "new_answers": 0,
+        "rejected_proposals": 0,
+        "repeated_answers": 7,
+        "scripted_frontend_operations": 20,
+        "skips": 1
+      },
+      "task": "lf-unsettled",
+      "typed_semantics_match": true,
+      "unresolved": [
+        {
+          "id": "S3",
+          "question": null
+        },
+        {
+          "id": "field.file.input.separator_policy",
+          "question": "file.input.separator_policy"
+        }
+      ],
+      "wrong_approval": false
+    },
+    {
+      "approved_goal_sha256": {
+        "baseline": null,
+        "proposal_trial": null
+      },
+      "arm": "guided",
+      "baseline": {
+        "accepted_proposals": 0,
+        "approvals": 0,
+        "citation_picks": 13,
+        "clause_confirmations": 2,
+        "corrections": 0,
+        "new_answers": 0,
+        "rejected_proposals": 0,
+        "repeated_answers": 9,
+        "scripted_frontend_operations": 70,
+        "skips": 1
+      },
+      "behavior": {
+        "executed": 0,
+        "expected": 0,
+        "passed": 0
+      },
+      "evidence": [
+        {
+          "evidence": {
+            "begin": 9,
+            "end": 19,
+            "quote": "plain text"
+          },
+          "path": [
+            "input_type"
+          ],
+          "source_id": "S1",
+          "value": "text/plain"
+        },
+        {
+          "evidence": {
+            "begin": 68,
+            "end": 72,
+            "quote": "JSON"
+          },
+          "path": [
+            "output_type"
+          ],
+          "source_id": "S2",
+          "value": "application/json"
+        }
+      ],
+      "intent": {
+        "matched": 9,
+        "required": 9,
+        "unmatched": []
+      },
+      "program_sha256": null,
+      "proposal_trial": {
+        "accepted_proposals": 2,
+        "approvals": 0,
+        "citation_picks": 11,
+        "clause_confirmations": 2,
+        "corrections": 0,
+        "new_answers": 0,
+        "rejected_proposals": 0,
+        "repeated_answers": 7,
+        "scripted_frontend_operations": 63,
+        "skips": 1
+      },
+      "task": "lf-unsettled",
+      "typed_semantics_match": true,
+      "unresolved": [
+        {
+          "id": "S3",
+          "question": null
+        },
+        {
+          "id": "field.file.input.separator_policy",
+          "question": "file.input.separator_policy"
+        }
+      ],
+      "wrong_approval": false
+    }
+  ],
+  "controls": {
+    "conflict_proposals": [
+      {
+        "evidence": {
+          "begin": 50,
+          "end": 54,
+          "quote": "JSON"
+        },
+        "options": [
+          {
+            "label": "JSON",
+            "value": "application/json"
+          },
+          {
+            "label": "Plain text",
+            "value": "text/plain"
+          }
+        ],
+        "path": [
+          "output_type"
+        ],
+        "prompt": "What format should the output file use?",
+        "question_id": "file.output.format",
+        "source_id": "S3",
+        "source_quote": "Write a JSON array.",
+        "value": "application/json"
+      }
+    ],
+    "default_opted_out": true,
+    "direction_proposals": [],
+    "edit": [
+      {
+        "action": "reject_proposal",
+        "proposed_value": "application/json",
+        "question_id": "file.input.format",
+        "source_id": "S1",
+        "value": null
+      },
+      {
+        "action": "proposal_answer",
+        "proposed_value": "application/json",
+        "question_id": "file.output.format",
+        "source_id": "S2",
+        "value": "text/plain"
+      }
+    ],
+    "invalid_value_refused": true,
+    "premature_approval_refused": true,
+    "same_proposals_and_outcomes_in_both_arms": true,
+    "wrong_approvals": 0
+  },
+  "json_supplement": {
+    "exit": 0,
+    "expected": [
+      7
+    ],
+    "input_sha256": "2054071bf004124e5b8d90a913a798083c19477c71a2d71554acb94ad7c1e161",
+    "observed": [
+      7
+    ],
+    "passed": true,
+    "program_sha256": "339cfba6a2e309506d5d84316e87a90c0299ee596f1a9533985eace7361652e6"
+  },
+  "pause_order": {
+    "confirmed_clauses": 2,
+    "exact_original_order_draft_matches_targeted": true,
+    "guided_draft_sha256": "5bd3761bd8059da5e87358129d0f632cc4e6c7c5b8742d9eac4baec336e0a6d4",
+    "guided_matches_after_sorting_fact_links": true,
+    "normalized_draft_sha256": "5bd3761bd8059da5e87358129d0f632cc4e6c7c5b8742d9eac4baec336e0a6d4",
+    "original_and_targeted_draft_sha256": "01d3e80d3daf3e9ab686089298c0b2f6a47660bd70cfd0aecbf2d490d31c0303",
+    "task": "lf-unsettled"
+  },
+  "observation": "Both front ends replace two format restatements with a reviewed proposal batch. The native trial uses three fewer scripted operations and Qt uses seven fewer per task.",
+  "reviewer_effort": "Scripted operations only, measured within each frontend. Human time and semantic review effort are unmeasured.",
+  "attribution": "Groundwork froze the public cohort. This checkpoint adds the opt-in implementation, harness controls and comparison.",
+  "next_track": "Freeze independent paraphrases and negative or wrong-direction clauses to measure proposal precision before adding further fields.",
+  "production_changed": false,
+  "personal_acceptance": "open",
+  "private_transfer": "outside trial"
+}
