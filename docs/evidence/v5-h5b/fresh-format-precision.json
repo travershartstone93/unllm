@@ -1,0 +1,123 @@
+{
+  "schema": "unllm.h5b-s3-fresh-format-precision-evidence/1",
+  "product_revision": "7b8a391a3bd7347455a281a9a692d06bccf8790b",
+  "product_edits": 0,
+  "scope": "Independently authored public requests, six contrast pairs. Initial offers only.",
+  "freeze_relative_to_corpus": "experiments/v5-s3-format-precision-DLXP5nR9",
+  "freeze_sha256sums_sha256": "b3877918b6e70d1cf09636d94a9415d119fae58afb366058cfc1ef5d7e7e68d1",
+  "artifact_manifest_relative_to_corpus": "experiments/v5-s3-format-precision-replay-d3s5iPjI/SHA256SUMS",
+  "artifact_manifest_sha256": "7d04dd09689e7982809be1181cab003b0e164ebb05b3f5a98280f0289702c569",
+  "replay_relative_to_corpus": "experiments/v5-s3-format-precision-replay-d3s5iPjI/REPLAY.md",
+  "replay_sha256": "c941370e2e663c08efee3b206d933d323956e368acc3669966472e53289b6c5d",
+  "native_tool_sha256": "bd0c8c554d7d6dcf757d07e48ef2123620f9c1a15a27f8d8bcff20e4de63bf16",
+  "qt_observer_sha256": "f0737e345036f5db9b83e01482eca327ce7d9f9636a8293704aa3b0ae2bfd860",
+  "registry_sha256": "5f7774b0534b57bd459ed131af1dd69932ad96647d67055e514f7493488730d9",
+  "scorecard_sha256": "bf1b6323a8b7b17e07e3193d796be56c0ba8be78e6940e566f6e67760d0c5d77",
+  "role_audit_sha256": "94d1bdd8df12ea94ccb55dd2ac3c864bc2aab923408ac4ea99223d9cf671e7b3",
+  "identical_replays": 2,
+  "request_count": 12,
+  "frontend_observations_per_replay": 24,
+  "matching_offers_and_open_drafts": true,
+  "metrics": [
+    {
+      "arm": "native",
+      "directions": [
+        {
+          "correct": 3,
+          "field": "input_type",
+          "missed_explicit": 6,
+          "n": 12,
+          "precision": {
+            "denominator": 3,
+            "numerator": 3,
+            "rate": 1
+          },
+          "recall": {
+            "denominator": 9,
+            "numerator": 3,
+            "rate": 0.3333333333333333
+          },
+          "unspecified_left_open": 3,
+          "unspecified_offers": 0,
+          "wrong_values": 0
+        },
+        {
+          "correct": 2,
+          "field": "output_type",
+          "missed_explicit": 7,
+          "n": 12,
+          "precision": {
+            "denominator": 2,
+            "numerator": 2,
+            "rate": 1
+          },
+          "recall": {
+            "denominator": 9,
+            "numerator": 2,
+            "rate": 0.2222222222222222
+          },
+          "unspecified_left_open": 3,
+          "unspecified_offers": 0,
+          "wrong_values": 0
+        }
+      ]
+    },
+    {
+      "arm": "guided",
+      "directions": [
+        {
+          "correct": 3,
+          "field": "input_type",
+          "missed_explicit": 6,
+          "n": 12,
+          "precision": {
+            "denominator": 3,
+            "numerator": 3,
+            "rate": 1
+          },
+          "recall": {
+            "denominator": 9,
+            "numerator": 3,
+            "rate": 0.3333333333333333
+          },
+          "unspecified_left_open": 3,
+          "unspecified_offers": 0,
+          "wrong_values": 0
+        },
+        {
+          "correct": 2,
+          "field": "output_type",
+          "missed_explicit": 7,
+          "n": 12,
+          "precision": {
+            "denominator": 2,
+            "numerator": 2,
+            "rate": 1
+          },
+          "recall": {
+            "denominator": 9,
+            "numerator": 2,
+            "rate": 0.2222222222222222
+          },
+          "unspecified_left_open": 3,
+          "unspecified_offers": 0,
+          "wrong_values": 0
+        }
+      ]
+    }
+  ],
+  "initial_state": {
+    "unset_input_and_output_types": true,
+    "source_clauses_unresolved": true,
+    "approval_blocked": true,
+    "proposals_not_applied": true,
+    "construction_attempted": false
+  },
+  "evidence_inspection": {
+    "literal_spans_verified": 5,
+    "scope": "Five distinct offered fields. Roles agree with the cited Read and Write clauses. Ruled-out and undecided MIME mentions produced no incorrect offers.",
+    "coverage_gap": "The noun-led and reverse-order pairs, Return and Keep phrases and the literal-JSON contrast lose explicit fields."
+  },
+  "next_track": "Freeze a separate held-back contrast set for a clause relation prototype before changing the opt-in proposer. Compare increased coverage against wrong-role, negation and unspecified-field offers.",
+  "production_changed": false
+}
