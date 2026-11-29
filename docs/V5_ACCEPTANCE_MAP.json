@@ -827,6 +827,14 @@
       "sha256": "a4b6f40db050137a14a43d768c5796d480f7d1c46a3d40c036ef3db7c859b130"
     },
     {
+      "id": "h5b-s4-reviewed-category-relationship",
+      "kind": "development",
+      "path": "docs/evidence/v5-h5b/s4-reviewed-category-relationship.json",
+      "store": "repo",
+      "check": "The pinned category view supplies memberships and the reviewed link reader refuses both proposed file-field shapes",
+      "sha256": "71ad3d3c806937c38092f9781a57e9c589f95516426146a8b3e5f00196d328bb"
+    },
+    {
       "id": "planning",
       "kind": "development",
       "path": "docs/evidence/v5-h2/fixed-sequences.json",
@@ -1638,10 +1646,11 @@
             "h5b-s5-guided-draft-parity",
             "h5b-s5-incremental-applicability",
             "h5b-s5-registry-scale",
-            "h5b-s4-discovery-interface"
+            "h5b-s4-discovery-interface",
+            "h5b-s4-reviewed-category-relationship"
           ],
-          "assessment": "Isolated Expert and Guided delivered the public integer-array count task. The single-session Guided widget passed all 13 cases twice and blocked export on unresolved and reopened source clauses. The browser matched both additive stages. Guided and Expert LF exports later delivered ten of ten cases each in an opt-in CLI trial that verifies the exact reader and both claims. Two reader-evidence controls stopped before build and the default entry still refused trial status. Native LF intake reached its enumeration limit in the earlier frozen comparison. S5 edits and reopened drafts matched fresh exports after reconfirmation. The isolated incremental question check matched full recomputation on LF, JSON and a conditional edit, reusing 1,428 of 1,740 applicability checks. At 15, 24 and 32 registry rows, the fixed LF case kept parity and both modes stayed below the provisional 200 ms update target. A 33-row control reached the existing registry limit. The S4 witness found the expected application categories through explicit label searches. The full LF and integer-count requests returned no categories, and browse left the ordinary question guidance unchanged.",
-          "next": "Expose request-ranked application categories and pass reviewed category context into Guided before the matched S4 comparison."
+          "assessment": "Isolated Expert and Guided delivered the public integer-array count task. The single-session Guided widget passed all 13 cases twice and blocked export on unresolved and reopened source clauses. The browser matched both additive stages. Guided and Expert LF exports later delivered ten of ten cases each in an opt-in CLI trial that verifies the exact reader and both claims. Two reader-evidence controls stopped before build and the default entry still refused trial status. Native LF intake reached its enumeration limit in the earlier frozen comparison. S5 edits and reopened drafts matched fresh exports after reconfirmation. The isolated incremental question check matched full recomputation on LF, JSON and a conditional edit, reusing 1,428 of 1,740 applicability checks. At 15, 24 and 32 registry rows, the fixed LF case kept parity and both modes stayed below the provisional 200 ms update target. A 33-row control reached the existing registry limit. S4 explicit searches found both expected categories. The pinned catalog provides their qualified memberships, and the legacy reviewed link reader rejected the category field and both file-question probes.",
+          "next": "Define and review a generation-pinned application category to question relation, then pass confirmed context into Guided for the matched S4 comparison."
         },
         {
           "id": "H5b.user-feedback",

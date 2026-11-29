@@ -1,0 +1,34 @@
+{
+  "decision": "blocked_on_reviewed_category_to_question_relationship",
+  "product_revision": "b6d96c80262d04a1ee762ab5f2c0c45c2e53a5dc",
+  "catalog_sha256": "e36d8bf5ce6d2b68c75422bd1555db77f463e5be6264c4d69d07c16116223621",
+  "artifact_manifest_relative_to_corpus": "experiments/v5-h5b-s4-reviewed-relationship-b07PXM5f/SHA256SUMS",
+  "artifact_manifest_sha256": "7fb40503d14c15c191052cb2d7ba4adbcb2c754ae65ded9e38de8f26b3430089",
+  "scorecard_sha256": "944a27a0f45612db5f9a182bbc3bf6ecd70c3c8d5e30aa38d4bc8300bafc264f",
+  "replay_instructions_relative_to_corpus": "experiments/v5-h5b-s4-reviewed-relationship-b07PXM5f/REPLAY.md",
+  "replay_instructions_sha256": "928567781f41272ddc024dd258ee8cf5da4da6545853b5399c3f1a5af7c337e9",
+  "witnesses": [
+    {"category_id":"application/text_processing","qualified_binding":"x19/byte_lengths","question_id":"file.output.unit"},
+    {"category_id":"application/integer_records","qualified_binding":"miner_read_json_integer_array/read_json_integer_array","question_id":"file.input.domain"}
+  ],
+  "controls": {
+    "historical_prefix_parameter_link_reviewed_on_its_original_generation": true,
+    "historical_link_quarantined_on_current_generation": true,
+    "legacy_link_with_category_id_rejected": "Unknown field: category_id",
+    "both_exact_file_field_probes_rejected": "Feature link is outside the reviewed role-parameter scope",
+    "original_category_cards_and_guidance_match_after_refusal": true,
+    "custom_requirements_retained": 6,
+    "custom_approval_after_cadence_answer": "blocked",
+    "two_replays_matched": true
+  },
+  "first_missing_relationship": {
+    "contract_and_consumer_owner": "Main H5b discovery and Guided intake",
+    "catalog_projection_owner": "Brick miner",
+    "needed": "An evidence-backed application-category-to-question relation tied to the exact generation and question registry. A confirmed category is advisory context for question selection."
+  },
+  "ranks_adaptive_question_recall_and_p95": "Unmeasured at the missing relationship",
+  "tester_package_verified": true,
+  "personal_acceptance": "open",
+  "product_changed": false,
+  "production_changed": false
+}
