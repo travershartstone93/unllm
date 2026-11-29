@@ -1354,6 +1354,12 @@ An isolated question registry lets the reviewer choose per-record Unicode code-p
 
 The direct `strings` → `integers` lookup considered `line_xxh32`, `byte_lengths` and `item_count` and found zero eligible bindings. The CLI returned `incompatible`. The typed diagnostic command produced a verified `unsupported_semantics` gap for the unrecognized output role and unit before planning or compilation. The byte control retained its executable digest and passed 5/5. Two scripted replays and their gap receipts matched. [Evidence, replay and public handoff](evidence/v5-h5b/code-point-intent-gap.json)
 
+### H5b checked Guided vocabulary refusal
+
+The isolated Guided worker writes and checks the capability-gap receipt from the single original resolver decision. The retained failure record pins the exact approved goal, catalog, CLI reply and gap. Qt checks those artifacts and shows the unrecognized code-point role and unit, the exact S4 source clause and the saved receipt location.
+
+Two replays match. The code-point arm performs one lookup and stops before planning or compilation. The gap is byte-identical to the previous receipt and keeps `mining_authorized: false`. A wrong goal pin refuses. The byte control passes 5/5, Skip stays blocked and the reviewed-link pin control passes. Six protected Qt and citation suites pass. [Evidence and replay](evidence/v5-h5b/guided-gap-display.json)
+
 ### H5b Expert clause approval
 
 The isolated shared draft reviewer identifies all six uncovered clauses in the unchanged coarse Expert import and blocks approval, export and build. The Qt reviewer retains the proposed file values, opens the clauses independently, and records one explicit strict-domain answer and six confirmations. The resulting export reaches 9/9 intent fields and 13/13 behavior cases on the same catalog and program digest as the parent.

@@ -915,6 +915,14 @@
       "sha256": "2b0eae65661e3d4da1ed18462bc45db5beeed3cb7ea9b2b397af9ed3fea5f219"
     },
     {
+      "id": "h5b-guided-gap-display",
+      "kind": "development",
+      "path": "docs/evidence/v5-h5b/guided-gap-display.json",
+      "store": "repo",
+      "check": "One original Guided lookup produces a checked vocabulary refusal and shows the exact cited source clause",
+      "sha256": "bc2a610dfeca477896e095852e0f419976230180a2708c5a3b78956b2071fd19"
+    },
+    {
       "id": "h5b-expert-clause-approval",
       "kind": "development",
       "path": "docs/evidence/v5-h5b/expert-clause-approval.json",
@@ -1978,6 +1986,7 @@
             "h5b-lf-discovery-delivery",
             "h5b-guided-length-contrast",
             "h5b-code-point-intent-gap",
+            "h5b-guided-gap-display",
             "h5b-expert-clause-approval",
             "h5b-native-file-clarification",
             "h5b-reviewer-effort",
