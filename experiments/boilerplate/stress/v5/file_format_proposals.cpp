@@ -1,4 +1,5 @@
 #include "file_format_proposals.h"
+#include "file_format_roles.h"
 
 #include "goal_guidance.h"
 #include "source_words.h"
@@ -101,12 +102,7 @@ void inspect_clause(const Json &source, const Json &location, std::map<std::stri
   proposal.set("value", Json::string(std::string(format.mime)));
   candidates.emplace(field, proposal);
 }
-} // namespace
-
-bool file_format_source_conflicts(const std::string &quote, const Json &path) {
-  if (path.size() != 1 || !path.is_array()) return false;
-  const auto field = path.at(0).text();
-  if (field != "input_type" && field != "output_type") return false;
+bool lexical_format_source_conflicts(const std::string &quote, const std::string &field) {
   const auto tokens = lower_words(SourceWords(quote));
   const auto word = [&](std::size_t i) -> std::string_view {
     return i < tokens.size() ? std::string_view(tokens[i]) : std::string_view{};
@@ -155,6 +151,15 @@ bool file_format_source_conflicts(const std::string &quote, const Json &path) {
       return false;
   }
   return true;
+}
+} // namespace
+
+bool file_format_source_conflicts(const std::string &quote, const Json &path) {
+  if (path.size() != 1 || !path.is_array()) return false;
+  const auto field = path.at(0).text();
+  if (field != "input_type" && field != "output_type") return false;
+  return lexical_format_source_conflicts(quote, field) ||
+         ace_file_format_source_conflicts(quote, field);
 }
 
 Json file_format_proposals(const Json &registry, const Json &draft) {
