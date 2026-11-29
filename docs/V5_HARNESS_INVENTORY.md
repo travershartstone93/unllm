@@ -1425,3 +1425,9 @@ Both arms finished the remaining review and explicitly approved the same export.
 Expert can now edit the active versioned file goal as JSON. The isolated editor applies one previously answered field through the shared registry and draft validator. On the frozen JSON count task, the scripted reviewer changed the confirmed output unit to bytes in Expert and restored unitless in Guided. Only the linked output clause reopened. Both modes blocked export and build until the reviewer reconfirmed the clause and explicitly approved the new review. The original approval pin was invalid after reconfirmation.
 
 Invalid JSON, an unregistered option and a direct edit to admission metadata preserved the saved draft byte for byte. The reapproved goal and emitted executable matched the archived Guided control, with 9/9 intent checks and 13/13 behavior cases on each replay. [Evidence and replay](evidence/v5-h5b/expert-formal-edit.json)
+
+### H5b formal editing of an imported Expert field
+
+The ordinary Qt import contains a unitless output with a mapped R1 citation and no registered answer origin. The previous editor refused the change. The new Expert action lets the reviewer confirm the existing field and displayed R1 source before editing. An omitted or cancelled link preserves the saved draft and its approval.
+
+Changing the unit to byte in Expert and restoring unitless in Guided opened R1 and disabled both delivery actions in each mode. The reviewer reconfirmed the original file facts and explicitly approved the revised draft. The stale approval was refused. The restored export preserved the original request and source facts, with the input domain still unspecified and a new admission record for the linked field. Its file semantics, executable and 13 behavior verdicts matched the archived optional-domain control twice. [Evidence and replay](evidence/v5-h5b/expert-imported-field.json)
