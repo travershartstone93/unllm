@@ -85,6 +85,9 @@ Json resolve(const fs::path &pkg, const std::string &pin, const Json &task,
         "Disposable input claim package requires resolve-only review");
   if (!semantic_ports_resolved(task))
     return finish("clarify");
+  const auto input_domain = in["domain"].text();
+  if (input_domain == valid_utf8_domain)
+    decision.set("input_domain_premise", in["domain"]);
   if (out.contains(output_write_failure.key))
     decision.set(output_write_failure.key, out[output_write_failure.key]);
   auto view = manifest["interfaces"]["semantic_ports"];
@@ -251,7 +254,7 @@ Json resolve(const fs::path &pkg, const std::string &pin, const Json &task,
       }
       return finish("missing_evidence");
     }
-    if (in.contains("domain")) {
+    if (input_domain == strict_int64_array_domain) {
       try {
         const auto reader = verify_strict_int64_reader(
             pkg, manifest, task, claim_review ? &claim_review->registry : nullptr);
@@ -264,7 +267,7 @@ Json resolve(const fs::path &pkg, const std::string &pin, const Json &task,
         return finish("missing_evidence");
       }
     }
-    if (claim_review && !in.contains("domain"))
+    if (claim_review && input_domain != strict_int64_array_domain)
       return finish("missing_evidence");
     return finish("selected");
   }

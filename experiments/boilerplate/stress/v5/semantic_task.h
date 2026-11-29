@@ -13,6 +13,7 @@ using unllm::native::required_text;
 
 inline constexpr char semantic_task_schema[] = "unllm.semantic-task/1";
 inline constexpr char strict_int64_array_domain[] = "strict_json_int64_array";
+inline constexpr char valid_utf8_domain[] = "valid_utf8";
 inline constexpr char lf_delimited_bytes[] = "lf_delimited_bytes";
 inline constexpr char exclude_record_separator[] = "exclude_from_record";
 inline constexpr char preserve_on_write_failure[] = "preserve_on_write_failure";
@@ -62,11 +63,20 @@ inline bool semantic_ports_resolved(const Json &task) {
         (std::string_view(direction) != "output" ||
          required_text(port, output_write_failure.key) != preserve_on_write_failure))
       throw Unsupported("Unsupported output write-failure policy");
-    if (port.contains("domain") &&
-        (std::string_view(direction) != "input" ||
-         required_text(port, "domain") != strict_int64_array_domain ||
-         task["input_type"].text() != "application/json" || port["port"].text() != "integers"))
-      throw Unsupported("Strict JSON int64 input domain requires a JSON integer input");
+    if (port.contains("domain")) {
+      const auto domain = required_text(port, "domain");
+      if (std::string_view(direction) != "input")
+        throw Unsupported("A file input domain belongs on the input port");
+      if (domain == strict_int64_array_domain) {
+        if (task["input_type"].text() != "application/json" || port["port"].text() != "integers")
+          throw Unsupported("Strict JSON int64 input domain requires a JSON integer input");
+      } else if (domain == valid_utf8_domain) {
+        if (task["input_type"].text() != "text/plain" || port["port"].text() != "strings")
+          throw Unsupported("A valid UTF-8 premise requires a plain text string input");
+      } else {
+        throw Unsupported("Unsupported file input domain");
+      }
+    }
     if (port.contains("record_framing") || port.contains("separator_policy")) {
       if (std::string_view(direction) != "input" ||
           task["input_type"].text() != "text/plain" ||
