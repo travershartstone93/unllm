@@ -1419,3 +1419,9 @@ The staying-in-Guided control used two more answers, two source confirmations an
 The isolated Qt window now switches between Guided and Expert on the active draft. Expert shows the typed goal and applies field values through the same cited controls. Switching to Expert and back with eight submitted answers preserved the original request, decisions, citations and open framing question. Approval, export and build stayed blocked. The scripted Expert edit applied the frozen LF framing value. It retained the source citation on returning to Guided and produced the same partial draft as answering in Guided. The remaining separator and source review still blocked approval.
 
 Both arms finished the remaining review and explicitly approved the same export. The exact exports and emitted programs matched byte for byte, with 10/10 intent checks and 8/8 behavior cases per arm. Two non-timing scorecards matched. This is a scripted development result on one task. [Evidence and replay](evidence/v5-h5b/expert-mode-replay.json)
+
+### H5b Expert formal editing and reapproval
+
+Expert can now edit the active versioned file goal as JSON. The isolated editor applies one previously answered field through the shared registry and draft validator. On the frozen JSON count task, the scripted reviewer changed the confirmed output unit to bytes in Expert and restored unitless in Guided. Only the linked output clause reopened. Both modes blocked export and build until the reviewer reconfirmed the clause and explicitly approved the new review. The original approval pin was invalid after reconfirmation.
+
+Invalid JSON, an unregistered option and a direct edit to admission metadata preserved the saved draft byte for byte. The reapproved goal and emitted executable matched the archived Guided control, with 9/9 intent checks and 13/13 behavior cases on each replay. [Evidence and replay](evidence/v5-h5b/expert-formal-edit.json)
