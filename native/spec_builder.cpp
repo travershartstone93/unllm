@@ -1,6 +1,7 @@
 #include "spec_builder.h"
 
 #include "file_format_proposals.h"
+#include "guided_delivery_refusal.h"
 #include "goal_citation_validation.h"
 #include "goal_guidance.h"
 #include "project_feedback.h"
@@ -38,6 +39,40 @@
 namespace unllm::native::experiment {
 namespace {
 QString text(const Json &value) { return QString::fromStdString(value.text()); }
+
+QString explain_guided_refusal(const Json &task, const Json &checked, const Json &draft,
+                               const std::filesystem::path &receipt) {
+  QStringList lines{"Delivery did not complete.",
+                    "The catalog vocabulary does not recognize these confirmed fields."};
+  std::set<std::string> matched_sources;
+  for (const auto &entry : checked["diagnosis"]["unrecognized"].items()) {
+    v5::check(entry.is_string(), "Invalid field in the checked vocabulary refusal");
+    const auto field = entry.text();
+    const auto dot = field.find('.');
+    v5::check(dot != field.npos, "Invalid field in the checked vocabulary refusal");
+    const auto side = field.substr(0, dot), name = field.substr(dot + 1);
+    v5::check((side == "input" || side == "output") &&
+                  (name == "role" || name == "unit" || name == "cardinality"),
+              "Invalid field in the checked vocabulary refusal");
+    const auto value = required_text(task[side], name);
+    lines.append(QString("%1 %2 · %3").arg(side == "output" ? "Output" : "Input",
+                                           QString::fromStdString(name), QString::fromStdString(value)));
+    for (const auto &decision : draft["decisions"].items()) {
+      if (decision["status"].text() != "mapped") continue;
+      for (const auto &binding : decision["bindings"].items()) {
+        const auto path = binding["path"];
+        if (path.is_array() && path.size() == 2 && path.at(0).text() == side &&
+            path.at(1).text() == name && binding["value"].text() == value)
+          matched_sources.insert(required_text(decision, "id"));
+      }
+    }
+  }
+  for (const auto &clause : draft["goal"]["requirements"].items())
+    if (matched_sources.contains(clause["id"].text()))
+      lines.append(QString("%1 · %2").arg(text(clause["id"]), text(clause["quote"])));
+  lines.append("Saved gap receipt · " + QFile::decodeName(receipt.c_str()));
+  return lines.join('\n');
+}
 QString display_value(const Json &value) {
   return QString::fromStdString(canonical(value));
 }
@@ -1330,9 +1365,37 @@ void SpecBuilder::complete_delivery(bool completed) try {
   setEnabled(true);
   update_actions();
   const auto diagnostic = delivery_process_->readAllStandardError();
-  if (!completed)
+  if (!completed) {
+    if (delivery_process_->exitStatus() == QProcess::NormalExit &&
+        delivery_process_->exitCode() == v5::guided_delivery_refusal_exit) {
+      const auto job = fs::canonical(QFile::encodeName(delivery_job_).toStdString());
+      const auto profile = v5::pinned_json(QFile::encodeName(delivery_profile_).toStdString(),
+                                            delivery_pin_.toStdString());
+      const auto bridge = v5::pinned_json(required_text(profile["bridge"], "path"),
+                                           required_text(profile["bridge"], "sha256"));
+      const auto catalog_pin = required_text(bridge, "catalog_sha256");
+      const auto refusal = Json::parse(read_file(job / "failure.json", 65536));
+      v5::check(refusal["schema"].text() == v5::guided_delivery_refusal_schema &&
+                    refusal["task_sha256"].text() == delivery_task_pin_ &&
+                    refusal["catalog_sha256"].text() == catalog_pin,
+                "File refusal differs from the approved job");
+      const auto task = v5::pinned_json(job / "approved.json", delivery_task_pin_);
+      v5::check(decision_["status"].text() == "approved" &&
+                    canonical(decision_["frozen_goal"]) == canonical(task),
+                "File refusal differs from the current approved draft");
+      const auto reply = v5::pinned_json(job / "cli/reply.json", required_text(refusal, "reply_sha256"));
+      const auto path = job / "gap.json";
+      const auto gap = v5::pinned_json(path, required_text(refusal, "gap_sha256"));
+      const auto decision = v5::guided_refusal_decision(task, reply, delivery_task_pin_, catalog_pin);
+      const auto checked = v5::check_semantic_refusal(task, catalog_pin, delivery_process_->exitCode(),
+                                                       decision, gap, {});
+      message_->setText(explain_guided_refusal(task, checked, decision_["review"]["draft"], path));
+      message_->show();
+      return;
+    }
     throw Unsupported(diagnostic.isEmpty() ? delivery_process_->errorString().toStdString() :
                                             diagnostic.toStdString());
+  }
   const auto job = fs::canonical(QFile::encodeName(delivery_job_).toStdString());
   const auto handoff = Json::parse(read_file(job / "handoff.json", 65536));
   const auto project = job / "project";

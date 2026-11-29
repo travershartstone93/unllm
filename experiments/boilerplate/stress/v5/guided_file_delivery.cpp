@@ -1,4 +1,5 @@
 #include "goal_citation_validation.h"
+#include "guided_delivery_refusal.h"
 #include "project_revision.h"
 #include "semantic_task.h"
 #include "unllm/symbolic/stream_contract.h"
@@ -368,11 +369,30 @@ int main(int argc, char **argv) try {
              launcher.bridge.string(), task_path.string(), goal_pin, fixtures.string()}, job, deadline);
   const auto reply_file = cli / "reply.json";
   check(read_file(cli / "exit") == "0\n", "File CLI exited unsuccessfully");
-  const auto reply = Json::parse(read_file(reply_file));
+  const auto reply_bytes = read_file(reply_file);
+  const auto reply = Json::parse(reply_bytes);
+  const auto catalog_pin = required_text(bridge, "catalog_sha256");
+  if (!revise && reply["status"].text() == "incompatible" &&
+      goal["output"].contains("role") && reply["decision"]["search_complete"].flag() &&
+      reply["decision"]["unrecognized"].size()) {
+    const auto decision = guided_refusal_decision(goal, reply, goal_pin, catalog_pin);
+    write_gap(job, admitted_identity(goal), decision, "unsupported_semantics");
+    const auto gap_bytes = read_file(job / "gap.json");
+    (void)check_semantic_refusal(goal, catalog_pin, guided_delivery_refusal_exit,
+                                 decision, Json::parse(gap_bytes), {});
+    auto refusal = Json::object();
+    refusal.set("schema", Json::string(guided_delivery_refusal_schema));
+    refusal.set("task_sha256", Json::string(goal_pin));
+    refusal.set("catalog_sha256", Json::string(catalog_pin));
+    refusal.set("reply_sha256", Json::string(sha256(reply_bytes)));
+    refusal.set("gap_sha256", Json::string(sha256(gap_bytes)));
+    save(job / "failure.json", canonical(refusal));
+    return guided_delivery_refusal_exit;
+  }
   check(reply["status"].text() == "built",
         "File build did not deliver: " + reply["text"].text(reply["status"].text()));
   check(reply["route"].text() == "confirmed_file_goal" &&
-            reply["catalog_sha256"].text() == required_text(bridge, "catalog_sha256") &&
+            reply["catalog_sha256"].text() == catalog_pin &&
             reply["task_bytes_sha256"].text() == goal_pin,
         "File build differs from the pinned catalog or approved goal");
   check(reply["decision"][output_write_failure.key].text() ==

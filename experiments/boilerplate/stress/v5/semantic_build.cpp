@@ -303,13 +303,7 @@ int main(int argc, char **argv) try {
   }
   const auto dir = fs::absolute(argv[5]);
   check(fs::create_directory(dir), "Use a fresh build directory");
-  if (!task["output"].contains("role") &&
-      answer["status"].text() != "ambiguous") {
-    answer.set("status", Json::string("clarify"));
-    answer.set("question", Json::string("What should the output measure?"));
-  } else if (answer["unrecognized"].size()) {
-    answer.set("status", Json::string("unsupported_semantics"));
-  }
+  classify_file_build_decision(task, answer);
   save(dir / "decision.json", canonical(answer));
   if (answer["status"].text() != "selected") {
     write_gap(dir, identity, answer, answer["status"].text());

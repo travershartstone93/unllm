@@ -525,6 +525,8 @@ set(V5_DIR "${UNLLM_ROOT}/experiments/boilerplate/stress/v5")
 add_library(v5-transfer-support STATIC EXCLUDE_FROM_ALL "${V5_DIR}/transfer_support.cpp")
 target_compile_definitions(v5-transfer-support PUBLIC UNLLM_SOURCE_DIR="${UNLLM_ROOT}")
 target_link_libraries(v5-transfer-support PUBLIC unllm_native_core)
+add_library(v5-harness-diagnostics STATIC "${V5_DIR}/harness_diagnostics.cpp")
+target_link_libraries(v5-harness-diagnostics PUBLIC v5-transfer-support)
 
 add_executable(v5-contract-lookup EXCLUDE_FROM_ALL "${V5_DIR}/contract_lookup.cpp")
 target_link_libraries(v5-contract-lookup PRIVATE unllm_native_core ${SQLITE_TARGET} Qt6::Core)
@@ -625,11 +627,11 @@ add_library(v5-spec-builder-widgets STATIC
   "${UNLLM_ROOT}/native/project_feedback.cpp")
 target_include_directories(v5-spec-builder-widgets PUBLIC "${UNLLM_ROOT}/native")
 target_compile_definitions(v5-spec-builder-widgets PRIVATE QT_NO_KEYWORDS)
-target_link_libraries(v5-spec-builder-widgets PUBLIC v5-goal-draft-support Qt6::Widgets PRIVATE v5-transfer-support)
+target_link_libraries(v5-spec-builder-widgets PUBLIC v5-goal-draft-support Qt6::Widgets PRIVATE v5-harness-diagnostics)
 add_executable(v5-file-delivery-project "${V5_DIR}/file_delivery_project.cpp")
 target_link_libraries(v5-file-delivery-project PRIVATE v5-transfer-support)
 add_executable(v5-guided-file-delivery "${V5_DIR}/guided_file_delivery.cpp")
-target_link_libraries(v5-guided-file-delivery PRIVATE v5-transfer-support)
+target_link_libraries(v5-guided-file-delivery PRIVATE v5-harness-diagnostics)
 add_dependencies(v5-guided-file-delivery v5-file-delivery-project)
 add_executable(v5-project-feedback-control
   "${UNLLM_ROOT}/tests/cpp_migration/project_feedback.cpp")
@@ -731,11 +733,11 @@ endif()
 add_executable(v5-monitor-trial EXCLUDE_FROM_ALL "${V5_DIR}/monitor_trial.cpp")
 target_compile_definitions(v5-monitor-trial PRIVATE UNLLM_SOURCE_DIR="${UNLLM_ROOT}")
 target_link_libraries(v5-monitor-trial PRIVATE v5-transfer-support)
-add_executable(unllm-harness "${V5_DIR}/test_harness.cpp" "${V5_DIR}/harness_diagnostics.cpp"
+add_executable(unllm-harness "${V5_DIR}/test_harness.cpp"
   "${V5_DIR}/harness_comparison.cpp" "${V5_DIR}/comparison_history.cpp" "${V5_DIR}/harness_status.cpp"
   "${V5_DIR}/harness_rsi.cpp" "${V5_DIR}/harness_rsi_replay.cpp" "${V5_DIR}/harness_miner_handoff.cpp")
 target_compile_definitions(unllm-harness PRIVATE UNLLM_RSI_ORT_DIR="${UNLLM_ORT_LIBDIR}")
-target_link_libraries(unllm-harness PRIVATE v5-transfer-support)
+target_link_libraries(unllm-harness PRIVATE v5-harness-diagnostics)
 add_dependencies(unllm-harness v5-goal-citation-checks unllm-language-check)
 add_custom_target(v5-harness-pilot DEPENDS unllm-harness v5-assembly-trial v5-monitor-trial
   v5-semantic-build v5-compose-lines v5-sequence-verify v5-measurement-transfer)

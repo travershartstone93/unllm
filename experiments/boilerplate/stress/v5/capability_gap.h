@@ -17,6 +17,15 @@ inline Json replay_admission(const Json &identity) {
   return t;
 }
 
+inline void classify_file_build_decision(const Json &task, Json &decision) {
+  if (!task["output"].contains("role") && decision["status"].text() != "ambiguous") {
+    decision.set("status", Json::string("clarify"));
+    decision.set("question", Json::string("What should the output measure?"));
+  } else if (decision["unrecognized"].size()) {
+    decision.set("status", Json::string("unsupported_semantics"));
+  }
+}
+
 inline void write_gap(const fs::path &dir, const Json &identity,
                       const Json &decision, const std::string &status) {
   if (identity.null())
