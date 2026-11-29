@@ -1407,3 +1407,9 @@ Scripted No stages a change tied to the tried revision and input. Dismissal leav
 The scripted reviewer opens the archived sum project’s saved change and confirms one stdout line with the sum followed by the count. The native builder validates the typed edit in one job with 74 regular and sanitized checks. The saved input returns `15` on the retained parent and `15 4` on the child, so only the child satisfies the revised check. Twelve paired checks cover original sum, input and error behavior across stdin and the optional file argument.
 
 Cancel leaves the copied parent project byte-identical and starts zero jobs. Confirm retains both exact versions. Reopening the child starts with a blank trial and offers the satisfaction prompt after running it. Two scorecards matched, all eight protected suites passed and the file-goal review control passed. This evidence records scripted actions and leaves tester acceptance open. [Evidence, replay and Qt launch](evidence/v5-h5b/quick-stream-revision.json)
+
+### H5b Guided to Expert mode check
+
+Two scripted replays of Groundwork's frozen shipment-log fixture reached identical partial drafts in the ordinary Qt window. Eight cited answers and the confirmed output clause were saved. Framing and two source clauses remained open, so the shared validator and window blocked approval, export and build. The switch arm stopped at the missing Expert action. The typed-draft import entry opens a document, and the window offers no Expert view of the active draft.
+
+The staying-in-Guided control used two more answers, two source confirmations and explicit approval with zero request re-entry. Its exact export matched 10/10 intent checks. The isolated native CLI selected read_lines, byte_lengths and write_numbers and the emitted program passed the eight frozen behavior cases in both runs. The repeated scorecards match. [Evidence and replay](evidence/v5-h5b/expert-mode-switch.json)

@@ -1,0 +1,47 @@
+{
+  "schema": "unllm.h5b-expert-mode-switch-evidence/1",
+  "product_revision": "211631e633674163e61762c4fdca0c7bd5fe28a4",
+  "frozen_tasks_sha256": "613984133cdda28f82532a670fcbaeada52a9ec54f7ba495ade9c3e27d8a0be4",
+  "artifact_manifest_relative_to_corpus": "experiments/v5-h5b-expert-mode-check-3d5qdnHG/SHA256SUMS",
+  "artifact_manifest_sha256": "7b7a443c9ac3579d581d83188dc6ba927d1350db1ba2af50cf8319d5e774a33f",
+  "replay_relative_to_corpus": "experiments/v5-h5b-expert-mode-check-3d5qdnHG/REPLAY.md",
+  "replay_sha256": "1ca899c2e50a13cc6e2e038d9d156c1742964668214d1ad9c7d666546b8af109",
+  "scorecard_sha256": "215c84a0efcf591b0fe8016cefbba4ca8b96e8d5890812f3034117c85de61ef4",
+  "identical_replays": 2,
+  "shared_checkpoint": {
+    "request_sha256": "e9276e37633e757b181a6af539573e4701f3f092f7e0fb031fff272a069fc069",
+    "draft_sha256": "0014390407bfd5ea1c68d5c3ad892ab607c5ed7f79c672304ec98b8bced0ad85",
+    "validator_receipt_sha256": "81583f00527a9726a5d4c0514b89c5d0d9e9c2c861cdcaa4f02cc292ce411499",
+    "explicit_answers": 8,
+    "confirmed_sources": ["S2"],
+    "unresolved_sources": ["S1", "S3"],
+    "active_question": "file.input.record_framing",
+    "approval_blocked": true,
+    "export_blocked": true,
+    "build_blocked": true
+  },
+  "attempted_switch": {
+    "first_blocker": "no_expert_mode_action",
+    "transitions": 0,
+    "approvals": 0,
+    "exports": 0,
+    "builds": 0,
+    "behavior_cases_executed": 0
+  },
+  "guided_control": {
+    "scripted_additional_answers": 2,
+    "scripted_additional_source_confirmations": 2,
+    "request_reentries": 0,
+    "explicit_approvals": 1,
+    "intent_checks_passed": 10,
+    "behavior_cases_executed": 8,
+    "behavior_cases_passed": 8,
+    "export_sha256": "29999d2641ef4989b0a0366e2db0046c4b9805b28db7115afd5a1f564bd90ab8",
+    "catalog_sha256": "0a7449074b90d2ed13c1a85966a636ddfa6be5eec448beaaa033615088c22e1f",
+    "bindings": ["read_lines", "byte_lengths", "write_numbers"],
+    "program_sha256": "b595fe6e5071fcea175da9d440209d00e478736d394905d7c5e93b03ee72c375"
+  },
+  "decision": "H5b mode continuity remains open. The existing window can open a typed draft as a separate input. It offers no Expert view of the active Guided draft.",
+  "proposed_next": "Expose an Expert view of the shared in-memory draft through an explicit mode selector, then repeat the pinned shipment-log comparison.",
+  "production_changed": false
+}
