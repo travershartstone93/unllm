@@ -22,6 +22,7 @@
 #include <QLineEdit>
 #include <QLockFile>
 #include <QPlainTextEdit>
+#include <QPointer>
 #include <QProcess>
 #include <QPushButton>
 #include <QSaveFile>
@@ -41,13 +42,24 @@ QString display_value(const Json &value) {
   return QString::fromStdString(canonical(value));
 }
 
+void restore_keyboard_focus(QWidget *target) {
+  if (!target || !target->isVisible() || !target->isEnabled()) return;
+  target->window()->activateWindow();
+  target->setFocus(Qt::OtherFocusReason);
+}
+
 QString choose_json_destination(QWidget *parent, const QString &title, const QString &suggestion) {
-  QFileDialog dialog(parent, title, {}, "JSON files (*.json)");
-  dialog.setAcceptMode(QFileDialog::AcceptSave);
-  dialog.setDefaultSuffix("json");
-  dialog.selectFile(suggestion);
-  if (dialog.exec() != QDialog::Accepted) return {};
-  return dialog.selectedFiles().value(0);
+  const QPointer<QWidget> focused(parent->focusWidget());
+  QString path;
+  {
+    QFileDialog dialog(parent, title, {}, "JSON files (*.json)");
+    dialog.setAcceptMode(QFileDialog::AcceptSave);
+    dialog.setDefaultSuffix("json");
+    dialog.selectFile(suggestion);
+    if (dialog.exec() == QDialog::Accepted) path = dialog.selectedFiles().value(0);
+  }
+  restore_keyboard_focus(focused);
+  return path;
 }
 
 enum class OutputKind { draft, goal };
@@ -830,11 +842,15 @@ void SpecBuilder::review_format_sources() {
     for (const auto &choice : choices.items())
       source->addItem(text(choice["id"]), text(choice["id"]));
     source->setCurrentIndex(source->findData(text(link["source"]["id"])));
-    auto *quote = plain_label("formatSourceQuote", text(link["source"]["quote"]));
+    auto *quote = plain_label("formatSourceQuote");
     quote->setObjectName(name + "Quote");
-    connect(source, &QComboBox::currentIndexChanged, &dialog, [quote, choices](int index) {
-      quote->setText(index >= 0 ? text(choices.at(index)["quote"]) : QString{});
-    });
+    const auto show_quote = [source, quote, choices](int index) {
+      const auto current = index >= 0 ? text(choices.at(index)["quote"]) : QString{};
+      quote->setText(current);
+      source->setAccessibleDescription(source->accessibleName() + '\n' + current);
+    };
+    show_quote(source->currentIndex());
+    connect(source, &QComboBox::currentIndexChanged, &dialog, show_quote);
     row->addWidget(source);
     row->addWidget(quote);
     layout->addWidget(group);
@@ -880,6 +896,7 @@ void SpecBuilder::review_format_sources() {
     }
   });
   dialog.exec();
+  restore_keyboard_focus(review_format_sources_);
 }
 
 void SpecBuilder::show_question(const Json &guidance, const Json &current_value) {

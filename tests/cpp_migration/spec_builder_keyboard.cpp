@@ -1,5 +1,6 @@
 #include "spec_builder.h"
 
+#include <QAccessible>
 #include <QApplication>
 #include <QComboBox>
 #include <QDialogButtonBox>
@@ -189,6 +190,7 @@ private slots:
   void open_answer_save_and_reopen();
   void catalog_miss_preserves_entry();
   void explicit_approval_and_blocked_export();
+  void format_source_review_keyboard();
 };
 
 void KeyboardTest::open_answer_save_and_reopen() try {
@@ -317,6 +319,173 @@ void KeyboardTest::explicit_approval_and_blocked_export() try {
   QCOMPARE(label(*blocked, "approvalStatus"), QString("Approval blocked"));
   QCOMPARE(read(goal_path), good_bytes);
   QCOMPARE(QDir(scratch.path()).entryList(QDir::Files), QStringList{"keyboard.goal.json"});
+} catch (const std::exception &failure) {
+  QFAIL(failure.what());
+}
+
+namespace {
+Json read_focused_source(const Keyboard &keys, QDialog &dialog, const char *field,
+                         const QString &role, const QString &source_id, const Json &draft) {
+  const std::string name(field);
+  auto *selector = control<QComboBox>(dialog, (name + "Source").c_str());
+  auto *quote = control<QLabel>(dialog, (name + "Quote").c_str());
+  keys.tab_to(selector);
+  auto *accessible = QAccessible::queryAccessibleInterface(QApplication::focusWidget());
+  if (!accessible) throw std::runtime_error("No accessibility interface for the focused source selector");
+  if (accessible->role() != QAccessible::ComboBox || !accessible->state().focused ||
+      selector->currentData().toString() != source_id)
+    throw std::runtime_error(QString("Focused source %1 role %2 name [%3] focused %4 selected %5, expected %6")
+        .arg(QString::fromStdString(name)).arg(accessible->role()).arg(accessible->text(QAccessible::Name))
+        .arg(accessible->state().focused).arg(selector->currentData().toString(), source_id).toStdString());
+  QString expected;
+  for (const auto &clause : draft["goal"]["requirements"].items())
+    if (QString::fromStdString(clause["id"].text()) == source_id)
+      expected = QString::fromStdString(clause["quote"].text());
+  if (expected.isEmpty() || quote->text() != expected)
+    throw std::runtime_error("The role does not show the exact selected quotation");
+  const auto desc = accessible->text(QAccessible::Description);
+  const auto required_height = quote->heightForWidth(quote->width());
+  const auto visible = quote->visibleRegion().boundingRect();
+  auto result = Json::object();
+  result.set("field", Json::string(name));
+  result.set("source", Json::string(source_id.toStdString()));
+  result.set("selector_name", Json::string(accessible->text(QAccessible::Name).toStdString()));
+  result.set("expected_role", Json::string(role.toStdString()));
+  result.set("selector_description", Json::string(desc.toStdString()));
+  result.set("quote", Json::string(expected.toStdString()));
+  result.set("description_matches", Json::boolean(desc == role + '\n' + expected));
+  result.set("full_text_visible", Json::boolean(required_height > 0 &&
+      visible.width() == quote->width() && visible.height() >= required_height));
+  return result;
+}
+
+Json operate_format_review(SpecBuilder &window, const Keyboard &keys, const Json &draft,
+                           int width, bool apply) {
+  auto *open = control<QPushButton>(window, "reviewFormatSources");
+  auto receipt = Json::object(), observations = Json::array();
+  QTimer ready, deadline;
+  QString error;
+  bool visited = false;
+  QObject::connect(&ready, &QTimer::timeout, [&] {
+    auto *dialog = qobject_cast<QDialog *>(QApplication::activeModalWidget());
+    if (!dialog || dialog->objectName() != "formatSourceReviewDialog" ||
+        !dialog->isAncestorOf(QApplication::focusWidget())) return;
+    ready.stop();
+    visited = true;
+    try {
+      dialog->resize(width, 350);
+      QApplication::processEvents();
+      receipt.set("requested_width", Json::number(width));
+      receipt.set("actual_width", Json::number(dialog->width()));
+      if (dialog->width() != width) throw std::runtime_error("Dialog did not fit the requested width");
+      observations.push(read_focused_source(keys, *dialog, "input_type", "Input format source", "R2", draft));
+      keys.press(Qt::Key_Up);
+      observations.push(read_focused_source(keys, *dialog, "input_type", "Input format source", "R1", draft));
+      observations.push(read_focused_source(keys, *dialog, "output_type", "Output format source", "R1", draft));
+      keys.press(Qt::Key_Down);
+      observations.push(read_focused_source(keys, *dialog, "output_type", "Output format source", "R2", draft));
+      if (apply) keys.space_on(control<QPushButton>(*dialog, "applyFormatSources"));
+      else keys.press(Qt::Key_Escape);
+    } catch (const std::exception &failure) {
+      error = QString::fromUtf8(failure.what());
+      if (QApplication::activeModalWidget() && QApplication::focusWidget()) keys.press(Qt::Key_Escape);
+    }
+  });
+  QObject::connect(&deadline, &QTimer::timeout, [&] {
+    if (error.isEmpty()) error = "Timed out in format source review";
+    if (QApplication::activeModalWidget() && QApplication::focusWidget()) keys.press(Qt::Key_Escape);
+  });
+  ready.start(5);
+  deadline.start(2500);
+  keys.space_on(open);
+  ready.stop();
+  deadline.stop();
+  if (!visited || !error.isEmpty())
+    throw std::runtime_error(("Could not operate source review from keyboard focus. " + error).toStdString());
+  const bool focus_returned = QTest::qWaitFor([&] { return editor_has_focus(window); }, 1000);
+  receipt.set("operation", Json::string(apply ? "apply" : "cancel"));
+  receipt.set("keyboard_focus_returned", Json::boolean(focus_returned));
+  receipt.set("observations", observations);
+  qInfo().noquote() << "FORMAT_SOURCE_VIEW" << QString::fromStdString(canonical(receipt));
+  if (!focus_returned)
+    throw std::runtime_error("Main window lost keyboard focus when source review closed");
+  return receipt;
+}
+
+Json direct_format_sources(const Json &draft) {
+  auto result = Json::object();
+  for (const auto &entry : draft["decisions"].items())
+    for (const auto &binding : entry["bindings"].items()) {
+      const auto path = binding["path"];
+      if (path.size() != 1) continue;
+      const auto key = path.at(0).text();
+      if (key == "input_type" || key == "output_type") result.set(key, entry["id"]);
+    }
+  return result;
+}
+} // namespace
+
+void KeyboardTest::format_source_review_keyboard() try {
+  const auto input = qEnvironmentVariable("UNLLM_H5B_FORMAT_KEYBOARD_FIXTURE");
+  if (input.isEmpty()) QSKIP("No pinned format-source keyboard fixture supplied");
+  QVERIFY(qEnvironmentVariableIsEmpty("UNLLM_ACE_FORMAT_ROLE_RESOURCES"));
+  const auto original_bytes = read(input);
+  QCOMPARE(sha256(original_bytes), std::string("3f14737fd960c8af3be6c2de0486e4d9e66111f11bf8f7fcd74f4b39c4efc5a6"));
+  const auto original = Json::parse(original_bytes);
+  QTemporaryDir scratch;
+  QVERIFY(scratch.isValid());
+  scratch.setAutoRemove(false);
+  const QDir files(scratch.path());
+  auto editor = launch_editor(input);
+  auto &window = *editor;
+  QTRY_VERIFY(editor_has_focus(window));
+  const Keyboard keys;
+  keys.press(Qt::Key_A, Qt::AltModifier);
+  QTRY_COMPARE(label(window, "approvalStatus"), QString("Approved"));
+  auto *export_goal = control<QPushButton>(window, "exportGoal");
+  QVERIFY(export_goal->isEnabled());
+  const auto cancelled = operate_format_review(window, keys, original, 360, false);
+  QCOMPARE(label(window, "approvalStatus"), QString("Approved"));
+  QVERIFY(export_goal->isEnabled());
+  const auto cancelled_path = files.filePath("cancelled.draft.json");
+  choose_file(keys, cancelled_path, QDialogButtonBox::Save, Qt::Key_S, Qt::AltModifier);
+  const auto cancelled_bytes = read(cancelled_path);
+  QCOMPARE(canonical(Json::parse(cancelled_bytes)), canonical(original));
+  QTRY_VERIFY(editor_has_focus(window));
+
+  const auto applied = operate_format_review(window, keys, original, 760, true);
+  QCOMPARE(label(window, "approvalStatus"), QString("Ready for approval"));
+  QVERIFY(!export_goal->isEnabled());
+  const auto corrected_path = files.filePath("corrected.draft.json");
+  choose_file(keys, corrected_path, QDialogButtonBox::Save, Qt::Key_S, Qt::AltModifier);
+  const auto corrected_bytes = read(corrected_path);
+  const auto corrected = Json::parse(corrected_bytes);
+  QCOMPARE(canonical(direct_format_sources(corrected)), std::string(R"({"input_type":"R1","output_type":"R2"})"));
+  QCOMPARE(canonical(corrected["native_goal"]), canonical(original["native_goal"]));
+  QCOMPARE(canonical(corrected["goal"]), canonical(original["goal"]));
+  QTRY_VERIFY(editor_has_focus(window));
+  keys.press(Qt::Key_A, Qt::AltModifier);
+  QTRY_COMPARE(label(window, "approvalStatus"), QString("Approved"));
+  QVERIFY(export_goal->isEnabled());
+  const auto exported_path = files.filePath("approved.goal.json");
+  choose_file(keys, exported_path, QDialogButtonBox::Save, Qt::Key_E, Qt::AltModifier);
+  const auto exported_bytes = read(exported_path);
+  QCOMPARE(canonical(Json::parse(exported_bytes)), canonical(original["native_goal"]));
+
+  auto receipt = Json::object();
+  receipt.set("narrow_cancel", cancelled);
+  receipt.set("wide_apply", applied);
+  receipt.set("cancel_preserved_draft_sha256", Json::string(sha256(cancelled_bytes)));
+  receipt.set("apply_requires_explicit_reapproval", Json::boolean(true));
+  receipt.set("saved_corrected_sources", direct_format_sources(corrected));
+  receipt.set("saved_corrected_draft_sha256", Json::string(sha256(corrected_bytes)));
+  receipt.set("reapproved_goal_sha256", Json::string(sha256(exported_bytes)));
+  qInfo().noquote() << "FORMAT_SOURCE_KEYBOARD" << QString::fromStdString(canonical(receipt));
+  for (const auto &visit : {cancelled, applied})
+    for (const auto &observation : visit["observations"].items()) {
+      QVERIFY2(observation["description_matches"].flag(), "Focused selector omits the current quote in Qt accessibility");
+      QVERIFY2(observation["full_text_visible"].flag(), "Current quote is clipped at the tested dialog width");
+    }
 } catch (const std::exception &failure) {
   QFAIL(failure.what());
 }
