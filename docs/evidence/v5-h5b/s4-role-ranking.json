@@ -1,0 +1,48 @@
+{
+  "decision": "retain_clause_ranker_baseline_after_fresh_role_regression",
+  "parent_ranker_revision": "4ba19f421519cf88dbe4a8d34d8a981b27c2b86e",
+  "role_ranker_revision": "5ee320db41f6268abec28a14ec1ce277352cdcfc",
+  "pre_read_candidate_pin_sha256": "a3ab165190bd6e3d22b6e116fd6ae145103b9f6a27e9e89fc786c8cf9d0ac995",
+  "independent_requests_manifest_sha256": "dbb2a184f29062f0e2cbcc504ec3901dfa9509d26fee51dddcccd75a6b378ade",
+  "catalog_sha256": "e36d8bf5ce6d2b68c75422bd1555db77f463e5be6264c4d69d07c16116223621",
+  "reviewed_link_bundle_sha256": "6c63f183e9886e6c840348bcb25096b0159bf742eb66387c979ba3f79ec3167b",
+  "artifact_manifest_relative_to_corpus": "experiments/v5-h5b-s4-role-ranking-DOMW6GbG/SHA256SUMS",
+  "artifact_manifest_sha256": "830b128bec77820804e626a12676acecb786d998fdc9438b8854f25e318ba693",
+  "replay_relative_to_corpus": "experiments/v5-h5b-s4-role-ranking-DOMW6GbG/REPLAY.md",
+  "replay_sha256": "7252d2608c93be91f11824c93c66054ec4bf122e92b39809dfae6bc264a79663",
+  "scorecard_sha256": "133fd5df6ad6066c5d0d6cf6789927f4ca472785efa38c04c23b05258597e09a",
+  "repeat_scorecard_sha256": "a828d3667e36f2d3e67a092211c11650bb7bb34a12683667c528f03ea2adf2de",
+  "matched_nontiming_verdicts_sha256": "f3955689a858a826c6c03078651622f8e9acfe51917c02f06b15893870f678b8",
+  "cohort_summary_sha256": "c846febd1a81740c335b9ecf04ffc93ac2816ff44fd2a2742f601b6c77b896f7",
+  "timing_summary_sha256": "cd5614f200c519b448a6321ea88d52492c1a159d4f1bd89d1dea1e768ea936db",
+  "evidence_spans_sha256": "9db367e9cd9a5c804fb574fbc35600115518c7ea8e7abbe2018dd17c13bebe1c",
+  "old": {
+    "primary_first_clause_to_role": ["4/4", "4/4"],
+    "all_card_advice_counts_clause": {"relevant":3,"irrelevant":1,"absent":6},
+    "all_card_advice_counts_role": {"relevant":3,"irrelevant":0,"absent":6},
+    "custom_retained_requirements": 6,
+    "custom_ordinary_question": "sampling.interval.v1",
+    "first_action_p95_ms_clause": [58.14,71.26],
+    "first_action_p95_ms_role": [58.94,71.05]
+  },
+  "fresh": {
+    "primary_first_clause_to_role": ["2/4", "1/4"],
+    "all_card_advice_counts_clause": {"relevant":2,"irrelevant":2,"absent":4},
+    "all_card_advice_counts_role": {"relevant":1,"irrelevant":0,"absent":4},
+    "first_action_p95_ms_clause": [64.03,70.30],
+    "first_action_p95_ms_role": [60.96,68.67],
+    "regression": "The output-first JSON-input request role-d loses its Integer records card and reviewed file.input.domain advice. The lexical rule recognizes Produce as output and leaves the implicit source phrase found in a JSON array in that span.",
+    "other_misses": "Both rankers miss Text processing and its credible Reporting alternative on role-a and role-c. role-b retains Integer records with integer_sequence_count as the candidate's evidence member."
+  },
+  "measurement": "Every visible card is selected from a fresh draft in twenty warm offscreen samples per ranker and replay. First-action p95 covers Browse through the first selection or Custom. Case-level card timings and exact evidence spans are in the sealed scorecards.",
+  "controls": {
+    "candidate_product_executables_unchanged_after_fresh_read": true,
+    "all_card_choices_preserved_saved_drafts": true,
+    "decline_cleared_advice": true,
+    "approval_and_export_stayed_blocked": true,
+    "protected_suites_passed_for_each_ranker_and_replay": 6
+  },
+  "next_track": "Keep the clause ranker as baseline. Freeze a source-phrase rule before a new independent cohort, with output-first implicit input and string-count wording in scope.",
+  "production_changed": false,
+  "personal_acceptance": "open"
+}
