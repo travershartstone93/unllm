@@ -43,6 +43,7 @@ private:
   void review_format_proposals();
   void review_file_source();
   void edit_typed_goal();
+  void link_imported_field();
   void show_question(const Json &guidance, const Json &current_value = {});
   void update_actions();
   void begin_revision();
@@ -65,6 +66,7 @@ private:
   Json guidance_;
   Json question_;
   Json source_review_;
+  Json imported_field_options_;
   Json format_proposals_;
   bool propose_formats_ = false;
   bool quick_start_ = false;
@@ -91,6 +93,7 @@ private:
   QGroupBox *question_panel_;
   QPlainTextEdit *typed_goal_;
   QPushButton *edit_typed_goal_;
+  QPushButton *link_imported_field_;
   QLabel *quick_status_;
   QPushButton *quick_attempt_;
   QPushButton *continue_guided_;

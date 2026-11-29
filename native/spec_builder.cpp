@@ -224,6 +224,8 @@ SpecBuilder::SpecBuilder(const std::string &registry_bytes, bool incremental_gui
   question_layout->addWidget(typed_goal_);
   edit_typed_goal_ = button("editTypedGoal", "Edit formal goal…");
   question_layout->addWidget(edit_typed_goal_);
+  link_imported_field_ = button("linkImportedField", "Link an imported field…");
+  question_layout->addWidget(link_imported_field_);
   prompt_ = plain_label("questionPrompt");
   help_ = plain_label("questionHelp");
   previous_ = plain_label("previousAnswer");
@@ -356,6 +358,7 @@ SpecBuilder::SpecBuilder(const std::string &registry_bytes, bool incremental_gui
   connect(review_source_, &QPushButton::clicked, this, &SpecBuilder::review_file_source);
   connect(editor_mode_, &QComboBox::currentIndexChanged, this, &SpecBuilder::update_actions);
   connect(edit_typed_goal_, &QPushButton::clicked, this, &SpecBuilder::edit_typed_goal);
+  connect(link_imported_field_, &QPushButton::clicked, this, &SpecBuilder::link_imported_field);
   for (auto *choice : {file_question_, file_source_})
     connect(choice, &QComboBox::currentIndexChanged, this, [this] { update_actions(); });
   connect(revise_, &QPushButton::clicked, this, &SpecBuilder::begin_revision);
@@ -450,6 +453,7 @@ void SpecBuilder::show_draft(const Json &draft, bool answer_update) {
   }
   decision_ = std::move(decision);
   source_review_ = file_source_review_options(review);
+  imported_field_options_ = imported_file_field_options(registry_, review);
   if (propose_formats_) format_proposals_ = file_format_proposals(registry_, draft);
   revision_id_.clear();
   request_->setPlainText(text(draft["request"]));
@@ -737,6 +741,8 @@ void SpecBuilder::update_actions() {
   edit_typed_goal_->setVisible(typed_goal_->isVisibleTo(this) &&
       decision_["review"]["draft"]["native_goal"]["version"].text() == v5::semantic_task_schema);
   edit_typed_goal_->setEnabled(revision_id_.empty());
+  link_imported_field_->setVisible(!edit_typed_goal_->isHidden() && imported_field_options_.size());
+  link_imported_field_->setEnabled(revision_id_.empty());
   file_link_->setText(expert ? "Edit this field" : "Ask about this field");
   submit_->setText(expert ? "Apply field value" : "&Submit answer");
   quick_attempt_->setVisible(quick_phase_ == QuickPhase::ready);
@@ -747,6 +753,57 @@ void SpecBuilder::update_actions() {
   export_->setEnabled(can_export());
   build_->setEnabled(!delivery_profile_.isEmpty() && can_export() &&
                      delivery_process_->state() == QProcess::NotRunning);
+}
+
+void SpecBuilder::link_imported_field() {
+  const auto options = imported_field_options_;
+  const auto initial_review = decision_["review_sha256"].text();
+  QDialog dialog(this);
+  dialog.setObjectName("importedFieldDialog");
+  dialog.setWindowTitle("Link imported field to source");
+  dialog.resize(570, 230);
+  auto *layout = new QVBoxLayout(&dialog);
+  auto *choice = new QComboBox;
+  choice->setObjectName("importedFieldChoice");
+  choice->setAccessibleName("Imported field and source");
+  choice->setPlaceholderText("Choose a field and its source");
+  for (const auto &option : options.items())
+    choice->addItem(QString("%1 · %2 · %3").arg(text(option["descriptor"]["prompt"]),
+        text(option["value"]), text(option["source"]["id"])));
+  choice->setCurrentIndex(-1);
+  layout->addWidget(choice);
+  auto *quote = plain_label("importedFieldQuote");
+  layout->addWidget(quote);
+  auto *error = plain_label("importedFieldError");
+  error->hide();
+  layout->addWidget(error);
+  auto *actions = new QDialogButtonBox(QDialogButtonBox::Cancel);
+  auto *link = actions->addButton("Confirm field link", QDialogButtonBox::AcceptRole);
+  link->setObjectName("confirmImportedField");
+  link->setEnabled(false);
+  layout->addWidget(actions);
+  connect(choice, &QComboBox::currentIndexChanged, &dialog, [&](int index) {
+    link->setEnabled(index >= 0);
+    const auto selected = index < 0 ? Json{} : options.at(index);
+    quote->setText(text(selected["source"]["quote"]));
+    error->hide();
+  });
+  connect(actions, &QDialogButtonBox::rejected, &dialog, &QDialog::reject);
+  connect(link, &QPushButton::clicked, &dialog, [&] {
+    try {
+      if (decision_["review_sha256"].text() != initial_review)
+        throw Unsupported("The active draft changed. Reopen the field link.");
+      const auto selected = options.at(choice->currentIndex());
+      show_draft(link_imported_file_field(registry_, decision_["review"]["draft"],
+          required_text(selected["descriptor"], "id"), required_text(selected["source"], "id")));
+      message_->hide();
+      dialog.accept();
+    } catch (const std::exception &failure) {
+      error->setText(QString::fromUtf8(failure.what()));
+      error->show();
+    }
+  });
+  dialog.exec();
 }
 
 void SpecBuilder::edit_typed_goal() {

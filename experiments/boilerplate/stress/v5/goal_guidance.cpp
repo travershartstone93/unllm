@@ -306,6 +306,20 @@ std::string field_obligation(const std::string &question_id) {
   return "field." + question_id;
 }
 
+Json new_file_obligation(Json draft, const Json &descriptor, const std::string &source_id) {
+  const auto id = Json::string(field_obligation(required_text(descriptor, "id")));
+  auto sources = Json::array();
+  sources.push(Json::string(source_id));
+  auto derived = Json::object();
+  derived.set("id", id);
+  derived.set("text", descriptor["prompt"]);
+  derived.set("from", sources);
+  draft["goal"]["derived"].push(derived);
+  auto decision = Json::object();
+  decision.set("id", id);
+  return decision;
+}
+
 Json cited_source(const Json &review, const Json &entry, const Json &descriptor) {
   const auto id = required_text(entry, "id");
   require(id == field_obligation(required_text(descriptor, "id")),
@@ -437,17 +451,7 @@ Json link_file_question(const Json &registry, const Json &draft,
   for (const auto &descriptor : file_goal_options(registry, draft)["fields"].items()) {
     if (descriptor["id"].text() != question_id) continue;
     auto revised = draft.clone();
-    const auto id = Json::string(field_obligation(question_id));
-    auto sources = Json::array();
-    sources.push(Json::string(source_id));
-    auto derived = Json::object();
-    derived.set("id", id);
-    derived.set("text", descriptor["prompt"]);
-    derived.set("from", sources);
-    revised["goal"]["derived"].push(derived);
-
-    auto decision = Json::object();
-    decision.set("id", id);
+    auto decision = new_file_obligation(revised, descriptor, source_id);
     decision.set("status", Json::string("unresolved"));
     decision.set("reason", Json::string("File field needs an explicit answer"));
     decision.set("question", descriptor["id"]);
@@ -521,6 +525,30 @@ Json file_source_review_options(const Json &review) {
   return out;
 }
 
+namespace {
+void record_file_admission(Json draft, const Json &decisions, const std::string &goal_id) {
+  auto admission = Json::object(), obligations = Json::array();
+  for (const auto &entry : decisions.items()) obligations.push(entry["id"]);
+  admission.set("kind", Json::string("confirmed-typed-input"));
+  admission.set("goal_id", Json::string(goal_id));
+  admission.set("obligation_ids", obligations);
+  for (const auto &field : v5::confirmed_input_fields) {
+    const auto ids = v5::confirmed_field_obligations(decisions, field);
+    if (ids.size()) admission.set(field.obligations, ids);
+  }
+  const auto write_ids = v5::confirmed_field_obligations(decisions, v5::output_write_failure);
+  if (write_ids.size()) admission.set(v5::output_write_failure.obligations, write_ids);
+  draft["native_goal"].set("admission", admission);
+  for (const auto &[key, value] : admission.members()) {
+    auto path = Json::parse(R"(["admission"])");
+    path.push(Json::string(key));
+    auto fact = binding_for(path, value).at(0);
+    fact.set("reason", Json::string("Derived from confirmed source review"));
+    draft["assumptions"].push(fact);
+  }
+}
+} // namespace
+
 Json confirm_file_source(const Json &draft, const std::string &source_id,
                          const Json &field_paths) {
   const auto review = review_draft(draft);
@@ -541,7 +569,7 @@ Json confirm_file_source(const Json &draft, const std::string &source_id,
   require(seen.size() > 1 || !seen.contains(R"(["version"])"),
           "A file-task selection needs a reviewed field to cover the source");
   auto revised = draft.clone();
-  auto decisions = Json::array(), obligations = Json::array();
+  auto decisions = Json::array();
   bool confirmed = false, complete = true;
   for (auto entry : revised["decisions"].items()) {
     const auto id = entry["id"];
@@ -555,33 +583,80 @@ Json confirm_file_source(const Json &draft, const std::string &source_id,
       confirmed = true;
     }
     complete &= entry["status"].text() == "mapped";
-    obligations.push(id);
     decisions.push(entry);
   }
   require(confirmed, "No unresolved source obligation was selected");
   revised.set("decisions", decisions);
-  if (complete) {
-    auto admission = Json::object();
-    admission.set("kind", Json::string("confirmed-typed-input"));
-    admission.set("goal_id", Json::string("guided." + digest(revised["goal"])));
-    admission.set("obligation_ids", obligations);
-    for (const auto &field : v5::confirmed_input_fields) {
-      const auto ids = v5::confirmed_field_obligations(decisions, field);
-      if (ids.size()) admission.set(field.obligations, ids);
-    }
-    const auto write_ids = v5::confirmed_field_obligations(decisions, v5::output_write_failure);
-    if (write_ids.size()) admission.set(v5::output_write_failure.obligations, write_ids);
-    revised["native_goal"].set("admission", admission);
-    for (const auto &[key, value] : admission.members()) {
-      auto path = Json::parse(R"(["admission"])");
-      path.push(Json::string(key));
-      auto fact = binding_for(path, value).at(0);
-      fact.set("reason", Json::string("Derived from confirmed source review"));
-      revised["assumptions"].push(fact);
-    }
-  }
+  if (complete) record_file_admission(revised, decisions, "guided." + digest(revised["goal"]));
   (void)review_draft(revised);
   return revised;
+}
+
+Json imported_file_field_options(const Json &registry, const Json &review) {
+  auto options = Json::array();
+  const auto draft = review["draft"];
+  const auto goal = draft["native_goal"];
+  if (goal["version"].text() != v5::semantic_task_schema || review["blockers"].size()) return options;
+  std::set<std::string> recorded;
+  for (const auto &entry : draft["decisions"].items()) recorded.insert(required_text(entry, "id"));
+  std::map<std::string, Json> sources;
+  for (const auto &source : draft["goal"]["requirements"].items()) {
+    const auto id = required_text(source, "id");
+    if (review["citations"]["locations"].contains(id)) sources.emplace(id, source);
+  }
+  for (const auto &[id, descriptor] : descriptors(registry)) {
+    if (!file_descriptor(descriptor) || recorded.contains(field_obligation(id))) continue;
+    const auto path = descriptor["path"];
+    const auto value = field_parent(goal, path)[path.at(path.size() - 1).text()];
+    if (!value.is_string() ||
+        !std::ranges::any_of(descriptor["answer"]["options"].items(), [&](const Json &option) {
+          return option["value"].text() == value.text();
+        })) continue;
+    for (const auto &entry : draft["decisions"].items()) {
+      const auto source = sources.find(entry["id"].text());
+      if (source == sources.end() || entry["status"].text() != "mapped" ||
+          !std::ranges::any_of(entry["bindings"].items(), [&](const Json &binding) {
+            return canonical(binding["path"]) == canonical(path) &&
+                   binding["value"].text() == value.text();
+          })) continue;
+      auto option = Json::object();
+      option.set("descriptor", descriptor);
+      option.set("source", source->second);
+      option.set("value", value);
+      options.push(option);
+    }
+  }
+  return options;
+}
+
+Json link_imported_file_field(const Json &registry, const Json &draft,
+                              const std::string &question_id, const std::string &source_id) {
+  const auto options = imported_file_field_options(registry, review_draft(draft));
+  for (const auto &option : options.items()) {
+    const auto descriptor = option["descriptor"];
+    if (descriptor["id"].text() != question_id || option["source"]["id"].text() != source_id) continue;
+    auto revised = draft.clone();
+    auto decisions = revised["decisions"];
+    // Retain the imported source and its file facts. Generated admission paths
+    // are now tracked as assumptions, since the set of obligations expands.
+    for (auto entry : decisions.items()) {
+      auto facts = Json::array();
+      for (const auto &fact : entry["bindings"].items())
+        if (fact["path"].at(0).text() != "admission") facts.push(fact);
+      entry.set("bindings", facts);
+    }
+    auto assumptions = Json::array();
+    for (const auto &fact : revised["assumptions"].items())
+      if (fact["path"].at(0).text() != "admission") assumptions.push(fact);
+    revised.set("assumptions", assumptions);
+    if (!revised.contains("guidance_revision")) revised.set("guidance_revision", Json::number(0));
+    const auto field = new_file_obligation(revised, descriptor, source_id);
+    decisions.push(mapped_decision(field, descriptor, option["value"]));
+    record_file_admission(revised, decisions, required_text(draft["native_goal"]["admission"], "goal_id"));
+    require(!review_draft(revised)["blockers"].size(), "The new source link did not pass draft review");
+    return revised;
+  }
+  throw Unsupported("Choose an imported value and its mapped source");
 }
 
 Json revise_file_goal(const Json &registry, const Json &draft, const Json &proposed) {
