@@ -1420,6 +1420,12 @@ The isolated Qt review reopens the exact saved two-decimal report and keeps its 
 
 The normal native builder verified the confirmed change with 74 regular and sanitized launches. The saved input produced `15` on the parent and `15.00` on the child. Both stdin and the file argument passed nine paired checks, including negative and zero totals, rounding and input errors. The sum-plus-count control retained its executable digest and output. Both scripted scorecards matched, and the child reopens with its own trial and a satisfaction prompt. The launcher opens a separate tester copy. Personal acceptance remains open. [Evidence, replay and retest](evidence/v5-h5b/quick-decimal-revision.json)
 
+### H5b second No and retest
+
+The isolated tester launcher starts with the verified two-place sum and supplies the pinned revision profile on launch and resume. A scripted tester tries `15.00`, chooses No, and saves a request for three places. The request and trial reopen. Cancel leaves the parent current with zero jobs. Explicit confirmation in a new session builds the third version through the ordinary native worker.
+
+The immediate parent fails the new check, and the child returns `15.000`. All three versions and their report and trial links remain available. The child passes 74 native validation runs and 18 paired stdin and file checks. It shows a fresh satisfaction prompt after a new trial. Two non-timing receipts match. Protected stream, Qt, sum-plus-count and file review behavior passed. The choices were scripted, and personal acceptance remains open. [Evidence, replay and tester handoff](evidence/v5-h5b/quick-second-no.json)
+
 ### H5b Guided to Expert mode check
 
 Two scripted replays of Groundwork's frozen shipment-log fixture reached identical partial drafts in the ordinary Qt window. Eight cited answers and the confirmed output clause were saved. Framing and two source clauses remained open, so the shared validator and window blocked approval, export and build. The switch arm stopped at the missing Expert action. The typed-draft import entry opens a document, and the window offers no Expert view of the active draft.

@@ -1003,6 +1003,14 @@
       "sha256": "e4b2961ef416793f4b49eb8bc5c62bc4907b039ae1efa4efa6168363593219c4"
     },
     {
+      "id": "h5b-quick-second-no",
+      "kind": "development",
+      "path": "docs/evidence/v5-h5b/quick-second-no.json",
+      "store": "repo",
+      "check": "Normal tester launcher resumes a second declined stream version, verifies the next edit and offers the third exact version for retest",
+      "sha256": "44b0a0763626e3410d301b5878870dece2dd00ac35cda35dc0dd8c35ce167e84"
+    },
+    {
       "id": "h5b-expert-mode-switch",
       "kind": "development",
       "path": "docs/evidence/v5-h5b/expert-mode-switch.json",
@@ -1976,9 +1984,9 @@
           "id": "H5b.user-feedback",
           "state": "uncovered",
           "requirement": "Let the user try a delivered version, accept it or request a revision, and retest the verified change.",
-          "evidence": ["h5b-user-feedback-handoff", "h5b-creation-review-handoff", "h5b-failed-write-revision", "h5b-file-goal-revision-build", "h5b-qt-revision-handoff", "h5b-quick-post-delivery", "h5b-quick-stream-revision", "h5b-quick-feedback-follow-up", "h5b-quick-decimal-revision"],
+          "evidence": ["h5b-user-feedback-handoff", "h5b-creation-review-handoff", "h5b-failed-write-revision", "h5b-file-goal-revision-build", "h5b-qt-revision-handoff", "h5b-quick-post-delivery", "h5b-quick-stream-revision", "h5b-quick-feedback-follow-up", "h5b-quick-decimal-revision", "h5b-quick-second-no"],
           "assessment": "The evaluator reported that an eight-byte limit left partial JSON over an existing result. Qt saves the report and offers the supported output policy for explicit selection and confirmation. Cancelling keeps the parent current. The ordinary file builder verifies the 11 revised cases before H3a publishes the child. A scripted Qt retest preserved the previous result. A separate tester project starts at the original version for a tester-operated retest and explicit acceptance.",
-          "next": "Have a tester try the verified file revision and record their answer in the linked H3a project. The isolated Quick decimal revision reopens the saved follow-up, verifies the explicitly selected output and offers the exact child for retest. Its Qt launcher opens a separate tester copy. Personal acceptance remains open."
+          "next": "Have a tester try the verified file revision and record their answer in the linked H3a project. The Quick launcher now supports a second saved No, cancellation, another verified edit and the new version's own satisfaction prompt. Use a separate copy for tester decisions. Personal acceptance remains open."
         }
       ]
     },

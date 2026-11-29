@@ -1,0 +1,51 @@
+{
+  "artifact_manifest_relative_to_corpus": "experiments/v5-h5b-quick-second-no-jv3SMHMq/SHA256SUMS",
+  "artifact_manifest_sha256": "6793aea1242cfa532da9d046783233f9488e33eb2766079e5136cf451f8e542e",
+  "baseline_revision": "d897835b3ab5be94948b1aea4c62c9b05b816ede",
+  "candidate_revision": "48d63434dca05317c271bf6575a89ea46ad934dc",
+  "file_delivery_review_control_sha256": "e3b2ea8e44e515052619ed0ffde0d1a41b37d72fdb4d79efde3b2794719660f8",
+  "identical_non_timing_replays": 2,
+  "personal_acceptance": "open",
+  "prior_artifact_manifest_sha256": "a12153f39393554cbb8757de55168d6a35333d2d790740fb2e33ae3e4fb72f7a",
+  "profile_sha256": "009a4afe2636cb71d18699a1755d12ffeacb3132be1b3e67daf20f9b7d37de38",
+  "proposed_next": "Ask a tester to try and answer for the exact verified revision in a separate project copy.",
+  "protected_results_sha256": "7ac446859855b66864d06ea5d71a6c6ac45bc2e445127a231cc539ef23a8d23d",
+  "protected_suites_passed": 8,
+  "replay_relative_to_corpus": "experiments/v5-h5b-quick-second-no-jv3SMHMq/REPLAY.md",
+  "replay_sha256": "063907fe492a6315f827bd3cc300c705d3628f88f2693d9d5f502ddd7af12a2d",
+  "result": {
+    "acceptances": 0,
+    "all_versions_and_trial_report_links_retained": true,
+    "cancel_jobs": 0,
+    "child_passed_new_check": true,
+    "fresh_satisfaction_prompt": true,
+    "native_jobs": 1,
+    "ordinary_launcher_sessions": 4,
+    "paired_preservation_cases": 18,
+    "parent_failed_new_check": true,
+    "programs": [
+      {
+        "sha256": "fbaff9cc8e8a5c62fc02721c1ea0f46b4f79e89af8e8cbcd8d34d06293683846",
+        "stdout": "15\n"
+      },
+      {
+        "sha256": "b7dbf19d21a2c5291ea59d21f953a7ec72848ed757543547fdb4e0743ba871f2",
+        "stdout": "15.00\n"
+      },
+      {
+        "sha256": "5a6f4638fcc542e3bc4ad766e893878ae6ae689649dfcab03789665681716fdd",
+        "stdout": "15.000\n"
+      }
+    ],
+    "reopened_latest_and_retested": true,
+    "schema": "unllm.h5b-quick-second-no/1",
+    "scripted_choices": true,
+    "validator_launches": 74
+  },
+  "schema": "unllm.h5b-quick-second-no-evidence/1",
+  "scorecard_sha256": "e316baa6576487cb79b205e362d45c572b8d61098385830ed43625fe78cbf33e",
+  "seed_project_revision_sha256": "c5a4bb2fc4dc6c4efb7ac3056d635e62f0c22bad00a0d3d0b049ea1ca878634f",
+  "sum_plus_count_control_sha256": "77439d367018128b6fc8b7ac8fca9e26768bbef14343e76ae533730d31d9c08f",
+  "tester_child_revision_sha256": "9ff5460f5ac5051139a4eafe266d201e36e45b9575abbd7b915a487dc85c6f99",
+  "tester_launcher_relative_to_corpus": "experiments/v5-h5b-quick-second-no-jv3SMHMq/open-retest.sh"
+}
