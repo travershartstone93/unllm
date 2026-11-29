@@ -95,6 +95,7 @@ private slots:
   void confirmed_category_questions_data();
   void confirmed_category_questions();
   void request_category_rankings();
+  void matched_category_question_replay();
 };
 
 void SpecBuilderCatalogTest::browse_and_continue_data() {
@@ -516,6 +517,228 @@ void SpecBuilderCatalogTest::request_category_rankings() {
     control_receipt.set("wrong_pin_refused", Json::boolean(true));
     qInfo().noquote() << "S4_RANK_CONTROL"
                       << QString::fromStdString(unllm::native::canonical(control_receipt));
+  }
+}
+
+void SpecBuilderCatalogTest::matched_category_question_replay() {
+  using unllm::native::Json;
+  const auto input = qEnvironmentVariable("UNLLM_V5_S4_MATCHED_CASES");
+  if (input.isEmpty()) QSKIP("No frozen matched widget actions supplied");
+  const auto settings = Json::parse(read(input));
+  const auto str = [](const Json &value) { return QString::fromStdString(value.text()); };
+  const auto package = str(settings["package"]), pin = str(settings["catalog_sha256"]);
+  const QDir scratch_parent(qEnvironmentVariable("TMPDIR"));
+  QTemporaryDir scratch(scratch_parent.filePath("s4-widget-XXXXXX"));
+  QVERIFY(scratch.isValid());
+  const QDir output(scratch.path());
+  const auto active_question = [](SpecBuilder &window) {
+    return control<QLabel>(window, "questionPrompt")->property("questionId").toString();
+  };
+  const auto ids = [](SpecBuilder &window, bool suggestions_only) {
+    auto result = Json::array();
+    const auto *fields = control<QComboBox>(window, "fileFieldChoice");
+    for (int i = 0; i < fields->count(); ++i)
+      if (!suggestions_only || fields->itemText(i).startsWith("Suggested · "))
+        result.push(Json::string(fields->itemData(i).toString().toStdString()));
+    return result;
+  };
+  const auto blocked = [](SpecBuilder &window) {
+    return !control<QPushButton>(window, "approveDraft")->isEnabled() &&
+           !control<QPushButton>(window, "exportGoal")->isEnabled();
+  };
+
+  for (const auto &entry : settings["cases"].items()) {
+    const auto name = str(entry["id"]);
+    const bool file_task = entry["kind"].text() == "request";
+    const auto registry = read(str(entry["registry"]));
+    QCOMPARE(sha256(registry), entry["registry_sha256"].text());
+    SpecBuilder flat(registry), ranked(registry);
+    flat.set_catalog_source({package, pin, {}, {}});
+    ranked.set_catalog_source({package, pin, {}, {}, str(entry["links"]),
+                               str(entry["links_sha256"]), true});
+    const auto open = [&](SpecBuilder &window) {
+      if (file_task) {
+        window.open_request_text(str(entry["input"]));
+        click(window, "selectFileTask");
+      } else {
+        window.open_draft(str(entry["input"]));
+      }
+      window.show();
+      QApplication::processEvents();
+    };
+    const auto select = [&](SpecBuilder &window, const QString &category,
+                            Json &seen, int &position) {
+      auto *tree = control<QTreeWidget>(window, "catalogCategories");
+      for (int i = 0; i < tree->topLevelItemCount(); ++i) {
+        auto *item = tree->topLevelItem(i);
+        const auto id = item->data(0, Qt::UserRole).toString();
+        if (!id.startsWith("application/")) continue;
+        seen.push(Json::string(id.toStdString()));
+        if (id == category) {
+          position = static_cast<int>(seen.size());
+          tree->setCurrentItem(item);
+        }
+      }
+    };
+    const auto choose_ranked = [&](const QString &category) {
+      click(ranked, "browseCatalog");
+      auto seen = Json::array();
+      int position = 0;
+      select(ranked, category, seen, position);
+      return position && control<QPushButton>(ranked, "catalogUseCategory")->isEnabled();
+    };
+
+    auto context = Json::object();
+    if (file_task) {
+      open(ranked);
+      const auto initial = output.filePath(name + "-category-before.json");
+      QVERIFY(save_as(ranked, initial));
+      const auto original_fields = ids(ranked, false);
+      QVERIFY(choose_ranked(str(entry["category"])));
+      auto *tree = control<QTreeWidget>(ranked, "catalogCategories");
+      const auto *first = tree->topLevelItem(0);
+      QVERIFY(first);
+      context.set("first_card", Json::string(first->data(0, Qt::UserRole).toString().toStdString()));
+      tree->setCurrentItem(tree->topLevelItem(0));
+      QVERIFY(control<QPushButton>(ranked, "catalogUseCategory")->isEnabled());
+      QVERIFY(ids(ranked, true).size() == 0);
+      click(ranked, "catalogUseCategory");
+      context.set("first_card_advice", ids(ranked, true));
+      QVERIFY(active_question(ranked).isEmpty());
+      QVERIFY(blocked(ranked));
+
+      QVERIFY(choose_ranked(str(entry["category"])));
+      click(ranked, "catalogUseCategory");
+      QVERIFY(ids(ranked, true).size() > 0);
+      QVERIFY(choose_ranked(str(settings["switch_category"])));
+      click(ranked, "catalogUseCategory");
+      QVERIFY(ids(ranked, true).size() == 0);
+      for (const auto *decline : {"catalogNotSure", "catalogCustom"}) {
+        QVERIFY(choose_ranked(str(entry["category"])));
+        click(ranked, "catalogUseCategory");
+        QVERIFY(ids(ranked, true).size() > 0);
+        click(ranked, "browseCatalog");
+        click(ranked, decline);
+        QVERIFY(ids(ranked, true).size() == 0);
+        QCOMPARE(unllm::native::canonical(ids(ranked, false)),
+                 unllm::native::canonical(original_fields));
+        QVERIFY(blocked(ranked));
+      }
+      const auto after = output.filePath(name + "-category-after.json");
+      QVERIFY(save_as(ranked, after));
+      QCOMPARE(read(initial), read(after));
+      context.set("switch_and_decline_clear", Json::boolean(true));
+      context.set("category_actions_preserved_draft", Json::boolean(true));
+    }
+
+    std::array<std::string, 2> replied;
+    for (int sample = -1; sample < 20; ++sample) {
+      for (auto *window : (sample % 2 == 0 ? std::array{&flat, &ranked}
+                                         : std::array{&ranked, &flat})) {
+        const bool advice = window == &ranked;
+        open(*window);
+        const auto pre_request = readout(*window, "request");
+        const auto pre_requirements = readout(*window, "requirements");
+        QVERIFY(blocked(*window));
+        QVERIFY(ids(*window, true).size() == 0);
+        QElapsedTimer clock;
+        clock.start();
+        click(*window, "browseCatalog");
+        QApplication::processEvents();
+        const auto first_ns = clock.nsecsElapsed();
+        auto *tree = control<QTreeWidget>(*window, "catalogCategories");
+        QVERIFY(!tree->currentItem());
+        QVERIFY(control<QDialog>(*window, "catalogBrowser")->isVisible());
+        QVERIFY(!label(*window, "catalogSummary").contains("Catalog unavailable"));
+        QVERIFY(!control<QLabel>(*window, "catalogDiagnostic")->isVisible());
+        auto cards = Json::array();
+        int position = 0;
+        select(*window, str(entry["category"]), cards, position);
+        const auto first_cards = cards.clone();
+        if (file_task) {
+          while (!position && control<QPushButton>(*window, "catalogNext")->isEnabled()) {
+            click(*window, "catalogNext");
+            select(*window, str(entry["category"]), cards, position);
+          }
+          QVERIFY(position);
+          if (advice) QVERIFY(control<QPushButton>(*window, "catalogUseCategory")->isEnabled());
+          click(*window, advice ? "catalogUseCategory" : "catalogClose");
+        } else {
+          click(*window, "catalogCustom");
+        }
+        QApplication::processEvents();
+        const auto choice_ns = clock.nsecsElapsed();
+        QCOMPARE(readout(*window, "request"), pre_request);
+        QCOMPARE(readout(*window, "requirements"), pre_requirements);
+        QVERIFY(blocked(*window));
+        const auto offered = ids(*window, false);
+        const auto suggested = ids(*window, true);
+        const auto before = active_question(*window);
+        if (file_task) {
+          auto *fields = control<QComboBox>(*window, "fileFieldChoice");
+          auto *sources = control<QComboBox>(*window, "fileSourceChoice");
+          QVERIFY(before.isEmpty());
+          QVERIFY(!control<QPushButton>(*window, "askFileQuestion")->isEnabled());
+          fields->setCurrentIndex(fields->findData(str(entry["choose_question"])));
+          const auto citation = str(entry["cite"]);
+          for (int i = 0; i < sources->count(); ++i)
+            if (sources->itemData(i).toString() == citation || sources->itemText(i).endsWith(citation))
+              sources->setCurrentIndex(i);
+          QVERIFY(control<QPushButton>(*window, "askFileQuestion")->isEnabled());
+          click(*window, "askFileQuestion");
+        }
+        QApplication::processEvents();
+        const auto ready_ns = clock.nsecsElapsed();
+        QVERIFY(!active_question(*window).isEmpty());
+        QVERIFY(!control<QPushButton>(*window, "submitAnswer")->isEnabled());
+        QVERIFY(blocked(*window));
+        if (sample >= 0) {
+          auto row = Json::object();
+          row.set("case", entry["id"]);
+          row.set("arm", Json::string(advice ? "ranked" : "flat"));
+          row.set("sample", Json::number(sample));
+          row.set("first_cards", first_cards);
+          row.set("cards_seen", cards);
+          row.set("selected_rank", position ? Json::number(position) : Json{});
+          row.set("available_fields", offered);
+          row.set("contextual_suggestions", suggested);
+          row.set("prior_question", Json::string(before.toStdString()));
+          row.set("opened_question", Json::string(active_question(*window).toStdString()));
+          row.set("first_ns", Json::number(first_ns));
+          row.set("choice_ns", Json::number(choice_ns));
+          row.set("ready_ns", Json::number(ready_ns));
+          qInfo().noquote() << "S4_MATCH_SAMPLE" << QString::fromStdString(unllm::native::canonical(row));
+        }
+        if (sample == 19) {
+          if (file_task) {
+            auto *answer = control<QComboBox>(*window, "answerOptions");
+            QCOMPARE(answer->currentIndex(), -1);
+            answer->setCurrentIndex(answer->findData(str(entry["explicit_answer"])));
+          } else {
+            auto *answer = control<QLineEdit>(*window, "durationAnswer");
+            QVERIFY(answer->text().isEmpty());
+            edit(*window, "durationAnswer", str(entry["explicit_answer"]));
+          }
+          QVERIFY(control<QPushButton>(*window, "submitAnswer")->isEnabled());
+          click(*window, "submitAnswer");
+          QVERIFY(blocked(*window));
+          const auto path = output.filePath(name + (advice ? "-ranked.json" : "-flat.json"));
+          QVERIFY(save_as(*window, path));
+          replied[advice] = read(path);
+        }
+      }
+    }
+    QCOMPARE(replied[0], replied[1]);
+    const auto draft = Json::parse(replied[1]);
+    auto result = draft["native_goal"];
+    for (const auto &part : entry["value_path"].items()) result = result[part.text()];
+    context.set("case", entry["id"]);
+    context.set("requirements", draft["goal"]["requirements"]);
+    context.set("manual_answer_recorded", result);
+    context.set("manual_answer_draft_sha256", Json::string(sha256(replied[1])));
+    context.set("drafts_match_after_explicit_answer", Json::boolean(true));
+    context.set("approval_blocked", Json::boolean(true));
+    qInfo().noquote() << "S4_MATCH_CONTROL" << QString::fromStdString(unllm::native::canonical(context));
   }
 }
 
