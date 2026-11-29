@@ -907,6 +907,14 @@
       "sha256": "31647eb3d2561f264a8dbc2a9d30929537f8e0e894e529f0a21e356caeadf844"
     },
     {
+      "id": "h5b-code-point-intent-gap",
+      "kind": "development",
+      "path": "docs/evidence/v5-h5b/code-point-intent-gap.json",
+      "store": "repo",
+      "check": "Reviewed code-point intent survives save and reopen and reaches scoped lookup and the existing gap verifier",
+      "sha256": "2b0eae65661e3d4da1ed18462bc45db5beeed3cb7ea9b2b397af9ed3fea5f219"
+    },
+    {
       "id": "h5b-expert-clause-approval",
       "kind": "development",
       "path": "docs/evidence/v5-h5b/expert-clause-approval.json",
@@ -1969,6 +1977,7 @@
             "h5b-s3-intake-delivery",
             "h5b-lf-discovery-delivery",
             "h5b-guided-length-contrast",
+            "h5b-code-point-intent-gap",
             "h5b-expert-clause-approval",
             "h5b-native-file-clarification",
             "h5b-reviewer-effort",

@@ -1,0 +1,222 @@
+{
+  "advice_generation_sha256": "e36d8bf5ce6d2b68c75422bd1555db77f463e5be6264c4d69d07c16116223621",
+  "approved_goal_relative_to_corpus": "experiments/v5-h5b-code-point-intent-gap-7Lm87kNh/verified-a/scalars/approved.json",
+  "artifact_manifest_relative_to_corpus": "experiments/v5-h5b-code-point-intent-gap-7Lm87kNh/SHA256SUMS",
+  "artifact_manifest_sha256": "517807d804e90062177ab8878d1e01da6145f9f926a37672fb093f7c36445b04",
+  "catalog_sha256": "0a7449074b90d2ed13c1a85966a636ddfa6be5eec448beaaa033615088c22e1f",
+  "code_point_resolver": {
+    "approved_goal_sha256": "2c4a39a7bab54ce06ca2da22aa7f47ffd72dd300735bee71465dcdb1b7ebe31b",
+    "checked_gap": {
+      "application_delivered": false,
+      "diagnosis": {
+        "candidates": [
+          {
+            "binding": "line_xxh32",
+            "mismatches": [
+              "output.role",
+              "output.unit"
+            ],
+            "provider": "miner_line_xxh32",
+            "unknown": []
+          },
+          {
+            "binding": "byte_lengths",
+            "mismatches": [
+              "output.role",
+              "output.unit"
+            ],
+            "provider": "x19",
+            "unknown": []
+          },
+          {
+            "binding": "item_count",
+            "mismatches": [
+              "output.role",
+              "output.unit",
+              "output.cardinality"
+            ],
+            "provider": "x20",
+            "unknown": []
+          }
+        ],
+        "complete_within_scope": true,
+        "kind": "unsupported_semantics",
+        "route": "intake",
+        "scope": "qualified_direct_bindings",
+        "unrecognized": [
+          "output.role",
+          "output.unit"
+        ]
+      },
+      "first_failed_stage": "intake",
+      "gap_id": "854d6f38344f1c4af9394f9f86bc973227a89eaa24c68a949b6ff1d570937160",
+      "goal_id": "guided.95f41c6152eaa2709d35ca441134cb890352d9959effb33b62523e85e8b47317",
+      "obligation_ids": [
+        "S1",
+        "S2",
+        "S3",
+        "S4",
+        "field.file.input.cardinality",
+        "field.file.input.format",
+        "field.file.input.record_framing",
+        "field.file.input.separator_policy",
+        "field.file.input.values",
+        "field.file.output.cardinality",
+        "field.file.output.format",
+        "field.file.output.role",
+        "field.file.output.unit",
+        "field.file.output.values"
+      ],
+      "observed_status": "unsupported"
+    },
+    "compiler_started": false,
+    "existing_gap_receipt_sha256": "55aa4afffdedd32abb7dd830be4c0a196ce441dbb9d30a4f75b10d2a58e53a7b",
+    "gap_exit": 2,
+    "ordinary_cli_status": "incompatible",
+    "planner_started": false,
+    "scoped_lookup": {
+      "considered": [
+        {
+          "binding": "line_xxh32",
+          "mismatches": [
+            "output.role",
+            "output.unit"
+          ],
+          "provider": "miner_line_xxh32",
+          "unknown": []
+        },
+        {
+          "binding": "byte_lengths",
+          "mismatches": [
+            "output.role",
+            "output.unit"
+          ],
+          "provider": "x19",
+          "unknown": []
+        },
+        {
+          "binding": "item_count",
+          "mismatches": [
+            "output.role",
+            "output.unit",
+            "output.cardinality"
+          ],
+          "provider": "x20",
+          "unknown": []
+        }
+      ],
+      "eligible": [],
+      "package": "0a7449074b90d2ed13c1a85966a636ddfa6be5eec448beaaa033615088c22e1f",
+      "search_complete": true,
+      "status": "incompatible",
+      "task_sha256": "2451e3b0064635b4a594f766abc7c20ab5a113c3256d5259b10cde699db2a91f",
+      "unrecognized": [
+        "output.role",
+        "output.unit"
+      ]
+    }
+  },
+  "fixture_sha256": "e166728b4e855483ab9723dd7e890255fa8da5070025d5d56ccd4e2e4a5bbfac",
+  "gap_receipt_relative_to_corpus": "experiments/v5-h5b-code-point-intent-gap-7Lm87kNh/verified-a/scalars/gap/gap.json",
+  "handoff_relative_to_corpus": "experiments/v5-h5b-code-point-intent-gap-7Lm87kNh/PUBLIC_HANDOFF.md",
+  "handoff_sha256": "6e65639f38a0d4ea8a55976949083b15bfe2a66e857c5818a7bc5c7189970651",
+  "identical_non_timing_replays": 2,
+  "product_revision": "a000206eac938a4535e77733c102cc381b92201b",
+  "proposed_next": "Review the role and unit vocabulary and qualify a direct matching provider on a separate stage.",
+  "replay_relative_to_corpus": "experiments/v5-h5b-code-point-intent-gap-7Lm87kNh/REPLAY.md",
+  "replay_sha256": "e06c8f71f4e0b63c294f07a9ec51102a1dd4a0f43dc48fa9a458a4f1dc8f1e84",
+  "results": [
+    {
+      "approvals": 1,
+      "arm": "bytes",
+      "behavior": {
+        "executed": 5,
+        "expected": 5,
+        "passed": 5
+      },
+      "category_advice": [
+        "file.output.unit"
+      ],
+      "category_diagnostic": "",
+      "delivery_jobs": 1,
+      "draft_reopened_exactly": true,
+      "first_blocker": null,
+      "open_clauses": [],
+      "output": {
+        "cardinality": "per_input_item",
+        "port": "integers",
+        "role": "record_byte_length",
+        "unit": "byte"
+      },
+      "program_sha256": "b595fe6e5071fcea175da9d440209d00e478736d394905d7c5e93b03ee72c375",
+      "registry_sha256": "ed0b85d9966e729b0363884983da1db1acf44e875d56eb54e328256ae3b05eee"
+    },
+    {
+      "approvals": 1,
+      "arm": "scalars",
+      "behavior": {
+        "executed": 0,
+        "expected": 5,
+        "passed": 0
+      },
+      "category_advice": null,
+      "category_diagnostic": "Category questions unavailable. Category questions belong to a different generation or question registry",
+      "delivery_jobs": 1,
+      "draft_reopened_exactly": true,
+      "first_blocker": {
+        "detail": "Delivery did not complete.\nFile build did not deliver: incompatible\n",
+        "stage": "resolver"
+      },
+      "open_clauses": [],
+      "output": {
+        "cardinality": "per_input_item",
+        "port": "integers",
+        "role": "record_code_point_length",
+        "unit": "unicode_code_point"
+      },
+      "program_sha256": null,
+      "registry_sha256": "b6313294b0fb19fe12932e62ff9d7bfc2bf4ab8e5927829859b22f8a555255ca"
+    },
+    {
+      "approvals": 0,
+      "arm": "skip",
+      "behavior": {
+        "executed": 0,
+        "expected": 5,
+        "passed": 0
+      },
+      "category_advice": null,
+      "category_diagnostic": "Category questions unavailable. Category questions belong to a different generation or question registry",
+      "delivery_jobs": 0,
+      "draft_reopened_exactly": true,
+      "first_blocker": {
+        "detail": "unresolved  ·  S4: Source text needs a reviewed native mapping\nunresolved  ·  field.file.output.unit: File field needs an explicit answer\nnative goal  ·  Input record_framing requires confirmed obligations",
+        "stage": "guided_approval"
+      },
+      "open_clauses": [
+        {
+          "id": "S4",
+          "quote": "For each entry, give the number of Unicode code points in the caption.",
+          "status": "unresolved",
+          "text": "For each entry, give the number of Unicode code points in the caption.",
+          "words": [
+            46,
+            60
+          ]
+        }
+      ],
+      "output": {
+        "cardinality": "per_input_item",
+        "port": "integers",
+        "role": "record_code_point_length"
+      },
+      "program_sha256": null,
+      "registry_sha256": "b6313294b0fb19fe12932e62ff9d7bfc2bf4ab8e5927829859b22f8a555255ca"
+    }
+  ],
+  "reviewed_bundle_sha256": "6c63f183e9886e6c840348bcb25096b0159bf742eb66387c979ba3f79ec3167b",
+  "schema": "unllm.h5b-code-point-intent-gap-evidence/1",
+  "scorecard_sha256": "54566ae2e22b7a472b6797932444747625950e486a20bd27565f7ad94cfbd682",
+  "scripted_choices": true,
+  "semantic_vocabulary_sha256": "81e554928fd7caef058b2631c576361ba7900df3af810e51757601d005e2df16"
+}

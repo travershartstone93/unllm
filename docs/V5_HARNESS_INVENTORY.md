@@ -1348,6 +1348,12 @@ The frozen byte and Unicode code-point requests start in separate Guided session
 
 The byte goal records `record_byte_length` and `byte`. Its verified program passes all five public cases. The code-point unit menu offers No unit and Bytes. The scripted skip leaves the exact code-point clause open. Approval remains blocked, with zero builds and zero behavior cases executed on that arm. The already observed byte outputs differ from the code-point expectations on two witnesses. Two non-timing scorecards match. [Evidence and replay](evidence/v5-h5b/guided-length-contrast.json)
 
+### H5b Guided code-point intent and resolver gap
+
+An isolated question registry lets the reviewer choose per-record Unicode code-point length and its unit. The old reviewed category link refuses the new registry pin. Both explicit choices cite S4, survive a byte-identical save and reopen, and enter the ordinary resolver in the exact approved export. Skipping the unit in the same registry leaves S4 open and blocks approval and delivery.
+
+The direct `strings` → `integers` lookup considered `line_xxh32`, `byte_lengths` and `item_count` and found zero eligible bindings. The CLI returned `incompatible`. The typed diagnostic command produced a verified `unsupported_semantics` gap for the unrecognized output role and unit before planning or compilation. The byte control retained its executable digest and passed 5/5. Two scripted replays and their gap receipts matched. [Evidence, replay and public handoff](evidence/v5-h5b/code-point-intent-gap.json)
+
 ### H5b Expert clause approval
 
 The isolated shared draft reviewer identifies all six uncovered clauses in the unchanged coarse Expert import and blocks approval, export and build. The Qt reviewer retains the proposed file values, opens the clauses independently, and records one explicit strict-domain answer and six confirmations. The resulting export reaches 9/9 intent fields and 13/13 behavior cases on the same catalog and program digest as the parent.
