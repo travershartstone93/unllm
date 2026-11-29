@@ -285,14 +285,15 @@ Json with_answer(const Json &draft, std::size_t selected, const Json &descriptor
   return updated;
 }
 
-bool revisable(const Json &draft, const Json &entry, const Json &descriptor) {
+bool revisable(const Json &draft, const Json &entry, const Json &descriptor,
+               QuestionApplicability &applicability) {
   const auto bindings = entry["bindings"];
   return draft.contains("guidance_revision") &&
          entry["origin"]["descriptor_sha256"].text() == digest(descriptor) &&
          bindings.is_array() && bindings.size() == 1 &&
          canonical(bindings.at(0)["path"]) == canonical(descriptor["path"]) &&
          (!descriptor.contains("condition") ||
-          branch_state(draft["native_goal"], descriptor["condition"]) == Branch::active);
+          applicability.branch(descriptor) == Branch::active);
 }
 
 std::string field_obligation(const std::string &question_id) {
@@ -316,8 +317,80 @@ Json cited_source(const Json &review, const Json &entry, const Json &descriptor)
 }
 } // namespace
 
-Json file_goal_options(const Json &registry, const Json &draft) {
+void QuestionApplicability::set_goal(const Json &goal, bool answer_update) {
+  ++generation_;
+  known_update_ = reuse_ && answer_update && goal_.is_object() && goal.is_object();
+  if (known_update_) {
+    // Track the registry-declared dependency at its top-level field. Comparing
+    // the subtree also catches changes in parent shape and derived writes.
+    std::map<std::string, bool> changed;
+    std::erase_if(entries_, [&](const auto &item) {
+      const auto &field = item.second.field;
+      auto [pos, fresh] = changed.try_emplace(field, false);
+      if (fresh)
+        pos->second = goal_.contains(field) != goal.contains(field) ||
+                      canonical(goal_[field]) != canonical(goal[field]);
+      return pos->second;
+    });
+  } else {
+    entries_.clear();
+    if (reuse_) ++counts_.full_fallbacks;
+  }
+  goal_ = goal;
+}
+
+int QuestionApplicability::evaluate(const Json &descriptor, Check check) {
+  std::string field;
+  if (reuse_ && goal_.is_object()) {
+    if (check == Check::profile) {
+      const auto selector = descriptor["profile"];
+      if (selector.size() == 1) field = selector.members().front().first;
+    } else {
+      const auto path = check == Check::target ? descriptor["path"] : descriptor["condition"]["when"]["path"];
+      if (path.is_array() && path.size()) field = path.at(0).text();
+    }
+  }
+  const auto key = std::pair{field.empty() ? std::string{} : descriptor["id"].text(), check};
+  if (known_update_ && !field.empty()) {
+    const auto cached = entries_.find(key);
+    if (cached != entries_.end()) {
+      ++counts_.reused;
+      if (cached->second.generation != generation_) ++counts_.inherited;
+      if (check == Check::branch) ++counts_.branches_reused;
+      return cached->second.result;
+    }
+  }
+  ++counts_.recomputed;
+  int result = 0;
+  switch (check) {
+  case Check::profile: result = matches_profile(goal_, descriptor); break;
+  case Check::target: result = unoccupied(goal_, descriptor); break;
+  case Check::branch:
+    ++counts_.branches_recomputed;
+    result = static_cast<int>(branch_state(goal_, descriptor["condition"]));
+    break;
+  }
+  if (!field.empty()) entries_.insert_or_assign(key, Entry{std::move(field), result, generation_});
+  return result;
+}
+
+bool QuestionApplicability::profile(const Json &descriptor) {
+  return evaluate(descriptor, Check::profile) != 0;
+}
+
+bool QuestionApplicability::target_available(const Json &descriptor) {
+  return evaluate(descriptor, Check::target) != 0;
+}
+
+Branch QuestionApplicability::branch(const Json &descriptor) {
+  return static_cast<Branch>(evaluate(descriptor, Check::branch));
+}
+
+Json file_goal_options(const Json &registry, const Json &draft, QuestionApplicability *bound) {
   const auto goal = draft["native_goal"];
+  QuestionApplicability full;
+  if (!bound) full.set_goal(goal);
+  auto &applicability = bound ? *bound : full;
   const auto pending = draft["decisions"].items();
   const bool asking = std::ranges::any_of(pending, [](const Json &entry) {
     return entry["status"].text() == "unresolved" && entry.contains("question");
@@ -327,7 +400,7 @@ Json file_goal_options(const Json &registry, const Json &draft) {
   for (const auto &[id, descriptor] : descriptors(registry)) {
     if (!file_descriptor(descriptor)) continue;
     known = true;
-    if (!asking && matches_profile(goal, descriptor) && unoccupied(goal, descriptor))
+    if (!asking && applicability.profile(descriptor) && applicability.target_available(descriptor))
       fields.push(descriptor);
   }
   out.set("can_select", Json::boolean(known && goal.is_object() && !goal.size() &&
@@ -481,10 +554,13 @@ Json confirm_file_source(const Json &draft, const std::string &source_id,
 }
 
 Json guide_draft(const Json &registry, const Json &draft, const ReadSubmission &read_answer,
-                 std::string_view revise) {
+                 std::string_view revise, QuestionApplicability *bound) {
   const auto questions = descriptors(registry);
   const auto review = review_draft(draft);
   const auto goal = draft["native_goal"];
+  QuestionApplicability full;
+  if (!bound) full.set_goal(goal);
+  auto &applicability = bound ? *bound : full;
   auto out = Json::object();
   out.set("schema", Json::string("unllm.goal-guidance/1"));
   out.set("review", review);
@@ -505,7 +581,7 @@ Json guide_draft(const Json &registry, const Json &draft, const ReadSubmission &
   for (const auto &entry : decisions.items()) {
     if (!entry.contains("condition")) continue;
     auto found = questions.find(entry["question"].text());
-    require(found != questions.end() && matches_profile(goal, found->second) &&
+    require(found != questions.end() && applicability.profile(found->second) &&
                 canonical(found->second["condition"]) == canonical(entry["condition"]),
             "Draft condition disagrees with its registered question");
   }
@@ -523,19 +599,19 @@ Json guide_draft(const Json &registry, const Json &draft, const ReadSubmission &
       id = std::string(revise);
     }
     auto known = questions.find(id);
-    if (known == questions.end() || !matches_profile(goal, known->second) ||
+    if (known == questions.end() || !applicability.profile(known->second) ||
         canonical(known->second["condition"]) != canonical(entry["condition"])) {
       out.set("reason", Json::string(id));
       return finish("question_inapplicable");
     }
     if (revise.empty()) {
       if (entry.contains("condition") &&
-          branch_state(goal, entry["condition"]) != Branch::active) continue;
-      if (!unoccupied(goal, known->second)) {
+          applicability.branch(known->second) != Branch::active) continue;
+      if (!applicability.target_available(known->second)) {
         out.set("reason", Json::string(id));
         return finish("question_inapplicable");
       }
-    } else if (!revisable(draft, entry, known->second)) {
+    } else if (!revisable(draft, entry, known->second, applicability)) {
       return finish("revision_inapplicable");
     }
     if (!descriptor.null()) return finish("multiple_questions");

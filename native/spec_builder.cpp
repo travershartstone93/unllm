@@ -152,8 +152,9 @@ QString requirements_text(const Json &draft) {
 }
 } // namespace
 
-SpecBuilder::SpecBuilder(const std::string &registry_bytes)
+SpecBuilder::SpecBuilder(const std::string &registry_bytes, bool incremental_guidance)
     : registry_(Json::parse(registry_bytes)),
+      applicability_(incremental_guidance),
       delivery_process_(new QProcess(this)),
       catalog_(new SpecCatalog(registry_, sha256(registry_bytes), this)) {
   setWindowTitle("Interactive Specification Builder");
@@ -356,7 +357,7 @@ void SpecBuilder::open_input(const QString &path, bool request_text) {
     const auto bytes = read_file(QFile::encodeName(path).toStdString(),
                                  request_text ? goal_request_byte_limit : draft_file_limit);
     const auto draft = request_text ? draft_from_request(bytes) : Json::parse(bytes);
-    show_draft(decide_draft(draft), guide_draft(registry_, draft));
+    show_draft(draft);
     file_->setText(QFileInfo(path).fileName());
     file_->setToolTip(path);
     message_->hide();
@@ -367,10 +368,17 @@ void SpecBuilder::open_input(const QString &path, bool request_text) {
   }
 }
 
-void SpecBuilder::show_draft(Json decision, Json guidance) {
-  const auto review = decision["review"], draft = review["draft"];
+void SpecBuilder::show_draft(const Json &draft, bool answer_update) {
+  auto decision = decide_draft(draft);
+  const auto review = decision["review"];
+  applicability_.set_goal(draft["native_goal"], answer_update);
+  try {
+    guidance_ = guide_draft(registry_, draft, {}, {}, &applicability_);
+  } catch (...) {
+    applicability_.set_goal(decision_["review"]["draft"]["native_goal"]);
+    throw;
+  }
   decision_ = std::move(decision);
-  guidance_ = std::move(guidance);
   source_review_ = file_source_review_options(review);
   revision_id_.clear();
   request_->setPlainText(text(draft["request"]));
@@ -390,7 +398,7 @@ void SpecBuilder::show_draft(Json decision, Json guidance) {
   for (const auto &entry : draft["decisions"].items()) {
     const auto id = entry["origin"]["question_id"].text();
     if (id.empty() || !seen.insert(id).second) continue;
-    const auto revision = guide_draft(registry_, draft, {}, id);
+    const auto revision = guide_draft(registry_, draft, {}, id, &applicability_);
     if (revision["status"].text() != "question") continue;
     const auto question = revision["question"];
     revisions_->addItem(QString("%1  ·  %2").arg(text(question["obligation_id"]),
@@ -404,7 +412,7 @@ void SpecBuilder::show_draft(Json decision, Json guidance) {
 }
 
 void SpecBuilder::show_file_options(const Json &draft) {
-  const auto choices = file_goal_options(registry_, draft);
+  const auto choices = file_goal_options(registry_, draft, &applicability_);
   file_task_->setVisible(choices["can_select"].flag());
   file_question_->clear();
   file_source_->clear();
@@ -427,7 +435,7 @@ void SpecBuilder::update_file_draft(bool select_profile) {
         : link_file_question(registry_, current,
                              file_question_->currentData().toString().toStdString(),
                              file_source_->currentData().toString().toStdString());
-    show_draft(decide_draft(draft), guide_draft(registry_, draft));
+    show_draft(draft);
     message_->hide();
   } catch (const std::exception &error) {
     message_->setText(QString::fromUtf8(error.what()));
@@ -502,7 +510,7 @@ void SpecBuilder::review_file_source() {
     }
     const auto draft = confirm_file_source(decision_["review"]["draft"],
         source->currentData().toString().toStdString(), paths);
-    show_draft(decide_draft(draft), guide_draft(registry_, draft));
+    show_draft(draft);
     message_->hide();
   } catch (const std::exception &error) {
     message_->setText(QString::fromUtf8(error.what()));
@@ -523,6 +531,7 @@ void SpecBuilder::show_question(const Json &guidance, const Json &current_value)
   cancel_->setVisible(!revision_id_.empty());
   revision_controls_->setVisible(revision_id_.empty() && revisions_->count() > 0);
   prompt_->setText(has_question ? text(descriptor["prompt"]) : guidance_message(guidance));
+  prompt_->setProperty("questionId", text(descriptor["id"]));
   help_->setVisible(has_question);
   help_->setText(text(descriptor["help"]));
   if (question.contains("source_obligation_id")) {
@@ -576,7 +585,7 @@ void SpecBuilder::begin_revision() {
     const auto id = revisions_->currentData().toString().toStdString();
     if (id.empty()) return;
     const auto draft = decision_["review"]["draft"];
-    const auto revision = guide_draft(registry_, draft, {}, id);
+    const auto revision = guide_draft(registry_, draft, {}, id, &applicability_);
     if (revision["status"].text() != "question") {
       message_->setText(guidance_message(revision));
       message_->show();
@@ -623,7 +632,7 @@ void SpecBuilder::submit_answer(bool skip) {
       return;
     }
     const auto result = guide_draft(registry_, decision_["review"]["draft"],
-                                    [&answer] { return answer; }, revision_id_);
+                                    [&answer] { return answer; }, revision_id_, &applicability_);
     if (result["status"].text() == "skipped") {
       message_->setText("Answer skipped. This field is still unresolved.");
       message_->show();
@@ -635,7 +644,7 @@ void SpecBuilder::submit_answer(bool skip) {
       return;
     }
     const auto draft = result["review"]["draft"];
-    show_draft(decide_draft(draft), guide_draft(registry_, draft));
+    show_draft(draft, true);
     message_->hide();
   } catch (const std::exception &error) {
     message_->setText(QString::fromUtf8(error.what()));

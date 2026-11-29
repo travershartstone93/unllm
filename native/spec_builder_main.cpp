@@ -27,9 +27,11 @@ int main(int argc, char **argv) try {
   const QCommandLineOption revision_profile("revision-profile", "Pinned file revision verification profile", "FILE");
   const QCommandLineOption revision_pin("revision-pin", "File revision profile SHA-256", "SHA256");
   const QCommandLineOption revision_workspace("revision-workspace", "Local directory for file revision builds", "DIRECTORY");
+  const QCommandLineOption incremental_guidance("incremental-guidance",
+                                               "Reuse applicable question checks after a Guided answer");
   parser.addOptions({catalog, pin, links, links_pin, request_text, review_project,
                      delivery_profile, delivery_pin, delivery_workspace,
-                     revision_profile, revision_pin, revision_workspace});
+                     revision_profile, revision_pin, revision_workspace, incremental_guidance});
   parser.addPositionalArgument("registry", "Typed question registry", "QUESTIONS.json");
   parser.addPositionalArgument("draft", "Typed draft to open at launch", "[DRAFT.json]");
   parser.process(app);
@@ -46,7 +48,8 @@ int main(int argc, char **argv) try {
 
   using namespace unllm::native;
   experiment::SpecBuilder builder(read_file(
-      QFile::encodeName(paths.front()).toStdString(), experiment::question_registry_file_limit));
+      QFile::encodeName(paths.front()).toStdString(), experiment::question_registry_file_limit),
+      parser.isSet(incremental_guidance));
   builder.set_catalog_source({parser.value(catalog), parser.value(pin),
                               parser.value(links), parser.value(links_pin)});
   builder.set_review_project(parser.value(review_project));

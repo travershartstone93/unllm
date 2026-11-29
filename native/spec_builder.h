@@ -1,5 +1,6 @@
 #pragma once
 
+#include "goal_guidance.h"
 #include "project_feedback.h"
 #include "unllm/symbolic/common.h"
 
@@ -19,17 +20,18 @@ struct CatalogSource;
 
 class SpecBuilder : public QWidget {
 public:
-  explicit SpecBuilder(const std::string &registry_bytes);
+  explicit SpecBuilder(const std::string &registry_bytes, bool incremental_guidance = false);
   void open_draft(const QString &path);
   void open_request_text(const QString &path);
   void set_catalog_source(const CatalogSource &source);
   void set_review_project(const QString &directory);
   void set_delivery_source(const QString &profile, const QString &pin, const QString &workspace);
   void set_revision_source(const RevisionBuildSource &source);
+  ApplicabilityCounts applicability_counts() const { return applicability_.counts(); }
 
 private:
   void open_input(const QString &path, bool request_text);
-  void show_draft(Json decision, Json guidance);
+  void show_draft(const Json &draft, bool answer_update = false);
   void show_file_options(const Json &draft);
   void update_file_draft(bool select_profile);
   void review_file_source();
@@ -46,6 +48,7 @@ private:
   bool can_export() const;
 
   Json registry_;
+  QuestionApplicability applicability_;
   Json decision_;
   Json guidance_;
   Json question_;
