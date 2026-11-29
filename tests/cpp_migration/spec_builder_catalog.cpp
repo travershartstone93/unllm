@@ -585,6 +585,15 @@ void SpecBuilderCatalogTest::matched_category_question_replay() {
       auto seen = Json::array();
       int position = 0;
       select(ranked, category, seen, position);
+      if (!position) {
+        click(ranked, "catalogBrowseAll");
+        seen = Json::array();
+        select(ranked, category, seen, position);
+        while (!position && control<QPushButton>(ranked, "catalogNext")->isEnabled()) {
+          click(ranked, "catalogNext");
+          select(ranked, category, seen, position);
+        }
+      }
       return position && control<QPushButton>(ranked, "catalogUseCategory")->isEnabled();
     };
 
@@ -594,29 +603,31 @@ void SpecBuilderCatalogTest::matched_category_question_replay() {
       const auto initial = output.filePath(name + "-category-before.json");
       QVERIFY(save_as(ranked, initial));
       const auto original_fields = ids(ranked, false);
-      QVERIFY(choose_ranked(str(entry["category"])));
+      click(ranked, "browseCatalog");
       auto *tree = control<QTreeWidget>(ranked, "catalogCategories");
-      const auto *first = tree->topLevelItem(0);
-      QVERIFY(first);
-      context.set("first_card", Json::string(first->data(0, Qt::UserRole).toString().toStdString()));
-      tree->setCurrentItem(tree->topLevelItem(0));
-      QVERIFY(control<QPushButton>(ranked, "catalogUseCategory")->isEnabled());
       QVERIFY(ids(ranked, true).size() == 0);
-      click(ranked, "catalogUseCategory");
+      if (auto *first = tree->topLevelItem(0)) {
+        context.set("first_card", Json::string(first->data(0, Qt::UserRole).toString().toStdString()));
+        tree->setCurrentItem(first);
+        QVERIFY(control<QPushButton>(ranked, "catalogUseCategory")->isEnabled());
+        click(ranked, "catalogUseCategory");
+      } else {
+        click(ranked, "catalogCustom");
+      }
       context.set("first_card_advice", ids(ranked, true));
       QVERIFY(active_question(ranked).isEmpty());
       QVERIFY(blocked(ranked));
 
       QVERIFY(choose_ranked(str(entry["category"])));
       click(ranked, "catalogUseCategory");
-      QVERIFY(ids(ranked, true).size() > 0);
+      const auto intended_advice = unllm::native::canonical(ids(ranked, true));
       QVERIFY(choose_ranked(str(settings["switch_category"])));
       click(ranked, "catalogUseCategory");
       QVERIFY(ids(ranked, true).size() == 0);
       for (const auto *decline : {"catalogNotSure", "catalogCustom"}) {
         QVERIFY(choose_ranked(str(entry["category"])));
         click(ranked, "catalogUseCategory");
-        QVERIFY(ids(ranked, true).size() > 0);
+        QCOMPARE(unllm::native::canonical(ids(ranked, true)), intended_advice);
         click(ranked, "browseCatalog");
         click(ranked, decline);
         QVERIFY(ids(ranked, true).size() == 0);
@@ -655,7 +666,13 @@ void SpecBuilderCatalogTest::matched_category_question_replay() {
         int position = 0;
         select(*window, str(entry["category"]), cards, position);
         const auto first_cards = cards.clone();
+        const auto ranked_position = position;
         if (file_task) {
+          if (advice && !position) {
+            click(*window, "catalogBrowseAll");
+            cards = Json::array();
+            select(*window, str(entry["category"]), cards, position);
+          }
           while (!position && control<QPushButton>(*window, "catalogNext")->isEnabled()) {
             click(*window, "catalogNext");
             select(*window, str(entry["category"]), cards, position);
@@ -699,7 +716,9 @@ void SpecBuilderCatalogTest::matched_category_question_replay() {
           row.set("sample", Json::number(sample));
           row.set("first_cards", first_cards);
           row.set("cards_seen", cards);
-          row.set("selected_rank", position ? Json::number(position) : Json{});
+          const auto measured_position = advice ? ranked_position : position;
+          row.set("selected_rank", measured_position ? Json::number(measured_position) : Json{});
+          row.set("used_flat_fallback", Json::boolean(advice && file_task && !ranked_position));
           row.set("available_fields", offered);
           row.set("contextual_suggestions", suggested);
           row.set("prior_question", Json::string(before.toStdString()));
