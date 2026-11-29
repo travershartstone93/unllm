@@ -3,6 +3,8 @@
 #include "unllm/symbolic/common.h"
 
 #include <QDialog>
+#include <QStringList>
+#include <functional>
 
 class QLabel;
 class QLineEdit;
@@ -12,11 +14,13 @@ class QTreeWidget;
 namespace unllm::native::experiment {
 struct CatalogSource {
   QString package, pin, links, links_pin;
+  QString category_questions = {}, category_questions_pin = {};
 };
 
 class SpecCatalog : public QDialog {
 public:
-  SpecCatalog(Json registry, std::string registry_sha256, QWidget *parent);
+  SpecCatalog(Json registry, std::string registry_sha256,
+              std::function<void(const QStringList &)> select_questions, QWidget *parent);
   void set_source(const CatalogSource &source);
   void open_for(const Json &guidance);
 
@@ -26,11 +30,13 @@ private:
 
   Json registry_, guidance_;
   std::string registry_sha256_;
+  std::function<void(const QStringList &)> select_questions_;
+  QString category_questions_, category_questions_pin_;
   int offset_ = 0;
 
   QLineEdit *package_, *pin_, *links_, *links_pin_, *query_;
   QLabel *summary_, *diagnostic_;
   QTreeWidget *categories_;
-  QPushButton *previous_, *next_;
+  QPushButton *previous_, *next_, *use_category_;
 };
 } // namespace unllm::native::experiment

@@ -1,6 +1,7 @@
 #include "goal_discovery.h"
 #include "package_record.h"
 #include "pinned_database.h"
+#include "semantic_task.h"
 #include "source_words.h"
 
 #include <algorithm>
@@ -70,6 +71,7 @@ struct Record {
   Json technical_path, parameters, qualification;
   std::string binding, logical_id;
   Texts categories;
+  std::string view, binding_pin, contract_pin;
 };
 
 Record decode_record(const Json &record, bool row) {
@@ -83,7 +85,7 @@ Record decode_record(const Json &record, bool row) {
           row ? required_text(record, "capability_id") : required_text(interface, "type"),
           std::move(level), required_text(record, "description"), digest(record),
           facet(record, "application"), record["facets"]["technical_hierarchy"],
-          interface["parameters"], record["qualification"], {}, {}, {}};
+          interface["parameters"], record["qualification"], {}, {}, {}, {}, {}, {}};
 }
 
 struct Category {
@@ -170,6 +172,9 @@ void load_projected_categories(const std::filesystem::path &package,
             "Category row differs from the qualified contract");
     record.binding = binding;
     record.logical_id = logical;
+    record.view = view;
+    record.binding_pin = column(stmt.get(), 5);
+    record.contract_pin = contract_pin;
   }
   require(rc == SQLITE_DONE && by_logical.empty(), "Incomplete row category projection");
 
@@ -315,6 +320,99 @@ Links reviewed_links(const std::filesystem::path &package, const std::string &ge
 }
 
 using Feature = std::pair<std::string, std::string>;
+
+bool local_name(const std::string &name) {
+  return !name.empty() && name != "." && name != ".." &&
+         name.find_first_of("/\\") == std::string::npos && name.find('\0') == std::string::npos;
+}
+
+struct CategoryQuestions {
+  std::string scope;
+  std::map<std::string, Texts> questions;
+};
+
+CategoryQuestions reviewed_category_questions(const std::filesystem::path &package,
+    const std::string &generation, const Catalog &catalog, const CategoryQuestionRequest &input) {
+  const auto doc = v5::pinned_json(input.path, input.pin);
+  fields_only(doc, {"schema", "generation_sha256", "question_registry_sha256", "links", "review"});
+  require(doc["schema"].text() == "unllm.category-question-links/1" &&
+              doc["generation_sha256"].text() == generation &&
+              doc["question_registry_sha256"].text() == input.registry_sha256,
+          "Category questions belong to a different generation or question registry");
+  require(!catalog.categories.empty(), "Category questions require the qualified category projection");
+  const auto entries = doc["links"], review_pin = doc["review"];
+  require(entries.is_array() && entries.size() <= 256, "Invalid category question inventory");
+  fields_only(review_pin, {"file", "sha256"});
+  const auto file = required_text(review_pin, "file");
+  require(local_name(file), "Invalid category question review filename");
+  const auto review = v5::pinned_json(input.path.parent_path() / file, required_text(review_pin, "sha256"));
+  fields_only(review, {"schema", "generation_sha256", "question_registry_sha256", "scope", "findings"});
+  const auto scope = required_text(review, "scope");
+  const auto findings = review["findings"];
+  require(review["schema"].text() == "unllm.category-question-review/1" &&
+              review["generation_sha256"].text() == generation &&
+              review["question_registry_sha256"].text() == input.registry_sha256 &&
+              (scope == "catalog-review" || scope == "consumer-fixture") &&
+              findings.is_array() && findings.size() == entries.size(),
+          "Category question review does not cover this generation and registry");
+  Texts reviewed;
+  for (const auto &finding : findings.items()) {
+    fields_only(finding, {"link_sha256", "rationale"});
+    required_text(finding, "rationale");
+    require(reviewed.insert(required_text(finding, "link_sha256")).second,
+            "Repeated category question review finding");
+  }
+
+  std::map<std::string, Json> questions;
+  for (const auto &question : input.registry["questions"].items())
+    require(questions.emplace(required_text(question, "id"), question).second,
+            "Repeated question descriptor");
+  v5::PinnedEvidence evidence(package, catalog.files);
+  CategoryQuestions result{scope, {}};
+  for (const auto &link : entries.items()) {
+    fields_only(link, {"category_id", "question_id", "descriptor_sha256", "member", "evidence"});
+    const auto category = required_text(link, "category_id"), question = required_text(link, "question_id");
+    const auto member = link["member"];
+    fields_only(member, {"view", "provider_id", "binding_id", "logical_id", "binding_sha256", "contract_sha256"});
+    const auto row = std::ranges::find_if(catalog.records, [&](const auto &record) {
+      return record.view == member["view"].text() && record.logical_id == member["logical_id"].text() &&
+             record.provider == member["provider_id"].text() && record.binding == member["binding_id"].text();
+    });
+    require(category.starts_with("application/") && row != catalog.records.end() &&
+                row->kind == "row" && !row->binding.empty() && row->categories.contains(category) &&
+                required_text(member, "binding_sha256") == row->binding_pin &&
+                required_text(member, "contract_sha256") == row->contract_pin,
+            "Category question differs from the exact qualified application member");
+    const auto q = questions.find(question);
+    require(q != questions.end() && q->second["profile"]["version"].text() == v5::semantic_task_schema &&
+                required_text(link, "descriptor_sha256") == digest(q->second),
+            "Category question differs from the exact Guided file descriptor");
+    require(reviewed.erase(digest(link)) == 1, "Category question has no matching review finding");
+
+    const auto refs = link["evidence"];
+    fields_only(refs, {"independent", "integration"});
+    for (const auto *role : {"independent", "integration"}) {
+      const auto ref = required_text(refs, role);
+      require(ref == required_text(row->qualification, role),
+              "Category question evidence differs from the member qualification");
+      if (row->view == "compatibility") {
+        evidence.check_reference(ref);
+      } else {
+        const auto hash = ref.find('#');
+        const auto name = ref.substr(0, hash);
+        require(local_name(name), "Invalid detached qualification filename");
+        const auto path = "evidence/retained-bindings/" + row->logical_id + "/" + name;
+        const auto bytes = read_file(package / path, 64 * 1024 * 1024);
+        require(sha256(bytes) == required_text(catalog.files, path) &&
+                    (hash == std::string::npos || Json::parse(bytes).contains(ref.substr(hash + 1))),
+                "Detached qualification evidence differs");
+      }
+    }
+    result.questions[category].insert(question);
+  }
+  return result;
+}
+
 struct Card {
   Texts labels, aliases;
   std::map<Feature, std::vector<const Record *>> members;
@@ -389,7 +487,8 @@ Json summarize(const Match &match, const Links *links) {
 } // namespace
 
 Json discover(const std::filesystem::path &package, const std::string &pin,
-              const Json &selection, const FeatureLinkRequest *link_request) {
+              const Json &selection, const FeatureLinkRequest *link_request,
+              const CategoryQuestionRequest *category_request) {
   fields_only(selection, {"query", "category_id", "offset", "limit"});
   const auto query_text = selection["query"].text();
   require(!selection.contains("query") ||
@@ -415,6 +514,15 @@ Json discover(const std::filesystem::path &package, const std::string &pin,
     } catch (const std::runtime_error &error) {
       link_status = "quarantined";
       link_error = error.what();
+    }
+  }
+  CategoryQuestions category_questions;
+  std::string category_error;
+  if (category_request) {
+    try {
+      category_questions = reviewed_category_questions(package, pin, catalog, *category_request);
+    } catch (const std::exception &error) {
+      category_error = error.what();
     }
   }
   std::map<std::string, Card> cards;
@@ -478,8 +586,18 @@ Json discover(const std::filesystem::path &package, const std::string &pin,
     return a->rank != b->rank ? a->rank > b->rank : a->id < b->id;
   });
   auto page = Json::array();
-  for (auto i = std::size_t(offset); i < order.size() && page.size() < std::size_t(limit); ++i)
-    page.push(summarize(*order[i], link_request ? &links : nullptr));
+  for (auto i = std::size_t(offset); i < order.size() && page.size() < std::size_t(limit); ++i) {
+    const auto &match = *order[i];
+    auto card = summarize(match, link_request ? &links : nullptr);
+    if (!category_questions.scope.empty() && match.id.starts_with("application/")) {
+      auto ids = Json::array();
+      if (const auto found = category_questions.questions.find(match.id);
+          found != category_questions.questions.end())
+        for (const auto &id : found->second) ids.push(Json::string(id));
+      card.set("reviewed_questions", ids);
+    }
+    page.push(card);
+  }
   auto report = Json::object();
   report.set("schema", Json::string("unllm.provisional-category-view/1"));
   report.set("generation_sha256", Json::string(pin));
@@ -498,6 +616,10 @@ Json discover(const std::filesystem::path &package, const std::string &pin,
   if (link_request) {
     report.set("feature_links_sha256", Json::string(link_request->pin));
     if (!link_error.empty()) report.set("feature_links_diagnostic", Json::string(link_error));
+  }
+  if (category_request) {
+    report.set("category_question_scope", Json::string(category_questions.scope));
+    if (!category_error.empty()) report.set("category_question_diagnostic", Json::string(category_error));
   }
   return report;
 }

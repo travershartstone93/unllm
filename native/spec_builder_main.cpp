@@ -19,6 +19,8 @@ int main(int argc, char **argv) try {
   const QCommandLineOption pin("catalog-pin", "Manifest SHA-256 to verify", "SHA256");
   const QCommandLineOption links("feature-links", "Reviewed feature links file", "FILE");
   const QCommandLineOption links_pin("feature-links-pin", "Feature links SHA-256 to verify", "SHA256");
+  const QCommandLineOption category_questions("category-question-links", "Reviewed category questions", "FILE");
+  const QCommandLineOption category_questions_pin("category-question-links-pin", "Category questions SHA-256", "SHA256");
   const QCommandLineOption request_text("request-text", "Open request text for guided review", "FILE");
   const QCommandLineOption review_project("review-project", "Review a delivered project version", "DIRECTORY");
   const QCommandLineOption delivery_profile("delivery-profile", "Pinned verified file delivery profile", "FILE");
@@ -29,7 +31,7 @@ int main(int argc, char **argv) try {
   const QCommandLineOption revision_workspace("revision-workspace", "Local directory for file revision builds", "DIRECTORY");
   const QCommandLineOption incremental_guidance("incremental-guidance",
                                                "Reuse applicable question checks after a Guided answer");
-  parser.addOptions({catalog, pin, links, links_pin, request_text, review_project,
+  parser.addOptions({catalog, pin, links, links_pin, category_questions, category_questions_pin, request_text, review_project,
                      delivery_profile, delivery_pin, delivery_workspace,
                      revision_profile, revision_pin, revision_workspace, incremental_guidance});
   parser.addPositionalArgument("registry", "Typed question registry", "QUESTIONS.json");
@@ -40,6 +42,7 @@ int main(int argc, char **argv) try {
       (paths.size() == 2 && parser.isSet(request_text))) parser.showHelp(2);
   if (parser.isSet(catalog) != parser.isSet(pin) ||
       parser.isSet(links) != parser.isSet(links_pin) ||
+      parser.isSet(category_questions) != parser.isSet(category_questions_pin) ||
       parser.isSet(delivery_profile) != parser.isSet(delivery_pin) ||
       parser.isSet(delivery_profile) != parser.isSet(delivery_workspace) ||
       parser.isSet(revision_profile) != parser.isSet(revision_pin) ||
@@ -51,7 +54,8 @@ int main(int argc, char **argv) try {
       QFile::encodeName(paths.front()).toStdString(), experiment::question_registry_file_limit),
       parser.isSet(incremental_guidance));
   builder.set_catalog_source({parser.value(catalog), parser.value(pin),
-                              parser.value(links), parser.value(links_pin)});
+                              parser.value(links), parser.value(links_pin),
+                              parser.value(category_questions), parser.value(category_questions_pin)});
   builder.set_review_project(parser.value(review_project));
   builder.set_delivery_source(parser.value(delivery_profile), parser.value(delivery_pin),
                               parser.value(delivery_workspace));

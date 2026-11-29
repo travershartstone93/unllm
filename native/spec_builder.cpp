@@ -156,7 +156,8 @@ SpecBuilder::SpecBuilder(const std::string &registry_bytes, bool incremental_gui
     : registry_(Json::parse(registry_bytes)),
       applicability_(incremental_guidance),
       delivery_process_(new QProcess(this)),
-      catalog_(new SpecCatalog(registry_, sha256(registry_bytes), this)) {
+      catalog_(new SpecCatalog(registry_, sha256(registry_bytes),
+          [this](const QStringList &ids) { suggest_file_questions(ids); }, this)) {
   setWindowTitle("Interactive Specification Builder");
   resize(760, 690);
   auto *layout = new QVBoxLayout(this);
@@ -357,6 +358,7 @@ void SpecBuilder::open_input(const QString &path, bool request_text) {
     const auto bytes = read_file(QFile::encodeName(path).toStdString(),
                                  request_text ? goal_request_byte_limit : draft_file_limit);
     const auto draft = request_text ? draft_from_request(bytes) : Json::parse(bytes);
+    suggested_questions_.clear();
     show_draft(draft);
     file_->setText(QFileInfo(path).fileName());
     file_->setToolTip(path);
@@ -417,14 +419,29 @@ void SpecBuilder::show_file_options(const Json &draft) {
   file_question_->clear();
   file_source_->clear();
   if (!choices["fields"].size()) return;
-  for (const auto &field : choices["fields"].items())
-    file_question_->addItem(text(field["prompt"]), text(field["id"]));
+  const auto fields = choices["fields"].items();
+  for (const auto &field : fields)
+    if (suggested_questions_.contains(text(field["id"])))
+      file_question_->addItem("Suggested · " + text(field["prompt"]), text(field["id"]));
+  for (const auto &field : fields)
+    if (!suggested_questions_.contains(text(field["id"])))
+      file_question_->addItem(text(field["prompt"]), text(field["id"]));
   for (const auto &source : draft["goal"]["requirements"].items()) {
     const auto id = text(source["id"]);
     file_source_->addItem(id + "  " + text(source["quote"]), id);
   }
   file_question_->setCurrentIndex(-1);
   file_source_->setCurrentIndex(-1);
+}
+
+void SpecBuilder::suggest_file_questions(const QStringList &ids) {
+  if (ids == suggested_questions_) return;
+  suggested_questions_ = ids;
+  const auto field = file_question_->currentData(), source = file_source_->currentData();
+  show_file_options(decision_["review"]["draft"]);
+  file_question_->setCurrentIndex(file_question_->findData(field));
+  file_source_->setCurrentIndex(file_source_->findData(source));
+  update_actions();
 }
 
 void SpecBuilder::update_file_draft(bool select_profile) {

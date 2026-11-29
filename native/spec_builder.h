@@ -5,6 +5,7 @@
 #include "unllm/symbolic/common.h"
 
 #include <QWidget>
+#include <QStringList>
 
 class QComboBox;
 class QLabel;
@@ -33,6 +34,7 @@ private:
   void open_input(const QString &path, bool request_text);
   void show_draft(const Json &draft, bool answer_update = false);
   void show_file_options(const Json &draft);
+  void suggest_file_questions(const QStringList &ids);
   void update_file_draft(bool select_profile);
   void review_file_source();
   void show_question(const Json &guidance, const Json &current_value = {});
@@ -54,6 +56,7 @@ private:
   Json question_;
   Json source_review_;
   std::string revision_id_;
+  QStringList suggested_questions_;
   QString review_project_;
   RevisionBuildSource revision_build_;
   QString delivery_profile_, delivery_pin_, delivery_workspace_, delivery_job_;

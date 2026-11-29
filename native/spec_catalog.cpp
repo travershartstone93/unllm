@@ -69,9 +69,10 @@ void add_members(QTreeWidgetItem *category, const Json &card) {
 }
 } // namespace
 
-SpecCatalog::SpecCatalog(Json registry, std::string registry_sha256, QWidget *parent)
+SpecCatalog::SpecCatalog(Json registry, std::string registry_sha256,
+                         std::function<void(const QStringList &)> select_questions, QWidget *parent)
     : QDialog(parent), registry_(std::move(registry)),
-      registry_sha256_(std::move(registry_sha256)) {
+      registry_sha256_(std::move(registry_sha256)), select_questions_(std::move(select_questions)) {
   setObjectName("catalogBrowser");
   setWindowTitle("Browse catalog");
   resize(890, 660);
@@ -131,6 +132,10 @@ SpecCatalog::SpecCatalog(Json registry, std::string registry_sha256, QWidget *pa
   pages->addWidget(previous_);
   pages->addWidget(next_);
   pages->addStretch();
+  use_category_ = action("catalogUseCategory", "Use this category");
+  use_category_->hide();
+  use_category_->setEnabled(false);
+  pages->addWidget(use_category_);
   auto *custom = action("catalogCustom", "&Custom");
   auto *not_sure = action("catalogNotSure", "&Not sure");
   auto *close = action("catalogClose", "Close");
@@ -163,17 +168,36 @@ SpecCatalog::SpecCatalog(Json registry, std::string registry_sha256, QWidget *pa
     connect(field, &QLineEdit::textChanged, this, [this, disable_pages] {
       disable_pages();
       categories_->clear();
+      select_questions_({});
       diagnostic_->hide();
       summary_->setText("Load the selected generation to browse its capabilities.");
     });
   connect(previous_, &QPushButton::clicked, this, [this] { load_page(offset_ - page_size); });
   connect(next_, &QPushButton::clicked, this, [this] { load_page(offset_ + page_size); });
-  connect(custom, &QPushButton::clicked, this, &QDialog::accept);
-  connect(not_sure, &QPushButton::clicked, this, &QDialog::accept);
+  connect(categories_, &QTreeWidget::currentItemChanged, this, [this](const QTreeWidgetItem *item) {
+    use_category_->setEnabled(item && item->data(0, Qt::UserRole + 1).isValid());
+  });
+  connect(use_category_, &QPushButton::clicked, this, [this] {
+    const auto *item = categories_->currentItem();
+    if (!item || !item->data(0, Qt::UserRole + 1).isValid()) return;
+    select_questions_(item->data(0, Qt::UserRole + 1).toStringList());
+    accept();
+  });
+  const auto decline = [this] {
+    select_questions_({});
+    accept();
+  };
+  connect(custom, &QPushButton::clicked, this, decline);
+  connect(not_sure, &QPushButton::clicked, this, decline);
   connect(close, &QPushButton::clicked, this, &QDialog::reject);
 }
 
 void SpecCatalog::set_source(const CatalogSource &source) {
+  select_questions_({});
+  category_questions_ = source.category_questions;
+  category_questions_pin_ = source.category_questions_pin;
+  categories_->clear();
+  use_category_->setVisible(!category_questions_.isEmpty());
   package_->setText(source.package);
   pin_->setText(source.pin);
   links_->setText(source.links);
@@ -188,6 +212,7 @@ void SpecCatalog::open_for(const Json &guidance) {
 
 void SpecCatalog::load_page(int offset) {
   categories_->clear();
+  use_category_->setEnabled(false);
   previous_->setEnabled(false);
   next_->setEnabled(false);
   diagnostic_->hide();
@@ -204,12 +229,18 @@ void SpecCatalog::load_page(int offset) {
     const FeatureLinkRequest links{QFile::encodeName(links_->text()).toStdString(),
         links_pin_->text().trimmed().toStdString(), registry_sha256_, registry_, guidance_};
     const bool has_links = !links.path.empty() || !links.pin.empty();
+    const CategoryQuestionRequest category_questions{
+        QFile::encodeName(category_questions_).toStdString(),
+        category_questions_pin_.trimmed().toStdString(), registry_sha256_, registry_};
+    const bool has_category_questions = !category_questions.path.empty() || !category_questions.pin.empty();
     const auto report = discover(QFile::encodeName(package_->text()).toStdString(),
                                  pin_->text().trimmed().toStdString(),
-                                 selection, has_links ? &links : nullptr);
+                                 selection, has_links ? &links : nullptr,
+                                 has_category_questions ? &category_questions : nullptr);
     offset_ = offset;
     show_report(report);
   } catch (const std::exception &error) {
+    select_questions_({});
     summary_->setText(QString("Catalog unavailable. %1").arg(QString::fromUtf8(error.what())));
   }
 }
@@ -220,6 +251,12 @@ void SpecCatalog::show_report(const Json &report) {
     const auto counts = QString("%1 row capabilities · %2 class types")
         .arg(card["row_capabilities"].integer()).arg(card["class_types"].integer());
     auto *category = new QTreeWidgetItem(categories_, {text(card["label"]), {}, counts, {}});
+    category->setData(0, Qt::UserRole, text(card["id"]));
+    if (card.contains("reviewed_questions")) {
+      QStringList questions;
+      for (const auto &id : card["reviewed_questions"].items()) questions.append(text(id));
+      category->setData(0, Qt::UserRole + 1, questions);
+    }
     add_members(category, card);
     if (card["members_truncated"].flag())
       new QTreeWidgetItem(category, {QString("Showing %1 of %2 matching capabilities")
@@ -240,6 +277,14 @@ void SpecCatalog::show_report(const Json &report) {
     diagnostic_->setText(QString("Feature links unassessed. %1")
         .arg(text(report["feature_links_diagnostic"])));
     diagnostic_->show();
+  }
+  const auto category_status = text(report["category_question_diagnostic"]);
+  if (!category_status.isEmpty()) {
+    select_questions_({});
+    diagnostic_->setText(QString("Category questions unavailable. %1").arg(category_status));
+    diagnostic_->show();
+  } else if (report["category_question_scope"].text() == "consumer-fixture") {
+    summary_->setText(summary_->text() + "\nCategory questions use test data.");
   }
 }
 } // namespace unllm::native::experiment

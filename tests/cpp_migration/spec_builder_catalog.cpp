@@ -2,14 +2,18 @@
 #include "spec_catalog.h"
 
 #include <QApplication>
+#include <QComboBox>
 #include <QDir>
+#include <QDialogButtonBox>
 #include <QFile>
+#include <QFileDialog>
 #include <QLabel>
 #include <QLineEdit>
 #include <QPlainTextEdit>
 #include <QPushButton>
 #include <QTemporaryDir>
 #include <QTest>
+#include <QTimer>
 #include <QTreeWidget>
 
 using unllm::native::read_file;
@@ -51,6 +55,31 @@ void edit(SpecBuilder &window, const char *name, const QString &value) {
 QList<QTreeWidgetItem *> entries(QTreeWidget *tree, const QString &name) {
   return tree->findItems(name, Qt::MatchExactly | Qt::MatchRecursive);
 }
+
+bool save_as(SpecBuilder &window, const QString &path) {
+  bool selected = false;
+  QTimer timeout;
+  timeout.setSingleShot(true);
+  QObject::connect(&timeout, &QTimer::timeout, &window, [] {
+    if (auto *dialog = qobject_cast<QDialog *>(QApplication::activeModalWidget())) dialog->reject();
+  });
+  QTimer::singleShot(0, &window, [&] {
+    auto *dialog = qobject_cast<QFileDialog *>(QApplication::activeModalWidget());
+    if (!dialog) return;
+    auto *buttons = dialog->findChild<QDialogButtonBox *>();
+    if (!buttons || !buttons->button(QDialogButtonBox::Save)) return;
+    dialog->selectFile(path);
+    selected = true;
+    QTest::mouseClick(buttons->button(QDialogButtonBox::Save), Qt::LeftButton);
+  });
+  timeout.start(2500);
+  click(window, "saveDraft");
+  return selected && timeout.isActive() && QFile::exists(path);
+}
+
+std::string read(const QString &path) {
+  return read_file(QFile::encodeName(path).toStdString());
+}
 } // namespace
 
 class SpecBuilderCatalogTest : public QObject {
@@ -60,6 +89,8 @@ private slots:
   void browse_and_continue_data();
   void browse_and_continue();
   void reviewed_link_follows_visible_revision();
+  void confirmed_category_questions_data();
+  void confirmed_category_questions();
 };
 
 void SpecBuilderCatalogTest::browse_and_continue_data() {
@@ -219,6 +250,143 @@ void SpecBuilderCatalogTest::reviewed_link_follows_visible_revision() {
   QCOMPARE(tooltip(), field);
   QVERIFY(readout(window, "requirements").contains("parameters.prefix = \"abcd\""));
   QVERIFY(!control<QPushButton>(window, "approveDraft")->isEnabled());
+}
+
+void SpecBuilderCatalogTest::confirmed_category_questions_data() {
+  using unllm::native::Json;
+  QTest::addColumn<QString>("fixture");
+  const auto trial = qEnvironmentVariable("UNLLM_V5_H5B_CATEGORY_TRIAL");
+  if (trial.isEmpty()) QSKIP("No pinned category-question trial supplied");
+  const auto cases = Json::parse(read(QDir(trial).filePath("cases.json")));
+  for (const auto &entry : cases.items()) {
+    const auto id = entry["case"].text();
+    QTest::newRow(id.c_str()) << QString::fromStdString(id);
+  }
+}
+
+void SpecBuilderCatalogTest::confirmed_category_questions() {
+  using unllm::native::Json;
+  QFETCH(QString, fixture);
+  const QDir trial(qEnvironmentVariable("UNLLM_V5_H5B_CATEGORY_TRIAL"));
+  const QDir files(trial.filePath(fixture));
+  const QDir corpus(qEnvironmentVariable("UNLLM_V5_H5B_CORPUS"));
+  const auto config = Json::parse(read(files.filePath("case.json")));
+  const auto str = [](const Json &value) { return QString::fromStdString(value.text()); };
+  const auto inputs = corpus.filePath(str(config["inputs"]));
+  const auto package = corpus.filePath(str(config["package"]));
+  const auto pin = str(config["package_pin"]);
+  const auto registry = read(QDir(inputs).filePath("questions.json"));
+  QCOMPARE(sha256(registry), config["registry_pin"].text());
+  QTemporaryDir scratch;
+  QVERIFY(scratch.isValid());
+  const QDir output(scratch.path());
+  SpecBuilder window(registry);
+  const auto link_source = [&](const QString &name, const QString &link_pin) {
+    window.set_catalog_source({package, pin, {}, {}, files.filePath(name), link_pin});
+  };
+  const auto reference_pin = str(config["links_pin"]);
+  link_source("links.json", reference_pin);
+  window.open_request_text(QDir(inputs).filePath("request.txt"));
+  window.show();
+  click(window, "selectFileTask");
+  const auto *dialog = control<QDialog>(window, "catalogBrowser");
+  auto *fields = control<QComboBox>(window, "fileFieldChoice");
+  auto *cite = control<QComboBox>(window, "fileSourceChoice");
+  const auto question = str(config["question_id"]);
+  const auto find_card = [&](const QString &id) -> bool {
+    click(window, "browseCatalog");
+    auto term = id.section('/', 1);
+    edit(window, "catalogQuery", term.replace('_', ' '));
+    click(window, "catalogSearch");
+    auto *tree = control<QTreeWidget>(window, "catalogCategories");
+    for (int i = 0; i < tree->topLevelItemCount(); ++i) {
+      auto *item = tree->topLevelItem(i);
+      if (item->data(0, Qt::UserRole).toString() != id) continue;
+      tree->setCurrentItem(item);
+      return true;
+    }
+    return false;
+  };
+  auto *use = control<QPushButton>(window, "catalogUseCategory");
+  const auto category = str(config["category_id"]);
+  const auto field_count = fields->count();
+  const auto request = readout(window, "request");
+  const auto requirements = readout(window, "requirements");
+  const auto blockers = readout(window, "approvalBlockers");
+  const auto before = output.filePath("before.json");
+  QVERIFY(save_as(window, before));
+  const auto draft_bytes = read(before);
+  const auto is_suggested = [&] {
+    return fields->itemData(0).toString() == question &&
+           fields->itemText(0).startsWith("Suggested");
+  };
+  const auto draft_unchanged = [&] {
+    return readout(window, "request") == request &&
+           readout(window, "requirements") == requirements &&
+           readout(window, "approvalBlockers") == blockers &&
+           label(window, "approvalStatus") == "Approval blocked" &&
+           !control<QPushButton>(window, "approveDraft")->isEnabled() &&
+           !control<QPushButton>(window, "exportGoal")->isEnabled();
+  };
+  QVERIFY(!is_suggested());
+  QVERIFY(find_card(category));
+  QVERIFY(label(window, "catalogSummary").contains("Category questions use test data."));
+  QVERIFY(use->isEnabled());
+  QVERIFY(!is_suggested());
+  click(window, "catalogUseCategory");
+  QVERIFY(!dialog->isVisible());
+  QVERIFY(is_suggested());
+  QCOMPARE(fields->currentIndex(), -1);
+  QCOMPARE(fields->count(), field_count);
+  QVERIFY(!control<QPushButton>(window, "askFileQuestion")->isEnabled());
+  QVERIFY(draft_unchanged());
+  QVERIFY(find_card("application/reporting"));
+  QVERIFY(use->isEnabled());
+  click(window, "catalogUseCategory");
+  QVERIFY(!is_suggested());
+  QVERIFY(draft_unchanged());
+  for (const auto *name : {"catalogCustom", "catalogNotSure"}) {
+    QVERIFY(find_card(category));
+    QVERIFY(use->isEnabled());
+    click(window, "catalogUseCategory");
+    QVERIFY(is_suggested());
+    QVERIFY(find_card(category));
+    click(window, name);
+    QVERIFY(!is_suggested());
+    QCOMPARE(fields->count(), field_count);
+    QVERIFY(draft_unchanged());
+  }
+  for (const auto &variant : config["negative_controls"].items()) {
+    link_source(str(variant["file"]), str(variant["pin"]));
+    QVERIFY(find_card(category));
+    QVERIFY(!use->isEnabled());
+    QVERIFY2(label(window, "catalogDiagnostic").contains(str(variant["diagnostic"])),
+             qPrintable(label(window, "catalogDiagnostic")));
+    QVERIFY(!is_suggested());
+    click(window, "catalogClose");
+    QVERIFY(draft_unchanged());
+  }
+  const auto after = output.filePath("after.json");
+  QVERIFY(save_as(window, after));
+  QCOMPARE(read(after), draft_bytes);
+
+  link_source("links.json", reference_pin);
+  QVERIFY(find_card(category));
+  QVERIFY(use->isEnabled());
+  click(window, "catalogUseCategory");
+  QVERIFY(is_suggested());
+  fields->setCurrentIndex(0);
+  for (int i = 0; i < cite->count(); ++i) {
+    const auto value = str(config["source"]);
+    if (cite->itemData(i).toString() == value || cite->itemText(i).endsWith(value))
+      cite->setCurrentIndex(i);
+  }
+  QVERIFY(control<QPushButton>(window, "askFileQuestion")->isEnabled());
+  click(window, "askFileQuestion");
+  QCOMPARE(control<QLabel>(window, "questionPrompt")->property("questionId").toString(), question);
+  QCOMPARE(label(window, "approvalStatus"), QString("Approval blocked"));
+  QVERIFY(!control<QPushButton>(window, "exportGoal")->isEnabled());
+  qInfo().noquote() << fixture << question << "opened by explicit citation; approval remains blocked";
 }
 
 int main(int argc, char **argv) {
