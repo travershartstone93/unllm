@@ -544,6 +544,99 @@ Json file_source_review_options(const Json &review) {
   return out;
 }
 
+Json file_format_source_links(const Json &review) {
+  auto links = Json::object();
+  const auto draft = review["draft"];
+  if (draft["native_goal"]["version"].text() != v5::semantic_task_schema) return links;
+
+  // An imported direct citation can be reassigned without changing question
+  // origins, conditional answers or derived obligations.
+  std::map<std::string, Json> direct;
+  for (const auto &entry : draft["decisions"].items())
+    if (entry["status"].text() == "mapped" && !entry.contains("origin") &&
+        !entry.contains("condition"))
+      direct.emplace(entry["id"].text(), Json{});
+  auto choices = Json::array();
+  for (const auto &source : draft["goal"]["requirements"].items()) {
+    const auto id = source["id"].text();
+    const auto found = direct.find(id);
+    if (found == direct.end() || !review["citations"]["locations"].contains(id)) continue;
+    found->second = source;
+    choices.push(source);
+  }
+
+  for (const auto *field : {"input_type", "output_type"}) {
+    Json binding;
+    std::string origin;
+    std::size_t count = 0;
+    for (const auto &entry : draft["decisions"].items())
+      for (const auto &fact : entry["bindings"].items()) {
+        const auto path = fact["path"];
+        if (path.size() != 1 || path.at(0).text() != field) continue;
+        binding = fact;
+        origin = entry["id"].text();
+        ++count;
+      }
+    const auto source = direct.find(origin);
+    if (count != 1 || source == direct.end() || source->second.null() ||
+        !binding["value"].is_string()) continue;
+    auto row = Json::object();
+    row.set("binding", binding);
+    row.set("source", source->second);
+    row.set("choices", choices);
+    links.set(field, row);
+  }
+  return links;
+}
+
+Json revise_file_format_sources(const Json &draft, const Json &selections) {
+  const auto links = file_format_source_links(review_draft(draft));
+  require(selections.is_object() && selections.size() && selections.size() <= 2,
+          "Select a cited source for a file format");
+  std::map<std::string, std::string> destinations;
+  for (const auto &[field, value] : selections.members()) {
+    const auto link = links[field];
+    const auto id = value.text();
+    Json source;
+    for (const auto &choice : link["choices"].items())
+      if (choice["id"].text() == id) source = choice;
+    require(!source.null(), "Choose a cited source for the exact format field");
+    if (id == link["source"]["id"].text()) continue;
+    require(!file_format_source_conflicts(source["quote"].text(), link["binding"]["path"]),
+            "The citation explicitly describes the opposite file direction");
+    destinations.emplace(field, id);
+  }
+  if (destinations.empty()) return draft;
+
+  auto revised = draft.clone(), entries = Json::array();
+  for (auto entry : revised["decisions"].items()) {
+    const auto id = entry["id"].text();
+    auto bindings = Json::array();
+    bool changed = false;
+    for (const auto &binding : entry["bindings"].items()) {
+      const auto path = binding["path"];
+      if (path.size() == 1 && destinations.contains(path.at(0).text())) changed = true;
+      else bindings.push(binding);
+    }
+    for (const auto &[field, destination] : destinations)
+      if (id == destination) {
+        bindings.push(links[field]["binding"]);
+        changed = true;
+      }
+    if (changed && bindings.size()) entry.set("bindings", bindings);
+    else if (changed) {
+      entry = Json::object();
+      entry.set("id", Json::string(id));
+      entry.set("status", Json::string("unresolved"));
+      entry.set("reason", Json::string("Review this clause after moving its format link"));
+    }
+    entries.push(entry);
+  }
+  revised.set("decisions", entries);
+  (void)review_draft(revised);
+  return revised;
+}
+
 namespace {
 void record_file_admission(Json draft, const Json &decisions, const std::string &goal_id) {
   auto admission = Json::object(), obligations = Json::array();

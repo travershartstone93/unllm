@@ -317,6 +317,8 @@ SpecBuilder::SpecBuilder(const std::string &registry_bytes, bool incremental_gui
   review_layout->addWidget(blockers_);
   auto *approval_row = new QHBoxLayout;
   status_ = plain_label("approvalStatus", "Open a draft to review it.");
+  review_format_sources_ = button("reviewFormatSources", "Review format sources…");
+  review_format_sources_->hide();
   import_review_action_ = button("importReviewAction", "Cancel review");
   import_review_action_->hide();
   approve_ = button("approveDraft", "&Approve draft");
@@ -325,6 +327,7 @@ SpecBuilder::SpecBuilder(const std::string &registry_bytes, bool incremental_gui
   build_->hide();
   approval_row->addWidget(status_, 1);
   approval_row->addWidget(import_review_action_);
+  approval_row->addWidget(review_format_sources_);
   approval_row->addWidget(approve_);
   approval_row->addWidget(export_);
   approval_row->addWidget(build_);
@@ -359,6 +362,7 @@ SpecBuilder::SpecBuilder(const std::string &registry_bytes, bool incremental_gui
   connect(reopen_sources_, &QPushButton::clicked, this, &SpecBuilder::reopen_file_review);
   connect(review_formats_, &QPushButton::clicked, this, &SpecBuilder::review_format_proposals);
   connect(review_source_, &QPushButton::clicked, this, &SpecBuilder::review_file_source);
+  connect(review_format_sources_, &QPushButton::clicked, this, &SpecBuilder::review_format_sources);
   connect(editor_mode_, &QComboBox::currentIndexChanged, this, &SpecBuilder::update_actions);
   connect(edit_typed_goal_, &QPushButton::clicked, this, &SpecBuilder::edit_typed_goal);
   connect(link_imported_field_, &QPushButton::clicked, this, &SpecBuilder::link_imported_field);
@@ -567,6 +571,7 @@ void SpecBuilder::show_draft(const Json &draft, bool answer_update) {
   }
   decision_ = std::move(decision);
   source_review_ = file_source_review_options(review);
+  format_source_links_ = file_format_source_links(review);
   imported_field_options_ = imported_file_field_options(registry_, review);
   if (propose_formats_) format_proposals_ = file_format_proposals(registry_, draft);
   revision_id_.clear();
@@ -803,6 +808,80 @@ void SpecBuilder::review_file_source() {
   }
 }
 
+void SpecBuilder::review_format_sources() {
+  const auto review_pin = decision_["review_sha256"].text();
+  QDialog dialog(this);
+  dialog.setObjectName("formatSourceReviewDialog");
+  dialog.setWindowTitle("Review format sources");
+  dialog.resize(640, 320);
+  auto *layout = new QVBoxLayout(&dialog);
+  std::map<std::string, QComboBox *> selectors;
+  for (const auto *field : {"input_type", "output_type"}) {
+    const auto link = format_source_links_[field];
+    if (link.null()) continue;
+    const auto name = QString::fromLatin1(field);
+    const auto role = name == "input_type" ? "Input format" : "Output format";
+    auto *group = new QGroupBox(QString("%1 · %2").arg(role, text(link["binding"]["value"])));
+    auto *row = new QVBoxLayout(group);
+    auto *source = new QComboBox;
+    source->setObjectName(name + "Source");
+    source->setAccessibleName(QString(role) + " source");
+    const auto choices = link["choices"];
+    for (const auto &choice : choices.items())
+      source->addItem(text(choice["id"]), text(choice["id"]));
+    source->setCurrentIndex(source->findData(text(link["source"]["id"])));
+    auto *quote = plain_label("formatSourceQuote", text(link["source"]["quote"]));
+    quote->setObjectName(name + "Quote");
+    connect(source, &QComboBox::currentIndexChanged, &dialog, [quote, choices](int index) {
+      quote->setText(index >= 0 ? text(choices.at(index)["quote"]) : QString{});
+    });
+    row->addWidget(source);
+    row->addWidget(quote);
+    layout->addWidget(group);
+    selectors.emplace(field, source);
+  }
+  auto *error = plain_label("formatSourceReviewError");
+  error->hide();
+  layout->addWidget(error);
+  auto *buttons = new QDialogButtonBox(QDialogButtonBox::Apply | QDialogButtonBox::Cancel);
+  auto *apply = buttons->button(QDialogButtonBox::Apply);
+  apply->setObjectName("applyFormatSources");
+  apply->setText("Apply source changes");
+  apply->setEnabled(false);
+  layout->addWidget(buttons);
+  const auto initial_links = format_source_links_;
+  const auto selection = [&] {
+    auto changes = Json::object();
+    for (const auto &[field, source] : selectors) {
+      const auto chosen = source->currentData().toString();
+      if (chosen != text(initial_links[field]["source"]["id"]))
+        changes.set(field, Json::string(chosen.toStdString()));
+    }
+    return changes;
+  };
+  for (const auto &[field, source] : selectors)
+    connect(source, &QComboBox::currentIndexChanged, &dialog, [&] {
+      apply->setEnabled(selection().size());
+      error->hide();
+    });
+  connect(buttons, &QDialogButtonBox::rejected, &dialog, &QDialog::reject);
+  connect(apply, &QPushButton::clicked, &dialog, [&] {
+    try {
+      if (review_pin != decision_["review_sha256"].text())
+        throw Unsupported("The active draft changed. Reopen format source review.");
+      DraftFormatRoleScope roles(draft_format_roles_);
+      const auto revised = revise_file_format_sources(decision_["review"]["draft"], selection());
+      show_draft(revised);
+      message_->hide();
+      dialog.accept();
+    } catch (const std::exception &failure) {
+      error->setText(QString::fromUtf8(failure.what()));
+      error->show();
+    }
+  });
+  dialog.exec();
+}
+
 void SpecBuilder::show_question(const Json &guidance, const Json &current_value) {
   question_ = guidance;
   const auto question = guidance["question"], descriptor = question["descriptor"];
@@ -881,6 +960,8 @@ void SpecBuilder::update_actions() {
   quick_attempt_->setVisible(quick_phase_ == QuickPhase::ready);
   continue_guided_->setVisible(quick_phase_ == QuickPhase::offer);
   decline_guided_->setVisible(quick_phase_ == QuickPhase::offer);
+  review_format_sources_->setVisible(editing_draft && format_source_links_.size());
+  review_format_sources_->setEnabled(revision_id_.empty());
   approve_->setEnabled(editing_draft && decision_["status"].text() == "review_ready" && revision_id_.empty());
   save_->setEnabled(import_ready && have_draft);
   export_->setEnabled(can_export());

@@ -46,6 +46,8 @@ Json select_file_goal(const Json &registry, const Json &draft);
 Json link_file_question(const Json &registry, const Json &draft,
                         const std::string &question_id, const std::string &source_id);
 Json file_source_review_options(const Json &review);
+Json file_format_source_links(const Json &review);
+Json revise_file_format_sources(const Json &draft, const Json &selections);
 Json reopen_file_sources(const Json &draft);
 Json confirm_file_source(const Json &draft, const std::string &source_id,
                          const Json &field_paths);

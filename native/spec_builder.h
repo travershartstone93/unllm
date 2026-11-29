@@ -49,6 +49,7 @@ private:
   void reopen_file_review();
   void review_format_proposals();
   void review_file_source();
+  void review_format_sources();
   void edit_typed_goal();
   void link_imported_field();
   void show_question(const Json &guidance, const Json &current_value = {});
@@ -73,6 +74,7 @@ private:
   Json guidance_;
   Json question_;
   Json source_review_;
+  Json format_source_links_;
   Json imported_field_options_;
   Json format_proposals_;
   bool propose_formats_ = false;
@@ -137,6 +139,7 @@ private:
   QPlainTextEdit *requirements_;
   QPlainTextEdit *blockers_;
   QLabel *status_;
+  QPushButton *review_format_sources_;
   QPushButton *import_review_action_;
   QLabel *message_;
   QPushButton *approve_;
