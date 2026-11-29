@@ -1,0 +1,40 @@
+{
+  "decision": "clause_scoped_prototype_corrected_both_lf_first_choices",
+  "parent_ranker_revision": "52f43fe0ceba3308ca785cbacb20944ca47127d0",
+  "shared_driver_revision": "f980499fffe350398dbb8b8e610d5ddc57ef06df",
+  "clause_ranker_revision": "4ba19f421519cf88dbe4a8d34d8a981b27c2b86e",
+  "catalog_sha256": "e36d8bf5ce6d2b68c75422bd1555db77f463e5be6264c4d69d07c16116223621",
+  "reviewed_link_bundle_sha256": "6c63f183e9886e6c840348bcb25096b0159bf742eb66387c979ba3f79ec3167b",
+  "paired_format_control_freeze_sha256": "82a51ad43806f432e2af3fa308ea723cec307fb69fbb7bd891b43181b2021d0e",
+  "artifact_manifest_relative_to_corpus": "experiments/v5-h5b-s4-clause-ranking-pNthzKFE/SHA256SUMS",
+  "artifact_manifest_sha256": "fd5961d6be508ffab0aacca0ea276d70d6dd8ce30f522f84f76a903b87f197b3",
+  "replay_relative_to_corpus": "experiments/v5-h5b-s4-clause-ranking-pNthzKFE/REPLAY.md",
+  "replay_sha256": "c31e5ae3e6baff6518dad5b54dc6149c46eee6e754d0f348c4a04f419dae3768",
+  "scorecard_sha256": "3c5e44a918ab49f396b08435671777bbdf739ef383ed3d91666620868891b81d",
+  "repeat_scorecard_sha256": "8ee30875e5f764c7228d8d4d83475302fcef661535cad9b3708dc44d98c3d31e",
+  "matched_nontiming_verdicts_sha256": "ff7bda3ac12c5a1b02c22b5bc8f6270f8626c1f8d605039d6fae48c58fea2a0b",
+  "evidence_spans_sha256": "41b58b52c41d4bec59e329c1cc0297bd61a0a2b1a2bb765ce378d243319f81f7",
+  "cases": [
+    {"id":"lf","first_parent":"application/integer_records","first_clause":"application/text_processing","advice_parent":[],"advice_clause":["file.output.unit"],"ranked_ready_p95_parent_ms":[97.06,97.83],"ranked_ready_p95_clause_ms":[99.39,98.57]},
+    {"id":"json","first_parent":"application/integer_records","first_clause":"application/integer_records","advice_parent":["file.input.domain"],"advice_clause":["file.input.domain"],"ranked_ready_p95_parent_ms":[95.78,94.34],"ranked_ready_p95_clause_ms":[96.15,96.94]},
+    {"id":"custom","first_parent":null,"first_clause":null,"advice_parent":[],"advice_clause":[],"ranked_ready_p95_parent_ms":[59.13,58.67],"ranked_ready_p95_clause_ms":[56.87,58.04]},
+    {"id":"control-lf-in","first_parent":"application/integer_records","first_clause":"application/text_processing","irrelevant_parent_advice":["file.input.domain"],"advice_clause":[],"ranked_ready_p95_parent_ms":[94.55,92.10],"ranked_ready_p95_clause_ms":[92.57,92.12]},
+    {"id":"control-json-in","first_parent":"application/integer_records","first_clause":"application/integer_records","advice_parent":["file.input.domain"],"advice_clause":["file.input.domain"],"ranked_ready_p95_parent_ms":[94.10,94.59],"ranked_ready_p95_clause_ms":[92.46,94.66]}
+  ],
+  "measurement": "Twenty warm offscreen widget samples per case and arm for each ranker and replay. Replays reverse ranker order. Question-ready p95 times use the intended category and scripted field and clause choices.",
+  "controls": {
+    "parent_reproduced_previous_first_views": true,
+    "candidate_first_choices_correct": "4/4 file requests versus 2/4 parent",
+    "candidate_irrelevant_first_card_advice": "0 versus 1 parent",
+    "every_material_question_remained_accessible": true,
+    "saved_drafts_identical_after_explicit_answers": true,
+    "custom_requirements_retained": 6,
+    "switch_and_decline_cleared_advice": true,
+    "approval_blocked": true,
+    "protected_suites_passed_for_each_ranker_and_replay": 6
+  },
+  "remaining_limitation": "Integer records remains the second suggestion on both LF requests. For the LF-input control the exact supporting span is the JSON output sentence. First-card and intended-card advice were scored.",
+  "next_track": "Test input/output role matching on independently authored requests, including mixed roles within a sentence, and score all offered cards before testing more catalog sizes.",
+  "production_changed": false,
+  "personal_acceptance": "open"
+}
