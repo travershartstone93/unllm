@@ -811,6 +811,14 @@
       "sha256": "97548ce4c8c808c414cc6576b2f0613501ee2d9c39d058ed726b1bce820ad7db"
     },
     {
+      "id": "h5b-s5-registry-scale",
+      "kind": "development",
+      "path": "docs/evidence/v5-h5b/s5-registry-scale.json",
+      "store": "repo",
+      "check": "Matched warm LF edits and registry stage timings at three supported descriptor counts",
+      "sha256": "d150de8c93dfb82a432c1661df60cbd71038b2d0668a5541027b2894ec61d3f8"
+    },
+    {
       "id": "planning",
       "kind": "development",
       "path": "docs/evidence/v5-h2/fixed-sequences.json",
@@ -1620,9 +1628,10 @@
             "h5b-input-claim-consumer",
             "h5b-lf-delivery",
             "h5b-s5-guided-draft-parity",
-            "h5b-s5-incremental-applicability"
+            "h5b-s5-incremental-applicability",
+            "h5b-s5-registry-scale"
           ],
-          "assessment": "Isolated Expert and Guided delivered the public integer-array count task. The single-session Guided widget passed all 13 cases twice and blocked export on unresolved and reopened source clauses. The browser matched both additive stages. Guided and Expert LF exports later delivered ten of ten cases each in an opt-in CLI trial that verifies the exact reader and both claims. Two reader-evidence controls stopped before build and the default entry still refused trial status. Native LF intake reached its enumeration limit in the earlier frozen comparison. S5 edits and reopened drafts matched fresh exports after reconfirmation. The isolated incremental question check matched full recomputation on LF, JSON and a conditional edit, reusing 1,428 of 1,740 applicability checks. The matched timings leave a speedup unestablished.",
+          "assessment": "Isolated Expert and Guided delivered the public integer-array count task. The single-session Guided widget passed all 13 cases twice and blocked export on unresolved and reopened source clauses. The browser matched both additive stages. Guided and Expert LF exports later delivered ten of ten cases each in an opt-in CLI trial that verifies the exact reader and both claims. Two reader-evidence controls stopped before build and the default entry still refused trial status. Native LF intake reached its enumeration limit in the earlier frozen comparison. S5 edits and reopened drafts matched fresh exports after reconfirmation. The isolated incremental question check matched full recomputation on LF, JSON and a conditional edit, reusing 1,428 of 1,740 applicability checks. At 15, 24 and 32 registry rows, the fixed LF case kept parity and both modes stayed below the provisional 200 ms update target. A 33-row control reached the existing registry limit.",
           "next": "Broaden the matched S3–S5 comparison and measure authoring burden, accessibility and clean/incremental parity."
         },
         {
