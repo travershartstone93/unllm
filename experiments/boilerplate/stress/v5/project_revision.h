@@ -11,7 +11,7 @@ inline constexpr char stream_revision_edit_schema[] = "unllm.stream-revision-edi
 inline bool can_revise_stream_sum(const Json &specification) {
   return specification["schema"].integer() == 1 && specification["input"].text() == "numbers" &&
       specification["output"].text() == "sum" && specification["steps"].is_array() &&
-      specification["steps"].size() == 0 && !specification.contains("output_decimal_places");
+      specification["steps"].size() == 0;
 }
 
 inline Json apply_stream_edit(const Json &specification, const Json &edit, const std::string &request) {
@@ -23,13 +23,17 @@ inline Json apply_stream_edit(const Json &specification, const Json &edit, const
             edit["revision_request_sha256"].text() == request,
         "Expected an explicitly confirmed edit for this revision request");
   auto changed = specification.clone();
+  const auto current_places = specification["output_decimal_places"];
   if (edit["output"].text() == "sum_count" && !edit.contains("output_decimal_places")) {
+    check(!specification.contains("output_decimal_places"),
+          "Sum and count would change the current sum format");
     changed.set("output", Json::string("sum_count"));
   } else {
     const auto places = edit["output_decimal_places"];
     check(edit["output"].text() == "sum" && places.is_integer() && places.integer() >= 1 &&
               places.integer() <= unllm::native::Program::max_sum_decimal_places,
           "Unsupported stream output change");
+    check(places.integer() != current_places.integer(), "Choose a different decimal precision");
     changed.set("output_decimal_places", places);
   }
   return changed;

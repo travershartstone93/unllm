@@ -200,7 +200,7 @@ struct RevisionSelection {
   int decimal_places = 0;
 };
 
-RevisionSelection confirm_revision(QWidget *parent, const Json &request, bool stream) {
+RevisionSelection confirm_revision(QWidget *parent, const Json &request, bool stream, int current_places) {
   QDialog dialog(parent);
   dialog.setWindowTitle("Confirm a change for this version");
   auto *layout = new QVBoxLayout(&dialog);
@@ -215,6 +215,7 @@ RevisionSelection confirm_revision(QWidget *parent, const Json &request, bool st
                                       : "Keep the previous result if writing fails");
   choice->setObjectName(stream ? "selectSumCountOutput" : "selectPreserveResult");
   layout->addWidget(choice);
+  if (current_places != 0) choice->hide();
   QComboBox *precision = nullptr;
   QLabel *preview = nullptr;
   if (stream) {
@@ -223,9 +224,12 @@ RevisionSelection confirm_revision(QWidget *parent, const Json &request, bool st
     precision->setAccessibleName("Decimal places for the sum");
     precision->addItem("Keep this option unselected", 0);
     for (int n = 1; n <= Program::max_sum_decimal_places; ++n)
-      precision->addItem(QString::number(n), n);
+      if (n != current_places) precision->addItem(QString::number(n), n);
     auto *format = new QFormLayout;
     format->addRow("Decimal places for the sum only", precision);
+    if (current_places != 0)
+      format->addRow(label(QString("Current decimal places: %1").arg(current_places),
+                           "currentSumDecimalPlaces"));
     layout->addLayout(format);
     preview = label("Select an output change to preview it.", "revisionOutputPreview");
     layout->addWidget(preview);
@@ -617,9 +621,15 @@ void ProjectFeedback::start_revision() try {
         "Saved feedback belongs to a different version");
   const auto parent = store.open(revision_);
   const bool stream = parent["artifact_profile"].text() == v5::quick_stream_profile;
+  int current_places = 0;
+  if (stream) {
+    const auto specification = Json::parse(read_file(store.directory(revision_) / "requirements.json"));
+    check(v5::can_revise_stream_sum(specification), "This stream has no supported output change");
+    current_places = Program::from(specification).output_decimal_places.value_or(0);
+  }
   const auto follow_up = store.follow_up_digest(request_pin);
   check(stream || follow_up.empty(), "Revision request is unresolved for follow-up");
-  const auto [choice, decimal_places] = confirm_revision(this, request, stream);
+  const auto [choice, decimal_places] = confirm_revision(this, request, stream, current_places);
   if (choice == RevisionChoice::cancel) {
     status_->setText(status_->text() + "\nRevision cancelled. Your feedback is saved.");
     return;
