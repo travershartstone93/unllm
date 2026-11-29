@@ -603,9 +603,10 @@ add_executable(v5-modal-scope EXCLUDE_FROM_ALL "${V5_DIR}/modal_scope.cpp"
   "${V5_DIR}/modal_scope_graph.cpp")
 target_link_libraries(v5-modal-scope PRIVATE unllm_native_core)
 add_executable(v5-intent-clarification EXCLUDE_FROM_ALL
-  "${V5_DIR}/intent_clarification.cpp" "${V5_DIR}/modal_scope_graph.cpp")
+  "${V5_DIR}/intent_clarification.cpp" "${V5_DIR}/modal_scope_graph.cpp"
+  "${V5_DIR}/file_intent_clarification.cpp")
 target_include_directories(v5-intent-clarification PRIVATE "${UNLLM_ROOT}/src/symbolic")
-target_link_libraries(v5-intent-clarification PRIVATE unllm_native_core)
+target_link_libraries(v5-intent-clarification PRIVATE unllm_native_core v5-goal-draft-support)
 add_library(v5-goal-draft-support STATIC
   "${V5_DIR}/goal_draft_review.cpp" "${V5_DIR}/goal_guidance.cpp" "${V5_DIR}/goal_discovery.cpp")
 target_include_directories(v5-goal-draft-support PUBLIC "${V5_DIR}" PRIVATE "${UNLLM_ROOT}/src/symbolic"
