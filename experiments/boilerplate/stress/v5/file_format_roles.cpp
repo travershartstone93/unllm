@@ -5,7 +5,7 @@
 
 #include <algorithm>
 #include <cstdlib>
-#include <map>
+#include <list>
 #include <optional>
 #include <set>
 #include <string_view>
@@ -197,16 +197,21 @@ Json file_format_role_evidence(const std::string &quote, const std::filesystem::
 bool ace_file_format_source_conflicts(const std::string &quote, const std::string &field) {
   const auto *resources = std::getenv("UNLLM_ACE_FORMAT_ROLE_RESOURCES");
   if (!resources || !*resources) return false;
-  // The opt-in diagnostic uses a bounded in-process cache for repeated review.
+  // Cache capacity controls retention. A miss always reviews the quote.
+  constexpr std::size_t capacity = 8;
   using Key = std::pair<std::string, std::string>;
-  static thread_local std::map<Key, Json> cache;
-  const Key key{resources, quote};
-  auto found = cache.find(key);
+  using Entry = std::pair<Key, Json>;
+  static thread_local std::list<Entry> cache;
+  Key key{resources, quote};
+  const auto found = std::ranges::find(cache, key, &Entry::first);
   if (found == cache.end()) {
-    if (cache.size() >= 8) return false;
-    found = cache.emplace(key, file_format_role_evidence(quote, resources)).first;
+    auto reviewed = file_format_role_evidence(quote, resources);
+    if (cache.size() == capacity) cache.pop_back();
+    cache.emplace_front(std::move(key), std::move(reviewed));
+  } else {
+    cache.splice(cache.begin(), cache, found);
   }
-  const auto role = found->second["role"].text();
+  const auto role = cache.front().second["role"].text();
   return (field == "input_type" && role == "output") ||
          (field == "output_type" && role == "input");
 }
