@@ -939,6 +939,14 @@
       "sha256": "2c227bb1d474dd339c1ae5e78eeafcf1ceee6b1edee72c2c99a6f30892269727"
     },
     {
+      "id": "h5b-quick-guided-handoff",
+      "kind": "development",
+      "path": "docs/evidence/v5-h5b/quick-guided-handoff.json",
+      "store": "repo",
+      "check": "Repeated same-session Quick continuation, verified build, undecided separator and decline controls",
+      "sha256": "c5ecf9d44880ad55ea00129a0c50aabc6a58243058f1a2e317e98026ece7d4cf"
+    },
+    {
       "id": "planning",
       "kind": "development",
       "path": "docs/evidence/v5-h2/fixed-sequences.json",
@@ -1764,10 +1772,11 @@
             "h5b-reviewer-effort",
             "h5b-frozen-reviewer-effort",
             "h5b-cited-format-proposals",
-            "h5b-fresh-format-precision"
+            "h5b-fresh-format-precision",
+            "h5b-quick-guided-handoff"
           ],
           "assessment": "Isolated Expert and Guided delivered the public integer-array count task. The single-session Guided widget passed all 13 cases twice and blocked export on unresolved and reopened source clauses. The browser matched both additive stages. Guided and Expert LF exports later delivered ten of ten cases each in an opt-in CLI trial that verifies the exact reader and both claims. Two reader-evidence controls stopped before build and the default entry still refused trial status. Native LF intake reached its enumeration limit in the earlier frozen comparison. S5 edits and reopened drafts matched fresh exports after reconfirmation. The isolated incremental question check matched full recomputation on LF, JSON and a conditional edit, reusing 1,428 of 1,740 applicability checks. At 15, 24 and 32 registry rows, the fixed LF case kept parity and both modes stayed below the provisional 200 ms update target. A 33-row control reached the existing registry limit. S4 explicit searches found both expected categories. The pinned catalog provides their qualified memberships, and the legacy reviewed link reader rejected the category field and both file-question probes. The matched S3 runner confirmed LF 10/10 and JSON 13/13 in both Guided and Expert. Quick and targeted confirmation stopped before catalog-dependent construction on both tasks. The JSON Expert draft was approved without the explicit strict input-domain field, although the selected reader passed the behavior checks.",
-          "next": "Freeze another independent set before testing a clause relation for format proposal coverage. On the first 12 fresh requests all five offers were correct, and thirteen of eighteen explicit formats were missed. Preserve abstention, literal evidence and open approval while testing higher recall."
+          "next": "The isolated same-session Quick offer preserves the request and cited clauses. Explicit Guided review delivered the JSON request with 9/9 intent fields and 13/13 behavior checks twice. Decline and the skipped separator left approval and build gated. Freeze a broader public handoff case and a supported Quick completion control before expanding the flow."
         },
         {
           "id": "H5b.user-feedback",

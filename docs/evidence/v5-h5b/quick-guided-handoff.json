@@ -1,0 +1,171 @@
+{
+  "schema": "unllm.h5b-quick-guided-handoff-evidence/1",
+  "scope": "Local opt-in Qt creation flow for two previously frozen public development requests.",
+  "product_parent": "7b8a391a3bd7347455a281a9a692d06bccf8790b",
+  "product_revision": "30e9681695fd47a52e61ffbff1df9effd5e4fcad",
+  "proposer_unchanged": true,
+  "frozen_tasks_sha256": "613984133cdda28f82532a670fcbaeada52a9ec54f7ba495ade9c3e27d8a0be4",
+  "artifact_manifest_relative_to_corpus": "experiments/v5-h5b-quick-guided-handoff-1MdWeWhp/SHA256SUMS",
+  "artifact_manifest_sha256": "7470833b665e2bfd0d6304949ce58bc4aeb1089fb190f0f910aaff7ff384cd0b",
+  "replay_relative_to_corpus": "experiments/v5-h5b-quick-guided-handoff-1MdWeWhp/REPLAY.md",
+  "replay_sha256": "aca7f79ea6f922f115adcf7c2a0ce3f93ea6288516ffefeb8c7d54b943b562d0",
+  "scorecard_sha256": "46bb31713428bdea87b7ad041511172376e5c19048f9002be4d8d971db32d77b",
+  "identical_scorecards": 2,
+  "quick_observations": {
+    "native_invocations": 6,
+    "status": "resource_limit",
+    "diagnostic": "ACE could not complete program enumeration: timeout, ran out of time while unpacking",
+    "typed_facts_returned": 0,
+    "output_programs": 0,
+    "pinned_catalog_reads": 0,
+    "semantic_builder_launches": 0
+  },
+  "carryover": {
+    "request_bytes_and_final_lf_preserved": true,
+    "source_clauses_preserved": true,
+    "format_proposals_require_explicit_application": true,
+    "source_confirmations_and_approval_explicit": true
+  },
+  "budget": {
+    "cli_wall_ms": 30000,
+    "output_file_bytes": 1048576,
+    "network": false,
+    "runtime_models": false,
+    "compiler": "pinned GCC 15"
+  },
+  "trials": [
+    {
+      "request_openings": 1,
+      "request_reentries": 0,
+      "accepted_format_proposals": 2,
+      "manual_answers": 7,
+      "clause_confirmations": 5,
+      "deferred_clauses": 0,
+      "skips": 0,
+      "approvals": 1,
+      "build_attempts": 1,
+      "intent": {
+        "expected": 9,
+        "matched": 9
+      },
+      "behavior": {
+        "executed": 13,
+        "passed": 13
+      },
+      "bindings": [
+        "read_json_integer_array_input",
+        "integer_sequence_count",
+        "write_numbers"
+      ],
+      "goal_sha256": "23cd7402bc7f08ac8b854e443f3a46fbaa9ca7b989ca21f805e1702fb7b8e623",
+      "program_sha256": "339cfba6a2e309506d5d84316e87a90c0299ee596f1a9533985eace7361652e6",
+      "voluntary_retest_offered": true,
+      "open_question": "",
+      "unresolved_requirements": [],
+      "recorded_ui_steps": 28,
+      "arm": "deliver",
+      "task": "json",
+      "quick": {
+        "attempts": 1,
+        "catalog_read": false,
+        "outcome": "incomplete",
+        "programs": 0
+      },
+      "trial_catalog_sha256": "e36d8bf5ce6d2b68c75422bd1555db77f463e5be6264c4d69d07c16116223621",
+      "input_sha256": "808fa49cfba31f7fff0a5198331c81ceab9ee5e503ca8c9189d2e822dddc5953"
+    },
+    {
+      "request_openings": 1,
+      "request_reentries": 0,
+      "accepted_format_proposals": 2,
+      "manual_answers": 7,
+      "clause_confirmations": 2,
+      "deferred_clauses": 1,
+      "skips": 1,
+      "approvals": 0,
+      "build_attempts": 0,
+      "intent": {
+        "expected": 9,
+        "matched": 9
+      },
+      "behavior": {
+        "executed": 0,
+        "passed": 0
+      },
+      "bindings": [],
+      "goal_sha256": null,
+      "program_sha256": null,
+      "voluntary_retest_offered": false,
+      "open_question": "file.input.separator_policy",
+      "unresolved_requirements": [
+        "S3"
+      ],
+      "recorded_ui_steps": 25,
+      "arm": "pause",
+      "task": "lf-unsettled",
+      "quick": {
+        "attempts": 1,
+        "catalog_read": false,
+        "outcome": "incomplete",
+        "programs": 0
+      },
+      "trial_catalog_sha256": "0a7449074b90d2ed13c1a85966a636ddfa6be5eec448beaaa033615088c22e1f",
+      "input_sha256": "995e874d3269ca2f5b78a23c737e0d063083e343bee6af2ff15eae56160af970"
+    },
+    {
+      "request_openings": 1,
+      "request_reentries": 0,
+      "accepted_format_proposals": 0,
+      "manual_answers": 0,
+      "clause_confirmations": 0,
+      "deferred_clauses": 0,
+      "skips": 0,
+      "approvals": 0,
+      "build_attempts": 0,
+      "intent": {
+        "expected": 0,
+        "matched": 0
+      },
+      "behavior": {
+        "executed": 0,
+        "passed": 0
+      },
+      "bindings": [],
+      "goal_sha256": null,
+      "program_sha256": null,
+      "voluntary_retest_offered": false,
+      "open_question": null,
+      "unresolved_requirements": [
+        "S1",
+        "S2",
+        "S3",
+        "S4",
+        "S5"
+      ],
+      "recorded_ui_steps": 2,
+      "arm": "decline",
+      "task": "json",
+      "quick": {
+        "attempts": 1,
+        "catalog_read": false,
+        "outcome": "incomplete",
+        "programs": 0
+      },
+      "trial_catalog_sha256": "e36d8bf5ce6d2b68c75422bd1555db77f463e5be6264c4d69d07c16116223621",
+      "input_sha256": "808fa49cfba31f7fff0a5198331c81ceab9ee5e503ca8c9189d2e822dddc5953"
+    }
+  ],
+  "authoring": {
+    "new_per_task_requests": 0,
+    "new_per_task_answer_policies": 0,
+    "shared": "Qt action driver, delivery profiles reusing frozen fixture bytes, and scorer receipt adapter.",
+    "action_counts": "Scripted decision steps group compound widget operations and exclude diagnostic snapshots and dismissal of the voluntary retest. Human time was unmeasured."
+  },
+  "protected_suites": {
+    "executed": 6,
+    "passed": 6
+  },
+  "personal_acceptance": "open",
+  "next_track": "Freeze an additional public case for the same-session handoff and a supported Quick completion control. Compare when Guided is offered and measure any native facts that can be carried forward.",
+  "production_changed": false
+}
