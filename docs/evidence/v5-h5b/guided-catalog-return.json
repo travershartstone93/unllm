@@ -1,0 +1,98 @@
+{
+  "activated": false,
+  "approved_goal_sha256": "9aacccc0ffd820438fa5b9ff52ae5a47d37fe9f8e614cbe8e80bc5e7ba640376",
+  "artifact_manifest": {
+    "path": "experiments/v5-h5b-catalog-return-OdJbsOQH/SHA256SUMS",
+    "sha256": "e4471b169aeda2ed4f5b73fc68be1eb602c6b3ce64f5c1e7195831c43cca8719"
+  },
+  "controls": [
+    {
+      "control": "wrong_catalog",
+      "diagnostic": "Unexpected catalog or gap schema",
+      "exit": 1,
+      "recorded_open": false
+    },
+    {
+      "control": "altered_inventory",
+      "diagnostic": "Raw direct binding or adapter inventory differs",
+      "exit": 1,
+      "recorded_open": false
+    }
+  ],
+  "external_pins_sha256": "0119cd01d6692c93efc51e17fb9bf0d4141617115fc9d81b9c05b63ab0cd21df",
+  "first_miner_receipt": "experiments/brick-miner/v5-gap-review-XXeJvLfN/receipt.json",
+  "gap": "experiments/v5-h5b-catalog-miss-E4myqk15/verified-a/reader-only/jobs/file-build-ACDMrw/gap.json",
+  "gap_sha256": "bf9fb1191ed0a4539e8deb0613b93556aee5d9eda89638608fc1816a812ef636",
+  "inventory": {
+    "direct": [],
+    "input_readers": [
+      "read_json_integer_array",
+      "read_json_integer_array_input"
+    ],
+    "output_writers": [
+      "write_numbers"
+    ],
+    "scanned_binding_count": 110
+  },
+  "isolated_revision": "9981f9441e339345b7a7b7cf2a927ff700f702d8",
+  "miner_pins": "experiments/brick-miner/v5-gap-controls-XXnZqdv5/external-pins.sha256",
+  "miner_revision": "a3f216a",
+  "mining_authorized": false,
+  "paired_success_from_prior_checkpoint": {
+    "approved_goal_sha256": "9aacccc0ffd820438fa5b9ff52ae5a47d37fe9f8e614cbe8e80bc5e7ba640376",
+    "catalog_sha256": "e36d8bf5ce6d2b68c75422bd1555db77f463e5be6264c4d69d07c16116223621",
+    "checkpoint": "42ce8e7",
+    "program_sha256": "339cfba6a2e309506d5d84316e87a90c0299ee596f1a9533985eace7361652e6",
+    "public_cases": {
+      "executed": 13,
+      "passed": 13
+    },
+    "selected_bindings": [
+      "read_json_integer_array_input",
+      "integer_sequence_count",
+      "write_numbers"
+    ]
+  },
+  "proposed_providers": 0,
+  "raw_catalog_sha256": "8e78092e5b6563414ca4d8e315a1b288cfb48b799abd69f0f4c93db6a0b8e57d",
+  "readback": {
+    "disposition": "no_direct_binding_in_reviewed_catalog",
+    "gap_id": "0f8687ccde47016f95bb23e765823bea3ecae33f6533997887084fa1f6cf42c6",
+    "receipt_sha256": "993c8445b67e4ef9a95b70841fa9981fff7efa43fb17f5612b6542d5024e9694",
+    "reviewed_catalog": "cb664994c9cbf1aa7489bd6e4f1ff7740f4609fa52b820afefe6be9a21793f47",
+    "status": "recorded_open"
+  },
+  "repetitions": {
+    "first": "experiments/v5-h5b-catalog-return-OdJbsOQH/verified-a/scorecard.json",
+    "match": true,
+    "readback_sha256": "afd0c1df72d7f3a21427f3a5537105442219f1e82072114295a00aae2737e89f",
+    "scorecard_sha256": "4d08cf75a766642c99d28dee26980fc8a7fe84630c2b4693bec22463a5061cf0",
+    "second": "experiments/v5-h5b-catalog-return-OdJbsOQH/verified-b/scorecard.json"
+  },
+  "replay": "experiments/v5-h5b-catalog-return-OdJbsOQH/REPLAY.md",
+  "reviewed_draft_sha256": "8c94153d3fb43e6a83871e38488bbceb0ba844f3cd282a216dd4c6bd5b3b14db",
+  "reviewer_sha256": "da0901be65822834c7e3c31d3dd2930a67e09888ab2fe2f6aaa179170da482b9",
+  "scheduled_jobs": 0,
+  "schema": "unllm.h5b-origin-catalog-return-evidence/1",
+  "scope": "origin-catalog readback only",
+  "second_miner_receipt": "experiments/brick-miner/v5-gap-review-XXwG3Epj/receipt.json",
+  "strict_domain": {
+    "obligations": [
+      "S2",
+      "S6",
+      "field.file.input.domain"
+    ],
+    "sources": [
+      {
+        "id": "S2",
+        "quote": "The input file is one JSON array of signed 64-bit integer literals."
+      },
+      {
+        "id": "S6",
+        "quote": "Reject input that is malformed or outside the declared integer-array format."
+      }
+    ],
+    "value": "strict_json_int64_array"
+  },
+  "typed_task_sha256": "ccbba62d8c2595d4883bec109a73f989008174bbff0d76d60ad1b21ba0a45918"
+}

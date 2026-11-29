@@ -1374,6 +1374,8 @@ With the frozen strict integer-array count goal, the parent Guided window shows 
 
 On the paired catalog the same approval selects the JSON reader, integer count and JSON writer. It preserves the earlier executable hash and passes 13/13 public checks. Both scorecards repeat byte for byte. The code-point control retains its distinct intake diagnosis and original gap bytes. Six protected suites pass. [Evidence and replay](evidence/v5-h5b/guided-catalog-miss.json)
 
+The two miner receipts reproduce the same open-gap readback against the reader-only origin. The independent inventory covers 110 rows with zero direct bindings, two input readers and one output writer. The original S2/S6 strict-domain obligations remain bound to the approved goal. The consumer refuses both the paired catalog with its genuine pin and a repinned receipt that labels the related text counter as a direct integer binding. The exact-goal 13/13 paired result carries forward from the delivery checkpoint. [Origin-catalog return evidence and replay](evidence/v5-h5b/guided-catalog-return.json)
+
 ### H5b Expert clause approval
 
 The isolated shared draft reviewer identifies all six uncovered clauses in the unchanged coarse Expert import and blocks approval, export and build. The Qt reviewer retains the proposed file values, opens the clauses independently, and records one explicit strict-domain answer and six confirmations. The resulting export reaches 9/9 intent fields and 13/13 behavior cases on the same catalog and program digest as the parent.

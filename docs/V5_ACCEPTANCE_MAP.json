@@ -947,6 +947,14 @@
       "sha256": "cee29f8716da0b4d1dd545cd739059c11fe185341f9b2cf7e0b3ebf87f67a055"
     },
     {
+      "id": "h5b-guided-catalog-return",
+      "kind": "development",
+      "path": "docs/evidence/v5-h5b/guided-catalog-return.json",
+      "store": "repo",
+      "check": "The independent origin-catalog return validates the strict-domain goal and direct inventory, and refuses the wrong catalog and a false direct binding",
+      "sha256": "d34b2111b02d437f2a0ac270ae9f523256cd39438dcd5b3cb73e0d96ccd591ff"
+    },
+    {
       "id": "h5b-expert-clause-approval",
       "kind": "development",
       "path": "docs/evidence/v5-h5b/expert-clause-approval.json",
@@ -2014,6 +2022,7 @@
             "h5b-guided-utf8-premise",
             "h5b-guided-utf8-gap-return",
             "h5b-guided-catalog-miss",
+            "h5b-guided-catalog-return",
             "h5b-expert-clause-approval",
             "h5b-native-file-clarification",
             "h5b-reviewer-effort",
