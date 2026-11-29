@@ -1443,3 +1443,9 @@ Swapping the two imported format mappings left the initial draft eligible for ap
 The isolated shared validator blocks the two explicit direction contradictions on the frozen swapped import. Qt disables approval, export and build. The backend refuses both imported links and both wrong source corrections. A scripted reviewer corrects the two mappings through source review, preserving the original citations and unrelated bindings. The intermediate draft still blocks approval, and the corrected draft requires a fresh approval. Its link exports match the aligned controls byte for byte.
 
 Both aligned exports match the prior audit. The mixed-direction clause still accepts explicit review of both formats. The optional-domain import with no recognized cue remains approval-ready and exports both format links. Two scorecards matched, all eight protected suites passed, and the replay started zero app builds. [Evidence and replay](evidence/v5-h5b/expert-import-direction.json)
+
+### H5b independent paraphrase audit of format directions
+
+On ten frozen imports, the candidate detected one of eight wrong format citations, compared with zero on its parent. It detected one of four output-field conflicts and zero of four input-field conflicts. Draft 08 lost both linked exports and its initial export because the validator detected its output-field conflict. Its input-field conflict remained undetected. The other three conflicting drafts still exported and each had two wrong links reach export.
+
+All twelve valid citations exported in both arms, including all four links on the two mixed drafts. The matched replay twice recorded the draft verdicts, the two direction decisions per draft, the actual export bytes and the verbatim missed quotes. Confirmations were scripted. [Evidence and replay](evidence/v5-h5b/expert-import-paraphrases.json)
