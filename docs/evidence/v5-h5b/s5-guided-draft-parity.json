@@ -1,0 +1,45 @@
+{
+  "decision": "edited_and_reopened_guided_drafts_match_fresh_final_state",
+  "product_revision": "2b6538ddc9b079a414b87caf806d5e41c08309fc",
+  "artifact_manifest_relative_to_corpus": "experiments/v5-h5b-s5-draft-parity-sI7n0mID/SHA256SUMS",
+  "artifact_manifest_sha256": "fcabd6eca138bd56603d6a1a940feda89a185677ec61e7765f2e24c0e8bbd3e0",
+  "scorecard_relative_to_corpus": "experiments/v5-h5b-s5-draft-parity-sI7n0mID/scorecard.json",
+  "scorecard_sha256": "e0a7483b2ee64f06eb1e74e853198b9672bc5e9e28b0ef277619df8504cca2e2",
+  "replay_instructions_relative_to_corpus": "experiments/v5-h5b-s5-draft-parity-sI7n0mID/REPLAY.md",
+  "replay_instructions_sha256": "f0d3b5a812e7379594bde4540e48a6b52737cfd15a023eb82c1910d135e316e7",
+  "pairs_passed": 2,
+  "tasks": [
+    {
+      "task": "LF line byte lengths",
+      "canonical_goal_sha256": "c105ca74d0eed9695ba2b5edece6805e4643fb146cd4df93b72e40af1d2c7342",
+      "invalidated_clause": "S2",
+      "revisable_question_ids_matched": 10,
+      "fresh_guidance_revision": 10,
+      "resumed_guidance_revision": 12
+    },
+    {
+      "task": "JSON integer count",
+      "canonical_goal_sha256": "9aacccc0ffd820438fa5b9ff52ae5a47d37fe9f8e614cbe8e80bc5e7ba640376",
+      "invalidated_clause": "S3",
+      "revisable_question_ids_matched": 9,
+      "fresh_guidance_revision": 9,
+      "resumed_guidance_revision": 11
+    }
+  ],
+  "checks": {
+    "blocked_snapshot_reopened_byte_identically_in_new_qt_process": true,
+    "approval_and_export_blocked_after_edit_reopen_and_value_restore": true,
+    "source_reconfirmation_restored_approval_eligibility": true,
+    "canonical_exports_match_fresh_and_published_public_goal_pins": true,
+    "final_unresolved_clauses_question_ids_and_eligibility_match": true,
+    "history_distinguishes_review_and_question_pins": true,
+    "approval_for_fresh_review_refused_on_resumed_review": true,
+    "second_replay_reproduced_scores_and_exports": true,
+    "protected_conditional_persistence_passed": true
+  },
+  "recomputation": "The changed field selectively invalidates source links. Draft validation and question guidance recompute from the full current snapshot.",
+  "scope": "Two public Guided tasks with an alternate output unit, save and reopen, restoration and source reconfirmation. The numeric actions are normalized from the prior widget receipt. The comparison uses the current full recomputation path.",
+  "dependency_aware_incremental_comparison": "pending",
+  "personal_feedback_acceptance": "open",
+  "production_changed": false
+}

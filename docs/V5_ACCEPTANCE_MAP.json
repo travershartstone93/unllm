@@ -795,6 +795,14 @@
       "sha256": "23db4749e3c2b64c63524729d6876e1e5d1360c73715a53e8bdaa9093730bf47"
     },
     {
+      "id": "h5b-s5-guided-draft-parity",
+      "kind": "development",
+      "path": "docs/evidence/v5-h5b/s5-guided-draft-parity.json",
+      "store": "repo",
+      "check": "Fresh and edited Guided drafts agree after a separate-process reopen and source reconfirmation",
+      "sha256": "102dd7ff1d7adf37e8e9b2636480523a62cd6c84e066fc0c49174f1ebf2e1714"
+    },
+    {
       "id": "planning",
       "kind": "development",
       "path": "docs/evidence/v5-h2/fixed-sequences.json",
@@ -1602,9 +1610,10 @@
             "h5b-record-framing",
             "h5b-framing-claim-review",
             "h5b-input-claim-consumer",
-            "h5b-lf-delivery"
+            "h5b-lf-delivery",
+            "h5b-s5-guided-draft-parity"
           ],
-          "assessment": "Isolated Expert and Guided delivered the public integer-array count task. The single-session Guided widget passed all 13 cases twice and blocked export on unresolved and reopened source clauses. The browser matched both additive stages. Guided and Expert LF exports later delivered ten of ten cases each in an opt-in CLI trial that verifies the exact reader and both claims. Two reader-evidence controls stopped before build and the default entry still refused trial status. Native LF intake reached its enumeration limit in the earlier frozen comparison.",
+          "assessment": "Isolated Expert and Guided delivered the public integer-array count task. The single-session Guided widget passed all 13 cases twice and blocked export on unresolved and reopened source clauses. The browser matched both additive stages. Guided and Expert LF exports later delivered ten of ten cases each in an opt-in CLI trial that verifies the exact reader and both claims. Two reader-evidence controls stopped before build and the default entry still refused trial status. Native LF intake reached its enumeration limit in the earlier frozen comparison. S5 Guided edits and reopened drafts matched fresh exports and final question IDs on both tasks after reconfirmation. The verified path recomputes the full draft review and question guidance.",
           "next": "Broaden the matched S3–S5 comparison and measure authoring burden, accessibility and clean/incremental parity."
         },
         {
