@@ -372,11 +372,9 @@ int main(int argc, char **argv) try {
   const auto reply_bytes = read_file(reply_file);
   const auto reply = Json::parse(reply_bytes);
   const auto catalog_pin = required_text(bridge, "catalog_sha256");
-  if (!revise && reply["status"].text() == "incompatible" &&
-      goal["output"].contains("role") && reply["decision"]["search_complete"].flag() &&
-      reply["decision"]["unrecognized"].size()) {
+  if (!revise && is_guided_file_refusal(goal, reply)) {
     const auto decision = guided_refusal_decision(goal, reply, goal_pin, catalog_pin);
-    write_gap(job, admitted_identity(goal), decision, "unsupported_semantics");
+    write_gap(job, admitted_identity(goal), decision, required_text(decision, "status"));
     const auto gap_bytes = read_file(job / "gap.json");
     (void)check_semantic_refusal(goal, catalog_pin, guided_delivery_refusal_exit,
                                  decision, Json::parse(gap_bytes), {});

@@ -42,18 +42,30 @@ QString text(const Json &value) { return QString::fromStdString(value.text()); }
 
 QString explain_guided_refusal(const Json &task, const Json &checked, const Json &draft,
                                const std::filesystem::path &receipt) {
-  QStringList lines{"Delivery did not complete.",
-                    "The catalog vocabulary does not recognize these confirmed fields."};
+  const auto diagnosis = checked["diagnosis"];
+  QStringList lines{"Delivery did not complete."};
+  auto fields = diagnosis["unrecognized"];
+  if (diagnosis["kind"].text() == "no_qualified_provider") {
+    lines.append("The reviewed catalog has no qualified direct provider for this goal.");
+    lines.append(QString("Direct lookup · %1 → %2")
+                     .arg(text(task["input"]["port"]), text(task["output"]["port"])));
+    fields = Json::array();
+    for (const auto *name : {"role", "unit", "cardinality"})
+      if (task["output"].contains(name))
+        fields.push(Json::string("output." + std::string(name)));
+  } else {
+    lines.append("The catalog vocabulary does not recognize these confirmed fields.");
+  }
   std::set<std::string> matched_sources;
-  for (const auto &entry : checked["diagnosis"]["unrecognized"].items()) {
-    v5::check(entry.is_string(), "Invalid field in the checked vocabulary refusal");
+  for (const auto &entry : fields.items()) {
+    v5::check(entry.is_string(), "Invalid field in the checked refusal");
     const auto field = entry.text();
     const auto dot = field.find('.');
-    v5::check(dot != field.npos, "Invalid field in the checked vocabulary refusal");
+    v5::check(dot != field.npos, "Invalid field in the checked refusal");
     const auto side = field.substr(0, dot), name = field.substr(dot + 1);
     v5::check((side == "input" || side == "output") &&
                   (name == "role" || name == "unit" || name == "cardinality"),
-              "Invalid field in the checked vocabulary refusal");
+              "Invalid field in the checked refusal");
     const auto value = required_text(task[side], name);
     lines.append(QString("%1 %2 · %3").arg(side == "output" ? "Output" : "Input",
                                            QString::fromStdString(name), QString::fromStdString(value)));
