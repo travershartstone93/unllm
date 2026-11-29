@@ -1336,6 +1336,12 @@ The matched runner exercises Quick, targeted confirmation, Guided and Expert on 
 
 Guided and Expert each delivered 10/10 LF and 13/13 JSON checks. The corresponding Guided and Expert executable hashes matched. The hand-authored JSON Expert draft was approved with eight of nine intent fields. It omitted the explicit strict input-domain requirement, and the chosen reader supplied that behavior. The independent scorecard keeps that incomplete approval visible. Two measured replays agreed on programs, behavior and blocker stages, with both LF targeted parser diagnostics preserved. All six protected Qt suites passed. [Inputs, traces and replay](evidence/v5-h5b/s3-intake-delivery.json)
 
+### H5b Guided LF discovery to delivery
+
+The isolated browser uses the exact parent category projection of trial catalog `0a744907` after an explicit authority check. Preflight verifies all ten category-fact files and 33 pack files in both the trial and parent `e36d8bf5`. The live window joins the miner's reviewed link to the unchanged SQLite member and exact question registry. Selecting the **text processing** card explicitly offers `file.output.unit`. The existing answers, source confirmations and approval are still required.
+
+The same Guided window builds the exact approved goal through the existing file worker. Both runs match 10/10 intent fields and 10/10 behavior cases and retain the previous executable digest. Wrong catalog and authority pins refuse browsing. A wrong link pin withholds advice. The default browser and CLI refuse the trial, and all controls start zero builds. Eight protected suites passed. All choices are scripted development evidence. [Evidence and replay](evidence/v5-h5b/lf-discovery-delivery.json)
+
 ### H5b Expert clause approval
 
 The isolated shared draft reviewer identifies all six uncovered clauses in the unchanged coarse Expert import and blocks approval, export and build. The Qt reviewer retains the proposed file values, opens the clauses independently, and records one explicit strict-domain answer and six confirmations. The resulting export reaches 9/9 intent fields and 13/13 behavior cases on the same catalog and program digest as the parent.

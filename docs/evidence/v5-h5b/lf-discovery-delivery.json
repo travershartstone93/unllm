@@ -1,0 +1,97 @@
+{
+  "artifact_manifest_relative_to_corpus": "experiments/v5-h5b-lf-discovery-delivery-hMnBS35U/SHA256SUMS",
+  "artifact_manifest_sha256": "b30f141574ec3b37cbcc25ba5d4eea5cdbbb4b03f2f98e28af5ae5bc5521825a",
+  "baseline_revision": "48d6343",
+  "candidate_revision": "a000206eac938a4535e77733c102cc381b92201b",
+  "evidence_scope": "One frozen public Guided request, scripted choices, local claim trial and advice.",
+  "identical_replays": 2,
+  "personal_acceptance": "open",
+  "profile_sha256": "b4bd003c8fd13e68ec5e3c4fc6a6bcbedade251a7d3f0fff787c44efe9063073",
+  "proposed_next": "Replay an independently authored Guided request through the same pinned discovery-to-delivery path.",
+  "protected_results_sha256": "5e38314dcae3df2e576e360971f7137de2a63497f1e262bfbbf0a3b6de0dbb02",
+  "protected_suites_passed": 8,
+  "provenance": {
+    "all_parent_file_pins_preserved": true,
+    "authority_sha256": "8dfa2363bab908e466d4f3e37d2cc459e30b2d63dbc3cbd863ccef1b70efddf3",
+    "catalog_sha256": "0a7449074b90d2ed13c1a85966a636ddfa6be5eec448beaaa033615088c22e1f",
+    "category_fact_files_verified_in_both": 10,
+    "database_sha256": "5107884e999a234f2c77d54bdc068ea1c0eccaed335f152cf4f36f7f1edd5c26",
+    "links_sha256": "8adc2b7a370d2900ae453e9794cd3f5d1278daa24798305e82c9cfab2ec1bdf1",
+    "pack_files_verified_in_both": 33,
+    "parent_sha256": "e36d8bf5ce6d2b68c75422bd1555db77f463e5be6264c4d69d07c16116223621",
+    "producer_evidence_sha256": "ca862680f3e19d5f80e68b2572706b89e2aa13c84ff909dfaf8aa5a1a005eb7c",
+    "registry_sha256": "ed0b85d9966e729b0363884983da1db1acf44e875d56eb54e328256ae3b05eee",
+    "reviewed_bundle_sha256": "6c63f183e9886e6c840348bcb25096b0159bf742eb66387c979ba3f79ec3167b",
+    "reviewed_link": {
+      "category_id": "application/text_processing",
+      "descriptor_sha256": "aa7f5432ea39b208a6d672bcf5fff48792a6fa00f3ba8229fd421870b0cb1f68",
+      "evidence": {
+        "independent": "evidence/standalone.json#byte_lengths",
+        "integration": "evidence/integration.json#byte_lengths"
+      },
+      "member": {
+        "binding_id": "byte_lengths",
+        "binding_sha256": "fb6138a3dab94cdcbf8f98f4c99d2583650122fb997de9b195365bbb81aa153e",
+        "contract_sha256": "e632d38fc295fc7643f794e30f724d1c30036d0977a9f99279798980a5032a9b",
+        "logical_id": "d33e0ed67f2e39321feeab80802f76d318d125d5ca7c09b2ba9717ae150be7da",
+        "provider_id": "x19",
+        "view": "compatibility"
+      },
+      "question_id": "file.output.unit"
+    },
+    "schema": "unllm.lf-discovery-provenance/1"
+  },
+  "provenance_sha256": "10165846474e1778e4166183e49f3cf4cbea2df3ef3fd48e5b9ab36bc0a5aa82",
+  "replay_relative_to_corpus": "experiments/v5-h5b-lf-discovery-delivery-hMnBS35U/REPLAY.md",
+  "replay_sha256": "762615bfc568352b31e98f15de6b0c2b789d98b1ce9f6827be21f2fd13d3602d",
+  "result": {
+    "acceptances": 0,
+    "advice_generation_sha256": "e36d8bf5ce6d2b68c75422bd1555db77f463e5be6264c4d69d07c16116223621",
+    "answers": 10,
+    "approval_goal_sha256": "c105ca74d0eed9695ba2b5edece6805e4643fb146cd4df93b72e40af1d2c7342",
+    "behavior": {
+      "executed": 10,
+      "passed": 10
+    },
+    "build_jobs": 1,
+    "catalog_review": {
+      "advice": [
+        "file.output.unit"
+      ],
+      "catalog_status": "Suggested application categories",
+      "category": "application/text_processing",
+      "confirmed": true,
+      "has_reviewed_advice": true,
+      "label": "text processing",
+      "provenance": "Catalog: 0a7449074b90d2ed13c1a85966a636ddfa6be5eec448beaaa033615088c22e1f\nReviewed category generation: e36d8bf5ce6d2b68c75422bd1555db77f463e5be6264c4d69d07c16116223621",
+      "visible_cards": 3,
+      "visible_diagnostic": ""
+    },
+    "catalog_sha256": "0a7449074b90d2ed13c1a85966a636ddfa6be5eec448beaaa033615088c22e1f",
+    "explicit_approvals": 1,
+    "intent": {
+      "executed": 10,
+      "passed": 10
+    },
+    "program_sha256": "b595fe6e5071fcea175da9d440209d00e478736d394905d7c5e93b03ee72c375",
+    "release_controls": {
+      "builds": 0,
+      "default_browser_refused": true,
+      "default_cli_refused": true,
+      "wrong_authority_refused": true,
+      "wrong_catalog_refused": true,
+      "wrong_links_advice_refused": true
+    },
+    "same_window_verified_review": true,
+    "schema": "unllm.h5b-lf-discovery-delivery/1",
+    "scripted_choices": true,
+    "selected_bindings": [
+      "read_lines",
+      "byte_lengths",
+      "write_numbers"
+    ],
+    "source_reviews": 3
+  },
+  "schema": "unllm.h5b-lf-discovery-delivery-evidence/1",
+  "scorecard_sha256": "cab17a0991e7574a49e22fd8f1fb59427b957181d37a897b6289f3b687cfe332"
+}

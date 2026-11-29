@@ -891,6 +891,14 @@
       "sha256": "53cb761e1a3ceaaa6c2d738208fe289cf3968b10cc24b48b319160c441714a48"
     },
     {
+      "id": "h5b-lf-discovery-delivery",
+      "kind": "development",
+      "path": "docs/evidence/v5-h5b/lf-discovery-delivery.json",
+      "store": "repo",
+      "check": "Pinned parent category advice followed by explicit Guided approval and verified local LF delivery in one window",
+      "sha256": "2597d7c4a723c9de2d1b213be8fdc6766b7371c9f8bffde9c682841618976359"
+    },
+    {
       "id": "h5b-expert-clause-approval",
       "kind": "development",
       "path": "docs/evidence/v5-h5b/expert-clause-approval.json",
@@ -1951,6 +1959,7 @@
             "h5b-s4-role-ranking",
             "h5b-s4-indexed-ranking",
             "h5b-s3-intake-delivery",
+            "h5b-lf-discovery-delivery",
             "h5b-expert-clause-approval",
             "h5b-native-file-clarification",
             "h5b-reviewer-effort",
