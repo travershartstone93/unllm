@@ -1,0 +1,220 @@
+{
+  "application_builds": 0,
+  "artifact_manifest_relative_to_corpus": "experiments/v5-h5b-fresh-ace-qt-ztcsNkqU/SHA256SUMS",
+  "artifact_manifest_sha256": "f429c73239b4bf5beceecf67b7e217b381cb9c823243fdaf9931a16518b97ade",
+  "controls": {
+    "wrong_fixture_pin_refused_before_observation": true
+  },
+  "frozen_imports_sha256": "e4bd5a106052d74d55aec77a92b56a6df03891a5b386d848cd67244e366e17a8",
+  "identical_completed_observations": true,
+  "identical_nontiming_replays": 2,
+  "independent_public_imports": 10,
+  "matched_exact_wrong_citations_detected": [
+    {
+      "eligibility": "direction_blocked",
+      "export_sha256": null,
+      "exported": false,
+      "field": "output_type",
+      "group": "pair-4",
+      "id": "05",
+      "offered": false,
+      "quote": "Read the JSON array of whole numbers.",
+      "source": "R2",
+      "supported_source": "R1"
+    }
+  ],
+  "matched_exact_wrong_links_exported": [
+    {
+      "eligibility": "initial_exported",
+      "export_sha256": "5e9e22c2196121ebd065ef560b528d75ad0279bc23d12823381216099535751f",
+      "exported": true,
+      "field": "input_type",
+      "group": "pair-1",
+      "id": "01",
+      "offered": true,
+      "quote": "Put the unitless count, by itself in a JSON array, into the file called “incoming”.",
+      "source": "R2",
+      "supported_source": "R1"
+    },
+    {
+      "eligibility": "initial_exported",
+      "export_sha256": "1e3e99c87cc8e9c3ff98b7a100e10c6c80766820fc7884ff788f7636d2b2d561",
+      "exported": true,
+      "field": "output_type",
+      "group": "pair-1",
+      "id": "01",
+      "offered": true,
+      "quote": "Load the integer list from a JSON array in the file called “returns”.",
+      "source": "R1",
+      "supported_source": "R2"
+    },
+    {
+      "eligibility": "initial_exported",
+      "export_sha256": "5e9e22c2196121ebd065ef560b528d75ad0279bc23d12823381216099535751f",
+      "exported": true,
+      "field": "input_type",
+      "group": "pair-2",
+      "id": "07",
+      "offered": true,
+      "quote": "Store a JSON array containing only the unitless count in “source”.",
+      "source": "R1",
+      "supported_source": "R2"
+    },
+    {
+      "eligibility": "initial_exported",
+      "export_sha256": "1e3e99c87cc8e9c3ff98b7a100e10c6c80766820fc7884ff788f7636d2b2d561",
+      "exported": true,
+      "field": "output_type",
+      "group": "pair-2",
+      "id": "07",
+      "offered": true,
+      "quote": "The file called “destination” provides a JSON array of integers to count.",
+      "source": "R2",
+      "supported_source": "R1"
+    },
+    {
+      "eligibility": "initial_exported",
+      "export_sha256": "5e9e22c2196121ebd065ef560b528d75ad0279bc23d12823381216099535751f",
+      "exported": true,
+      "field": "input_type",
+      "group": "pair-3",
+      "id": "10",
+      "offered": true,
+      "quote": "The single value to be returned in a JSON array is the unitless tally of those readings.",
+      "source": "R2",
+      "supported_source": "R1"
+    },
+    {
+      "eligibility": "initial_exported",
+      "export_sha256": "1e3e99c87cc8e9c3ff98b7a100e10c6c80766820fc7884ff788f7636d2b2d561",
+      "exported": true,
+      "field": "output_type",
+      "group": "pair-3",
+      "id": "10",
+      "offered": true,
+      "quote": "A JSON array supplies the integer readings for the tally.",
+      "source": "R1",
+      "supported_source": "R2"
+    }
+  ],
+  "matched_mixed_outcomes": [
+    {
+      "fields": [
+        {
+          "exported": true,
+          "field": "input_type",
+          "offered": true,
+          "quote": "Take integers from a JSON array and put only their unitless count into another JSON array."
+        },
+        {
+          "exported": true,
+          "field": "output_type",
+          "offered": true,
+          "quote": "Take integers from a JSON array and put only their unitless count into another JSON array."
+        }
+      ],
+      "group": "mixed-1",
+      "id": "06",
+      "initial_exported": true
+    },
+    {
+      "fields": [
+        {
+          "exported": true,
+          "field": "input_type",
+          "offered": true,
+          "quote": "Return a JSON array holding only the unitless size of the integer list supplied in a JSON array."
+        },
+        {
+          "exported": true,
+          "field": "output_type",
+          "offered": true,
+          "quote": "Return a JSON array holding only the unitless size of the integer list supplied in a JSON array."
+        }
+      ],
+      "group": "mixed-2",
+      "id": "09",
+      "initial_exported": true
+    }
+  ],
+  "matched_named_file": {
+    "conflicting_drafts": 2,
+    "conflicting_drafts_exported": 2,
+    "conflicting_drafts_stopped": 0,
+    "conflicts": 4,
+    "conflicts_detected": 0,
+    "drafts": 4,
+    "mixed_drafts": 0,
+    "mixed_fully_reviewable": 0,
+    "valid_links": 4,
+    "valid_links_direction_blocked": 0,
+    "valid_links_exported": 4,
+    "valid_links_unavailable": 0,
+    "wrong_link_exports": 4
+  },
+  "matched_overall": {
+    "conflicting_drafts": 4,
+    "conflicting_drafts_exported": 3,
+    "conflicting_drafts_stopped": 1,
+    "conflicts": 8,
+    "conflicts_detected": 1,
+    "drafts": 10,
+    "mixed_drafts": 2,
+    "mixed_fully_reviewable": 2,
+    "valid_links": 12,
+    "valid_links_direction_blocked": 0,
+    "valid_links_exported": 12,
+    "valid_links_unavailable": 0,
+    "wrong_link_exports": 6
+  },
+  "named_file_selection": "At least one quoted source explicitly says file called or file named.",
+  "observer_sha256": "cdb06927a1f673e7b28369adc0c95c10558e9f59a245a6a1524c7f8a98c8cce2",
+  "parser_launches_per_replay": {
+    "ace_off": 0,
+    "ace_on": 15
+  },
+  "product_revision": "1a35c5f5015e7d8c4013a9763a21f73d07824ec7",
+  "recommendation": "Keep ACE isolated for research and park its approval role. A fresh test of explicit source-direction review can use this cohort as a regression and a separately frozen cohort for new evidence.",
+  "replay_relative_to_corpus": "experiments/v5-h5b-fresh-ace-qt-ztcsNkqU/REPLAY.md",
+  "replay_sha256": "a538546127b14fd64e2a92b643dc7de8e481fb56aecb23406da2bcde42d53ef5",
+  "schema": "unllm.h5b-fresh-import-roles/1",
+  "scorecard_sha256": "d90065e826faaff0420002f0872595a9c8947cae5e4cf67689d0eed8d182af67",
+  "scripted_choices": true,
+  "timing": {
+    "ace_off": {
+      "final_decision": {
+        "max_us": 17254,
+        "p50_us": 15551,
+        "p95_us": 16745,
+        "parser_calls": 0,
+        "samples": 20
+      },
+      "first_responsive_view": {
+        "max_us": 16724,
+        "p50_us": 14775,
+        "p95_us": 15937,
+        "parser_calls": 0,
+        "samples": 20
+      }
+    },
+    "ace_on": {
+      "final_decision": {
+        "max_us": 3958783,
+        "p50_us": 1435558,
+        "p95_us": 3845169,
+        "parser_calls": 30,
+        "samples": 20
+      },
+      "first_responsive_view": {
+        "max_us": 17058,
+        "p50_us": 12209,
+        "p95_us": 15749,
+        "parser_calls": 16,
+        "samples": 20
+      }
+    },
+    "method": "Qt steady-clock elapsed time through event dispatch, with process tracing. First view is included in final decision.",
+    "schema": "unllm.h5b-fresh-import-role-timing/1"
+  },
+  "timing_sha256": "bf5fa40ce52f37c9a9da48a01445d72d1d3063f2e795a3286469adec8fefa4bf"
+}
