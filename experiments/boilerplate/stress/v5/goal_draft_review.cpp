@@ -7,6 +7,7 @@
 #include "unllm/symbolic/dashboard_project.h"
 #include "unllm/symbolic/sentences.h"
 
+#include <algorithm>
 #include <set>
 
 using namespace unllm::native;
@@ -20,6 +21,51 @@ void blocker(Json &blockers, const std::string &kind, const std::string &detail)
   entry.set("kind", Json::string(kind));
   entry.set("detail", Json::string(detail));
   blockers.push(entry);
+}
+
+struct Clause {
+  std::size_t first, end;
+  SourceSpan bytes;
+};
+
+std::vector<Clause> request_clauses(const std::string &request, const SourceWords &words) {
+  std::vector<Clause> clauses;
+  const auto &spans = words.spans();
+  std::size_t next = 0;
+  for (const auto end : sentence_ends(request)) {
+    const auto first = next;
+    while (next < spans.size() && spans[next].end <= end) ++next;
+    if (first != next)
+      clauses.push_back({first, next, {spans[first].begin, spans[next - 1].end}});
+  }
+  require(!clauses.empty() && next == spans.size(), "Expected indexed request content");
+  require(clauses.size() <= experiment::goal_requirement_limit, "Too many request spans");
+  return clauses;
+}
+
+void check_file_clause_coverage(const std::string &request, const Json &located, Json &blockers) {
+  const SourceWords words(request);
+  for (const auto &clause : request_clauses(request, words)) {
+    std::vector<SourceSpan> contained;
+    for (const auto &[id, span] : located.members()) {
+      const auto begin = std::size_t(span["begin"].integer());
+      const auto end = std::size_t(span["end"].integer());
+      if (begin >= clause.bytes.begin && end <= clause.bytes.end)
+        contained.push_back({begin, end});
+    }
+    // Each cited piece must belong to this clause. Check its visible tokens,
+    // leaving the original citation checker in charge of quote boundaries.
+    const auto &tokens = words.spans();
+    for (auto i = clause.first; i < clause.end; ++i) {
+      const auto token = tokens[i];
+      if (std::ranges::any_of(contained, [&](const SourceSpan &span) {
+            return span.begin <= token.begin && span.end >= token.end;
+          }))
+        continue;
+      blocker(blockers, "source_clause_coverage", words.text(clause.bytes));
+      break;
+    }
+  }
 }
 
 void admit(const Json &goal, const Json &intent) {
@@ -135,8 +181,11 @@ void check_condition(const Json &draft, const Json &entry, Json &blockers) {
 }
 
 void inspect_decisions(const Json &draft, Json &blockers) {
-  std::set<std::string> pending, links;
+  std::set<std::string> pending, links, file_sources;
   const auto goal = draft["native_goal"], intent = draft["goal"];
+  if (goal["version"].text() == v5::semantic_task_schema)
+    for (const auto &source : intent["requirements"].items())
+      file_sources.insert(source["id"].text());
   for (const auto *list : {"requirements", "derived"})
     for (const auto &item : intent[list].items())
       pending.insert(item["id"].text());
@@ -187,6 +236,11 @@ void inspect_decisions(const Json &draft, Json &blockers) {
       require(mapped.insert(path).second, "Repeated field link: " + path);
       links.insert(path);
     }
+    if (file_sources.contains(id) && std::ranges::all_of(bindings.items(), [](const Json &binding) {
+          const auto root = binding["path"].at(0).text();
+          return root == "version" || root == "admission";
+        }))
+      blocker(blockers, "unreviewed_clause", id + ": Review a file fact that covers the clause");
   }
   for (const auto &id : pending) blocker(blockers, "unassessed_obligation", id);
   for (const auto &assumption : assumptions.items()) {
@@ -208,20 +262,13 @@ Json unllm::native::experiment::draft_from_request(const std::string &request) {
   require(request.size() <= goal_request_byte_limit, "Request exceeds citation budget");
   require(request.find('\0') == std::string::npos, "NUL in request");
   const SourceWords words(request);
-  const auto &spans = words.spans();
   auto requirements = Json::array(), decisions = Json::array();
-  std::size_t next = 0;
-  for (auto end : sentence_ends(request)) {
-    const auto first = next;
-    while (next < spans.size() && spans[next].end <= end)
-      ++next;
-    if (first == next) continue;
-    require(requirements.size() < goal_requirement_limit, "Too many request spans");
+  for (const auto &clause : request_clauses(request, words)) {
     const auto id = Json::string("S" + std::to_string(requirements.size() + 1));
-    const auto text = Json::string(words.text({spans[first].begin, spans[next - 1].end}));
+    const auto text = Json::string(words.text(clause.bytes));
     auto reference = Json::array();
-    reference.push(Json::number(first + 1));
-    reference.push(Json::number(next));
+    reference.push(Json::number(clause.first + 1));
+    reference.push(Json::number(clause.end));
     auto requirement = Json::object();
     requirement.set("id", id);
     requirement.set("text", text);
@@ -235,7 +282,6 @@ Json unllm::native::experiment::draft_from_request(const std::string &request) {
     decision.set("reason", Json::string("Source text needs a reviewed native mapping"));
     decisions.push(decision);
   }
-  require(requirements.size() && next == spans.size(), "Expected indexed request content");
   auto goal = Json::object();
   goal.set("version", Json::number(1));
   goal.set("kind", Json::string("application_goal"));
@@ -269,6 +315,8 @@ Json unllm::native::experiment::review_draft(const Json &draft) {
   auto blockers = Json::array();
   if (citations["status"].text() != "located")
     blocker(blockers, "source_coverage", citations["status"].text());
+  if (draft["native_goal"]["version"].text() == v5::semantic_task_schema)
+    check_file_clause_coverage(input["request"].text(), citations["locations"], blockers);
   inspect_decisions(draft, blockers);
   try {
     admit(draft["native_goal"], intent);

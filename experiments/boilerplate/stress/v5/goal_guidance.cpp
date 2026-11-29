@@ -192,6 +192,12 @@ Json binding_for(const Json &path, const Json &value) {
   return links;
 }
 
+void record_file_profile(Json draft) {
+  auto profile = binding_for(Json::parse(R"(["version"])"), draft["native_goal"]["version"]).at(0);
+  profile.set("reason", Json::string(file_profile_selection));
+  draft["assumptions"].push(profile);
+}
+
 Json mapped_decision(const Json &previous, const Json &descriptor, const Json &value) {
   auto mapped = previous.clone();
   mapped.erase("reason");
@@ -419,11 +425,7 @@ Json select_file_goal(const Json &registry, const Json &draft) {
   for (const auto *key : {"input", "output", "parameters"})
     goal.set(key, Json::object());
   revised.set("native_goal", goal);
-  auto profile = Json::object();
-  profile.set("path", Json::parse(R"(["version"])"));
-  profile.set("value", goal["version"]);
-  profile.set("reason", Json::string(file_profile_selection));
-  revised["assumptions"].push(profile);
+  record_file_profile(revised);
   return revised;
 }
 
@@ -456,19 +458,45 @@ Json link_file_question(const Json &registry, const Json &draft,
 }
 
 namespace {
-std::map<std::string, Json> reviewed_file_fields(const Json &draft) {
-  std::map<std::string, Json> reviewed_fields;
-  for (const auto &entry : draft["decisions"].items())
-    if (entry["status"].text() == "mapped" && entry["origin"]["kind"].text() == "explicit_answer")
-      for (const auto &link : entry["bindings"].items())
-        reviewed_fields.emplace(canonical(link["path"]), link);
-  for (const auto &fact : draft["assumptions"].items())
-    if (canonical(fact["path"]) == R"(["version"])" &&
-        fact["reason"].text() == file_profile_selection)
-      reviewed_fields.emplace(canonical(fact["path"]), binding_for(fact["path"], fact["value"]).at(0));
-  return reviewed_fields;
+void collect_file_facts(const Json &value, const Json &prefix, std::map<std::string, Json> &facts) {
+  for (const auto &[key, child] : value.members()) {
+    if (prefix.size() == 0 && key == "admission") continue;
+    auto path = prefix.clone();
+    path.push(Json::string(key));
+    if (child.is_object())
+      collect_file_facts(child, path, facts);
+    else if (child.is_string())
+      facts.emplace(canonical(path), binding_for(path, child).at(0));
+  }
+}
+
+std::map<std::string, Json> file_review_facts(const Json &draft) {
+  std::map<std::string, Json> facts;
+  collect_file_facts(draft["native_goal"], Json::array(), facts);
+  return facts;
+}
+
+bool can_reopen_file_sources(const Json &review) {
+  // Replacing a grouped import must not discard distinct derived obligations
+  // or reset a draft with any unrelated review findings.
+  const auto issues = review["blockers"].items();
+  return !review["draft"]["goal"]["derived"].size() && !issues.empty() &&
+         std::ranges::all_of(issues, [](const Json &issue) {
+           return issue["kind"].text() == "source_clause_coverage";
+         });
 }
 } // namespace
+
+Json reopen_file_sources(const Json &draft) {
+  require(can_reopen_file_sources(review_draft(draft)),
+          "Choose a grouped file draft to review its clauses separately");
+  auto revised = draft_from_request(required_text(draft, "request"));
+  auto proposed = draft["native_goal"].clone();
+  proposed.erase("admission");
+  revised.set("native_goal", proposed);
+  record_file_profile(revised);
+  return revised;
+}
 
 Json file_source_review_options(const Json &review) {
   const auto draft = review["draft"];
@@ -476,7 +504,8 @@ Json file_source_review_options(const Json &review) {
   out.set("sources", sources);
   out.set("facts", facts);
   if (draft["native_goal"]["version"].text() != v5::semantic_task_schema) return out;
-  const auto fields = reviewed_file_fields(draft);
+  out.set("can_reopen", Json::boolean(can_reopen_file_sources(review)));
+  const auto fields = file_review_facts(draft);
   if (fields.empty() || (fields.size() == 1 && fields.contains(R"(["version"])"))) return out;
 
   std::set<std::string> unresolved;
@@ -499,14 +528,14 @@ Json confirm_file_source(const Json &draft, const std::string &source_id,
               review["citations"]["locations"].contains(source_id),
           "Confirm a cited file-task source obligation");
   require(field_paths.is_array() && field_paths.size() && field_paths.size() <= 32,
-          "Choose reviewed facts that cover this source obligation");
-  const auto reviewed_fields = reviewed_file_fields(draft);
+          "Choose file facts that cover this source obligation");
+  const auto reviewed_fields = file_review_facts(draft);
   auto chosen = Json::array();
   std::set<std::string> seen;
   for (const auto &path : field_paths.items()) {
     const auto name = canonical(path);
     require(seen.insert(name).second && reviewed_fields.contains(name),
-            "Choose distinct explicitly reviewed fields");
+            "Choose distinct file facts to confirm");
     chosen.push(reviewed_fields.at(name));
   }
   require(seen.size() > 1 || !seen.contains(R"(["version"])"),
@@ -540,6 +569,8 @@ Json confirm_file_source(const Json &draft, const std::string &source_id,
       const auto ids = v5::confirmed_field_obligations(decisions, field);
       if (ids.size()) admission.set(field.obligations, ids);
     }
+    const auto write_ids = v5::confirmed_field_obligations(decisions, v5::output_write_failure);
+    if (write_ids.size()) admission.set(v5::output_write_failure.obligations, write_ids);
     revised["native_goal"].set("admission", admission);
     for (const auto &[key, value] : admission.members()) {
       auto path = Json::parse(R"(["admission"])");

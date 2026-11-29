@@ -213,6 +213,9 @@ SpecBuilder::SpecBuilder(const std::string &registry_bytes, bool incremental_gui
   file_link_ = button("askFileQuestion", "Ask about this field");
   file_choices_layout->addWidget(file_link_);
   question_layout->addWidget(file_choices_);
+  reopen_sources_ = button("reopenFileSources", "Review file clauses separately");
+  reopen_sources_->hide();
+  question_layout->addWidget(reopen_sources_);
   review_source_ = button("reviewSourceClause", "Review source clause…");
   question_layout->addWidget(review_source_);
   answers_ = new QStackedWidget;
@@ -306,6 +309,7 @@ SpecBuilder::SpecBuilder(const std::string &registry_bytes, bool incremental_gui
   connect(skip_, &QPushButton::clicked, this, [this] { submit_answer(true); });
   connect(file_task_, &QPushButton::clicked, this, [this] { update_file_draft(true); });
   connect(file_link_, &QPushButton::clicked, this, [this] { update_file_draft(false); });
+  connect(reopen_sources_, &QPushButton::clicked, this, &SpecBuilder::reopen_file_review);
   connect(review_source_, &QPushButton::clicked, this, &SpecBuilder::review_file_source);
   for (auto *choice : {file_question_, file_source_})
     connect(choice, &QComboBox::currentIndexChanged, this, [this] { update_actions(); });
@@ -462,6 +466,14 @@ void SpecBuilder::update_file_draft(bool select_profile) {
   }
 }
 
+void SpecBuilder::reopen_file_review() try {
+  show_draft(reopen_file_sources(decision_["review"]["draft"]));
+  message_->hide();
+} catch (const std::exception &error) {
+  message_->setText(QString::fromUtf8(error.what()));
+  message_->show();
+}
+
 void SpecBuilder::review_file_source() {
   const auto clauses = source_review_["sources"];
   const auto reviewed = source_review_["facts"];
@@ -486,7 +498,7 @@ void SpecBuilder::review_file_source() {
   layout->addWidget(plain_label("reviewSourceInstruction", "Select the facts that cover the whole clause."));
   auto *facts = new QListWidget;
   facts->setObjectName("reviewSourceFacts");
-  facts->setAccessibleName("Reviewed facts");
+  facts->setAccessibleName("File facts");
   layout->addWidget(facts, 1);
   for (const auto &fact : reviewed.items()) {
     auto *item = new QListWidgetItem(binding_text(fact), facts);
@@ -545,6 +557,7 @@ void SpecBuilder::show_question(const Json &guidance, const Json &current_value)
   submit_->setVisible(has_question);
   skip_->setVisible(question.contains("source_obligation_id") && revision_id_.empty());
   file_choices_->setVisible(!has_question && file_question_->count() > 0);
+  reopen_sources_->setVisible(!has_question && source_review_["can_reopen"].flag());
   review_source_->setVisible(!has_question && source_review_["sources"].size() &&
                              source_review_["facts"].size());
   cancel_->setVisible(!revision_id_.empty());

@@ -36,6 +36,7 @@ private:
   void show_file_options(const Json &draft);
   void suggest_file_questions(const QStringList &ids);
   void update_file_draft(bool select_profile);
+  void reopen_file_review();
   void review_file_source();
   void show_question(const Json &guidance, const Json &current_value = {});
   void update_actions();
@@ -76,6 +77,7 @@ private:
   QComboBox *file_question_;
   QComboBox *file_source_;
   QPushButton *file_link_;
+  QPushButton *reopen_sources_;
   QPushButton *review_source_;
   QStackedWidget *answers_;
   QComboBox *options_;
