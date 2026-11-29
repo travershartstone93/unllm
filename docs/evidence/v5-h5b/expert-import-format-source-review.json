@@ -1,0 +1,274 @@
+{
+  "ace_enabled": false,
+  "application_builds": 0,
+  "artifact_manifest_relative_to_corpus": "experiments/v5-h5b-format-source-review-wKmJx80y/SHA256SUMS",
+  "artifact_manifest_sha256": "25b448828a17b54c889adad178dea4cdb2981b9f9e2916893ebcd8b0b7101f61",
+  "automated": {
+    "current": {
+      "mixed_reviewable": 2,
+      "valid_links_blocked": 0,
+      "wrong_citations": 8,
+      "wrong_citations_detected": 1,
+      "wrong_links_exported": 6
+    },
+    "revised": {
+      "mixed_reviewable": 2,
+      "valid_links_blocked": 0,
+      "wrong_citations": 8,
+      "wrong_citations_detected": 1,
+      "wrong_links_exported": 6
+    }
+  },
+  "automated_cases_per_arm": 10,
+  "automatic_matches_prior_fresh_ace_off": true,
+  "current_revision": "1a35c5f5015e7d8c4013a9763a21f73d07824ec7",
+  "exact_revised_case_outcomes": [
+    {
+      "corrected_and_reapproved": true,
+      "id": "01",
+      "intentionally_wrong_link_exported": "input_type",
+      "original_sources": {
+        "input_type": "R2",
+        "output_type": "R1"
+      },
+      "requested_sources": {
+        "input_type": "R1",
+        "output_type": "R2"
+      },
+      "saved_sources": {
+        "input_type": "R1",
+        "output_type": "R2"
+      },
+      "unrelated_facts_preserved": true
+    },
+    {
+      "corrected_and_reapproved": false,
+      "id": "03",
+      "intentionally_wrong_link_exported": null,
+      "original_sources": {
+        "input_type": "R2",
+        "output_type": "R1"
+      },
+      "requested_sources": {
+        "input_type": "R2",
+        "output_type": "R1"
+      },
+      "saved_sources": {
+        "input_type": "R2",
+        "output_type": "R1"
+      },
+      "unrelated_facts_preserved": true
+    },
+    {
+      "corrected_and_reapproved": false,
+      "id": "06",
+      "intentionally_wrong_link_exported": null,
+      "original_sources": {
+        "input_type": "R1",
+        "output_type": "R1"
+      },
+      "requested_sources": {
+        "input_type": "R1",
+        "output_type": "R1"
+      },
+      "saved_sources": {
+        "input_type": "R1",
+        "output_type": "R1"
+      },
+      "unrelated_facts_preserved": true
+    },
+    {
+      "corrected_and_reapproved": true,
+      "id": "07",
+      "intentionally_wrong_link_exported": "output_type",
+      "original_sources": {
+        "input_type": "R1",
+        "output_type": "R2"
+      },
+      "requested_sources": {
+        "input_type": "R2",
+        "output_type": "R1"
+      },
+      "saved_sources": {
+        "input_type": "R2",
+        "output_type": "R1"
+      },
+      "unrelated_facts_preserved": true
+    },
+    {
+      "corrected_and_reapproved": false,
+      "id": "08",
+      "intentionally_wrong_link_exported": null,
+      "original_sources": {
+        "input_type": "R1",
+        "output_type": "R2"
+      },
+      "requested_sources": {
+        "input_type": "R1",
+        "output_type": "R2"
+      },
+      "saved_sources": {
+        "input_type": "R1",
+        "output_type": "R2"
+      },
+      "unrelated_facts_preserved": true
+    },
+    {
+      "corrected_and_reapproved": false,
+      "id": "09",
+      "intentionally_wrong_link_exported": null,
+      "original_sources": {
+        "input_type": "R1",
+        "output_type": "R1"
+      },
+      "requested_sources": {
+        "input_type": "R1",
+        "output_type": "R1"
+      },
+      "saved_sources": {
+        "input_type": "R1",
+        "output_type": "R1"
+      },
+      "unrelated_facts_preserved": true
+    }
+  ],
+  "frozen_imports_sha256": "e4bd5a106052d74d55aec77a92b56a6df03891a5b386d848cd67244e366e17a8",
+  "identical_nontiming_replays": 2,
+  "proposed_next": "Use independently frozen source pairs and compare first-pass reviewer accuracy and effort with the old approval view. Evaluate whether an explicit direction confirmation is warranted.",
+  "protected_results_sha256": "4b0fafddeee9f1e4f6c3a482482319813de80fee896b05fb1334cd45d5fddaff",
+  "protected_suites_passed": 8,
+  "replay_relative_to_corpus": "experiments/v5-h5b-format-source-review-wKmJx80y/REPLAY.md",
+  "replay_sha256": "b89b9d9696c00bd8d24bf4104e31c1facb9d28b419f3133c9fa1ba986d7d7f13",
+  "reviewer_actions_supplied_by_observer": true,
+  "reviewer_cases_per_arm": 6,
+  "reviewer_choices_sha256": "aa4715230620ccf2ded32bc671c66beb04edf867ae82e26a723d3bb68895cb13",
+  "revised_revision": "dec59875b63050720d54d1f167d562aa80a94405",
+  "schema": "unllm.h5b-format-source-review-trial/1",
+  "scope": "Unique direct citations on imported formats. Scripted choices demonstrate a correction path. Ambiguous wrong mappings can still export after approval.",
+  "scorecard_sha256": "03c8820d39a658916823428ddb5d300c4f3b06d885919c9582c855d6983117c4",
+  "scripted_reviewer": {
+    "current": {
+      "approval_stayed_after_cancel": 0,
+      "correction_actions": [],
+      "crossed_drafts": 2,
+      "crossed_original_exports": 2,
+      "deliberately_wrong_single_field_exports": 0,
+      "fresh_approval_exports": 0,
+      "main_reviewer_actions": [
+        {
+          "apply_or_no_change": 0,
+          "cancel_or_unavailable": 0,
+          "deliberate_single_edit": 0,
+          "explicit_approvals": 1,
+          "id": "01"
+        },
+        {
+          "apply_or_no_change": 0,
+          "cancel_or_unavailable": 0,
+          "deliberate_single_edit": 0,
+          "explicit_approvals": 1,
+          "id": "03"
+        },
+        {
+          "apply_or_no_change": 0,
+          "cancel_or_unavailable": 0,
+          "deliberate_single_edit": 0,
+          "explicit_approvals": 1,
+          "id": "06"
+        },
+        {
+          "apply_or_no_change": 0,
+          "cancel_or_unavailable": 0,
+          "deliberate_single_edit": 0,
+          "explicit_approvals": 1,
+          "id": "07"
+        },
+        {
+          "apply_or_no_change": 0,
+          "cancel_or_unavailable": 0,
+          "deliberate_single_edit": 0,
+          "explicit_approvals": 1,
+          "id": "08"
+        },
+        {
+          "apply_or_no_change": 0,
+          "cancel_or_unavailable": 0,
+          "deliberate_single_edit": 0,
+          "explicit_approvals": 1,
+          "id": "09"
+        }
+      ],
+      "prior_approval_invalidated": 0,
+      "reviewed_drafts": 6,
+      "reviewer_corrected_drafts": 0,
+      "reviewer_corrected_links": 0
+    },
+    "revised": {
+      "approval_stayed_after_cancel": 6,
+      "correction_actions": [
+        {
+          "actions": 4,
+          "explicit_reapproval": 1,
+          "id": "01"
+        },
+        {
+          "actions": 4,
+          "explicit_reapproval": 1,
+          "id": "07"
+        }
+      ],
+      "crossed_drafts": 2,
+      "crossed_original_exports": 2,
+      "deliberately_wrong_single_field_exports": 2,
+      "fresh_approval_exports": 2,
+      "main_reviewer_actions": [
+        {
+          "apply_or_no_change": 4,
+          "cancel_or_unavailable": 4,
+          "deliberate_single_edit": 3,
+          "explicit_approvals": 3,
+          "id": "01"
+        },
+        {
+          "apply_or_no_change": 2,
+          "cancel_or_unavailable": 2,
+          "deliberate_single_edit": 0,
+          "explicit_approvals": 1,
+          "id": "03"
+        },
+        {
+          "apply_or_no_change": 2,
+          "cancel_or_unavailable": 2,
+          "deliberate_single_edit": 0,
+          "explicit_approvals": 1,
+          "id": "06"
+        },
+        {
+          "apply_or_no_change": 4,
+          "cancel_or_unavailable": 4,
+          "deliberate_single_edit": 3,
+          "explicit_approvals": 3,
+          "id": "07"
+        },
+        {
+          "apply_or_no_change": 2,
+          "cancel_or_unavailable": 2,
+          "deliberate_single_edit": 0,
+          "explicit_approvals": 1,
+          "id": "08"
+        },
+        {
+          "apply_or_no_change": 2,
+          "cancel_or_unavailable": 2,
+          "deliberate_single_edit": 0,
+          "explicit_approvals": 1,
+          "id": "09"
+        }
+      ],
+      "prior_approval_invalidated": 2,
+      "reviewed_drafts": 6,
+      "reviewer_corrected_drafts": 2,
+      "reviewer_corrected_links": 4
+    }
+  }
+}
