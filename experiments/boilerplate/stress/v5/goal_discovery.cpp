@@ -1,4 +1,5 @@
 #include "goal_discovery.h"
+#include "goal_citation_validation.h"
 #include "package_record.h"
 #include "pinned_database.h"
 #include "semantic_task.h"
@@ -72,6 +73,7 @@ struct Record {
   std::string binding, logical_id;
   Texts categories;
   std::string view, binding_pin, contract_pin;
+  std::string semantic_ports;
 };
 
 Record decode_record(const Json &record, bool row) {
@@ -85,7 +87,8 @@ Record decode_record(const Json &record, bool row) {
           row ? required_text(record, "capability_id") : required_text(interface, "type"),
           std::move(level), required_text(record, "description"), digest(record),
           facet(record, "application"), record["facets"]["technical_hierarchy"],
-          interface["parameters"], record["qualification"], {}, {}, {}, {}, {}, {}};
+          interface["parameters"], record["qualification"], {}, {}, {}, {}, {}, {},
+          interface["semantic_input"].text() + " " + interface["semantic_output"].text()};
 }
 
 struct Category {
@@ -437,6 +440,85 @@ struct Match {
   std::set<Feature> matching;
 };
 
+Texts ranking_terms(std::string text) {
+  std::replace(text.begin(), text.end(), '_', ' ');
+  // Ignore function words and fold common English endings. Keep the manual
+  // search tokenizer unchanged.
+  static const Texts stop{
+      "a", "an", "and", "are", "as", "at", "be", "by", "for", "from", "in",
+      "is", "it", "of", "on", "or", "that", "the", "this", "to", "was",
+      "will", "with", "all", "both", "each", "one", "can", "have", "using"};
+  Texts result;
+  for (auto term : terms(text)) {
+    if (stop.contains(term) || term.find_first_not_of("0123456789") == std::string::npos)
+      continue;
+    if (term.size() >= 5 && term.ends_with("ies"))
+      term.replace(term.size() - 3, 3, "y");
+    else if (term.size() >= 6 && term.ends_with("ing"))
+      term.resize(term.size() - 3);
+    else if (term.size() >= 4 && term.ends_with('s') && !term.ends_with("ss"))
+      term.pop_back();
+    result.insert(term);
+  }
+  return result;
+}
+
+std::size_t overlap(const Texts &first, const Texts &second) {
+  return std::ranges::count_if(first, [&](const auto &word) { return second.contains(word); });
+}
+
+struct RequestMatch {
+  Match card;
+  std::tuple<bool, std::size_t, std::size_t, std::size_t, std::size_t> relevance;
+};
+
+std::vector<RequestMatch> rank_request(const std::map<std::string, Card> &cards,
+                                       const std::string &request) {
+  const auto query = ranking_terms(request);
+  std::vector<RequestMatch> results;
+  if (query.empty()) return results;
+  struct Signals {
+    std::size_t name = 0, evidence = 0;
+  };
+  std::map<const Record *, Signals> similarities;
+  for (const auto &[id, card] : cards) {
+    if (!id.starts_with("application/")) continue;
+    std::size_t label_terms = 0;
+    bool label_match = false;
+    const auto aliases = card.aliases.empty() ? card.labels : card.aliases;
+    for (const auto &alias : aliases) {
+      const auto words = ranking_terms(alias);
+      const auto hits = overlap(words, query);
+      label_terms = std::max(label_terms, hits);
+      label_match |= hits >= 2 && hits == words.size();
+    }
+    // Keep a card anchored to one qualified member. Words scattered across
+    // unrelated members do not establish a match.
+    Match match{id, card, 1, {}};
+    std::pair<std::size_t, std::size_t> best;
+    for (const auto &[feature, providers] : card.members) {
+      for (const auto *record : providers) {
+        if (!similarities.contains(record)) {
+          const auto name = ranking_terms(record->id);
+          auto evidence = ranking_terms(record->description + " " + record->semantic_ports);
+          for (const auto &term : name) evidence.erase(term);
+          similarities.emplace(record, Signals{overlap(name, query), overlap(evidence, query)});
+        }
+        const auto [name, evidence] = similarities.at(record);
+        if (name < 2 && (name != 1 || evidence < 2)) continue;
+        best = std::max(best, std::pair{name, evidence});
+        match.matching.insert(feature);
+      }
+    }
+    if (!label_match && match.matching.empty()) continue;
+    if (match.matching.empty()) match.rank = 2;
+    const auto support = match.matching.size();
+    results.push_back({std::move(match),
+                        {label_match, best.first, label_terms, best.second, support}});
+  }
+  return results;
+}
+
 Json summarize(const Match &match, const Links *links) {
   auto card = Json::object(), labels = Json::array(), members = Json::array();
   auto row_count = 0, class_count = 0;
@@ -489,7 +571,13 @@ Json summarize(const Match &match, const Links *links) {
 Json discover(const std::filesystem::path &package, const std::string &pin,
               const Json &selection, const FeatureLinkRequest *link_request,
               const CategoryQuestionRequest *category_request) {
-  fields_only(selection, {"query", "category_id", "offset", "limit"});
+  fields_only(selection, {"query", "category_id", "offset", "limit", "request"});
+  const auto ranked = selection.contains("request");
+  const auto request = selection["request"].text();
+  require(!ranked || (selection["request"].is_string() && !request.empty() &&
+              request.size() <= goal_request_byte_limit && request.find('\0') == std::string::npos &&
+              !selection.contains("query") && !selection.contains("category_id")),
+          "Expected one bounded request for category suggestions");
   const auto query_text = selection["query"].text();
   require(!selection.contains("query") ||
               (selection["query"].is_string() && query_text.size() <= 2048 &&
@@ -551,7 +639,7 @@ Json discover(const std::filesystem::path &package, const std::string &pin,
     }
   }
   std::vector<Match> matches;
-  for (const auto &[id, card] : cards) {
+  if (!ranked) for (const auto &[id, card] : cards) {
     if (!category.empty() && category != id) continue;
     if (browse) {
       matches.push_back({id, card, 0, {}});
@@ -585,6 +673,13 @@ Json discover(const std::filesystem::path &package, const std::string &pin,
   std::ranges::sort(order, [](const Match *a, const Match *b) {
     return a->rank != b->rank ? a->rank > b->rank : a->id < b->id;
   });
+  const auto request_matches = ranked ? rank_request(cards, request) : std::vector<RequestMatch>{};
+  std::vector<const RequestMatch *> ranked_order;
+  for (const auto &match : request_matches) ranked_order.push_back(&match);
+  std::ranges::sort(ranked_order, [](const RequestMatch *a, const RequestMatch *b) {
+    return a->relevance != b->relevance ? a->relevance > b->relevance : a->card.id < b->card.id;
+  });
+  for (const auto *match : ranked_order) order.push_back(&match->card);
   auto page = Json::array();
   for (auto i = std::size_t(offset); i < order.size() && page.size() < std::size_t(limit); ++i) {
     const auto &match = *order[i];

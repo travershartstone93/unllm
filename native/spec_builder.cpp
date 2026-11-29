@@ -289,7 +289,9 @@ SpecBuilder::SpecBuilder(const std::string &registry_bytes, bool incremental_gui
     const auto path = QFileDialog::getOpenFileName(this, "Open typed draft", {}, "JSON drafts (*.json)");
     if (!path.isEmpty()) open_draft(path);
   });
-  connect(browse, &QPushButton::clicked, this, [this] { catalog_->open_for(question_); });
+  connect(browse, &QPushButton::clicked, this, [this] {
+    catalog_->open_for(question_, decision_["review"]["draft"]["request"]);
+  });
   connect(review_project_button_, &QPushButton::clicked, this, [this] {
     try {
       ProjectFeedback dialog(review_project_, this, {}, revision_build_);

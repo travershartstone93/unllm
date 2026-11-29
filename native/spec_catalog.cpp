@@ -17,6 +17,7 @@
 namespace unllm::native::experiment {
 namespace {
 constexpr int page_size = 16;
+constexpr int suggestion_count = 3;
 
 QString text(const Json &value) { return QString::fromStdString(value.text()); }
 
@@ -131,6 +132,9 @@ SpecCatalog::SpecCatalog(Json registry, std::string registry_sha256,
   next_->setEnabled(false);
   pages->addWidget(previous_);
   pages->addWidget(next_);
+  browse_all_ = action("catalogBrowseAll", "Browse all");
+  browse_all_->hide();
+  pages->addWidget(browse_all_);
   pages->addStretch();
   use_category_ = action("catalogUseCategory", "Use this category");
   use_category_->hide();
@@ -156,9 +160,17 @@ SpecCatalog::SpecCatalog(Json registry, std::string registry_sha256,
     if (!path.isEmpty()) links_->setText(path);
   });
   const auto first_page = [this] { load_page(0); };
+  const auto manual_search = [this] {
+    request_ = {};
+    load_page(0);
+  };
   connect(load, &QPushButton::clicked, this, first_page);
-  connect(search, &QPushButton::clicked, this, first_page);
-  connect(query_, &QLineEdit::returnPressed, this, first_page);
+  connect(search, &QPushButton::clicked, this, manual_search);
+  connect(query_, &QLineEdit::returnPressed, this, manual_search);
+  connect(browse_all_, &QPushButton::clicked, this, [this, manual_search] {
+    query_->clear();
+    manual_search();
+  });
   const auto disable_pages = [this] {
     previous_->setEnabled(false);
     next_->setEnabled(false);
@@ -196,6 +208,8 @@ void SpecCatalog::set_source(const CatalogSource &source) {
   select_questions_({});
   category_questions_ = source.category_questions;
   category_questions_pin_ = source.category_questions_pin;
+  rank_request_ = source.rank_request;
+  request_ = {};
   categories_->clear();
   use_category_->setVisible(!category_questions_.isEmpty());
   package_->setText(source.package);
@@ -204,8 +218,10 @@ void SpecCatalog::set_source(const CatalogSource &source) {
   links_pin_->setText(source.links_pin);
 }
 
-void SpecCatalog::open_for(const Json &guidance) {
+void SpecCatalog::open_for(const Json &guidance, const Json &request) {
   guidance_ = guidance;
+  request_ = rank_request_ && !request.text().empty() ? request : Json{};
+  if (!request_.null()) query_->clear();
   load_page(0);
   open();
 }
@@ -216,6 +232,8 @@ void SpecCatalog::load_page(int offset) {
   previous_->setEnabled(false);
   next_->setEnabled(false);
   diagnostic_->hide();
+  const auto ranking = !request_.null();
+  browse_all_->setVisible(ranking);
   if (package_->text().isEmpty() || pin_->text().trimmed().isEmpty()) {
     summary_->setText("Choose a catalog package and enter its manifest SHA-256.");
     return;
@@ -223,9 +241,10 @@ void SpecCatalog::load_page(int offset) {
 
   try {
     auto selection = Json::object();
-    selection.set("query", Json::string(query_->text().toStdString()));
+    if (ranking) selection.set("request", request_);
+    else selection.set("query", Json::string(query_->text().toStdString()));
     selection.set("offset", Json::number(offset));
-    selection.set("limit", Json::number(page_size));
+    selection.set("limit", Json::number(ranking ? suggestion_count : page_size));
     const FeatureLinkRequest links{QFile::encodeName(links_->text()).toStdString(),
         links_pin_->text().trimmed().toStdString(), registry_sha256_, registry_, guidance_};
     const bool has_links = !links.path.empty() || !links.pin.empty();
@@ -270,9 +289,14 @@ void SpecCatalog::show_report(const Json &report) {
       .arg(report["total_categories"].integer()).arg(report["distinct_subjects"].integer());
   const auto range = matches == 0 ? QString("No matching categories.")
       : QString("Showing %1–%2 of %3.").arg(offset_ + 1).arg(end).arg(matches);
-  summary_->setText(total + "\n" + range);
-  previous_->setEnabled(offset_ > 0);
-  next_->setEnabled(end < matches && end <= 100000);
+  if (report["selection"].contains("request")) {
+    summary_->setText(cards.size() ? "Suggested application categories"
+                                   : "No application category suggestions.");
+  } else {
+    summary_->setText(total + "\n" + range);
+    previous_->setEnabled(offset_ > 0);
+    next_->setEnabled(end < matches && end <= 100000);
+  }
   if (report["catalog_question_links"].text() == "quarantined") {
     diagnostic_->setText(QString("Feature links unassessed. %1")
         .arg(text(report["feature_links_diagnostic"])));
