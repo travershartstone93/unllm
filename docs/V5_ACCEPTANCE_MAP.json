@@ -771,6 +771,14 @@
       "sha256": "4a1ff3ae1767d987d4ff4b7bbe9738dce8d84a04b8bc6c1e7346bedd199ce050"
     },
     {
+      "id": "h5b-failed-write-revision",
+      "kind": "development",
+      "path": "docs/evidence/v5-h5b/failed-write-revision.json",
+      "store": "repo",
+      "check": "Evaluator bug reproduced on the parent, repaired in a linked H3a revision, and retested through the Qt review",
+      "sha256": "b2d2dca39a3a3545f479f70c0850d103c6859e33ede9f939c4e1eb3d912c096d"
+    },
+    {
       "id": "planning",
       "kind": "development",
       "path": "docs/evidence/v5-h2/fixed-sequences.json",
@@ -1587,9 +1595,9 @@
           "id": "H5b.user-feedback",
           "state": "uncovered",
           "requirement": "Let the user try a delivered version, accept it or request a revision, and retest the verified change.",
-          "evidence": ["h5b-user-feedback-handoff", "h5b-creation-review-handoff"],
-          "assessment": "The LF program is ready for a tester in the isolated Qt project. Scripted controls exercised save and reopen, version-specific acceptance and a linked H3a revision request. A fresh Guided build also offered its verified version in the creation window. Export and compiler failure left the offer absent. Real bug feedback, before-and-after repair evidence and explicit user acceptance remain unmeasured.",
-          "next": "Use the tester launcher to capture a reproducible report. Run its regression before and after repair, rerun the prior checks, and have the tester accept the verified revision after retrying it."
+          "evidence": ["h5b-user-feedback-handoff", "h5b-creation-review-handoff", "h5b-failed-write-revision"],
+          "assessment": "The evaluator reported that an eight-byte limit left partial JSON over an existing result. A scripted Qt session reproduced the failure and submitted the report to H3a. The separately compiled revision preserves the result, passes all 11 revised checks and retains all eight unaffected frozen outcomes. The revised build was reopened and retested through Qt. Tester-operated retest and explicit acceptance remain open.",
+          "next": "Have the tester run the verified revision and record their answer in the linked H3a project."
         }
       ]
     },

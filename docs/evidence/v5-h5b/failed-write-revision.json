@@ -1,0 +1,48 @@
+{
+  "decision": "evaluator_bug_reproduced_and_h3a_revision_retested",
+  "isolated_source_revision": "8b9ad6811f05bdc7a0e41922ef486875b43b9506",
+  "patch_sha256": "38560864045c50b6d2f2f380e20b2768b2c582de4d5eb1f251571cce76ac98ab",
+  "artifact_manifest_relative_to_corpus": "experiments/v5-h5b-output-revision-L4K6sOIb/SHA256SUMS",
+  "artifact_manifest_sha256": "3ae1e2495fc94e792d1e0a64b933374a5c418a2fa961cb41a4fb521e51895ce1",
+  "receipt_sha256": "6892005ddb8c99a86e096182b1be2b0fe9fd2374d18eafb8d6d035fc994f5594",
+  "tester_instructions_relative_to_corpus": "experiments/v5-h5b-output-revision-L4K6sOIb/TESTER.md",
+  "tester_instructions_sha256": "e3ef504792555fc0cbb69e3363fe701b2449b6f19e6ce6fd534f574daed97b6a",
+  "launcher_relative_to_corpus": "experiments/v5-h5b-output-revision-L4K6sOIb/launch-retest.sh",
+  "parent_revision_sha256": "52eb8644a85b6e2b0f3f82d75f782e51a1e00c8fe4dcab81928479d1a2d6a884",
+  "child_revision_sha256": "b664948060e93829ee75ed85633ae4a859dbc2d8994ac22b63bed54738944f65",
+  "revision_request_sha256": "f1acc679c339408702bc5da20abde884827d44e6329d2d993fcbbbd617567bf6",
+  "approved_goal_sha256": "c105ca74d0eed9695ba2b5edece6805e4643fb146cd4df93b72e40af1d2c7342",
+  "catalog_sha256": "0a7449074b90d2ed13c1a85966a636ddfa6be5eec448beaaa033615088c22e1f",
+  "reported_reproduction": {
+    "input": "oracle/records",
+    "limit_bytes": 8,
+    "exit": 1,
+    "previous_result_bytes": 17,
+    "parent_result_bytes": 8,
+    "child_result_bytes": 17,
+    "child_result_matches_seed": true
+  },
+  "scores": {
+    "parent_frozen": {"passed": 10, "executed": 10},
+    "parent_revised": {"passed": 8, "executed": 11},
+    "child_revised": {"passed": 11, "executed": 11},
+    "child_frozen": {"passed": 8, "executed": 10}
+  },
+  "changed_frozen_expectations": {
+    "short-write-absent": "The absent result stays absent.",
+    "short-write-existing": "The seeded result keeps its original bytes."
+  },
+  "unchanged_frozen_cases": 8,
+  "protected_qt_suites_passed": 6,
+  "clean_repeat_matched_scores_and_revised_binary": true,
+  "scripted_parent_report_and_child_retest_reopened": true,
+  "stale_parent_publication_refused": true,
+  "attribution": {
+    "report": "Evaluator",
+    "driver_and_integration": "Codex",
+    "product_actions": "Scripted Guided build, Qt bug submission, H3a publication and Qt retest"
+  },
+  "repair_scope": "Local regular-file destinations. The application writes to a temporary sibling and renames it after the existing provider reports success.",
+  "personal_acceptance": "open",
+  "production_changed": false
+}
