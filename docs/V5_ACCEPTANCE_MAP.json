@@ -955,6 +955,14 @@
       "sha256": "d34b2111b02d437f2a0ac270ae9f523256cd39438dcd5b3cb73e0d96ccd591ff"
     },
     {
+      "id": "h5b-guided-catalog-recovery",
+      "kind": "development",
+      "path": "docs/evidence/v5-h5b/guided-catalog-recovery.json",
+      "store": "repo",
+      "check": "The failed-session draft reopens without re-entry or automatic delivery, then explicit approval and retry deliver the exact goal on the paired catalog",
+      "sha256": "116bd56dd5ba2af5415a1eec40ec18d2f8769e91b620e6d48bf74674dbb554c4"
+    },
+    {
       "id": "h5b-expert-clause-approval",
       "kind": "development",
       "path": "docs/evidence/v5-h5b/expert-clause-approval.json",
@@ -2023,6 +2031,7 @@
             "h5b-guided-utf8-gap-return",
             "h5b-guided-catalog-miss",
             "h5b-guided-catalog-return",
+            "h5b-guided-catalog-recovery",
             "h5b-expert-clause-approval",
             "h5b-native-file-clarification",
             "h5b-reviewer-effort",
