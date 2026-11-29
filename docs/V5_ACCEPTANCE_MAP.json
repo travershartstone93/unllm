@@ -907,6 +907,14 @@
       "sha256": "e703e9367494576117165f3595bc5dd578fa1ace11df352b2aef41e56d1bcbb6"
     },
     {
+      "id": "h5b-reviewer-effort",
+      "kind": "development",
+      "path": "docs/evidence/v5-h5b/reviewer-effort.json",
+      "store": "repo",
+      "check": "Input-driven matched targeted and Guided review with observed actions, frozen answer provenance, open-choice controls and ordinary behavior scoring",
+      "sha256": "60c3f6394f1e154a310926905939f0034ddb1f5f6e59441aa315821559b20db5"
+    },
+    {
       "id": "planning",
       "kind": "development",
       "path": "docs/evidence/v5-h2/fixed-sequences.json",
@@ -1728,10 +1736,11 @@
             "h5b-s4-indexed-ranking",
             "h5b-s3-intake-delivery",
             "h5b-expert-clause-approval",
-            "h5b-native-file-clarification"
+            "h5b-native-file-clarification",
+            "h5b-reviewer-effort"
           ],
           "assessment": "Isolated Expert and Guided delivered the public integer-array count task. The single-session Guided widget passed all 13 cases twice and blocked export on unresolved and reopened source clauses. The browser matched both additive stages. Guided and Expert LF exports later delivered ten of ten cases each in an opt-in CLI trial that verifies the exact reader and both claims. Two reader-evidence controls stopped before build and the default entry still refused trial status. Native LF intake reached its enumeration limit in the earlier frozen comparison. S5 edits and reopened drafts matched fresh exports after reconfirmation. The isolated incremental question check matched full recomputation on LF, JSON and a conditional edit, reusing 1,428 of 1,740 applicability checks. At 15, 24 and 32 registry rows, the fixed LF case kept parity and both modes stayed below the provisional 200 ms update target. A 33-row control reached the existing registry limit. S4 explicit searches found both expected categories. The pinned catalog provides their qualified memberships, and the legacy reviewed link reader rejected the category field and both file-question probes. The matched S3 runner confirmed LF 10/10 and JSON 13/13 in both Guided and Expert. Quick and targeted confirmation stopped before catalog-dependent construction on both tasks. The JSON Expert draft was approved without the explicit strict input-domain field, although the selected reader passed the behavior checks.",
-          "next": "Evaluate the opt-in native clarification handoff on independently authored file requests before integrating it into default intake. The known LF and JSON tasks use the reused Guided answer policies and reach the shared approved builder. Measure reviewer effort as well as intent and delivery. Retain the clause-scoped category baseline."
+          "next": "Run the pinned reviewer-effort comparison on the independently frozen public requests and answer policies. The known LF and JSON replays match on substantive review actions, goals and behavior. The undecided control stays open, and the runner accepts a separately pinned fixture and behavior oracle."
         },
         {
           "id": "H5b.user-feedback",

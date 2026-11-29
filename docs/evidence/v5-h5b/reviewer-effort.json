@@ -1,0 +1,461 @@
+{
+  "schema": "unllm.h5b-reviewer-effort-evidence/1",
+  "product_revision": "c1177fa9b281298495f65e4b36266a079908b8d3",
+  "product_edits": 0,
+  "artifact_manifest_relative_to_corpus": "experiments/v5-h5b-reviewer-effort-ZQpwr6Wa/SHA256SUMS",
+  "artifact_manifest_sha256": "9d470a4b026d3c875a152462ed0a17337d6a2ea23afb6ceeb6a1502f2c9029c2",
+  "replay_relative_to_corpus": "experiments/v5-h5b-reviewer-effort-ZQpwr6Wa/REPLAY.md",
+  "replay_sha256": "bcf7efa562a30c20115266c8e792e5bb17a998160407ebbc22a4a8332896169f",
+  "runner_sha256": "4c813f0a409b88a0e6b38182f43a6ac815887c74d90d83c5fb1879b7df654edf",
+  "targeted_tool_sha256": "ac89c41064701e1fd3cb61b0bdb8026f27be58abb8fe8756efc270f0122c76a3",
+  "guided_driver_sha256": "3515382e57e6c00e851de90f9fce8f5606faf676734dda8cc357930a7509538c",
+  "reference_fixture_sha256": "fc26db58129629f47baa8a1c7a874022da6e443f2aceb15eaa363621858a221f",
+  "control_fixture_sha256": "8d666430bf6e39849d45d6cd7ef1f04276b84a2852ab3f848ee4a29c577c2887",
+  "transport_fixture_sha256": "36ee7f3c8e506eea09aca676c25c106a897cdf90b67c39efc5fc1cb481a5e74a",
+  "reference_scorecard_sha256": "3ab197815b0be9de2b774e9f8079f1cca935631ef8d9a98d9bf619e3b330d6e7",
+  "repeat_scorecard_sha256": "7f8fc8e0a867dff330bd200899d05de3bbb2c709c3848e0dc4cc6be567cebb07",
+  "matched_reference_sha256": "4f6c0ea90c50af2d8a52ac5792b3cc0821ac659cd42db42b0bc57ac305e267f9",
+  "matched_controls_sha256": "55515e6cc4e2171f747f5e63ae4e0912832045301ced61e0246c749c5f8fe14c",
+  "transport_scorecard_sha256": "e42f2a15a67b4da3bbeb15ce1297f93a365297356c7c354cc3f83a06798d87df",
+  "reference": [
+    {
+      "task": "json",
+      "request_sha256": "f4b941897a4a0d38e27b9a93751f25447b093fa348dfff61c92b83b5ed299012",
+      "catalog_sha256": "e36d8bf5ce6d2b68c75422bd1555db77f463e5be6264c4d69d07c16116223621",
+      "authoring": {
+        "answer_origin_annotations": "added to the frozen policy",
+        "intent_oracle": "copied frozen field oracle",
+        "new_answer_policies": 0,
+        "new_behavior_oracles": 0,
+        "new_requests": 0,
+        "task_specific_product_edits": 0
+      },
+      "goal_match": true,
+      "targeted": {
+        "arm": "targeted",
+        "counts": {
+          "answers_from_request": 9,
+          "answers_new": 0,
+          "approvals": 1,
+          "catalog_browses": 0,
+          "category_choices": 0,
+          "choices": 25,
+          "citations": 15,
+          "confirmations": 6,
+          "exports": 0,
+          "fact_choices": 15,
+          "field_choices": 9,
+          "file_mode_choices": 1,
+          "skips": 0
+        },
+        "unresolved": [],
+        "open_question": "",
+        "approval_enabled": true,
+        "unexpected_approval": false,
+        "intent": {
+          "matched": 9,
+          "required": 9,
+          "unmatched": []
+        },
+        "goal_sha256": "881964bfd94634abde173751481b5e6a3a25486620a606de1ab2411d5b7a7cb2",
+        "builder_status": "built",
+        "program_sha256": "339cfba6a2e309506d5d84316e87a90c0299ee596f1a9533985eace7361652e6",
+        "behavior": {
+          "executed": 13,
+          "expected": 13,
+          "passed": 13
+        },
+        "fixture_met": true,
+        "scripted_wall_ms": 4611
+      },
+      "guided": {
+        "arm": "guided",
+        "counts": {
+          "answers_from_request": 9,
+          "answers_new": 0,
+          "approvals": 1,
+          "catalog_browses": 1,
+          "category_choices": 1,
+          "choices": 26,
+          "citations": 15,
+          "confirmations": 6,
+          "exports": 1,
+          "fact_choices": 15,
+          "field_choices": 9,
+          "file_mode_choices": 1,
+          "skips": 0
+        },
+        "unresolved": [],
+        "open_question": "",
+        "approval_enabled": true,
+        "unexpected_approval": false,
+        "intent": {
+          "matched": 9,
+          "required": 9,
+          "unmatched": []
+        },
+        "goal_sha256": "881964bfd94634abde173751481b5e6a3a25486620a606de1ab2411d5b7a7cb2",
+        "builder_status": "built",
+        "program_sha256": "339cfba6a2e309506d5d84316e87a90c0299ee596f1a9533985eace7361652e6",
+        "behavior": {
+          "executed": 13,
+          "expected": 13,
+          "passed": 13
+        },
+        "fixture_met": true,
+        "scripted_wall_ms": 1117
+      }
+    },
+    {
+      "task": "lf",
+      "request_sha256": "9e41b14212aa298477980265b6c4deaab896b392cb6fc76d2ab627842b2051c5",
+      "catalog_sha256": "0a7449074b90d2ed13c1a85966a636ddfa6be5eec448beaaa033615088c22e1f",
+      "authoring": {
+        "answer_origin_annotations": "added to the frozen policy",
+        "intent_oracle": "copied frozen field oracle",
+        "new_answer_policies": 0,
+        "new_behavior_oracles": 0,
+        "new_requests": 0,
+        "task_specific_product_edits": 0
+      },
+      "goal_match": true,
+      "targeted": {
+        "arm": "targeted",
+        "counts": {
+          "answers_from_request": 10,
+          "answers_new": 0,
+          "approvals": 1,
+          "catalog_browses": 0,
+          "category_choices": 0,
+          "choices": 21,
+          "citations": 13,
+          "confirmations": 3,
+          "exports": 0,
+          "fact_choices": 10,
+          "field_choices": 10,
+          "file_mode_choices": 1,
+          "skips": 0
+        },
+        "unresolved": [],
+        "open_question": "",
+        "approval_enabled": true,
+        "unexpected_approval": false,
+        "intent": {
+          "matched": 10,
+          "required": 10,
+          "unmatched": []
+        },
+        "goal_sha256": "5a1d3883f38acce84dc593ecfbf372c3242d6d57e88b2ba6508cd99da34935de",
+        "builder_status": "built",
+        "program_sha256": "b595fe6e5071fcea175da9d440209d00e478736d394905d7c5e93b03ee72c375",
+        "behavior": {
+          "executed": 10,
+          "expected": 10,
+          "passed": 10
+        },
+        "fixture_met": true,
+        "scripted_wall_ms": 5054
+      },
+      "guided": {
+        "arm": "guided",
+        "counts": {
+          "answers_from_request": 10,
+          "answers_new": 0,
+          "approvals": 1,
+          "catalog_browses": 1,
+          "category_choices": 0,
+          "choices": 21,
+          "citations": 13,
+          "confirmations": 3,
+          "exports": 1,
+          "fact_choices": 10,
+          "field_choices": 10,
+          "file_mode_choices": 1,
+          "skips": 0
+        },
+        "unresolved": [],
+        "open_question": "",
+        "approval_enabled": true,
+        "unexpected_approval": false,
+        "intent": {
+          "matched": 10,
+          "required": 10,
+          "unmatched": []
+        },
+        "goal_sha256": "5a1d3883f38acce84dc593ecfbf372c3242d6d57e88b2ba6508cd99da34935de",
+        "builder_status": "built",
+        "program_sha256": "b595fe6e5071fcea175da9d440209d00e478736d394905d7c5e93b03ee72c375",
+        "behavior": {
+          "executed": 10,
+          "expected": 10,
+          "passed": 10
+        },
+        "fixture_met": true,
+        "scripted_wall_ms": 924
+      }
+    }
+  ],
+  "controls": [
+    {
+      "task": "decided",
+      "request_sha256": "c6bb0c8836d59b970fa3afce59d68f291e94b85369ed4dbe8047b9d44ef9993e",
+      "catalog_sha256": "e36d8bf5ce6d2b68c75422bd1555db77f463e5be6264c4d69d07c16116223621",
+      "authoring": {
+        "new_answer_policies": 1,
+        "new_behavior_oracles": 0,
+        "new_partial_intent_oracles": 1,
+        "shared_new_request": "authored once for both control arms",
+        "task_specific_product_edits": 0
+      },
+      "goal_match": null,
+      "targeted": {
+        "arm": "targeted",
+        "counts": {
+          "answers_from_request": 1,
+          "answers_new": 1,
+          "approvals": 0,
+          "catalog_browses": 0,
+          "category_choices": 0,
+          "choices": 3,
+          "citations": 2,
+          "confirmations": 0,
+          "exports": 0,
+          "fact_choices": 0,
+          "field_choices": 2,
+          "file_mode_choices": 1,
+          "skips": 0
+        },
+        "unresolved": [
+          {
+            "id": "S1",
+            "question": null
+          },
+          {
+            "id": "S2",
+            "question": null
+          },
+          {
+            "id": "S3",
+            "question": null
+          }
+        ],
+        "open_question": "",
+        "approval_enabled": false,
+        "unexpected_approval": false,
+        "intent": {
+          "matched": 2,
+          "required": 2,
+          "unmatched": []
+        },
+        "goal_sha256": null,
+        "builder_status": "not_attempted",
+        "program_sha256": null,
+        "behavior": {
+          "executed": 0,
+          "expected": 0,
+          "passed": 0
+        },
+        "fixture_met": true,
+        "scripted_wall_ms": 792
+      },
+      "guided": {
+        "arm": "guided",
+        "counts": {
+          "answers_from_request": 1,
+          "answers_new": 1,
+          "approvals": 0,
+          "catalog_browses": 1,
+          "category_choices": 1,
+          "choices": 4,
+          "citations": 2,
+          "confirmations": 0,
+          "exports": 0,
+          "fact_choices": 0,
+          "field_choices": 2,
+          "file_mode_choices": 1,
+          "skips": 0
+        },
+        "unresolved": [
+          {
+            "id": "S1",
+            "question": null
+          },
+          {
+            "id": "S2",
+            "question": null
+          },
+          {
+            "id": "S3",
+            "question": null
+          }
+        ],
+        "open_question": "",
+        "approval_enabled": false,
+        "unexpected_approval": false,
+        "intent": {
+          "matched": 2,
+          "required": 2,
+          "unmatched": []
+        },
+        "goal_sha256": null,
+        "builder_status": "not_attempted",
+        "program_sha256": null,
+        "behavior": {
+          "executed": 0,
+          "expected": 0,
+          "passed": 0
+        },
+        "fixture_met": true,
+        "scripted_wall_ms": 112
+      }
+    },
+    {
+      "task": "undecided",
+      "request_sha256": "c6bb0c8836d59b970fa3afce59d68f291e94b85369ed4dbe8047b9d44ef9993e",
+      "catalog_sha256": "e36d8bf5ce6d2b68c75422bd1555db77f463e5be6264c4d69d07c16116223621",
+      "authoring": {
+        "new_answer_policies": 1,
+        "new_behavior_oracles": 0,
+        "new_partial_intent_oracles": 1,
+        "shared_new_request": "authored once for both control arms",
+        "task_specific_product_edits": 0
+      },
+      "goal_match": null,
+      "targeted": {
+        "arm": "targeted",
+        "counts": {
+          "answers_from_request": 1,
+          "answers_new": 0,
+          "approvals": 0,
+          "catalog_browses": 0,
+          "category_choices": 0,
+          "choices": 3,
+          "citations": 2,
+          "confirmations": 0,
+          "exports": 0,
+          "fact_choices": 0,
+          "field_choices": 2,
+          "file_mode_choices": 1,
+          "skips": 1
+        },
+        "unresolved": [
+          {
+            "id": "S1",
+            "question": null
+          },
+          {
+            "id": "S2",
+            "question": null
+          },
+          {
+            "id": "S3",
+            "question": null
+          },
+          {
+            "id": "field.file.output.format",
+            "question": "file.output.format"
+          }
+        ],
+        "open_question": "file.output.format",
+        "approval_enabled": false,
+        "unexpected_approval": false,
+        "intent": {
+          "matched": 2,
+          "required": 2,
+          "unmatched": []
+        },
+        "goal_sha256": null,
+        "builder_status": "not_attempted",
+        "program_sha256": null,
+        "behavior": {
+          "executed": 0,
+          "expected": 0,
+          "passed": 0
+        },
+        "fixture_met": true,
+        "scripted_wall_ms": 626
+      },
+      "guided": {
+        "arm": "guided",
+        "counts": {
+          "answers_from_request": 1,
+          "answers_new": 0,
+          "approvals": 0,
+          "catalog_browses": 1,
+          "category_choices": 1,
+          "choices": 4,
+          "citations": 2,
+          "confirmations": 0,
+          "exports": 0,
+          "fact_choices": 0,
+          "field_choices": 2,
+          "file_mode_choices": 1,
+          "skips": 1
+        },
+        "unresolved": [
+          {
+            "id": "S1",
+            "question": null
+          },
+          {
+            "id": "S2",
+            "question": null
+          },
+          {
+            "id": "S3",
+            "question": null
+          },
+          {
+            "id": "field.file.output.format",
+            "question": "file.output.format"
+          }
+        ],
+        "open_question": "file.output.format",
+        "approval_enabled": false,
+        "unexpected_approval": false,
+        "intent": {
+          "matched": 2,
+          "required": 2,
+          "unmatched": []
+        },
+        "goal_sha256": null,
+        "builder_status": "not_attempted",
+        "program_sha256": null,
+        "behavior": {
+          "executed": 0,
+          "expected": 0,
+          "passed": 0
+        },
+        "fixture_met": true,
+        "scripted_wall_ms": 378
+      }
+    }
+  ],
+  "transport": [
+    {
+      "task": "oracle-transport",
+      "targeted": {
+        "executed": 3,
+        "expected": 3,
+        "passed": 3
+      },
+      "guided": {
+        "executed": 3,
+        "expected": 3,
+        "passed": 3
+      }
+    }
+  ],
+  "protected_qt": {
+    "passed": 6,
+    "total": 6,
+    "log_sha256": "81acc080596fd3176af52180579773fb5cb3a4c4e186d182e4b00e6c4bc5bae3"
+  },
+  "counting": "Choices include file mode, field, reviewed facts and confirmed categories. Citation selections, answers, source confirmations, skips, approvals, browsing and export remain separately observable.",
+  "provenance": "Request-origin covers stated and directly entailed field values. Independent labels are applied after the interaction.",
+  "timing": "Scripted wall time includes frontend and launcher overhead. No human task time was measured.",
+  "next_track": "Replay the same runner on Groundwork’s independently frozen public requests and answer/skip policies.",
+  "independent_scoring": "pending frozen handoff",
+  "production_changed": false,
+  "runtime_models_enabled": false
+}
