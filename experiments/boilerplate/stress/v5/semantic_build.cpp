@@ -4,6 +4,7 @@
 #include "lf_input_record_claims.h"
 #include "package_record.h"
 #include "pinned_database.h"
+#include "transactional_file_driver.h"
 #include "transfer_support.h"
 #include <iostream>
 #include <map>
@@ -84,6 +85,8 @@ Json resolve(const fs::path &pkg, const std::string &pin, const Json &task,
         "Disposable input claim package requires resolve-only review");
   if (!semantic_ports_resolved(task))
     return finish("clarify");
+  if (out.contains(output_write_failure.key))
+    decision.set(output_write_failure.key, out[output_write_failure.key]);
   auto view = manifest["interfaces"]["semantic_ports"];
   if (view.null())
     return finish("view_unavailable");
@@ -340,7 +343,10 @@ int main(int argc, char **argv) try {
     throw;
   }
   try {
-    compile(pkg / "bundle", dir, plan);
+    if (answer[output_write_failure.key].text() == preserve_on_write_failure)
+      compile(pkg / "bundle", dir, plan, transactional_file_driver);
+    else
+      compile(pkg / "bundle", dir, plan);
   } catch (const std::exception &) {
     write_gap(dir, identity, answer, "build_failed");
     throw;

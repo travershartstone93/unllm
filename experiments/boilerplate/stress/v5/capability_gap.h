@@ -11,6 +11,8 @@ inline Json replay_admission(const Json &identity) {
   for (const auto &field : confirmed_input_fields)
     if (identity.contains(field.obligations))
       a.set(field.obligations, identity[field.obligations]);
+  if (identity.contains(output_write_failure.obligations))
+    a.set(output_write_failure.obligations, identity[output_write_failure.obligations]);
   t.set("admission", a);
   return t;
 }

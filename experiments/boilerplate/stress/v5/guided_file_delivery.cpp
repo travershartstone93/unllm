@@ -31,20 +31,72 @@ void add_artifact(Json &files, const std::string &name, const fs::path &candidat
   ref.set("sha256", Json::string(sha256(read_file(path))));
   files.set(name, ref);
 }
+
+Json prepare_revision(const fs::path &project, const std::string &parent,
+                      const std::string &request_pin, const fs::path &edit_path,
+                      const std::string &edit_pin, const fs::path &task_path) {
+  ProjectRevisionStore store(project);
+  check(store.current() == parent, "Project version changed before revision build");
+  const auto previous = store.open(parent);
+  const auto request = store.open_request(request_pin);
+  const auto base_pin = required_text(previous["artifacts"], "requirements.json");
+  check(previous["artifact_profile"].text() == file_delivery_profile &&
+            request["parent_revision_sha256"].text() == parent &&
+            request["project_sha256"].text() == previous["project_sha256"].text() &&
+            request["base_requirements_sha256"].text() == base_pin,
+        "Revision request belongs to a different file-goal version");
+  auto edit = pinned_json(edit_path, edit_pin);
+  fields_only(edit, {"schema", "confirmation", "revision_request_sha256", "output"});
+  check(edit["schema"].text() == "unllm.file-goal-revision-edit/1" &&
+            edit["confirmation"].text() == "confirmed" &&
+            edit["revision_request_sha256"].text() == request_pin,
+        "Expected an explicitly confirmed edit for this revision request");
+  fields_only(edit["output"], {output_write_failure.key});
+  const auto policy = required_text(edit["output"], output_write_failure.key);
+  check(policy == preserve_on_write_failure, "Unsupported revision write-failure policy");
+
+  auto goal = pinned_json(store.directory(parent) / "requirements.json", base_pin);
+  validate_semantic_envelope(goal);
+  check(semantic_ports_resolved(goal) && !admitted_identity(goal).null(),
+        "Revision needs a confirmed parent file goal");
+  auto output = goal["output"];
+  check(!output.contains(output_write_failure.key), "Parent already requires this output policy");
+  output.set(output_write_failure.key, Json::string(policy));
+  auto admission = goal["admission"], ids = admission["obligation_ids"];
+  const auto obligation = Json::string("revision." + request_pin);
+  ids.push(obligation);
+  auto linked = Json::array();
+  linked.push(obligation);
+  admission.set(output_write_failure.obligations, linked);
+  check(semantic_ports_resolved(goal) && !admitted_identity(goal).null(),
+        "Revised file obligations are unresolved");
+  check(!fs::exists(task_path), "Use a fresh revision build job");
+  save(task_path, canonical(goal));
+  edit.set("edit_sha256", Json::string(edit_pin));
+  return edit;
+}
 } // namespace
 
 int main(int argc, char **argv) try {
   using namespace v5;
-  check(argc == 5, "Usage: v5-guided-file-delivery PROFILE PIN JOB APPROVED_TASK_PIN");
+  const bool revise = argc == 10 && std::string_view(argv[1]) == "--revise";
+  check(argc == 5 || revise,
+        "Usage: v5-guided-file-delivery PROFILE PIN JOB APPROVED_TASK_PIN | "
+        "--revise PROFILE PIN JOB PROJECT EXPECTED_PARENT REQUEST_PIN EDIT EDIT_PIN");
+  const int first = revise ? 2 : 1;
   const auto deadline = after_ms(90000);
-  const auto profile = pinned_json(argv[1], argv[2]);
+  const auto profile = pinned_json(argv[first], argv[first + 1]);
   fields_only(profile, {"schema", "cli_runner", "install", "bridge", "runtime",
                         "scorer", "fixtures"});
   check(profile["schema"].text() == "unllm.guided-file-delivery-profile/1",
         "Unsupported verified delivery profile");
-  const auto job = fs::canonical(argv[3]);
-  const std::string goal_pin = argv[4];
+  const auto job = fs::canonical(argv[first + 2]);
   const auto task_path = job / "approved.json";
+  const auto project = revise ? fs::canonical(argv[5]) : job / "project";
+  const std::string parent = revise ? argv[6] : "", request = revise ? argv[7] : "";
+  const auto edit = revise ? prepare_revision(project, parent, request, argv[8], argv[9],
+                                               task_path) : Json{};
+  const std::string goal_pin = revise ? sha256(read_file(task_path)) : argv[4];
   const auto goal = pinned_json(task_path, goal_pin);
   validate_semantic_envelope(goal);
   check(semantic_ports_resolved(goal) && !admitted_identity(goal).null(),
@@ -71,6 +123,9 @@ int main(int argc, char **argv) try {
             reply["catalog_sha256"].text() == required_text(bridge, "catalog_sha256") &&
             reply["task_bytes_sha256"].text() == goal_pin,
         "File build differs from the pinned catalog or approved goal");
+  check(reply["decision"][output_write_failure.key].text() ==
+            goal["output"][output_write_failure.key].text(),
+        "File build decision lost the confirmed output policy");
 
   const auto work = fs::canonical(required_text(reply, "job"));
   const auto program = work / "build/program";
@@ -99,17 +154,23 @@ int main(int argc, char **argv) try {
   auto descriptor = Json::object();
   descriptor.set("schema", Json::string("unllm.file-goal-delivery-import/1"));
   descriptor.set("files", files);
+  if (revise) descriptor.set("goal_delta", edit);
   const auto bytes = canonical(descriptor);
-  const auto import = job / "delivery-import.json", project = job / "project";
+  const auto import = job / "delivery-import.json";
   save(import, bytes);
   const auto bin = fs::canonical("/proc/self/exe").parent_path();
-  run_stage({(bin / "v5-file-delivery-project").string(), import.string(), sha256(bytes),
-             project.string()}, job, deadline);
+  Args publish{(bin / "v5-file-delivery-project").string()};
+  if (revise) publish.push_back("--revise");
+  publish.insert(publish.end(), {import.string(), sha256(bytes), project.string()});
+  if (revise) publish.insert(publish.end(), {parent, request});
+  run_stage(publish, job, deadline);
   ProjectRevisionStore store(project);
   const auto revision = store.current();
   const auto published = store.open(revision);
   check(published["artifacts"]["requirements.json"].text() == goal_pin &&
-            published["artifacts"]["project/program"].text() == reply["program_sha256"].text(),
+            published["artifacts"]["project/program"].text() == reply["program_sha256"].text() &&
+            (!revise || (published["parent_revision_sha256"].text() == parent &&
+                         published["revision_request_sha256"].text() == request)),
         "Published revision differs from the scored build");
 
   auto receipt = Json::object();

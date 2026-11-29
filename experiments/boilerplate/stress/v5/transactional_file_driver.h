@@ -1,4 +1,7 @@
-// The application owns output publication. The emitted component still writes
+#pragma once
+
+namespace v5 {
+inline constexpr char transactional_file_driver[] = R"cpp(// The application owns output publication. The emitted component still writes
 // its result with the same approved provider.
 #include "component.hpp"
 
@@ -29,3 +32,5 @@ int main(int count, char **arguments) {
     return 1;
   }
 }
+)cpp";
+} // namespace v5
