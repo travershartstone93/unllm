@@ -1,4 +1,5 @@
 #include "goal_guidance.h"
+#include "file_format_proposals.h"
 #include "semantic_task.h"
 
 #include <algorithm>
@@ -450,6 +451,10 @@ Json link_file_question(const Json &registry, const Json &draft,
           "Choose a cited source obligation");
   for (const auto &descriptor : file_goal_options(registry, draft)["fields"].items()) {
     if (descriptor["id"].text() != question_id) continue;
+    for (const auto &source : draft["goal"]["requirements"].items())
+      if (source["id"].text() == source_id)
+        require(!file_format_source_conflicts(source["quote"].text(), descriptor["path"]),
+                "The citation explicitly describes the opposite file direction");
     auto revised = draft.clone();
     auto decision = new_file_obligation(revised, descriptor, source_id);
     decision.set("status", Json::string("unresolved"));
@@ -489,6 +494,13 @@ bool can_reopen_file_sources(const Json &review) {
            return issue["kind"].text() == "source_clause_coverage";
          });
 }
+
+bool needs_format_correction(const Json &review, const std::string &id) {
+  return std::ranges::any_of(review["blockers"].items(), [&](const Json &issue) {
+    return issue["kind"].text() == format_source_direction_issue &&
+           issue["source_id"].text() == id && issue["obligation_id"].text() == id;
+  });
+}
 } // namespace
 
 Json reopen_file_sources(const Json &draft) {
@@ -519,7 +531,14 @@ Json file_source_review_options(const Json &review) {
   const auto citations = review["citations"]["locations"];
   for (const auto &source : draft["goal"]["requirements"].items()) {
     const auto id = required_text(source, "id");
-    if (unresolved.contains(id) && citations.contains(id)) sources.push(source);
+    if (!citations.contains(id)) continue;
+    if (needs_format_correction(review, id)) {
+      auto correction = source.clone();
+      correction.set("correct_format", Json::boolean(true));
+      sources.push(correction);
+    } else if (unresolved.contains(id)) {
+      sources.push(source);
+    }
   }
   for (const auto &[path, fact] : fields) facts.push(fact);
   return out;
@@ -557,6 +576,11 @@ Json confirm_file_source(const Json &draft, const std::string &source_id,
           "Confirm a cited file-task source obligation");
   require(field_paths.is_array() && field_paths.size() && field_paths.size() <= 32,
           "Choose file facts that cover this source obligation");
+  std::string quote;
+  for (const auto &source : draft["goal"]["requirements"].items())
+    if (source["id"].text() == source_id) quote = required_text(source, "quote");
+  const bool correcting = needs_format_correction(review, source_id);
+  const auto conflicts = [&](const Json &path) { return file_format_source_conflicts(quote, path); };
   const auto reviewed_fields = file_review_facts(draft);
   auto chosen = Json::array();
   std::set<std::string> seen;
@@ -564,11 +588,29 @@ Json confirm_file_source(const Json &draft, const std::string &source_id,
     const auto name = canonical(path);
     require(seen.insert(name).second && reviewed_fields.contains(name),
             "Choose distinct file facts to confirm");
+    require(!conflicts(path), "The citation explicitly describes the opposite file direction");
+    if (correcting)
+      require(name == R"(["input_type"])" || name == R"(["output_type"])",
+              "Choose a corrected format citation");
     chosen.push(reviewed_fields.at(name));
   }
   require(seen.size() > 1 || !seen.contains(R"(["version"])"),
           "A file-task selection needs a reviewed field to cover the source");
   auto revised = draft.clone();
+  if (correcting) {
+    for (auto entry : revised["decisions"].items()) {
+      if (entry["id"].text() != source_id) continue;
+      auto retained = Json::array();
+      for (const auto &binding : entry["bindings"].items())
+        if (!conflicts(binding["path"]) && !seen.contains(canonical(binding["path"])))
+          retained.push(binding);
+      for (const auto &binding : chosen.items()) retained.push(binding);
+      entry.set("bindings", retained);
+      (void)review_draft(revised);
+      return revised;
+    }
+    throw Unsupported("No mapped source obligation was selected");
+  }
   auto decisions = Json::array();
   bool confirmed = false, complete = true;
   for (auto entry : revised["decisions"].items()) {

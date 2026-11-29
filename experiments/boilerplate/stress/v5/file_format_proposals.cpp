@@ -39,17 +39,22 @@ bool json_object_noun(std::string_view word) {
   return word == "array" || word == "object" || word == "document" || word == "file";
 }
 
+std::vector<std::string> lower_words(const SourceWords &words) {
+  std::vector<std::string> tokens;
+  for (const auto &span : words.spans()) {
+    auto token = words.text(span);
+    for (auto &ch : token) ch = static_cast<char>(std::tolower(static_cast<unsigned char>(ch)));
+    tokens.push_back(std::move(token));
+  }
+  return tokens;
+}
+
 void inspect_clause(const Json &source, const Json &location, std::map<std::string, Json> &candidates,
                     std::set<std::string> &ambiguous) {
   const auto quote = source["quote"].text();
   const SourceWords words(quote);
   const auto &spans = words.spans();
-  std::vector<std::string> tokens;
-  for (const auto &span : spans) {
-    auto token = words.text(span);
-    for (auto &ch : token) ch = static_cast<char>(std::tolower(static_cast<unsigned char>(ch)));
-    tokens.push_back(std::move(token));
-  }
+  const auto tokens = lower_words(words);
   if (tokens.empty()) return;
   const bool output = tokens[0] == "write";
   const bool have = tokens.size() >= 2 && tokens[0] == "i" && tokens[1] == "have";
@@ -97,6 +102,60 @@ void inspect_clause(const Json &source, const Json &location, std::map<std::stri
   candidates.emplace(field, proposal);
 }
 } // namespace
+
+bool file_format_source_conflicts(const std::string &quote, const Json &path) {
+  if (path.size() != 1 || !path.is_array()) return false;
+  const auto field = path.at(0).text();
+  if (field != "input_type" && field != "output_type") return false;
+  const auto tokens = lower_words(SourceWords(quote));
+  const auto word = [&](std::size_t i) -> std::string_view {
+    return i < tokens.size() ? std::string_view(tokens[i]) : std::string_view{};
+  };
+  const auto subject = skip_determiner(tokens, 0);
+  std::string_view role;
+  std::size_t first = 0;
+  if (word(0) == "read" || word(0) == "write") {
+    role = word(0) == "read" ? "input" : "output";
+    first = 1;
+  } else if ((word(subject) == "input" || word(subject) == "output") &&
+             word(subject + 1) == "file" &&
+             (word(subject + 2) == "holds" || word(subject + 2) == "contains" ||
+              word(subject + 2) == "uses" || word(subject + 2) == "is")) {
+    role = word(subject);
+    first = subject + 3;
+  } else {
+    return false;
+  }
+  const bool input = role == "input";
+  const auto opposite = input ? "output" : "input";
+  if (field != (input ? "output_type" : "input_type")) return false;
+  auto at = skip_determiner(tokens, first);
+  if (word(at) == "second" || word(at) == "new") ++at;
+  if (word(at) == "file" && (word(at + 1) == "with" || word(at + 1) == "containing"))
+    at = skip_determiner(tokens, at + 2);
+  const auto format = format_at(tokens, at);
+  if (format.mime.empty() ||
+      (format.mime == "application/json" && !json_object_noun(word(at + format.words))))
+    return false;
+
+  // Require a single, affirmative direction. An unrecognized or mixed
+  // quotation remains available for the reviewer to interpret.
+  for (std::size_t i = 0; i < tokens.size(); ++i) {
+    const auto token = word(i);
+    if (token == "not" || token == "never" || token == "no" || token == "or" ||
+        token == "instead" || token == "unless" || token == "if" || token == "without" ||
+        token == "?" || token == ";" || (token == "." && i + 1 < tokens.size()) ||
+        (i > at && !format_at(tokens, i).mime.empty()) ||
+        (token == opposite && (word(i + 1) == "file" || word(i + 1) == "format" ||
+                               word(i + 1) == "is" || (i > 0 && word(i - 1) == "and"))))
+      return false;
+    if (input ? (token == "write" || token == "return" || token == "save" || token == "into" ||
+                 token == "emit")
+              : (token == "read" || token == "load" || token == "parse" || token == "from"))
+      return false;
+  }
+  return true;
+}
 
 Json file_format_proposals(const Json &registry, const Json &draft) {
   const auto fields = file_goal_options(registry, draft)["fields"];

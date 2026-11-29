@@ -620,7 +620,8 @@ void SpecBuilder::review_file_source() {
   layout->addWidget(source);
   auto *quote = plain_label("reviewSourceQuote");
   layout->addWidget(quote);
-  layout->addWidget(plain_label("reviewSourceInstruction", "Select the facts that cover the whole clause."));
+  auto *instruction = plain_label("reviewSourceInstruction", "Select the facts that cover the whole clause.");
+  layout->addWidget(instruction);
   auto *facts = new QListWidget;
   facts->setObjectName("reviewSourceFacts");
   facts->setAccessibleName("File facts");
@@ -647,8 +648,19 @@ void SpecBuilder::review_file_source() {
   };
   connect(facts, &QListWidget::itemChanged, &dialog, update);
   connect(source, &QComboBox::currentIndexChanged, &dialog, [=](int index) {
-    quote->setText(index < 0 ? QString{} : text(clauses.at(index)["quote"]));
-    for (int i = 0; i < facts->count(); ++i) facts->item(i)->setCheckState(Qt::Unchecked);
+    const auto clause = index < 0 ? Json{} : clauses.at(index);
+    const auto source_text = clause["quote"].text();
+    const bool correcting = clause["correct_format"].flag();
+    quote->setText(QString::fromStdString(source_text));
+    instruction->setText(correcting ? "Select the corrected format. Other reviewed facts are retained."
+                                   : "Select the facts that cover the whole clause.");
+    for (int i = 0; i < facts->count(); ++i) {
+      auto *item = facts->item(i);
+      const auto key = item->data(Qt::UserRole).toString().toStdString();
+      item->setCheckState(Qt::Unchecked);
+      item->setHidden((correcting && key != R"(["input_type"])" && key != R"(["output_type"])") ||
+                      file_format_source_conflicts(source_text, Json::parse(key)));
+    }
     update();
   });
   connect(actions, &QDialogButtonBox::accepted, &dialog, &QDialog::accept);

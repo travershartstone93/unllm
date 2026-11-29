@@ -6,6 +6,7 @@
 
 namespace unllm::native::experiment {
 inline constexpr char application_draft_schema[] = "unllm.application-draft/1";
+inline constexpr char format_source_direction_issue[] = "file_format_source_direction";
 inline constexpr std::size_t draft_file_limit = 512 * 1024;
 inline constexpr std::size_t question_registry_file_limit = 65536;
 

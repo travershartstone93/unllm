@@ -1,4 +1,5 @@
 #include "algorithm_goal.h"
+#include "file_format_proposals.h"
 #include "goal_citation_validation.h"
 #include "goal_draft_review.h"
 #include "goal_guidance.h"
@@ -8,6 +9,7 @@
 #include "unllm/symbolic/sentences.h"
 
 #include <algorithm>
+#include <map>
 #include <set>
 
 using namespace unllm::native;
@@ -180,12 +182,22 @@ void check_condition(const Json &draft, const Json &entry, Json &blockers) {
   }
 }
 
-void inspect_decisions(const Json &draft, Json &blockers) {
+void inspect_decisions(const Json &draft, const Json &citations, Json &blockers) {
   std::set<std::string> pending, links, file_sources;
+  std::map<std::string, Json> cited_sources;
+  std::map<std::string, std::string> single_parents;
   const auto goal = draft["native_goal"], intent = draft["goal"];
-  if (goal["version"].text() == v5::semantic_task_schema)
-    for (const auto &source : intent["requirements"].items())
-      file_sources.insert(source["id"].text());
+  if (goal["version"].text() == v5::semantic_task_schema) {
+    for (const auto &source : intent["requirements"].items()) {
+      const auto id = source["id"].text();
+      file_sources.insert(id);
+      if (citations["locations"].contains(id)) cited_sources.emplace(id, source);
+    }
+    for (const auto &derived : intent["derived"].items()) {
+      const auto from = derived["from"];
+      if (from.size() == 1) single_parents.emplace(derived["id"].text(), from.at(0).text());
+    }
+  }
   for (const auto *list : {"requirements", "derived"})
     for (const auto &item : intent[list].items())
       pending.insert(item["id"].text());
@@ -230,11 +242,29 @@ void inspect_decisions(const Json &draft, Json &blockers) {
     require(bindings.is_array() && bindings.size() && bindings.size() <= 32,
             "Mapped obligation needs at least one bounded field link");
     std::set<std::string> mapped;
+    auto source_id = id;
+    // Citation validation has already established that this graph is acyclic.
+    for (auto parent = single_parents.find(source_id); parent != single_parents.end();
+         parent = single_parents.find(source_id))
+      source_id = parent->second;
+    const auto citation = cited_sources.find(source_id);
     for (const auto &link : bindings.items()) {
       fields_only(link, {"path", "value"});
       auto path = field_link(goal, link);
       require(mapped.insert(path).second, "Repeated field link: " + path);
       links.insert(path);
+      if (citation != cited_sources.end() &&
+          experiment::file_format_source_conflicts(citation->second["quote"].text(), link["path"])) {
+        auto issue = Json::object();
+        const auto source = citation->second["id"];
+        issue.set("kind", Json::string(experiment::format_source_direction_issue));
+        issue.set("detail", Json::string(source.text() + " explicitly describes the opposite file direction for " +
+                                        link["path"].at(0).text()));
+        issue.set("obligation_id", entry["id"]);
+        issue.set("source_id", source);
+        issue.set("path", link["path"]);
+        blockers.push(issue);
+      }
     }
     if (file_sources.contains(id) && std::ranges::all_of(bindings.items(), [](const Json &binding) {
           const auto root = binding["path"].at(0).text();
@@ -317,7 +347,7 @@ Json unllm::native::experiment::review_draft(const Json &draft) {
     blocker(blockers, "source_coverage", citations["status"].text());
   if (draft["native_goal"]["version"].text() == v5::semantic_task_schema)
     check_file_clause_coverage(input["request"].text(), citations["locations"], blockers);
-  inspect_decisions(draft, blockers);
+  inspect_decisions(draft, citations, blockers);
   try {
     admit(draft["native_goal"], intent);
     const auto native = draft["native_goal"];
