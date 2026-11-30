@@ -1388,6 +1388,8 @@ An isolated follow-up adds separate cited choices for the ASCII premise and a te
 
 The strict JSON control passes 13/13 and the UTF-8 control reproduces its exact goal and gap. The original pinned registry still receives reviewed category advice. The expanded registry gets the expected registry-pin refusal. Six protected suites pass. [Premise evidence and replay](evidence/v5-h5b/guided-sort-input-premises.json)
 
+The isolated output-order follow-up uses the existing `ascii-bytewise` comparator and `ascending` direction. S4 stays open after the values are entered and maps only after review of both against the source. Skipping the direction leaves it absent and preserves the open S4 across reopen. Both arms retain the two S2 links. The confirmation arm reaches S5 duplicate preservation, and S7 output LF stays open. The two scorecards match with zero sort approvals, exports or builds. A separate resolver control requires reviewed order evidence and refuses a missing direction obligation. Six protected suites pass. [Output-order evidence and replay](evidence/v5-h5b/guided-sort-output-order.json)
+
 ### H5b Expert clause approval
 
 The isolated shared draft reviewer identifies all six uncovered clauses in the unchanged coarse Expert import and blocks approval, export and build. The Qt reviewer retains the proposed file values, opens the clauses independently, and records one explicit strict-domain answer and six confirmations. The resulting export reaches 9/9 intent fields and 13/13 behavior cases on the same catalog and program digest as the parent.

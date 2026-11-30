@@ -979,6 +979,14 @@
       "sha256": "b7d359c49c9f95b9568a54c0545b6683fc177dcd903187f69e19ed9354f1e228"
     },
     {
+      "id": "h5b-guided-sort-output-order",
+      "kind": "development",
+      "path": "docs/evidence/v5-h5b/guided-sort-output-order.json",
+      "store": "repo",
+      "check": "The Guided comparator and direction require explicit S4 confirmation, and Skip keeps S4 open through save and reopen",
+      "sha256": "654e07d384cef4d7bcdb243a0d7a0eb68877b5a2c88530b9657ddda0f6326a2a"
+    },
+    {
       "id": "h5b-expert-clause-approval",
       "kind": "development",
       "path": "docs/evidence/v5-h5b/expert-clause-approval.json",
@@ -2050,6 +2058,7 @@
             "h5b-guided-catalog-recovery",
             "h5b-guided-text-sort",
             "h5b-guided-sort-input-premises",
+            "h5b-guided-sort-output-order",
             "h5b-expert-clause-approval",
             "h5b-native-file-clarification",
             "h5b-reviewer-effort",

@@ -1,0 +1,304 @@
+{
+  "arms": [
+    {
+      "approvals": 0,
+      "arm": "confirm",
+      "before_review": {
+        "id": "S4",
+        "reason": "Source text needs a reviewed native mapping",
+        "status": "unresolved"
+      },
+      "before_source_review_sha256": "2a6891eb7cb1ef55ea0987f3a311c06fb9c966e063e302a9a109958456da20e6",
+      "builds": 0,
+      "catalog_review": {
+        "catalog_status": "50 categories · 31 distinct capabilities and class types\nShowing 1–1 of 1.",
+        "confirmed": false,
+        "diagnostic": "50 categories · 31 distinct capabilities and class types\nShowing 1–1 of 1.",
+        "has_reviewed_advice": false,
+        "label": "text processing",
+        "provenance": "Catalog: 0a7449074b90d2ed13c1a85966a636ddfa6be5eec448beaaa033615088c22e1f\nReviewed category generation: e36d8bf5ce6d2b68c75422bd1555db77f463e5be6264c4d69d07c16116223621",
+        "rank": null,
+        "ranked_cards": [
+          {
+            "category": "application/text_utilities",
+            "label": "text utilities",
+            "rank": 1
+          },
+          {
+            "category": "application/report_generation",
+            "label": "report generation",
+            "rank": 2
+          },
+          {
+            "category": "application/grouped_reports",
+            "label": "grouped reports",
+            "rank": 3
+          }
+        ],
+        "search_cards": [
+          {
+            "category": "application/text_processing",
+            "label": "text processing",
+            "rank": 1
+          }
+        ],
+        "visible_cards": 1,
+        "visible_diagnostic": "Category questions unavailable. Category questions belong to a different generation or question registry"
+      },
+      "exports": 0,
+      "input": {
+        "cardinality": "sequence",
+        "domain": "ascii_bytes",
+        "port": "strings",
+        "record_framing": "lf_delimited_bytes",
+        "record_termination": "every_record_ends_with_lf",
+        "separator_policy": "exclude_from_record"
+      },
+      "next_open_source": {
+        "id": "S5",
+        "quote": "Preserve duplicate records."
+      },
+      "open_sources": [
+        {
+          "id": "S5",
+          "quote": "Preserve duplicate records."
+        },
+        {
+          "id": "S7",
+          "quote": "Write one LF after each output record."
+        }
+      ],
+      "order_questions": [
+        {
+          "offered": [
+            {
+              "label": "Compare ASCII byte values",
+              "value": "ascii-bytewise"
+            }
+          ],
+          "prompt": "How should output records be compared?",
+          "question": "file.output.comparator",
+          "source": "Sort the records in ascending byte order.",
+          "status": null,
+          "value": "ascii-bytewise"
+        },
+        {
+          "offered": [
+            {
+              "label": "Ascending",
+              "value": "ascending"
+            }
+          ],
+          "prompt": "Which direction should the output records be ordered?",
+          "question": "file.output.direction",
+          "source": "Sort the records in ascending byte order.",
+          "status": null,
+          "value": "ascending"
+        }
+      ],
+      "output": {
+        "cardinality": "sequence",
+        "comparator": "ascii-bytewise",
+        "direction": "ascending",
+        "port": "strings"
+      },
+      "reopened_draft_sha256": "c552d065e27d8d924ecfffc36c8b24454a2416c4b8f19bd4b52f104493fc0d29",
+      "s2_links_preserved": true,
+      "source_after_reopen": {
+        "bindings": [
+          {
+            "path": [
+              "output",
+              "comparator"
+            ],
+            "value": "ascii-bytewise"
+          },
+          {
+            "path": [
+              "output",
+              "direction"
+            ],
+            "value": "ascending"
+          }
+        ],
+        "id": "S4",
+        "status": "mapped"
+      }
+    },
+    {
+      "approvals": 0,
+      "arm": "skip",
+      "before_review": {
+        "id": "S4",
+        "reason": "Source text needs a reviewed native mapping",
+        "status": "unresolved"
+      },
+      "before_source_review_sha256": "a8d868074669d0212d6bcd774cf80d7e0a49506d8076a2647156e1ccbcea107f",
+      "builds": 0,
+      "catalog_review": {
+        "catalog_status": "50 categories · 31 distinct capabilities and class types\nShowing 1–1 of 1.",
+        "confirmed": false,
+        "diagnostic": "50 categories · 31 distinct capabilities and class types\nShowing 1–1 of 1.",
+        "has_reviewed_advice": false,
+        "label": "text processing",
+        "provenance": "Catalog: 0a7449074b90d2ed13c1a85966a636ddfa6be5eec448beaaa033615088c22e1f\nReviewed category generation: e36d8bf5ce6d2b68c75422bd1555db77f463e5be6264c4d69d07c16116223621",
+        "rank": null,
+        "ranked_cards": [
+          {
+            "category": "application/text_utilities",
+            "label": "text utilities",
+            "rank": 1
+          },
+          {
+            "category": "application/report_generation",
+            "label": "report generation",
+            "rank": 2
+          },
+          {
+            "category": "application/grouped_reports",
+            "label": "grouped reports",
+            "rank": 3
+          }
+        ],
+        "search_cards": [
+          {
+            "category": "application/text_processing",
+            "label": "text processing",
+            "rank": 1
+          }
+        ],
+        "visible_cards": 1,
+        "visible_diagnostic": "Category questions unavailable. Category questions belong to a different generation or question registry"
+      },
+      "exports": 0,
+      "input": {
+        "cardinality": "sequence",
+        "domain": "ascii_bytes",
+        "port": "strings",
+        "record_framing": "lf_delimited_bytes",
+        "record_termination": "every_record_ends_with_lf",
+        "separator_policy": "exclude_from_record"
+      },
+      "next_open_source": {
+        "id": "S4",
+        "quote": "Sort the records in ascending byte order."
+      },
+      "open_sources": [
+        {
+          "id": "S4",
+          "quote": "Sort the records in ascending byte order."
+        },
+        {
+          "id": "S5",
+          "quote": "Preserve duplicate records."
+        },
+        {
+          "id": "S7",
+          "quote": "Write one LF after each output record."
+        }
+      ],
+      "order_questions": [
+        {
+          "offered": [
+            {
+              "label": "Compare ASCII byte values",
+              "value": "ascii-bytewise"
+            }
+          ],
+          "prompt": "How should output records be compared?",
+          "question": "file.output.comparator",
+          "source": "Sort the records in ascending byte order.",
+          "status": null,
+          "value": "ascii-bytewise"
+        },
+        {
+          "offered": [
+            {
+              "label": "Ascending",
+              "value": "ascending"
+            }
+          ],
+          "prompt": "Which direction should the output records be ordered?",
+          "question": "file.output.direction",
+          "source": "Sort the records in ascending byte order.",
+          "status": "skipped",
+          "value": null
+        }
+      ],
+      "output": {
+        "cardinality": "sequence",
+        "comparator": "ascii-bytewise",
+        "port": "strings"
+      },
+      "reopened_draft_sha256": "dae4e2d2f87d9c8a684bee59cabc40664cf8dfd8ab34887622c27841b1873776",
+      "s2_links_preserved": true,
+      "source_after_reopen": {
+        "id": "S4",
+        "reason": "Source text needs a reviewed native mapping",
+        "status": "unresolved"
+      }
+    }
+  ],
+  "artifact_manifest": {
+    "path": "experiments/v5-h5b-sort-output-order-qHChKAVi/SHA256SUMS",
+    "sha256": "e0ad646aabf8e7521cd03638cc4ae5bff77a2f4fd03609289d92e3f9e6d37579"
+  },
+  "catalog_sha256": "0a7449074b90d2ed13c1a85966a636ddfa6be5eec448beaaa033615088c22e1f",
+  "cohort_sha256": "41e0a8496b5369be38a87ecd51735067956abf99f362a4535a9104018a9fd196",
+  "decision": "S4 maps after explicit confirmation of the bytewise comparator and ascending direction. Skipping the direction keeps S4 open. The confirmation arm reaches S5 duplicate preservation as the next unresolved clause.",
+  "drafts": [
+    {
+      "arm": "confirm",
+      "before_source_review": "experiments/v5-h5b-sort-output-order-qHChKAVi/run-a/confirm/before-source-review.draft.json",
+      "reopened": "experiments/v5-h5b-sort-output-order-qHChKAVi/run-a/confirm/reopened-draft.json"
+    },
+    {
+      "arm": "skip",
+      "before_source_review": "experiments/v5-h5b-sort-output-order-qHChKAVi/run-a/skip/before-source-review.draft.json",
+      "reopened": "experiments/v5-h5b-sort-output-order-qHChKAVi/run-a/skip/reopened-draft.json"
+    }
+  ],
+  "fixture_sha256": "a1ba6e1ecb345a74a74507497217b1185ec9c8d3879e9e5938b3fcab979b140c",
+  "isolated_revision": "7a3c299cece7d1ff2f6d5e6b3e4aa9eed7c56240",
+  "links_sha256": "8adc2b7a370d2900ae453e9794cd3f5d1278daa24798305e82c9cfab2ec1bdf1",
+  "patch": "experiments/v5-h5b-sort-output-order-qHChKAVi/sort-output-order.patch",
+  "patch_sha256": "cfa2a4bd17c4dddd3b00bf0e2a0e47536fd6e3cd90f4de923baabc67ab1113bd",
+  "prior_checkpoints": [
+    "152a207",
+    "148b19f"
+  ],
+  "protected": {
+    "passed": 6,
+    "path": "experiments/v5-h5b-sort-output-order-qHChKAVi/protected-default/results.log",
+    "sha256": "45a7c2562b6186fcfaa84182537899180c617be54e7a9f665ad89b041fe08dbf",
+    "total": 6
+  },
+  "prototype_parent": "7836e8c20b26209d42a6944eedbf28f9a1db4adf",
+  "registry_sha256": "de303126374efa1b8744e8dadefc635c60a5e056a5af2c86169dcc8c9cafaa0d",
+  "repetitions": {
+    "first": "experiments/v5-h5b-sort-output-order-qHChKAVi/run-a/scorecard.json",
+    "match": true,
+    "second": "experiments/v5-h5b-sort-output-order-qHChKAVi/run-b/scorecard.json",
+    "sha256": "150145be6e97d1d66ef4bdd8632899e12020097cb608c102034589972020070a"
+  },
+  "replay": "experiments/v5-h5b-sort-output-order-qHChKAVi/REPLAY.md",
+  "resolver_contract_control": {
+    "decision": {
+      "considered": [],
+      "eligible": [],
+      "output_order_diagnostic": "This resolver requires reviewed output order evidence",
+      "package": "e36d8bf5ce6d2b68c75422bd1555db77f463e5be6264c4d69d07c16116223621",
+      "search_complete": false,
+      "status": "missing_evidence",
+      "task_sha256": "6adad0bb31463fd9347b7b261f188789b7595b42293028ddcd191e5c1265285f",
+      "unrecognized": []
+    },
+    "missing_direction_obligation_refused": true
+  },
+  "schema": "unllm.h5b-guided-sort-output-order-evidence/1",
+  "scripted_choices": true,
+  "sort_behavior_cases": {
+    "executed": 0,
+    "frozen": 3
+  }
+}
