@@ -1384,6 +1384,10 @@ Two replays start from the same frozen English request and offer Text utilities 
 
 The local catalog has raw reader, sorter and writer rows. The earlier private T8 sort is separate planner evidence. This Guided trial stops before provider selection or emission and runs zero of the three frozen examples. [Evidence, public oracle and replay](evidence/v5-h5b/guided-text-sort.json)
 
+An isolated follow-up adds separate cited choices for the ASCII premise and a terminating LF after each supplied record. Both survive save and reopen. Each single-premise control retains only its answer, including the ASCII-only control where the existing LF delimiter leaves termination unspecified. S4 ascending byte order is the first remaining open clause, with S5 duplicate preservation and S7 output LF also open. Two scorecards match with zero sort approvals, exports or builds.
+
+The strict JSON control passes 13/13 and the UTF-8 control reproduces its exact goal and gap. The original pinned registry still receives reviewed category advice. The expanded registry gets the expected registry-pin refusal. Six protected suites pass. [Premise evidence and replay](evidence/v5-h5b/guided-sort-input-premises.json)
+
 ### H5b Expert clause approval
 
 The isolated shared draft reviewer identifies all six uncovered clauses in the unchanged coarse Expert import and blocks approval, export and build. The Qt reviewer retains the proposed file values, opens the clauses independently, and records one explicit strict-domain answer and six confirmations. The resulting export reaches 9/9 intent fields and 13/13 behavior cases on the same catalog and program digest as the parent.

@@ -971,6 +971,14 @@
       "sha256": "91566d1c05cd6618e7938563c18892f53b00f925e99c0bd1b002c69caf897f1a"
     },
     {
+      "id": "h5b-guided-sort-input-premises",
+      "kind": "development",
+      "path": "docs/evidence/v5-h5b/guided-sort-input-premises.json",
+      "store": "repo",
+      "check": "Guided retains separate cited ASCII and LF-termination premises through reopen and stops at the next unsupported sort clause",
+      "sha256": "b7d359c49c9f95b9568a54c0545b6683fc177dcd903187f69e19ed9354f1e228"
+    },
+    {
       "id": "h5b-expert-clause-approval",
       "kind": "development",
       "path": "docs/evidence/v5-h5b/expert-clause-approval.json",
@@ -2041,6 +2049,7 @@
             "h5b-guided-catalog-return",
             "h5b-guided-catalog-recovery",
             "h5b-guided-text-sort",
+            "h5b-guided-sort-input-premises",
             "h5b-expert-clause-approval",
             "h5b-native-file-clarification",
             "h5b-reviewer-effort",

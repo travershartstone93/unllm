@@ -1,0 +1,519 @@
+{
+  "arms": [
+    {
+      "approvals": 0,
+      "arm": "both",
+      "builds": 0,
+      "catalog_review": {
+        "catalog_status": "50 categories · 31 distinct capabilities and class types\nShowing 1–1 of 1.",
+        "confirmed": false,
+        "diagnostic": "50 categories · 31 distinct capabilities and class types\nShowing 1–1 of 1.",
+        "has_reviewed_advice": false,
+        "label": "text processing",
+        "provenance": "Catalog: 0a7449074b90d2ed13c1a85966a636ddfa6be5eec448beaaa033615088c22e1f\nReviewed category generation: e36d8bf5ce6d2b68c75422bd1555db77f463e5be6264c4d69d07c16116223621",
+        "rank": null,
+        "ranked_cards": [
+          {
+            "category": "application/text_utilities",
+            "label": "text utilities",
+            "rank": 1
+          },
+          {
+            "category": "application/report_generation",
+            "label": "report generation",
+            "rank": 2
+          },
+          {
+            "category": "application/grouped_reports",
+            "label": "grouped reports",
+            "rank": 3
+          }
+        ],
+        "search_cards": [
+          {
+            "category": "application/text_processing",
+            "label": "text processing",
+            "rank": 1
+          }
+        ],
+        "visible_cards": 1,
+        "visible_diagnostic": "Category questions unavailable. Category questions belong to a different generation or question registry"
+      },
+      "cited_fields": [
+        "field.file.input.encoding",
+        "field.file.input.record_termination"
+      ],
+      "draft_sha256": "a2761ba48d670b40d5ca91ecb4f648b15ededa854b26089b9c6c6e661628506b",
+      "exports": 0,
+      "input": {
+        "cardinality": "sequence",
+        "domain": "ascii_bytes",
+        "port": "strings",
+        "record_framing": "lf_delimited_bytes",
+        "record_termination": "every_record_ends_with_lf",
+        "separator_policy": "exclude_from_record"
+      },
+      "malformed_input_behavior": "unspecified",
+      "next_open_source": {
+        "id": "S4",
+        "quote": "Sort the records in ascending byte order."
+      },
+      "offered_sort_role_values": [
+        "sequence_item_count",
+        "record_byte_length"
+      ],
+      "open_sources": [
+        {
+          "id": "S4",
+          "quote": "Sort the records in ascending byte order."
+        },
+        {
+          "id": "S5",
+          "quote": "Preserve duplicate records."
+        },
+        {
+          "id": "S7",
+          "quote": "Write one LF after each output record."
+        }
+      ],
+      "output": {
+        "cardinality": "sequence",
+        "port": "strings"
+      },
+      "reviewed_source": {
+        "id": "S2",
+        "quote": "The supplied records contain only ASCII bytes and each ends in LF."
+      },
+      "source_decision": {
+        "bindings": [
+          {
+            "path": [
+              "input",
+              "domain"
+            ],
+            "value": "ascii_bytes"
+          },
+          {
+            "path": [
+              "input",
+              "record_termination"
+            ],
+            "value": "every_record_ends_with_lf"
+          }
+        ],
+        "id": "S2",
+        "status": "mapped"
+      }
+    },
+    {
+      "approvals": 0,
+      "arm": "ascii-only",
+      "builds": 0,
+      "catalog_review": {
+        "catalog_status": "50 categories · 31 distinct capabilities and class types\nShowing 1–1 of 1.",
+        "confirmed": false,
+        "diagnostic": "50 categories · 31 distinct capabilities and class types\nShowing 1–1 of 1.",
+        "has_reviewed_advice": false,
+        "label": "text processing",
+        "provenance": "Catalog: 0a7449074b90d2ed13c1a85966a636ddfa6be5eec448beaaa033615088c22e1f\nReviewed category generation: e36d8bf5ce6d2b68c75422bd1555db77f463e5be6264c4d69d07c16116223621",
+        "rank": null,
+        "ranked_cards": [
+          {
+            "category": "application/text_utilities",
+            "label": "text utilities",
+            "rank": 1
+          },
+          {
+            "category": "application/report_generation",
+            "label": "report generation",
+            "rank": 2
+          },
+          {
+            "category": "application/grouped_reports",
+            "label": "grouped reports",
+            "rank": 3
+          }
+        ],
+        "search_cards": [
+          {
+            "category": "application/text_processing",
+            "label": "text processing",
+            "rank": 1
+          }
+        ],
+        "visible_cards": 1,
+        "visible_diagnostic": "Category questions unavailable. Category questions belong to a different generation or question registry"
+      },
+      "cited_fields": [
+        "field.file.input.encoding"
+      ],
+      "draft_sha256": "c42722ea800d33bca6056c2d074a8f936c747e18ecb9523d6fbca547b85d2e58",
+      "exports": 0,
+      "input": {
+        "cardinality": "sequence",
+        "domain": "ascii_bytes",
+        "port": "strings",
+        "record_framing": "lf_delimited_bytes",
+        "separator_policy": "exclude_from_record"
+      },
+      "malformed_input_behavior": "unspecified",
+      "next_open_source": {
+        "id": "S4",
+        "quote": "Sort the records in ascending byte order."
+      },
+      "offered_sort_role_values": [
+        "sequence_item_count",
+        "record_byte_length"
+      ],
+      "open_sources": [
+        {
+          "id": "S4",
+          "quote": "Sort the records in ascending byte order."
+        },
+        {
+          "id": "S5",
+          "quote": "Preserve duplicate records."
+        },
+        {
+          "id": "S7",
+          "quote": "Write one LF after each output record."
+        }
+      ],
+      "output": {
+        "cardinality": "sequence",
+        "port": "strings"
+      },
+      "reviewed_source": {
+        "id": "S2",
+        "quote": "The supplied records contain only ASCII bytes."
+      },
+      "source_decision": {
+        "bindings": [
+          {
+            "path": [
+              "input",
+              "domain"
+            ],
+            "value": "ascii_bytes"
+          }
+        ],
+        "id": "S2",
+        "status": "mapped"
+      }
+    },
+    {
+      "approvals": 0,
+      "arm": "lf-only",
+      "builds": 0,
+      "catalog_review": {
+        "catalog_status": "50 categories · 31 distinct capabilities and class types\nShowing 1–1 of 1.",
+        "confirmed": false,
+        "diagnostic": "50 categories · 31 distinct capabilities and class types\nShowing 1–1 of 1.",
+        "has_reviewed_advice": false,
+        "label": "text processing",
+        "provenance": "Catalog: 0a7449074b90d2ed13c1a85966a636ddfa6be5eec448beaaa033615088c22e1f\nReviewed category generation: e36d8bf5ce6d2b68c75422bd1555db77f463e5be6264c4d69d07c16116223621",
+        "rank": null,
+        "ranked_cards": [
+          {
+            "category": "application/text_utilities",
+            "label": "text utilities",
+            "rank": 1
+          },
+          {
+            "category": "application/report_generation",
+            "label": "report generation",
+            "rank": 2
+          },
+          {
+            "category": "application/grouped_reports",
+            "label": "grouped reports",
+            "rank": 3
+          }
+        ],
+        "search_cards": [
+          {
+            "category": "application/text_processing",
+            "label": "text processing",
+            "rank": 1
+          }
+        ],
+        "visible_cards": 1,
+        "visible_diagnostic": "Category questions unavailable. Category questions belong to a different generation or question registry"
+      },
+      "cited_fields": [
+        "field.file.input.record_termination"
+      ],
+      "draft_sha256": "7905d0b505af1c6cd6f0917eb7249bf6c48194047029a954449301c08ab3aa74",
+      "exports": 0,
+      "input": {
+        "cardinality": "sequence",
+        "port": "strings",
+        "record_framing": "lf_delimited_bytes",
+        "record_termination": "every_record_ends_with_lf",
+        "separator_policy": "exclude_from_record"
+      },
+      "malformed_input_behavior": "unspecified",
+      "next_open_source": {
+        "id": "S4",
+        "quote": "Sort the records in ascending byte order."
+      },
+      "offered_sort_role_values": [
+        "sequence_item_count",
+        "record_byte_length"
+      ],
+      "open_sources": [
+        {
+          "id": "S4",
+          "quote": "Sort the records in ascending byte order."
+        },
+        {
+          "id": "S5",
+          "quote": "Preserve duplicate records."
+        },
+        {
+          "id": "S7",
+          "quote": "Write one LF after each output record."
+        }
+      ],
+      "output": {
+        "cardinality": "sequence",
+        "port": "strings"
+      },
+      "reviewed_source": {
+        "id": "S2",
+        "quote": "Each supplied record ends in LF."
+      },
+      "source_decision": {
+        "bindings": [
+          {
+            "path": [
+              "input",
+              "record_termination"
+            ],
+            "value": "every_record_ends_with_lf"
+          }
+        ],
+        "id": "S2",
+        "status": "mapped"
+      }
+    }
+  ],
+  "artifact_manifest": {
+    "path": "experiments/v5-h5b-sort-input-premises-LMNJHnoF/SHA256SUMS",
+    "sha256": "a244897e2b437c024d61dd42513f303be654b3abcccbea00a6c4d8d9e7b86cc7"
+  },
+  "catalog_sha256": "0a7449074b90d2ed13c1a85966a636ddfa6be5eec448beaaa033615088c22e1f",
+  "cohort_sha256": "09f040c847ff194b77754ca94d53b179e04909d27aadab4eeb3fb779d8c83b28",
+  "controls": {
+    "frozen_registry_advice": {
+      "advice": [
+        "file.output.unit"
+      ],
+      "catalog_status": "50 categories · 31 distinct capabilities and class types\nShowing 1–1 of 1.",
+      "category": "application/text_processing",
+      "confirmed": true,
+      "has_reviewed_advice": true,
+      "label": "text processing",
+      "provenance": "Catalog: 0a7449074b90d2ed13c1a85966a636ddfa6be5eec448beaaa033615088c22e1f\nReviewed category generation: e36d8bf5ce6d2b68c75422bd1555db77f463e5be6264c4d69d07c16116223621",
+      "rank": null,
+      "ranked_cards": [
+        {
+          "category": "application/text_utilities",
+          "label": "text utilities",
+          "rank": 1
+        },
+        {
+          "category": "application/report_generation",
+          "label": "report generation",
+          "rank": 2
+        },
+        {
+          "category": "application/grouped_reports",
+          "label": "grouped reports",
+          "rank": 3
+        }
+      ],
+      "search_cards": [
+        {
+          "category": "application/text_processing",
+          "label": "text processing",
+          "rank": 1
+        }
+      ],
+      "visible_cards": 1,
+      "visible_diagnostic": ""
+    },
+    "scoped_json_question_verified": true,
+    "strict_json": {
+      "approved_goal_sha256": "9aacccc0ffd820438fa5b9ff52ae5a47d37fe9f8e614cbe8e80bc5e7ba640376",
+      "arm": "pair",
+      "catalog_sha256": "e36d8bf5ce6d2b68c75422bd1555db77f463e5be6264c4d69d07c16116223621",
+      "input_domain_evidence": {
+        "connector": "read_json_integer_array_input",
+        "contract_sha256": "c4c50e6027f4f0db828ba6244ec9d8ce573a6b36892a06fb7ade917cbc75bf6f",
+        "direct_cases": 22,
+        "domain": "strict_json_int64_array",
+        "evidence": {
+          "integration.json": "09c1940521a5181ab4ec4bdce8c2664199cfe07a58d74cd762a96bd5d79f6c91",
+          "spec.json": "e92760d09e2e1357d1edc9982f6dc1eb4b67a893a0a056d26a6814682ffa9d0d",
+          "standalone.json": "6456a3026e888c37bed7a3da18c421a8c359a88d0af497b9ee113f9bc56fcf7f"
+        },
+        "ordinary_cases": 44
+      },
+      "program_sha256": "339cfba6a2e309506d5d84316e87a90c0299ee596f1a9533985eace7361652e6",
+      "public_cases": {
+        "executed": 13,
+        "passed": 13
+      },
+      "selected_bindings": [
+        "read_json_integer_array_input",
+        "integer_sequence_count",
+        "write_numbers"
+      ],
+      "status": "built"
+    },
+    "valid_utf8": {
+      "approved_goal_sha256": "aee9fed387e1d4d2f3c25784b6b801d3bb998c473ec23507469486178dcee6ad",
+      "checked_gap": {
+        "application_delivered": false,
+        "diagnosis": {
+          "candidates": [
+            {
+              "binding": "line_xxh32",
+              "mismatches": [
+                "output.role",
+                "output.unit"
+              ],
+              "provider": "miner_line_xxh32",
+              "unknown": []
+            },
+            {
+              "binding": "byte_lengths",
+              "mismatches": [
+                "output.role",
+                "output.unit"
+              ],
+              "provider": "x19",
+              "unknown": []
+            },
+            {
+              "binding": "item_count",
+              "mismatches": [
+                "output.role",
+                "output.unit",
+                "output.cardinality"
+              ],
+              "provider": "x20",
+              "unknown": []
+            }
+          ],
+          "complete_within_scope": true,
+          "kind": "unsupported_semantics",
+          "route": "intake",
+          "scope": "qualified_direct_bindings",
+          "unrecognized": [
+            "output.role",
+            "output.unit"
+          ]
+        },
+        "first_failed_stage": "intake",
+        "gap_id": "d2b37508f3ab34be30b897976224c98fdeaead9c8f21e59a9e9088b27b707944",
+        "goal_id": "guided.a4d2515fbfd33ebe294a5bbfd3f7fb0ac7705eccac2d94e21abaa317450fcdbe",
+        "obligation_ids": [
+          "S1",
+          "S2",
+          "S3",
+          "S4",
+          "field.file.input.cardinality",
+          "field.file.input.domain",
+          "field.file.input.format",
+          "field.file.input.record_framing",
+          "field.file.input.separator_policy",
+          "field.file.input.values",
+          "field.file.output.cardinality",
+          "field.file.output.format",
+          "field.file.output.role",
+          "field.file.output.unit",
+          "field.file.output.values"
+        ],
+        "observed_status": "unsupported"
+      },
+      "gap_sha256": "ee90f729ef2b542c0a548854ef1315a08f7dce6f26d0f201da3808a190375461",
+      "scoped_lookup": {
+        "considered": [
+          {
+            "binding": "line_xxh32",
+            "mismatches": [
+              "output.role",
+              "output.unit"
+            ],
+            "provider": "miner_line_xxh32",
+            "unknown": []
+          },
+          {
+            "binding": "byte_lengths",
+            "mismatches": [
+              "output.role",
+              "output.unit"
+            ],
+            "provider": "x19",
+            "unknown": []
+          },
+          {
+            "binding": "item_count",
+            "mismatches": [
+              "output.role",
+              "output.unit",
+              "output.cardinality"
+            ],
+            "provider": "x20",
+            "unknown": []
+          }
+        ],
+        "eligible": [],
+        "input_domain_premise": "valid_utf8",
+        "package": "0a7449074b90d2ed13c1a85966a636ddfa6be5eec448beaaa033615088c22e1f",
+        "search_complete": true,
+        "status": "incompatible",
+        "task_sha256": "8050fea45a76f9c9ba0d56c675abedbb32fae40345e4319a390863ffff83a0b5",
+        "unrecognized": [
+          "output.role",
+          "output.unit"
+        ]
+      }
+    }
+  },
+  "decision": "Guided closes S2 with two explicit input premises. Each single-premise control retains only its cited fact. S4 ascending byte order is the first remaining requirement.",
+  "fixture_sha256": "a1ba6e1ecb345a74a74507497217b1185ec9c8d3879e9e5938b3fcab979b140c",
+  "isolated_revision": "7836e8c20b26209d42a6944eedbf28f9a1db4adf",
+  "links_sha256": "8adc2b7a370d2900ae453e9794cd3f5d1278daa24798305e82c9cfab2ec1bdf1",
+  "patch": "experiments/v5-h5b-sort-input-premises-LMNJHnoF/sort-premises.patch",
+  "patch_sha256": "723bd895e52be2c17626c4174c4ce3a097dab75ed20d988bf8b6bb1c06a5bbd9",
+  "prior_checkpoint": "152a207",
+  "protected": {
+    "passed": 6,
+    "path": "experiments/v5-h5b-sort-input-premises-LMNJHnoF/protected-default/results.log",
+    "sha256": "38ed91f43da117997827188344016d1c0808c582db86e5357468b25e71f1c0cb",
+    "total": 6
+  },
+  "prototype_parent": "9981f9441e339345b7a7b7cf2a927ff700f702d8",
+  "registry_sha256": "4de72bbd876e314a6b4d17ed262ee0c3452ebcf3812936a303414a04f6b96c72",
+  "reopened_drafts": [
+    "experiments/v5-h5b-sort-input-premises-LMNJHnoF/run-a/both/reopened-draft.json",
+    "experiments/v5-h5b-sort-input-premises-LMNJHnoF/run-a/ascii-only/reopened-draft.json",
+    "experiments/v5-h5b-sort-input-premises-LMNJHnoF/run-a/lf-only/reopened-draft.json"
+  ],
+  "repetitions": {
+    "first": "experiments/v5-h5b-sort-input-premises-LMNJHnoF/run-a/scorecard.json",
+    "match": true,
+    "second": "experiments/v5-h5b-sort-input-premises-LMNJHnoF/run-b/scorecard.json",
+    "sha256": "5db39529fc8f9ceefe8eea6f0ec11b16b1f1de8a77b7e9603f1e2b39dd694fe3"
+  },
+  "replay": "experiments/v5-h5b-sort-input-premises-LMNJHnoF/REPLAY.md",
+  "schema": "unllm.h5b-sort-input-premises-evidence/1",
+  "scripted_choices": true,
+  "sort_behavior_cases": {
+    "executed": 0,
+    "frozen": 3
+  }
+}
