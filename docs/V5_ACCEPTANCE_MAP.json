@@ -963,6 +963,14 @@
       "sha256": "116bd56dd5ba2af5415a1eec40ec18d2f8769e91b620e6d48bf74674dbb554c4"
     },
     {
+      "id": "h5b-guided-text-sort",
+      "kind": "development",
+      "path": "docs/evidence/v5-h5b/guided-text-sort.json",
+      "store": "repo",
+      "check": "The unchanged Guided text-sort trial records the first unsupported input-domain premise and keeps approval and delivery blocked",
+      "sha256": "91566d1c05cd6618e7938563c18892f53b00f925e99c0bd1b002c69caf897f1a"
+    },
+    {
       "id": "h5b-expert-clause-approval",
       "kind": "development",
       "path": "docs/evidence/v5-h5b/expert-clause-approval.json",
@@ -2032,6 +2040,7 @@
             "h5b-guided-catalog-miss",
             "h5b-guided-catalog-return",
             "h5b-guided-catalog-recovery",
+            "h5b-guided-text-sort",
             "h5b-expert-clause-approval",
             "h5b-native-file-clarification",
             "h5b-reviewer-effort",

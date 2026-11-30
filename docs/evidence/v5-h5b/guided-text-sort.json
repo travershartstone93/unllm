@@ -1,0 +1,312 @@
+{
+  "answers": [
+    {
+      "prompt": "What format is the input file?",
+      "question": "file.input.format",
+      "source": "Read a plain text file as a sequence of records.",
+      "value": "text/plain"
+    },
+    {
+      "prompt": "What kind of values does the input contain?",
+      "question": "file.input.values",
+      "source": "Read a plain text file as a sequence of records.",
+      "value": "strings"
+    },
+    {
+      "prompt": "How many values may the input contain?",
+      "question": "file.input.cardinality",
+      "source": "Read a plain text file as a sequence of records.",
+      "value": "sequence"
+    },
+    {
+      "prompt": "How are input records framed?",
+      "question": "file.input.record_framing",
+      "source": "Only LF separates input records, and the separator is outside the record.",
+      "value": "lf_delimited_bytes"
+    },
+    {
+      "prompt": "Does the LF separator belong to the input record?",
+      "question": "file.input.separator_policy",
+      "source": "Only LF separates input records, and the separator is outside the record.",
+      "value": "exclude_from_record"
+    },
+    {
+      "prompt": "What format should the output file use?",
+      "question": "file.output.format",
+      "source": "Write a sequence of records to a plain text file.",
+      "value": "text/plain"
+    },
+    {
+      "prompt": "What kind of values does the output contain?",
+      "question": "file.output.values",
+      "source": "Write a sequence of records to a plain text file.",
+      "value": "strings"
+    },
+    {
+      "prompt": "How many values should the output contain?",
+      "question": "file.output.cardinality",
+      "source": "Write a sequence of records to a plain text file.",
+      "value": "sequence"
+    }
+  ],
+  "approvals": 0,
+  "artifact_manifest": {
+    "path": "experiments/v5-h5b-guided-text-sort-flReTRQY/SHA256SUMS",
+    "sha256": "b8fb95093c56e7fa0853cf40ce04b1edff2456521f73bb18cc092628160b5090"
+  },
+  "behavior": {
+    "executed": 0,
+    "frozen": 3,
+    "passed": 0
+  },
+  "catalog_review": {
+    "advice": [
+      "file.output.unit"
+    ],
+    "catalog_status": "50 categories · 31 distinct capabilities and class types\nShowing 1–1 of 1.",
+    "category": "application/text_processing",
+    "confirmed": true,
+    "has_reviewed_advice": true,
+    "label": "text processing",
+    "provenance": "Catalog: 0a7449074b90d2ed13c1a85966a636ddfa6be5eec448beaaa033615088c22e1f\nReviewed category generation: e36d8bf5ce6d2b68c75422bd1555db77f463e5be6264c4d69d07c16116223621",
+    "rank": null,
+    "ranked_cards": [
+      {
+        "category": "application/text_utilities",
+        "label": "text utilities",
+        "rank": 1
+      },
+      {
+        "category": "application/report_generation",
+        "label": "report generation",
+        "rank": 2
+      },
+      {
+        "category": "application/grouped_reports",
+        "label": "grouped reports",
+        "rank": 3
+      }
+    ],
+    "search_cards": [
+      {
+        "category": "application/text_processing",
+        "label": "text processing",
+        "rank": 1
+      }
+    ],
+    "visible_cards": 1,
+    "visible_diagnostic": ""
+  },
+  "catalog_sha256": "0a7449074b90d2ed13c1a85966a636ddfa6be5eec448beaaa033615088c22e1f",
+  "decision": "The Guided input-domain question blocks the ASCII and LF-terminated premise. The sort, duplicates and output LF clauses stay open. Approval and construction remain blocked.",
+  "delivery_jobs": 0,
+  "exported": false,
+  "first_blocker": {
+    "open_source_ids": [
+      "S2",
+      "S4",
+      "S5",
+      "S7"
+    ],
+    "question": "file.input.domain",
+    "source_id": "S2",
+    "stage": "guided_representation"
+  },
+  "fixture": {
+    "freeze": "experiments/v5-h5b-guided-text-sort-flReTRQY/fixture/SHA256SUMS",
+    "oracle": "experiments/v5-h5b-guided-text-sort-flReTRQY/fixture/public-examples.json",
+    "request": "experiments/v5-h5b-guided-text-sort-flReTRQY/fixture/request.txt",
+    "sha256": "a1ba6e1ecb345a74a74507497217b1185ec9c8d3879e9e5938b3fcab979b140c"
+  },
+  "isolated_revision": "9981f9441e339345b7a7b7cf2a927ff700f702d8",
+  "open_clauses": [
+    {
+      "id": "S2",
+      "quote": "The supplied records contain only ASCII bytes and each ends in LF.",
+      "status": "unresolved"
+    },
+    {
+      "id": "S4",
+      "quote": "Sort the records in ascending byte order.",
+      "status": "unresolved"
+    },
+    {
+      "id": "S5",
+      "quote": "Preserve duplicate records.",
+      "status": "unresolved"
+    },
+    {
+      "id": "S7",
+      "quote": "Write one LF after each output record.",
+      "status": "unresolved"
+    }
+  ],
+  "prior_sort_evidence": {
+    "path": "docs/evidence/v5-harness/t8-x09-binding-admission.json",
+    "scope": "Separate private T8 planner trial",
+    "sha256": "af7d5b6315f42aecc656a559d7700f8b53b3566bc7402ed9490e504f2c5efcaa"
+  },
+  "program_sha256": null,
+  "raw_catalog_rows": [
+    {
+      "brick": "x09",
+      "call": "bricks::lines",
+      "from": "in:text/plain",
+      "id": "read_lines",
+      "to": "strings"
+    },
+    {
+      "brick": "x09",
+      "call": "bricks::sorted",
+      "from": "strings",
+      "id": "sort_lines",
+      "to": "strings"
+    },
+    {
+      "brick": "x09",
+      "call": "bricks::save_lines",
+      "from": "strings",
+      "id": "write_lines",
+      "to": "out:text/plain"
+    }
+  ],
+  "registered_file_port_fields": [
+    {
+      "id": "file.input.record_framing",
+      "path": [
+        "input",
+        "record_framing"
+      ],
+      "values": [
+        "lf_delimited_bytes"
+      ]
+    },
+    {
+      "id": "file.input.separator_policy",
+      "path": [
+        "input",
+        "separator_policy"
+      ],
+      "values": [
+        "exclude_from_record"
+      ]
+    },
+    {
+      "id": "file.input.domain",
+      "path": [
+        "input",
+        "domain"
+      ],
+      "values": [
+        "strict_json_int64_array"
+      ]
+    },
+    {
+      "id": "file.input.values",
+      "path": [
+        "input",
+        "port"
+      ],
+      "values": [
+        "integers",
+        "strings"
+      ]
+    },
+    {
+      "id": "file.output.values",
+      "path": [
+        "output",
+        "port"
+      ],
+      "values": [
+        "integers",
+        "strings"
+      ]
+    },
+    {
+      "id": "file.input.cardinality",
+      "path": [
+        "input",
+        "cardinality"
+      ],
+      "values": [
+        "sequence",
+        "singleton",
+        "per_input_item"
+      ]
+    },
+    {
+      "id": "file.output.cardinality",
+      "path": [
+        "output",
+        "cardinality"
+      ],
+      "values": [
+        "sequence",
+        "singleton",
+        "per_input_item"
+      ]
+    },
+    {
+      "id": "file.output.role",
+      "path": [
+        "output",
+        "role"
+      ],
+      "values": [
+        "sequence_item_count",
+        "record_byte_length"
+      ]
+    },
+    {
+      "id": "file.output.unit",
+      "path": [
+        "output",
+        "unit"
+      ],
+      "values": [
+        "unitless",
+        "byte"
+      ]
+    }
+  ],
+  "registry_sha256": "ed0b85d9966e729b0363884983da1db1acf44e875d56eb54e328256ae3b05eee",
+  "repetitions": {
+    "first": "experiments/v5-h5b-guided-text-sort-flReTRQY/run-a/scorecard.json",
+    "match": true,
+    "second": "experiments/v5-h5b-guided-text-sort-flReTRQY/run-b/scorecard.json",
+    "sha256": "e143d8b77c9babe3775210850f3a0cfc042d563f1547760a7548a7596f1f9401"
+  },
+  "replay": "experiments/v5-h5b-guided-text-sort-flReTRQY/REPLAY.md",
+  "reviewed_bundle_sha256": "6c63f183e9886e6c840348bcb25096b0159bf742eb66387c979ba3f79ec3167b",
+  "saved_draft": {
+    "path": "experiments/v5-h5b-guided-text-sort-flReTRQY/run-a/reopened-draft.json",
+    "sha256": "11d1af9a79a3b31719e0b9b80feb5be5df4ba9062f06208a69bcf34a9590d1bd"
+  },
+  "schema": "unllm.h5b-guided-text-sort-evidence/1",
+  "scripted_choices": true,
+  "selected_bindings": [],
+  "skips": [
+    {
+      "diagnostic": "Answer skipped. This field is still unresolved.",
+      "offered": [
+        {
+          "label": "One JSON array of signed 64-bit integer literals. Reject malformed or out-of-range input.",
+          "value": "strict_json_int64_array"
+        }
+      ],
+      "prompt": "Which input should the program accept?",
+      "question": "file.input.domain",
+      "source": "The supplied records contain only ASCII bytes and each ends in LF.",
+      "status": "skipped",
+      "value": null
+    },
+    {
+      "active_question": "file.input.domain",
+      "question": "file.output.role",
+      "source": "Sort the records in ascending byte order.",
+      "status": "field_unavailable",
+      "value": null
+    }
+  ]
+}

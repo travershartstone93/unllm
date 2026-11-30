@@ -1378,6 +1378,12 @@ The two miner receipts reproduce the same open-gap readback against the reader-o
 
 Two recovery replays save the actual failed-session draft and close its window. A fresh Qt window in the same workspace opens that draft on the paired profile. The request, decisions and S2/S6 citations survive with zero re-entry. Reopening and reapproval start zero delivery workers. The explicit retry creates a distinct paired job for the byte-identical approved goal. It passes 13/13 and offers **Try this version**. The original reader-only evidence retains its hashes. The scripted observer dismisses the offer and leaves personal satisfaction open. [Recovery evidence and retained retry project](evidence/v5-h5b/guided-catalog-recovery.json)
 
+### H5b Guided text sort
+
+Two replays start from the same frozen English request and offer Text utilities first. The scripted reviewer finds and selects Text processing through search, observes its output-unit suggestion and enters eight cited field answers. The input-domain question offers only a strict JSON integer array for S2's ASCII and LF-terminated premise. Skipping it keeps S2 open. The ordering, duplicates and output LF clauses also stay open. The draft reopens byte for byte with approval, export and build disabled.
+
+The local catalog has raw reader, sorter and writer rows. The earlier private T8 sort is separate planner evidence. This Guided trial stops before provider selection or emission and runs zero of the three frozen examples. [Evidence, public oracle and replay](evidence/v5-h5b/guided-text-sort.json)
+
 ### H5b Expert clause approval
 
 The isolated shared draft reviewer identifies all six uncovered clauses in the unchanged coarse Expert import and blocks approval, export and build. The Qt reviewer retains the proposed file values, opens the clauses independently, and records one explicit strict-domain answer and six confirmations. The resulting export reaches 9/9 intent fields and 13/13 behavior cases on the same catalog and program digest as the parent.
