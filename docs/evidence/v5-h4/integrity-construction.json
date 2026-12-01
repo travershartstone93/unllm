@@ -1,0 +1,146 @@
+{
+  "artifact": {
+    "directory": "/run/media/whisper/UNLLM_CORPUS/unllm/experiments/v5-h4-integrity-construction-R4XNDAC9",
+    "manifest": "SHA256SUMS",
+    "manifest_sha256": "1d21da73434a6f7a03c95ed49507acee8d4f9492241dbbba772b3d8b9e3e8d57",
+    "receipt": "scorecard.json",
+    "receipt_sha256": "f81f21dc17c3a7998a582d4b7d707d272e8d5fce9a1d6868de38e098116702d5",
+    "replay": "REPLAY.md"
+  },
+  "english": {
+    "frozen_result": {
+      "alternate_status": "resource_limit",
+      "catalog_or_compile_observed": false,
+      "diagnostic": "No complete program contract among the first 128 grammatical readings. Observed reasons: Unsupported programming concept: _build_v_1",
+      "family": "integrity",
+      "first_reply": "integrity/reply.json",
+      "first_status": "resource_limit",
+      "generated_programs": 0,
+      "phrasing_control": "check-integrity/reply.json"
+    },
+    "request_sha256": "7e1d7c3ffe0050409616f972325fec3f107364bc3a8cda6d4bb0edbd0d4560dd",
+    "result_sha256": "8a0c620b9c607cdb1553954f42a6616fb95d1e4c7e617ded994550f4775ca3b0"
+  },
+  "english_artifact": {
+    "directory": "/run/media/whisper/UNLLM_CORPUS/unllm/experiments/v5-application-breadth-elAmUhTO",
+    "receipt": "result.json",
+    "request": "requests/integrity.txt"
+  },
+  "inputs": {
+    "authored_spec_sha256": "ed644c084637cda7ba255fcdd460865c6ca4107811e833bd96814fb88fe3aa56",
+    "budget": {
+      "builder_file_bytes": 16777216,
+      "builder_wall_seconds": 120,
+      "engine": "symbolic",
+      "execution_cpu_seconds": 15,
+      "execution_file_bytes": 8388608,
+      "execution_wall_seconds": 35,
+      "network": "isolated",
+      "runtime_models": "off",
+      "schema": "unllm.h4-integrity-trial-budget/1",
+      "scoring": "Only an emitted and validated application is eligible. Mount manifest.json and live/ read-only as its only trial data. Keep trusted references and expected results with the scorer.",
+      "target": "cpp"
+    },
+    "budget_sha256": "bbddb4ea5178facfefea1de700ae628eb8f8260b122164a316d04875f8083516",
+    "fixture": {
+      "application_inputs": [
+        "manifest.json",
+        "live/"
+      ],
+      "manifest_sha256": "47993738c47727bc3627b26ee8e55e4038e08d71e16d43db474126f488094cc2",
+      "packet": "v5-file-integrity-public-qhS7TjHi",
+      "readme_sha256": "9a5b7ea39eee6c74d06f55c1ab3ee5ff67806f810f2ebbe3a8f5a85bf6c70327",
+      "schema": "unllm.h4-integrity-public-inputs/1",
+      "scorer_only": [
+        "trusted/",
+        "expected.json"
+      ]
+    },
+    "inputs_manifest_sha256": "608a64407a61190ee24835e23d3ba9b17f5db7d4a908163a5ea5fd61a3973277",
+    "requirements": [
+      {
+        "id": "F1",
+        "intent": "Read the trusted manifest from its path and obtain the expected SHA-256 for each listed relative path."
+      },
+      {
+        "id": "F2",
+        "intent": "Look up each listed relative path under the supplied directory and report absent files as missing."
+      },
+      {
+        "id": "F3",
+        "intent": "Compute SHA-256 over each present file's actual bytes and report a differing digest as changed, including changes that preserve byte length."
+      },
+      {
+        "id": "F4",
+        "intent": "Show the resulting path and status pairs; unchanged files need no finding."
+      }
+    ]
+  },
+  "next_ownership": {
+    "admission": "Main",
+    "proposed_check": "Identify an admitted and qualified raw-byte path-to-digest operation and manifest-to-path composition before retesting the unchanged case.",
+    "provider_acquisition": "Miner"
+  },
+  "public_fixture": {
+    "directory": "/run/media/whisper/UNLLM_CORPUS/unllm/experiments/v5-file-integrity-public-qhS7TjHi",
+    "manifest": "SHA256SUMS",
+    "procedure": "README.md"
+  },
+  "schema": "unllm.h4-integrity-construction/1",
+  "scorer_fixture_only": {
+    "expected": {
+      "changed": [
+        "sample.bin"
+      ],
+      "missing": [
+        "list.txt"
+      ],
+      "unchanged": [
+        "notes.txt"
+      ]
+    },
+    "same_length_witness": {
+      "bytes_per_file": 4,
+      "live_sha256": "abecc160559840106ebb01e489a7da0c91d556cb80d11b1c88633a0cab748166",
+      "path": "sample.bin",
+      "trusted_sha256": "054edec1d0211f624fed0cbca9d4f9400b0e491c43742af2c5b0abebf0c990d8"
+    }
+  },
+  "structured": {
+    "behavior_cases_run": 0,
+    "catalog_available_sha256": "1822836cbc91f88f4be6f49895747f59e5f65aab900d8fad09689b545b6038ff",
+    "cli_sha256": "3d973a5d1d72912c6e286973881d92e13c1b7c69a1085a5a81b8c9406cf6cfe3",
+    "compiler_launches_observed": 0,
+    "diagnostic": "Unsupported primitive: sha256_manifest_differences",
+    "emitted_programs": 0,
+    "entrypoint": "unllm --engine symbolic --json --code cpp --spec",
+    "first_reply_sha256": "18bac2f5a1c96ce21a0df28a40ffc46013991a688f610f87ff48e15cb9366a66",
+    "first_stage": "behaviour_schema2_assignment_expression_admission",
+    "fixture_access": "Public fixture directory hidden from the builder",
+    "matched_non_timing_replies": true,
+    "process_exit": 0,
+    "provider_searches_observed": 0,
+    "repeat_reply_sha256": "dfbc97cd1670614360c24ce307a5e005d909807482b2cd4c219af1e326efd121",
+    "requested_operation": {
+      "inputs": {
+        "live_root": "Local directory containing the synthetic live files.",
+        "manifest_path": "Trusted local JSON file with algorithm SHA-256 and a files array of relative path and sha256 pairs."
+      },
+      "name": "sha256_manifest_differences",
+      "output": {
+        "fields": {
+          "display": "Status and relative path for the finding.",
+          "path": "text",
+          "status": "missing or changed"
+        },
+        "type": "records"
+      },
+      "scope": "Well-formed trusted manifests naming relative regular-file paths. Report differences without modifying files."
+    },
+    "runtime_model_calls": 0,
+    "selected_bindings": [],
+    "status": "unsupported",
+    "worker_rule_sha256": "1f287062e3ca3834d90355199057b174f3e18c329d42534c0759b6935e8cbce0",
+    "worker_sha256": "faedc784633fcafddb0411208270ac8366631ed00f92d1d3a9e6918df63c7507"
+  }
+}

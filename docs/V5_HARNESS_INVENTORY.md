@@ -1164,6 +1164,12 @@ The frozen English device request reached the 128-reading bound without a comple
 
 Regular and sanitized Qt drivers run the same frozen events. Seven checkpoints and two guard controls agree byte for byte. One window restores 17 after a change to 80, then −42 after changes to 6 and −9. Four readings remain in order. The standalone executable starts offscreen. This development trial uses an in-process setting and log. [Frozen inputs, exact executable and replay](evidence/v5-h4/device-cancel-construction.json)
 
+### H4 file integrity checker
+
+The English request reached the 128-reading bound. The authored schema-2 goal names a trusted SHA-256 manifest and a live directory, and asks for missing and changed paths. Both ordinary native builds return `Unsupported primitive: sha256_manifest_differences` during assignment admission, before provider selection or compilation. The worker receives no fixture data. Zero application cases run.
+
+The separate public fixture check verifies that `sample.bin` still has four bytes after a byte change, `list.txt` is missing and `notes.txt` is unchanged. The observed blocker is admission of a manifest-driven operation that can resolve paths and hash raw bytes. Catalog selection remains untested for this goal. [Frozen inputs, trace evidence and replay](evidence/v5-h4/integrity-construction.json)
+
 ### H5a inline sentence routing trial
 
 An isolated worker uses the existing ICU boundaries to route single-line requests with multiple sentences through paragraph intake. It passes the original request bytes to the handler. The unchanged ballast request and a control with five spaces replaced by line breaks each accounted for all six sentence spans and 422 visible bytes. Their per-sentence results matched exactly. Five sentences reached the 128-reading limit and the remaining sentence had eight readings with no supported interpretation. Grounding sentence one stopped on the unsupported `_build_v_1` concept. The worker returned a diagnostic without a complete goal or a ballast program.
