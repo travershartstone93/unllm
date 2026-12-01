@@ -1003,6 +1003,14 @@
       "sha256": "3ed09df3f56b9a483b31ad8c08e6acb7ec02f19037bdc2df47f7faae5df65057"
     },
     {
+      "id": "h5b-guided-sort-permutation-resolve",
+      "kind": "development",
+      "path": "docs/evidence/v5-h5b/guided-sort-permutation-resolve.json",
+      "store": "repo",
+      "check": "The isolated resolver verifies the S5 permutation review on the exact sorter, refuses missing or crossed evidence, and stops at the output order gate",
+      "sha256": "2f6d14c1b5238529ca819856d51a7d008e64fec71890cec01cf5a53521680911"
+    },
+    {
       "id": "h5b-expert-clause-approval",
       "kind": "development",
       "path": "docs/evidence/v5-h5b/expert-clause-approval.json",
@@ -2077,6 +2085,7 @@
             "h5b-guided-sort-output-order",
             "h5b-guided-sort-duplicates",
             "h5b-guided-sort-output-lf",
+            "h5b-guided-sort-permutation-resolve",
             "h5b-expert-clause-approval",
             "h5b-native-file-clarification",
             "h5b-reviewer-effort",

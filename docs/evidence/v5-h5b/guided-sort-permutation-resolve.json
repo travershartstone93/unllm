@@ -1,0 +1,138 @@
+{
+  "approval": {
+    "path": "experiments/v5-h5b-sort-output-lf-rLxiPIVQ/run-a/confirm/approved.json",
+    "sha256": "b78c320708e35179e560d5de2e18508cf3b0bf5e5146daff9457b14f78b7a08c"
+  },
+  "artifact_manifest": {
+    "path": "experiments/v5-h5b-sort-permutation-resolve-lGgGSp0l/SHA256SUMS",
+    "sha256": "0afaaf6d1b97db4bf010fb90f7ca9f1049f8c9442f9aba3fe1a0a5b8162137d4"
+  },
+  "builds": 0,
+  "catalog": {
+    "path": "experiments/brick-miner/v5-input-claim-trial-XX6EazNk/package/manifest.json",
+    "sha256": "0a7449074b90d2ed13c1a85966a636ddfa6be5eec448beaaa033615088c22e1f"
+  },
+  "controls": [
+    {
+      "control": "missing_review",
+      "same_as_original_refusal": true,
+      "status": "missing_evidence"
+    },
+    {
+      "control": "existing_lf_input_claim",
+      "same_as_archived_decision": true,
+      "status": "selected"
+    },
+    {
+      "control": "default_trial_gate",
+      "diagnostic": "Disposable input claim package requires resolve-only review",
+      "exit": 1
+    },
+    {
+      "control": "same_header_substitution",
+      "diagnostic": "Permutation review binding differs from the evidence: binding_id",
+      "exit": 1
+    },
+    {
+      "control": "altered_evidence",
+      "diagnostic": "Digest mismatch for sequence-probes.json",
+      "exit": 1
+    },
+    {
+      "control": "authority_scope",
+      "diagnostic": "Permutation review is outside the authorized input-claim scope",
+      "exit": 1
+    }
+  ],
+  "decision": "The isolated resolver attaches the cited S5 permutation evidence to the exact reviewed sorter. The next gate requires reviewed output order evidence.",
+  "isolated_revision": "34d65aab9cedd5a2a30a3ef6f7e2bea959cedc02",
+  "lookup": {
+    "considered": 13,
+    "eligible": 0,
+    "first": "experiments/v5-h5b-sort-permutation-resolve-lGgGSp0l/run-a/lookup.json",
+    "next_diagnostic": "This resolver requires reviewed output order evidence",
+    "reviewed_candidate": {
+      "binding": "sort_lines",
+      "mismatches": [],
+      "provider": "x09",
+      "record_permutation_evidence": {
+        "binding": {
+          "binding_sha256": "2a58ba60791bd1c58c44066ec5ac05e1c8ea97075c61e31396dc7fe27f251984",
+          "call": "bricks::sorted",
+          "contract_sha256": "daac60f18d7a3b194390e329ff699a7020cafccbc9f791ce2e3d47e607d512a9",
+          "effect": "sort_lines",
+          "header": "text_ops.hpp",
+          "header_sha256": "aa4f5de8ed2779d6ec3592f3178fe0a6a4926fc0c455f03c32436a547bcc5ccc",
+          "key": {
+            "binding_id": "sort_lines",
+            "component_id": "x09",
+            "from": "strings",
+            "to": "strings"
+          },
+          "logical_id": "d92dfb6f4ac181472f4eadba7b3946937c016bd6100f86e3292ef7047517504d",
+          "qualification": "ordinary-emission-tested"
+        },
+        "bounded_witnesses": 121,
+        "fixed_witnesses": 7,
+        "obligations": [
+          "S5",
+          "field.file.output.record_relation"
+        ],
+        "receipt_sha256": "d0f6732b9bb07d9ac3f8adfd1ba956e04df554292517ea34ec1a2721af3bbc45",
+        "relation": "permutation",
+        "review_sha256": "2f5ef3510ddac9ccbda1d13ca5c3d3dc0c37192d87f5021e959461f4e621c407",
+        "source_obligation": "S5"
+      },
+      "unknown": [
+        "input.cardinality",
+        "output.cardinality"
+      ]
+    },
+    "search_complete": false,
+    "second": "experiments/v5-h5b-sort-permutation-resolve-lGgGSp0l/run-b/lookup.json",
+    "sha256": "a4b07e5ed02362e708d95833522929a814a6cc8027de8d9b57e789b528de9574",
+    "status": "missing_evidence",
+    "structural_lookup_complete": true
+  },
+  "miner_receipt": {
+    "path": "experiments/brick-miner/v5-sort-permutation-readback-PCSYfpLv/first.json",
+    "sha256": "d0f6732b9bb07d9ac3f8adfd1ba956e04df554292517ea34ec1a2721af3bbc45"
+  },
+  "next_dependency": "reviewed_output_order_evidence",
+  "only_registry_pin_changed": true,
+  "patch": {
+    "path": "experiments/v5-h5b-sort-permutation-resolve-lGgGSp0l/permutation-resolve.patch",
+    "sha256": "cf1e31d952497256f35d9336a31e92fbea3d2a0af62b7bfee21e616c2dc6c2d9"
+  },
+  "prior_checkpoint": "6f8d23d",
+  "protected": {
+    "language": {
+      "path": "experiments/v5-h5b-sort-permutation-resolve-lGgGSp0l/language.log",
+      "sha256": "2428d51196ca95e485f0c4712601a2c87b0250bd6ee8b9fcde28e7c45eca3eb5",
+      "violations": 0
+    },
+    "qt": {
+      "passed": 5,
+      "path": "experiments/v5-h5b-sort-permutation-resolve-lGgGSp0l/protected-qt.log",
+      "sha256": "3e36a5bc2cd4c6e3b0dbdc1a5370537cf536804f8d97ca41aee71bcacebe836b",
+      "total": 5
+    }
+  },
+  "prototype_parent": "7c6b0efe39942bc11ad935ebf417163204cfa6b2",
+  "provider_executions": 0,
+  "repetitions": {
+    "first": "experiments/v5-h5b-sort-permutation-resolve-lGgGSp0l/run-a/scorecard.json",
+    "match": true,
+    "second": "experiments/v5-h5b-sort-permutation-resolve-lGgGSp0l/run-b/scorecard.json",
+    "sha256": "aa5629902bd491de9bca790922fd47a9218e283288be6a805d079012040dc25e"
+  },
+  "replay": "experiments/v5-h5b-sort-permutation-resolve-lGgGSp0l/REPLAY.md",
+  "resolver_sha256": "0da07d280caf378b138c917a288a8507b47486ac321df04d6c70118dc5a91340",
+  "review": {
+    "path": "experiments/v5-h5b-sort-relation-review-uhjq669u/review.json",
+    "sha256": "2f5ef3510ddac9ccbda1d13ca5c3d3dc0c37192d87f5021e959461f4e621c407"
+  },
+  "review_only": true,
+  "schema": "unllm.h5b-guided-sort-permutation-resolve-evidence/1",
+  "source_quote_verified": true
+}
