@@ -1,0 +1,289 @@
+{
+  "artifact_manifest": {
+    "path": "experiments/v5-h4-keyed-reconciliation-buEUwFrG/SHA256SUMS",
+    "sha256": "50913b345bd510a1c42383bc9da977d7a72df36a6f0dbbcc2a0c62a63e4c1e55"
+  },
+  "attribution": "Groundwork supplied the public workbooks, adjustment and independent balance oracle. Main implemented generic builder support and supplied declarative app data. The emitted app performs the matching and calculation.",
+  "decision": "The isolated ordinary desktop builder verifies a typed JSON reconciliation application. Its generated runtime matches keys, replaces the imported base and retains a separate identified adjustment.",
+  "executable": {
+    "path": "experiments/v5-h4-keyed-reconciliation-buEUwFrG/first/candidate/artifacts/job-SEjVOT/program",
+    "sha256": "4c5a15589d07486c5ac2ec3893c3cce976948b339dd65cc2a68a76ceb3bdf1b3"
+  },
+  "groundwork_fixture": {
+    "manifest": "experiments/v5-fleet-ledger-public-sF6vURzY/SHA256SUMS",
+    "manifest_sha256": "bf7371c1b4fb44e1d0f60e8405e3c0482ae7a89370c164cc006de2f7becce83b",
+    "packet": "experiments/v5-fleet-ledger-public-sF6vURzY/packet.json",
+    "packet_sha256": "b1dde67bd2a3bc36b735ac54d49761ea077adba35b0b337811f61d04bf447589"
+  },
+  "isolated_builder": {
+    "patch": "experiments/v5-h4-keyed-reconciliation-buEUwFrG/candidate.patch",
+    "patch_sha256": "9dd25b777ab17422c9994f5f52e4b061572d3331ce736e95f946a1e7ba2fc70f",
+    "revision": "6518e3dc5a5f7433316f839d6cfbdee06354c220",
+    "runtime_manifest": "experiments/v5-h4-keyed-reconciliation-buEUwFrG/runtime.sha256",
+    "runtime_manifest_sha256": "4884e38ffe35e7333cf0829673cf6232ee56ceef3982f1a095c3a81426060cd4"
+  },
+  "protected_behavior_suites": {
+    "passed": 4,
+    "path": "experiments/v5-h4-keyed-reconciliation-buEUwFrG/protected.log"
+  },
+  "raw": {
+    "baseline_reply": "experiments/v5-h4-keyed-reconciliation-buEUwFrG/first/baseline/reply.json",
+    "candidate_reply": "experiments/v5-h4-keyed-reconciliation-buEUwFrG/first/candidate/reply.json",
+    "driver_observations": "experiments/v5-h4-keyed-reconciliation-buEUwFrG/first/checks/regular/observations.json"
+  },
+  "replay": "experiments/v5-h4-keyed-reconciliation-buEUwFrG/REPLAY.md",
+  "results": {
+    "baseline": {
+      "status": "unsupported",
+      "text": "Unknown field: reconciliation"
+    },
+    "candidate": {
+      "action_steps": {
+        "apply_adjustment": [
+          "merge_adjustment"
+        ],
+        "import": [
+          "choose_open",
+          "read_utf8",
+          "merge_keyed_records"
+        ]
+      },
+      "built_in_operator_catalog": true,
+      "invocation": [
+        "/run/media/whisper/UNLLM_CORPUS/unllm/experiments/v5-h4-keyed-reconciliation-buEUwFrG/first/candidate/artifacts/job-SEjVOT/program"
+      ],
+      "live_brick_bindings": 0,
+      "native_validation": {
+        "cases": 32,
+        "gui_scenarios": 16,
+        "sanitizers": true
+      },
+      "program_sha256": "4c5a15589d07486c5ac2ec3893c3cce976948b339dd65cc2a68a76ceb3bdf1b3",
+      "regular_and_sanitized_match": true,
+      "reply_sha256": "d5465927f3e4c25d0cc6696d21435ffc521bf1ca4599f14e01dace1a1a07cd35",
+      "runtime_model_calls": 0,
+      "selected_bindings": [
+        "action.apply_adjustment.goal",
+        "action.apply_adjustment.state",
+        "action.apply_adjustment.updated",
+        "action.import.goal",
+        "action.import.loaded",
+        "action.import.opened",
+        "action.import.state",
+        "action.import.updated",
+        "choose_open",
+        "dispatch",
+        "effect.import_records",
+        "effect.record_adjustment",
+        "merge_adjustment",
+        "merge_keyed_records",
+        "primitive.records_count",
+        "read_utf8",
+        "reconcile_balances",
+        "state",
+        "ui.button.cpp",
+        "ui.label.cpp",
+        "ui.line_edit.cpp",
+        "ui.number_input.cpp",
+        "ui.record_list.cpp",
+        "ui.window.cpp"
+      ],
+      "source_sha256": "64331d66572583fc1b44bc08d65842f5ab17f051f0a1adc5529218f584d94fd4",
+      "standalone_launch_smoke": "ran_until_2s_timeout",
+      "status": "validated"
+    },
+    "coverage": {
+      "controls": [
+        {
+          "expected_error": "Repeated key in import",
+          "name": "duplicate import",
+          "observed_error": "Repeated key in import",
+          "unchanged": true
+        },
+        {
+          "expected_error": "Reconciliation needs bounded signed integers",
+          "name": "fractional import",
+          "observed_error": "Reconciliation needs bounded signed integers",
+          "unchanged": true
+        },
+        {
+          "expected_error": "Reconciliation total exceeds the numeric range",
+          "name": "overflowing total",
+          "observed_error": "Reconciliation total exceeds the numeric range",
+          "unchanged": true
+        },
+        {
+          "expected_error": "Adjustment target is not imported",
+          "name": "unknown adjustment target",
+          "observed_error": "Adjustment target is not imported",
+          "unchanged": true
+        },
+        {
+          "expected_error": "Adjustment ID already has different values",
+          "name": "conflicting adjustment ID",
+          "observed_error": "Adjustment ID already has different values",
+          "unchanged": true
+        },
+        {
+          "expected_error": "",
+          "name": "identical adjustment ID",
+          "observed_error": "",
+          "unchanged": true
+        }
+      ],
+      "defined_balance_cells": 41,
+      "public_stages": [
+        {
+          "adjustments": 0,
+          "balance_cells": {
+            "adjusted_row_effective_cents": null,
+            "adjusted_row_imported_cents": null,
+            "alder_total": 101675,
+            "fleet_total": 179225,
+            "june_alder": null,
+            "june_mica": null,
+            "may_alder": 101675,
+            "may_mica": 77550,
+            "mica_total": 77550
+          },
+          "defined_balance_cells": 5,
+          "input_rows": 4,
+          "matched": true,
+          "row_totals": 4,
+          "stage": "01_import_may"
+        },
+        {
+          "adjustments": 0,
+          "balance_cells": {
+            "adjusted_row_effective_cents": -21640,
+            "adjusted_row_imported_cents": -21640,
+            "alder_total": 195035,
+            "fleet_total": 351710,
+            "june_alder": 93360,
+            "june_mica": 79125,
+            "may_alder": 101675,
+            "may_mica": 77550,
+            "mica_total": 156675
+          },
+          "defined_balance_cells": 9,
+          "input_rows": 8,
+          "matched": true,
+          "row_totals": 8,
+          "stage": "02_import_june"
+        },
+        {
+          "adjustments": 1,
+          "balance_cells": {
+            "adjusted_row_effective_cents": -21115,
+            "adjusted_row_imported_cents": -21640,
+            "alder_total": 195560,
+            "fleet_total": 352235,
+            "june_alder": 93885,
+            "june_mica": 79125,
+            "may_alder": 101675,
+            "may_mica": 77550,
+            "mica_total": 156675
+          },
+          "defined_balance_cells": 9,
+          "input_rows": 8,
+          "matched": true,
+          "row_totals": 8,
+          "stage": "03_adjust"
+        },
+        {
+          "adjustments": 1,
+          "balance_cells": {
+            "adjusted_row_effective_cents": -21115,
+            "adjusted_row_imported_cents": -21640,
+            "alder_total": 195560,
+            "fleet_total": 352235,
+            "june_alder": 93885,
+            "june_mica": 79125,
+            "may_alder": 101675,
+            "may_mica": 77550,
+            "mica_total": 156675
+          },
+          "defined_balance_cells": 9,
+          "input_rows": 8,
+          "matched": true,
+          "row_totals": 8,
+          "stage": "04_reimport_same"
+        },
+        {
+          "adjustments": 1,
+          "balance_cells": {
+            "adjusted_row_effective_cents": -23415,
+            "adjusted_row_imported_cents": -23940,
+            "alder_total": 193260,
+            "fleet_total": 349935,
+            "june_alder": 91585,
+            "june_mica": 79125,
+            "may_alder": 101675,
+            "may_mica": 77550,
+            "mica_total": 156675
+          },
+          "defined_balance_cells": 9,
+          "input_rows": 8,
+          "matched": true,
+          "row_totals": 8,
+          "stage": "05_reimport_corrected"
+        }
+      ],
+      "row_totals_checked": 36,
+      "stage_count": 5,
+      "unseen": {
+        "adjustments": 1,
+        "fleet_total": 107,
+        "rows": 3,
+        "totals": [
+          {
+            "adjustment": 12,
+            "base": -40,
+            "boat_id": "BOAT-ORBIT",
+            "effective": -28
+          },
+          {
+            "adjustment": 0,
+            "base": 110,
+            "boat_id": "BOAT-DELTA",
+            "effective": 110
+          },
+          {
+            "adjustment": 0,
+            "base": 25,
+            "boat_id": "BOAT-COMET",
+            "effective": 25
+          }
+        ]
+      }
+    },
+    "driver_inputs_sha256": "282926b940e9173c56cce31ea0176f136da1ec698bcc2352489378d859a28bd8",
+    "entrypoint": "unllm --engine symbolic --json --code cpp --spec",
+    "fixture_manifest_sha256": "bf7371c1b4fb44e1d0f60e8405e3c0482ae7a89370c164cc006de2f7becce83b",
+    "runtime_sha256": "4884e38ffe35e7333cf0829673cf6232ee56ceef3982f1a095c3a81426060cd4",
+    "schema": "unllm.h4-keyed-reconciliation/1",
+    "schema_controls": {
+      "managed_assignment": {
+        "status": "unsupported",
+        "text": "Reconciliation tables are managed by their effects"
+      },
+      "repeated_key": {
+        "status": "unsupported",
+        "text": "Reconciliation key fields must be distinct text fields in both tables"
+      }
+    },
+    "scope": "In-memory reconciliation from typed JSON using authored requirements. Workbook projection stays outside the generated application.",
+    "source_revision": "6518e3dc5a5f7433316f839d6cfbdee06354c220",
+    "structured_input_sha256": "a1d3a6ea6f2cd6a559cadf033deec24297d7eda32e2314741b4ba2a53bc4bf1f"
+  },
+  "schema": "unllm.h4-keyed-reconciliation-evidence/1",
+  "scope": "In-memory typed JSON import with authored goals and public plus unseen development keys. XLSX ingestion, native English construction and durable reopen remain outside this result.",
+  "scorecard": {
+    "path": "experiments/v5-h4-keyed-reconciliation-buEUwFrG/first/scorecard.json",
+    "sha256": "4e7a57e78b373c8b680fca3d15bb60aca8789003ba002b1bc1d78d797616d0cb"
+  },
+  "structured_input": {
+    "path": "experiments/v5-h4-keyed-reconciliation-buEUwFrG/inputs/spec.json",
+    "sha256": "a1d3a6ea6f2cd6a559cadf033deec24297d7eda32e2314741b4ba2a53bc4bf1f"
+  }
+}

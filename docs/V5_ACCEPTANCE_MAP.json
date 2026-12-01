@@ -1371,6 +1371,14 @@
       "sha256": "e29d8a7c79dc71284196366423a151d49c0f0e78fa85fc7212d881fe1ccc6dc0"
     },
     {
+      "id": "h4-keyed-reconciliation",
+      "kind": "development",
+      "path": "docs/evidence/v5-h4/keyed-reconciliation.json",
+      "store": "repo",
+      "check": "An isolated ordinary desktop builder emits dynamic typed JSON reconciliation. The generated app matches composite keys, preserves identified adjustments through reorder and correction, verifies row and boat totals across all five stages, and accepts unseen keys.",
+      "sha256": "95d8b5f1d92486ac198bcb8140a07da98473a6ccabd42980f21843fe174d59c6"
+    },
+    {
       "id": "reuse",
       "kind": "development",
       "path": "docs/evidence/v5-h2a/behavior-reuse.json",
@@ -2029,9 +2037,10 @@
             "controller",
             "stateful-held",
             "h4-log-triage-construction",
-            "h4-fleet-ledger-construction"
+            "h4-fleet-ledger-construction",
+            "h4-keyed-reconciliation"
           ],
-          "assessment": "The typed portable tree, mock controller and scored queue cover distinct state and lifecycle behavior. The full log viewer stops at TSV format admission. Its JSON slice validates ordered display, selected-row acknowledgement and explicit snapshot save and reopen. The full fleet ledger stops at XLSX format admission. Its fixed-row slice passes all 41 defined public balance checks from externally projected cents and preserves the separate manual delta on replacement. The native loader refuses the three actual XLSX files. Native import, dynamic keyed reconciliation and durable adjustment records remain open.",
+          "assessment": "The typed portable tree, mock controller and scored queue cover distinct state and lifecycle behavior. The full log viewer stops at TSV format admission, with a verified ordered JSON record and snapshot slice. The full fleet ledger stops at XLSX format admission. In the isolated native builder, authored reconciliation now imports dynamic typed JSON, updates bases by composite key and preserves identified adjustments. Row and adjustment counts, 36 row totals and 41 public balance cells pass across the five sealed stages. Unseen keys pass on the same emitted application source. The trial uses in-memory state. XLSX ingestion, durable reopen and independently held-out application acceptance remain open.",
           "next": "Score a fresh complementary subsystem through the ordinary construction path with sealed obligations."
         },
         {
@@ -2431,9 +2440,10 @@
             "controller",
             "publish",
             "h4-log-triage-construction",
-            "h4-fleet-ledger-construction"
+            "h4-fleet-ledger-construction",
+            "h4-keyed-reconciliation"
           ],
-          "assessment": "Dashboard and recovery evidence coexist with bounded portable controls. The structured desktop experiments validate an ordered JSON acknowledgement slice and a fixed-row fleet balance slice. The full TSV and XLSX applications remain blocked at schema-2 admission.",
+          "assessment": "Dashboard and recovery evidence coexist with bounded portable controls. The desktop experiments validate an ordered JSON acknowledgement slice and now dynamic keyed JSON reconciliation with identified adjustments. Independent app acceptance and native TSV and XLSX admission remain open.",
           "next": "Obtain independent fresh complementary application acceptance and join the scoped integration evidence."
         }
       ]
