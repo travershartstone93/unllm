@@ -363,6 +363,8 @@ The follow-up builds the category pack in both arms for the reader-only and pair
 
 The pickup command admits finalized packages from one pinned producer directory and derives the T8 targets from the receipt and manifest. The reader and pair each launch one comparison and match their earlier stable verdicts. The pair receipt waits for the final package rename. Restart, a crossed receipt and a crossed member list each launch zero comparisons. [Pinned policy, ledger and replay](evidence/v5-harness/t8-reviewed-stage-pickup.json)
 
+On Miner's mixed root, pickup reported 3,131 direct names and seven reviewed stage names. The scan applies the 256-candidate limit to those reviewed names and keeps the policy wall deadline. It matched the prior reader and pair verdicts in two launches. Making a genuine historical rebuild visible in the read-only namespace added one comparison. Restart reused all three verdicts, and a crossed receipt launched none. Two older packages were refused for missing current compatibility coverage. The 257-candidate control stopped before launching a comparison. [Mixed-root replay and process counts](evidence/v5-harness/t8-mixed-root-pickup.json)
+
 ### H3a joined dependency ledger
 
 The x16 prefix trial ties the reproduced text-measures extraction to the same contract in clean and incremental projections. SQLite reports the same contract hash, Tantivy returns `prefixed_lines` for “beginning”, and Soufflé reports the tested transform. The configured emitter reads the corresponding canonical row. Its source map, staged implementation and transitive header hashes match the compiler dependency scan for `step_1.o` and the resulting executable.

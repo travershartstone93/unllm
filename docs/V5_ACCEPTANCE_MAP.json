@@ -1659,6 +1659,14 @@
       "sha256": "d1ded259a8f059b996c76f842343aa9a486870a9da075fac78f751bf016ede1f"
     },
     {
+      "id": "t8-mixed-root-pickup",
+      "kind": "development",
+      "path": "docs/evidence/v5-harness/t8-mixed-root-pickup.json",
+      "store": "repo",
+      "check": "Scan the read-only mixed producer root with one pinned policy. Verify the initial reader and pair, a later visible finalized stage, restart reuse, crossed receipt refusal and the reviewed candidate bound against actual comparison launches.",
+      "sha256": "894a565820f5cf2e00ca492aef5835844d25a2bae8b54430df95a8808da6cd3f"
+    },
+    {
       "id": "h3a-dependency-ledger-join",
       "kind": "development",
       "path": "docs/evidence/v5-h3/dependency-ledger-join.json",
@@ -2608,7 +2616,8 @@
             "t8-batch",
             "t8-reviewed-local-batch",
             "t8-arm-category-search",
-            "t8-reviewed-stage-pickup"
+            "t8-reviewed-stage-pickup",
+            "t8-mixed-root-pickup"
           ],
           "assessment": "T8 records 7.35 staged row bindings per worker CPU minute for one local batch, with human effort unmeasured. The one-change projection pilot established parity and found no consistent overall speed gain. Promoted nested snapshots and guided behavior at scale remain unmeasured.",
           "next": "Run the three-axis protocol at actual promoted checkpoints, including distinct-capability yield, a matched qualification baseline with review effort, retrieval and guided UI measurements."

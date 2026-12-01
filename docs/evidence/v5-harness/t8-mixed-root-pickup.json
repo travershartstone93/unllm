@@ -1,0 +1,100 @@
+{
+  "baseline": {
+    "comparison_jobs": 0,
+    "diagnostic": "T8 producer root exceeds the direct entry bound",
+    "exit": 2
+  },
+  "baseline_policy_sha256": "1520649e584fd98bbfd8070dedb074510398f9849f556627045df253e8991ed0",
+  "baseline_revision": "aec9608b9eb56425f9dda7840597fee40e6c35dc",
+  "evidence": {
+    "checked_files": 74,
+    "checksums_sha256": "04da0bf0b71d9d4a31f71603b77611a1eaab9c3842d2148f0cd8bae589058f29",
+    "directory": "/run/media/whisper/UNLLM_CORPUS/unllm/experiments/v5-t8-mixed-root-uM8i90CQ",
+    "replay": "REPLAY.md",
+    "summary_sha256": "807335524cc67eb14f4331c252012d037676a273d967e4bd2befc92d806a8419"
+  },
+  "policy_sha256": "9edc9fcc25fb81c819d9563a4d67b2da16c52afd335ca64d891621ff8064da83",
+  "producer_path": "brick-miner",
+  "results": {
+    "accepted": [
+      {
+        "identity": {
+          "manifest_sha256": "cb664994c9cbf1aa7489bd6e4f1ff7740f4609fa52b820afefe6be9a21793f47",
+          "policy_sha256": "9edc9fcc25fb81c819d9563a4d67b2da16c52afd335ca64d891621ff8064da83",
+          "producer_receipt_sha256": "7d375daa39193f16da93e589367135ba51ce14db569a6f9104817c9f7ea4ebf7"
+        },
+        "stable_receipt_sha256": "630e492294542683a20a8aa97829a79dfb8064e94f873c8ae6d39378badfd443",
+        "verdict": {
+          "harness_receipt_sha256": "8df6d6b699cd59b48831e070459bd11537c68407bf959d422a0916e2d0a376ba",
+          "projection_receipt_sha256": "16109432e21a9e7ed65c0aa121574a6b57ef4d8580a6eba97b0e23432dad800c",
+          "status": "pass_verified"
+        }
+      },
+      {
+        "identity": {
+          "manifest_sha256": "e36d8bf5ce6d2b68c75422bd1555db77f463e5be6264c4d69d07c16116223621",
+          "policy_sha256": "9edc9fcc25fb81c819d9563a4d67b2da16c52afd335ca64d891621ff8064da83",
+          "producer_receipt_sha256": "e93534cab05fea8c600f8d0e2fe4a573136936485c4c5e0b8d31a7e3f878566b"
+        },
+        "stable_receipt_sha256": "b60bae3c2a9b583200712bcbf3f4b59a84edd81a8a8ab40cdfb3572cb7d3aa58",
+        "verdict": {
+          "harness_receipt_sha256": "46548df025e1347fb42e793ac601e349c3f1e4fbabe2b4fa87b7332f28e85278",
+          "projection_receipt_sha256": "0288acaee0a49622f4ef602f7575bca2e4129e8301c626f9796020d0043a6cb9",
+          "status": "pass_verified"
+        }
+      },
+      {
+        "identity": {
+          "manifest_sha256": "fd20337bba7b3fd5a663c2bc36da64873ae67f64d5b5c01e74de278b8606acf0",
+          "policy_sha256": "9edc9fcc25fb81c819d9563a4d67b2da16c52afd335ca64d891621ff8064da83",
+          "producer_receipt_sha256": "676fe4cf78c6001d2431e64690d82c31344c15c95a7a4b8826574b29c561d2b3"
+        },
+        "stable_receipt_sha256": "1ab501db3b85ffd36a1aa1f0b2f89868c90f0d32dfb79627aae7c93710534290",
+        "verdict": {
+          "harness_receipt_sha256": "468e96611b800f9c1d4f9398a228dd49ac1f3a7582f052b97055f0fa95b32d31",
+          "projection_receipt_sha256": "1df68fc609ccfa7e0b26ae3cf1a686788c8c158beb3e7f0581c030dad0589940",
+          "status": "pass_verified"
+        }
+      }
+    ],
+    "bound_control": {
+      "discovery": {
+        "candidate_limit": 256,
+        "complete": false,
+        "entries_examined": 257,
+        "matching_stage_names": 257,
+        "other_names": 0,
+        "stop_reason": "reviewed_candidate_bound"
+      },
+      "trace_comparison_launches": 0
+    },
+    "crossed_actual_launches": 0,
+    "crossed_diagnostic": "Crossed or incomplete producer receipt and finalized package",
+    "ctests_passed": 3,
+    "initial_actual_launches": 2,
+    "later_actual_launches": 1,
+    "later_pair_members_and_observations_matched": true,
+    "obsolete_compatibility_coverage_refusals": 2,
+    "original_verdicts_matched": true,
+    "restart_actual_launches": 0,
+    "restart_reused": 3,
+    "scan": {
+      "candidate_limit": 256,
+      "complete": true,
+      "entries_examined": 3131,
+      "matching_stage_names": 7,
+      "other_names": 3124,
+      "stop_reason": null
+    }
+  },
+  "schema": "unllm.t8-mixed-root-pickup-evidence/1",
+  "scope": {
+    "activation": false,
+    "active_manifest_sha256": "1822836cbc91f88f4be6f49895747f59e5f65aab900d8fad09689b545b6038ff",
+    "growth_credit": 0,
+    "historical_local_projection": true,
+    "later_finalized_visibility_replayed": true,
+    "live_manifest_rechecked": true
+  },
+  "source_revision": "cd78f96b38c206231ade209680cefdb5a50b8ada"
+}
