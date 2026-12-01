@@ -1,0 +1,70 @@
+{
+  "schema": "unllm.v5-evidence/1",
+  "checkpoint": "h4-english-work-planner",
+  "result": "guided_handoff_verified_desktop_prerequisite_mapping_open",
+  "source": {
+    "base": "df092fd97935e4d7ab6f5f2501ab4dea367aaa49",
+    "isolated_revision": "79bc5ccb94ae5464fcc6b6d78ba50a25b3d16172"
+  },
+  "requests": {
+    "inline_sha256": "0244203786f9b791927f7f644a6f058da752ad00b4b9163885693876d098773e",
+    "multiline_sha256": "3659e0a7be99493c3ff47eb13f0f933346119773dacc37ef977088e8168ef031",
+    "layout_change": "Six inter-sentence spaces replaced by LF. Final LF retained.",
+    "clauses_per_layout": 7
+  },
+  "quick": {
+    "entry": "Try Quick in Qt calls the ordinary native symbolic CLI",
+    "unsupported_clauses": 4,
+    "resource_limited_clauses": 3,
+    "locally_grounded_clauses": 0,
+    "offered_voluntary_guided_handoff": true,
+    "catalog_lookups": 0
+  },
+  "guided": {
+    "scripted_continue_actions_per_layout": 1,
+    "request_reentries": 0,
+    "planner_answers": 0,
+    "planner_source_confirmations": 0,
+    "quoted_clauses_saved_and_reopened": 7,
+    "all_clauses_open": true,
+    "blocker": {
+      "source": "S2",
+      "quote": "Let me open a JSON object where each task name maps to a list of tasks it needs first.",
+      "state": "unresolved",
+      "missing": "A Guided desktop prerequisite-map field and source mapping"
+    },
+    "available_profile": "file-to-file",
+    "approval": "blocked",
+    "exports": 0,
+    "builds": 0,
+    "behavior_cases": 0
+  },
+  "verification": {
+    "matching_repetitions": 2,
+    "raw_resource_detail_can_vary": true,
+    "decline_keeps_draft_and_starts_no_build": true,
+    "file_control_answer": "text/plain",
+    "file_control_citation": "Read an LF-delimited text file.",
+    "single_sentence_sum_validator_cases": 74,
+    "single_sentence_sum_stdout": "15\n",
+    "qt_and_language_checks_passed": 5,
+    "runtime_model_calls": 0
+  },
+  "structured_planner": "desktop-work-planner.json",
+  "evidence": {
+    "directory": "/run/media/whisper/UNLLM_CORPUS/unllm/experiments/v5-h4-work-planner-english-cJfmiiEl",
+    "replay": "REPLAY.md",
+    "summary": "summary.json",
+    "summary_sha256": "8a1229a79b3f468b7fb2ac057d158a625d918cf509bc33355663e40105ed9d93",
+    "scorecard_sha256": "789f81d4b35ee7007d31ee3f02f627622415e45727a2f36ee75dcb378cc14219",
+    "checksums": "SHA256SUMS",
+    "checksums_sha256": "7e55b41888cf40a417147fe1d946e65a6480c73b3bda78ca7378e9c5a122cf0b",
+    "checked_files": 121
+  },
+  "peer": {
+    "revision": "7154078",
+    "documentation": "brick-miner/v5-f3-upstream-docs-djDvgYHD/documentation.json",
+    "documentation_sha256": "8a522c77a0df45d27e6af81df6f34bd1d390301680311f817b9435bd21541627",
+    "scope": "Callable-specific manual evidence. Full file reads, hexadecimal formatting and failure handling remain open."
+  }
+}

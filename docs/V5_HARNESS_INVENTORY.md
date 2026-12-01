@@ -1224,6 +1224,8 @@ Desktop file measurement now selects an exact qualified reader using its declare
 
 The ordinary structured desktop builder now connects an exact JSON reader to a prerequisite-to-layers transform on `1822836c`. Two builds from an authored goal produced identical executables. Each displayed four stages for the first public plan and two for the second, then showed “Dependency cycle” and kept the second plan visible. The separate English attempt stopped at the ACE word limit before catalog lookup. [Work planner executable, refusal controls and replay](evidence/v5-h4/desktop-work-planner.json)
 
+A subsequent isolated English trial carried all seven work-planner clauses from Quick into the same Guided draft in both paragraph layouts. The JSON task-to-prerequisites map remained visibly unresolved because the available Guided profile serves file-to-file goals. Saving and reopening preserved every quote. Approval, export and build stayed blocked. [Guided draft and replay](evidence/v5-h4/english-work-planner.json)
+
 ### H5a inline sentence routing trial
 
 An isolated worker uses the existing ICU boundaries to route single-line requests with multiple sentences through paragraph intake. It passes the original request bytes to the handler. The unchanged ballast request and a control with five spaces replaced by line breaks each accounted for all six sentence spans and 422 visible bytes. Their per-sentence results matched exactly. Five sentences reached the 128-reading limit and the remaining sentence had eight readings with no supported interpretation. Grounding sentence one stopped on the unsupported `_build_v_1` concept. The worker returned a diagnostic without a complete goal or a ballast program.
