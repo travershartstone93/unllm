@@ -1260,6 +1260,8 @@ Two interrupted pickups each recovered their single native job after the worker 
 
 Desktop pickup now consumes the pinned Miner status directly. In two matching replays the checksum and duplicate statuses shared one retry and retained both producer proofs after restart. Both F3 statuses kept their recorded open dispositions with zero dispatches. Altered status and crossed producer evidence refused before a claim. [Status pins, replay and scorecards](evidence/v5-h4/desktop-status-pickup.json)
 
+The registered singleton proof now delivers the unchanged two-action Record inspector through status pickup. Measure and Calculate matched both public record lists in one window. Restart reused the verified app, and crossed verifier or action evidence refused before launch. The separate Count control still blocks the three-action build at intake. [Executable, public score and replay](evidence/v5-h4/desktop-inspector-status-delivery.json)
+
 An isolated vocabulary adds the code-point role and unit for the unchanged three-action desktop goal. Count moves from intake to catalog review with zero eligible bindings in a complete lookup. The checked batch retains the original Count identity and both sibling selections. The H5b decomposition witness distinguishes three bytes, two code points and one grapheme. [Vocabulary pins, checked batch and replay](evidence/v5-h4/desktop-code-point-vocabulary.json)
 
 ### H5a inline sentence routing trial

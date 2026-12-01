@@ -1459,6 +1459,14 @@
       "sha256": "1f96ec95ab115a7a63c5d24936519f4557926361224da1bfbc0ee3cc8fcb44de"
     },
     {
+      "id": "h4-desktop-inspector-status-delivery",
+      "kind": "development",
+      "path": "docs/evidence/v5-h4/desktop-inspector-status-delivery.json",
+      "store": "repo",
+      "check": "A pinned singleton status yields one ordinary retry of the original two-action Record inspector. Both widgets pass on both public lists and restart reuses the exact job. Crossed evidence refuses before launch and the three-action Count gap remains open.",
+      "sha256": "0a988f9b6166f8f3234365d141d4a19207966ca632398fe739b3ae0621fe01cf"
+    },
+    {
       "id": "h4-fleet-ledger-construction",
       "kind": "development",
       "path": "docs/evidence/v5-h4/fleet-ledger-construction.json",
@@ -2251,6 +2259,7 @@
             "h4-desktop-return-pickup",
             "h4-desktop-retry-recovery",
             "h4-desktop-status-pickup",
+            "h4-desktop-inspector-status-delivery",
             "h4-fleet-ledger-construction",
             "h4-keyed-reconciliation",
             "h4-keyed-reconciliation-review",
@@ -2676,6 +2685,7 @@
             "h4-desktop-return-pickup",
             "h4-desktop-retry-recovery",
             "h4-desktop-status-pickup",
+            "h4-desktop-inspector-status-delivery",
             "h4-fleet-ledger-construction",
             "h4-keyed-reconciliation",
             "h4-keyed-reconciliation-review",

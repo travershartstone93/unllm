@@ -1,0 +1,49 @@
+{
+  "schema": "unllm.h4-inspector-status-delivery/1",
+  "baseline": "757226d897592f7959af4623282c47ff99816e20",
+  "isolated_revision": "bab06ab7d1b8fdbd08f489764867607f491fbeb0",
+  "inputs": {
+    "origin_job": "job-8Pq5VD",
+    "specification_sha256": "e23ba918c5b953e926164433230f7544de5e22daf454a3d2a78af3b4a784a928",
+    "status_sha256": "5f51b4613177e6d3f2c1c98f3bd7f86bc8eea53ddc8f0bbecf0591d03d5131c6",
+    "profile_sha256": "1997e7a1cbadcc43cf1e9368f8fc4c2a866b16d8ea6d133c8c276d5d706ee807",
+    "catalog_sha256": "1822836cbc91f88f4be6f49895747f59e5f65aab900d8fad09689b545b6038ff",
+    "verifier_schema": "unllm.desktop-gap-verifier/1",
+    "checker_sha256": "a295b1b5449db71a18c45acbb1fb90296d9c4841cd2a0cd66c10449696fae0cb",
+    "policy_sha256": "ee042acd7a1c6cf6e620dbfc68652231d58edbd73c5cbb3c0cf14d0db7caa77c"
+  },
+  "evidence": {
+    "directory": "/run/media/whisper/UNLLM_CORPUS/unllm/experiments/v5-h4-inspector-return-sME0ifw5",
+    "replay": "REPLAY.md",
+    "delivery_scorecard": "delivered/scorecard.json",
+    "delivery_scorecard_sha256": "c3b4ebeb863cb9ba58ed485a16def02b06dff844f0fb2e2ab9a4bf4b689b6cc3",
+    "ui_scorecard": "delivered/scored/scorecard.json",
+    "ui_scorecard_sha256": "dfbdd4d1fc79bd388366318cb4157664105e2d143b3b3ab93a985d5692b5c12b",
+    "count_control_sha256": "476924eb79cd3912160ea7c69abe25c38a962ee9fbcd93404f9697ba14012f4e",
+    "summary_sha256": "0d0a3dcca6aaa271e2e32983058c5a511c4392cdc4c5eac952a4bc7f473e20d7",
+    "checksums_sha256": "be8bf30d3c1d5a4e90d313ca4f351fe01a459a64cf8c08befed6bcaf3d990ff7",
+    "checked_files": 125
+  },
+  "results": {
+    "application_delivered": true,
+    "program_sha256": "6f39009124ed59f57ede74347732f41eed46123482f9bd54c643807f716f4a73",
+    "ordinary_native_retry_jobs": 1,
+    "additional_jobs_on_restart": 0,
+    "measure_selection": "byte_lengths",
+    "calculate_selection": "line_xxh32",
+    "public_lists_passed": 2,
+    "widgets_matched_per_list": 2,
+    "independent_actions": true,
+    "native_gui_checks": 4,
+    "regular_and_sanitized_match": true,
+    "crossed_schema_verifier_action_and_decision_refused_before_launch": true,
+    "three_action_count_control_byte_equal": true,
+    "three_action_count_still_blocked_at_intake": true,
+    "native_regression_suites": 3
+  },
+  "scope": {
+    "structured_specification_reuse": true,
+    "catalog_growth": 0,
+    "activation": false
+  }
+}
