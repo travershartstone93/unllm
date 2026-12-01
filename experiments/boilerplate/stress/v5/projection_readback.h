@@ -37,18 +37,26 @@ inline Json check_tantivy(const fs::path &pack, const std::string &shard_sha, co
   return hits;
 }
 
-inline Json check_deduced_relations(const fs::path &dir, const Json &expected) {
+template <class Names>
+Json check_deduced_relations(const fs::path &dir, const Json &expected, const Names &relations) {
   auto actual = Json::object();
-  for (const auto *relation : {"Observed", "ObservedEvent", "TestedMethod", "TestedTransform", "MeasuredOutput"}) {
-    std::istringstream lines(read_file(dir / (std::string(relation) + ".csv"), 65536));
+  for (const auto &name : relations) {
+    const std::string relation(name);
+    std::istringstream lines(read_file(dir / (relation + ".csv"), 65536));
     std::vector<std::string> rows;
     for (std::string line; std::getline(lines, line);) rows.push_back(line);
     std::sort(rows.begin(), rows.end());
     auto sorted = Json::array();
     for (const auto &row : rows) sorted.push(Json::string(row));
-    check(canonical(sorted) == canonical(expected[relation]), "Deduced catalog relation changed: " + std::string(relation));
+    check(canonical(sorted) == canonical(expected[relation]), "Deduced catalog relation changed: " + relation);
     actual.set(relation, sorted);
   }
   return actual;
+}
+
+inline Json check_deduced_relations(const fs::path &dir, const Json &expected) {
+  return check_deduced_relations(dir, expected,
+                                std::initializer_list<const char *>{
+                                    "Observed", "ObservedEvent", "TestedMethod", "TestedTransform", "MeasuredOutput"});
 }
 } // namespace v5

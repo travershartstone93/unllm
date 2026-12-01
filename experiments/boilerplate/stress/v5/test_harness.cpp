@@ -1050,6 +1050,46 @@ Json verify(const Test &test, const fs::path &work, const Json &inputs,
       check(canonical(Json::parse(read_file(work / rel))) == canonical(result["observations"]), "Projection arm changed after verification");
       artifact(artifacts, work, rel);
     }
+    const auto logical = result["observations"]["souffle"];
+    const auto deduction = result["souffle"];
+    const auto controls = deduction["controls"];
+    const auto stale = required_text(controls, "stale_output");
+    check(deduction["engine_sha256"].text() == pins["tools"]["souffle"].text() &&
+              deduction["launcher_sha256"].text() == pins["tools"]["souffle_launcher"].text() &&
+              logical.contains(stale),
+          "Unbound Datalog projection evidence");
+    for (const auto &[arm, evidence] : std::map<std::string, Json>{
+             {"clean", deduction["clean"]}, {"incremental", deduction["incremental"]},
+             {"unchanged", controls["unchanged"]}, {"stale_repair", controls["stale_repair"]}}) {
+      auto executed = Json::array();
+      const auto rel = fs::path("trial") / arm;
+      check(evidence["relations"].size() == logical.size(), "Wrong Datalog output inventory");
+      for (const auto &[name, rows] : logical.members()) {
+        (void)rows;
+        const auto item = evidence["relations"][name];
+        const auto action = item["action"].text();
+        check(arm == "incremental" ? (action == "reused" || action == "recomputed") :
+                  action == (arm == "clean" || (arm == "stale_repair" && name == stale) ? "recomputed" : "reused"),
+              "Unexpected Datalog recomputation: " + arm + "/" + name);
+        check(fs::path(name).filename() == name && fs::path(name).has_relative_path(), "Invalid Datalog output name");
+        artifact(artifacts, work, rel / "deduced" / (name + ".csv"),
+                 Json::string(pin(item, "output_sha256")));
+        if (action == "recomputed") executed.push(Json::string(name));
+      }
+      check(canonical(executed) == canonical(evidence["executed_outputs"]) &&
+                evidence["souffle_launches"].integer() == (executed.size() ? 1 : 0),
+            "Datalog launch receipt conflicts with executed outputs");
+      if (executed.size())
+        artifact(artifacts, work, rel / "executed.dl", Json::string(pin(evidence, "executed_rules_sha256")));
+      else
+        check(!fs::exists(work / rel / "executed.dl"), "No-work Datalog replay produced a rule program");
+    }
+    const auto rejected = controls["stale_repair"]["relations"][stale];
+    check(rejected["reason"].text() == "cached_output_digest_mismatch" &&
+              rejected["rejected_cache_sha256"].text() != rejected["output_sha256"].text(),
+          "Missing stale Datalog output control");
+    artifact(artifacts, work, fs::path("trial/stale-cache") / (stale + ".csv"),
+             Json::string(pin(rejected, "rejected_cache_sha256")));
     artifact(artifacts, work, "projection-inputs.json");
     artifact(artifacts, work, "trial/incremental/changesets.json");
     observed = result;

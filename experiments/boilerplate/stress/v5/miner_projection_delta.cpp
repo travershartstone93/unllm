@@ -2,8 +2,10 @@
 #include "miner_batch_projection.h"
 #include "miner_recovery_inputs.h"
 #include "projection_readback.h"
+#include "projection_rules.h"
 #include <chrono>
 #include <iostream>
+#include <optional>
 #include <set>
 #include <sstream>
 #include <sys/resource.h>
@@ -531,8 +533,9 @@ int apply(sqlite3 *db, const fs::path &path) {
                                 [](void *, int, sqlite3_changeset_iter *) { return SQLITE_CHANGESET_ABORT; }, nullptr);
 }
 
-void export_facts(sqlite3 *db, const Stage &target, const fs::path &dir) {
+Members export_facts(sqlite3 *db, const Stage &target, const fs::path &dir) {
   fs::create_directory(dir);
+  Members pins;
   for (const auto &[name, query] : std::map<std::string, const char *>{
            {"Provider", "SELECT capability,provider,level FROM provider ORDER BY 1,2"},
            {"Port", "SELECT provider,input,output FROM port ORDER BY 1"},
@@ -558,9 +561,12 @@ void export_facts(sqlite3 *db, const Stage &target, const fs::path &dir) {
       rows += '\n';
     }
     const auto file = name + ".facts";
-    check(rc == SQLITE_DONE && sha256(rows) == target.verify("facts/" + file), "Projection fact mismatch: " + name);
+    const auto pin = target.verify("facts/" + file);
+    check(rc == SQLITE_DONE && sha256(rows) == pin, "Projection fact mismatch: " + name);
     save(dir / file, rows);
+    pins.emplace(name, pin);
   }
+  return pins;
 }
 
 double cpu_seconds() {
@@ -580,8 +586,126 @@ template <class Work> void timed(Json &costs, const char *phase, Work action) {
   costs.set(phase, value);
 }
 
-struct Arm { Json observations = Json::object(), costs = Json::object(); };
-Arm build(const Stage &parent, const Stage &target, const Json &expected, const fs::path &base, bool delta) {
+Json deduction_inputs(const ProjectionRules &rules, const Members &facts, const std::string &output) {
+  const auto slice = rules.slice({output});
+  auto result = Json::object(), pins = Json::object();
+  for (const auto &input : slice.inputs) {
+    check(facts.contains(input), "Missing staged Datalog fact: " + input);
+    pins.set(input, Json::string(facts.at(input)));
+  }
+  result.set("facts", pins);
+  result.set("rules_sha256", Json::string(sha256(slice.source)));
+  return result;
+}
+
+struct DeducedCache {
+  fs::path directory;
+  Json relations = Json::object();
+};
+
+DeducedCache parent_deductions(const Stage &parent, const ProjectionRules &rules) {
+  Members fact_pins;
+  for (const auto &input : rules.inputs())
+    fact_pins.emplace(input, parent.verify("facts/" + input + ".facts"));
+  DeducedCache cache{parent.root / "deduced"};
+  for (const auto &output : rules.outputs()) {
+    auto item = Json::object();
+    item.set("dependencies", deduction_inputs(rules, fact_pins, output));
+    item.set("output_sha256", Json::string(required_text(parent.manifest["files"], "deduced/" + output + ".csv")));
+    cache.relations.set(output, item);
+  }
+  return cache;
+}
+
+struct Deduction {
+  DeducedCache cache;
+  Json work = Json::object();
+  Json costs = Json::object();
+};
+
+Deduction deduce(const ProjectionRules &rules, const Members &facts, const fs::path &fact_dir,
+                 const fs::path &base, const DeducedCache *prior, const std::string &complete_rules = {}) {
+  Deduction result{{base / "deduced"}};
+  check(fs::create_directory(result.cache.directory), "Use a fresh Datalog output directory");
+  Members reused;
+  std::set<std::string> recompute;
+  timed(result.costs, "inspect_dependencies_and_cache", [&] {
+    for (const auto &name : rules.outputs()) {
+      const auto deps = deduction_inputs(rules, facts, name);
+      const auto old = prior ? prior->relations[name] : Json{};
+      const char *reason = prior ? "changed_dependencies" : "clean";
+      auto item = Json::object();
+      item.set("dependencies", deps);
+      if (old.is_object()) {
+        item.set("prior_dependencies", old["dependencies"]);
+        item.set("prior_output_sha256", old["output_sha256"]);
+      }
+      if (old.is_object() && canonical(deps) == canonical(old["dependencies"])) {
+        const auto path = prior->directory / (name + ".csv");
+        reason = "cached_output_missing";
+        if (fs::is_regular_file(fs::symlink_status(path)) && fs::canonical(path) == path) {
+          auto bytes = read_file(path, 65536);
+          const auto actual = sha256(bytes);
+          reason = "cached_output_digest_mismatch";
+          if (actual == required_text(old, "output_sha256")) {
+            reused.emplace(name, std::move(bytes));
+            reason = "unchanged_dependencies_and_verified_bytes";
+          } else {
+            item.set("rejected_cache_sha256", Json::string(actual));
+          }
+        }
+      }
+      const bool reuse = reused.contains(name);
+      if (!reuse) recompute.insert(name);
+      item.set("action", Json::string(reuse ? "reused" : "recomputed"));
+      item.set("reason", Json::string(reason));
+      result.cache.relations.set(name, item);
+    }
+  });
+
+  auto wrote = Json::array();
+  if (!recompute.empty()) {
+    const auto path = base / "executed.dl";
+    const auto source = prior ? rules.slice(recompute).source : complete_rules;
+    save(path, source);
+    result.work.set("executed_rules_sha256", Json::string(sha256(source)));
+    timed(result.costs, "souffle_execution", [&] {
+      run({fs::path(UNLLM_SOURCE_DIR) / ".deps/bin/souffle", "--no-preprocessor",
+           "-F", fact_dir, "-D", result.cache.directory, path});
+    });
+    std::set<std::string> written;
+    for (const auto &file : fs::directory_iterator(result.cache.directory)) {
+      const auto name = file.path().stem().string();
+      check(file.path().extension() == ".csv" && file.is_regular_file() && recompute.contains(name),
+            "Unexpected Soufflé output: " + file.path().string());
+      written.insert(name);
+    }
+    check(written == recompute, "Missing Soufflé output");
+    for (const auto &name : written) wrote.push(Json::string(name));
+  }
+  timed(result.costs, "materialize_and_hash", [&] {
+    for (const auto &name : rules.outputs()) {
+      const auto path = result.cache.directory / (name + ".csv");
+      if (reused.contains(name)) save(path, reused.at(name));
+      auto item = result.cache.relations[name];
+      item.set("output_sha256", Json::string(hash_file(path)));
+      result.cache.relations.set(name, item);
+    }
+  });
+  result.work.set("executed_outputs", wrote);
+  result.work.set("souffle_launches", Json::number(recompute.empty() ? 0 : 1));
+  result.work.set("relations", result.cache.relations);
+  return result;
+}
+
+struct Arm {
+  Json observations = Json::object(), costs = Json::object();
+  Members facts;
+  Deduction deductions;
+};
+
+Arm build(const Stage &parent, const Stage &target, const Json &expected, const fs::path &base, bool delta,
+          const ProjectionRules &rules, const std::string &complete_rules, const DeducedCache &cache) {
   check(fs::create_directory(base), "Use a fresh projection arm");
   fs::create_directories(base / "packs/brickcontracts");
   Arm arm;
@@ -624,19 +748,55 @@ Arm build(const Stage &parent, const Stage &target, const Json &expected, const 
   arm.observations.set("sqlite_logical_sha256", structures);
   if (delta) save(base / "changesets.json", canonical(changesets));
 
-  const fs::path source = UNLLM_SOURCE_DIR;
   const auto pack = base / "packs/brickcontracts";
   timed(arm.costs, "tantivy_full", [&] { run({UNLLM_V5_INDEXER, pack, "--threads", "1", "--heap-mb", "32"}); });
   arm.observations.set("tantivy", check_tantivy(pack, hash_file(base / shard), expected["tantivy"]));
-  timed(arm.costs, "souffle_full", [&] {
+  timed(arm.costs, "fact_export", [&] {
     PinnedDatabase projection(base / "contracts.sqlite", hash_file(base / "contracts.sqlite"));
-    export_facts(projection.get(), target, base / "facts");
-    fs::create_directory(base / "deduced");
-    run({source / ".deps/bin/souffle", "-F", base / "facts", "-D", base / "deduced", target.root / "facts.dl"});
+    arm.facts = export_facts(projection.get(), target, base / "facts");
   });
-  arm.observations.set("souffle", check_deduced_relations(base / "deduced", expected["logical"]));
+  timed(arm.costs, delta ? "souffle_incremental" : "souffle_full", [&] {
+    arm.deductions = deduce(rules, arm.facts, base / "facts", base, delta ? &cache : nullptr, complete_rules);
+  });
+  arm.observations.set("souffle", check_deduced_relations(base / "deduced", expected["logical"], rules.outputs()));
   save(base / "observations.json", canonical(arm.observations));
   return arm;
+}
+
+Json deduction_controls(const ProjectionRules &rules, const Arm &incremental, const fs::path &work, Json &costs) {
+  const auto &prior = incremental.deductions.cache;
+  const auto &expected = incremental.observations["souffle"];
+  const auto facts = work / "incremental/facts";
+  const auto replay = [&](const std::string &name, const DeducedCache &cache) {
+    check(fs::create_directory(work / name), "Use a fresh Datalog control directory");
+    Deduction result;
+    timed(costs, name.c_str(), [&] { result = deduce(rules, incremental.facts, facts, work / name, &cache); });
+    costs.set(name + "_details", result.costs);
+    check(canonical(check_deduced_relations(result.cache.directory, expected, rules.outputs())) ==
+              canonical(expected), "Datalog control lost parity");
+    return result;
+  };
+  const auto unchanged = replay("unchanged", prior);
+  check(unchanged.work["souffle_launches"].integer() == 0 &&
+            unchanged.work["executed_outputs"].size() == 0,
+        "Unchanged Datalog replay ran Soufflé");
+
+  const auto &stale_output = *rules.outputs().begin();
+  DeducedCache corrupted{work / "stale-cache", prior.relations};
+  fs::copy(prior.directory, corrupted.directory, fs::copy_options::recursive);
+  save(corrupted.directory / (stale_output + ".csv"), "deliberately stale cached output\n");
+  const auto repaired = replay("stale_repair", corrupted);
+  const auto executed = repaired.work["executed_outputs"].items();
+  check(repaired.work["souffle_launches"].integer() == 1 && executed.size() == 1 &&
+            executed.front().text() == stale_output &&
+            repaired.cache.relations[stale_output]["reason"].text() == "cached_output_digest_mismatch",
+        "Stale Datalog cache was not selectively rebuilt");
+
+  auto result = Json::object();
+  result.set("unchanged", unchanged.work);
+  result.set("stale_repair", repaired.work);
+  result.set("stale_output", Json::string(stale_output));
+  return result;
 }
 } // namespace
 
@@ -674,16 +834,50 @@ int main(int argc, char **argv) try {
             hash_file(source / ".deps/bin/souffle") == required_text(tools, "souffle_launcher") &&
             hash_file(source / ".deps/native/usr/bin/souffle") == required_text(tools, "souffle"), "Projection tool pin changed");
   for (const auto *file : {"contracts.sqlite", shard}) (void)parent.verify(file);
-  (void)target.verify("facts.dl");
   const fs::path work = argv[3];
   check(fs::create_directory(work), "Use a fresh projection comparison directory");
+  const auto parent_rules_pin = parent.verify("facts.dl"), target_rules_pin = target.verify("facts.dl");
+  const auto target_source = read_file(target.root / "facts.dl", 65536);
+  const auto parent_source = read_file(parent.root / "facts.dl", 65536);
+  check(sha256(target_source) == target_rules_pin && sha256(parent_source) == parent_rules_pin,
+        "Staged Datalog rules changed before planning");
+  auto setup = Json::object();
+  std::optional<ProjectionRules> rules;
+  DeducedCache parent_cache;
+  timed(setup, "rule_graph_and_parent_fact_pins", [&] {
+    rules.emplace(target_source);
+    if (parent_rules_pin == target_rules_pin)
+      parent_cache = parent_deductions(parent, *rules);
+    else
+      parent_cache = parent_deductions(parent, ProjectionRules(parent_source));
+  });
+  check(expected["logical"].is_object() && expected["logical"].size() == rules->outputs().size(),
+        "Staged Datalog readback has a different output inventory");
   const bool clean_first = inputs["order"].text() == "clean_first";
-  auto first = build(parent, target, expected, work / (clean_first ? "clean" : "incremental"), !clean_first);
-  auto second = build(parent, target, expected, work / (clean_first ? "incremental" : "clean"), clean_first);
+  const auto project = [&](bool delta) {
+    return build(parent, target, expected, work / (delta ? "incremental" : "clean"),
+                 delta, *rules, target_source, parent_cache);
+  };
+  auto first = project(!clean_first), second = project(clean_first);
   check(canonical(first.observations) == canonical(second.observations), "Incremental and clean projections differ");
+  const auto &incremental = clean_first ? second : first;
+  const auto &clean = clean_first ? first : second;
+  auto souffle = Json::object();
+  souffle.set("parent_rules_sha256", Json::string(parent_rules_pin));
+  souffle.set("target_rules_sha256", Json::string(target_rules_pin));
+  souffle.set("engine_sha256", tools["souffle"]);
+  souffle.set("launcher_sha256", tools["souffle_launcher"]);
+  souffle.set("clean", clean.deductions.work);
+  souffle.set("incremental", incremental.deductions.work);
+  auto controls = Json::object();
+  souffle.set("controls", deduction_controls(*rules, incremental, work, controls));
   auto receipt = Json::object(), costs = Json::object();
   costs.set(clean_first ? "clean" : "incremental", first.costs);
   costs.set(clean_first ? "incremental" : "clean", second.costs);
+  setup.set("clean", clean.deductions.costs);
+  setup.set("incremental", incremental.deductions.costs);
+  setup.set("controls", controls);
+  costs.set("souffle", setup);
   receipt.set("schema", Json::string("unllm.miner-projection-delta/1"));
   receipt.set("parent_sha256", Json::string(parent.pin));
   receipt.set("target_sha256", Json::string(target.pin));
@@ -701,6 +895,7 @@ int main(int argc, char **argv) try {
   }
   receipt.set("retained_row_providers", Json::number(retained));
   receipt.set("observations", first.observations);
+  receipt.set("souffle", souffle);
   receipt.set("costs", costs);
   receipt.set("order", inputs["order"]);
   receipt.set("changesets", Json::parse(read_file(work / "incremental/changesets.json")));

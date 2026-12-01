@@ -1,0 +1,54 @@
+{
+  "activation_performed": false,
+  "artifact": {
+    "directory": "/run/media/whisper/UNLLM_CORPUS/unllm/experiments/v5-t8-souffle-delta-vgFKr7VT",
+    "manifest": "SHA256SUMS",
+    "manifest_sha256": "337a48dd3269515e7d723bc8f26b43bb48230e31b31168ddda59a98884fe070d",
+    "prior_protocol_sha256": "f1e91c2dc98abc0c7b3dc9b0eb3e6c79ecc9b1e237d30f48236011404dbf6099",
+    "replay": "REPLAY.md",
+    "stable_receipt": "verified/stable-receipt.json",
+    "stable_receipt_sha256": "e12f537e456c763901ce2ab97449a218dd63c094901738362fc4f8637aa30108"
+  },
+  "growth_credit": 0,
+  "incremental_recomputed": [
+    "MeasuredOutput",
+    "Observed",
+    "ObservedEvent",
+    "TestedTransform"
+  ],
+  "incremental_reused": [
+    "TestedMethod"
+  ],
+  "legacy_enrichment_verified": true,
+  "matched_clean_output_files": 5,
+  "parent_sha256": "4f87953e1e215409febd74393e3f319c7732b78cbd3f628d2412c05d2e2d3bd4",
+  "registry_sha256": "301725457317f96cd75d04b6ebc26d246bd8ceb3a04fb7d7d09e839b9fe53c45",
+  "rules_sha256": "b7ac2b5d032882816ae638c5bd293eaad9c989299449750e9cf413900ae4eed1",
+  "schema": "unllm.t8-incremental-souffle-evidence/1",
+  "scope": "public historical comparison, relation-level invalidation in isolated staging",
+  "stale_cache_reason": "cached_output_digest_mismatch",
+  "stale_cache_recomputed": [
+    "MeasuredOutput"
+  ],
+  "target_sha256": "8f2a0a69687ba19c9a076f6e33847dd1081257a4e16bc059e0657409d1c070a6",
+  "targeted_ctests_passed": 3,
+  "unchanged_launches": 0,
+  "wall_time": [
+    {
+      "clean_projection_ms": 32.928463,
+      "dependency_setup_ms": 0.657291,
+      "incremental_projection_ms": 28.463796,
+      "order": "incremental_first",
+      "stale_cache_repair_ms": 20.886974,
+      "unchanged_projection_ms": 1.915944
+    },
+    {
+      "clean_projection_ms": 33.768093,
+      "dependency_setup_ms": 1.894819,
+      "incremental_projection_ms": 28.973884,
+      "order": "clean_first",
+      "stale_cache_repair_ms": 22.276914,
+      "unchanged_projection_ms": 2.703894
+    }
+  ]
+}
