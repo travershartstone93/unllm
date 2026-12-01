@@ -359,6 +359,8 @@ Both arm orders for the historical XXH32 pair reproduced all five pinned output 
 
 The registered comparison validates the parent, embedded selection and qualification on the historical H6 pair. It derives two distinct capabilities and three raw additions, including one uncounted connector. Both arm orders match the reviewed SQLite rows and views, 13 compatibility searches and 25 exact document lookups, and all five Soufflé outputs. The H6 checker independently reproduces the sealed target's category memberships and exclusions. A crossed parent refuses before projection. [Batch pins and replay](evidence/v5-harness/t8-reviewed-local-batch.json)
 
+The follow-up builds the category pack in both arms for the reader-only and pair stages and queries each generated index. Both run orders match 118 and 121 row memberships respectively, with four class memberships and zero excluded hits per target. Incremental SQLite applies a shard changeset. All eight category Tantivy builds are full builds. The reader-only index transplanted onto the pair's databases fails live lookup, and the previous T8 controls pass. [Arm assets, receipts and stale control](evidence/v5-harness/t8-arm-category-search.json)
+
 ### H3a joined dependency ledger
 
 The x16 prefix trial ties the reproduced text-measures extraction to the same contract in clean and incremental projections. SQLite reports the same contract hash, Tantivy returns `prefixed_lines` for “beginning”, and Soufflé reports the tested transform. The configured emitter reads the corresponding canonical row. Its source map, staged implementation and transitive header hashes match the compiler dependency scan for `step_1.o` and the resulting executable.

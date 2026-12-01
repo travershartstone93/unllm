@@ -1,0 +1,50 @@
+{
+  "schema": "unllm.t8-arm-category-evidence/1",
+  "baseline_revision": "e9a22dda7cd15de00f822ac6c9287cd2db0b0de6",
+  "isolated_revision": "b45dd7c0b5df58fa1566e933cc1a99252260e887",
+  "parent_sha256": "1822836cbc91f88f4be6f49895747f59e5f65aab900d8fad09689b545b6038ff",
+  "qualification_sha256": "d957f036a1b8cff849a85b6b5818b70174fcf47a6ffef5045cc1fe34f174a272",
+  "evidence": {
+    "directory": "/run/media/whisper/UNLLM_CORPUS/unllm/experiments/v5-t8-category-arms-ABEtPnvC",
+    "replay": "REPLAY.md",
+    "summary_sha256": "5f3339c23864ef5bb3edc5c26552475b21d472779656664b322224f74c6275a0",
+    "checksums_sha256": "4240770a84670dfa8e24416307ddd53d3935e78e6a40db375064714b6150c2ea",
+    "checked_files": 582,
+    "stale_sibling_receipt_sha256": "5e63c804581f26eb035245a71099802557f1c1ec7fcb5a8417839e158dc73c37"
+  },
+  "targets": {
+    "reader": {
+      "catalog_sha256": "cb664994c9cbf1aa7489bd6e4f1ff7740f4609fa52b820afefe6be9a21793f47",
+      "stable_receipt_sha256": "630e492294542683a20a8aa97829a79dfb8064e94f873c8ae6d39378badfd443",
+      "category_rows": 118,
+      "category_classes": 4,
+      "excluded_raw_bindings": 78,
+      "excluded_category_hits": 0,
+      "category_changeset_bytes": 33562
+    },
+    "pair": {
+      "catalog_sha256": "e36d8bf5ce6d2b68c75422bd1555db77f463e5be6264c4d69d07c16116223621",
+      "stable_receipt_sha256": "b60bae3c2a9b583200712bcbf3f4b59a84edd81a8a8ab40cdfb3572cb7d3aa58",
+      "category_rows": 121,
+      "category_classes": 4,
+      "excluded_raw_bindings": 78,
+      "excluded_category_hits": 0,
+      "category_changeset_bytes": 41273
+    }
+  },
+  "results": {
+    "orders": ["incremental_first", "clean_first"],
+    "arm_local_live_readbacks_equal_to_sealed": 8,
+    "category_sqlite_changeset_arms": 4,
+    "category_sqlite_clean_load_arms": 4,
+    "category_tantivy_full_builds": 8,
+    "category_tantivy_reused_segments": 0,
+    "stale_reader_index_on_pair_databases_refused_in_live_lookup": true,
+    "crossed_parent_refused": true,
+    "previous_t8_scope_byte_equal": true,
+    "historical_controls_passed": true,
+    "ctests_passed": 3,
+    "activation": false,
+    "growth_credit": 0
+  }
+}

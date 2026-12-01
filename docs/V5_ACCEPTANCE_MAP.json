@@ -1643,6 +1643,14 @@
       "sha256": "f9bd209d9c8025638269f2fc3b17a935c094ce0c6b988360ac9dac23b1d798f7"
     },
     {
+      "id": "t8-arm-category-search",
+      "kind": "development",
+      "path": "docs/evidence/v5-harness/t8-arm-category-search.json",
+      "store": "repo",
+      "check": "Build and query the category search pack in both T8 arms for two reviewed local targets. Read back exact row and class memberships and exclusions, and refuse a stale generated sibling index in live lookup.",
+      "sha256": "97e0aced3416473262f878123a6353ced8dda86cd79d79b8d25f88dd4cdf72b4"
+    },
+    {
       "id": "h3a-dependency-ledger-join",
       "kind": "development",
       "path": "docs/evidence/v5-h3/dependency-ledger-join.json",
@@ -2590,7 +2598,8 @@
             "widening",
             "t8-projection",
             "t8-batch",
-            "t8-reviewed-local-batch"
+            "t8-reviewed-local-batch",
+            "t8-arm-category-search"
           ],
           "assessment": "T8 records 7.35 staged row bindings per worker CPU minute for one local batch, with human effort unmeasured. The one-change projection pilot established parity and found no consistent overall speed gain. Promoted nested snapshots and guided behavior at scale remain unmeasured.",
           "next": "Run the three-axis protocol at actual promoted checkpoints, including distinct-capability yield, a matched qualification baseline with review effort, retrieval and guided UI measurements."
