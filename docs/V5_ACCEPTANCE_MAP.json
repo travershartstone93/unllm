@@ -715,6 +715,14 @@
       "sha256": "4f5df5132e23779616275ca9f428bb158c55b497665cd71110f79ba4bd08f9b7"
     },
     {
+      "id": "h5b-guided-one-edge-delivery",
+      "kind": "development",
+      "path": "docs/evidence/v5-h5b/guided-one-edge-delivery.json",
+      "store": "repo",
+      "check": "Build the one-edge parts app from the cited Guided draft twice. Verify one qualified reader, generated edge-row selection, all nine public observations, and unchanged transitive and refusal controls.",
+      "sha256": "8ade6d793701f1895b01b65097388405927c1e448917ba3969491e9006216848"
+    },
+    {
       "id": "h4c-delimiter-history",
       "kind": "development",
       "path": "docs/evidence/v5-h4c/delimiter-history.json",
@@ -2621,6 +2629,7 @@
             "h5b-whole-eof-condition",
             "h5b-guided-parts-gap",
             "h5b-guided-graph-depth",
+            "h5b-guided-one-edge-delivery",
             "h5b-guided-text-sort",
             "h5b-guided-sort-input-premises",
             "h5b-guided-sort-output-order",

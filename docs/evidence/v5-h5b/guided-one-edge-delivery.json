@@ -1,0 +1,61 @@
+{
+  "schema": "unllm.h5b-guided-one-edge-delivery-evidence/1",
+  "classification": "public development application delivery",
+  "baseline": "6ca8458",
+  "qt_revision": "739c2a659018c03006ac335e028607487bec3118",
+  "native_revision": "8b4b9fec8df8061a0001ac23490f47882016f122",
+  "catalog_sha256": "1822836cbc91f88f4be6f49895747f59e5f65aab900d8fad09689b545b6038ff",
+  "public_inputs": {
+    "directory": "/run/media/whisper/UNLLM_CORPUS/unllm/experiments/v5-public-parts-one-edge-ftVwUMIc",
+    "manifest_sha256": "66898eff62dc13b9716ba7f12405aab5da1552680addbaf9ce29072f430aa81a",
+    "request_sha256": "e6e62dd7f093a05c7b5df6a6d3895c3a17b64981f5847f199dda6848ba52812e"
+  },
+  "guided": {
+    "same_window_native_build_jobs": 2,
+    "scripted_answers_per_build": 14,
+    "confirmed_clauses_per_build": 10,
+    "request_reentries": 0,
+    "save_reopen_explicit_approval": true,
+    "authored_spec_supplied": false,
+    "approved_goal_sha256": "6e68c825fba175092a4bae1852d7206f482047568205ab8b87c472382f4c09d5"
+  },
+  "construction": {
+    "qualified_bindings": ["x02/named_sets"],
+    "reader_contract_sha256": "429a63f84495a5d7e74170c1c3218879349b6aab9d37cdabb6ee3fdef8cffde1",
+    "exact_reader_lookups_per_build": 1,
+    "native_effect": "query_edge_rows",
+    "native_work": "Compare the selected name with the target column, project the source column, exclude self, deduplicate and sort by ASCII bytes. Recompute from the active selection in the same window.",
+    "mined_additions": 0
+  },
+  "score": {
+    "matched_public_checks_per_build": 9,
+    "native_validation_passes_per_build": 10,
+    "regular_and_sanitized_match": true,
+    "pin_results": ["frame", "pod", "rail"],
+    "invalid_open": {
+      "visible_error": "Expected an array",
+      "retained_selected": "east",
+      "retained_results": ["north", "rack"]
+    },
+    "supplemental_self_duplicate_exact_case": true,
+    "same_binary_both_builds": true,
+    "retained_program_sha256": "3269a5b5a83fc73f0c0c14d88aa8f04c9c705925138ef7e8d5ff619eccd2ecf5",
+    "retained_program": "/run/media/whisper/UNLLM_CORPUS/unllm/experiments/v5-h5b-one-edge-delivery-MPLbArDE/first/jobs/desktop-build-QYvMWx/project/revisions/7fc4a9ec813ff6eccee449d4c9290ae7b2bef3fa47348be9d333530c21a763a4/project/program"
+  },
+  "protected": {
+    "original_transitive_goal_and_gap_byte_identical": true,
+    "transitive_gap_sha256": "58fd2d1f03285b54b53e43119ea7236d5d7de7e1033e0b631b7a619b43c04c70",
+    "crossed_depth_jobs": 0,
+    "legacy_direct_jobs": 0,
+    "skip_jobs": 0,
+    "reversed_direction_jobs": 0
+  },
+  "experiment": {
+    "directory": "/run/media/whisper/UNLLM_CORPUS/unllm/experiments/v5-h5b-one-edge-delivery-MPLbArDE",
+    "replay": "bash replay.sh review",
+    "manifest_sha256": "4257cc50128b1d6a306526ceee6eef463e01d013916ebd5ce9a1458eaa51cb9e",
+    "scorecard_sha256": "d01b3a249670b1128dd2ec0bbd0ccd3ef0c2756feef74e770f13960a474b3d26",
+    "native_patch_sha256": "89a0ab7d0159ecbe231a0224e3c2268ecd3718804a78e5da31852dc0982a4d04",
+    "guided_patch_sha256": "d0c2bbca652107766d73db141ba9ca2818071a65021fc51fcc8744d5f6a2e7dd"
+  }
+}
