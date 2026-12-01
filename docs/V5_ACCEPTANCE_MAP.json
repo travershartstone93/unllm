@@ -1403,6 +1403,14 @@
       "sha256": "36b8d36863f6e1807097888e84e46ecee81c0cc35956b505e0899e718badfb8e"
     },
     {
+      "id": "h4-device-cancel-review",
+      "kind": "independent",
+      "path": "docs/evidence/v5-h4/device-cancel-review.json",
+      "store": "repo",
+      "check": "Rebuild the portable diagnostic and score its generated state and visible Qt behavior on independently frozen sessions. Both drivers agree and the oracle rejects a compiled constant-restoration control.",
+      "sha256": "f9c28f2274977e78861ee2d2cfe9d3f771f68babc855811bf67f2ac1b3f86612"
+    },
+    {
       "id": "h4-durable-reconciliation-review",
       "kind": "independent",
       "path": "docs/evidence/v5-h4/durable-reconciliation-review.json",
@@ -2062,7 +2070,7 @@
         },
         {
           "id": "H4.transfer",
-          "state": "pending_review",
+          "state": "satisfied",
           "requirement": "Independently verify a structurally distinct fresh application subsystem through the ordinary path.",
           "evidence": [
             "tree",
@@ -2074,10 +2082,10 @@
             "h4-keyed-reconciliation-review",
             "h4-durable-reconciliation",
             "h4-durable-reconciliation-review",
-            "h4-device-cancel-construction"
+            "h4-device-cancel-construction",
+            "h4-device-cancel-review"
           ],
-          "assessment": "The portable tree, mock controller and queue exercise different state transitions. The log viewer stopped at TSV admission. The independently rebuilt JSON ledger passed all 36 public row totals, 41 public balances and 35 observations on unfamiliar data across process restarts. A failed save preserved its snapshot. The miner recovered 12 positioned rows from three public workbooks. An external conversion fed those rows into the ledger and reproduced the public traces. The authored fake-device goal built through the ordinary Qt route and passed two cancellation cycles with different initial settings. Its English request stopped at intake. The requested native workbook workflow and broader structural transfer remain open.",
-          "next": "Independently replay the fake-device cancellation contract and assess its transfer scope. Resume the spreadsheet workflow when the ordinary Open action can select a qualified reader."
+          "assessment": "The ordinary structured builder produced a portable diagnostic whose session captures a setting, records readings and restores the captured value on Cancel. The independent regular and sanitized Qt runs matched on both frozen cases. All fourteen checks passed, including duplicate readings. Changing Cancel to restore a constant broke both cases. This establishes transfer of the existing builder to an in-process lifecycle distinct from the dashboard and ledger. The author specified the state transitions. English intake, external device I/O and native workbook delivery remain open."
         },
         {
           "id": "H4.maintenance-baseline",
@@ -2481,10 +2489,11 @@
             "h4-keyed-reconciliation-review",
             "h4-durable-reconciliation",
             "h4-durable-reconciliation-review",
-            "h4-device-cancel-construction"
+            "h4-device-cancel-construction",
+            "h4-device-cancel-review"
           ],
-          "assessment": "The dashboard and portable controls exercised state and recovery. The log viewer supports ordered JSON acknowledgements. Independent replay verified durable adjustment recovery across restart and corrected imports. Pilot workbook rows produced the same results through an externally supplied JSON conversion. An authored structured fake-device diagnostic restored the setting at each Cancel and preserved its in-session reading log across diagnoses. Direct workbook import and full application acceptance remain open.",
-          "next": "Obtain independent fresh complementary application acceptance and join the scoped integration evidence."
+          "assessment": "The independently checked dashboard and portable diagnostic meet the respective UI and event scopes. The pinned dashboard revision covers clean equivalence, recovery and rollback. The independent ledger trial covers persisted adjustments across corrected imports. The governing H3a ledger still has separate receipts for provider inventory and compiled-object invalidation.",
+          "next": "Reconcile source, transitive dependency and rule changes across extraction, indexing and emitted artifacts under H3a.ledger for integration review. The portable device replay is complete."
         }
       ]
     },

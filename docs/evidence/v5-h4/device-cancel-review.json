@@ -1,0 +1,37 @@
+{
+  "scope": "Independent ordinary structured-builder replay of the portable, in-process simulated device subsystem.",
+  "worker_checkpoint": "6432bd6",
+  "request_sha256": "bda94a64ef5c5c3e2ec7e79c0b00e57e5dae0f541f4134f72d89c1acc6b0a5f8",
+  "structured_goal_sha256": "7cb58675c167c9864c4056afb6c3f9ac5d6ff90c7a245f3d7f799c5da21bc382",
+  "catalog_available_sha256": "1822836cbc91f88f4be6f49895747f59e5f65aab900d8fad09689b545b6038ff",
+  "source_sha256": "a3f2f3b4f1e086c5a60ff69f6c06be416f491f44168d1ff95f3f7c4d38830f47",
+  "program_sha256": "7b7553f60dcf5e6bd2ec73ff01b31340ec508aed26dba5a876b88384748ac0f2",
+  "public_rebuild": {
+    "location": "experiments/v5-h4-device-cancel-construction-AELiaave/evaluator-m0xXrLAH/build/scorecard.json",
+    "sha256": "7a72c17a6bfd1b9948c19963206bd54af8b6b066d95d6db8b215ba88a1bdf8bb",
+    "native_checks": 38,
+    "scenarios": 19,
+    "public_lifecycle_checkpoints": 7,
+    "public_guard_controls": 2,
+    "source_and_standalone_match": true
+  },
+  "independent_checks": {
+    "case_frozen_before_worker_dispatch_sha256": "91b69db5fc1837a63d1453d0c7b0b7c7d28875cf91d916aa2a59b352bcbf7423",
+    "receipt_sha256": "ea5615dcbb016d39951df0b6a7b4a654d98b4257f25768130ba8a5a1c7a72203",
+    "identical_qt_traces_in_regular_and_sanitized": true,
+    "cases": 2,
+    "checks_per_case": 7,
+    "coverage": "Initial setting, Begin capture, active setting change, restoration on Cancel, ordered readings with setting at capture, log retention and final visible setting/count. Duplicate readings and zero survived.",
+    "wrong_implementation": "Recompiled a private copy of the generated driver with Cancel restoring a constant zero. The frozen oracle rejected both restorations while capture and log retention still passed.",
+    "exploratory": "A repeated Cancel was refused. A separate explicit Log action after Cancel appended a reading. The request left post-cancel logging policy open."
+  },
+  "automation": "The existing builder, built-in actions and Qt emitters ran unchanged. The added public spec, replay and scorer exercise a distinct session lifecycle. The authored assignments implement Begin and Cancel. Observations come from the generated app's registered state and visible UI. The setting and readings are in process.",
+  "live_bricks_selected": 0,
+  "new_qualified_bricks": 0,
+  "english": "Both pinned native-English attempts stopped before catalog lookup or construction. The original request exceeded the supported 128-reading search.",
+  "limits": [
+    "External device provider and persistent log",
+    "Inferring lifecycle assignments from English",
+    "Catalog-based discovery for this task"
+  ]
+}
