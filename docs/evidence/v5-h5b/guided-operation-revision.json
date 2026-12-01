@@ -1,0 +1,612 @@
+{
+  "calibration": {
+    "catalog_sha256": "cb664994c9cbf1aa7489bd6e4f1ff7740f4609fa52b820afefe6be9a21793f47",
+    "declared_operands": {
+      "minuend": "instrument_readings",
+      "subtrahend": "reference_readings"
+    },
+    "exact_binary_offscreen_launch": true,
+    "input_files_opened_read_only": true,
+    "mode": "original",
+    "native_cases": 26,
+    "one_window": true,
+    "program_sha256": "7a03e42bb4d02a09050c71a6d316fee6e0cb023641a835f3f32809705cf776fe",
+    "public_cases_passed": 19,
+    "reader_open_calls": {
+      "during_apply_and_clear": 0,
+      "instrument": 6,
+      "reference": 5
+    },
+    "regular_and_sanitized_match": true,
+    "schema": "unllm.desktop-ordered-integer-comparison/1",
+    "source_sha256": "a272d467a1329fef922af1bac1c8b62227129776f582123d750ca015d05933cf",
+    "structured_goal_sha256": "8a106e8f76830fada1f0d07399ca423568909756b7ae421ce3279463db239b26"
+  },
+  "cue": {
+    "catalog_sha256": "cb664994c9cbf1aa7489bd6e4f1ff7740f4609fa52b820afefe6be9a21793f47",
+    "exact_binary_offscreen_launch": true,
+    "input_files_opened_read_only": true,
+    "native_cases": 14,
+    "one_window": true,
+    "program_sha256": "65f8293aeca88d7ecec2eaefbd06fb99be79363069ae6555d29b9416b1f9b4b9",
+    "public_cases_passed": 16,
+    "reader_calls_during_find": 0,
+    "reader_open_calls": 8,
+    "regular_and_sanitized_match": true,
+    "schema": "unllm.desktop-duration-timeline/1",
+    "source_sha256": "31e93a32407f4b8c53606f84a14ca3e3d0b040ee8fe6422182a47eca3be22d6b",
+    "structured_goal_sha256": "b315b7b92bd64489a5e7867c3a1c98f04c644133d32aab8f76b7a8f84ea508b8",
+    "wide_cases_passed": 10
+  },
+  "effort": [
+    {
+      "approval": "Approved",
+      "arm": "calibration",
+      "build_actions": 1,
+      "build_status": "Verified desktop build ready.",
+      "explicit_approvals": 1,
+      "fresh_answers": [
+        {
+          "answer": "reference_and_instrument_choosers",
+          "citation_help": "Confirm both input roles and whether either file may be opened first.\nS2  Let me open the reference readings and the instrument readings in either order, from two separate files.",
+          "field": "interaction",
+          "question": "desktop.file.comparison.interaction",
+          "source": "S2"
+        },
+        {
+          "answer": "position_in_micrometres",
+          "citation_help": "Confirm the unit and what makes two readings a pair.\nS3  Each file contains a nonempty JSON array of signed 64-bit whole numbers in micrometres; pair the readings by their position in the files.",
+          "field": "comparison_pairing",
+          "question": "desktop.file.comparison.comparison_pairing",
+          "source": "S3"
+        },
+        {
+          "answer": "signed_errors_by_sample",
+          "citation_help": "Confirm the visible rows once both files are loaded.\nS4  Once both files are open, show the one-based sample number and signed error for each reading outside tolerance, in file order.",
+          "field": "display",
+          "question": "desktop.file.comparison.display",
+          "source": "S4"
+        },
+        {
+          "answer": "instrument_minus_reference",
+          "citation_help": "Use exact differences, including when a difference is wider than the readings.\nS5  The error is the instrument reading minus the reference reading, even if that difference is wider than a reading.",
+          "field": "comparison_order",
+          "question": "desktop.file.comparison.comparison_order",
+          "source": "S5"
+        },
+        {
+          "answer": "zero",
+          "citation_help": "Confirm the tolerance before the first Apply.\nS6  Start at zero tolerance.",
+          "field": "comparison_initial_tolerance",
+          "question": "desktop.file.comparison.comparison_initial_tolerance",
+          "source": "S6"
+        },
+        {
+          "answer": "apply_nonnegative_whole_micrometres",
+          "citation_help": "Confirm the unit, permitted values and control.\nS7  Let me enter a nonnegative whole number of micrometres and press Apply.",
+          "field": "comparison_tolerance_input",
+          "question": "desktop.file.comparison.comparison_tolerance_input",
+          "source": "S7"
+        },
+        {
+          "answer": "strict_absolute_loaded",
+          "citation_help": "Confirm whether equality is included and whether existing readings are reused.\nS8  Use the readings already loaded and show only errors whose absolute value is strictly greater than the tolerance.",
+          "field": "comparison_threshold",
+          "question": "desktop.file.comparison.comparison_threshold",
+          "source": "S8"
+        },
+        {
+          "answer": "replace_one_keep_tolerance",
+          "citation_help": "Review what remains in the other slot and which tolerance is used.\nS9  When I replace either file, keep the other readings and the applied tolerance.",
+          "field": "on_open",
+          "question": "desktop.file.comparison.on_open",
+          "source": "S9"
+        },
+        {
+          "answer": "report_and_preserve",
+          "citation_help": "Review the error and retention policy before a new comparison replaces the last good one.\nS10  If a file is invalid or the lengths do not match, show an error and keep the last successful comparison usable.",
+          "field": "on_invalid",
+          "question": "desktop.file.comparison.on_invalid",
+          "source": "S10"
+        },
+        {
+          "answer": "clear_pair_and_zero",
+          "citation_help": "Review the state to be forgotten and the new tolerance.\nS11  Clear both should empty the view, forget both files and reset the tolerance to zero.",
+          "field": "comparison_reset",
+          "question": "desktop.file.comparison.comparison_reset",
+          "source": "S11"
+        }
+      ],
+      "fresh_confirmations": [
+        {
+          "confirmed": true,
+          "quote": "Build a desktop calibration comparator for my test bench.",
+          "source": "S1"
+        },
+        {
+          "confirmed": true,
+          "quote": "If a file is invalid or the lengths do not match, show an error and keep the last successful comparison usable.",
+          "source": "S10"
+        },
+        {
+          "confirmed": true,
+          "quote": "Clear both should empty the view, forget both files and reset the tolerance to zero.",
+          "source": "S11"
+        },
+        {
+          "confirmed": true,
+          "quote": "Let me open the reference readings and the instrument readings in either order, from two separate files.",
+          "source": "S2"
+        },
+        {
+          "confirmed": true,
+          "quote": "Once both files are open, show the one-based sample number and signed error for each reading outside tolerance, in file order.",
+          "source": "S4"
+        },
+        {
+          "confirmed": true,
+          "quote": "The error is the instrument reading minus the reference reading, even if that difference is wider than a reading.",
+          "source": "S5"
+        },
+        {
+          "confirmed": true,
+          "quote": "Start at zero tolerance.",
+          "source": "S6"
+        },
+        {
+          "confirmed": true,
+          "quote": "Let me enter a nonnegative whole number of micrometres and press Apply.",
+          "source": "S7"
+        },
+        {
+          "confirmed": true,
+          "quote": "Use the readings already loaded and show only errors whose absolute value is strictly greater than the tolerance.",
+          "source": "S8"
+        },
+        {
+          "confirmed": true,
+          "quote": "When I replace either file, keep the other readings and the applied tolerance.",
+          "source": "S9"
+        }
+      ],
+      "implementation_limits_visible": true,
+      "initial_answers": [
+        {
+          "answer": "positive_duration_timeline",
+          "citation_help": "Confirm the cited operation. Its questions appear after you answer.\nS1  Build a desktop calibration comparator for my test bench.",
+          "field": "transform",
+          "question": "desktop.file.transform",
+          "source": "S1"
+        },
+        {
+          "answer": "file_chooser",
+          "citation_help": "Choose how a user opens input in the desktop window.\nS2  Let me open the reference readings and the instrument readings in either order, from two separate files.",
+          "field": "interaction",
+          "question": "desktop.file.timeline.interaction",
+          "source": "S2"
+        },
+        {
+          "answer": "json_positive_int64_durations",
+          "citation_help": "Choose the file format and the values supplied by its reader. Duration timeline implementation limits are 10,000 rows and signed 64-bit input integers.\nS3  Each file contains a nonempty JSON array of signed 64-bit whole numbers in micrometres; pair the readings by their position in the files.",
+          "field": "reader",
+          "question": "desktop.file.timeline.reader",
+          "source": "S3"
+        },
+        {
+          "answer": "read_only",
+          "citation_help": "Source access applies to both operations. Confirm the request's input protection.\nS12  Leave all input files unchanged.",
+          "field": "source_access",
+          "question": "desktop.file.source_access",
+          "source": "S12"
+        }
+      ],
+      "initial_confirmations": [
+        {
+          "confirmed": true,
+          "quote": "Build a desktop calibration comparator for my test bench.",
+          "source": "S1"
+        },
+        {
+          "confirmed": true,
+          "quote": "Leave all input files unchanged.",
+          "source": "S12"
+        },
+        {
+          "confirmed": true,
+          "quote": "Let me open the reference readings and the instrument readings in either order, from two separate files.",
+          "source": "S2"
+        },
+        {
+          "confirmed": true,
+          "quote": "Each file contains a nonempty JSON array of signed 64-bit whole numbers in micrometres; pair the readings by their position in the files.",
+          "source": "S3"
+        }
+      ],
+      "questions_after_revision": [
+        "desktop.file.comparison.comparison_initial_tolerance",
+        "desktop.file.comparison.comparison_order",
+        "desktop.file.comparison.comparison_pairing",
+        "desktop.file.comparison.comparison_reset",
+        "desktop.file.comparison.comparison_threshold",
+        "desktop.file.comparison.comparison_tolerance_input",
+        "desktop.file.comparison.display",
+        "desktop.file.comparison.interaction",
+        "desktop.file.comparison.on_invalid",
+        "desktop.file.comparison.on_open",
+        "desktop.file.comparison.reader"
+      ],
+      "reader_answer_after_skip": {
+        "answer": "json_nonempty_signed_int64",
+        "citation_help": "The implementation limits are 10,000 rows per file and signed 64-bit input integers.\nS3  Each file contains a nonempty JSON array of signed 64-bit whole numbers in micrometres; pair the readings by their position in the files.",
+        "field": "reader",
+        "question": "desktop.file.comparison.reader",
+        "source": "S3"
+      },
+      "reader_confirmations": [
+        {
+          "confirmed": true,
+          "quote": "Each file contains a nonempty JSON array of signed 64-bit whole numbers in micrometres; pair the readings by their position in the files.",
+          "source": "S3"
+        }
+      ],
+      "request_reentries": 0,
+      "skip_builds": 0,
+      "skipped_blockers": "unresolved  ·  S3: A reviewed field changed. Confirm source coverage again.\nunresolved  ·  field.desktop.file.comparison.reader: File field needs an explicit answer\nnative goal  ·  Review a supported desktop field: reader",
+      "source_revision_operation": {
+        "answer": "ordered_integer_comparison",
+        "field": "transform",
+        "source": "S1"
+      }
+    },
+    {
+      "approval": "Approved",
+      "arm": "cue",
+      "build_actions": 1,
+      "build_status": "Verified desktop build ready.",
+      "explicit_approvals": 1,
+      "fresh_answers": [
+        {
+          "answer": "file_chooser",
+          "citation_help": "Choose how a user opens input in the desktop window.\nS2  Let me open a local JSON file containing a nonempty list of positive whole cue durations in milliseconds.",
+          "field": "interaction",
+          "question": "desktop.file.timeline.interaction",
+          "source": "S2"
+        },
+        {
+          "answer": "preserve_order_and_duplicates",
+          "citation_help": "Set the order and duplicate policy for the selected display.\nS3  In one window show the cues in file order, numbered from one, with start and end times measured from zero.",
+          "field": "sequence_policy",
+          "question": "desktop.file.timeline.sequence_policy",
+          "source": "S3"
+        },
+        {
+          "answer": "one",
+          "citation_help": "Confirm the starting number for the stage labels.\nS3  In one window show the cues in file order, numbered from one, with start and end times measured from zero.",
+          "field": "stage_origin",
+          "question": "desktop.file.timeline.stage_origin",
+          "source": "S3"
+        },
+        {
+          "answer": "nonnegative_whole_ms_find",
+          "citation_help": "Review the playhead input domain and the action that runs the query.\nS4  Let me enter a nonnegative whole playhead time and choose Find.",
+          "field": "timeline_query",
+          "question": "desktop.file.timeline.timeline_query",
+          "source": "S4"
+        },
+        {
+          "answer": "cue_intervals_and_elapsed",
+          "citation_help": "Choose a display for the current values.\nS5  Show the cue number and how many milliseconds have elapsed in that cue.",
+          "field": "display",
+          "question": "desktop.file.timeline.display",
+          "source": "S5"
+        },
+        {
+          "answer": "cue_starting_here",
+          "citation_help": "Choose the rule stated by the cited request.\nS6  At a boundary choose the cue that starts there.",
+          "field": "timeline_boundary",
+          "question": "desktop.file.timeline.timeline_boundary",
+          "source": "S6"
+        },
+        {
+          "answer": "end_and_clear",
+          "citation_help": "Review what the window displays and what happens to the previous match.\nS7  At or beyond the end show End and clear the previous match.",
+          "field": "timeline_end",
+          "question": "desktop.file.timeline.timeline_end",
+          "source": "S7"
+        },
+        {
+          "answer": "replace_and_reset",
+          "citation_help": "Choose how a successful open updates the existing view.\nS8  Opening another valid file replaces the rows and clears the match.",
+          "field": "on_open",
+          "question": "desktop.file.timeline.on_open",
+          "source": "S8"
+        },
+        {
+          "answer": "report_and_preserve",
+          "citation_help": "Confirm the error and what stays usable after malformed or wrong-shape input.\nS9  If a file is malformed or its durations are invalid, show an error and keep the previous sheet and match usable.",
+          "field": "on_invalid",
+          "question": "desktop.file.timeline.on_invalid",
+          "source": "S9"
+        }
+      ],
+      "fresh_confirmations": [
+        {
+          "confirmed": true,
+          "quote": "Build a desktop rehearsal cue sheet.",
+          "source": "S1"
+        },
+        {
+          "confirmed": true,
+          "quote": "In one window show the cues in file order, numbered from one, with start and end times measured from zero.",
+          "source": "S3"
+        },
+        {
+          "confirmed": true,
+          "quote": "Let me enter a nonnegative whole playhead time and choose Find.",
+          "source": "S4"
+        },
+        {
+          "confirmed": true,
+          "quote": "Show the cue number and how many milliseconds have elapsed in that cue.",
+          "source": "S5"
+        },
+        {
+          "confirmed": true,
+          "quote": "At a boundary choose the cue that starts there.",
+          "source": "S6"
+        },
+        {
+          "confirmed": true,
+          "quote": "At or beyond the end show End and clear the previous match.",
+          "source": "S7"
+        },
+        {
+          "confirmed": true,
+          "quote": "Opening another valid file replaces the rows and clears the match.",
+          "source": "S8"
+        },
+        {
+          "confirmed": true,
+          "quote": "If a file is malformed or its durations are invalid, show an error and keep the previous sheet and match usable.",
+          "source": "S9"
+        }
+      ],
+      "implementation_limits_visible": true,
+      "initial_answers": [
+        {
+          "answer": "ordered_integer_comparison",
+          "citation_help": "Confirm the cited operation. Its questions appear after you answer.\nS1  Build a desktop rehearsal cue sheet.",
+          "field": "transform",
+          "question": "desktop.file.transform",
+          "source": "S1"
+        },
+        {
+          "answer": "reference_and_instrument_choosers",
+          "citation_help": "Confirm both input roles and whether either file may be opened first.\nS2  Let me open a local JSON file containing a nonempty list of positive whole cue durations in milliseconds.",
+          "field": "interaction",
+          "question": "desktop.file.comparison.interaction",
+          "source": "S2"
+        },
+        {
+          "answer": "json_nonempty_signed_int64",
+          "citation_help": "The implementation limits are 10,000 rows per file and signed 64-bit input integers.\nS2  Let me open a local JSON file containing a nonempty list of positive whole cue durations in milliseconds.",
+          "field": "reader",
+          "question": "desktop.file.comparison.reader",
+          "source": "S2"
+        },
+        {
+          "answer": "read_only",
+          "citation_help": "Source access applies to both operations. Confirm the request's input protection.\nS10  Leave the input files unchanged.",
+          "field": "source_access",
+          "question": "desktop.file.source_access",
+          "source": "S10"
+        }
+      ],
+      "initial_confirmations": [
+        {
+          "confirmed": true,
+          "quote": "Build a desktop rehearsal cue sheet.",
+          "source": "S1"
+        },
+        {
+          "confirmed": true,
+          "quote": "Leave the input files unchanged.",
+          "source": "S10"
+        },
+        {
+          "confirmed": true,
+          "quote": "Let me open a local JSON file containing a nonempty list of positive whole cue durations in milliseconds.",
+          "source": "S2"
+        }
+      ],
+      "questions_after_revision": [
+        "desktop.file.timeline.display",
+        "desktop.file.timeline.interaction",
+        "desktop.file.timeline.on_invalid",
+        "desktop.file.timeline.on_open",
+        "desktop.file.timeline.reader",
+        "desktop.file.timeline.sequence_policy",
+        "desktop.file.timeline.stage_origin",
+        "desktop.file.timeline.timeline_boundary",
+        "desktop.file.timeline.timeline_end",
+        "desktop.file.timeline.timeline_query"
+      ],
+      "reader_answer_after_skip": {
+        "answer": "json_positive_int64_durations",
+        "citation_help": "Choose the file format and the values supplied by its reader. Duration timeline implementation limits are 10,000 rows and signed 64-bit input integers.\nS2  Let me open a local JSON file containing a nonempty list of positive whole cue durations in milliseconds.",
+        "field": "reader",
+        "question": "desktop.file.timeline.reader",
+        "source": "S2"
+      },
+      "reader_confirmations": [
+        {
+          "confirmed": true,
+          "quote": "Let me open a local JSON file containing a nonempty list of positive whole cue durations in milliseconds.",
+          "source": "S2"
+        }
+      ],
+      "request_reentries": 0,
+      "skip_builds": 0,
+      "skipped_blockers": "unresolved  ·  S2: A reviewed field changed. Confirm source coverage again.\nunresolved  ·  field.desktop.file.timeline.reader: File field needs an explicit answer\nnative goal  ·  Review a supported desktop field: reader",
+      "source_revision_operation": {
+        "answer": "positive_duration_timeline",
+        "field": "transform",
+        "source": "S1"
+      }
+    }
+  ],
+  "experiment": {
+    "directory": "/run/media/whisper/UNLLM_CORPUS/unllm/experiments/v5-h5b-operation-revision-ltAdfVpY",
+    "guided_patch_sha256": "a25a82235915ee61ca6bb6a5b9456e119da4fbeef8421bea8570e3c2ca48ec67",
+    "manifest_sha256": "ebf2d5fef286e5eb0c2a29bf503c5d89a6a14ae3094ef91691bcd8f0558fd2b6",
+    "matched_recoveries": 2,
+    "replay": [
+      "bash replay.sh compare-old baseline",
+      "bash replay.sh compare-repaired saved-fixed",
+      "bash replay.sh independent recovery"
+    ],
+    "scorecard_sha256": "2645596237ec8709bf21e3c6735f899eb48c865d2ea33fc15da3b9ca0d162f4b",
+    "widget_sha256": "393f355ecef6bacda510cf86d2bbed127796091b6b87bf0ad296128659759e9b"
+  },
+  "independent_decision": "read_only source access kept with original origin and confirmed citation",
+  "live_growth": 0,
+  "native_revision": "b998883d7d16b9bdd507341f7aa1a16dfc394d90",
+  "new_bindings": 0,
+  "qt_regressions_passed": 3,
+  "saved_draft_controls": {
+    "baseline": {
+      "arms": [
+        {
+          "approval": "Approval blocked",
+          "arm": "calibration",
+          "builds": 0,
+          "fields": [
+            "comparison_initial_tolerance",
+            "comparison_order",
+            "comparison_pairing",
+            "comparison_reset",
+            "comparison_threshold",
+            "comparison_tolerance_input",
+            "display",
+            "interaction",
+            "on_invalid",
+            "on_open",
+            "reader",
+            "source_access",
+            "transform",
+            "version"
+          ],
+          "operation": "positive_duration_timeline",
+          "questions": [
+            "desktop.file.timeline.sequence_policy",
+            "desktop.file.timeline.stage_origin",
+            "desktop.file.timeline.timeline_boundary",
+            "desktop.file.timeline.timeline_end",
+            "desktop.file.timeline.timeline_query"
+          ],
+          "reader": "json_nonempty_signed_int64"
+        },
+        {
+          "approval": "Approval blocked",
+          "arm": "cue",
+          "builds": 0,
+          "fields": [
+            "display",
+            "interaction",
+            "on_invalid",
+            "on_open",
+            "reader",
+            "sequence_policy",
+            "source_access",
+            "stage_origin",
+            "timeline_boundary",
+            "timeline_end",
+            "timeline_query",
+            "transform",
+            "version"
+          ],
+          "operation": "ordered_integer_comparison",
+          "questions": [
+            "desktop.file.comparison.comparison_initial_tolerance",
+            "desktop.file.comparison.comparison_order",
+            "desktop.file.comparison.comparison_pairing",
+            "desktop.file.comparison.comparison_reset",
+            "desktop.file.comparison.comparison_threshold",
+            "desktop.file.comparison.comparison_tolerance_input"
+          ],
+          "reader": "json_positive_int64_durations"
+        }
+      ],
+      "mode": "baseline"
+    },
+    "baseline_revision": "21efa71889340c5f129759e6c6b062bff31e7e3c",
+    "baseline_sha256": "e4ea65ef38a6a668ffb7e6b816d17d3f0efdb36bb7bd2af9f82784332bc2eb96",
+    "repaired": {
+      "arms": [
+        {
+          "approval": "Approval blocked",
+          "arm": "calibration",
+          "builds": 0,
+          "fields": [
+            "transform",
+            "version"
+          ],
+          "operation": "positive_duration_timeline",
+          "questions": [
+            "desktop.file.timeline.display",
+            "desktop.file.timeline.interaction",
+            "desktop.file.timeline.on_invalid",
+            "desktop.file.timeline.on_open",
+            "desktop.file.timeline.reader",
+            "desktop.file.timeline.sequence_policy",
+            "desktop.file.timeline.source_access",
+            "desktop.file.timeline.stage_origin",
+            "desktop.file.timeline.timeline_boundary",
+            "desktop.file.timeline.timeline_end",
+            "desktop.file.timeline.timeline_query"
+          ],
+          "reader": null
+        },
+        {
+          "approval": "Approval blocked",
+          "arm": "cue",
+          "builds": 0,
+          "fields": [
+            "transform",
+            "version"
+          ],
+          "operation": "ordered_integer_comparison",
+          "questions": [
+            "desktop.file.comparison.comparison_initial_tolerance",
+            "desktop.file.comparison.comparison_order",
+            "desktop.file.comparison.comparison_pairing",
+            "desktop.file.comparison.comparison_reset",
+            "desktop.file.comparison.comparison_threshold",
+            "desktop.file.comparison.comparison_tolerance_input",
+            "desktop.file.comparison.display",
+            "desktop.file.comparison.interaction",
+            "desktop.file.comparison.on_invalid",
+            "desktop.file.comparison.on_open",
+            "desktop.file.comparison.reader",
+            "desktop.file.comparison.source_access"
+          ],
+          "reader": null
+        }
+      ],
+      "mode": "saved-fixed"
+    },
+    "repaired_sha256": "b42097d9e1b97340da97257b807046f501a3c2b08b7bc7749c27bf737af086b4"
+  },
+  "schema": "unllm.h5b-guided-operation-revision/1",
+  "scope": "scripted public development",
+  "session": {
+    "opened": [
+      "calibration",
+      "cue"
+    ],
+    "profile_sha256": "58db206c96524f9a020fa7d3fafc798fd304079f431fadd6fb98859c6d6483cd",
+    "registry_sha256": "61a8e19d805cd669b97133371a0a22c9aa140b7d59d63ad840da8bb4a62bc189",
+    "window_count": 1
+  },
+  "source_revision": "d9ce417871175477717c886e68245556381702d2"
+}

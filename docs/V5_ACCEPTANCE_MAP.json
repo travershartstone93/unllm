@@ -779,6 +779,14 @@
       "sha256": "f6fe0f69f64167fc7cf3ff8a17e37afaa0a5cbacb713eb0e4e4d6b8d2641b455"
     },
     {
+      "id": "h5b-guided-operation-revision",
+      "kind": "development",
+      "path": "docs/evidence/v5-h5b/guided-operation-revision.json",
+      "store": "repo",
+      "check": "Use Revise answer in both directions on pinned reviewed drafts and verify that retired answers and citations reopen. Preserve independent source access. Save, reopen and skip the replacement reader with zero jobs, then resume and score both corrected builds.",
+      "sha256": "93912b59b637afd4ca9d5521963e9aba6581deb4b15a531728c0a4767d8154f9"
+    },
+    {
       "id": "h5b-guided-shared-integer-desktop",
       "kind": "development",
       "path": "docs/evidence/v5-h5b/guided-shared-integer-desktop.json",
@@ -2718,6 +2726,7 @@
             "h5b-guided-cue-boundary-review",
             "h5b-guided-calibration",
             "h5b-guided-shared-integer-desktop",
+            "h5b-guided-operation-revision",
             "h5b-guided-text-sort",
             "h5b-guided-sort-input-premises",
             "h5b-guided-sort-output-order",
