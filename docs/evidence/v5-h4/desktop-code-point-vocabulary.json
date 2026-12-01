@@ -1,0 +1,70 @@
+{
+  "schema": "unllm.v5-evidence/1",
+  "checkpoint": "h4-desktop-code-point-vocabulary",
+  "result": "complete_count_lookup_with_verified_missing_binding",
+  "specification_sha256": "f4d159c00335d745edd1c966a26ff75c19cbeee1ae166e95b5a6b739ecca1163",
+  "ordinary_builder_revision": "851fceff257c0c263fb4a0012ed292dd5d67eaea",
+  "native_checker_revision": "70dc81dc2dc5fc2e8b7fce9a9303815a60927781",
+  "baseline": {
+    "catalog_sha256": "1822836cbc91f88f4be6f49895747f59e5f65aab900d8fad09689b545b6038ff",
+    "vocabulary_sha256": "81e554928fd7caef058b2631c576361ba7900df3af810e51757601d005e2df16",
+    "count_route": "intake",
+    "unrecognized": ["output.role", "output.unit"],
+    "reproduced_previous_gap_and_decisions": true
+  },
+  "trial": {
+    "catalog_sha256": "12ed4138b538acd238d98a3e16ff25fc0d12f07f37c49a3e5058be5de464e99a",
+    "vocabulary_sha256": "8bb297db4a955a0f11b04fdacd637f64d889813c4da41e0f510009cc1f4e5be2",
+    "added_role": "record_code_point_length",
+    "added_unit": "unicode_code_point",
+    "pinned_catalog_members_verified": 1621,
+    "lookup_task_sha256": "b8fd35061a987a45abed863d43751ccb4c66577b8ee2de32fcfd10ba8d56da9a",
+    "count_route": "catalog_review",
+    "count_status": "incompatible",
+    "count_search_complete": true,
+    "unrecognized": [],
+    "eligible_bindings": 0,
+    "considered": ["byte_lengths", "item_count", "line_xxh32"],
+    "exact_semantic_matches_in_sqlite_and_json": 0,
+    "batch": "first-trial/artifacts/job-Fg8Yxa/verified-gap-batch/batch.json",
+    "batch_sha256": "038fb1b00168f3c04cb5c1343fdcfd475d1300b7ebcfa41bb0b50189fe13af6a",
+    "batch_entries": 1
+  },
+  "shared_results": {
+    "measure": "byte_lengths",
+    "calculate": "line_xxh32",
+    "count_gap_id": "12ce0fe3ebf458b3c59e1c27c053fd60c5a1c483234aaaa83c3d8c7abc1b9b86",
+    "desktop_input": "sequence of ordered text records",
+    "desktop_encoding_domain": null,
+    "malformed_input_behavior": "unspecified",
+    "lookups_per_job": 3,
+    "compiler_launches_per_job": 0,
+    "application_delivered": false,
+    "mining_authorized": false
+  },
+  "controls": {
+    "matching_replays": 2,
+    "stale_vocabulary_refused": true,
+    "crossed_manifest_refused": true,
+    "h5b_confirmed_valid_utf8_and_plain_text_premises_preserved": true,
+    "h5b_witness_cases": 5,
+    "decomposed_e_acute": {"utf8_bytes": 3, "code_points": 2, "graphemes": 1}
+  },
+  "evidence": {
+    "directory": "/run/media/whisper/UNLLM_CORPUS/unllm/experiments/v5-h4-desktop-code-point-vocabulary-FkJYLEKa",
+    "replay": "REPLAY.md",
+    "summary": "summary.json",
+    "summary_sha256": "9a4aa327fac43e3f668946a836a601ede9b89dabea6f01845e2b1f06e4b460a7",
+    "checksums_sha256": "2ebd6188c4d971c77f307256281e75220a9e5a64e49cc709d65f7e82dc0355bb",
+    "checked_files": 92
+  },
+  "peer": {
+    "revision": "b54f36444e404b5397f7fb11f1b7c55c4b370796",
+    "directory": "brick-miner/v5-exploratory-dispatch-XdBUtFn7",
+    "summary_sha256": "dea5394c0f6c8d2030e18fdc5f32c715274282e7417035899df7b99685c40de2",
+    "live_duplicate_skipped": true,
+    "live_attempts": 0,
+    "new_distinct_capabilities": 0,
+    "duckdb_qualification_held": true
+  }
+}

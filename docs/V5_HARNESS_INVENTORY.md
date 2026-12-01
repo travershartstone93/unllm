@@ -1232,6 +1232,8 @@ Guided desktop lowering now joins cited reader, transform, display and update ch
 
 The desktop return readback binds Calculate to job-dAGlaf, its original decision and the returned successor selection. The unchanged successor retry selected byte length and checksum, then stopped on code-point intake before compilation. A separate Calculate-only build matched the seven pinned seed-zero checksums on both record lists. [Readback, per-action results and replay](evidence/v5-h4/desktop-calculate-return.json)
 
+An isolated vocabulary adds the code-point role and unit for the unchanged three-action desktop goal. Count moves from intake to catalog review with zero eligible bindings in a complete lookup. The checked batch retains the original Count identity and both sibling selections. The H5b decomposition witness distinguishes three bytes, two code points and one grapheme. [Vocabulary pins, checked batch and replay](evidence/v5-h4/desktop-code-point-vocabulary.json)
+
 ### H5a inline sentence routing trial
 
 An isolated worker uses the existing ICU boundaries to route single-line requests with multiple sentences through paragraph intake. It passes the original request bytes to the handler. The unchanged ballast request and a control with five spaces replaced by line breaks each accounted for all six sentence spans and 422 visible bytes. Their per-sentence results matched exactly. Five sentences reached the 128-reading limit and the remaining sentence had eight readings with no supported interpretation. Grounding sentence one stopped on the unsupported `_build_v_1` concept. The worker returned a diagnostic without a complete goal or a ballast program.
