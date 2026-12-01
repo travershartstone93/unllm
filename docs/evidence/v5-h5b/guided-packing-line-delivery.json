@@ -1,0 +1,490 @@
+{
+  "builder_revision": "c6a969709fc4478811bab9103d24fbc5f6065eb0",
+  "builder_sha256": "aa1c97644f02f6689034f443cba74de6a49be6dc8212ea1f75a6bb4b976f0df6",
+  "comparison_sha256": "bdf1a1a48bf74f5b186539b26512f4547b11cb115ff3148f27de85b8dc3cc612",
+  "completed_replays": 2,
+  "ctests_passed": 4,
+  "evidence": {
+    "checked_files": 324,
+    "checksums_sha256": "c994f76f3aa6c0dc7511ade27fc58962ee0eb06a324eb4631bee65db31969008",
+    "directory": "/run/media/whisper/UNLLM_CORPUS/unllm/experiments/v5-h5b-packing-line-delivery-bl3sgtGN",
+    "replay": "REPLAY.md",
+    "summary_sha256": "bf7f56c94e176b62132aca914e65c32d419b6fdee73e487d655a997648db5f92"
+  },
+  "imported_mapped_controls": [
+    {
+      "conflicts": [
+        {
+          "original": "include",
+          "path": [
+            "operation",
+            "after_delimiter_eof"
+          ],
+          "replacement": "discard",
+          "scope": "after_delimiter",
+          "source_id": "S7",
+          "source_quote": "For a recording that contains a boundary, add the count of any items left after the last boundary."
+        }
+      ],
+      "status": "blocked"
+    },
+    {
+      "conflicts": [
+        {
+          "original": "include",
+          "path": [
+            "operation",
+            "after_delimiter_eof"
+          ],
+          "replacement": "discard",
+          "scope": "after_delimiter",
+          "source_id": "S7",
+          "source_quote": "For a recording that contains a boundary, add the count of any items left after the last boundary."
+        },
+        {
+          "original": "discard",
+          "path": [
+            "operation",
+            "without_delimiter_eof"
+          ],
+          "replacement": "include",
+          "scope": "without_delimiter",
+          "source_id": "S9",
+          "source_quote": "A recording with no boundary must produce an empty array, even when it has items."
+        }
+      ],
+      "status": "blocked"
+    },
+    {
+      "conflicts": [
+        {
+          "original": "discard",
+          "path": [
+            "operation",
+            "without_delimiter_eof"
+          ],
+          "replacement": "include",
+          "scope": "without_delimiter",
+          "source_id": "S9",
+          "source_quote": "A recording with no boundary must produce an empty array, even when it has items."
+        }
+      ],
+      "status": "blocked"
+    }
+  ],
+  "imports_comparison_sha256": "ba57b072a650cb02ff93352ecec98cfa5d14570d27a5886b3da13a275b2b67eb",
+  "inputs_sha256": "059a143adb3b9644d0a92611cfcf11d784727149392fb6cae76e8cb0c89e8462",
+  "live_catalog_sha256": "1822836cbc91f88f4be6f49895747f59e5f65aab900d8fad09689b545b6038ff",
+  "old_builder_probe": {
+    "build_commands": 0,
+    "compiler_commands": 0,
+    "diagnostic": "Typed file goal refusal: Unknown field: after_delimiter_eof\n",
+    "resolve_commands": 1,
+    "status": "unsupported"
+  },
+  "opposite_fixture_manifest_sha256": "ec9fb5071276c2a3f85397315eb48b6ef1923294d43732009e331a3cf3fcb845",
+  "original_fixture_manifest_sha256": "7923d6261952602b125fdfced1693374d7c4903fe01db4c74c94ab27f2ac121c",
+  "programs": [
+    {
+      "program": "/run/media/whisper/UNLLM_CORPUS/unllm/experiments/v5-h5b-packing-line-delivery-bl3sgtGN/first/original/jobs/file-build-lxQOke/project/revisions/830f815d53e9fbf430ea5c7c816d7a571180c8ee9a98592b13bced0ab9549115/project/program",
+      "revision": "830f815d53e9fbf430ea5c7c816d7a571180c8ee9a98592b13bced0ab9549115",
+      "run": "first",
+      "sha256": "b3a5794d4192f612feb80a6a3852b2aad91eff0bb910c04a028fb4ffaf6c82ac",
+      "trial": "original"
+    },
+    {
+      "program": "/run/media/whisper/UNLLM_CORPUS/unllm/experiments/v5-h5b-packing-line-delivery-bl3sgtGN/first/reverse/jobs/file-build-zpMqAn/project/revisions/7e30ad1961627529ca1e98543adc5f4633c46ed5c557cbdf1243408d6da784f7/project/program",
+      "revision": "7e30ad1961627529ca1e98543adc5f4633c46ed5c557cbdf1243408d6da784f7",
+      "run": "first",
+      "sha256": "17a01c70cd3c687fa4a50c841226e329a6a93b4b65a8c1dd470ca3d6ad1e7e35",
+      "trial": "reverse"
+    },
+    {
+      "program": "/run/media/whisper/UNLLM_CORPUS/unllm/experiments/v5-h5b-packing-line-delivery-bl3sgtGN/first/scope-amend/jobs/file-build-XgzjCu/project/revisions/1028e4293c8209f2ed32977f2aba6e70848feed4ca31eee658325636d9b5e21d/project/program",
+      "revision": "1028e4293c8209f2ed32977f2aba6e70848feed4ca31eee658325636d9b5e21d",
+      "run": "first",
+      "sha256": "17a01c70cd3c687fa4a50c841226e329a6a93b4b65a8c1dd470ca3d6ad1e7e35",
+      "trial": "scope-amend"
+    },
+    {
+      "program": "/run/media/whisper/UNLLM_CORPUS/unllm/experiments/v5-h5b-packing-line-delivery-bl3sgtGN/first/uniform-amend/jobs/file-build-VwMiMU/project/revisions/c9fb459f308407860e6ce13fec807fdc546c53d53e794d92883018096540d1b8/project/program",
+      "revision": "c9fb459f308407860e6ce13fec807fdc546c53d53e794d92883018096540d1b8",
+      "run": "first",
+      "sha256": "2f3d2a2389ad09094dc2d9d7c835988cdbf82e01eca28ec05cece6434e149304",
+      "trial": "uniform-amend"
+    }
+  ],
+  "quick_diagnostic": "ACE program parser error: too many words",
+  "schema": "unllm.h5b-packing-line-delivery-evidence/1",
+  "scope": {
+    "activation": false,
+    "new_catalog_bindings": 0,
+    "personal_acceptance": false,
+    "runtime_model_calls": 0,
+    "scoped_builder_permission": "explicit exact reviewed binary pin",
+    "scripted": true,
+    "unmeasured": "broader conditional-action paraphrases"
+  },
+  "source_revision": "59c39e2d9244a4e2c6838ab989bddf654428e9ab",
+  "staged_catalog_sha256": "e36d8bf5ce6d2b68c75422bd1555db77f463e5be6264c4d69d07c16116223621",
+  "trials": [
+    {
+      "amendments": [],
+      "answers": 19,
+      "approval": "Approval blocked",
+      "blocked_clauses": [
+        "S7"
+      ],
+      "build": null,
+      "cases": {
+        "executed": 0,
+        "passed": 0
+      },
+      "file_builds": 0,
+      "ordinary_confirmations": 9,
+      "reopened_draft_sha256": "4f4927411e0230a27269c5510035fccc28cfb676f690b976293687532d83ba2b",
+      "request_sha256": "909953dc86659d68fabd73988faa7ddf3a5ba78b8e451b1151fd8b0b2d57a76b",
+      "trial": "flip-after"
+    },
+    {
+      "amendments": [],
+      "answers": 19,
+      "approval": "Approval blocked",
+      "blocked_clauses": [
+        "S7",
+        "S9"
+      ],
+      "build": null,
+      "cases": {
+        "executed": 0,
+        "passed": 0
+      },
+      "file_builds": 0,
+      "ordinary_confirmations": 8,
+      "reopened_draft_sha256": "8aa4804e3400c18d8f44e5b4032b8c827eb118632dcdf421377d056f89da0aa7",
+      "request_sha256": "909953dc86659d68fabd73988faa7ddf3a5ba78b8e451b1151fd8b0b2d57a76b",
+      "trial": "flip-both"
+    },
+    {
+      "amendments": [],
+      "answers": 19,
+      "approval": "Approval blocked",
+      "blocked_clauses": [
+        "S9"
+      ],
+      "build": null,
+      "cases": {
+        "executed": 0,
+        "passed": 0
+      },
+      "file_builds": 0,
+      "ordinary_confirmations": 9,
+      "reopened_draft_sha256": "c0bae1cc926708d85c680b7a787d67c3bb19e80551b80bd8c51a911fb061aa62",
+      "request_sha256": "909953dc86659d68fabd73988faa7ddf3a5ba78b8e451b1151fd8b0b2d57a76b",
+      "trial": "flip-without"
+    },
+    {
+      "amendments": [],
+      "answers": 19,
+      "approval": "Approval blocked",
+      "blocked_clauses": [],
+      "build": null,
+      "cases": {
+        "executed": 0,
+        "passed": 0
+      },
+      "file_builds": 0,
+      "ordinary_confirmations": 10,
+      "reopened_draft_sha256": "b2c2e0be37fedeef51a9a48ac27772fdcd7bf34433d3a758b012bf8567b207a0",
+      "request_sha256": "909953dc86659d68fabd73988faa7ddf3a5ba78b8e451b1151fd8b0b2d57a76b",
+      "trial": "old-builder"
+    },
+    {
+      "amendments": [],
+      "answers": 19,
+      "approval": "Approved",
+      "blocked_clauses": [],
+      "build": {
+        "catalog_sha256": "e36d8bf5ce6d2b68c75422bd1555db77f463e5be6264c4d69d07c16116223621",
+        "plan": [
+          {
+            "from": "in:application/json",
+            "provider": "read_json_integer_array_input",
+            "to": "integers"
+          },
+          {
+            "from": "integers",
+            "implementation": "native_synthesis",
+            "ir_sha256": "770e9ab0849f9a35108fb500b70ef96d463b9820ea612c63a07e4c78dfc5171d",
+            "to": "integers"
+          },
+          {
+            "from": "integers",
+            "provider": "write_numbers",
+            "to": "out:application/json"
+          }
+        ],
+        "program_sha256": "b3a5794d4192f612feb80a6a3852b2aad91eff0bb910c04a028fb4ffaf6c82ac",
+        "synthesis": {
+          "budget": {
+            "candidate_visits": 40,
+            "supplied_examples": 0,
+            "wall_ms": 1000
+          },
+          "candidates": 38,
+          "example_checks": 0,
+          "ir_sha256": "770e9ab0849f9a35108fb500b70ef96d463b9820ea612c63a07e4c78dfc5171d",
+          "method": "bounded_delimiter_history_transition_composition",
+          "phase_candidates": {
+            "boundary_item": 9,
+            "comparison": 6,
+            "history_boundary_item": 3,
+            "history_matching_item": 1,
+            "matching_item": 4,
+            "terminal_after_delimiter": 8,
+            "terminal_without_delimiter": 7
+          },
+          "reason": "exact signed relation and typed scalar transitions",
+          "status": "candidate"
+        },
+        "task_bytes_sha256": "ba79e7868f19c790bbca41cb2e1d188e494ee7797d8f3d0a7c425ab299f53c0e"
+      },
+      "cases": {
+        "executed": 6,
+        "passed": 6
+      },
+      "file_builds": 1,
+      "ordinary_confirmations": 10,
+      "reopened_draft_sha256": "b2c2e0be37fedeef51a9a48ac27772fdcd7bf34433d3a758b012bf8567b207a0",
+      "request_sha256": "909953dc86659d68fabd73988faa7ddf3a5ba78b8e451b1151fd8b0b2d57a76b",
+      "trial": "original"
+    },
+    {
+      "amendments": [],
+      "answers": 19,
+      "approval": "Approved",
+      "blocked_clauses": [],
+      "build": {
+        "catalog_sha256": "e36d8bf5ce6d2b68c75422bd1555db77f463e5be6264c4d69d07c16116223621",
+        "plan": [
+          {
+            "from": "in:application/json",
+            "provider": "read_json_integer_array_input",
+            "to": "integers"
+          },
+          {
+            "from": "integers",
+            "implementation": "native_synthesis",
+            "ir_sha256": "be57618efa6309eccdd75ec76c48f547ef0c987c64ac6e95c944bcbb08334aa6",
+            "to": "integers"
+          },
+          {
+            "from": "integers",
+            "provider": "write_numbers",
+            "to": "out:application/json"
+          }
+        ],
+        "program_sha256": "17a01c70cd3c687fa4a50c841226e329a6a93b4b65a8c1dd470ca3d6ad1e7e35",
+        "synthesis": {
+          "budget": {
+            "candidate_visits": 40,
+            "supplied_examples": 0,
+            "wall_ms": 1000
+          },
+          "candidates": 38,
+          "example_checks": 0,
+          "ir_sha256": "be57618efa6309eccdd75ec76c48f547ef0c987c64ac6e95c944bcbb08334aa6",
+          "method": "bounded_delimiter_history_transition_composition",
+          "phase_candidates": {
+            "boundary_item": 9,
+            "comparison": 6,
+            "history_boundary_item": 3,
+            "history_matching_item": 1,
+            "matching_item": 4,
+            "terminal_after_delimiter": 7,
+            "terminal_without_delimiter": 8
+          },
+          "reason": "exact signed relation and typed scalar transitions",
+          "status": "candidate"
+        },
+        "task_bytes_sha256": "bd7dc9fac86204f046c638164b2b418595fc3e915d923e27ff5d4ab05d5f7db3"
+      },
+      "cases": {
+        "executed": 6,
+        "passed": 6
+      },
+      "file_builds": 1,
+      "ordinary_confirmations": 10,
+      "reopened_draft_sha256": "761b7d4b23979ffdbccd41a14da8af51edf7ba03cc0b1ea648836cbac2990119",
+      "request_sha256": "7c4f36c51aa810ed0c3738d485d0033b2ee8781c2b612496cddc78150530eb05",
+      "trial": "reverse"
+    },
+    {
+      "amendments": [
+        {
+          "paths": [
+            [
+              "operation",
+              "after_delimiter_eof"
+            ]
+          ],
+          "quote": "For a recording that contains a boundary, add the count of any items left after the last boundary.",
+          "source_id": "S7"
+        },
+        {
+          "paths": [
+            [
+              "operation",
+              "without_delimiter_eof"
+            ],
+            [
+              "operation",
+              "empty_result"
+            ]
+          ],
+          "quote": "A recording with no boundary must produce an empty array, even when it has items.",
+          "source_id": "S9"
+        }
+      ],
+      "answers": 19,
+      "approval": "Approved",
+      "blocked_clauses": [],
+      "build": {
+        "catalog_sha256": "e36d8bf5ce6d2b68c75422bd1555db77f463e5be6264c4d69d07c16116223621",
+        "plan": [
+          {
+            "from": "in:application/json",
+            "provider": "read_json_integer_array_input",
+            "to": "integers"
+          },
+          {
+            "from": "integers",
+            "implementation": "native_synthesis",
+            "ir_sha256": "be57618efa6309eccdd75ec76c48f547ef0c987c64ac6e95c944bcbb08334aa6",
+            "to": "integers"
+          },
+          {
+            "from": "integers",
+            "provider": "write_numbers",
+            "to": "out:application/json"
+          }
+        ],
+        "program_sha256": "17a01c70cd3c687fa4a50c841226e329a6a93b4b65a8c1dd470ca3d6ad1e7e35",
+        "synthesis": {
+          "budget": {
+            "candidate_visits": 40,
+            "supplied_examples": 0,
+            "wall_ms": 1000
+          },
+          "candidates": 38,
+          "example_checks": 0,
+          "ir_sha256": "be57618efa6309eccdd75ec76c48f547ef0c987c64ac6e95c944bcbb08334aa6",
+          "method": "bounded_delimiter_history_transition_composition",
+          "phase_candidates": {
+            "boundary_item": 9,
+            "comparison": 6,
+            "history_boundary_item": 3,
+            "history_matching_item": 1,
+            "matching_item": 4,
+            "terminal_after_delimiter": 7,
+            "terminal_without_delimiter": 8
+          },
+          "reason": "exact signed relation and typed scalar transitions",
+          "status": "candidate"
+        },
+        "task_bytes_sha256": "9e02a852e1226946f9afa573f385ebeea0e4337418fedd7dbd365066e3fb97e9"
+      },
+      "cases": {
+        "executed": 6,
+        "passed": 6
+      },
+      "file_builds": 1,
+      "ordinary_confirmations": 8,
+      "reopened_draft_sha256": "7cfdc5b1e96093a4b5a9531f554cd19adab7698d8cd9f2a3516f0562f5893244",
+      "request_sha256": "909953dc86659d68fabd73988faa7ddf3a5ba78b8e451b1151fd8b0b2d57a76b",
+      "trial": "scope-amend"
+    },
+    {
+      "amendments": [
+        {
+          "paths": [
+            [
+              "operation",
+              "trailing_run"
+            ]
+          ],
+          "quote": "Ignore any unfinished lap at the end of the file.",
+          "source_id": "S7"
+        },
+        {
+          "paths": [
+            [
+              "operation",
+              "trailing_run"
+            ],
+            [
+              "operation",
+              "empty_result"
+            ]
+          ],
+          "quote": "If there are no markers, write an empty array.",
+          "source_id": "S9"
+        }
+      ],
+      "answers": 18,
+      "approval": "Approved",
+      "blocked_clauses": [],
+      "build": {
+        "catalog_sha256": "e36d8bf5ce6d2b68c75422bd1555db77f463e5be6264c4d69d07c16116223621",
+        "plan": [
+          {
+            "from": "in:application/json",
+            "provider": "read_json_integer_array_input",
+            "to": "integers"
+          },
+          {
+            "from": "integers",
+            "implementation": "native_synthesis",
+            "ir_sha256": "74b6a47564520c6d717ee2ef41d40e613ee6899be62b7bb288f7d3d2436b7010",
+            "to": "integers"
+          },
+          {
+            "from": "integers",
+            "provider": "write_numbers",
+            "to": "out:application/json"
+          }
+        ],
+        "program_sha256": "2f3d2a2389ad09094dc2d9d7c835988cdbf82e01eca28ec05cece6434e149304",
+        "synthesis": {
+          "budget": {
+            "candidate_visits": 33,
+            "supplied_examples": 0,
+            "wall_ms": 1000
+          },
+          "candidates": 27,
+          "example_checks": 0,
+          "ir_sha256": "74b6a47564520c6d717ee2ef41d40e613ee6899be62b7bb288f7d3d2436b7010",
+          "method": "bounded_scalar_transition_composition",
+          "phase_candidates": {
+            "boundary_item": 9,
+            "comparison": 6,
+            "matching_item": 4,
+            "terminal": 8
+          },
+          "reason": "exact signed relation and typed scalar transitions",
+          "status": "candidate"
+        },
+        "task_bytes_sha256": "d6159e4901152e45ce8d8d129f0d9436974c8f1b34b2b987f380872219613ea3"
+      },
+      "cases": {
+        "executed": 6,
+        "passed": 6
+      },
+      "file_builds": 1,
+      "ordinary_confirmations": 8,
+      "reopened_draft_sha256": "e448ace66aa79efcebba9c17e101016478a334bc14ca65649bc54bc600275b2e",
+      "request_sha256": "3e1621856f0a68c10e95f10ad69369f1914456f3a2358f2d1c20a8a447b7779b",
+      "trial": "uniform-amend"
+    }
+  ]
+}

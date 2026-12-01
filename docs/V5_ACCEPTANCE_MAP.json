@@ -675,6 +675,14 @@
       "sha256": "1d179c3b194a9c4e84d1571ff3f2242153e8a623e54bd8c50b78d2677be59a7f"
     },
     {
+      "id": "h5b-guided-packing-line-delivery",
+      "kind": "development",
+      "path": "docs/evidence/v5-h5b/guided-packing-line-delivery.json",
+      "store": "repo",
+      "check": "Build both cited scoped EOF goals through Guided. Reject flips of either action or both and reopened mapped controls. Replay amendments and verify the old-builder refusal.",
+      "sha256": "fc1cf186239f39f9e70601b69cd35ec7cedf97c314b9c4352f3fd592eb4a25ab"
+    },
+    {
       "id": "h4c-delimiter-history",
       "kind": "development",
       "path": "docs/evidence/v5-h4c/delimiter-history.json",
@@ -2568,6 +2576,7 @@
             "h5b-guided-closed-laps",
             "h5b-run-eof-review",
             "h5b-scoped-run-eof",
+            "h5b-guided-packing-line-delivery",
             "h5b-guided-text-sort",
             "h5b-guided-sort-input-premises",
             "h5b-guided-sort-output-order",
