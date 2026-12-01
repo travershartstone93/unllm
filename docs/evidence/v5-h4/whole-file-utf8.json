@@ -1,0 +1,28 @@
+{
+  "schema": "unllm.h4-whole-file-utf8-evidence/1",
+  "isolated_revision": "e26b28cbfaee5d5ca4c0d5dd1d9eff0f715b0414",
+  "baseline": "97d9894",
+  "entry_point": "unllm --engine symbolic --json --code cpp --spec",
+  "fix": "Decode each complete file with Qt's stateless UTF-8 decoder and reject unfinished sequences before parsing records.",
+  "evidence": {
+    "directory": "/run/media/whisper/UNLLM_CORPUS/unllm/experiments/v5-h4-whole-utf8-hnNxK2S8",
+    "replay": "REPLAY.md",
+    "summary_sha256": "fc5fb64132ec071ea690b100f7987a3054711b85de8b6384b9988c8c04aa100f",
+    "checksums_sha256": "f0236603e63a03d4431b2b5592ddc49cfbc1d5295377e5da8644a08a2fa00236",
+    "checked_files": 169
+  },
+  "results": {
+    "matched_rebuilds": 2,
+    "formats": ["TSV", "JSON"],
+    "truncated_character_widths": [2, 3, 4],
+    "legacy_incomplete_reloads_published": 6,
+    "fixed_incomplete_reloads_rejected": 6,
+    "fixed_complete_reloads_passed": 6,
+    "last_good_rows_selection_filter_and_marks_preserved": true,
+    "tsv_final_rows_without_lf_passed": 3,
+    "native_gui_checks": {"tsv": 16, "json": 14},
+    "prior_gui_replays": "Passed in both rebuilds",
+    "regression_suites": 5
+  },
+  "scope": {"authored_typed_desktop": true, "english_delivery_tested": false, "corpus_capabilities_added": 0}
+}

@@ -1387,6 +1387,14 @@
       "sha256": "04831de27d665c5520d7f05c405d50a13820fdfa908fb5398f52df263a33249f"
     },
     {
+      "id": "h4-whole-file-utf8",
+      "kind": "development",
+      "path": "docs/evidence/v5-h4/whole-file-utf8.json",
+      "store": "repo",
+      "check": "The shared generated Qt reader rejects incomplete UTF-8 endings before TSV and JSON publication. Both ordinary builds preserve the last good state and marks, accept the completed valid inputs, and pass the prior GUI replays.",
+      "sha256": "b21afbf85c0dbce5d6de0f626979ec291eb19bd7061eef26eddf65d712df5cc5"
+    },
+    {
       "id": "h4-fleet-ledger-construction",
       "kind": "development",
       "path": "docs/evidence/v5-h4/fleet-ledger-construction.json",
@@ -2170,6 +2178,7 @@
             "h4-durable-log-acknowledgement",
             "h4-keyed-log-view",
             "h4-direct-tsv-log-view",
+            "h4-whole-file-utf8",
             "h4-fleet-ledger-construction",
             "h4-keyed-reconciliation",
             "h4-keyed-reconciliation-review",
@@ -2586,6 +2595,7 @@
             "h4-durable-log-acknowledgement",
             "h4-keyed-log-view",
             "h4-direct-tsv-log-view",
+            "h4-whole-file-utf8",
             "h4-fleet-ledger-construction",
             "h4-keyed-reconciliation",
             "h4-keyed-reconciliation-review",
