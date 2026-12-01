@@ -1,0 +1,68 @@
+{
+  "schema": "unllm.v5-evidence/1",
+  "checkpoint": "h4-guided-file-composition",
+  "result": "zip_threshold_and_planner_verified_through_shared_desktop_lowering",
+  "source": {
+    "base": "08be5364d157ba60f5614d3667bd8bbc4aae1e30",
+    "isolated_revision": "0faa34794f327ed3ae343d35fa432d7dc884ab00",
+    "ordinary_builder_revision": "9a65b00679ce6fb344b7b49e954874d6da8a2316",
+    "zip_selection_revision": "155ac25f044d9ac8d2d7fa0a3955a7c617ce2e2a"
+  },
+  "catalog_sha256": "1822836cbc91f88f4be6f49895747f59e5f65aab900d8fad09689b545b6038ff",
+  "zip": {
+    "original_request_sha256": "adab05f33ccd1089abfc6cb3454a7e7e5b1daebe0847e94ae599b6cdb6545b2a",
+    "guided_answers_per_run": 7,
+    "source_confirmations_per_run": 5,
+    "approved_after_save_and_reopen": true,
+    "cli_used_unchanged_exports": true,
+    "selected_bindings": ["x42/archive_files_zip", "x19/byte_lengths"],
+    "visible_rows_per_open": [4, 2],
+    "regular_paths_preserve_sequence_and_duplicates": true,
+    "changed_flags_at_8_bytes": ["12345678.txt", "résumé.txt"],
+    "only_emitted_limit_literal_changed": true,
+    "validation_cases_per_build": 8,
+    "limit_12": {
+      "matching_runs": 2,
+      "approved_sha256": "35e34c0edb13490f21d6f88074ed8a3746d3b46b8ba9b1ea66630c64b39410b9",
+      "program": "zip12-a-build/artifacts/job-L3mHw9/program",
+      "program_sha256": "201c76ef1d8f26e920016c84cf8caefa346bdf90721eb20298d062fb85c990ed"
+    },
+    "limit_8": {
+      "approved_sha256": "7e3e18c01db30a2810fff3c23f309e03f88b1ebd0299c0a32831f3827579c3be",
+      "program": "zip8-build/artifacts/job-r9k3JL/program",
+      "program_sha256": "58a82b75c2ade82baeb7af225c1d644484534d60394d1b00977054473aa72a55"
+    }
+  },
+  "controls": {
+    "planner_identical_executable_and_scorecard": true,
+    "planner_stage_counts": [4, 2, 2],
+    "planner_cycle_rollback_passed": true,
+    "archived_draft_reapproval_identical": true,
+    "crossed_ports_blocked_approval": true,
+    "crossed_port_exports": 0,
+    "crossed_port_builds": 0,
+    "regression_checks_passed": 6
+  },
+  "evidence": {
+    "directory": "/run/media/whisper/UNLLM_CORPUS/unllm/experiments/v5-h4-guided-file-composition-UTiXusrn",
+    "replay": "REPLAY.md",
+    "summary": "summary.json",
+    "summary_sha256": "f241a0c39acd1d3276683cbe369bd48d6e146fd608783c0072f1493048360b80",
+    "checksums": "SHA256SUMS",
+    "checksums_sha256": "4a263a03399a80b17375f39ecde11140fb8e1ce92f0c9f19cf5d1e346a1ab43b",
+    "checked_files": 179
+  },
+  "peer": {
+    "revision": "9fa703d",
+    "receipt": "brick-miner/v5-desktop-provider-return-63GolMnY/checksum.receipt.json",
+    "receipt_sha256": "6216197aefd85243dcddc8d769cc1ec58f296b0c28afc70e0182d3aab42a8caa",
+    "action": "calculate",
+    "returned_binding": "line_xxh32",
+    "origin": "fd0c171f",
+    "successor": "1822836c",
+    "retry_owner": "Main",
+    "retry_run": false,
+    "code_point_intake_open": true,
+    "whole_file_sha256_open": true
+  }
+}

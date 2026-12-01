@@ -1228,6 +1228,8 @@ A subsequent isolated English trial carried all seven work-planner clauses from 
 
 The isolated desktop profile then carried eight cited answers and seven explicit clause confirmations through save, reopen and approval. The ordinary CLI built the actual Qt export on `1822836c`. Both layouts produced the same executable and passed the two public plan opens and cycle rollback. Skip and a conflicting cycle requirement kept approval blocked. [Guided work planner and replay](evidence/v5-h4/guided-work-planner.json)
 
+Guided desktop lowering now joins cited reader, transform, display and update choices for both the ZIP checker and the planner. Both ZIP opens matched the public rows. Lowering the bound from 12 bytes to 8 changed exactly the two 12-byte flags. The planner reproduced its earlier executable and cycle rollback, and a crossed composition refused before export. [Composition evidence and replay](evidence/v5-h4/guided-file-composition.json)
+
 ### H5a inline sentence routing trial
 
 An isolated worker uses the existing ICU boundaries to route single-line requests with multiple sentences through paragraph intake. It passes the original request bytes to the handler. The unchanged ballast request and a control with five spaces replaced by line breaks each accounted for all six sentence spans and 422 visible bytes. Their per-sentence results matched exactly. Five sentences reached the 128-reading limit and the remaining sentence had eight readings with no supported interpretation. Grounding sentence one stopped on the unsupported `_build_v_1` concept. The worker returned a diagnostic without a complete goal or a ballast program.
