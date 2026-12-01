@@ -971,6 +971,14 @@
       "sha256": "3f89f44ca6f80ec4b0dc07dff05b1dbeac1a90d5d4c2afce05db822e1ef88082"
     },
     {
+      "id": "h5b-guided-build-package-policy",
+      "kind": "development",
+      "path": "docs/evidence/v5-h5b/guided-build-package-policy.json",
+      "store": "repo",
+      "check": "A cited package exclusion survives Guided approval and stops the ordinary build before compiling. Direct and transitive refusers repeat, Skip blocks approval, and the unrestricted control passes 13 cases.",
+      "sha256": "7955fb1fddf0cdcae113c4543979ba9fd2e1a4cd8d084661543104fcdfe85cbe"
+    },
+    {
       "id": "h5b-guided-text-sort",
       "kind": "development",
       "path": "docs/evidence/v5-h5b/guided-text-sort.json",
@@ -2121,6 +2129,7 @@
             "h5b-guided-catalog-return",
             "h5b-guided-catalog-recovery",
             "h5b-guided-dependency-restriction",
+            "h5b-guided-build-package-policy",
             "h5b-guided-text-sort",
             "h5b-guided-sort-input-premises",
             "h5b-guided-sort-output-order",
