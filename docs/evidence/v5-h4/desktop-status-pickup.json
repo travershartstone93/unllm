@@ -1,0 +1,58 @@
+{
+  "schema": "unllm.h4-desktop-status-pickup-evidence/1",
+  "baseline": "1452d4c740d84663f0d2b0cce5fde79a2c835f20",
+  "isolated_revision": "757226d897592f7959af4623282c47ff99816e20",
+  "producer_revision": "9fa703db022ed2082fbaf3a78f45be93f082b3da",
+  "successor_catalog_sha256": "1822836cbc91f88f4be6f49895747f59e5f65aab900d8fad09689b545b6038ff",
+  "miner_source_seal_sha256": "3928e58c9f5d6338fa96b9b0870c216b1598bee829a62ef8646fe49bade190f5",
+  "status_pins": {
+    "checksum.json": "3f4fe0bdc1e1e9e1f46fda16e3e0e936255d448c1136fcfe03619e5ebb08ab10",
+    "duplicate-pickup.json": "6c73c2a9146777e0d07d5efa8923a41c61470d22356e9003ddda725f4bccb0cb",
+    "f3.json": "83d9d7dc661ce6f1b2c62252cbf9d45834cf009cc98a977dd0a74f15ed37cf36",
+    "f3-intake.json": "d6a3a835b78474cc1458347ce4217b56856561428c6f4c389203f09f622bed47"
+  },
+  "evidence": {
+    "directory": "/run/media/whisper/UNLLM_CORPUS/unllm/experiments/v5-h4-desktop-status-pickup-GGMTSFVB",
+    "replay": "REPLAY.md",
+    "scorecards": [
+      "status-a/scorecard.json",
+      "status-b/scorecard.json"
+    ],
+    "scorecard_sha256": "476924eb79cd3912160ea7c69abe25c38a962ee9fbcd93404f9697ba14012f4e",
+    "summary_sha256": "e0bfb74d668d7fa03c298cc6581f2f455cb06e94062c2c372eeafe22a1dc8eb2",
+    "checksums_sha256": "9b864436e760dfba4c3308c2706ae1ccac2768d6bd97a7341b8c7c8cb56af7fd",
+    "checked_files": 159
+  },
+  "results": {
+    "matching_replays": 2,
+    "native_jobs_per_replay": {
+      "checksum": 1,
+      "duplicate": 0,
+      "restart": 0,
+      "f3": 0,
+      "f3_intake": 0
+    },
+    "producer_proofs_after_checksum_duplicate_restart": [1, 2, 2],
+    "f3_dispositions": ["pending_shortlist", "returned_to_intake"],
+    "measure": "byte_lengths",
+    "calculate": "line_xxh32",
+    "count": "intake",
+    "compile_launches": 0,
+    "pre_dispatch_refusals": [
+      "altered snapshot",
+      "missing embedded return",
+      "duplicate embedded return",
+      "producer outside status input",
+      "crossed producer proof in a repinned status"
+    ],
+    "standalone_receipt_and_saved_reply": true,
+    "legacy_positional_readback_equal": true,
+    "native_regression_suites": 3
+  },
+  "scope": {
+    "historical_reuse": true,
+    "application_delivered": false,
+    "catalog_growth": 0,
+    "activation": false
+  }
+}

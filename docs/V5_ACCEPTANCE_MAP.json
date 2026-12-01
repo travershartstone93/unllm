@@ -1451,6 +1451,14 @@
       "sha256": "21ee9cf0fc25fdbcb7967af03474615f0cf1dc612cceee1b937d37f82bd347c5"
     },
     {
+      "id": "h4-desktop-status-pickup",
+      "kind": "development",
+      "path": "docs/evidence/v5-h4/desktop-status-pickup.json",
+      "store": "repo",
+      "check": "Pickup consumes pinned Miner statuses directly. Checksum and duplicate snapshots share one native retry and retain both producer proofs across restart. Both F3 snapshots dispatch zero, and altered snapshots or crossed proofs refuse before dispatch.",
+      "sha256": "1f96ec95ab115a7a63c5d24936519f4557926361224da1bfbc0ee3cc8fcb44de"
+    },
+    {
       "id": "h4-fleet-ledger-construction",
       "kind": "development",
       "path": "docs/evidence/v5-h4/fleet-ledger-construction.json",
@@ -2242,6 +2250,7 @@
             "h4-guided-quantity-amendment",
             "h4-desktop-return-pickup",
             "h4-desktop-retry-recovery",
+            "h4-desktop-status-pickup",
             "h4-fleet-ledger-construction",
             "h4-keyed-reconciliation",
             "h4-keyed-reconciliation-review",
@@ -2666,6 +2675,7 @@
             "h4-guided-quantity-amendment",
             "h4-desktop-return-pickup",
             "h4-desktop-retry-recovery",
+            "h4-desktop-status-pickup",
             "h4-fleet-ledger-construction",
             "h4-keyed-reconciliation",
             "h4-keyed-reconciliation-review",
