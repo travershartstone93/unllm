@@ -361,6 +361,8 @@ The registered comparison validates the parent, embedded selection and qualifica
 
 The follow-up builds the category pack in both arms for the reader-only and pair stages and queries each generated index. Both run orders match 118 and 121 row memberships respectively, with four class memberships and zero excluded hits per target. Incremental SQLite applies a shard changeset. All eight category Tantivy builds are full builds. The reader-only index transplanted onto the pair's databases fails live lookup, and the previous T8 controls pass. [Arm assets, receipts and stale control](evidence/v5-harness/t8-arm-category-search.json)
 
+The pickup command admits finalized packages from one pinned producer directory and derives the T8 targets from the receipt and manifest. The reader and pair each launch one comparison and match their earlier stable verdicts. The pair receipt waits for the final package rename. Restart, a crossed receipt and a crossed member list each launch zero comparisons. [Pinned policy, ledger and replay](evidence/v5-harness/t8-reviewed-stage-pickup.json)
+
 ### H3a joined dependency ledger
 
 The x16 prefix trial ties the reproduced text-measures extraction to the same contract in clean and incremental projections. SQLite reports the same contract hash, Tantivy returns `prefixed_lines` for “beginning”, and Soufflé reports the tested transform. The configured emitter reads the corresponding canonical row. Its source map, staged implementation and transitive header hashes match the compiler dependency scan for `step_1.o` and the resulting executable.

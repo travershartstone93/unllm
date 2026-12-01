@@ -1,0 +1,47 @@
+{
+  "schema": "unllm.t8-reviewed-pickup-evidence/1",
+  "baseline_revision": "b45dd7c0b5df58fa1566e933cc1a99252260e887",
+  "isolated_revision": "aec9608b9eb56425f9dda7840597fee40e6c35dc",
+  "policy_sha256": "1520649e584fd98bbfd8070dedb074510398f9849f556627045df253e8991ed0",
+  "inputs": {
+    "parent_sha256": "1822836cbc91f88f4be6f49895747f59e5f65aab900d8fad09689b545b6038ff",
+    "qualification_sha256": "d957f036a1b8cff849a85b6b5818b70174fcf47a6ffef5045cc1fe34f174a272",
+    "approval_registry_sha256": "92ff734d3042dec4051a041631334ab21dd323a574b71a285de85e7711fcee32"
+  },
+  "evidence": {
+    "directory": "/run/media/whisper/UNLLM_CORPUS/unllm/experiments/v5-t8-stage-pickup-6dIvSuvn",
+    "replay": "REPLAY.md",
+    "policy": "staged/policy.json",
+    "summary_sha256": "1cf491e9193209f4a4faa0d170e247e3738b4a530e53f5368f6e7b56955bbf3e",
+    "checksums_sha256": "20b8765cb08a58487a24f351fcac515212153d701b2446b45ee9ae76c8679f14",
+    "checked_files": 65
+  },
+  "results": {
+    "reader": {
+      "manifest_sha256": "cb664994c9cbf1aa7489bd6e4f1ff7740f4609fa52b820afefe6be9a21793f47",
+      "producer_receipt_sha256": "7d375daa39193f16da93e589367135ba51ce14db569a6f9104817c9f7ea4ebf7",
+      "stable_t8_receipt_sha256": "630e492294542683a20a8aa97829a79dfb8064e94f873c8ae6d39378badfd443",
+      "comparison_launches": 1,
+      "verdict": "pass_verified"
+    },
+    "pair": {
+      "manifest_sha256": "e36d8bf5ce6d2b68c75422bd1555db77f463e5be6264c4d69d07c16116223621",
+      "producer_receipt_sha256": "e93534cab05fea8c600f8d0e2fe4a573136936485c4c5e0b8d31a7e3f878566b",
+      "stable_t8_receipt_sha256": "b60bae3c2a9b583200712bcbf3f4b59a84edd81a8a8ab40cdfb3572cb7d3aa58",
+      "comparison_launches": 1,
+      "verdict": "pass_verified"
+    },
+    "stable_receipts_match_previous_checkpoint": true,
+    "receipt_before_package": "waiting_for_package",
+    "comparison_launches_while_waiting": 0,
+    "comparison_launches_at_restart": 0,
+    "comparison_launches_for_crossed_receipt_or_members": 0,
+    "retained_verdicts": 2,
+    "ctests_passed": 3
+  },
+  "scope": {
+    "historical_local_projection": true,
+    "growth_credit": 0,
+    "activation": false
+  }
+}
