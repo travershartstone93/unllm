@@ -3,8 +3,11 @@
 #include "pkg_config_module.h"
 #include "unllm/symbolic/common.h"
 
+#include <algorithm>
 #include <array>
+#include <charconv>
 #include <set>
+#include <string_view>
 
 namespace v5 {
 using unllm::native::Json;
@@ -19,6 +22,7 @@ inline constexpr char lf_delimited_bytes[] = "lf_delimited_bytes";
 inline constexpr char exclude_record_separator[] = "exclude_from_record";
 inline constexpr char preserve_on_write_failure[] = "preserve_on_write_failure";
 inline constexpr char file_revision_edit_schema[] = "unllm.file-goal-revision-edit/1";
+inline constexpr char consecutive_run_lengths[] = "consecutive_run_lengths";
 
 struct ConfirmedField {
   const char *key;
@@ -34,6 +38,49 @@ inline constexpr ConfirmedField output_write_failure{
     "write_failure_policy", R"(["output","write_failure_policy"])", "output_write_failure_policy_obligations"};
 inline constexpr ConfirmedField excluded_build_package{
     "excluded_build_package", R"(["excluded_build_package"])", "excluded_build_package_obligations"};
+inline constexpr ConfirmedField file_operation{
+    "operation", R"(["operation"])", "operation_obligations"};
+
+inline void validate_run_operation(const Json &task) {
+  const auto op = task[file_operation.key], predicate = op["predicate"];
+  fields_only(op, {"kind", "predicate", "runs", "order", "trailing_run", "empty_result", "measure"});
+  fields_only(predicate, {"comparison", "threshold_int64"});
+  const auto comparison = required_text(predicate, "comparison");
+  constexpr std::array<std::string_view, 6> comparisons{
+      "less_than", "less_equal", "equal", "not_equal", "greater_equal", "greater_than"};
+  if (std::find(comparisons.begin(), comparisons.end(), comparison) == comparisons.end())
+    throw Unsupported("Unsupported signed run comparison");
+  // Decimal text preserves the signed operand before JSON numeric conversion.
+  const auto threshold = required_text(predicate, "threshold_int64");
+  std::int64_t value = 0;
+  const auto end = threshold.data() + threshold.size();
+  const auto parsed = std::from_chars(threshold.data(), end, value);
+  if (parsed.ec != std::errc{} || parsed.ptr != end || std::to_string(value) != threshold)
+    throw Unsupported("Run threshold must be canonical signed int64 decimal text");
+  if (op["kind"].text() != consecutive_run_lengths || op["runs"].text() != "maximal" ||
+      op["order"].text() != "input" || op["trailing_run"].text() != "include" ||
+      op["empty_result"].text() != "empty_sequence" || op["measure"].text() != "element_count")
+    throw Unsupported("Unsupported consecutive run policy");
+  const auto input = task["input"], output = task["output"];
+  if (task["input_type"].text() != "application/json" || task["output_type"].text() != "application/json" ||
+      input["domain"].text() != strict_int64_array_domain ||
+      input["port"].text() != "integers" || input["cardinality"].text() != "sequence" ||
+      output["port"].text() != "integers" || output["cardinality"].text() != "sequence" ||
+      output["role"].text() != consecutive_run_lengths)
+    throw Unsupported("Run lengths require the typed integer sequence file ports");
+  const auto unit = required_text(output, "unit");
+  if (unit.size() > 64 || unit.find_first_not_of("abcdefghijklmnopqrstuvwxyz0123456789_-") != unit.npos)
+    throw Unsupported("Run length needs a named unit for one input element");
+}
+
+inline Json required_file_operation(const Json &task) {
+  if (!task.contains(file_operation.key)) return {};
+  validate_run_operation(task);
+  auto requirement = Json::object();
+  requirement.set("operation", task[file_operation.key]);
+  requirement.set("unit", task["output"]["unit"]);
+  return requirement;
+}
 
 inline Json confirmed_field_obligations(const Json &decisions, const ConfirmedField &field) {
   auto ids = Json::array();
@@ -45,11 +92,14 @@ inline Json confirmed_field_obligations(const Json &decisions, const ConfirmedFi
 
 inline void validate_semantic_envelope(const Json &task) {
   fields_only(task, {"version", "input", "output", "input_type", "output_type",
-                     "parameters", "admission", excluded_build_package.key});
+                     "parameters", "admission", excluded_build_package.key, file_operation.key});
   if (task["version"].text() != semantic_task_schema)
     throw Unsupported("Unsupported task version");
   required_text(task, "input_type");
   required_text(task, "output_type");
+  if (task.contains(file_operation.key)) validate_run_operation(task);
+  else if (task["output"]["role"].text() == consecutive_run_lengths)
+    throw Unsupported("Consecutive run lengths require a typed operation");
   if (task.contains(excluded_build_package.key)) {
     const auto name = required_text(task, excluded_build_package.key);
     if (name.size() > 128 || !valid_pkg_config_module(name))
@@ -122,12 +172,15 @@ inline Json admitted_identity(const Json &task) {
       throw Unsupported("Output write-failure policy requires confirmed obligations");
     if (task.contains(excluded_build_package.key))
       throw Unsupported("Excluded build package requires confirmed obligations");
+    if (task.contains(file_operation.key))
+      throw Unsupported("File operation requires confirmed obligations");
     return {};
   }
   const auto admission = task["admission"];
   fields_only(admission, {"kind", "goal_id", "obligation_ids", "input_domain_obligations",
                           "input_record_framing_obligations", "input_separator_policy_obligations",
-                          output_write_failure.obligations, excluded_build_package.obligations});
+                          output_write_failure.obligations, excluded_build_package.obligations,
+                          file_operation.obligations});
   if (required_text(admission, "kind") != "confirmed-typed-input")
     throw Unsupported("Only explicit typed obligations can be exported");
   auto id = [](const Json &value) {
@@ -174,6 +227,7 @@ inline Json admitted_identity(const Json &task) {
   for (const auto &field : confirmed_input_fields) bind(input, field, "input");
   bind(output, output_write_failure, "output");
   bind(task, excluded_build_package, "project");
+  bind(task, file_operation, "file goal");
   identity.set("typed_task", typed);
   return identity;
 }

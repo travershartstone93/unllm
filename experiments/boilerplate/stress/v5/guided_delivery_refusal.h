@@ -12,6 +12,7 @@ inline bool is_guided_file_refusal(const Json &task, const Json &reply) {
   const auto decision = reply["decision"];
   return decision["search_complete"].flag() &&
          (status == "no_qualified_provider" ||
+          (status == "missing_operation" && task.contains(file_operation.key)) ||
           (status == "incompatible" && task["output"].contains("role") &&
            decision["unrecognized"].size()));
 }
@@ -28,10 +29,10 @@ inline Json guided_refusal_decision(const Json &task, const Json &reply,
             !reply.contains("program") && !reply.contains("plan") && !reply.contains("source"),
         "File refusal differs from the pinned lookup or approved goal");
   classify_file_build_decision(task, decision);
-  const auto expected = reply["status"].text() == "no_qualified_provider"
-                            ? "no_qualified_provider" : "unsupported_semantics";
+  const auto status = reply["status"].text();
+  const auto expected = status == "incompatible" ? "unsupported_semantics" : status;
   check(decision["status"].text() == expected,
-        "Expected a vocabulary or direct-provider refusal before planning");
+        "Expected a vocabulary, operation or direct-provider refusal before planning");
   return decision;
 }
 } // namespace v5

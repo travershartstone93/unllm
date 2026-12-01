@@ -65,6 +65,7 @@ Json resolve(const fs::path &pkg, const std::string &pin, const Json &task,
              const InputClaimReview *claim_review) {
   validate_semantic_envelope(task);
   const auto in = task["input"], out = task["output"];
+  const auto operation = required_file_operation(task);
   auto decision = Json::object(), eligible = Json::array(),
        considered = Json::array();
   decision.set("eligible", eligible);
@@ -73,6 +74,7 @@ Json resolve(const fs::path &pkg, const std::string &pin, const Json &task,
   decision.set("unrecognized", unrecognized);
   decision.set("search_complete", Json::boolean(false));
   decision.set("package", Json::string(pin));
+  if (!operation.null()) decision.set("required_operation", operation);
   auto finish = [&](const std::string &status) {
     decision.set("status", Json::string(status));
     return decision;
@@ -104,10 +106,14 @@ Json resolve(const fs::path &pkg, const std::string &pin, const Json &task,
   for (const auto &[field, names] : dimensions) {
     check(vocabulary[names].is_object(),
           "Missing semantic vocabulary dimension");
-    for (std::string direction : {"input", "output"})
+    for (std::string direction : {"input", "output"}) {
+      // The typed operation supplies its output meaning and length unit.
+      if (!operation.null() && direction == "output" && (field == "role" || field == "unit"))
+        continue;
       if (task[direction].contains(field) &&
           !vocabulary[names].contains(task[direction][field].text()))
         unrecognized.push(Json::string(direction + "." + field));
+    }
   }
   const auto facts = from_package(pkg, files, "semantic-ports.json");
   check(facts.is_array(), "Expected per-port contract array");
@@ -219,6 +225,9 @@ Json resolve(const fs::path &pkg, const std::string &pin, const Json &task,
     auto wrong = Json::array(), unknown = Json::array();
     compare_port(in, record["input"], "input", wrong, unknown);
     compare_port(out, record["output"], "output", wrong, unknown);
+    // A matching semantic port cannot establish a signed predicate or run
+    // policy. The current catalog interface has no exact operation proof.
+    if (!operation.null() && !wrong.size()) unknown.push(Json::string("operation"));
     auto diag = Json::object();
     diag.set("binding", record["binding"]);
     diag.set("provider", record["provider"]);
@@ -231,6 +240,21 @@ Json resolve(const fs::path &pkg, const std::string &pin, const Json &task,
       insufficient = true;
   }
   decision.set("search_complete", Json::boolean(true));
+  if (!operation.null()) {
+    auto reader = Json::object();
+    try {
+      const auto evidence = verify_strict_int64_reader(
+          pkg, manifest, task, claim_review ? &claim_review->registry : nullptr);
+      reader.set("status", Json::string("verified_available"));
+      reader.set("proof", evidence.proof);
+    } catch (const std::exception &error) {
+      reader.set("status", Json::string("unverified"));
+      reader.set("diagnostic", Json::string(error.what()));
+    }
+    decision.set("input_reader_availability", reader);
+    if (unrecognized.size()) return finish("unsupported_semantics");
+    return finish(insufficient ? "missing_evidence" : "missing_operation");
+  }
   if (eligible.size() == 1) {
     if (in.contains("record_framing")) {
       auto requirements = Json::object();

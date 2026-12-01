@@ -53,6 +53,32 @@ Json check_semantic_refusal(const Json &task, const std::string &catalog,
           "Missing provider lacks a complete scoped lookup");
     stage = "qualified_provider_lookup";
     observed = "construction_failure";
+  } else if (route == "catalog_review" && kind == "missing_operation") {
+    const auto required = required_file_operation(task);
+    const auto reader = decision["input_reader_availability"];
+    check(exit_code == 2 && choice == kind && emission.null() && decision["search_complete"].flag() &&
+              eligible.size() == 0 && unrecognized.size() == 0 && required.is_object() &&
+              canonical(required) == canonical(decision["required_operation"]) &&
+              canonical(required) == canonical(diagnosis["required_operation"]) &&
+              canonical(reader) == canonical(diagnosis["input_reader_availability"]),
+          "Missing operation differs from the required typed operation or scoped lookup");
+    for (const auto &candidate : considered.items()) {
+      const auto mismatch = candidate["mismatches"];
+      check(mismatch.is_array() && mismatch.size(), "Missing operation has a candidate with unresolved evidence");
+    }
+    if (reader["status"].text() == "verified_available") {
+      const auto proof = reader["proof"];
+      check(proof["domain"].text() == task["input"]["domain"].text() &&
+                proof["evidence"].is_object() && proof["evidence"].size(),
+            "Missing operation has unbound reader availability");
+      (void)required_text(proof, "connector");
+      (void)required_text(proof, "contract_sha256");
+    } else {
+      check(reader["status"].text() == "unverified", "Missing operation has no reader availability status");
+      (void)required_text(reader, "diagnostic");
+    }
+    stage = "qualified_operation_lookup";
+    observed = "construction_failure";
   } else if (route == "construction" && kind == "planning_failed") {
     check(exit_code == 1 && choice == "selected" && decision["search_complete"].flag() &&
               eligible.size() == 1 && considered.size() > 0 && unrecognized.size() == 0,

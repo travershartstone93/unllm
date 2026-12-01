@@ -15,6 +15,8 @@ inline Json replay_admission(const Json &identity) {
     a.set(output_write_failure.obligations, identity[output_write_failure.obligations]);
   if (identity.contains(excluded_build_package.obligations))
     a.set(excluded_build_package.obligations, identity[excluded_build_package.obligations]);
+  if (identity.contains(file_operation.obligations))
+    a.set(file_operation.obligations, identity[file_operation.obligations]);
   t.set("admission", a);
   return t;
 }
@@ -40,7 +42,7 @@ inline void write_gap(const fs::path &dir, const Json &identity,
            status == "unsupported_semantics" || decision["unrecognized"].size())
     route = "intake";
   else if (searched &&
-           (status == "no_qualified_provider" || status == "incompatible"))
+           (status == "no_qualified_provider" || status == "incompatible" || status == "missing_operation"))
     route = "catalog_review";
   else
     route = "construction";
@@ -61,6 +63,10 @@ inline void write_gap(const fs::path &dir, const Json &identity,
   diagnosis.set("complete_within_scope", Json::boolean(searched));
   diagnosis.set("candidates", decision["considered"]);
   diagnosis.set("unrecognized", decision["unrecognized"]);
+  if (decision.contains("required_operation")) {
+    diagnosis.set("required_operation", decision["required_operation"]);
+    diagnosis.set("input_reader_availability", decision["input_reader_availability"]);
+  }
   receipt.set("diagnosis", diagnosis);
   receipt.set("mining_authorized", Json::boolean(false));
   save(dir / "gap.json", canonical(receipt));
