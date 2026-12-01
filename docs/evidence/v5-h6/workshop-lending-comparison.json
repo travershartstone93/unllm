@@ -1,0 +1,269 @@
+{
+  "budget": {
+    "desktop": {
+      "build_file_bytes": 16777216,
+      "wall_seconds": 120
+    },
+    "models": "off",
+    "network": "isolated",
+    "quick": {
+      "build_file_bytes": 8388608,
+      "execution_file_bytes": 1048576,
+      "wall_seconds": 30
+    },
+    "window_observation_deadline_seconds": 175
+  },
+  "child": {
+    "catalog_sha256": "0a7449074b90d2ed13c1a85966a636ddfa6be5eec448beaaa033615088c22e1f",
+    "file_goal_authority": {
+      "input_record_diagnostic": null,
+      "raw_binding_sha256": "fd2c90ae69f814a660554800e1085d7b5981245266a688ebdd8b691eb0becf35",
+      "reader_executions": 0,
+      "status": "selected",
+      "workshop_builds": 0
+    },
+    "guided": {
+      "additional_request_opens": 0,
+      "approval": "Approval blocked",
+      "compilers": 0,
+      "desktop_build_actions": 0,
+      "draft_native_goal": {
+        "interaction": "file_chooser",
+        "version": "unllm.desktop-file-pipeline/1"
+      },
+      "explicit_approvals": 0,
+      "first_blocker": "No desktop reader choice for one tool code per LF-delimited line",
+      "open_source_clauses": 19,
+      "public_window_checks": {
+        "available": 30,
+        "passed": 0,
+        "run": 0
+      },
+      "published_programs": 0,
+      "reader_executions": 0,
+      "reader_lookups": 0,
+      "readers_selected": 0,
+      "request_reentries": 0,
+      "runtime_model_calls": 0,
+      "same_window": true,
+      "scripted_answer": "file_chooser",
+      "scripted_skip": "desktop.file.reader",
+      "selected_source": "S2",
+      "source_confirmations": 0
+    },
+    "quick": {
+      "catalog_manifest_opened": false,
+      "cli_exit": 0,
+      "compilers": 0,
+      "first_blocker": {
+        "byte_end": 69,
+        "byte_start": 0,
+        "diagnostic": "Unsupported programming concept: _build_v_1",
+        "stage": "requirement_grounding",
+        "text": "Build me a desktop lending desk for the tools in our shared workshop."
+      },
+      "goal": null,
+      "public_window_checks": {
+        "available": 30,
+        "passed": 0,
+        "run": 0
+      },
+      "published_programs": 0,
+      "reader_executions": 0,
+      "reader_lookups": 0,
+      "readers_selected": 0,
+      "runtime_model_calls": 0,
+      "sentences_observed": 19,
+      "status": "resource_limit",
+      "submissions": 1
+    },
+    "request_sha256": "07834b5a971056838bd2ce0da831a7fd9ae58b3dbad7918976c94ab469c0a537",
+    "structured": {
+      "catalog_manifest_opened": false,
+      "cli_submissions": 1,
+      "compilers": 0,
+      "first_blocker": {
+        "action": "open_inventory",
+        "diagnostic": "Reviewed file pipeline needs prerequisites to layers",
+        "stage": "desktop action admission"
+      },
+      "generated_jobs": 0,
+      "goal_sha256": "48ee54cfb12dd36c16e499b4dbfe6e43ada6938aa0dd102537e41e8091309065",
+      "public_window_checks": {
+        "available": 30,
+        "passed": 0,
+        "run": 0
+      },
+      "published_programs": 0,
+      "reader_executions": 0,
+      "reader_lookups": 0,
+      "readers_selected": 0,
+      "runtime_model_calls": 0,
+      "status": "unsupported",
+      "supplied_input": "Authored from the request"
+    }
+  },
+  "experiment": {
+    "directory": "/run/media/whisper/UNLLM_CORPUS/unllm/experiments/v5-h5-h6-workshop-lending-w12qfx8Y",
+    "first_trial_sha256": "327a169b5ff8bf355b99cf795bde7e9d7150a8503421ab0aa594132e9010b97a",
+    "inputs_sha256": "1d05708ca7a2163cf5d48648a36e54977c61b5d96e577909521bdaa500694faf",
+    "manifest_sha256": "1c12b9660507e2381fe2bbab8d8f8c3928ce147f24cbaec861b953b8e1d3fc85",
+    "matching_trials": [
+      "second",
+      "third"
+    ],
+    "replay": "bash replay.sh independent; bash compare.sh second independent",
+    "scorecard": "second/scorecard.json",
+    "scorecard_sha256": "0648dd558afb86869c01abc5e62003145021fc8e27442e526154e6cc9837a08b",
+    "structured_goal": "inputs/structured.json",
+    "structured_goal_sha256": "48ee54cfb12dd36c16e499b4dbfe6e43ada6938aa0dd102537e41e8091309065"
+  },
+  "first_trial_timing_control": {
+    "quick": [
+      {
+        "child": "deadline",
+        "parent": "resource_limit",
+        "trial": "first"
+      },
+      {
+        "child": "resource_limit",
+        "parent": "resource_limit",
+        "trial": "second"
+      }
+    ],
+    "scorecards_equal": false,
+    "stable_guided_review_structured_authority": true
+  },
+  "fixture_manifest_sha256": "84f171cbd2534be1bb7f2c8d1329340c8c32eb0904220bd18e88b69672fc14bf",
+  "installed": {
+    "child_profile_sha256": "84a24b9a7fda01ead0c3e956f29af6e66fe00cbb49ba66646c7cf4625cb3ec59",
+    "guided_revision": "d9ce417871175477717c886e68245556381702d2",
+    "native_cli_sha256": "e1ab292369c7e7e75a4c9d69c4365d8c38038d49fb63ffddf88d11591e0357b8",
+    "native_revision": "b998883d7d16b9bdd507341f7aa1a16dfc394d90",
+    "observer_sha256": "3df1cceaaa96b7a3326b9a94418877f7ec9451782247017e61a481b2f7f00966",
+    "parent_profile_sha256": "0f002b6b63bb46366184c59163799e6ff158fa63fce42bf4de001486b1e61ebf",
+    "question_registry_sha256": "24c990f9c87d5572a60374dda0234c7c4ccc1d633bb57c332fd5e7ebd5d84809"
+  },
+  "live_growth": 0,
+  "new_admissions": 0,
+  "parent": {
+    "catalog_sha256": "e36d8bf5ce6d2b68c75422bd1555db77f463e5be6264c4d69d07c16116223621",
+    "file_goal_authority": {
+      "input_record_diagnostic": "Reader lacks an exact qualified contract: x09/read_lines",
+      "raw_binding_sha256": "fd2c90ae69f814a660554800e1085d7b5981245266a688ebdd8b691eb0becf35",
+      "reader_executions": 0,
+      "status": "missing_evidence",
+      "workshop_builds": 0
+    },
+    "guided": {
+      "additional_request_opens": 0,
+      "approval": "Approval blocked",
+      "compilers": 0,
+      "desktop_build_actions": 0,
+      "draft_native_goal": {
+        "interaction": "file_chooser",
+        "version": "unllm.desktop-file-pipeline/1"
+      },
+      "explicit_approvals": 0,
+      "first_blocker": "No desktop reader choice for one tool code per LF-delimited line",
+      "open_source_clauses": 19,
+      "public_window_checks": {
+        "available": 30,
+        "passed": 0,
+        "run": 0
+      },
+      "published_programs": 0,
+      "reader_executions": 0,
+      "reader_lookups": 0,
+      "readers_selected": 0,
+      "request_reentries": 0,
+      "runtime_model_calls": 0,
+      "same_window": true,
+      "scripted_answer": "file_chooser",
+      "scripted_skip": "desktop.file.reader",
+      "selected_source": "S2",
+      "source_confirmations": 0
+    },
+    "quick": {
+      "catalog_manifest_opened": false,
+      "cli_exit": 0,
+      "compilers": 0,
+      "first_blocker": {
+        "byte_end": 69,
+        "byte_start": 0,
+        "diagnostic": "Unsupported programming concept: _build_v_1",
+        "stage": "requirement_grounding",
+        "text": "Build me a desktop lending desk for the tools in our shared workshop."
+      },
+      "goal": null,
+      "public_window_checks": {
+        "available": 30,
+        "passed": 0,
+        "run": 0
+      },
+      "published_programs": 0,
+      "reader_executions": 0,
+      "reader_lookups": 0,
+      "readers_selected": 0,
+      "runtime_model_calls": 0,
+      "sentences_observed": 19,
+      "status": "resource_limit",
+      "submissions": 1
+    },
+    "request_sha256": "07834b5a971056838bd2ce0da831a7fd9ae58b3dbad7918976c94ab469c0a537",
+    "structured": {
+      "catalog_manifest_opened": false,
+      "cli_submissions": 1,
+      "compilers": 0,
+      "first_blocker": {
+        "action": "open_inventory",
+        "diagnostic": "Reviewed file pipeline needs prerequisites to layers",
+        "stage": "desktop action admission"
+      },
+      "generated_jobs": 0,
+      "goal_sha256": "48ee54cfb12dd36c16e499b4dbfe6e43ada6938aa0dd102537e41e8091309065",
+      "public_window_checks": {
+        "available": 30,
+        "passed": 0,
+        "run": 0
+      },
+      "published_programs": 0,
+      "reader_executions": 0,
+      "reader_lookups": 0,
+      "readers_selected": 0,
+      "runtime_model_calls": 0,
+      "status": "unsupported",
+      "supplied_input": "Authored from the request"
+    }
+  },
+  "production_manifest_readback": {
+    "path": "/run/media/whisper/UNLLM_CORPUS/unllm/experiments/brick-miner/v5-qualified-category-stage-XXA2RjPW/stage/package/manifest.json",
+    "sha256": "1822836cbc91f88f4be6f49895747f59e5f65aab900d8fad09689b545b6038ff"
+  },
+  "public_inputs": {
+    "directory": "/run/media/whisper/UNLLM_CORPUS/unllm/experiments/v5-public-workshop-lending-W4Li8nX2",
+    "oracle_sha256": "8ddc05fa50ad3fb7361cb3f901ea87cf28f5a3f17294c68f6c23589714a1cbbb",
+    "window_observations": 30
+  },
+  "reader_authority": {
+    "reader": {
+      "binding": "x09/read_lines",
+      "claims": [
+        "lf_delimited_bytes",
+        "exclude_from_record"
+      ],
+      "detached_contract_sha256": "071d27f24ae73ea6e0276576d46945719b1b0bbb2da00bb3c9feb95d115d4e0b",
+      "detached_manifest_sha256": "9f96dcae0c9b6e6744ed9b3c4c7944858b3585652b5c10bad3411f7157e064e6",
+      "distinct_witness_cases": 6,
+      "logical_id": "46f10b77e23fbbc4cafb0bf0c85114ee38decfea08261da10d26c3ea5555ccd0",
+      "raw_binding_sha256": "fd2c90ae69f814a660554800e1085d7b5981245266a688ebdd8b691eb0becf35",
+      "stored_direct_and_ordinary_observations_verified": 18
+    },
+    "scope": "Separate resolve-only file-goal check",
+    "source": "docs/evidence/v5-h5b/lf-delivery.json",
+    "source_manifest_sha256": "1250ed17d4fc6ac795307e15d2646c8da98b450fc91e543e39ffd0c1fdf7dec7"
+  },
+  "schema": "unllm.h5-h6-workshop-lending-comparison/1",
+  "scope": "Public development transfer",
+  "transfer_credit": 0
+}

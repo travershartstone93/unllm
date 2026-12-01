@@ -643,6 +643,14 @@
       "sha256": "220d73e1ff174335e65b8372e8c881bd82bce0f9cc0c43718ac87fb351531194"
     },
     {
+      "id": "h6-workshop-lending-comparison",
+      "kind": "development",
+      "path": "docs/evidence/v5-h6/workshop-lending-comparison.json",
+      "store": "repo",
+      "check": "Replay the public workshop lending request and the separately frozen structured goal on both staged catalogs. Verify reader authority independently of application attempts, and preserve the Quick deadline outcome.",
+      "sha256": "eaa554a98535fc73b3695539db85379eed8885eb4dd4f1474b32c96d0c56d20b"
+    },
+    {
       "id": "h6-calibration-comparison",
       "kind": "development",
       "path": "docs/evidence/v5-h6/calibration-comparison.json",
@@ -2861,6 +2869,7 @@
             "h6-parts-impact-comparison",
             "h6-rehearsal-cue-comparison",
             "h6-calibration-comparison",
+            "h6-workshop-lending-comparison",
             "h4-desktop-ordered-integer-open",
             "h4-structured-rehearsal-cues",
             "h6-run-measure-contract",
