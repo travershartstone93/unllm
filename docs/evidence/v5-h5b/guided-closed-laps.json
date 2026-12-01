@@ -1,0 +1,156 @@
+{
+  "builder_revision": "7b9f924f008bcbd768d86b13cc29762d4883d8d0",
+  "builder_sha256": "9cdb4b741142ea97602b5deda161de85a1d3c6b26f112b6ff577b46ebac6e51d",
+  "comparison_sha256": "f0e0b4ed7d2f9c366b47199d5d041f587a796682f86cd0fb49437a996329bdcb",
+  "ctests_passed": 4,
+  "delivered": {
+    "answer_count": 18,
+    "approved_after_reopen": true,
+    "approved_sha256": "d1cc022749f06d523b12fd27876f8b8809e45d1b52f48076414f60291668c15f",
+    "build": {
+      "catalog_sha256": "e36d8bf5ce6d2b68c75422bd1555db77f463e5be6264c4d69d07c16116223621",
+      "ir_sha256": "0f52be68f2bcd9f4d7122a62060df7da7ff5cabad1cb4ad3c819d31ccb021a2a",
+      "plan": [
+        {
+          "from": "in:application/json",
+          "provider": "read_json_integer_array_input",
+          "to": "integers"
+        },
+        {
+          "from": "integers",
+          "implementation": "native_synthesis",
+          "ir_sha256": "0f52be68f2bcd9f4d7122a62060df7da7ff5cabad1cb4ad3c819d31ccb021a2a",
+          "to": "integers"
+        },
+        {
+          "from": "integers",
+          "provider": "write_numbers",
+          "to": "out:application/json"
+        }
+      ],
+      "program_sha256": "499b809f348467a2c5078975acba8675c6595461de74edd67bb476f67588e251"
+    },
+    "project_handoffs": [
+      {
+        "program": "/run/media/whisper/UNLLM_CORPUS/unllm/experiments/v5-h5b-guided-closed-laps-ry7zFQ11/first/deliver/jobs/file-build-EJWGRm/project/revisions/36ab774a73c2291072a11d86a1efa6885a259f9bc7fb7b529a7beae7638ab370/project/program",
+        "revision": "36ab774a73c2291072a11d86a1efa6885a259f9bc7fb7b529a7beae7638ab370",
+        "run": "first",
+        "sha256": "499b809f348467a2c5078975acba8675c6595461de74edd67bb476f67588e251"
+      },
+      {
+        "program": "/run/media/whisper/UNLLM_CORPUS/unllm/experiments/v5-h5b-guided-closed-laps-ry7zFQ11/repeat/deliver/jobs/file-build-aRKzCD/project/revisions/0bc9438fe4d89ac88c551c2f10964a27d5a49a4d0f8c38e59ab81dc5931a13c6/project/program",
+        "revision": "0bc9438fe4d89ac88c551c2f10964a27d5a49a4d0f8c38e59ab81dc5931a13c6",
+        "run": "repeat",
+        "sha256": "499b809f348467a2c5078975acba8675c6595461de74edd67bb476f67588e251"
+      }
+    ],
+    "public": {
+      "cases": [
+        {
+          "actual": [
+            0,
+            2,
+            0
+          ],
+          "case": 1,
+          "exit": 0,
+          "expected": [
+            0,
+            2,
+            0
+          ],
+          "passed": true
+        },
+        {
+          "actual": [],
+          "case": 2,
+          "exit": 0,
+          "expected": [],
+          "passed": true
+        },
+        {
+          "actual": [
+            2
+          ],
+          "case": 3,
+          "exit": 0,
+          "expected": [
+            2
+          ],
+          "passed": true
+        },
+        {
+          "actual": [],
+          "case": 4,
+          "exit": 0,
+          "expected": [],
+          "passed": true
+        },
+        {
+          "actual": [
+            0
+          ],
+          "case": 5,
+          "exit": 0,
+          "expected": [
+            0
+          ],
+          "passed": true
+        },
+        {
+          "actual": null,
+          "case": 6,
+          "exit": 1,
+          "expected": "reject",
+          "passed": true
+        }
+      ],
+      "executed": 6,
+      "passed": 6
+    },
+    "request_reentries": 0,
+    "source_confirmations": 10
+  },
+  "delivery_profile_sha256": "5b169a1fb6f64917d9468beb5048a239f7822a2008a99fc21b5431e1a759b84a",
+  "evidence": {
+    "checked_files": 98,
+    "checksums_sha256": "908d0e8a4b7674eb0bb41a3497f4325a7de785267a65e23e14d6de66afe9b41f",
+    "directory": "/run/media/whisper/UNLLM_CORPUS/unllm/experiments/v5-h5b-guided-closed-laps-ry7zFQ11",
+    "replay": "REPLAY.md",
+    "summary_sha256": "e5bd92bcb91149fda708940edf34eb0822e4bc919474adb2edf21c29da13036f"
+  },
+  "live_manifest_sha256": "1822836cbc91f88f4be6f49895747f59e5f65aab900d8fad09689b545b6038ff",
+  "question_registry_sha256": "34f3efadbdccdbaa50ecc18da65c85aaf3a3c49b863b572a0e36cca2305ce106",
+  "quick": {
+    "specification": null,
+    "status": "error",
+    "text": "ACE program parser error: too many words"
+  },
+  "raw_scorecard_sha256": {
+    "first": "db88ed8885f718e7526793a3c70d76c37af89e0b34d1ec325de84fccb90723b7",
+    "repeat": "f8b911d0ae53788720d3be6310aab0acfc144a4db8f3cc68fff3fffd63073ebb"
+  },
+  "repeats": 2,
+  "request_sha256": "3e1621856f0a68c10e95f10ad69369f1914456f3a2358f2d1c20a8a447b7779b",
+  "schema": "unllm.h5b-guided-closed-lap-evidence/1",
+  "scope": {
+    "activation": false,
+    "independent_transfer_credit": 0,
+    "mined_growth": 0,
+    "personal_acceptance": false,
+    "runtime_model_calls": 0,
+    "scripted": true
+  },
+  "source_revision": "63fbf6b47fa7a48f04e567275e509a1cccb60a32",
+  "unresolved": {
+    "answers": 17,
+    "approval": false,
+    "clause": "S7",
+    "export": false,
+    "ordinary_builds": 0,
+    "public_cases": 0,
+    "question": "file.operation.trailing_run",
+    "skip_count": 1,
+    "source_confirmations": 9
+  }
+}

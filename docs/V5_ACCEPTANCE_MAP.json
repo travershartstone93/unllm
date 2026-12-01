@@ -651,6 +651,14 @@
       "sha256": "dbabe96fc9d2bce1ae08117b0af6f71a5adee5ab560c0ea74132e0e61564de33"
     },
     {
+      "id": "h5b-guided-closed-laps",
+      "kind": "development",
+      "path": "docs/evidence/v5-h5b/guided-closed-laps.json",
+      "store": "repo",
+      "check": "Preserve the frozen request across Quick and Guided, review cited run policies, and score the program built from the reopened draft. Verify a skipped EOF policy blocks approval and build.",
+      "sha256": "bc1e87d5331cce703eb33a0f64f397b9e9f4e991d9d80b82838e6d64b3918a3a"
+    },
+    {
       "id": "h4c-closed-lap-synthesis",
       "kind": "development",
       "path": "docs/evidence/v5-h4c/closed-lap-synthesis.json",
@@ -2532,6 +2540,7 @@
             "h5b-guided-build-package-allowed",
             "h5b-guided-build-package-advice",
             "h5b-cross-mode-flow",
+            "h5b-guided-closed-laps",
             "h5b-guided-text-sort",
             "h5b-guided-sort-input-premises",
             "h5b-guided-sort-output-order",
