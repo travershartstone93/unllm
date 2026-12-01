@@ -1152,6 +1152,12 @@ The isolated native builder takes an authored schema-2 JSON reconciliation speci
 
 The same emitted application source handles unseen row keys with no spec edit or recompilation. Duplicate and fractional rows, overflowing totals, unknown adjustment targets and conflicting adjustment IDs leave the prior ledger intact. Identical adjustment replay is idempotent. This uses built-in native operators with memory-resident state and no workbook parser in the application. [Exact executable, fixture pins and replay](evidence/v5-h4/keyed-reconciliation.json)
 
+### H4 recoverable keyed ledger
+
+The isolated ordinary builder saves and reopens the authoritative JSON rows and adjustment records using the existing atomic-write primitive. Derived balances are computed again on open. The original near-limit fractional token rounds to an integer on the prior app and is refused before numeric conversion on the candidate. The exact upper-bound integer persists and reopens. A durable adjustment binding accepts exact integer text to avoid spin-box rounding.
+
+Separate processes exercise initial save, fresh reopen, identical and corrected reimports, and recovery after an actual capped write failure. The corrected snapshot keeps the +525 cent adjustment on the moved row. All 36 public row totals and 41 balance cells match. An invalid import followed by save reproduces the prior bytes. The capped write reaches `EFBIG` and leaves the last good snapshot byte-identical. Regular and sanitized observations match. [Pinned executable, snapshots and replay](evidence/v5-h4/durable-reconciliation.json)
+
 ### H5a inline sentence routing trial
 
 An isolated worker uses the existing ICU boundaries to route single-line requests with multiple sentences through paragraph intake. It passes the original request bytes to the handler. The unchanged ballast request and a control with five spaces replaced by line breaks each accounted for all six sentence spans and 422 visible bytes. Their per-sentence results matched exactly. Five sentences reached the 128-reading limit and the remaining sentence had eight readings with no supported interpretation. Grounding sentence one stopped on the unsupported `_build_v_1` concept. The worker returned a diagnostic without a complete goal or a ballast program.

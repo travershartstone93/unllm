@@ -1,0 +1,230 @@
+{
+  "artifact_manifest": {
+    "path": "experiments/v5-h4-durable-reconciliation-BzpvoTXZ/SHA256SUMS",
+    "sha256": "bf43e7386089f2e0bc3668e73af17743c662b5bbc949368fd0cc54ff11c6bb54"
+  },
+  "decision": "The isolated ordinary native application imports exact signed integer cents, saves the authoritative records atomically and recomputes totals on reopen.",
+  "exact_cent_controls": {
+    "candidate_observation": "experiments/v5-h4-durable-reconciliation-BzpvoTXZ/first/checks/regular/precision.json",
+    "prior_observation": "experiments/v5-h4-durable-reconciliation-BzpvoTXZ/first/checks/baseline/baseline_precision.json",
+    "prior_review": "b5e94af8dba5a49e0c2975841893ea8a33ae80b6"
+  },
+  "executable": {
+    "path": "experiments/v5-h4-durable-reconciliation-BzpvoTXZ/first/candidate/artifacts/job-vi6Zml/program",
+    "sha256": "4f075177322778e224d389b69ecf28e40eaa6a7c777046c452d32894c9869b43"
+  },
+  "isolated_builder": {
+    "patch": "experiments/v5-h4-durable-reconciliation-BzpvoTXZ/candidate.patch",
+    "patch_sha256": "13000d1b3000586500e2d1477f1d814f9d050bae7bc2aad51d4d26e3ab32c2e7",
+    "revision": "e183ddb5e29607dbe34ec0815fca9170fbb772f8",
+    "runtime_manifest": "experiments/v5-h4-durable-reconciliation-BzpvoTXZ/runtime.sha256",
+    "runtime_manifest_sha256": "c9d5ddc8f08c575060f7ec625d36210c102a4a1234f54b4ba2695fbe3c566bc1"
+  },
+  "miner_handoff": {
+    "sha256": "15159679cdd6d6cddf5b7e694c9d0f1ab8f7295b8e6e8b4f75ea8449d3451357",
+    "source_screen": "experiments/brick-miner/v5-xlsx-source-screen-ROCCjVrA/first.json"
+  },
+  "protected_behavior_suites": {
+    "passed": 4,
+    "path": "experiments/v5-h4-durable-reconciliation-BzpvoTXZ/protected.log"
+  },
+  "replay": "experiments/v5-h4-durable-reconciliation-BzpvoTXZ/REPLAY.md",
+  "results": {
+    "candidate": {
+      "action_plans": {
+        "apply_adjustment": [
+          "merge_adjustment"
+        ],
+        "import": [
+          "choose_open",
+          "read_utf8",
+          "merge_keyed_records"
+        ],
+        "open_ledger": [
+          "choose_open",
+          "read_utf8",
+          "open_reconciliation_state"
+        ],
+        "save_ledger": [
+          "choose_save",
+          "save_reconciliation_state"
+        ]
+      },
+      "invocation": [
+        "/run/media/whisper/UNLLM_CORPUS/unllm/experiments/v5-h4-durable-reconciliation-BzpvoTXZ/first/candidate/artifacts/job-vi6Zml/program"
+      ],
+      "live_brick_bindings": 0,
+      "native_checks": {
+        "cases": 26,
+        "gui_scenarios": 13,
+        "sanitizers": true
+      },
+      "program_sha256": "4f075177322778e224d389b69ecf28e40eaa6a7c777046c452d32894c9869b43",
+      "reply_sha256": "a46db341bd0c42aff1a117efab3d2c4590d3f5599db79638e666822b9553788e",
+      "runtime_model_calls": 0,
+      "source_sha256": "7acdaa49542d60f04c122a8e89e17cbae3cd1edc5c27e21de514d803a7e650ad",
+      "status": "validated"
+    },
+    "coverage": {
+      "authority_only_snapshots": true,
+      "defined_balance_cells": 41,
+      "duplicate_numeric_field_refused": true,
+      "exact_bound_reopened": true,
+      "failed_save_error": "Unknown error",
+      "fresh_reopen": true,
+      "identical_reimport": true,
+      "invalid_inputs_preserved": 5,
+      "public_stages": [
+        {
+          "adjustments": 0,
+          "balance_cells": {
+            "adjusted_row_effective_cents": null,
+            "adjusted_row_imported_cents": null,
+            "alder_total": 101675,
+            "fleet_total": 179225,
+            "june_alder": null,
+            "june_mica": null,
+            "may_alder": 101675,
+            "may_mica": 77550,
+            "mica_total": 77550
+          },
+          "defined_balance_cells": 5,
+          "input_rows": 4,
+          "matched": true,
+          "row_totals": 4,
+          "stage": "01_import_may"
+        },
+        {
+          "adjustments": 0,
+          "balance_cells": {
+            "adjusted_row_effective_cents": -21640,
+            "adjusted_row_imported_cents": -21640,
+            "alder_total": 195035,
+            "fleet_total": 351710,
+            "june_alder": 93360,
+            "june_mica": 79125,
+            "may_alder": 101675,
+            "may_mica": 77550,
+            "mica_total": 156675
+          },
+          "defined_balance_cells": 9,
+          "input_rows": 8,
+          "matched": true,
+          "row_totals": 8,
+          "stage": "02_import_june"
+        },
+        {
+          "adjustments": 1,
+          "balance_cells": {
+            "adjusted_row_effective_cents": -21115,
+            "adjusted_row_imported_cents": -21640,
+            "alder_total": 195560,
+            "fleet_total": 352235,
+            "june_alder": 93885,
+            "june_mica": 79125,
+            "may_alder": 101675,
+            "may_mica": 77550,
+            "mica_total": 156675
+          },
+          "defined_balance_cells": 9,
+          "input_rows": 8,
+          "matched": true,
+          "row_totals": 8,
+          "stage": "03_adjust"
+        },
+        {
+          "adjustments": 1,
+          "balance_cells": {
+            "adjusted_row_effective_cents": -21115,
+            "adjusted_row_imported_cents": -21640,
+            "alder_total": 195560,
+            "fleet_total": 352235,
+            "june_alder": 93885,
+            "june_mica": 79125,
+            "may_alder": 101675,
+            "may_mica": 77550,
+            "mica_total": 156675
+          },
+          "defined_balance_cells": 9,
+          "input_rows": 8,
+          "matched": true,
+          "row_totals": 8,
+          "stage": "04_reimport_same"
+        },
+        {
+          "adjustments": 1,
+          "balance_cells": {
+            "adjusted_row_effective_cents": -23415,
+            "adjusted_row_imported_cents": -23940,
+            "alder_total": 193260,
+            "fleet_total": 349935,
+            "june_alder": 91585,
+            "june_mica": 79125,
+            "may_alder": 101675,
+            "may_mica": 77550,
+            "mica_total": 156675
+          },
+          "defined_balance_cells": 9,
+          "input_rows": 8,
+          "matched": true,
+          "row_totals": 8,
+          "stage": "05_reimport_corrected"
+        }
+      ],
+      "raw_fraction_controls_refused": 3,
+      "reordered_correction": true,
+      "resave_after_invalid_matches": true,
+      "row_totals_checked": 36,
+      "stage_count": 5
+    },
+    "entrypoint": "unllm --engine symbolic --json --code cpp --spec",
+    "fixture_manifest_sha256": "bf7371c1b4fb44e1d0f60e8405e3c0482ae7a89370c164cc006de2f7becce83b",
+    "precision_regression": {
+      "candidate_retained_cents": 0,
+      "durable_numeric_delta_control": {
+        "status": "unsupported",
+        "text": "Saved reconciliation adjustments require an exact integer text input"
+      },
+      "prior_value_after_import": 1000000000000000,
+      "raw_token": "999999999999999.99"
+    },
+    "runtime_manifest_sha256": "c9d5ddc8f08c575060f7ec625d36210c102a4a1234f54b4ba2695fbe3c566bc1",
+    "schema": "unllm.h4-durable-reconciliation/1",
+    "snapshot": {
+      "corrected_sha256": "2f8df6d8e269772a3d5d9a5e0c3270259b700f343db7d917fa9f694e720cb036",
+      "invalid_inputs_preserved_prior_bytes": true,
+      "prior_bytes_preserved": true,
+      "regular_and_sanitized_match": true,
+      "save_failure_cap_bytes": 256,
+      "save_failure_observed": "EFBIG",
+      "saved_sha256": "fcbede5b8028187eb95d2572505b8272112ce457eb95a9ad2922878b36166f25"
+    },
+    "source_revision": "e183ddb5e29607dbe34ec0815fca9170fbb772f8",
+    "structured_input_sha256": "64dcafd20cf7305e984767b04037f48d9f66e8766d65ec30cedd08e0feaa6e6c"
+  },
+  "schema": "unllm.h4-durable-reconciliation-evidence/1",
+  "scope": "Structured public typed JSON recovery. Tests drive the generated regular and sanitized Qt test executables from the exact emitted source and smoke-launch the retained standalone program.",
+  "scorecard": {
+    "path": "experiments/v5-h4-durable-reconciliation-BzpvoTXZ/first/scorecard.json",
+    "sha256": "9cf66c580c9f35ff5a0ccb9e9e11aa3d372689dad158d7c122bf1a1b1284e259"
+  },
+  "snapshots": {
+    "before": {
+      "path": "experiments/v5-h4-durable-reconciliation-BzpvoTXZ/first/checks/regular/before.json",
+      "sha256": "fcbede5b8028187eb95d2572505b8272112ce457eb95a9ad2922878b36166f25"
+    },
+    "capped_save_trace": "experiments/v5-h4-durable-reconciliation-BzpvoTXZ/first/checks/regular/write_failure.trace",
+    "corrected": {
+      "path": "experiments/v5-h4-durable-reconciliation-BzpvoTXZ/first/checks/regular/corrected.json",
+      "sha256": "2f8df6d8e269772a3d5d9a5e0c3270259b700f343db7d917fa9f694e720cb036"
+    }
+  },
+  "structured_input": {
+    "path": "experiments/v5-h4-durable-reconciliation-BzpvoTXZ/inputs/spec.json",
+    "sha256": "64dcafd20cf7305e984767b04037f48d9f66e8766d65ec30cedd08e0feaa6e6c"
+  },
+  "workbook_fixture": {
+    "manifest_sha256": "bf7371c1b4fb44e1d0f60e8405e3c0482ae7a89370c164cc006de2f7becce83b",
+    "packet": "experiments/v5-fleet-ledger-public-sF6vURzY/packet.json"
+  }
+}

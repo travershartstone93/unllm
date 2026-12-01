@@ -1387,6 +1387,14 @@
       "sha256": "2618b3b9163b43c1c959f294f56b4a675d4bfcc894e40d5c443db7b7fa4866e9"
     },
     {
+      "id": "h4-durable-reconciliation",
+      "kind": "development",
+      "path": "docs/evidence/v5-h4/durable-reconciliation.json",
+      "store": "repo",
+      "check": "The ordinary isolated builder emits atomic, authoritative ledger snapshots. Fresh reopen and corrected reimport preserve the identified adjustment and recompute balances. Raw fractional cents and a failed write preserve prior state.",
+      "sha256": "c0056dd87e481e75c842cacf2f8bc2fdfdb46f2d918bbce9095162a411df1391"
+    },
+    {
       "id": "reuse",
       "kind": "development",
       "path": "docs/evidence/v5-h2a/behavior-reuse.json",
@@ -2047,10 +2055,11 @@
             "h4-log-triage-construction",
             "h4-fleet-ledger-construction",
             "h4-keyed-reconciliation",
-            "h4-keyed-reconciliation-review"
+            "h4-keyed-reconciliation-review",
+            "h4-durable-reconciliation"
           ],
-          "assessment": "The typed portable tree, mock controller and scored queue cover distinct state and lifecycle behavior. The log viewer delivered a JSON snapshot and stopped at TSV admission. The in-memory JSON ledger passed 36 public row checks, 41 public balance checks and 35 independently frozen observations on unfamiliar data. A supplemental fractional amount rounded to an integer at import. Full native spreadsheet delivery and independent application transfer remain open.",
-          "next": "Verify ledger recovery through a fresh process and exact integer handling before scoring delivery of the complete spreadsheet workflow."
+          "assessment": "The typed portable tree, mock controller and scored queue cover distinct state and lifecycle behavior. The log viewer delivered a JSON snapshot and stopped at TSV admission. The in-memory ledger passed 35 independent observations on unfamiliar data. The later isolated durable ledger rejects fractional cents before conversion and saves its authoritative rows and adjustments atomically. Fresh reopen, identical reimport and corrected reimport match 36 row totals and 41 public balance cells. The failed-write control preserves the last good snapshot byte for byte. Native XLSX and independent review of the durable application remain open.",
+          "next": "Replay the durable JSON ledger independently. Continue the separate XLSX admission check before scoring the complete spreadsheet workflow."
         },
         {
           "id": "H4.maintenance-baseline",
@@ -2451,9 +2460,10 @@
             "h4-log-triage-construction",
             "h4-fleet-ledger-construction",
             "h4-keyed-reconciliation",
-            "h4-keyed-reconciliation-review"
+            "h4-keyed-reconciliation-review",
+            "h4-durable-reconciliation"
           ],
-          "assessment": "Dashboard and recovery evidence coexist with bounded portable controls. The log viewer supports ordered JSON acknowledgements. An independent five-stage trial confirmed the generated JSON ledger preserves identified adjustments across corrected imports in memory. Durable ledger recovery and full application acceptance remain open.",
+          "assessment": "Dashboard and recovery evidence coexist with bounded portable controls. The log viewer supports ordered JSON acknowledgements. The independent in-memory trial and subsequent local durable trial preserve identified adjustments across corrected imports. The durable ledger recomputes its results after a fresh reopen and a failed save leaves the last snapshot intact. Independent durable review and full application acceptance remain open.",
           "next": "Obtain independent fresh complementary application acceptance and join the scoped integration evidence."
         }
       ]
