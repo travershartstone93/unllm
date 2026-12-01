@@ -767,8 +767,8 @@
       "kind": "development",
       "path": "docs/evidence/v5-h5b/guided-cue-boundary-review.json",
       "store": "repo",
-      "check": "Replay the starting and ending cue requests, including the previously mapped ending draft. Pass seven starting-cue checks, preserve the original delivery and block ending, Skip and crossed controls before build.",
-      "sha256": "0f53bd414c94eee13b5eb40b07663ef9b059a11a1dbac72e67679babf65d08ab"
+      "check": "Regenerate the mapped ending draft and its two GUI failures from the public request in a fresh offline root. Pass seven starting-cue checks, preserve the original delivery and block ending, reopened draft, Skip and crossed controls before build.",
+      "sha256": "afa93dedff9a795bf6c4e410eba77a3ccbc36f008da2485624a0b4f6d5fe5e1b"
     },
     {
       "id": "h4c-delimiter-history",

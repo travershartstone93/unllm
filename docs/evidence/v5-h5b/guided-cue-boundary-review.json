@@ -1,35 +1,90 @@
 {
   "baseline": {
-    "directory": "/run/media/whisper/UNLLM_CORPUS/unllm/experiments/v5-evaluator-guided-cues-W0NFYLM7/finishes",
+    "directory": "verified/parent-finishes",
     "finishes": {
-      "arm": "finishes",
-      "checks": 7,
-      "errors": [
+      "catalog_sha256": "cb664994c9cbf1aa7489bd6e4f1ff7740f4609fa52b820afefe6be9a21793f47",
+      "checks_passed": 5,
+      "checks_total": 7,
+      "native_cases": 14,
+      "observations": [
         {
-          "ms": 300,
-          "pass": false,
-          "saw": "Cue 2: 0 ms elapsed",
-          "visible": "Match: Cue 2: 0 ms elapsed",
-          "want": "Cue 1: 300 ms elapsed"
+          "expected": "Cue 1: 299 ms elapsed",
+          "observed": "Cue 1: 299 ms elapsed",
+          "pass": true,
+          "playhead_ms": 299,
+          "visible": "Match: Cue 1: 299 ms elapsed"
         },
         {
-          "ms": 500,
+          "expected": "Cue 1: 300 ms elapsed",
+          "observed": "Cue 2: 0 ms elapsed",
           "pass": false,
-          "saw": "Cue 3: 0 ms elapsed",
-          "visible": "Match: Cue 3: 0 ms elapsed",
-          "want": "Cue 2: 200 ms elapsed"
+          "playhead_ms": 300,
+          "visible": "Match: Cue 2: 0 ms elapsed"
+        },
+        {
+          "expected": "Cue 2: 1 ms elapsed",
+          "observed": "Cue 2: 1 ms elapsed",
+          "pass": true,
+          "playhead_ms": 301,
+          "visible": "Match: Cue 2: 1 ms elapsed"
+        },
+        {
+          "expected": "Cue 2: 199 ms elapsed",
+          "observed": "Cue 2: 199 ms elapsed",
+          "pass": true,
+          "playhead_ms": 499,
+          "visible": "Match: Cue 2: 199 ms elapsed"
+        },
+        {
+          "expected": "Cue 2: 200 ms elapsed",
+          "observed": "Cue 3: 0 ms elapsed",
+          "pass": false,
+          "playhead_ms": 500,
+          "visible": "Match: Cue 3: 0 ms elapsed"
+        },
+        {
+          "expected": "Cue 3: 1 ms elapsed",
+          "observed": "Cue 3: 1 ms elapsed",
+          "pass": true,
+          "playhead_ms": 501,
+          "visible": "Match: Cue 3: 1 ms elapsed"
+        },
+        {
+          "expected": "End",
+          "observed": "End",
+          "pass": true,
+          "playhead_ms": 800,
+          "visible": "Match: End"
         }
       ],
-      "passed": 5
+      "one_window": true,
+      "program_sha256": "65f8293aeca88d7ecec2eaefbd06fb99be79363069ae6555d29b9416b1f9b4b9",
+      "regular_and_sanitized_match": true,
+      "request_arm": "finishes",
+      "schema": "unllm.h5b-cue-boundary-observation/1",
+      "structured_goal_sha256": "c3f1d0cc428b709ca6ed4e21a74bfef9093c1b8e0a6ad99c98dce5ef39d2a86c"
     },
-    "oracle_result_sha256": "9a83759cd7d8f5a67f27fe082556977d59eb69c60d0672f19700419d4e2ddf14",
+    "gui_observation_sha256": "edee523796020891b08e7b060254dc58eae030c028092dc749795d89a83c4119",
+    "oracle_result_sha256": "5962263c7bb38fba42af9d5e3b4358b6cdebdd452b6d302ee7cbe119c2be6df9",
     "previously_mapped_draft_sha256": "3e760894695c1e9b79f04b01a8a7fceb5c805a5b92e818fdacdb40012aa41c14",
+    "regenerated_from": "finishes.txt",
     "shared_review": "review_ready"
   },
   "baseline_qt_revision": "07b09f7a93d39f59b28bb4b215936ea29fa16972",
   "catalog_sha256": "cb664994c9cbf1aa7489bd6e4f1ff7740f4609fa52b820afefe6be9a21793f47",
   "classification": "public development, scripted source-review regression",
   "effort_per_matrix": [
+    {
+      "answer_submissions": 12,
+      "approval": "Approved",
+      "arm": "parent-finishes",
+      "blockers": null,
+      "desktop_build_jobs": 1,
+      "explicit_approvals": 1,
+      "quick_jobs": 1,
+      "skipped_fields": 0,
+      "source_confirmations": 10
+    },
     {
       "answer_submissions": 12,
       "approval": "Approved",
@@ -98,21 +153,25 @@
     }
   ],
   "experiment": {
-    "directory": "/run/media/whisper/UNLLM_CORPUS/unllm/experiments/v5-h5b-cue-boundary-S1z5oka7",
-    "guided_patch_sha256": "49cd297733255a064912ae6e5397138eef4fbc836895995a29a2e57d86616aeb",
-    "manifest_sha256": "ed734331dd13c53ff11ef6e118bd0d792a28a8e941d01a4fefab1bf36f8c9d0e",
-    "matching_matrices": 2,
-    "replay": "bash replay.sh independent",
-    "scorecard_sha256": "d1be689530be1c5890cb8ef16a2f933a3b865a0f983d924b4267e1e3187a0370"
+    "comparison": "verified/comparison.json",
+    "comparison_sha256": "f09956e071f9c95d76a7fdb5e828a5271ab0374bcad68e94c78df5af2dfae340",
+    "directory": "/run/media/whisper/UNLLM_CORPUS/unllm/experiments/v5-h5b-public-cue-replay-3QjnRlJB",
+    "isolation": "verified/isolation.json",
+    "isolation_sha256": "d4d7e23dc47d760a59bb090400fd27028552ef6e4bc2bdf526afc93cbf25a2ea",
+    "manifest_sha256": "b72f9f645d026ac83163bdd7ecdce7c207df02f90699fd6ea267ad60a3945c68",
+    "matching_behavior_and_effort_matrices": 2,
+    "prior_seal_sha256": "ed734331dd13c53ff11ef6e118bd0d792a28a8e941d01a4fefab1bf36f8c9d0e",
+    "replay": "sha256sum --strict -c SHA256SUMS && bash replay.sh independent",
+    "scorecard": "verified/scorecard.json",
+    "scorecard_sha256": "0624f25179f11b9c73c63fa498fcbcfd8822663ff14fe96d15444948d77b67fe"
   },
   "live_growth": 0,
   "native_revision": "366153650e9a4641a244501a2d3e74bcd2d669dc",
-  "profile_sha256": "06a7d6a9116e4f6f7a374e8f77a612cdf281b4dd187112400d0551aa49ec0f07",
+  "profile_sha256": "7a1b344dacb41c12072f7c5c8cd3b9e126f51390e0309e00f01051de9c5b6d20",
   "public_input": {
     "directory": "/run/media/whisper/UNLLM_CORPUS/unllm/experiments/v5-public-cue-boundary-review-Z9ZsGZNl",
     "manifest_sha256": "5933f4b9ffae7584149598603a8a506067b30d39b8ea4556cf157158088823b2"
   },
-  "qt_regressions_passed": 2,
   "qt_revision": "21de2b4bd1e1dd7fe1622b6d0bc93593e438945d",
   "question_registry_sha256": "24c990f9c87d5572a60374dda0234c7c4ccc1d633bb57c332fd5e7ebd5d84809",
   "repaired": {
@@ -120,47 +179,55 @@
     "fresh_starts": {
       "catalog_sha256": "cb664994c9cbf1aa7489bd6e4f1ff7740f4609fa52b820afefe6be9a21793f47",
       "checks_passed": 7,
+      "checks_total": 7,
       "native_cases": 14,
       "observations": [
         {
-          "cue": 1,
-          "elapsed_ms": 299,
+          "expected": "Cue 1: 299 ms elapsed",
+          "observed": "Cue 1: 299 ms elapsed",
+          "pass": true,
           "playhead_ms": 299,
           "visible": "Match: Cue 1: 299 ms elapsed"
         },
         {
-          "cue": 2,
-          "elapsed_ms": 0,
+          "expected": "Cue 2: 0 ms elapsed",
+          "observed": "Cue 2: 0 ms elapsed",
+          "pass": true,
           "playhead_ms": 300,
           "visible": "Match: Cue 2: 0 ms elapsed"
         },
         {
-          "cue": 2,
-          "elapsed_ms": 1,
+          "expected": "Cue 2: 1 ms elapsed",
+          "observed": "Cue 2: 1 ms elapsed",
+          "pass": true,
           "playhead_ms": 301,
           "visible": "Match: Cue 2: 1 ms elapsed"
         },
         {
-          "cue": 2,
-          "elapsed_ms": 199,
+          "expected": "Cue 2: 199 ms elapsed",
+          "observed": "Cue 2: 199 ms elapsed",
+          "pass": true,
           "playhead_ms": 499,
           "visible": "Match: Cue 2: 199 ms elapsed"
         },
         {
-          "cue": 3,
-          "elapsed_ms": 0,
+          "expected": "Cue 3: 0 ms elapsed",
+          "observed": "Cue 3: 0 ms elapsed",
+          "pass": true,
           "playhead_ms": 500,
           "visible": "Match: Cue 3: 0 ms elapsed"
         },
         {
-          "cue": 3,
-          "elapsed_ms": 1,
+          "expected": "Cue 3: 1 ms elapsed",
+          "observed": "Cue 3: 1 ms elapsed",
+          "pass": true,
           "playhead_ms": 501,
           "visible": "Match: Cue 3: 1 ms elapsed"
         },
         {
-          "cue": null,
-          "elapsed_ms": null,
+          "expected": "End",
+          "observed": "End",
+          "pass": true,
           "playhead_ms": 800,
           "visible": "Match: End"
         }
@@ -168,7 +235,8 @@
       "one_window": true,
       "program_sha256": "65f8293aeca88d7ecec2eaefbd06fb99be79363069ae6555d29b9416b1f9b4b9",
       "regular_and_sanitized_match": true,
-      "schema": "unllm.h5b-cue-boundary-starts/1",
+      "request_arm": "starts",
+      "schema": "unllm.h5b-cue-boundary-observation/1",
       "structured_goal_sha256": "5142486ed7dd1e385d372b6c4e94187b3825d7ad4a09e540adc8c889b088f8ea"
     },
     "legacy_shared_review": "blocked",
