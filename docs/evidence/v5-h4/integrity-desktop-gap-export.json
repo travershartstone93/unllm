@@ -1,0 +1,58 @@
+{
+  "schema": "unllm.v5-evidence/1",
+  "checkpoint": "h4-integrity-automatic-f3-gap",
+  "result": "desktop_producer_verified",
+  "source": {
+    "base": "851fceff257c0c263fb4a0012ed292dd5d67eaea",
+    "isolated_revision": "6adbf407fc45a189723b04f5e6335f6ef848c6a1"
+  },
+  "frozen_spec": {
+    "path": "experiments/v5-h4-integrity-construction-R4XNDAC9/inputs/spec.json",
+    "sha256": "ed644c084637cda7ba255fcdd460865c6ca4107811e833bd96814fb88fe3aa56"
+  },
+  "provenance": {
+    "action": "check",
+    "assignment": "differences",
+    "obligation_id": "F3",
+    "explicit_link_sha256": "12996ba7627054ddd41a211ecf8255edf3f7244ff1d055c1a8abb06e134419c9",
+    "lookup_task_sha256": "132f20b71cf12ee6616f7169bc53f044ca09e11d10c81d6de484bab02b8c71da"
+  },
+  "results": {
+    "repetitions": 2,
+    "live": {
+      "catalog_sha256": "1822836cbc91f88f4be6f49895747f59e5f65aab900d8fad09689b545b6038ff",
+      "route": "intake",
+      "kind": "unsupported_semantics",
+      "entries": 1
+    },
+    "vocabulary_trial": {
+      "catalog_sha256": "5a22465d815028f5b747276926a550a20838e362f3fc5c8c9e56e71433486daf",
+      "route": "catalog_review",
+      "kind": "no_qualified_provider",
+      "entries": 1
+    },
+    "lookup_calls_per_failed_build": 1,
+    "compiler_launches_in_gap_jobs": 0,
+    "miner_launches": 0,
+    "provenance_refusals": 4,
+    "protected_inspector_native_cases": 4,
+    "archived_presence_cases": 9,
+    "ctests_passed": 4,
+    "mining_authorized": false,
+    "application_delivered": false
+  },
+  "evidence": {
+    "directory": "/run/media/whisper/UNLLM_CORPUS/unllm/experiments/v5-h4-integrity-auto-gap-i7eYlLQl",
+    "replay": "REPLAY.md",
+    "pinned_index": "summary.json",
+    "pinned_index_sha256": "f110d37e43c55459549f60ebdc5df1d4f2426ed5e734c0f074aec9ca5c17700b",
+    "checksums": "SHA256SUMS",
+    "checksums_sha256": "f39e339eca124818b3ab86b7066cf7d71e7f999a36071824d0acbdbf61545666",
+    "checked_files": 108
+  },
+  "consumer": {
+    "source": "ec0379bff98b0f043c0d3b411847e49aea39fb9e",
+    "dependency": "Miner's action-equals-obligation check precedes the registered legacy parser. F3 is distinct from the check action. Use the provenance-aware checker for this case and keep both identities.",
+    "checker_sha256": "34cd95a43a0ad5bb30474f5fdca0868d03e76119bbce0528fe9c80064f60ddaa"
+  }
+}
