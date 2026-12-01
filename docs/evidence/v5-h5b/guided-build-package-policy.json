@@ -43,7 +43,7 @@
     "compiler_started": false,
     "construction_attempts": 1,
     "delivery_credit": 0,
-    "diagnostic": null,
+    "diagnostic": "Delivery did not complete.\nFile build did not deliver: Typed file build refusal: Build package json-c is excluded by S7, field.file.build.excluded_package\n\n",
     "first_blocker": "dependency_policy_rejected",
     "package": "json-c",
     "precompiler_policy": "experiments/v5-h5b-guided-dependency-policy-qq0e2p7h/run-a/restricted/dependency-policy.json",
@@ -52,7 +52,7 @@
       "executed": 0,
       "passed": 0
     },
-    "quote": null,
+    "quote": "Do not use json-c to build this program.",
     "request_sha256": "1a2909f3395cddc26466b42a8982d17aef3ae2fea9c8cc50e067f808396624f8",
     "saved_draft": "experiments/v5-h5b-guided-dependency-policy-qq0e2p7h/run-a/restricted/reopened.draft.json",
     "saved_draft_sha256": "b4b0226b095c2ecfe6361d61e20010a47eefe67d989a993f3220bd4b9bf609c2",
@@ -71,7 +71,7 @@
     "compiler_started": false,
     "construction_attempts": 1,
     "delivery_credit": 0,
-    "diagnostic": null,
+    "diagnostic": "Delivery did not complete.\nFile build did not deliver: Typed file build refusal: Build package Qt6Platform is excluded by S7, field.file.build.excluded_package\n\n",
     "first_blocker": "dependency_policy_rejected",
     "package": "Qt6Platform",
     "precompiler_policy": "experiments/v5-h5b-guided-dependency-policy-qq0e2p7h/run-a/transitive/dependency-policy.json",
@@ -80,6 +80,7 @@
       "executed": 0,
       "passed": 0
     },
+    "quote": "Do not use Qt6Platform to build this program.",
     "request_sha256": "39b5a4da415b2b8faa54e115aec6d4626c02ec36f7f0e705fdd65ef74c53610d",
     "saved_draft_sha256": "cbf160bb2d22caba108b1e46ae3abf22ddfe11bf677419dec1f4be3312a157c4",
     "scope": "transitive"

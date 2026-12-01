@@ -1,0 +1,187 @@
+{
+  "allowed": {
+    "approved_goal": "experiments/v5-h5b-guided-package-allowed-MQfZsNx8/run-a/allowed/approved.json",
+    "approved_goal_sha256": "601f1028f459fb7007258f5dc2fa6a102cbe61a6f459b674ea1c8b17d80cba59",
+    "compiler_trace": "experiments/v5-h5b-guided-package-allowed-MQfZsNx8/run-a/allowed/compiler-link.txt",
+    "delivered_requirements": "experiments/v5-h5b-guided-package-allowed-MQfZsNx8/run-a/allowed/jobs/file-build-rVRgNl/project/revisions/036c76fab37c60b4aee17521b2be3960313726cb837909480b42c1021e1f9f1f/requirements.json",
+    "delivered_requirements_sha256": "601f1028f459fb7007258f5dc2fa6a102cbe61a6f459b674ea1c8b17d80cba59",
+    "delivered_revision": "experiments/v5-h5b-guided-package-allowed-MQfZsNx8/run-a/allowed/jobs/file-build-rVRgNl/project/revisions/036c76fab37c60b4aee17521b2be3960313726cb837909480b42c1021e1f9f1f/revision.json",
+    "elf_loader_readback": "experiments/v5-h5b-guided-package-allowed-MQfZsNx8/run-a/allowed/loaded-libraries.txt",
+    "elf_needed": [
+      "libQt6Core.so.6",
+      "libjson-c.so.5",
+      "libpugixml.so.1",
+      "libjsoncpp.so.27",
+      "libstdc++.so.6",
+      "libm.so.6",
+      "libgcc_s.so.1",
+      "libc.so.6"
+    ],
+    "exact_requirements_published": true,
+    "link_packages": [
+      "Qt6Core",
+      "json-c",
+      "pugixml",
+      "jsoncpp"
+    ],
+    "package": "sqlite3",
+    "policy_status": "allowed",
+    "precompiler_policy": "experiments/v5-h5b-guided-package-allowed-MQfZsNx8/run-a/allowed/dependency-policy.json",
+    "precompiler_policy_sha256": "9503fb62f0d388b0c549da18851f21d7268bda500a57c6b00572c787da1bf20c",
+    "program_sha256": "339cfba6a2e309506d5d84316e87a90c0299ee596f1a9533985eace7361652e6",
+    "public_cases": {
+      "executed": 13,
+      "passed": 13
+    },
+    "quote": "Do not use sqlite3 to build this program.",
+    "reopened_draft_sha256": "107526926f4a21cf1724bb9e1b6890a38c484348785319e6eef3e2f3aeb8f2c4",
+    "request_sha256": "744aff0bc4d60bfeec6d87706505ed2ced1ceeb993986185323efa6a1782b907",
+    "resolved_libraries": [
+      "libQt6Core.so.6",
+      "libb2.so.1",
+      "libbrotlicommon.so.1",
+      "libbrotlidec.so.1",
+      "libbrotlienc.so.1",
+      "libc.so.6",
+      "libcrypto.so.4",
+      "libdouble-conversion.so.3",
+      "libgcc_s.so.1",
+      "libglib-2.0.so.0",
+      "libgomp.so.1",
+      "libicudata.so.78",
+      "libicui18n.so.78",
+      "libicuuc.so.78",
+      "libjson-c.so.5",
+      "libjsoncpp.so.27",
+      "libm.so.6",
+      "libpcre2-16.so.0",
+      "libpcre2-8.so.0",
+      "libpugixml.so.1",
+      "libstdc++.so.6",
+      "libsystemd.so.0",
+      "liburing.so.2",
+      "libz.so.1",
+      "libzstd.so.1"
+    ],
+    "retained_program": "experiments/v5-h5b-guided-package-allowed-MQfZsNx8/run-a/allowed/jobs/file-build-rVRgNl/project/revisions/036c76fab37c60b4aee17521b2be3960313726cb837909480b42c1021e1f9f1f/project/program",
+    "saved_draft": "experiments/v5-h5b-guided-package-allowed-MQfZsNx8/run-a/allowed/reopened.draft.json",
+    "widget_status": "delivered"
+  },
+  "artifact_manifest": {
+    "path": "experiments/v5-h5b-guided-package-allowed-MQfZsNx8/SHA256SUMS",
+    "sha256": "5e5540d6be959fa510eaf4cfaa7474d1948a4e2142cedb8545120c095eb74ebc"
+  },
+  "catalog_changes": 0,
+  "catalog_sha256": "e36d8bf5ce6d2b68c75422bd1555db77f463e5be6264c4d69d07c16116223621",
+  "corrected_prior_summary": {
+    "path": "docs/evidence/v5-h5b/guided-build-package-policy.json",
+    "sha256": "4b94722b272cfd12bd6103252c36bd142588ff41121e0e545a72c918ac01d628"
+  },
+  "decision": "The confirmed sqlite3 exclusion is preserved in the published goal. Ordinary delivery allows the build without sqlite3 and both arms pass all 13 cases.",
+  "inputs": {
+    "category_advice_available": false,
+    "category_advice_registry_sha256": "5f7774b0534b57bd459ed131af1dd69932ad96647d67055e514f7493488730d9",
+    "path": "experiments/v5-h5b-guided-package-allowed-MQfZsNx8/inputs.sha256",
+    "question_registry_sha256": "a2129bbafbd6c6ec2f25c37aa1bc560f350729b38fe42709e976c3b32918a67c",
+    "sha256": "d60f25394f86c122c7a20a42ce0e51ff973b568a8a1d0a4d71d3e010e4626eb3"
+  },
+  "isolated_revision": "df092fd97935e4d7ab6f5f2501ab4dea367aaa49",
+  "prior_checkpoint": "bd03eb3",
+  "product_changes": 0,
+  "profile_sha256": "7c7ba403c631826d541292b984611a624d41b758fd75aecbe5682a8757ed111a",
+  "repetitions": {
+    "first": "experiments/v5-h5b-guided-package-allowed-MQfZsNx8/run-a/scorecard.json",
+    "match": true,
+    "second": "experiments/v5-h5b-guided-package-allowed-MQfZsNx8/run-b/scorecard.json",
+    "sha256": "26b7f6bd807d9462b6010d33a1ff47e861c1aea82d2106eca04a8db4784a8b47"
+  },
+  "replay": "experiments/v5-h5b-guided-package-allowed-MQfZsNx8/REPLAY.md",
+  "reused_controls": {
+    "checkpoint": "bd03eb3",
+    "direct": {
+      "compiler_started": false,
+      "diagnostic": "Delivery did not complete.\nFile build did not deliver: Typed file build refusal: Build package json-c is excluded by S7, field.file.build.excluded_package\n\n",
+      "first_blocker": "dependency_policy_rejected",
+      "package": "json-c",
+      "quote": "Do not use json-c to build this program.",
+      "scope": "direct"
+    },
+    "scorecard_sha256": "1df5f1fbe6892c2dbb9ba1e9f8c090552c6742b08d4c68027d758a5b0ed0331a",
+    "skip": {
+      "approval_status": "Approval blocked",
+      "approvals": 0,
+      "delivery_worker_starts": 0
+    },
+    "transitive": {
+      "compiler_started": false,
+      "diagnostic": "Delivery did not complete.\nFile build did not deliver: Typed file build refusal: Build package Qt6Platform is excluded by S7, field.file.build.excluded_package\n\n",
+      "first_blocker": "dependency_policy_rejected",
+      "package": "Qt6Platform",
+      "quote": "Do not use Qt6Platform to build this program.",
+      "scope": "transitive"
+    }
+  },
+  "schema": "unllm.h5b-guided-build-package-allowed-evidence/1",
+  "scripted_actions": true,
+  "sqlite3_installed": {
+    "metadata": "/usr/lib/pkgconfig/sqlite3.pc",
+    "metadata_sha256": "11621f58bbe148171b418e139c883066eb88aba0ead0d48004f5d9ca33d0e0d8",
+    "module": "sqlite3",
+    "version": "3.54.1"
+  },
+  "unrestricted": {
+    "approved_goal": "experiments/v5-h5b-guided-package-allowed-MQfZsNx8/run-a/unrestricted/approved.json",
+    "approved_goal_sha256": "9aacccc0ffd820438fa5b9ff52ae5a47d37fe9f8e614cbe8e80bc5e7ba640376",
+    "delivered_requirements_sha256": "9aacccc0ffd820438fa5b9ff52ae5a47d37fe9f8e614cbe8e80bc5e7ba640376",
+    "elf_needed": [
+      "libQt6Core.so.6",
+      "libjson-c.so.5",
+      "libpugixml.so.1",
+      "libjsoncpp.so.27",
+      "libstdc++.so.6",
+      "libm.so.6",
+      "libgcc_s.so.1",
+      "libc.so.6"
+    ],
+    "link_packages": [
+      "Qt6Core",
+      "json-c",
+      "pugixml",
+      "jsoncpp"
+    ],
+    "program_sha256": "339cfba6a2e309506d5d84316e87a90c0299ee596f1a9533985eace7361652e6",
+    "public_cases": {
+      "executed": 13,
+      "passed": 13
+    },
+    "reopened_draft_sha256": "32bb41225ae07adf43c07fd8930a03de4ad83bcb527687f66dd72718341c2f29",
+    "request_sha256": "f4b941897a4a0d38e27b9a93751f25447b093fa348dfff61c92b83b5ed299012",
+    "resolved_libraries": [
+      "libQt6Core.so.6",
+      "libb2.so.1",
+      "libbrotlicommon.so.1",
+      "libbrotlidec.so.1",
+      "libbrotlienc.so.1",
+      "libc.so.6",
+      "libcrypto.so.4",
+      "libdouble-conversion.so.3",
+      "libgcc_s.so.1",
+      "libglib-2.0.so.0",
+      "libgomp.so.1",
+      "libicudata.so.78",
+      "libicui18n.so.78",
+      "libicuuc.so.78",
+      "libjson-c.so.5",
+      "libjsoncpp.so.27",
+      "libm.so.6",
+      "libpcre2-16.so.0",
+      "libpcre2-8.so.0",
+      "libpugixml.so.1",
+      "libstdc++.so.6",
+      "libsystemd.so.0",
+      "liburing.so.2",
+      "libz.so.1",
+      "libzstd.so.1"
+    ]
+  }
+}
