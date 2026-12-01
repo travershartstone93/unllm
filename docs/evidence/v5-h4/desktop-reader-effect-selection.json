@@ -1,0 +1,62 @@
+{
+  "schema": "unllm.v5-evidence/1",
+  "checkpoint": "h4-desktop-reader-effect-selection",
+  "result": "both_behavior_goals_verified",
+  "source": {
+    "base": "624e82f67c27380a1eee64f52c93b5ad69d1489c",
+    "isolated_revision": "155ac25f044d9ac8d2d7fa0a3955a7c617ce2e2a"
+  },
+  "catalog_sha256": "1822836cbc91f88f4be6f49895747f59e5f65aab900d8fad09689b545b6038ff",
+  "goals": {
+    "regular": {
+      "effect": "archive_files",
+      "selection": "x42/archive_files_zip",
+      "rows_per_open": [
+        4,
+        2
+      ],
+      "directory_visible": false,
+      "program_sha256": "fedcd4073513301842b6ad1d6a7842e061f0374fc6e37ad1202646d07aba30d1"
+    },
+    "all": {
+      "effect": "archive_members",
+      "selection": "x41/archive_members_zip",
+      "rows_per_open": [
+        5,
+        2
+      ],
+      "directory_visible": true,
+      "program_sha256": "07a7e4747d94145eb8d52c408edb9744ce353701eea4af6a0b7e08201c9b2461"
+    }
+  },
+  "results": {
+    "repetitions": 2,
+    "one_window_per_program": true,
+    "visible_directory": "manuals/",
+    "legacy_regular_goal_sibling_mismatch_reproduced": true,
+    "goals_name_no_binding": true,
+    "underspecified": "unresolved_before_lookup",
+    "ineligible_effect": "refused_before_compilation",
+    "crossed_source": "refused_before_compilation",
+    "binding_override": "refused_during_admission",
+    "regular_program_identical_to_557fe90": true,
+    "native_ctests_passed": 4,
+    "exact_stored_spelling_open": true,
+    "miner_launched": false
+  },
+  "evidence": {
+    "directory": "/run/media/whisper/UNLLM_CORPUS/unllm/experiments/v5-h4-reader-effect-selection-YkmwWBF0",
+    "replay": "REPLAY.md",
+    "summary": "summary.json",
+    "summary_sha256": "491dbf663526dc58a20618a433ac5acbecc2f7b2c59c38f976c773bf51c3e493",
+    "checksums": "SHA256SUMS",
+    "checksums_sha256": "64ba70fbbeb0d3f19d518a0b27da14c2f70b8aa16a7261d3deb297562fedec97",
+    "checked_files": 177
+  },
+  "peer": {
+    "revision": "dcd6134",
+    "assessment": "brick-miner/v5-f3-adapter-assessment-KCR94X6F/assessment.json",
+    "assessed_declarations": 13,
+    "whole_file_sha256_open": true
+  }
+}
