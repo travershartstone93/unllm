@@ -1,0 +1,134 @@
+{
+  "application": {
+    "all_13_public_cases_passed_per_order": 3,
+    "checked_missing_counter_per_order": 1,
+    "independent_of_yield": true,
+    "score_sha256": "8f82aa3cf3b87a1062c016293ff7c41d1135b97e8a2ecc6f50f69bedb47566c5"
+  },
+  "arm_unions_byte_identical": true,
+  "baseline_revision": "4d03e5344d46a37b91b7b789df23b9acb1d525c4",
+  "counts_if_summed_per_manifest": {
+    "capabilities": 7,
+    "raw_bindings": 11
+  },
+  "ctests_passed": 3,
+  "evidence": {
+    "checked_files": 201,
+    "checksums_sha256": "de07ab9d0c1bc9ec36605df5389f7e050ab51761bca09ab9a1b686a23e2617d6",
+    "directory": "/run/media/whisper/UNLLM_CORPUS/unllm/experiments/v5-t8-distinct-arrivals-bAAKAnyp",
+    "replay": "REPLAY.md",
+    "summary_sha256": "6bb6acf987238e1201dfb4ad577f8c6d00e925e454df605018705bce512dce54"
+  },
+  "orders": [
+    {
+      "actual_comparisons": 4,
+      "application_worker_launches": 4,
+      "crossed_launches": {
+        "application": 0,
+        "projection": 0
+      },
+      "distinct_after_each": [
+        1,
+        2,
+        2,
+        2
+      ],
+      "excluded_on_restart": [
+        "refused",
+        "refused",
+        "waiting_for_package"
+      ],
+      "order": [
+        "reader",
+        "pair",
+        "clean",
+        "repeat"
+      ],
+      "restart_launches": {
+        "application": 0,
+        "projection": 0
+      }
+    },
+    {
+      "actual_comparisons": 4,
+      "application_worker_launches": 4,
+      "crossed_launches": {
+        "application": 0,
+        "projection": 0
+      },
+      "distinct_after_each": [
+        2,
+        2,
+        2,
+        2
+      ],
+      "excluded_on_restart": [
+        "refused",
+        "refused",
+        "waiting_for_package"
+      ],
+      "order": [
+        "repeat",
+        "clean",
+        "pair",
+        "reader"
+      ],
+      "restart_launches": {
+        "application": 0,
+        "projection": 0
+      }
+    }
+  ],
+  "policy_sha256": "91a240c4641ea4614937f13f8d3b7132328a55fe30f64c8c79efaf1bbf898337",
+  "schema": "unllm.t8-capability-union-evidence/1",
+  "scope": {
+    "activation": false,
+    "active_manifest_rechecked": true,
+    "active_manifest_sha256": "1822836cbc91f88f4be6f49895747f59e5f65aab900d8fad09689b545b6038ff",
+    "growth_credit": 0,
+    "historical_local_projection": true,
+    "transfer_credit": 0
+  },
+  "source_revision": "22e611f9dfa229bf451ffd50e45b2cc2b815b3db",
+  "union": {
+    "capabilities": {
+      "integer_sequence_count": [
+        "d19ac5df32cb7ab9a43fa6c79b554bd72d8986bdadd40c84c3a7836223ee5500",
+        "e36d8bf5ce6d2b68c75422bd1555db77f463e5be6264c4d69d07c16116223621",
+        "fd20337bba7b3fd5a663c2bc36da64873ae67f64d5b5c01e74de278b8606acf0"
+      ],
+      "read_json_integer_array": [
+        "cb664994c9cbf1aa7489bd6e4f1ff7740f4609fa52b820afefe6be9a21793f47",
+        "d19ac5df32cb7ab9a43fa6c79b554bd72d8986bdadd40c84c3a7836223ee5500",
+        "e36d8bf5ce6d2b68c75422bd1555db77f463e5be6264c4d69d07c16116223621",
+        "fd20337bba7b3fd5a663c2bc36da64873ae67f64d5b5c01e74de278b8606acf0"
+      ]
+    },
+    "distinct_staged_capability_additions": 2,
+    "live_admissions": 0,
+    "new_qualifications": 0,
+    "parent_distinct_capabilities": 28,
+    "parent_sha256": "1822836cbc91f88f4be6f49895747f59e5f65aab900d8fad09689b545b6038ff",
+    "raw_binding_additions": 3,
+    "scope": "verified_visible_arrivals",
+    "uncounted_connector_additions": 1,
+    "uncounted_connectors": {
+      "62bc45bd556fa03b97276fa47c2dc70dd806f1a9ddfd0ac839b2b5c8cdb9aa13": {
+        "binding_id": "read_json_integer_array_input",
+        "manifest_sha256": [
+          "cb664994c9cbf1aa7489bd6e4f1ff7740f4609fa52b820afefe6be9a21793f47",
+          "d19ac5df32cb7ab9a43fa6c79b554bd72d8986bdadd40c84c3a7836223ee5500",
+          "e36d8bf5ce6d2b68c75422bd1555db77f463e5be6264c4d69d07c16116223621",
+          "fd20337bba7b3fd5a663c2bc36da64873ae67f64d5b5c01e74de278b8606acf0"
+        ]
+      }
+    },
+    "verified_manifest_sha256": [
+      "cb664994c9cbf1aa7489bd6e4f1ff7740f4609fa52b820afefe6be9a21793f47",
+      "d19ac5df32cb7ab9a43fa6c79b554bd72d8986bdadd40c84c3a7836223ee5500",
+      "e36d8bf5ce6d2b68c75422bd1555db77f463e5be6264c4d69d07c16116223621",
+      "fd20337bba7b3fd5a663c2bc36da64873ae67f64d5b5c01e74de278b8606acf0"
+    ]
+  },
+  "union_sha256": "9719025bdcb396ac717ecec204dcc53ef708bdb2143a04503996a106549781df"
+}

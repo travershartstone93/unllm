@@ -1675,6 +1675,14 @@
       "sha256": "b4cb004bb277bf66843947f527e16657226a862457368b90580c99774ee21281"
     },
     {
+      "id": "t8-staged-capability-union",
+      "kind": "development",
+      "path": "docs/evidence/v5-harness/t8-staged-capability-union.json",
+      "store": "repo",
+      "check": "Derive distinct common-parent staged additions from verified pickup ledgers in both arrival orders. Retain all four manifest proofs and verify restart, exclusions, separate application results and zero live admissions.",
+      "sha256": "dfb3785d87e2d7d21502b244d19f371df0db8243e85927f76b7437ee08a3dde9"
+    },
+    {
       "id": "h3a-dependency-ledger-join",
       "kind": "development",
       "path": "docs/evidence/v5-h3/dependency-ledger-join.json",
@@ -2626,9 +2634,10 @@
             "t8-arm-category-search",
             "t8-reviewed-stage-pickup",
             "t8-mixed-root-pickup",
-            "t8-application-arrival"
+            "t8-application-arrival",
+            "t8-staged-capability-union"
           ],
-          "assessment": "T8 records 7.35 staged row bindings per worker CPU minute for one local batch, with human effort unmeasured. The one-change projection pilot established parity and found no consistent overall speed gain. Promoted nested snapshots and guided behavior at scale remain unmeasured.",
+          "assessment": "T8 counts two distinct staged capabilities and one uncounted connector across four historical manifest proofs, with zero live admissions. It records 7.35 staged row bindings per worker CPU minute for one local batch, with human effort unmeasured. The one-change projection pilot established parity and found no consistent overall speed gain. Promoted nested snapshots and guided behavior at scale remain unmeasured.",
           "next": "Run the three-axis protocol at actual promoted checkpoints, including distinct-capability yield, a matched qualification baseline with review effort, retrieval and guided UI measurements."
         },
         {
