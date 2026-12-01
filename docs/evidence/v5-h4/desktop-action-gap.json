@@ -1,0 +1,171 @@
+{
+  "activated": false,
+  "crossed_evidence_refused": [
+    "catalog",
+    "resolver decision",
+    "route",
+    "environment",
+    "specification",
+    "action"
+  ],
+  "delivery_control": {
+    "catalog_sha256": "1822836cbc91f88f4be6f49895747f59e5f65aab900d8fad09689b545b6038ff",
+    "gap_exported": false,
+    "matching_public_lists": 2,
+    "one_window": true,
+    "program_sha256": "e52f0febcafabeffe3c8f48ec0590fd0ea8333e1989a61da43c34287a23be11e",
+    "scorecard": "first-live/scorecard.json"
+  },
+  "input": {
+    "entry": "unllm --engine symbolic --json --code cpp --spec",
+    "original_decisions_reproduced_byte_for_byte": true,
+    "original_specification_sha256": "e1dbaee2e52043a09d9f8a426d8b16248ff459e0895df188b174fbc56fc6d331",
+    "resolver_calls_per_refusal": 1
+  },
+  "mining_authorized": false,
+  "regression": {
+    "f3_bytes_preserved": true,
+    "file_refusal_receipt_sha256": "a5968eea2eb9dfd665c0bc473715ea709ba8116bc4b31d93432e4911ffe6d8c8",
+    "registered_file_refusals_passed": 4,
+    "targeted_ctests_passed": 4
+  },
+  "repeat": {
+    "both_checked_results_byte_identical": true,
+    "both_gap_files_byte_identical": true,
+    "delivery_matches_original_program": true
+  },
+  "replay": {
+    "directory": "/run/media/whisper/UNLLM_CORPUS/unllm/experiments/v5-h4-desktop-action-gap-jgWct23x",
+    "instructions": "REPLAY.md",
+    "manifest": "SHA256SUMS",
+    "manifest_sha256": "26a73996e32dcf21641500e25aa7096035f817507e879da55ea69d5dc712b1f8"
+  },
+  "results": [
+    {
+      "arm": "historical",
+      "checked": "first-historical/checked.json",
+      "checked_sha256": "9de6af8176563c529af140d6441873a6586d3a0614237b7825c7095efcd41ace",
+      "gap": "first-historical/artifacts/job-bUJKJK/gap.json",
+      "result": {
+        "action": "calculate",
+        "application_delivered": false,
+        "catalog_sha256": "4f87953e1e215409febd74393e3f319c7732b78cbd3f628d2412c05d2e2d3bd4",
+        "decision_sha256": "2515de8e08deb4106ab27facd3f6b999971527b27bb946d42a4dae80553cdbfe",
+        "diagnosis": {
+          "candidates": [
+            {
+              "binding": "byte_lengths",
+              "mismatches": [
+                "output.role"
+              ],
+              "provider": "x19",
+              "unknown": []
+            },
+            {
+              "binding": "item_count",
+              "mismatches": [
+                "output.role",
+                "output.cardinality"
+              ],
+              "provider": "x20",
+              "unknown": []
+            }
+          ],
+          "complete_within_scope": true,
+          "kind": "unsupported_semantics",
+          "route": "intake",
+          "scope": "qualified_direct_bindings",
+          "unrecognized": [
+            "output.role"
+          ]
+        },
+        "environment": {
+          "artifact": "desktop-qt",
+          "language": "C++20",
+          "os": "linux"
+        },
+        "first_failed_stage": "intake",
+        "gap_id": "6e604f9650f256670e3820a10e751796a14c1325a65d800edf1fe8f6b037d3f1",
+        "gap_sha256": "2bf87e467e27f88ca2353373fe2d961a03c85a82dd8ab520e25fca6d102877cc",
+        "goal_id": "desktop.c97e1d525e00cafecc65042b4546d6d904e674c36f135709cc9c8c569e35254a",
+        "lookup_task_sha256": "7ef639fae2a124709a3c0ccf30db9733117efd7769dfbaf8f6c76fb2ef68a316",
+        "mining_authorized": false,
+        "obligation_ids": [
+          "calculate"
+        ],
+        "observed_status": "unsupported",
+        "specification_sha256": "c97e1d525e00cafecc65042b4546d6d904e674c36f135709cc9c8c569e35254a"
+      }
+    },
+    {
+      "arm": "synthetic lookup control",
+      "checked": "first-lookup-control/checked.json",
+      "checked_sha256": "ff389888359736e3a344d279d1fc2b10ac6eb320ed5377500a1c31b61f8e2497",
+      "gap": "first-lookup-control/artifacts/job-odqr40/gap.json",
+      "result": {
+        "action": "calculate",
+        "application_delivered": false,
+        "catalog_sha256": "fd0c171f639eb4e64c86efbb1702ca9daced2aad2c9e8149b5f907cda6d003fb",
+        "decision_sha256": "3a6b7523798c26a22e339e4d7055b9db903e918b90f002801424152e73bb3996",
+        "diagnosis": {
+          "candidates": [
+            {
+              "binding": "byte_lengths",
+              "mismatches": [
+                "output.role"
+              ],
+              "provider": "x19",
+              "unknown": []
+            },
+            {
+              "binding": "item_count",
+              "mismatches": [
+                "output.role",
+                "output.cardinality"
+              ],
+              "provider": "x20",
+              "unknown": []
+            }
+          ],
+          "complete_within_scope": true,
+          "kind": "incompatible",
+          "route": "catalog_review",
+          "scope": "qualified_direct_bindings",
+          "unrecognized": []
+        },
+        "environment": {
+          "artifact": "desktop-qt",
+          "language": "C++20",
+          "os": "linux"
+        },
+        "first_failed_stage": "qualified_provider_lookup",
+        "gap_id": "6e604f9650f256670e3820a10e751796a14c1325a65d800edf1fe8f6b037d3f1",
+        "gap_sha256": "f8277d63f06ed380583f5b1e47454230a2e04ce301710e70a68e2f3d1e932aaf",
+        "goal_id": "desktop.c97e1d525e00cafecc65042b4546d6d904e674c36f135709cc9c8c569e35254a",
+        "lookup_task_sha256": "7ef639fae2a124709a3c0ccf30db9733117efd7769dfbaf8f6c76fb2ef68a316",
+        "mining_authorized": false,
+        "obligation_ids": [
+          "calculate"
+        ],
+        "observed_status": "construction_failure",
+        "specification_sha256": "c97e1d525e00cafecc65042b4546d6d904e674c36f135709cc9c8c569e35254a"
+      }
+    }
+  ],
+  "schema": "unllm.h4-desktop-action-gap-evidence/1",
+  "source": {
+    "base": "00e700fecd353646b5393e4f80fd210d66f55ff0",
+    "patch": "candidate.patch",
+    "patch_sha256": "d8f2651f8fa6e9598a5afd2968330f314518c260a185b05457863ec6b955b15f",
+    "revision": "bea6e0ef5f52e4264183a106c2b50e2433795dbe"
+  },
+  "source_pin_failures": {
+    "before_emission": true,
+    "both_bindings_selected": true,
+    "controls": [
+      "headers/text_ops.hpp",
+      "providers/provider_types.hpp"
+    ],
+    "gap_exported": false
+  }
+}
