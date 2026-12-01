@@ -1172,6 +1172,8 @@ An authored structured desktop goal builds a PNG viewer through the ordinary nat
 
 The frozen English PNG request also delivers through Guided review and ordinary Build. Eight scripted answers and four source confirmations produced the clockwise app and its one-word counterclockwise control. Both pairs of builds matched their distinct first-turn pixel oracles and the same half-turn image after two turns. Save As preserved the original. The unanswered direction question survived reopening and blocked approval and Build in both repetitions. No reviewed bindings were selected. [Guided PNG evidence and replay](evidence/v5-h4/guided-png-turn.json)
 
+The independent PNG fidelity control showed that both crossed directions previously built. Guided now blocks both conflicts and preserves a separately recorded amendment, with the original quote and replacement visible after reopen. Matching, answered unspecified, and explicitly amended directions each passed their relevant first-turn and Save As checks. The skipped direction started zero jobs. [Direction amendment evidence and replay](evidence/v5-h4/guided-png-amendment.json)
+
 ### H4 structured fleet ledger
 
 The full schema-2 ledger stops at `Unknown field: format` on the XLSX Load action before any planning. An authored fixed-row slice gives the ordinary builder numeric inputs, month-specific replace actions and a separate manual adjustment slot. The first 60-second wrapper expires during sanitized GUI validation. The same inputs and binary pass 58 native checks on a 120-second wrapper retry. Regular and sanitized driver runs compare all 41 defined public balance cells over five stages. The +525 cent delta survives unchanged and corrected-value replacement.

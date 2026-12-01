@@ -1419,6 +1419,14 @@
       "sha256": "50a4f42a372a667b11a42aa7603481c41c6ebb759cdc8e372ff5ce949d644ab7"
     },
     {
+      "id": "h4-guided-png-amendment",
+      "kind": "development",
+      "path": "docs/evidence/v5-h4/guided-png-amendment.json",
+      "store": "repo",
+      "check": "Both crossed PNG directions block approval and Build. An explicit amendment retains the source and replacement after reopen. Matching, clarified and amended directions pass the public pixel checks, and Skip starts zero jobs.",
+      "sha256": "4db5361897bac6578501e1c11a5642152c47c395658af1b2e7ae6614605a24c4"
+    },
+    {
       "id": "h4-fleet-ledger-construction",
       "kind": "development",
       "path": "docs/evidence/v5-h4/fleet-ledger-construction.json",
@@ -2206,6 +2214,7 @@
             "h4-guided-tsv-log",
             "h4-structured-png-turn",
             "h4-guided-png-turn",
+            "h4-guided-png-amendment",
             "h4-fleet-ledger-construction",
             "h4-keyed-reconciliation",
             "h4-keyed-reconciliation-review",
@@ -2626,6 +2635,7 @@
             "h4-guided-tsv-log",
             "h4-structured-png-turn",
             "h4-guided-png-turn",
+            "h4-guided-png-amendment",
             "h4-fleet-ledger-construction",
             "h4-keyed-reconciliation",
             "h4-keyed-reconciliation-review",

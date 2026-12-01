@@ -1,0 +1,38 @@
+{
+  "schema": "unllm.h4-guided-png-amendment-evidence/1",
+  "baseline_guided_revision": "0851e5161b592d554ac21371866a07e1ab6b3ee0",
+  "isolated_repair_revision": "4614625867da82eeb887f5013b1cca2e5ee0ad95",
+  "native_image_worker_revision": "8b2b10a3d02774cf933e4abd592e76f9be892402",
+  "entry_point": "Ordinary Qt Guided review and Build with a separate direction amendment action",
+  "evidence": {
+    "directory": "/run/media/whisper/UNLLM_CORPUS/unllm/experiments/v5-h4-png-amend-HhUuKt7L",
+    "replay": "REPLAY.md",
+    "summary_sha256": "54a4255d4c5dedc4d58b3f5e5f75dff0147da22c1fb83962ff7be3b1ee4286f9",
+    "checksums_sha256": "60110b9d3d805938963409eacc638a0655a37bfccb8459e8c28d3878e130bc8e",
+    "checked_files": 346,
+    "matrix": "matrix.json",
+    "matrix_sha256": "23282c614e567d053d242ef00fdc1b06b75d548a28d262a44cc637d218da2fc6"
+  },
+  "results": {
+    "baseline_crossed_builds": 2,
+    "crossed_directions_blocked": 2,
+    "crossed_desktop_jobs": 0,
+    "matching_builds": 2,
+    "unspecified_direction_builds": 2,
+    "unanswered_skip_jobs": 0,
+    "amended_builds": 2,
+    "amendment_source_and_replacement_visible_after_reopen": true,
+    "changed_quote_refused": true,
+    "prior_tsv_guided_build_preserved": true,
+    "public_pixel_checks_passed": 24,
+    "native_gui_checks_passed": 132,
+    "regression_suites_passed": 6
+  },
+  "scope": {
+    "source_rule": "Affirmative rotation clauses naming one explicit direction",
+    "reviewer_actions": "Scripted",
+    "reviewed_bricks_selected": 0,
+    "catalogue_capabilities_added": 0,
+    "production_changed": false
+  }
+}
