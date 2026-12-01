@@ -1194,6 +1194,12 @@ The independent empty-manifest replay reproduced a stale missing path after a va
 
 An isolated manifest and vocabulary trial adds `whole_file_raw_bytes` and `whole_file_sha256` to the same catalog contents. The ordinary resolver recognizes the unchanged F3 goal and returns a checked `no_qualified_provider` gap. Both qualified views and the raw bundle have zero bindings on the required structural edge. The original intake result and two trial receipts reproduce byte for byte. An unknown role still stops at intake, stale vocabulary bytes refuse, and per-record XXH32 fails both role and cardinality checks when explicitly compared with F3. [Catalog and vocabulary pins, controls and replay](evidence/v5-h4/integrity-digest-vocabulary.json)
 
+### H4 desktop construction with a reviewed binding
+
+The isolated schema-2 builder admits a C++ Qt action with a typed string-to-integer-sequence contract. The ordinary semantic resolver selects `line_xxh32` on `1822836c`. Emission uses the verified catalog header and the component's `libxxhash` link module. The source and binary digests reproduce. Both ASCII lists match the pinned XXH32 oracle after successive Calculate actions in one window, with both visible results recorded by the regular and sanitized drivers.
+
+The prior worker refuses the input state field at admission. The isolated binding-removal control leaves the byte-length and count candidates available and stops at their incompatible contracts before code emission. The trial used an authored structured goal and left production and the separate whole-file SHA-256 requirement unchanged. Four targeted CTests passed. [Executable, exact binding evidence and replay](evidence/v5-h4/desktop-catalog-transform.json)
+
 ### H5a inline sentence routing trial
 
 An isolated worker uses the existing ICU boundaries to route single-line requests with multiple sentences through paragraph intake. It passes the original request bytes to the handler. The unchanged ballast request and a control with five spaces replaced by line breaks each accounted for all six sentence spans and 422 visible bytes. Their per-sentence results matched exactly. Five sentences reached the 128-reading limit and the remaining sentence had eight readings with no supported interpretation. Grounding sentence one stopped on the unsupported `_build_v_1` concept. The worker returned a diagnostic without a complete goal or a ballast program.

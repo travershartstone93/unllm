@@ -1,0 +1,153 @@
+{
+  "ablation": {
+    "catalog_sha256": "fd0c171f639eb4e64c86efbb1702ca9daced2aad2c9e8149b5f907cda6d003fb",
+    "compiler_started": false,
+    "diagnostic": "Reviewed transform calculate: incompatible",
+    "executable_emitted": false,
+    "lookup": {
+      "considered": [
+        {
+          "binding": "byte_lengths",
+          "mismatches": [
+            "output.role"
+          ],
+          "provider": "x19",
+          "unknown": []
+        },
+        {
+          "binding": "item_count",
+          "mismatches": [
+            "output.role",
+            "output.cardinality"
+          ],
+          "provider": "x20",
+          "unknown": []
+        }
+      ],
+      "eligible": [],
+      "package": "fd0c171f639eb4e64c86efbb1702ca9daced2aad2c9e8149b5f907cda6d003fb",
+      "search_complete": true,
+      "status": "incompatible",
+      "task_sha256": "7ef639fae2a124709a3c0ccf30db9733117efd7769dfbaf8f6c76fb2ef68a316",
+      "unrecognized": []
+    },
+    "lookup_sha256": "3a6b7523798c26a22e339e4d7055b9db903e918b90f002801424152e73bb3996",
+    "repeated": true,
+    "stage": "qualified provider selection"
+  },
+  "activated": false,
+  "artifact": {
+    "directory": "/run/media/whisper/UNLLM_CORPUS/unllm/experiments/v5-h4-desktop-catalog-Z325YhJX",
+    "end_to_end_replay_verified": true,
+    "manifest": "SHA256SUMS",
+    "manifest_sha256": "0eba0600ff113990dfefff283cff3f92baaca3dc95a8216f795784e375fc2e9c",
+    "replay": "REPLAY.md",
+    "scorecard": "first/scorecard.json",
+    "scorecard_sha256": "a466e645c0a9cbe49569e1db02bf4026e8bdf443657097c752061d4f4773b130",
+    "stable_scorecard": "stable-scorecard.json",
+    "stable_scorecard_sha256": "c5e5d561098794a76155f7ea1032cab07c256eb87b4db10abd92879ea1d458f7"
+  },
+  "baseline": {
+    "catalog_opened": false,
+    "diagnostic": "Unknown field: input_state",
+    "executable_emitted": false,
+    "stage": "admission",
+    "status": "unsupported"
+  },
+  "catalog_changed": false,
+  "delivery": {
+    "cases": [
+      {
+        "input": [
+          "red",
+          "blue",
+          "red"
+        ],
+        "passed": true,
+        "state": [
+          289701216,
+          3808616060,
+          289701216
+        ],
+        "visible": [
+          289701216,
+          3808616060,
+          289701216
+        ]
+      },
+      {
+        "input": [
+          "red",
+          "Blue"
+        ],
+        "passed": true,
+        "state": [
+          289701216,
+          443383283
+        ],
+        "visible": [
+          289701216,
+          443383283
+        ]
+      }
+    ],
+    "invocation": [
+      "/run/media/whisper/UNLLM_CORPUS/unllm/experiments/v5-h4-desktop-catalog-Z325YhJX/first/artifacts/job-tnO12K/program"
+    ],
+    "native_gui_checks": 4,
+    "one_window": true,
+    "program_sha256": "0e80c0235af600ab36bcadfdbf6a41be5006a25c3801e03e3602d9c5176f1835",
+    "regular_and_sanitized_identical": true,
+    "reviewed_binding": {
+      "binding": {
+        "args": [],
+        "brick": "miner_line_xxh32",
+        "call": "brick_miner::line_xxh32",
+        "effect": "line_xxh32",
+        "from": "strings",
+        "header": "miner_line_xxh32.hpp",
+        "id": "line_xxh32",
+        "to": "integers"
+      },
+      "bundle_sha256": "436db92629463daee559de2cbbc1c81519e12306d5bf01cc6d2883f3140e779c",
+      "catalog_sha256": "1822836cbc91f88f4be6f49895747f59e5f65aab900d8fad09689b545b6038ff",
+      "contract_sha256": "7c89d96a45964b8981314238bdd0e8596e49e453db03ea64f597442ff806713f",
+      "decision_sha256": "d0c24034514d622b6002d2605871cf1439611debccbf9968a9d3367b3a95de12",
+      "header": "reviewed/calculate.hpp",
+      "header_sha256": "bfe53a5c41407c918c2403d96c0fd2ad35afa830fc227e76eab4f99d0242c4fd",
+      "packages": [
+        "libxxhash"
+      ],
+      "resolver_sha256": "ec4495b39e4ca7555e58ead1c092963f6c6c4560b2a87d446a5d6c0ef1b7de45",
+      "task_sha256": "7ef639fae2a124709a3c0ccf30db9733117efd7769dfbaf8f6c76fb2ef68a316"
+    },
+    "runtime_model_calls": 0,
+    "source_sha256": "97c92c9e1d81cc699b6721b13725c5835934e2141a6201ce5769e27fd111a64c",
+    "standalone_event_loop": true
+  },
+  "f3_sha256_still_open": true,
+  "input": {
+    "entry": "unllm --engine symbolic --json --code cpp --spec",
+    "oracle_access_observed_during_build": false,
+    "public_fixture_sha256": "571dd1cdfc445ec9e4b13697366f3cb0fb07c6c7814dc11a574649329c894b72",
+    "scope": "two successive ASCII text record lists",
+    "spec_origin": "authored structured goal; expected values applied by the external scorer",
+    "structured_spec_sha256": "65262f25c78f9e917c65faef426ce3a1d8f5ef5c626af682277570d60677d7df"
+  },
+  "matching_rebuilds": true,
+  "miner_evidence": {
+    "covers": "same exact live binding and five ordinary CLI behavioral checks",
+    "path": "experiments/brick-miner/v5-i1-integration-audit-BVyztHJb/first.json",
+    "sha256": "3cdde506253652f1654498550b6b3e3f68732f8efaf2d50d03fafbe5f7bcc0c7"
+  },
+  "production_delivery": false,
+  "schema": "unllm.h4-desktop-catalog-transform-evidence/1",
+  "source": {
+    "base": "db613b2",
+    "patch": "candidate.patch",
+    "patch_sha256": "1384c3f821c4bf1933e2ba674164dec2740b0a39edc527d1f9068456899feaf4",
+    "revision": "2825d7a50db955622c98f33eb5d105f427986c80",
+    "scope": "isolated C++ Qt string-sequence to integer-sequence action"
+  },
+  "targeted_ctests_passed": 4
+}
