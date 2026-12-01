@@ -1,0 +1,162 @@
+{
+  "admission_baseline": "/run/media/whisper/UNLLM_CORPUS/unllm/experiments/v5-h4-integrity-construction-R4XNDAC9",
+  "artifact": {
+    "directory": "/run/media/whisper/UNLLM_CORPUS/unllm/experiments/v5-h4-file-presence-RUuY7zKD",
+    "pins": "SHA256SUMS",
+    "pins_sha256": "1ad11b384bb4deea387021c804cc309b9eabad99d52ccdd451d752eb7b39be9a",
+    "receipt": "first/scorecard.json",
+    "receipt_sha256": "1ccdc9f6e6dc2a876d34208367f7a00d4486600b8a925d9d53b3cdcd93c3d888",
+    "replay": "REPLAY.md"
+  },
+  "authored_spec_sha256": "d898726cea4d3a06404d1a2030b7ca3645e5f595b3eace3de4a0bbedcd6f21ff",
+  "behavior": {
+    "cases": [
+      {
+        "error": "",
+        "manifest_entries": 3,
+        "missing": [
+          "list.txt"
+        ],
+        "name": "original",
+        "passed": true,
+        "root": "/live",
+        "visible": true
+      },
+      {
+        "error": "",
+        "manifest_entries": 3,
+        "missing": [],
+        "name": "restored",
+        "passed": true,
+        "root": "/restored",
+        "visible": true
+      },
+      {
+        "error": "Choose an existing directory to check",
+        "manifest_entries": 3,
+        "missing": [
+          "list.txt"
+        ],
+        "name": "invalid root",
+        "passed": true,
+        "root": "/unavailable",
+        "visible": true
+      },
+      {
+        "error": "Expected a relative file path without dot segments",
+        "manifest_entries": 3,
+        "missing": [
+          "list.txt"
+        ],
+        "name": "invalid path",
+        "passed": true,
+        "root": "/live",
+        "visible": true
+      }
+    ],
+    "passed": true
+  },
+  "budget": {
+    "builder_file_bytes": 16777216,
+    "builder_wall_seconds": 120,
+    "driver_cpu_seconds": 15,
+    "driver_file_bytes": 8388608,
+    "driver_wall_seconds": 35,
+    "network": "isolated",
+    "runtime_models": "off",
+    "schema": "unllm.h4-integrity-presence-budget/1",
+    "smoke_wall_seconds": 2
+  },
+  "construction": {
+    "action_plans": {
+      "check": [
+        "filter_missing_files"
+      ],
+      "open_manifest": [
+        "choose_open",
+        "read_utf8",
+        "commit_state"
+      ]
+    },
+    "application_name_used": false,
+    "binary_sha256": "90a5ecb0b7200ffbb06c24e52dc4534408efea4aa3facd1790ade475caa141ce",
+    "catalog_available_sha256": "1822836cbc91f88f4be6f49895747f59e5f65aab900d8fad09689b545b6038ff",
+    "invocation": [
+      "/run/media/whisper/UNLLM_CORPUS/unllm/experiments/v5-h4-file-presence-RUuY7zKD/first/candidate/artifacts/job-eVzPtI/program"
+    ],
+    "live_bindings": [],
+    "live_catalog_lookups_observed": 0,
+    "native_gui_cases": 14,
+    "native_gui_scenarios": 7,
+    "runtime_model_calls": 0,
+    "selected_builtin_providers": [
+      "action.check.goal",
+      "action.check.reported",
+      "action.check.state",
+      "action.open_manifest.committed",
+      "action.open_manifest.goal",
+      "action.open_manifest.loaded",
+      "action.open_manifest.opened",
+      "action.open_manifest.state",
+      "choose_open",
+      "commit_state",
+      "dispatch",
+      "effect.load_records_member",
+      "effect.missing_files",
+      "filter_missing_files",
+      "primitive.records_count",
+      "read_utf8",
+      "state",
+      "ui.button.cpp",
+      "ui.label.cpp",
+      "ui.line_edit.cpp",
+      "ui.record_list.cpp",
+      "ui.window.cpp"
+    ],
+    "source_sha256": "abe263dd77718592e7d762e2287102cd0c356ddb0e23aa7da760769aa792e43f",
+    "status": "validated"
+  },
+  "driver_sha256": {
+    "regular": "b4e63a7f18b98a2732486c9391b740b2861c0b65ba721cdbdfdf97ecb0146f38",
+    "sanitized": "badcaa9e7cc8fdff61948a6e6e60928020a3529a0d38e06e3d7cdf6e1f4f27ea"
+  },
+  "entrypoint": "unllm --engine symbolic --json --code cpp --spec",
+  "filesystem_trace_confirmed": true,
+  "fixture": {
+    "expected_results_available_to_application": false,
+    "manifest_sha256": "b90379350dbeef475c488a46f74dde278a9efc8f0e7d54578bd67f29991acf9b",
+    "original_inputs": [
+      "manifest.json",
+      "live/"
+    ],
+    "packet_sha256": "47993738c47727bc3627b26ee8e55e4038e08d71e16d43db474126f488094cc2",
+    "restored_copy_addition": "list.txt"
+  },
+  "handoff": {
+    "main": "Keep the original manifest and typed directory probe available for independent replay.",
+    "miner": "Acquisition remains with Miner. The next exact provider question is whole-file SHA-256 on raw bytes."
+  },
+  "inputs_manifest_sha256": "e6f4e122385ec61805bf2d7ff58d0decde6846c931acfedb981f1cfb1fb20cda",
+  "isolated_worker": {
+    "patch": "candidate.patch",
+    "patch_sha256": "97a1f7ca019c2f249c7a35a7af50ea5d2799f1b0334a311625dc1a1f0603b67f",
+    "revision": "113e53a512de3c7d8cc2a099caae9d83e0734532"
+  },
+  "open_requirement": "Compare expected SHA-256 to a digest of the actual bytes of each live file, including a same-length change.",
+  "protected_suites": {
+    "native_behaviour": 4,
+    "receipt": "protected.log"
+  },
+  "public_fixture": "/run/media/whisper/UNLLM_CORPUS/unllm/experiments/v5-file-integrity-public-qhS7TjHi",
+  "regular_and_sanitized_equal": true,
+  "rejected_binding": {
+    "compiled": false,
+    "diagnostic": "Missing files needs a root and separate record collections",
+    "reply_sha256": "26ee61cb86c3d5b01d53e449384cb5c484110d95ec68ea0ffeb069e43fcadf79"
+  },
+  "reply_sha256": "9ca44637d4870a19eb63e3118c9f2daea1a89d47f0d508cdd65122b0acf0843f",
+  "request_sha256": "7e1d7c3ffe0050409616f972325fec3f107364bc3a8cda6d4bb0edbd0d4560dd",
+  "runtime_manifest_sha256": "815bcca8f8eb59ee9bc1055d099c571b70470def0cedde6a172e44c6e944db6c",
+  "schema": "unllm.h4-integrity-file-presence/1",
+  "standalone_launch": "ran until 2s deadline"
+}

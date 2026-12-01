@@ -1427,6 +1427,14 @@
       "sha256": "96d65fd28054a7f77d2ba22290b13db4d0a3aab71e7cd967cd8f11879ff1e615"
     },
     {
+      "id": "h4-integrity-file-presence",
+      "kind": "development",
+      "path": "docs/evidence/v5-h4/integrity-file-presence.json",
+      "store": "repo",
+      "check": "The isolated ordinary builder composes a named record import and a local file presence check. The generated Qt application opens the original manifest, reports list.txt missing in the read-only directory and clears the report on the restored copy.",
+      "sha256": "c6db8e7e7eb38f8b44c47779e8fb9521e849cad604534ce04b2cbbcadec2338c"
+    },
+    {
       "id": "h4-durable-reconciliation-review",
       "kind": "independent",
       "path": "docs/evidence/v5-h4/durable-reconciliation-review.json",
@@ -2101,9 +2109,10 @@
             "h4-device-cancel-construction",
             "h4-device-cancel-review",
             "h4-integrity-construction",
-            "h4-integrity-admission-review"
+            "h4-integrity-admission-review",
+            "h4-integrity-file-presence"
           ],
-          "assessment": "The ordinary structured builder produced a portable diagnostic whose session captures a setting, records readings and restores the captured value on Cancel. The independent regular and sanitized Qt runs matched on both frozen cases. All fourteen checks passed, including duplicate readings. Changing Cancel to restore a constant broke both cases. This establishes transfer of the existing builder to an in-process lifecycle distinct from the dashboard and ledger. The author specified the state transitions. A separate integrity checker trial stopped at structured admission for manifest-driven byte comparison. English intake, external device I/O and native workbook delivery remain open."
+          "assessment": "The ordinary structured builder produced a portable diagnostic whose session captures a setting, records readings and restores the captured value on Cancel. The independent regular and sanitized Qt runs matched on both frozen cases. All fourteen checks passed, including duplicate readings. Changing Cancel to restore a constant broke both cases. This establishes transfer of the existing builder to an in-process lifecycle distinct from the dashboard and ledger. The author specified the state transitions. The integrity slice opens the original manifest and reports an absent file, then clears the report on a restored copy. Raw-byte SHA-256 comparison, English intake, external device I/O and native workbook delivery remain open."
         },
         {
           "id": "H4.maintenance-baseline",
