@@ -1,0 +1,210 @@
+{
+  "approval": {
+    "path": "experiments/v5-h5b-sort-output-lf-rLxiPIVQ/run-a/confirm/approved.json",
+    "sha256": "b78c320708e35179e560d5de2e18508cf3b0bf5e5146daff9457b14f78b7a08c"
+  },
+  "artifact_manifest": {
+    "path": "experiments/v5-h5b-sort-order-resolve-2c5BSiUF/SHA256SUMS",
+    "sha256": "f61503bf1a545856dc1c281a291a7444dc38baaaf07ebc83f9199d9e48d10c23"
+  },
+  "builds": 0,
+  "catalog": {
+    "path": "experiments/brick-miner/v5-input-claim-trial-XX6EazNk/package/manifest.json",
+    "sha256": "0a7449074b90d2ed13c1a85966a636ddfa6be5eec448beaaa033615088c22e1f"
+  },
+  "controls": [
+    {
+      "control": "missing_order_review",
+      "same_as_prior_s5_lookup": true,
+      "status": "missing_evidence"
+    },
+    {
+      "control": "default_trial_gate",
+      "diagnostic": "Disposable input claim package requires resolve-only review",
+      "exit": 1
+    },
+    {
+      "control": "mismatched_order_review",
+      "diagnostic": "Order review does not match the scoped permutation review: binding",
+      "exit": 1
+    },
+    {
+      "control": "missing_direction_citation",
+      "diagnostic": "Order review does not bind the approved source citations: direction",
+      "exit": 1
+    },
+    {
+      "control": "mismatched_historical_law",
+      "diagnostic": "Historical order law does not apply to the exact reviewed successor",
+      "exit": 1
+    }
+  ],
+  "decision": "The opt-in resolver verifies cited S4 ascending byte order and preserves S5 on the same exact sorter. Output framing and both cardinalities remain open.",
+  "isolated_revision": "19920904590756e5042d4423c06455600acacbc0",
+  "lookup": {
+    "considered": 13,
+    "eligible": 0,
+    "first": "experiments/v5-h5b-sort-order-resolve-2c5BSiUF/run-a/lookup.json",
+    "next_diagnostic": "This resolver requires reviewed output framing evidence",
+    "reviewed_candidate": {
+      "binding": "sort_lines",
+      "mismatches": [],
+      "provider": "x09",
+      "record_order_evidence": {
+        "binding": {
+          "binding_sha256": "2a58ba60791bd1c58c44066ec5ac05e1c8ea97075c61e31396dc7fe27f251984",
+          "call": "bricks::sorted",
+          "contract_sha256": "daac60f18d7a3b194390e329ff699a7020cafccbc9f791ce2e3d47e607d512a9",
+          "effect": "sort_lines",
+          "header": "text_ops.hpp",
+          "header_sha256": "aa4f5de8ed2779d6ec3592f3178fe0a6a4926fc0c455f03c32436a547bcc5ccc",
+          "key": {
+            "binding_id": "sort_lines",
+            "component_id": "x09",
+            "from": "strings",
+            "to": "strings"
+          },
+          "logical_id": "d92dfb6f4ac181472f4eadba7b3946937c016bd6100f86e3292ef7047517504d",
+          "qualification": "ordinary-emission-tested"
+        },
+        "bounded_witnesses": 121,
+        "fixed_ascii_witnesses": 6,
+        "fixed_witnesses": 7,
+        "historical_review_sha256": "81694d2d5ca76031715e891b40508aeb58ef21cee6e94bb7dedb9ea628347f37",
+        "input_domain": "ascii_bytes",
+        "law": "sort-ascending-bytewise",
+        "lineage_receipt_sha256": "d0f6732b9bb07d9ac3f8adfd1ba956e04df554292517ea34ec1a2721af3bbc45",
+        "obligations": {
+          "output_comparator_obligations": [
+            "S4",
+            "field.file.output.comparator"
+          ],
+          "output_direction_obligations": [
+            "S4",
+            "field.file.output.direction"
+          ]
+        },
+        "order": {
+          "comparator": "ascii-bytewise",
+          "direction": "ascending"
+        },
+        "review_sha256": "aecdd1f9c9e19d4f6fcb891bb8170a9225a7ac0081f5adf5671267a53bb0e754",
+        "source_obligation": "S4"
+      },
+      "record_permutation_evidence": {
+        "binding": {
+          "binding_sha256": "2a58ba60791bd1c58c44066ec5ac05e1c8ea97075c61e31396dc7fe27f251984",
+          "call": "bricks::sorted",
+          "contract_sha256": "daac60f18d7a3b194390e329ff699a7020cafccbc9f791ce2e3d47e607d512a9",
+          "effect": "sort_lines",
+          "header": "text_ops.hpp",
+          "header_sha256": "aa4f5de8ed2779d6ec3592f3178fe0a6a4926fc0c455f03c32436a547bcc5ccc",
+          "key": {
+            "binding_id": "sort_lines",
+            "component_id": "x09",
+            "from": "strings",
+            "to": "strings"
+          },
+          "logical_id": "d92dfb6f4ac181472f4eadba7b3946937c016bd6100f86e3292ef7047517504d",
+          "qualification": "ordinary-emission-tested"
+        },
+        "bounded_witnesses": 121,
+        "fixed_witnesses": 7,
+        "obligations": [
+          "S5",
+          "field.file.output.record_relation"
+        ],
+        "receipt_sha256": "d0f6732b9bb07d9ac3f8adfd1ba956e04df554292517ea34ec1a2721af3bbc45",
+        "relation": "permutation",
+        "review_sha256": "2f5ef3510ddac9ccbda1d13ca5c3d3dc0c37192d87f5021e959461f4e621c407",
+        "source_obligation": "S5"
+      },
+      "unknown": [
+        "input.cardinality",
+        "output.cardinality"
+      ]
+    },
+    "search_complete": false,
+    "second": "experiments/v5-h5b-sort-order-resolve-2c5BSiUF/run-b/lookup.json",
+    "sha256": "01d1f83fe7ff5bad6fae2783cf1983c6b669aea8d28002dfeef42e98551dd21e",
+    "status": "missing_evidence",
+    "structural_lookup_complete": true
+  },
+  "miner_receipt": {
+    "path": "experiments/brick-miner/v5-sort-permutation-readback-PCSYfpLv/first.json",
+    "sha256": "d0f6732b9bb07d9ac3f8adfd1ba956e04df554292517ea34ec1a2721af3bbc45"
+  },
+  "only_registry_pin_changed": true,
+  "order_control": {
+    "path": "experiments/v5-h5b-sort-order-resolve-2c5BSiUF/run-a/order-control.json",
+    "result": {
+      "diagnostic": "Stored witness violates ascending byte order",
+      "input": [
+        "z",
+        "b",
+        "z",
+        "z",
+        "a",
+        "b"
+      ],
+      "observed_output": [
+        "a",
+        "b",
+        "b",
+        "z",
+        "z",
+        "z"
+      ],
+      "order": "refused",
+      "permutation": "passed",
+      "reordered_output": [
+        "z",
+        "z",
+        "z",
+        "b",
+        "b",
+        "a"
+      ]
+    },
+    "sha256": "c7a3b815c87979c1745f95b2402b2e2493748999090a5f87db672e4db012271e"
+  },
+  "order_control_binary_sha256": "73a917d68000dac69a2266e94807de7dd35951f7a3d29c801e2f8d329e634844",
+  "order_review": {
+    "path": "experiments/v5-h5b-sort-order-review-5vj0njjp/review.json",
+    "sha256": "aecdd1f9c9e19d4f6fcb891bb8170a9225a7ac0081f5adf5671267a53bb0e754"
+  },
+  "patch": {
+    "path": "experiments/v5-h5b-sort-order-resolve-2c5BSiUF/order-resolve.patch",
+    "sha256": "7fd6136565cd2e8822460471fedcf68b490d4fb2ab639ae2b8d956417e9323a3"
+  },
+  "permutation_review": {
+    "path": "experiments/v5-h5b-sort-relation-review-uhjq669u/review.json",
+    "sha256": "2f5ef3510ddac9ccbda1d13ca5c3d3dc0c37192d87f5021e959461f4e621c407"
+  },
+  "prior_checkpoint": "111a002",
+  "protected": {
+    "passed": 6,
+    "path": "experiments/v5-h5b-sort-order-resolve-2c5BSiUF/protected.log",
+    "sha256": "669821153a5a2c2a29bf2558fd931fb445c91a26674c0892a95aaf3c6d935ef9",
+    "total": 6
+  },
+  "prototype_parent": "34d65aab9cedd5a2a30a3ef6f7e2bea959cedc02",
+  "provider_executions": 0,
+  "remaining_requirements": [
+    "input.cardinality",
+    "output.cardinality",
+    "output.record_termination",
+    "writer_and_delivery"
+  ],
+  "repetitions": {
+    "first": "experiments/v5-h5b-sort-order-resolve-2c5BSiUF/run-a/scorecard.json",
+    "match": true,
+    "second": "experiments/v5-h5b-sort-order-resolve-2c5BSiUF/run-b/scorecard.json",
+    "sha256": "65496a976b2d8b5ebbbfcf69a0ba936e94530991ed0c9cf0d36ecccfd8dabcd7"
+  },
+  "replay": "experiments/v5-h5b-sort-order-resolve-2c5BSiUF/REPLAY.md",
+  "resolver_sha256": "55518a6e5166188ea7c05cb901700bc8b199bc5219ac9ba8933dea205fb820af",
+  "review_only": true,
+  "schema": "unllm.h5b-guided-sort-order-resolve-evidence/1",
+  "source_citations_verified": 2
+}

@@ -1011,6 +1011,14 @@
       "sha256": "2f6d14c1b5238529ca819856d51a7d008e64fec71890cec01cf5a53521680911"
     },
     {
+      "id": "h5b-guided-sort-order-resolve",
+      "kind": "development",
+      "path": "docs/evidence/v5-h5b/guided-sort-order-resolve.json",
+      "store": "repo",
+      "check": "Two isolated lookups verify both cited S4 order fields alongside S5 on the exact sorter. Reordering a duplicate-bearing witness passes record counts and fails the order check.",
+      "sha256": "42a101afa332deabfe8ec2b03a223dcd7b7387d46e7ed301f684b815206f293c"
+    },
+    {
       "id": "h5b-expert-clause-approval",
       "kind": "development",
       "path": "docs/evidence/v5-h5b/expert-clause-approval.json",
@@ -2086,6 +2094,7 @@
             "h5b-guided-sort-duplicates",
             "h5b-guided-sort-output-lf",
             "h5b-guided-sort-permutation-resolve",
+            "h5b-guided-sort-order-resolve",
             "h5b-expert-clause-approval",
             "h5b-native-file-clarification",
             "h5b-reviewer-effort",
