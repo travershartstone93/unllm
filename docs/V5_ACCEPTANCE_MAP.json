@@ -1363,6 +1363,14 @@
       "sha256": "8d644f866d6c65624b74a786f8907ba6a9836621bb49e40e1faf27e26cf1abc0"
     },
     {
+      "id": "h4-fleet-ledger-construction",
+      "kind": "development",
+      "path": "docs/evidence/v5-h4/fleet-ledger-construction.json",
+      "store": "repo",
+      "check": "The ordinary structured builder refuses XLSX format admission. An authored fixed-row slice validates 41 defined balance cells across five stages using projected cents, and its native loader refuses all three original workbooks.",
+      "sha256": "e29d8a7c79dc71284196366423a151d49c0f0e78fa85fc7212d881fe1ccc6dc0"
+    },
+    {
       "id": "reuse",
       "kind": "development",
       "path": "docs/evidence/v5-h2a/behavior-reuse.json",
@@ -2020,9 +2028,10 @@
             "tree",
             "controller",
             "stateful-held",
-            "h4-log-triage-construction"
+            "h4-log-triage-construction",
+            "h4-fleet-ledger-construction"
           ],
-          "assessment": "The typed portable tree, mock controller and separately scored queue cover distinct state and lifecycle behavior. The full desktop log viewer stops at TSV format admission. The ordinary builder validates a supplied JSON record slice with ordered display, selected-row acknowledgement and explicit snapshot save and reopen. Event-ID deduplication, filtering, state-preserving reload and same-TSV restoration remain open.",
+          "assessment": "The typed portable tree, mock controller and scored queue cover distinct state and lifecycle behavior. The full log viewer stops at TSV format admission. Its JSON slice validates ordered display, selected-row acknowledgement and explicit snapshot save and reopen. The full fleet ledger stops at XLSX format admission. Its fixed-row slice passes all 41 defined public balance checks from externally projected cents and preserves the separate manual delta on replacement. The native loader refuses the three actual XLSX files. Native import, dynamic keyed reconciliation and durable adjustment records remain open.",
           "next": "Score a fresh complementary subsystem through the ordinary construction path with sealed obligations."
         },
         {
@@ -2421,9 +2430,10 @@
             "dashboard-revision",
             "controller",
             "publish",
-            "h4-log-triage-construction"
+            "h4-log-triage-construction",
+            "h4-fleet-ledger-construction"
           ],
-          "assessment": "Dashboard and recovery evidence coexist with bounded portable controls. The structured log viewer experiment adds an ordinary native desktop JSON acknowledgement slice. The full TSV application remains blocked at schema-2 admission.",
+          "assessment": "Dashboard and recovery evidence coexist with bounded portable controls. The structured desktop experiments validate an ordered JSON acknowledgement slice and a fixed-row fleet balance slice. The full TSV and XLSX applications remain blocked at schema-2 admission.",
           "next": "Obtain independent fresh complementary application acceptance and join the scoped integration evidence."
         }
       ]

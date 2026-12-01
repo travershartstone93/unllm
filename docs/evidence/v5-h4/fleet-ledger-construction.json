@@ -1,0 +1,284 @@
+{
+  "artifact_manifest": {
+    "path": "experiments/v5-h4-fleet-ledger-construction-Dx5qYlk4/SHA256SUMS",
+    "sha256": "c1f316c4346f8606d557b88884e007f35a41dc44899afc18b31b9876835ddd02"
+  },
+  "attribution": "Groundwork supplied the public workbooks, adjustments, independent Calc projections and balance oracle. The trial author supplied the structured inputs and scoped fixed-slot design. The existing native builder emitted all application code.",
+  "decision": "Full XLSX ledger construction stops at native schema admission. The standard desktop builder verifies the authored fixed-row numeric slice on externally projected cents.",
+  "executable": {
+    "path": "experiments/v5-h4-fleet-ledger-construction-Dx5qYlk4/retry/slice/artifacts/job-EG60To/program",
+    "sha256": "6a3215c972979daa97d9e201ebda4b3803bc7fc6ae60cb5484bc9e901d4d4f4e"
+  },
+  "frozen_request": {
+    "english_result": "experiments/v5-application-breadth-elAmUhTO/result.json",
+    "english_result_sha256": "8a0c620b9c607cdb1553954f42a6616fb95d1e4c7e617ded994550f4775ca3b0",
+    "path": "experiments/v5-application-breadth-elAmUhTO/requests/ledger.txt",
+    "sha256": "0f30c9ace532c6e20e5e9deb8b7e51fffc1b38403a8b9bbd0d6ddc5a71da5196"
+  },
+  "groundwork_fixture": {
+    "manifest": "experiments/v5-fleet-ledger-public-sF6vURzY/SHA256SUMS",
+    "manifest_sha256": "bf7371c1b4fb44e1d0f60e8405e3c0482ae7a89370c164cc006de2f7becce83b",
+    "packet": "experiments/v5-fleet-ledger-public-sF6vURzY/packet.json",
+    "packet_sha256": "b1dde67bd2a3bc36b735ac54d49761ea077adba35b0b337811f61d04bf447589"
+  },
+  "inputs_and_replies": {
+    "full": {
+      "input": "experiments/v5-h4-fleet-ledger-construction-Dx5qYlk4/inputs/full.json",
+      "reply": "experiments/v5-h4-fleet-ledger-construction-Dx5qYlk4/retry/full/reply.json"
+    },
+    "slice": {
+      "input": "experiments/v5-h4-fleet-ledger-construction-Dx5qYlk4/inputs/slice.json",
+      "reply": "experiments/v5-h4-fleet-ledger-construction-Dx5qYlk4/retry/slice/reply.json"
+    }
+  },
+  "replay": "experiments/v5-h4-fleet-ledger-construction-Dx5qYlk4/REPLAY.md",
+  "requirements": {
+    "path": "experiments/v5-h4-fleet-ledger-construction-Dx5qYlk4/inputs/requirements.json",
+    "sha256": "2d8f072a1bf455ad282f8e7786b786525e7f58142ad0028f7ed6d44a04ff3b95"
+  },
+  "results": {
+    "catalog_available_sha256": "1822836cbc91f88f4be6f49895747f59e5f65aab900d8fad09689b545b6038ff",
+    "entrypoint": "unllm --engine symbolic --json --code cpp --spec",
+    "fixture_manifest_sha256": "bf7371c1b4fb44e1d0f60e8405e3c0482ae7a89370c164cc006de2f7becce83b",
+    "full": {
+      "behavior_cases": 0,
+      "builds": 0,
+      "diagnostic": "Unknown field: format",
+      "first_stage": "behaviour_schema2_admission",
+      "input_sha256": "e70a2d8d71cdfc5ac2f7d1553c0b5e6946d06c41284c5e77c8fcb5522696c4f7",
+      "reply_sha256": "b00453c8809fc09ce2e7cbfdc5f0632550e5dd0d48032ed05c89dac710cd510f",
+      "selected_bindings": [],
+      "status": "unsupported"
+    },
+    "request_sha256": "0f30c9ace532c6e20e5e9deb8b7e51fffc1b38403a8b9bbd0d6ddc5a71da5196",
+    "runtime_model_calls": 0,
+    "schema": "unllm.h4-fleet-ledger-construction/1",
+    "slice": {
+      "action_steps": {
+        "workbook_probe": [
+          "confirm_discard",
+          "choose_open",
+          "read_utf8",
+          "commit_state",
+          "remember_path",
+          "mark_saved"
+        ]
+      },
+      "brick_bindings_selected": 0,
+      "brick_catalog_lookups": 0,
+      "code_sha256": "934ea9376ff3f0533bb02c253a97abbe7ee0db8ab10019f2b3803269355e3ff7",
+      "equal_regular_and_sanitized": true,
+      "external_checks": {
+        "raw_xlsx_refusals": 3,
+        "score": {
+          "defined_balance_cells": 41,
+          "stages": 5
+        },
+        "stages": [
+          {
+            "adjustment_cents": 0,
+            "error": "",
+            "expected": {
+              "alder_total": 101675,
+              "fleet_total": 179225,
+              "may_alder": 101675,
+              "may_mica": 77550,
+              "mica_total": 77550
+            },
+            "input_stage": "01_import_may",
+            "label_values": {
+              "adjusted_row_effective_cents": 0,
+              "adjusted_row_imported_cents": 0,
+              "alder_total": 101675,
+              "fleet_total": 179225,
+              "june_alder": 0,
+              "june_mica": 0,
+              "may_alder": 101675,
+              "may_mica": 77550,
+              "mica_total": 77550
+            },
+            "stage": "01_import_may",
+            "workbooks_imported": 0
+          },
+          {
+            "adjustment_cents": 0,
+            "error": "",
+            "expected": {
+              "adjusted_row_effective_cents": -21640,
+              "adjusted_row_imported_cents": -21640,
+              "alder_total": 195035,
+              "fleet_total": 351710,
+              "june_alder": 93360,
+              "june_mica": 79125,
+              "may_alder": 101675,
+              "may_mica": 77550,
+              "mica_total": 156675
+            },
+            "input_stage": "02_import_june",
+            "label_values": {
+              "adjusted_row_effective_cents": -21640,
+              "adjusted_row_imported_cents": -21640,
+              "alder_total": 195035,
+              "fleet_total": 351710,
+              "june_alder": 93360,
+              "june_mica": 79125,
+              "may_alder": 101675,
+              "may_mica": 77550,
+              "mica_total": 156675
+            },
+            "stage": "02_import_june",
+            "workbooks_imported": 0
+          },
+          {
+            "adjustment_cents": 525,
+            "error": "",
+            "expected": {
+              "adjusted_row_effective_cents": -21115,
+              "adjusted_row_imported_cents": -21640,
+              "alder_total": 195560,
+              "fleet_total": 352235,
+              "june_alder": 93885,
+              "june_mica": 79125,
+              "may_alder": 101675,
+              "may_mica": 77550,
+              "mica_total": 156675
+            },
+            "input_stage": "03_adjust",
+            "label_values": {
+              "adjusted_row_effective_cents": -21115,
+              "adjusted_row_imported_cents": -21640,
+              "alder_total": 195560,
+              "fleet_total": 352235,
+              "june_alder": 93885,
+              "june_mica": 79125,
+              "may_alder": 101675,
+              "may_mica": 77550,
+              "mica_total": 156675
+            },
+            "stage": "03_adjust",
+            "workbooks_imported": 0
+          },
+          {
+            "adjustment_cents": 525,
+            "error": "",
+            "expected": {
+              "adjusted_row_effective_cents": -21115,
+              "adjusted_row_imported_cents": -21640,
+              "alder_total": 195560,
+              "fleet_total": 352235,
+              "june_alder": 93885,
+              "june_mica": 79125,
+              "may_alder": 101675,
+              "may_mica": 77550,
+              "mica_total": 156675
+            },
+            "input_stage": "04_reimport_same",
+            "label_values": {
+              "adjusted_row_effective_cents": -21115,
+              "adjusted_row_imported_cents": -21640,
+              "alder_total": 195560,
+              "fleet_total": 352235,
+              "june_alder": 93885,
+              "june_mica": 79125,
+              "may_alder": 101675,
+              "may_mica": 77550,
+              "mica_total": 156675
+            },
+            "stage": "04_reimport_same",
+            "workbooks_imported": 0
+          },
+          {
+            "adjustment_cents": 525,
+            "error": "",
+            "expected": {
+              "adjusted_row_effective_cents": -23415,
+              "adjusted_row_imported_cents": -23940,
+              "alder_total": 193260,
+              "fleet_total": 349935,
+              "june_alder": 91585,
+              "june_mica": 79125,
+              "may_alder": 101675,
+              "may_mica": 77550,
+              "mica_total": 156675
+            },
+            "input_stage": "05_reimport_corrected",
+            "label_values": {
+              "adjusted_row_effective_cents": -23415,
+              "adjusted_row_imported_cents": -23940,
+              "alder_total": 193260,
+              "fleet_total": 349935,
+              "june_alder": 91585,
+              "june_mica": 79125,
+              "may_alder": 101675,
+              "may_mica": 77550,
+              "mica_total": 156675
+            },
+            "stage": "05_reimport_corrected",
+            "workbooks_imported": 0
+          }
+        ]
+      },
+      "input_scope": "Fixed May and June slots for the two public boat IDs. Inputs are cents projected externally from the frozen workbooks plus one manual adjustment.",
+      "input_sha256": "57c4e0fc6c5d35a56d081f2eb94c626f49c7f3e7c14453133945df6e0ed4971c",
+      "invocation": [
+        "/run/media/whisper/UNLLM_CORPUS/unllm/experiments/v5-h4-fleet-ledger-construction-Dx5qYlk4/retry/slice/artifacts/job-EG60To/program"
+      ],
+      "native_validation": {
+        "cases": 58,
+        "sanitizers": true,
+        "scenarios": 29
+      },
+      "open_requirements": [
+        "XLSX parsing and validation",
+        "dynamic stable-key reconciliation and row counts",
+        "adjustment identity and durable storage",
+        "ledger behavior beyond fixed public keys"
+      ],
+      "program_sha256": "6a3215c972979daa97d9e201ebda4b3803bc7fc6ae60cb5484bc9e901d4d4f4e",
+      "reply_sha256": "b1f6c0d9fa194866f3424e33de653eff93c2c9019c106a7c0f729bda0e101a27",
+      "selected_bindings": [
+        "action.workbook_probe.committed",
+        "action.workbook_probe.discarded",
+        "action.workbook_probe.goal",
+        "action.workbook_probe.load_path",
+        "action.workbook_probe.loaded",
+        "action.workbook_probe.loaded_clean",
+        "action.workbook_probe.opened",
+        "action.workbook_probe.state",
+        "assign",
+        "choose_existing_or_save",
+        "choose_open",
+        "choose_save",
+        "commit_state",
+        "confirm_discard",
+        "dispatch",
+        "effect.load",
+        "mark_saved",
+        "read_utf8",
+        "remember_path",
+        "state",
+        "ui.button.cpp",
+        "ui.label.cpp",
+        "ui.number_input.cpp",
+        "ui.window.cpp",
+        "write_atomic_utf8"
+      ],
+      "standalone_launch_smoke": "ran_until_2s_timeout",
+      "status": "validated"
+    }
+  },
+  "schema": "unllm.h4-fleet-ledger-construction-evidence/1",
+  "scope": "Structured public development. The scalar slice does not establish native XLSX imports, key reconciliation, adjustment persistence or autonomous English delivery.",
+  "scorecard": {
+    "path": "experiments/v5-h4-fleet-ledger-construction-Dx5qYlk4/retry/scorecard.json",
+    "sha256": "c38106a22ed8a0e022f061b6abf60e2d51bd407a36bb1cc9a4fd9a1c2ea1c45b"
+  },
+  "wrapper_retry": {
+    "first_exit": 124,
+    "first_limit_seconds": 60,
+    "first_trace": "experiments/v5-h4-fleet-ledger-construction-Dx5qYlk4/first/slice/process.log",
+    "outer_file_cap_bytes": 16777216,
+    "retry_limit_seconds": 120,
+    "source_and_executable_match": true
+  }
+}

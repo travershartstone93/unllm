@@ -1140,6 +1140,12 @@ The complete public log viewer requirements were supplied as a schema-2 desktop 
 
 The built-in behavior planner chooses the record list, load, selected-record update and atomic save operators. Direct driver checks preserve supplied order, acknowledge the selected record, verify the saved snapshot and restore that snapshot in a fresh process. Raw TSV is refused, duplicate JSON IDs remain and replacement can discard an unsaved acknowledgement. Groundwork independently found zero exact reviewed live hits for the detached TSV, grouping, row selector and severity-filter bindings. The scoped JSON executable and launch instructions are retained. [Construction boundary, capability inventory and replay](evidence/v5-h4/log-triage-construction.json)
 
+### H4 structured fleet ledger
+
+The full schema-2 ledger stops at `Unknown field: format` on the XLSX Load action before any planning. An authored fixed-row slice gives the ordinary builder numeric inputs, month-specific replace actions and a separate manual adjustment slot. The first 60-second wrapper expires during sanitized GUI validation. The same inputs and binary pass 58 native checks on a 120-second wrapper retry. Regular and sanitized driver runs compare all 41 defined public balance cells over five stages. The +525 cent delta survives unchanged and corrected-value replacement.
+
+The slice receives cents externally projected from Groundwork's sealed workbook fixtures. A separate load probe refuses all three original workbooks with `File is not valid UTF-8`. The native planner uses built-in UI, assignment and load operators. XLSX parsing, dynamic row reconciliation and durable adjustment identity remain open. [Fixture pins, exact outputs and replay](evidence/v5-h4/fleet-ledger-construction.json)
+
 ### H5a inline sentence routing trial
 
 An isolated worker uses the existing ICU boundaries to route single-line requests with multiple sentences through paragraph intake. It passes the original request bytes to the handler. The unchanged ballast request and a control with five spaces replaced by line breaks each accounted for all six sentence spans and 422 visible bytes. Their per-sentence results matched exactly. Five sentences reached the 128-reading limit and the remaining sentence had eight readings with no supported interpretation. Grounding sentence one stopped on the unsupported `_build_v_1` concept. The worker returned a diagnostic without a complete goal or a ballast program.
