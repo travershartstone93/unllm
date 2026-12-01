@@ -1,0 +1,118 @@
+{
+  "admissions": 0,
+  "artifact_manifest": {
+    "path": "experiments/v5-h5b-sort-writer-diagnostic-HPVyBTJ5/SHA256SUMS",
+    "sha256": "d05f8108115a50f829a0386ebaa0c6ad36450879f2248b6d4171b4171f7164a3"
+  },
+  "build_attempts": 0,
+  "controls": {
+    "crossed_catalog": {
+      "build_visible": false,
+      "diagnostic": "Could not review saved failure.\nThe saved failure review belongs to a different catalog",
+      "final_status": "Ready for approval",
+      "initial_status": "Ready for approval"
+    },
+    "crossed_job": {
+      "build_visible": false,
+      "diagnostic": "Could not review saved failure.\nDigest mismatch for approved.json",
+      "final_status": "Ready for approval",
+      "initial_status": "Ready for approval"
+    },
+    "crossed_lookup": {
+      "build_visible": false,
+      "diagnostic": "Could not review saved failure.\nThe reviewed lookup does not match the exact saved draft, goal and catalog",
+      "final_status": "Ready for approval",
+      "initial_status": "Ready for approval"
+    },
+    "default": {
+      "build_visible": false,
+      "final_status": "Ready for approval",
+      "initial_status": "Ready for approval",
+      "review_visible": false
+    },
+    "stale_draft": {
+      "build_visible": false,
+      "diagnostic": "Could not review saved failure.\nThe saved failure review belongs to a different draft or approved goal",
+      "final_status": "Approval blocked",
+      "initial_status": "Approval blocked"
+    },
+    "stale_lookup": {
+      "build_visible": false,
+      "diagnostic": "Could not review saved failure.\nDigest mismatch for stale-lookup.json",
+      "final_status": "Ready for approval",
+      "initial_status": "Ready for approval"
+    }
+  },
+  "decision": "The saved Guided failure view identifies the original permutation-evidence stop and the current unqualified LF writer. The two are separately checked and shown together.",
+  "exact_draft_resave": true,
+  "exact_goal_reexport": true,
+  "inputs": {
+    "approved_goal": {
+      "path": "/run/media/whisper/UNLLM_CORPUS/unllm/experiments/v5-h5b-sort-output-lf-rLxiPIVQ/run-a/confirm/approved.json",
+      "sha256": "b78c320708e35179e560d5de2e18508cf3b0bf5e5146daff9457b14f78b7a08c"
+    },
+    "catalog_sha256": "0a7449074b90d2ed13c1a85966a636ddfa6be5eec448beaaa033615088c22e1f",
+    "lookup": {
+      "path": "/run/media/whisper/UNLLM_CORPUS/unllm/experiments/v5-h5b-sort-writer-resolve-JUHwzY4K/run-a/lookup.json",
+      "sha256": "74a4a1a34e68f3c7e010a7a652e7cb5c8fa2ff249fb359c7809a3e26bcf063be"
+    },
+    "original_job": {
+      "path": "/run/media/whisper/UNLLM_CORPUS/unllm/experiments/v5-h5b-sort-output-lf-rLxiPIVQ/run-a/confirm/jobs/file-build-OaXvHv",
+      "reply_sha256": "bb934eca7697578f4c47b40c40236dd4edb234a608c7030cb2bf0fce7aaf546f"
+    },
+    "schema": "unllm.guided-writer-refusal-review/1",
+    "scorecard": {
+      "path": "/run/media/whisper/UNLLM_CORPUS/unllm/experiments/v5-h5b-sort-writer-resolve-JUHwzY4K/run-a/scorecard.json",
+      "sha256": "c0cfe78f9a1c95127d25343c307003831f3540ffc15bb6099829b52ae9b83d02"
+    }
+  },
+  "isolated_revision": "07f0083d7efe6ecfe97c2368a8bfd302dd27340b",
+  "launch_smoke": {
+    "path": "experiments/v5-h5b-sort-writer-diagnostic-HPVyBTJ5/launch-verified/result",
+    "sha256": "9cb2734e20a44a061764e86cb847f928606a098548432aaf8901cc1960e27295"
+  },
+  "launcher": "experiments/v5-h5b-sort-writer-diagnostic-HPVyBTJ5/open-review.sh",
+  "miner_admission": {
+    "path": "experiments/brick-miner/v5-h5b-writer-admission-PatpVNcw/first.json",
+    "sha256": "630b6f901362ffc2b78bfc5e86c57a79e08b9b34bca23422e0fc9c88958a4026"
+  },
+  "mining_authorized": false,
+  "observer_sha256": "9435d7d1449d38ce731dcce5ca1871131470a6b1030fafaecd0f12b7fad8d4d3",
+  "original_job_and_saved_approval_unchanged": true,
+  "patch": {
+    "path": "experiments/v5-h5b-sort-writer-diagnostic-HPVyBTJ5/writer-diagnostic.patch",
+    "sha256": "d050bcf25a17733ff74c0ec30bb34c3cce91f4084222611cc073a1bf787efff4"
+  },
+  "prior_checkpoint": "164025a",
+  "product_sha256": "e0187498fd09ca6dca3fc6d035651c45a0784bed4c60220b650a4965f5816eb4",
+  "profile": {
+    "path": "experiments/v5-h5b-sort-writer-diagnostic-HPVyBTJ5/profile.json",
+    "sha256": "3387b77fb74e6a5a54424a6b653490cc92819e14d2fccc74a411332576bd102a"
+  },
+  "protected": {
+    "passed": 6,
+    "path": "experiments/v5-h5b-sort-writer-diagnostic-HPVyBTJ5/protected.log",
+    "sha256": "be499e03a6c26b7310540938785d480fb6d732704531589bf3646b3a4af0852a",
+    "total": 6
+  },
+  "prototype_parent": "7c6b0efe39942bc11ad935ebf417163204cfa6b2",
+  "provider_executions": 0,
+  "qualification_executions": 0,
+  "remaining_requirement": "current_writer_admission",
+  "repetitions": {
+    "first": "experiments/v5-h5b-sort-writer-diagnostic-HPVyBTJ5/run-a/scorecard.json",
+    "match": true,
+    "second": "experiments/v5-h5b-sort-writer-diagnostic-HPVyBTJ5/run-b/scorecard.json",
+    "sha256": "209b4e8027872e33fbac6080f5659b83d0d0eeeb16939fd895ce54eedab34111"
+  },
+  "replay": "experiments/v5-h5b-sort-writer-diagnostic-HPVyBTJ5/REPLAY.md",
+  "resolver_launches": 0,
+  "schema": "unllm.h5b-guided-sort-writer-diagnostic-evidence/1",
+  "widget": {
+    "build_visible": false,
+    "details": "Delivery did not complete.\nOriginal build · missing_evidence\nThis resolver requires reviewed record permutation evidence\nReviewed lookup · missing qualified writer x09/write_lines for strings → out:text/plain.\nThe raw writer is present. Construction requires its qualified catalog entry.\nCatalog · 0a7449074b90d2ed13c1a85966a636ddfa6be5eec448beaaa033615088c22e1f\nOutput records · exactly one LF after each record\nS7 · Write one LF after each output record.\nReviewed resolve-only lookup · /run/media/whisper/UNLLM_CORPUS/unllm/experiments/v5-h5b-sort-writer-resolve-JUHwzY4K/run-a/lookup.json\nOriginal saved job · /run/media/whisper/UNLLM_CORPUS/unllm/experiments/v5-h5b-sort-output-lf-rLxiPIVQ/run-a/confirm/jobs/file-build-OaXvHv",
+    "final_status": "Approved",
+    "initial_status": "Ready for approval",
+    "scripted_approval_control": true
+  }
+}

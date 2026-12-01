@@ -1035,6 +1035,14 @@
       "sha256": "1143f18b6e1de41f582e599c862a970b049de11805f6e0efbc1afc1a16ad3c5f"
     },
     {
+      "id": "h5b-guided-sort-writer-diagnostic",
+      "kind": "development",
+      "path": "docs/evidence/v5-h5b/guided-sort-writer-diagnostic.json",
+      "store": "repo",
+      "check": "Two saved Guided widget reviews show the original sort failure and the current S7 writer admission gap while preserving the original job and approved goal",
+      "sha256": "46a11e3de1aa7cd421558d61c3952c0a300501c496fd2e937413d6c3342d1c80"
+    },
+    {
       "id": "h5b-expert-clause-approval",
       "kind": "development",
       "path": "docs/evidence/v5-h5b/expert-clause-approval.json",
@@ -2113,6 +2121,7 @@
             "h5b-guided-sort-order-resolve",
             "h5b-guided-sort-cardinality-resolve",
             "h5b-guided-sort-writer-resolve",
+            "h5b-guided-sort-writer-diagnostic",
             "h5b-expert-clause-approval",
             "h5b-native-file-clarification",
             "h5b-reviewer-effort",
