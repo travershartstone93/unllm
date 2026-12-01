@@ -1,0 +1,39 @@
+{
+  "schema": "unllm.h4-guided-quantity-evidence/1",
+  "baseline_guided_revision": "4614625867da82eeb887f5013b1cca2e5ee0ad95",
+  "isolated_repair_revision": "105d8cab5c93719280ce7caa8e25b7a2a62b65fb",
+  "entry_point": "Ordinary Qt Guided review and Build through the pinned PNG and ZIP profiles",
+  "evidence": {
+    "directory": "/run/media/whisper/UNLLM_CORPUS/unllm/experiments/v5-h4-guided-quantities-BZmSsAZT",
+    "replay": "REPLAY.md",
+    "matrix": "matrix.json",
+    "matrix_sha256": "ea53ead4a33bd63e1669d21d49032397005cd21de7e4f24cc2f7ab3d92eeee2f",
+    "summary_sha256": "5fd8215a94dd365bc57d4fb927b01be94126e5a9380f7bedaf040729becf7427",
+    "checksums_sha256": "19d46ada96f0d84740f1e107dfee00ccaadfa9677425793d281e5543e2b5597a",
+    "checked_files": 347
+  },
+  "results": {
+    "baseline_mismatches_executed": 2,
+    "blocked_conflicting_source_clauses": 3,
+    "crossed_build_jobs": 0,
+    "partially_amended_zip_jobs": 0,
+    "unspecified_build_jobs": 0,
+    "matching_builds": 2,
+    "amended_builds": 2,
+    "numeric_amendments_visible_after_reopen": 3,
+    "png_pixel_assertions": 8,
+    "zip_public_archives_per_build": 2,
+    "regression_suites_passed": 6
+  },
+  "scope": {
+    "source_rule": "Unambiguous integer quantities in affirmative rotation and byte-limit phrasing",
+    "reviewer_actions": "Scripted",
+    "zip_reviewed_bindings": [
+      "x42/archive_files_zip",
+      "x19/byte_lengths"
+    ],
+    "png_reviewed_bindings": [],
+    "catalogue_capabilities_added": 0,
+    "production_changed": false
+  }
+}

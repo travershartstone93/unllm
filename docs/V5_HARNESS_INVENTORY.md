@@ -1174,6 +1174,8 @@ The frozen English PNG request also delivers through Guided review and ordinary 
 
 The independent PNG fidelity control showed that both crossed directions previously built. Guided now blocks both conflicts and preserves a separately recorded amendment, with the original quote and replacement visible after reopen. Matching, answered unspecified, and explicitly amended directions each passed their relevant first-turn and Save As checks. The skipped direction started zero jobs. [Direction amendment evidence and replay](evidence/v5-h4/guided-png-amendment.json)
 
+Guided now blocks a 180-degree answer to the stated 90-degree turn and an 8-byte answer to the stated 12-byte ZIP limit. The first ZIP amendment leaves the second cited occurrence blocked. All three explicit amendments retain their quotes, values and units after reopen. The matching and amended builds pass the public pixel and ZIP flag checks, and neither unanswered quantity starts a build. [Quantity amendment evidence and replay](evidence/v5-h4/guided-quantity-amendment.json)
+
 ### H4 structured fleet ledger
 
 The full schema-2 ledger stops at `Unknown field: format` on the XLSX Load action before any planning. An authored fixed-row slice gives the ordinary builder numeric inputs, month-specific replace actions and a separate manual adjustment slot. The first 60-second wrapper expires during sanitized GUI validation. The same inputs and binary pass 58 native checks on a 120-second wrapper retry. Regular and sanitized driver runs compare all 41 defined public balance cells over five stages. The +525 cent delta survives unchanged and corrected-value replacement.
