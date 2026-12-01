@@ -547,6 +547,14 @@
       "sha256": "4e5ff867053bdd3c92bdf87ac432ac6c4bf38bd4060bb563a87bc0e37e49f710"
     },
     {
+      "id": "i1-source-execution-audit",
+      "kind": "development",
+      "path": "unllm/experiments/brick-miner/v5-i1-integration-audit-BVyztHJb/first.json",
+      "store": "corpus",
+      "check": "Signed line_xxh32 source through the active catalog and archived execution, with legacy binding counts and pilot yield",
+      "sha256": "3cdde506253652f1654498550b6b3e3f68732f8efaf2d50d03fafbe5f7bcc0c7"
+    },
+    {
       "id": "h6-integer-array-demand",
       "kind": "development",
       "path": "docs/evidence/v5-h6/integer-array-demand.json",
@@ -2352,10 +2360,13 @@
             "t8-source",
             "t8-recovery",
             "t8-projection",
-            "t8-batch"
+            "t8-batch",
+            "t8-h1b-live-activation",
+            "t8-h1b-two-api-exit-review",
+            "i1-source-execution-audit"
           ],
-          "assessment": "T8 connects signed source evidence to an ordinary build and checks a recovered stage and two projection paths. The active inventory is accounted for.",
-          "next": "Finish remaining binding qualifications, complete source-yield comparisons and demonstrate reviewed activation with protected delivery."
+          "assessment": "Independent replay traced line_xxh32 from its signed source through qualification, reviewed activation on 1822836c, retrieval and ordinary binding selection. All five archived execution results matched their expected outputs. The ledger accounts for 105 legacy bindings, with 28 admitted, 49 carrying detached evidence and 28 pending. The audited local pilot ran 18 jobs across 14 subjects and added zero distinct capabilities.",
+          "next": "Complete the matched source-yield pilot in section 4.13.5. Freeze comparable tasks and eligible candidates per source, measure cost and distinct qualified capabilities, and score composition transfer separately."
         }
       ]
     },
