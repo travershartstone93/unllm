@@ -5,6 +5,13 @@ using namespace unllm::native;
 namespace fs = std::filesystem;
 using Args = std::vector<std::string>;
 inline const Args transfer_packages{"Qt6Core", "json-c", "pugixml"};
+inline constexpr char default_file_driver[] =
+    "#include \"component.hpp\"\nint main(int n,char**v){if(n!=3)return "
+    "2;try{component_0(v[1],v[2]);}catch(...){return 1;}}\n";
+struct BuildPackageExclusion {
+  std::string name;
+  Json obligations;
+};
 void check(bool ok, const std::string &why);
 void save(const fs::path &, const std::string &);
 std::string run(const Args &, const fs::path &dir = {});
@@ -24,11 +31,10 @@ Json emit_requirements(const fs::path &bundle, const fs::path &bin,
                        bool integration_ir = false);
 void compile(
     const fs::path &bundle, const fs::path &dir, const Json &plan,
-    const std::string &driver =
-        "#include \"component.hpp\"\nint main(int n,char**v){if(n!=3)return "
-        "2;try{component_0(v[1],v[2]);}catch(...){return 1;}}\n",
+    const std::string &driver = default_file_driver,
     const Args &project_packages = transfer_packages,
-    const Args &compile_options = {}, Deadline deadline = Deadline::max());
+    const Args &compile_options = {}, Deadline deadline = Deadline::max(),
+    const BuildPackageExclusion &exclusion = {});
 std::string execute(const fs::path &program, const fs::path &case_dir,
                     const std::string &data);
 std::string execute(const fs::path &program, const fs::path &case_dir,

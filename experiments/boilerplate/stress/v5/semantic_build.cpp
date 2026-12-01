@@ -340,10 +340,11 @@ int main(int argc, char **argv) try {
     throw;
   }
   try {
-    if (answer[output_write_failure.key].text() == preserve_on_write_failure)
-      compile(pkg / "bundle", dir, plan, transactional_file_driver);
-    else
-      compile(pkg / "bundle", dir, plan);
+    const auto driver = answer[output_write_failure.key].text() == preserve_on_write_failure
+                            ? transactional_file_driver : default_file_driver;
+    const BuildPackageExclusion exclusion{task[excluded_build_package.key].text(),
+        task["admission"][excluded_build_package.obligations]};
+    compile(pkg / "bundle", dir, plan, driver, transfer_packages, {}, Deadline::max(), exclusion);
   } catch (const std::exception &) {
     write_gap(dir, identity, answer, "build_failed");
     throw;

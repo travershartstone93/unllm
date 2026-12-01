@@ -62,7 +62,8 @@ bool file_descriptor(const Json &descriptor) {
 
 bool file_field(const Json &path) {
   const auto first = path.at(0).text(), last = path.at(path.size() - 1).text();
-  if (path.size() == 1) return first == "input_type" || first == "output_type";
+  if (path.size() == 1)
+    return first == "input_type" || first == "output_type" || first == v5::excluded_build_package.key;
   if (path.size() == 2 && first == "input" &&
       std::ranges::any_of(v5::confirmed_input_fields, [&](const auto &field) {
         return last == field.key;
@@ -102,8 +103,11 @@ std::map<std::string, Json> descriptors(const Json &registry) {
     const auto widget = required_text(entry, "widget");
     const auto answer = entry["answer"];
     auto type = required_text(answer, "type");
-    require(!file_descriptor(entry) || type == "enum",
-            "A semantic file field needs selectable text values");
+    if (file_descriptor(entry)) {
+      const bool package = canonical(entry["path"]) == v5::excluded_build_package.path;
+      require(package ? type == "text" : type == "enum",
+              "Unexpected answer type for the semantic file field");
+    }
     if (type == "integer") {
       fields_only(answer, {"type", "unit", "minimum"});
       required_text(answer, "unit");
@@ -650,6 +654,8 @@ void record_file_admission(Json draft, const Json &decisions, const std::string 
   }
   const auto write_ids = v5::confirmed_field_obligations(decisions, v5::output_write_failure);
   if (write_ids.size()) admission.set(v5::output_write_failure.obligations, write_ids);
+  const auto package_ids = v5::confirmed_field_obligations(decisions, v5::excluded_build_package);
+  if (package_ids.size()) admission.set(v5::excluded_build_package.obligations, package_ids);
   draft["native_goal"].set("admission", admission);
   for (const auto &[key, value] : admission.members()) {
     auto path = Json::parse(R"(["admission"])");
@@ -938,6 +944,9 @@ Json guide_draft(const Json &registry, const Json &draft, const ReadSubmission &
     require(action == "answer", "Unsupported question action");
     fields_only(answer, {"question_sha256", "action", "value", "unit"});
     const auto value = answer_value(answer, descriptor["answer"]);
+    if (file_descriptor(descriptor) && canonical(descriptor["path"]) == v5::excluded_build_package.path)
+      require(value.text().size() <= 128 && v5::valid_pkg_config_module(value.text()),
+              "Choose one valid pkg-config build package name");
     const auto revised = review_draft(with_answer(draft, selected, descriptor, value));
     out.set("previous_review_sha256", out["review_sha256"]);
     out.set("answer_sha256", Json::string(digest(answer)));

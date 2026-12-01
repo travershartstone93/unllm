@@ -1,4 +1,5 @@
 #pragma once
+#include "pkg_config_module.h"
 #include "transfer_support.h"
 #include <algorithm>
 #include <map>
@@ -7,11 +8,7 @@
 
 namespace v5 {
 inline std::string module_name(const std::string &name) {
-  check(!name.empty() && name.front() != '-' &&
-            name.find_first_not_of("abcdefghijklmnopqrstuvwxyzABCDEFGHIJKLMNOPQ"
-                                   "RSTUVWXYZ0123456789+_.-") ==
-                std::string::npos,
-        "Invalid pkg-config module name");
+  check(valid_pkg_config_module(name), "Invalid pkg-config module name");
   return name;
 }
 
@@ -109,13 +106,17 @@ struct DependencyPolicy {
   std::map<std::string, std::string> minimum_versions;
 };
 
+inline void check_denied_module(const DependencyPolicy &policy, const std::string &name) {
+  if (policy.denied.contains(name))
+    throw DependencyRejection{"dependency_policy_rejected", name};
+}
+
 inline void add_module(AppDependencies &app, LocalModules &local,
                        const DependencyPolicy &policy,
                        const std::string &name) {
   if (app.closure.contains(name))
     return;
-  if (policy.denied.contains(name))
-    throw DependencyRejection{"dependency_policy_rejected", name};
+  check_denied_module(policy, name);
   if (auto min = policy.minimum_versions.find(name);
       min != policy.minimum_versions.end()) {
     const auto constraint = name + " >= " + min->second;

@@ -2,6 +2,17 @@
   "schema": "unllm.goal-questions/1",
   "questions": [
     {
+      "id": "file.build.excluded_package",
+      "version": 1,
+      "profile": {"version": "unllm.semantic-task/1"},
+      "path": ["excluded_build_package"],
+      "prompt": "Which package must the build avoid?",
+      "help": "Use the package name stated in the request. The build checks this exclusion for its packages and their dependencies.",
+      "widget": "text",
+      "required": true,
+      "answer": {"type": "text", "max_bytes": 128}
+    },
+    {
       "id": "file.input.record_framing",
       "version": 1,
       "profile": {"version": "unllm.semantic-task/1"},

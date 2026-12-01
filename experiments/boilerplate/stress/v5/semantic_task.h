@@ -1,5 +1,6 @@
 #pragma once
 
+#include "pkg_config_module.h"
 #include "unllm/symbolic/common.h"
 
 #include <array>
@@ -31,6 +32,8 @@ inline constexpr std::array confirmed_input_fields{
 };
 inline constexpr ConfirmedField output_write_failure{
     "write_failure_policy", R"(["output","write_failure_policy"])", "output_write_failure_policy_obligations"};
+inline constexpr ConfirmedField excluded_build_package{
+    "excluded_build_package", R"(["excluded_build_package"])", "excluded_build_package_obligations"};
 
 inline Json confirmed_field_obligations(const Json &decisions, const ConfirmedField &field) {
   auto ids = Json::array();
@@ -42,11 +45,16 @@ inline Json confirmed_field_obligations(const Json &decisions, const ConfirmedFi
 
 inline void validate_semantic_envelope(const Json &task) {
   fields_only(task, {"version", "input", "output", "input_type", "output_type",
-                     "parameters", "admission"});
+                     "parameters", "admission", excluded_build_package.key});
   if (task["version"].text() != semantic_task_schema)
     throw Unsupported("Unsupported task version");
   required_text(task, "input_type");
   required_text(task, "output_type");
+  if (task.contains(excluded_build_package.key)) {
+    const auto name = required_text(task, excluded_build_package.key);
+    if (name.size() > 128 || !valid_pkg_config_module(name))
+      throw Unsupported("Choose one valid pkg-config build package name");
+  }
   // This pilot admits only nullary transforms.
   fields_only(task["parameters"], {});
 }
@@ -112,12 +120,14 @@ inline Json admitted_identity(const Json &task) {
         throw Unsupported("Input " + std::string(field.key) + " requires confirmed obligations");
     if (output.contains(output_write_failure.key))
       throw Unsupported("Output write-failure policy requires confirmed obligations");
+    if (task.contains(excluded_build_package.key))
+      throw Unsupported("Excluded build package requires confirmed obligations");
     return {};
   }
   const auto admission = task["admission"];
   fields_only(admission, {"kind", "goal_id", "obligation_ids", "input_domain_obligations",
                           "input_record_framing_obligations", "input_separator_policy_obligations",
-                          output_write_failure.obligations});
+                          output_write_failure.obligations, excluded_build_package.obligations});
   if (required_text(admission, "kind") != "confirmed-typed-input")
     throw Unsupported("Only explicit typed obligations can be exported");
   auto id = [](const Json &value) {
@@ -163,6 +173,7 @@ inline Json admitted_identity(const Json &task) {
   };
   for (const auto &field : confirmed_input_fields) bind(input, field, "input");
   bind(output, output_write_failure, "output");
+  bind(task, excluded_build_package, "project");
   identity.set("typed_task", typed);
   return identity;
 }

@@ -13,6 +13,8 @@ inline Json replay_admission(const Json &identity) {
       a.set(field.obligations, identity[field.obligations]);
   if (identity.contains(output_write_failure.obligations))
     a.set(output_write_failure.obligations, identity[output_write_failure.obligations]);
+  if (identity.contains(excluded_build_package.obligations))
+    a.set(excluded_build_package.obligations, identity[excluded_build_package.obligations]);
   t.set("admission", a);
   return t;
 }

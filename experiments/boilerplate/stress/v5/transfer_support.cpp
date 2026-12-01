@@ -1,4 +1,5 @@
 #include "transfer_support.h"
+#include "dependency_search.h"
 #include <algorithm>
 #include <fstream>
 #include <set>
@@ -91,9 +92,49 @@ Json emit_requirements(const fs::path &bundle, const fs::path &bin,
   save(dir / "emission.json", planned.dump());
   return planned;
 }
+namespace {
+void check_package_exclusion(const fs::path &dir, const BuildPackageExclusion &exclusion,
+                             const Args &packages, const Args &defaults, const Json &components) {
+  auto report = Json::object();
+  report.set("schema", Json::string("unllm.file-build-package-check/1"));
+  report.set("excluded_package", Json::string(exclusion.name));
+  report.set("obligations", exclusion.obligations);
+  report.set("direct_packages", strings_json(packages));
+  report.set("project_packages", strings_json(defaults));
+  report.set("component_packages", components);
+
+  AppDependencies dependencies;
+  LocalModules modules;
+  DependencyPolicy policy;
+  policy.denied.insert(exclusion.name);
+  try {
+    // Resolve all emitted modules and both Requires lists before checking deny
+    // policy so even a directly excluded module has a complete audit.
+    for (const auto &name : packages) add_direct(dependencies, modules, {}, name);
+    report.set("closure", dependency_lock(dependencies)["modules"]);
+    for (const auto &[name, _] : dependencies.closure) check_denied_module(policy, name);
+  } catch (const DependencyRejection &failure) {
+    report.set("status", Json::string(failure.status));
+    report.set("rejected_detail", Json::string(failure.detail));
+    save(dir / "dependency-policy.json", canonical(report));
+    std::string citations;
+    for (const auto &id : exclusion.obligations.items()) {
+      if (!citations.empty()) citations += ", ";
+      citations += id.text();
+    }
+    if (failure.status == "dependency_policy_rejected")
+      throw Unsupported("Build package " + failure.detail + " is excluded by " + citations);
+    throw Unsupported("Could not check the build package exclusion from " + citations +
+                      " because dependency metadata is unavailable for " + failure.detail);
+  }
+  report.set("status", Json::string("allowed"));
+  save(dir / "dependency-policy.json", canonical(report));
+}
+} // namespace
+
 void compile(const fs::path &bundle, const fs::path &dir, const Json &plan,
              const std::string &driver, const Args &project_packages,
-             const Args &compile_options, Deadline deadline) {
+             const Args &compile_options, Deadline deadline, const BuildPackageExclusion &exclusion) {
   auto invoke = [&](const Args &command) {
     const auto result =
         Process(command, dir).finish(std::min(deadline, after_ms(60000)));
@@ -106,12 +147,9 @@ void compile(const fs::path &bundle, const fs::path &dir, const Json &plan,
   // dependencies from the exact bricks used in this emitted program.
   Args pkg = {"pkg-config", "--cflags", "--libs"};
   std::set<std::string> included, needed;
+  auto component_packages = Json::object();
   auto add_package = [&](const std::string &name) {
-    check(!name.empty() && name.front() != '-' &&
-              name.find_first_not_of("ABCDEFGHIJKLMNOPQRSTUVWXYZabcdefghijklm"
-                                     "nopqrstuvwxyz0123456789-+_.") ==
-                  std::string::npos,
-          "Invalid pkg-config module");
+    check(valid_pkg_config_module(name), "Invalid pkg-config module");
     if (included.insert(name).second)
       pkg.push_back(name);
   };
@@ -127,10 +165,13 @@ void compile(const fs::path &bundle, const fs::path &dir, const Json &plan,
     auto packages = component["packages"];
     check(packages.is_array(),
           "Missing package declarations for selected component");
+    if (!exclusion.name.empty()) component_packages.set(component["id"].text(), packages);
     for (auto item : packages.items())
       add_package(item.text());
   }
   check(needed.empty(), "Emitted component is absent from the pinned catalog");
+  if (!exclusion.name.empty())
+    check_package_exclusion(dir, exclusion, Args(pkg.begin() + 3, pkg.end()), project_packages, component_packages);
   auto flags = pkg.size() == 3 ? std::string{} : invoke(pkg);
   auto linked = Json::array();
   for (auto it = pkg.begin() + 3; it != pkg.end(); ++it)

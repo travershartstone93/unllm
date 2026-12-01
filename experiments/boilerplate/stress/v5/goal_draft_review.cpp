@@ -351,17 +351,20 @@ Json unllm::native::experiment::review_draft(const Json &draft) {
   try {
     admit(draft["native_goal"], intent);
     const auto native = draft["native_goal"];
-    if (native["version"].text() == v5::semantic_task_schema)
-      for (const auto &field : v5::confirmed_input_fields) {
+    if (native["version"].text() == v5::semantic_task_schema) {
+      auto check_confirmed_links = [&](const v5::ConfirmedField &field, const char *scope) {
         std::set<std::string> declared, mapped;
         for (const auto &id : native["admission"][field.obligations].items())
           declared.insert(id.text());
         for (const auto &id : v5::confirmed_field_obligations(draft["decisions"], field).items())
           mapped.insert(id.text());
         require(declared == mapped,
-                "Confirmed input " + std::string(field.key) +
+                "Confirmed " + std::string(scope) + field.key +
                     " obligations differ from the reviewed links");
-      }
+      };
+      for (const auto &field : v5::confirmed_input_fields) check_confirmed_links(field, "input ");
+      check_confirmed_links(v5::excluded_build_package, "");
+    }
   } catch (const Unsupported &error) {
     blocker(blockers, "native_goal", error.what());
   }
