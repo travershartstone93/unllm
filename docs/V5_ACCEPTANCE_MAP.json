@@ -987,6 +987,14 @@
       "sha256": "654e07d384cef4d7bcdb243a0d7a0eb68877b5a2c88530b9657ddda0f6326a2a"
     },
     {
+      "id": "h5b-guided-sort-duplicates",
+      "kind": "development",
+      "path": "docs/evidence/v5-h5b/guided-sort-duplicates.json",
+      "store": "repo",
+      "check": "S5 explicitly links the output permutation to the request and the original multiset oracle rejects a sorted result that drops one duplicate",
+      "sha256": "c7d93dce76420dc608a4fdf7b27ba31cff1dab0f8db51cacce509e93bb780d51"
+    },
+    {
       "id": "h5b-expert-clause-approval",
       "kind": "development",
       "path": "docs/evidence/v5-h5b/expert-clause-approval.json",
@@ -2059,6 +2067,7 @@
             "h5b-guided-text-sort",
             "h5b-guided-sort-input-premises",
             "h5b-guided-sort-output-order",
+            "h5b-guided-sort-duplicates",
             "h5b-expert-clause-approval",
             "h5b-native-file-clarification",
             "h5b-reviewer-effort",

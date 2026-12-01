@@ -1,0 +1,272 @@
+{
+  "arms": [
+    {
+      "approvals": 0,
+      "arm": "confirm",
+      "before_review": {
+        "id": "S5",
+        "reason": "Source text needs a reviewed native mapping",
+        "status": "unresolved"
+      },
+      "before_source_review_sha256": "4c3bf848a7cfb0415d077b02fb34eff4432fe48c66d9b9f06c3b566c96396815",
+      "builds": 0,
+      "catalog_review": {
+        "catalog_status": "50 categories · 31 distinct capabilities and class types\nShowing 1–1 of 1.",
+        "confirmed": false,
+        "diagnostic": "50 categories · 31 distinct capabilities and class types\nShowing 1–1 of 1.",
+        "has_reviewed_advice": false,
+        "label": "text processing",
+        "provenance": "Catalog: 0a7449074b90d2ed13c1a85966a636ddfa6be5eec448beaaa033615088c22e1f\nReviewed category generation: e36d8bf5ce6d2b68c75422bd1555db77f463e5be6264c4d69d07c16116223621",
+        "rank": null,
+        "ranked_cards": [
+          {
+            "category": "application/text_utilities",
+            "label": "text utilities",
+            "rank": 1
+          },
+          {
+            "category": "application/report_generation",
+            "label": "report generation",
+            "rank": 2
+          },
+          {
+            "category": "application/grouped_reports",
+            "label": "grouped reports",
+            "rank": 3
+          }
+        ],
+        "search_cards": [
+          {
+            "category": "application/text_processing",
+            "label": "text processing",
+            "rank": 1
+          }
+        ],
+        "visible_cards": 1,
+        "visible_diagnostic": "Category questions unavailable. Category questions belong to a different generation or question registry"
+      },
+      "exports": 0,
+      "input": {
+        "cardinality": "sequence",
+        "domain": "ascii_bytes",
+        "port": "strings",
+        "record_framing": "lf_delimited_bytes",
+        "record_termination": "every_record_ends_with_lf",
+        "separator_policy": "exclude_from_record"
+      },
+      "next_open_source": {
+        "id": "S7",
+        "quote": "Write one LF after each output record."
+      },
+      "open_sources": [
+        {
+          "id": "S7",
+          "quote": "Write one LF after each output record."
+        }
+      ],
+      "output": {
+        "cardinality": "sequence",
+        "comparator": "ascii-bytewise",
+        "direction": "ascending",
+        "port": "strings",
+        "record_relation": "permutation"
+      },
+      "question": {
+        "offered": [
+          {
+            "label": "Keep every occurrence of each input record",
+            "value": "permutation"
+          }
+        ],
+        "prompt": "Should the output preserve how many times each input record occurs?",
+        "question": "file.output.record_relation",
+        "source": "Preserve duplicate records.",
+        "status": null,
+        "value": "permutation"
+      },
+      "reopened_draft_sha256": "d2d120e95cfaeeaebb257a2c0941294835770d895930a8426d623f24e9431c66",
+      "s2_and_s4_preserved": true,
+      "source_after_reopen": {
+        "bindings": [
+          {
+            "path": [
+              "output",
+              "record_relation"
+            ],
+            "value": "permutation"
+          }
+        ],
+        "id": "S5",
+        "status": "mapped"
+      }
+    },
+    {
+      "approvals": 0,
+      "arm": "skip",
+      "before_review": {
+        "id": "S5",
+        "reason": "Source text needs a reviewed native mapping",
+        "status": "unresolved"
+      },
+      "before_source_review_sha256": "2a6891eb7cb1ef55ea0987f3a311c06fb9c966e063e302a9a109958456da20e6",
+      "builds": 0,
+      "catalog_review": {
+        "catalog_status": "50 categories · 31 distinct capabilities and class types\nShowing 1–1 of 1.",
+        "confirmed": false,
+        "diagnostic": "50 categories · 31 distinct capabilities and class types\nShowing 1–1 of 1.",
+        "has_reviewed_advice": false,
+        "label": "text processing",
+        "provenance": "Catalog: 0a7449074b90d2ed13c1a85966a636ddfa6be5eec448beaaa033615088c22e1f\nReviewed category generation: e36d8bf5ce6d2b68c75422bd1555db77f463e5be6264c4d69d07c16116223621",
+        "rank": null,
+        "ranked_cards": [
+          {
+            "category": "application/text_utilities",
+            "label": "text utilities",
+            "rank": 1
+          },
+          {
+            "category": "application/report_generation",
+            "label": "report generation",
+            "rank": 2
+          },
+          {
+            "category": "application/grouped_reports",
+            "label": "grouped reports",
+            "rank": 3
+          }
+        ],
+        "search_cards": [
+          {
+            "category": "application/text_processing",
+            "label": "text processing",
+            "rank": 1
+          }
+        ],
+        "visible_cards": 1,
+        "visible_diagnostic": "Category questions unavailable. Category questions belong to a different generation or question registry"
+      },
+      "exports": 0,
+      "input": {
+        "cardinality": "sequence",
+        "domain": "ascii_bytes",
+        "port": "strings",
+        "record_framing": "lf_delimited_bytes",
+        "record_termination": "every_record_ends_with_lf",
+        "separator_policy": "exclude_from_record"
+      },
+      "next_open_source": {
+        "id": "S5",
+        "quote": "Preserve duplicate records."
+      },
+      "open_sources": [
+        {
+          "id": "S5",
+          "quote": "Preserve duplicate records."
+        },
+        {
+          "id": "S7",
+          "quote": "Write one LF after each output record."
+        }
+      ],
+      "output": {
+        "cardinality": "sequence",
+        "comparator": "ascii-bytewise",
+        "direction": "ascending",
+        "port": "strings"
+      },
+      "question": {
+        "offered": [
+          {
+            "label": "Keep every occurrence of each input record",
+            "value": "permutation"
+          }
+        ],
+        "prompt": "Should the output preserve how many times each input record occurs?",
+        "question": "file.output.record_relation",
+        "source": "Preserve duplicate records.",
+        "status": "skipped",
+        "value": null
+      },
+      "reopened_draft_sha256": "779a8cba3a9eae2f9b1a3852a2734cacc0651c3d256698cb55e0c91cfd8ebf5b",
+      "s2_and_s4_preserved": true,
+      "source_after_reopen": {
+        "id": "S5",
+        "reason": "Source text needs a reviewed native mapping",
+        "status": "unresolved"
+      }
+    }
+  ],
+  "artifact_manifest": {
+    "path": "experiments/v5-h5b-sort-duplicates-Y2I3qvuS/SHA256SUMS",
+    "sha256": "41a8b7d5350f2f80b0a6609d63b94f46a13acaab40280e547b5eed3049157116"
+  },
+  "catalog_sha256": "0a7449074b90d2ed13c1a85966a636ddfa6be5eec448beaaa033615088c22e1f",
+  "cohort_sha256": "ebc1abffa49124eb37892a5530fdb15e0dadd4eb5aa64693b50ebeac6a6b10b8",
+  "decision": "S5 maps only after explicit source confirmation of record permutation. The skip arm leaves it open. The confirmation arm reaches S7 output LF as the next unresolved clause.",
+  "drafts": [
+    {
+      "arm": "confirm",
+      "before_source_review": "experiments/v5-h5b-sort-duplicates-Y2I3qvuS/run-a/confirm/before-source-review.draft.json",
+      "reopened": "experiments/v5-h5b-sort-duplicates-Y2I3qvuS/run-a/confirm/reopened-draft.json"
+    },
+    {
+      "arm": "skip",
+      "before_source_review": "experiments/v5-h5b-sort-duplicates-Y2I3qvuS/run-a/skip/before-source-review.draft.json",
+      "reopened": "experiments/v5-h5b-sort-duplicates-Y2I3qvuS/run-a/skip/reopened-draft.json"
+    }
+  ],
+  "fixture_sha256": "a1ba6e1ecb345a74a74507497217b1185ec9c8d3879e9e5938b3fcab979b140c",
+  "isolated_revision": "8aa421d4e203cd27aa2801211b46b9cf5be5cf37",
+  "links_sha256": "8adc2b7a370d2900ae453e9794cd3f5d1278daa24798305e82c9cfab2ec1bdf1",
+  "multiplicity_control": {
+    "frozen_observations": true,
+    "oracle": "ascending-bytewise-multiset/1",
+    "sorted_missing_duplicate": {
+      "expected": [
+        "apple",
+        "apple",
+        "pear",
+        "pear"
+      ],
+      "input_count": 4,
+      "matched": false,
+      "multiplicity_matches": false,
+      "observed": [
+        "apple",
+        "pear",
+        "pear"
+      ],
+      "observed_count": 3,
+      "order_matches": true
+    }
+  },
+  "oracle_control": "experiments/v5-h5b-sort-duplicates-Y2I3qvuS/run-a/oracle/dropped-duplicate.json",
+  "patch": "experiments/v5-h5b-sort-duplicates-Y2I3qvuS/sort-duplicates.patch",
+  "patch_sha256": "d50ab80abf30debecb58bc37894dfbb7e1dda09d03bf801cde0a6ce01d0c046e",
+  "prior_checkpoint": "b8d2172",
+  "protected": {
+    "passed": 6,
+    "path": "experiments/v5-h5b-sort-duplicates-Y2I3qvuS/protected-default/results.log",
+    "sha256": "2c685e6081021fa489589f8e949e7bd681b2a39e691f2c9dd0dc33ddc0dc7af1",
+    "total": 6
+  },
+  "prototype_parent": "7a3c299cece7d1ff2f6d5e6b3e4aa9eed7c56240",
+  "registry_sha256": "b83f1ca588c34573e0f5e055f739cb387de288a0457d2da6c2431db89706306b",
+  "repetitions": {
+    "first": "experiments/v5-h5b-sort-duplicates-Y2I3qvuS/run-a/scorecard.json",
+    "match": true,
+    "second": "experiments/v5-h5b-sort-duplicates-Y2I3qvuS/run-b/scorecard.json",
+    "sha256": "cba90e1694bfb0fa0a16c6963152493247ec720098af104a436de66b6be58311"
+  },
+  "replay": "experiments/v5-h5b-sort-duplicates-Y2I3qvuS/REPLAY.md",
+  "schema": "unllm.h5b-guided-sort-duplicates-evidence/1",
+  "scripted_choices": true,
+  "sort_executions": 0,
+  "typed_identity_control": {
+    "missing_obligation_refused": true,
+    "obligations": [
+      "S1"
+    ],
+    "record_relation": "permutation"
+  }
+}
