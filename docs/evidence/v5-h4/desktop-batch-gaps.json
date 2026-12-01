@@ -1,0 +1,296 @@
+{
+  "activated": false,
+  "compatibility": {
+    "live_inspector": {
+      "catalog_sha256": "1822836cbc91f88f4be6f49895747f59e5f65aab900d8fad09689b545b6038ff",
+      "passed_lists": 2,
+      "program_sha256": "e52f0febcafabeffe3c8f48ec0590fd0ea8333e1989a61da43c34287a23be11e",
+      "scorecard": "verified-live/scorecard.json",
+      "scorecard_sha256": "adc27fc0a00e47b86fccbf34abc266e78fc048cb85489198800fd11c99642562"
+    },
+    "native_ctests_passed": 4,
+    "previous_checker_sha256": "a295b1b5449db71a18c45acbb1fb90296d9c4841cd2a0cd66c10449696fae0cb",
+    "previous_singleton_gap_bytes_preserved": true,
+    "singleton_jobs_verified_with_previous_checker": 2,
+    "source_pin_failures_exported_gaps": false,
+    "source_pin_refusals": 2
+  },
+  "crossed_refusals": [
+    "selected action",
+    "specification order",
+    "action",
+    "report entry"
+  ],
+  "gaps": [
+    {
+      "checked_file": "public/bytes-hash-points/verified/calculate.checked.json",
+      "checked_sha256": "b7651520cd3d8fd63dc8e257507a1c7da0cace0c24dde7b740558840c453f78c",
+      "order": "bytes-hash-points",
+      "receipt": "public/bytes-hash-points/verified/artifacts/job-hbcQtK/reviewed/calculate.gap.json",
+      "result": {
+        "action": "calculate",
+        "application_delivered": false,
+        "catalog_sha256": "fd0c171f639eb4e64c86efbb1702ca9daced2aad2c9e8149b5f907cda6d003fb",
+        "decision_sha256": "3a6b7523798c26a22e339e4d7055b9db903e918b90f002801424152e73bb3996",
+        "diagnosis": {
+          "candidates": [
+            {
+              "binding": "byte_lengths",
+              "mismatches": [
+                "output.role"
+              ],
+              "provider": "x19",
+              "unknown": []
+            },
+            {
+              "binding": "item_count",
+              "mismatches": [
+                "output.role",
+                "output.cardinality"
+              ],
+              "provider": "x20",
+              "unknown": []
+            }
+          ],
+          "complete_within_scope": true,
+          "kind": "incompatible",
+          "route": "catalog_review",
+          "scope": "qualified_direct_bindings",
+          "unrecognized": []
+        },
+        "environment": {
+          "artifact": "desktop-qt",
+          "language": "C++20",
+          "os": "linux"
+        },
+        "first_failed_stage": "qualified_provider_lookup",
+        "gap_id": "3770ee435d911210f3bc5f3e676ac8c585b126d08b2309e737e4f5c462eca85d",
+        "gap_sha256": "b156c9fc3a411cc0db499a007068c8444951ae6948d44c848e0c0f47ecb888d5",
+        "goal_id": "desktop.a655966123ec393bf732b6f8af689003d65f805b2f762c03dac0044827612c88",
+        "lookup_task_sha256": "7ef639fae2a124709a3c0ccf30db9733117efd7769dfbaf8f6c76fb2ef68a316",
+        "mining_authorized": false,
+        "obligation_ids": [
+          "calculate"
+        ],
+        "observed_status": "construction_failure",
+        "specification_sha256": "a655966123ec393bf732b6f8af689003d65f805b2f762c03dac0044827612c88"
+      },
+      "specification_file_sha256": "e33b90459a79fe74a6ade1be7aebeac83eabf3da7d602f4f2eeca65f467083a7"
+    },
+    {
+      "checked_file": "public/bytes-hash-points/verified/count_code_points.checked.json",
+      "checked_sha256": "f28b333e5b709c2fb572f92e2d99829f6aaeb7b0e13650a7ec64b9c0741e39fe",
+      "order": "bytes-hash-points",
+      "receipt": "public/bytes-hash-points/verified/artifacts/job-hbcQtK/reviewed/count_code_points.gap.json",
+      "result": {
+        "action": "count_code_points",
+        "application_delivered": false,
+        "catalog_sha256": "fd0c171f639eb4e64c86efbb1702ca9daced2aad2c9e8149b5f907cda6d003fb",
+        "decision_sha256": "d2d2ac84ec3f2916993d91b16a1dcb76e2d4444b3c0ad859817b3f93460a26a4",
+        "diagnosis": {
+          "candidates": [
+            {
+              "binding": "byte_lengths",
+              "mismatches": [
+                "output.role",
+                "output.unit"
+              ],
+              "provider": "x19",
+              "unknown": []
+            },
+            {
+              "binding": "item_count",
+              "mismatches": [
+                "output.role",
+                "output.unit",
+                "output.cardinality"
+              ],
+              "provider": "x20",
+              "unknown": []
+            }
+          ],
+          "complete_within_scope": true,
+          "kind": "unsupported_semantics",
+          "route": "intake",
+          "scope": "qualified_direct_bindings",
+          "unrecognized": [
+            "output.role",
+            "output.unit"
+          ]
+        },
+        "environment": {
+          "artifact": "desktop-qt",
+          "language": "C++20",
+          "os": "linux"
+        },
+        "first_failed_stage": "intake",
+        "gap_id": "12ce0fe3ebf458b3c59e1c27c053fd60c5a1c483234aaaa83c3d8c7abc1b9b86",
+        "gap_sha256": "190182e110b8dc8620e4cdedf244d1ea85bc8ecb689c2835e013ffd76cf68b7c",
+        "goal_id": "desktop.a655966123ec393bf732b6f8af689003d65f805b2f762c03dac0044827612c88",
+        "lookup_task_sha256": "b8fd35061a987a45abed863d43751ccb4c66577b8ee2de32fcfd10ba8d56da9a",
+        "mining_authorized": false,
+        "obligation_ids": [
+          "count_code_points"
+        ],
+        "observed_status": "unsupported",
+        "specification_sha256": "a655966123ec393bf732b6f8af689003d65f805b2f762c03dac0044827612c88"
+      },
+      "specification_file_sha256": "e33b90459a79fe74a6ade1be7aebeac83eabf3da7d602f4f2eeca65f467083a7"
+    },
+    {
+      "checked_file": "public/bytes-points-hash/verified/calculate.checked.json",
+      "checked_sha256": "1b1ade655ccc0b68f5fded5823c2d833202df26a1e93a09a745a1624abf27a66",
+      "order": "bytes-points-hash",
+      "receipt": "public/bytes-points-hash/verified/artifacts/job-4ZYMPN/reviewed/calculate.gap.json",
+      "result": {
+        "action": "calculate",
+        "application_delivered": false,
+        "catalog_sha256": "fd0c171f639eb4e64c86efbb1702ca9daced2aad2c9e8149b5f907cda6d003fb",
+        "decision_sha256": "3a6b7523798c26a22e339e4d7055b9db903e918b90f002801424152e73bb3996",
+        "diagnosis": {
+          "candidates": [
+            {
+              "binding": "byte_lengths",
+              "mismatches": [
+                "output.role"
+              ],
+              "provider": "x19",
+              "unknown": []
+            },
+            {
+              "binding": "item_count",
+              "mismatches": [
+                "output.role",
+                "output.cardinality"
+              ],
+              "provider": "x20",
+              "unknown": []
+            }
+          ],
+          "complete_within_scope": true,
+          "kind": "incompatible",
+          "route": "catalog_review",
+          "scope": "qualified_direct_bindings",
+          "unrecognized": []
+        },
+        "environment": {
+          "artifact": "desktop-qt",
+          "language": "C++20",
+          "os": "linux"
+        },
+        "first_failed_stage": "qualified_provider_lookup",
+        "gap_id": "f37c32d86cc6ebb571f5b66a1057be276f04dfd27663c9efefa7d202ec0d823d",
+        "gap_sha256": "1918a1a6d319e509bb3aaf89faa37e5c528e592aeedcbe731346e6e84329cc1a",
+        "goal_id": "desktop.b2a5ddea1cc02154d24a30ceb99a22df81665ee51d77b6fdef6afaf28af5fffe",
+        "lookup_task_sha256": "7ef639fae2a124709a3c0ccf30db9733117efd7769dfbaf8f6c76fb2ef68a316",
+        "mining_authorized": false,
+        "obligation_ids": [
+          "calculate"
+        ],
+        "observed_status": "construction_failure",
+        "specification_sha256": "b2a5ddea1cc02154d24a30ceb99a22df81665ee51d77b6fdef6afaf28af5fffe"
+      },
+      "specification_file_sha256": "a6e27829249cb432624d5d3b14b4e1c04712fa78774b2cbe91ea8a0074e02bdd"
+    },
+    {
+      "checked_file": "public/bytes-points-hash/verified/count_code_points.checked.json",
+      "checked_sha256": "dbb212480355f82b52776ae42c7991b29a86cf4c1970f1437e371ca1a0f11f3e",
+      "order": "bytes-points-hash",
+      "receipt": "public/bytes-points-hash/verified/artifacts/job-4ZYMPN/reviewed/count_code_points.gap.json",
+      "result": {
+        "action": "count_code_points",
+        "application_delivered": false,
+        "catalog_sha256": "fd0c171f639eb4e64c86efbb1702ca9daced2aad2c9e8149b5f907cda6d003fb",
+        "decision_sha256": "d2d2ac84ec3f2916993d91b16a1dcb76e2d4444b3c0ad859817b3f93460a26a4",
+        "diagnosis": {
+          "candidates": [
+            {
+              "binding": "byte_lengths",
+              "mismatches": [
+                "output.role",
+                "output.unit"
+              ],
+              "provider": "x19",
+              "unknown": []
+            },
+            {
+              "binding": "item_count",
+              "mismatches": [
+                "output.role",
+                "output.unit",
+                "output.cardinality"
+              ],
+              "provider": "x20",
+              "unknown": []
+            }
+          ],
+          "complete_within_scope": true,
+          "kind": "unsupported_semantics",
+          "route": "intake",
+          "scope": "qualified_direct_bindings",
+          "unrecognized": [
+            "output.role",
+            "output.unit"
+          ]
+        },
+        "environment": {
+          "artifact": "desktop-qt",
+          "language": "C++20",
+          "os": "linux"
+        },
+        "first_failed_stage": "intake",
+        "gap_id": "b89d241afdb32440f7ee8af69c67dba59aeaf6b837f7a3a61ea50ac39e5415a8",
+        "gap_sha256": "a8c6493fee589a5ae7f228589f484c6040fdfb7a3a3128851f4707bbcd8e8ee7",
+        "goal_id": "desktop.b2a5ddea1cc02154d24a30ceb99a22df81665ee51d77b6fdef6afaf28af5fffe",
+        "lookup_task_sha256": "b8fd35061a987a45abed863d43751ccb4c66577b8ee2de32fcfd10ba8d56da9a",
+        "mining_authorized": false,
+        "obligation_ids": [
+          "count_code_points"
+        ],
+        "observed_status": "unsupported",
+        "specification_sha256": "b2a5ddea1cc02154d24a30ceb99a22df81665ee51d77b6fdef6afaf28af5fffe"
+      },
+      "specification_file_sha256": "a6e27829249cb432624d5d3b14b4e1c04712fa78774b2cbe91ea8a0074e02bdd"
+    }
+  ],
+  "input": {
+    "catalog_scope": "synthetic lookup view",
+    "catalog_sha256": "fd0c171f639eb4e64c86efbb1702ca9daced2aad2c9e8149b5f907cda6d003fb",
+    "entry": "unllm --engine symbolic --json --code cpp --spec",
+    "fixture": "experiments/v5-evaluator-desktop-gap-Fp5zWgKY/public"
+  },
+  "mining_authorized": false,
+  "observations": {
+    "baseline_decisions_preserved": true,
+    "checked_repeats_byte_identical": true,
+    "compiler_launches_per_order": 0,
+    "lookup_launches_per_action": 1,
+    "lookups_per_order": 3,
+    "selected_action": "measure",
+    "selected_action_gap": false,
+    "selected_binding": "byte_lengths",
+    "sources_staged_on_failed_lookup": false,
+    "verified_receipts_per_order": 2
+  },
+  "peer_handoff": {
+    "f3_source_evidence": "experiments/brick-miner/v5-directional-shortlist-VL0CITT0/live-resume.out",
+    "f3_source_evidence_sha256": "139b500e0f50231f7e00e62eeef4f33af342e4cb679323f7418428f1fd913f7c",
+    "f3_source_evidence_status": "discovery only",
+    "owner": "Miner",
+    "scope": "batch ingestion review"
+  },
+  "replay": {
+    "directory": "/run/media/whisper/UNLLM_CORPUS/unllm/experiments/v5-h4-desktop-batch-gaps-cAVr50gl",
+    "end_to_end_verified": true,
+    "instructions": "REPLAY.md",
+    "manifest": "SHA256SUMS",
+    "manifest_sha256": "36760ff121618c27c9e44b926d7f5ef952f93b67224ae19aad8d55d1e0740e92"
+  },
+  "schema": "unllm.h4-desktop-batch-gap-evidence/1",
+  "source": {
+    "base": "bea6e0ef5f52e4264183a106c2b50e2433795dbe",
+    "patch": "candidate.patch",
+    "patch_sha256": "a4c585d8a832af1dfd401ef768a33f1e2320cc3f1bd34febd416d00af9cd6e00",
+    "revision": "bbf4212629e90911659351d5538f3e19d5d94858"
+  }
+}
