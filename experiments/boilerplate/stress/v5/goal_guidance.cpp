@@ -560,21 +560,22 @@ Json file_source_review_options(const Json &review) {
   const auto citations = review["citations"]["locations"];
   std::map<std::string, Json> run_conflicts;
   std::map<std::string, Json> required_scopes;
-  std::set<std::string> unresolved_actions;
+  std::map<std::string, Json> unresolved_clauses;
   for (const auto &issue : review["blockers"].items()) {
     if (issue["kind"].text() == run_eof_issue)
       run_conflicts.emplace(issue["amendment"]["source_id"].text(), issue["amendment"]);
     else if (issue["kind"].text() == "run_eof_scope_required")
       required_scopes.emplace(issue["source_id"].text(), issue["path"]);
-    else if (issue["kind"].text() == "run_eof_action_unverified")
-      unresolved_actions.insert(issue["source_id"].text());
+    else if (issue["kind"].text() == "run_eof_action_unverified" ||
+             issue["kind"].text() == "run_eof_condition_unverified")
+      unresolved_clauses.emplace(issue["source_id"].text(), issue["detail"]);
   }
   for (const auto &source : draft["goal"]["requirements"].items()) {
     const auto id = required_text(source, "id");
     if (!citations.contains(id)) continue;
-    if (unresolved_actions.contains(id)) {
+    if (const auto issue = unresolved_clauses.find(id); issue != unresolved_clauses.end()) {
       auto cited = source.clone();
-      cited.set("run_action_unverified", Json::boolean(true));
+      cited.set("run_clause_unverified", issue->second);
       sources.push(cited);
     } else if (const auto conflict = run_conflicts.find(id); conflict != run_conflicts.end()) {
       auto cited = source.clone();
@@ -735,10 +736,18 @@ Json confirm_file_source(const Json &draft, const std::string &source_id,
   const auto quote = required_text(source_clause, "quote");
   const auto scoped_path = needs_scoped_run_review(draft, review["citations"]["locations"])
       ? delimiter_scope_path(quote) : nullptr;
-  if (scoped_path)
-    require(!scoped_eof_action(quote, scoped_path).empty(),
+  const auto scoped = scoped_path ? scoped_eof_action(quote, scoped_path) : ScopedEofAction{};
+  if (scoped_path) {
+    const auto issues = review["blockers"].items();
+    require(scoped.condition_supported && std::ranges::none_of(issues, [&](const Json &issue) {
+              return issue["kind"].text() == "run_eof_condition_unverified" &&
+                     issue["source_id"].text() == source_id;
+            }),
+            "Resolve the full delimiter condition before confirming or amending the EOF action.");
+    require(!scoped.policy.empty(),
             "Resolve the requested EOF action for this delimiter condition.");
-  const auto conflict = run_eof_conflict(draft["native_goal"], source_clause, scoped_path);
+  }
+  const auto conflict = run_eof_conflict(draft["native_goal"], source_clause, scoped_path, scoped.policy);
   const bool amended = !amendment.null();
   require(conflict.null() == !amended,
           conflict.null() ? "There is no current EOF conflict to amend."

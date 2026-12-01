@@ -860,7 +860,7 @@ void SpecBuilder::review_file_source() {
     const auto conflict = clause["run_amendment"];
     const auto scope = clause["required_run_policy_path"];
     confirm->setEnabled(source->currentIndex() >= 0 && substantive && conflict.null() &&
-                        !clause["run_action_unverified"].flag() &&
+                        !clause.contains("run_clause_unverified") &&
                         (scope.null() || paths.contains(canonical(scope))));
     amend->setVisible(!conflict.null());
     amend->setEnabled(!conflict.null() && covers_run_amendment(conflict, paths));
@@ -874,8 +874,8 @@ void SpecBuilder::review_file_source() {
     quote->setText(QString::fromStdString(source_text));
     const auto conflict = clause["run_amendment"];
     const auto scope = clause["required_run_policy_path"];
-    if (clause["run_action_unverified"].flag())
-      instruction->setText("The requested EOF action is unresolved for this delimiter condition.");
+    if (clause.contains("run_clause_unverified"))
+      instruction->setText(text(clause["run_clause_unverified"]));
     else if (!scope.null())
       instruction->setText(canonical(scope) == after_delimiter_eof_path
           ? "Confirm the separate EOF rule for input with at least one delimiter."

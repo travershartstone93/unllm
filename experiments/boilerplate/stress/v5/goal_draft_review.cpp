@@ -46,15 +46,20 @@ std::vector<Clause> request_clauses(const std::string &request, const SourceWord
   return clauses;
 }
 
-void check_file_clause_coverage(const std::string &request, const Json &located, Json &blockers) {
+std::map<std::string, std::string> check_file_clause_coverage(
+    const std::string &request, const Json &located, Json &blockers) {
   const SourceWords words(request);
+  std::map<std::string, std::string> source_clauses;
   for (const auto &clause : request_clauses(request, words)) {
     std::vector<SourceSpan> contained;
+    const auto text = words.text(clause.bytes);
     for (const auto &[id, span] : located.members()) {
       const auto begin = std::size_t(span["begin"].integer());
       const auto end = std::size_t(span["end"].integer());
-      if (begin >= clause.bytes.begin && end <= clause.bytes.end)
+      if (begin >= clause.bytes.begin && end <= clause.bytes.end) {
         contained.push_back({begin, end});
+        source_clauses.emplace(id, text);
+      }
     }
     // Each cited piece must belong to this clause. Check its visible tokens,
     // leaving the original citation checker in charge of quote boundaries.
@@ -65,10 +70,11 @@ void check_file_clause_coverage(const std::string &request, const Json &located,
             return span.begin <= token.begin && span.end >= token.end;
           }))
         continue;
-      blocker(blockers, "source_clause_coverage", words.text(clause.bytes));
+      blocker(blockers, "source_clause_coverage", text);
       break;
     }
   }
+  return source_clauses;
 }
 
 void admit(const Json &goal, const Json &intent) {
@@ -183,7 +189,8 @@ void check_condition(const Json &draft, const Json &entry, Json &blockers) {
   }
 }
 
-void inspect_decisions(const Json &draft, const Json &citations, Json &blockers) {
+void inspect_decisions(const Json &draft, const Json &citations,
+                       const std::map<std::string, std::string> &source_clauses, Json &blockers) {
   std::set<std::string> pending, links, file_sources;
   std::set<std::string> reviewed_scopes;
   std::map<std::string, Json> cited_sources;
@@ -218,15 +225,27 @@ void inspect_decisions(const Json &draft, const Json &citations, Json &blockers)
     const auto found_source = cited_sources.find(id);
     const auto scoped_path = scoped_run && found_source != cited_sources.end()
         ? experiment::delimiter_scope_path(found_source->second["quote"].text()) : nullptr;
+    const auto whole_clause = source_clauses.find(id);
+    const auto scoped = scoped_path && whole_clause != source_clauses.end() &&
+                        found_source->second["quote"].text() == whole_clause->second
+        ? experiment::scoped_eof_action(whole_clause->second, scoped_path)
+        : experiment::ScopedEofAction{};
     const auto conflict = found_source == cited_sources.end()
-        ? Json{} : experiment::run_eof_conflict(goal, found_source->second, scoped_path);
+        ? Json{} : experiment::run_eof_conflict(goal, found_source->second, scoped_path, scoped.policy);
     if (scoped_path) {
-      const auto action = experiment::scoped_eof_action(found_source->second["quote"].text(), scoped_path);
-      if (action.empty()) {
+      if (scoped.policy.empty()) {
         auto issue = Json::object();
-        issue.set("kind", Json::string("run_eof_action_unverified"));
+        issue.set("kind", Json::string(scoped.condition_supported
+            ? "run_eof_action_unverified" : "run_eof_condition_unverified"));
         issue.set("source_id", entry["id"]);
-        issue.set("detail", Json::string(id + ": The requested EOF action is unresolved for this delimiter condition."));
+        issue.set("path", Json::parse(scoped_path));
+        const auto quote = whole_clause == source_clauses.end()
+            ? found_source->second["quote"].text() : whole_clause->second;
+        issue.set("source_quote", Json::string(quote));
+        issue.set("detail", Json::string(id +
+            (scoped.condition_supported ? ": The requested EOF action is unresolved. "
+                                        : ": The full delimiter condition is unresolved. ") +
+            quote));
         blockers.push(issue);
       }
       const auto bindings = entry["bindings"].items();
@@ -241,7 +260,7 @@ void inspect_decisions(const Json &draft, const Json &citations, Json &blockers)
             (std::string_view(scoped_path) == experiment::after_delimiter_eof_path
                 ? "after at least one delimiter." : "when no delimiter appeared.")));
         blockers.push(issue);
-      } else if (!action.empty()) {
+      } else if (!scoped.policy.empty()) {
         reviewed_scopes.insert(scoped_path);
       }
     }
@@ -400,9 +419,10 @@ Json unllm::native::experiment::review_draft(const Json &draft) {
   auto blockers = Json::array();
   if (citations["status"].text() != "located")
     blocker(blockers, "source_coverage", citations["status"].text());
+  std::map<std::string, std::string> source_clauses;
   if (draft["native_goal"]["version"].text() == v5::semantic_task_schema)
-    check_file_clause_coverage(input["request"].text(), citations["locations"], blockers);
-  inspect_decisions(draft, citations, blockers);
+    source_clauses = check_file_clause_coverage(input["request"].text(), citations["locations"], blockers);
+  inspect_decisions(draft, citations, source_clauses, blockers);
   try {
     admit(draft["native_goal"], intent);
     const auto native = draft["native_goal"];
