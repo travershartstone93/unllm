@@ -424,6 +424,62 @@ Json synthesize_bounded(const Json &contract, std::size_t visits,
   const SearchLimit limit{visits, deadline, example_checks};
   return search_contract(contract, {}, {}, {}, &limit);
 }
+Json synthesize_run_step_bounded(std::string_view comparison, std::string_view threshold,
+                                std::size_t visits, Clock::time_point deadline) {
+  // Each predicate's truth is determined by the three possible orderings of
+  // signed operands. Match that relation without any supplied output examples.
+  constexpr unsigned less = 1, equal = 2, greater = 4, all = less | equal | greater;
+  const std::map<std::string_view, unsigned> relations{
+      {"less_than", less}, {"less_equal", less | equal}, {"equal", equal},
+      {"not_equal", less | greater}, {"greater_equal", equal | greater}, {"greater_than", greater}};
+  if (!relations.contains(comparison)) return result("unsupported", "Unknown run predicate");
+  const SearchLimit limit{visits, deadline};
+  std::size_t candidates = 0;
+  struct Predicate {
+    const char *op;
+    bool swap;
+    unsigned relation;
+  };
+  const auto x = var("element"), boundary = node("int", {word(std::string(threshold))});
+  const auto state = var("state"), zero = number(0), one = number(1);
+  auto reply = [&](const Json &next) { return node("append", {node("empty"), next}); };
+  const auto close = array({node("if", {node("lt", {zero, state}),
+      array({assign("step", node("append", {reply(zero), state}))}), Json::array()})});
+  const auto advance = array({assign("step", reply(node("add", {state, one})))});
+  for (const auto &form : {Predicate{"lt", false, less}, Predicate{"lt", true, greater},
+                           Predicate{"eq", false, equal}}) {
+    for (const bool invert : {false, true}) {
+      if (candidates == limit.visits || Clock::now() >= limit.deadline) {
+        auto exhausted = result("exhausted", "search budget reached");
+        exhausted.set("candidates", Json::number(candidates));
+        return exhausted;
+      }
+      ++candidates;
+      if ((invert ? all ^ form.relation : form.relation) != relations.at(comparison)) continue;
+      const auto predicate = node(form.op, {form.swap ? boundary : x, form.swap ? x : boundary});
+      const auto dispatch = node("if", {predicate, invert ? close : advance, invert ? advance : close});
+      auto function = Json::object();
+      function.set("name", word("run_step"));
+      function.set("params", Json::parse(R"([["state","int"],["element","int"],["terminal","bool"]])"));
+      function.set("locals", array({array({word("step"), word("ints"), reply(zero)})}));
+      function.set("result", word("ints"));
+      function.set("body", array({node("if", {var("terminal"), close, array({dispatch})})}));
+      function.set("return", var("step"));
+      auto ir = Json::object();
+      ir.set("version", Json::number(1));
+      ir.set("functions", array({function}));
+      (void)decode(ir);
+      auto answer = result("candidate", "exact signed order relation and maximal-run transition");
+      answer.set("method", word("bounded_order_relation_composition"));
+      answer.set("candidates", Json::number(candidates));
+      answer.set("example_checks", Json::number(0));
+      answer.set("ir", ir);
+      answer.set("ir_sha256", word(native::digest(ir)));
+      return answer;
+    }
+  }
+  return result("exhausted", "bounded grammar exhausted");
+}
 Json synthesize_fragments_bounded(const Json &contract, std::size_t visits,
                                   std::chrono::steady_clock::time_point deadline,
                                   const FragmentSource &source,

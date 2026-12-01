@@ -4,6 +4,7 @@
 #include "lf_input_record_claims.h"
 #include "package_record.h"
 #include "pinned_database.h"
+#include "run_synthesis.h"
 #include "transactional_file_driver.h"
 #include "transfer_support.h"
 #include <iostream>
@@ -253,7 +254,16 @@ Json resolve(const fs::path &pkg, const std::string &pin, const Json &task,
     }
     decision.set("input_reader_availability", reader);
     if (unrecognized.size()) return finish("unsupported_semantics");
-    return finish(insufficient ? "missing_evidence" : "missing_operation");
+    if (insufficient) return finish("missing_evidence");
+    if (!claim_review && reader["status"].text() == "verified_available") {
+      const auto synthesis = synthesize_file_run_step(operation);
+      decision.set("native_synthesis", synthesis);
+      if (synthesis["status"].text() == "candidate") {
+        decision.set("input_domain_evidence", reader["proof"]);
+        return finish("selected");
+      }
+    }
+    return finish("missing_operation");
   }
   if (eligible.size() == 1) {
     if (in.contains("record_framing")) {
@@ -340,12 +350,18 @@ int main(int argc, char **argv) try {
   auto chosen = answer["eligible"];
   Json plan;
   try {
-    plan = emit(pkg / "bundle", fs::canonical("/proc/self/exe").parent_path(),
+    if (answer.contains("native_synthesis")) {
+      const auto manifest = pinned_json(pkg / "manifest.json", argv[3]);
+      const auto rows = from_package(pkg, manifest["files"], "bundle/providers/contracts.json")["providers"];
+      plan = emit_synthesized_run(rows, task, answer, dir);
+    } else {
+      plan = emit(pkg / "bundle", fs::canonical("/proc/self/exe").parent_path(),
                 dir, required_text(task, "input_type"),
                 required_text(task, "output_type"),
                 required_text(chosen.at(0), "effect"), task["parameters"],
                 chosen)["providers"]
                .at(0);
+    }
     check(plan["status"].text() == "complete" && plan["uncovered"].is_array() &&
               !plan["uncovered"].size(),
           "Incomplete program plan");
