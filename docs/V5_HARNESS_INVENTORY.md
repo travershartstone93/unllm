@@ -1230,6 +1230,8 @@ The isolated desktop profile then carried eight cited answers and seven explicit
 
 Guided desktop lowering now joins cited reader, transform, display and update choices for both the ZIP checker and the planner. Both ZIP opens matched the public rows. Lowering the bound from 12 bytes to 8 changed exactly the two 12-byte flags. The planner reproduced its earlier executable and cycle rollback, and a crossed composition refused before export. [Composition evidence and replay](evidence/v5-h4/guided-file-composition.json)
 
+The desktop return readback binds Calculate to job-dAGlaf, its original decision and the returned successor selection. The unchanged successor retry selected byte length and checksum, then stopped on code-point intake before compilation. A separate Calculate-only build matched the seven pinned seed-zero checksums on both record lists. [Readback, per-action results and replay](evidence/v5-h4/desktop-calculate-return.json)
+
 ### H5a inline sentence routing trial
 
 An isolated worker uses the existing ICU boundaries to route single-line requests with multiple sentences through paragraph intake. It passes the original request bytes to the handler. The unchanged ballast request and a control with five spaces replaced by line breaks each accounted for all six sentence spans and 422 visible bytes. Their per-sentence results matched exactly. Five sentences reached the 128-reading limit and the remaining sentence had eight readings with no supported interpretation. Grounding sentence one stopped on the unsupported `_build_v_1` concept. The worker returned a diagnostic without a complete goal or a ballast program.

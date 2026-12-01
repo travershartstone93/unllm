@@ -1,0 +1,70 @@
+{
+  "schema": "unllm.v5-evidence/1",
+  "checkpoint": "h4-desktop-calculate-return",
+  "result": "verified_return_and_calc_only_full_spec_open_at_code_point_intake",
+  "source": {
+    "readback_base": "9a65b00679ce6fb344b7b49e954874d6da8a2316",
+    "isolated_readback_revision": "70dc81dc2dc5fc2e8b7fce9a9303815a60927781",
+    "ordinary_retry_builder": "851fceff257c0c263fb4a0012ed292dd5d67eaea"
+  },
+  "readback": {
+    "original_job": "job-dAGlaf",
+    "action": "calculate",
+    "origin_catalog_sha256": "fd0c171f639eb4e64c86efbb1702ca9daced2aad2c9e8149b5f907cda6d003fb",
+    "successor_catalog_sha256": "1822836cbc91f88f4be6f49895747f59e5f65aab900d8fad09689b545b6038ff",
+    "miner_revision": "9fa703d",
+    "miner_receipt": "brick-miner/v5-desktop-provider-return-63GolMnY/checksum.receipt.json",
+    "miner_receipt_sha256": "6216197aefd85243dcddc8d769cc1ec58f296b0c28afc70e0182d3aab42a8caa",
+    "lookup_task_sha256": "7ef639fae2a124709a3c0ccf30db9733117efd7769dfbaf8f6c76fb2ef68a316",
+    "origin_decision_sha256": "3a6b7523798c26a22e339e4d7055b9db903e918b90f002801424152e73bb3996",
+    "readback_sha256": "dc36e5283cf2378acc6486777009ed2378500bf5a7c6c51bed80a7af3e5abab5",
+    "matching_readbacks": 2,
+    "crossed_evidence_refusals": 5
+  },
+  "full_retry": {
+    "specification_sha256": "f4d159c00335d745edd1c966a26ff75c19cbeee1ae166e95b5a6b739ecca1163",
+    "original_specification_used_unchanged": true,
+    "measure": {"lookup": "selected", "binding": "byte_lengths", "executed": false},
+    "calculate": {"lookup": "selected", "binding": "line_xxh32", "executed": false},
+    "count_code_points": {
+      "lookup": "incompatible",
+      "first_failed_stage": "intake",
+      "unrecognized": ["output.role", "output.unit"],
+      "executed": false
+    },
+    "lookups": 3,
+    "compiler_launches": 0,
+    "application_delivered": false
+  },
+  "calculate_only": {
+    "specification_sha256": "cab2a3d089f932fc2174aa7b7659af86ef108e8640fabd30005897c8ceb9a2c0",
+    "lookup_task_and_decision_match_full_retry": true,
+    "native_validation_cases": 4,
+    "public_record_lists_passed": 2,
+    "public_record_checksums_verified": 7,
+    "regular_and_sanitized_observations_match": true,
+    "unexecuted_actions": ["measure", "count_code_points"],
+    "program": "retry-b-calculate-only/artifacts/job-qSp3dF/program",
+    "program_sha256": "0ea4fad3f695961769fdc4bb2e53c17f0c997375b825f6c98b9bcbe1fe024242",
+    "full_gap_closed": false
+  },
+  "evidence": {
+    "directory": "/run/media/whisper/UNLLM_CORPUS/unllm/experiments/v5-h4-desktop-calculate-return-7gp5KlaN",
+    "replay": "REPLAY.md",
+    "summary": "summary.json",
+    "summary_sha256": "5ccec1697cd987020323d7858be524e4825e7322a84099e05cb08d5fbb999756",
+    "checksums_sha256": "7c51b8e300da546f9ae3958ffe5ae5fe9846b698fff4306ca48bc69e4f71518d",
+    "checked_files": 85,
+    "native_tests_passed": 3
+  },
+  "peer": {
+    "revision": "d1e509ed5d7ae99306bd7cf43f4e305dcc890f3b",
+    "directory": "brick-miner/v5-exploratory-K6qD0gqp",
+    "summary_sha256": "2d3a5de28b4693fd801984a7c62d93964bff92dba0ffad63e0f17346971a6896",
+    "utc_oracle_sha256": "a4a2b4e74441608728a3b23866c4424989ceb8908ceb5e62eddf1ff8a0103764",
+    "term_free_candidate_groups": 9,
+    "qualified": 0,
+    "utc_reference_after_discovery": true,
+    "openssl_discovery_only": true
+  }
+}
