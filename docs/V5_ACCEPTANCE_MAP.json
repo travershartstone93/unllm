@@ -2113,7 +2113,7 @@
         },
         {
           "id": "H5b.flow",
-          "state": "pending_review",
+          "state": "satisfied",
           "requirement": "Exercise ordinary category discovery, confirmation and verified delivery across Quick, Guided and Expert modes.",
           "evidence": [
             "guidance",
@@ -2193,8 +2193,8 @@
             "h5b-reviewer-first-pass-launcher",
             "h5b-reviewer-first-judgment-display"
           ],
-          "assessment": "Two matching scripted trials on unchanged Qt df092fd exercise the ordinary cross-mode flow under pinned local profiles. Quick sum verifies one native build with 74 launches and the published version returns 15 on the public example. LF Quick stops at the 128-reading bound. Explicit continuation retains the request, Guided selection of text processing offers the reviewed output-unit question, and switching to Expert after eight cited answers preserves the active draft byte for byte. The reviewer answers two fields in Expert, confirms three source clauses and explicitly approves. Build in the same window passes 10/10 intent and 10/10 behavior with the exact reviewed reader. The reused Guided JSON run passes 13/13 with its cited sqlite3 exclusion. Earlier controls cover unresolved and custom intent, import citation review, and clean versus incremental guidance. The current scorecard distinguishes Quick-only from reviewer-assisted delivery and measures the local development profiles.",
-          "next": "Review the bounded Quick, Guided and Expert development evidence against the H5b exit criteria. Full-corpus scale qualification belongs to H6. Personal testing, including the first-pass tester launcher, is deferred until V5 is complete."
+          "assessment": "Two matching scripted trials on unchanged Qt df092fd exercise the ordinary cross-mode flow under pinned local profiles. Quick sum verifies one native build with 74 launches and the published version returns 15 on the public example. LF Quick stops at the 128-reading bound. Explicit continuation retains the request, Guided selection of text processing offers the reviewed output-unit question, and switching to Expert after eight cited answers preserves the active draft byte for byte. The reviewer answers two fields in Expert, confirms three source clauses and explicitly approves. Build in the same window passes 10/10 intent and 10/10 behavior with the exact reviewed reader. The reused Guided JSON run passes 13/13 with its cited sqlite3 exclusion. Earlier controls cover unresolved and custom intent, import citation review, and clean versus incremental guidance. The current scorecard distinguishes Quick-only from reviewer-assisted delivery and measures the local development profiles. An independent evaluator replay reproduced scorecard 863b6f38, the approved LF goal and the published executable hashes. The cross-mode flow passes at this development scope.",
+          "next": "Full-corpus scale is tracked in H6. The user deferred personal testing until V5 completion."
         },
         {
           "id": "H5b.user-feedback",
