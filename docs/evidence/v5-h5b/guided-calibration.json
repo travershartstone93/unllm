@@ -1,0 +1,198 @@
+{
+  "comparison_sha256": "ff5f4e1eef272f0cf349a6d38f17ad335393368ec6d232abd977dc977335136d",
+  "effort": [
+    {
+      "answer_submissions": 13,
+      "approval": "Approved",
+      "arm": "original",
+      "builds": 1,
+      "explicit_approvals": 1,
+      "implementation_limits_visible": true,
+      "order_citation": {
+        "answer": "instrument_minus_reference",
+        "citation_help": "Use exact differences, including when a difference is wider than the readings.\nS5  The error is the instrument reading minus the reference reading, even if that difference is wider than a reading.",
+        "field": "comparison_order",
+        "prompt": "Which reading is subtracted from which?",
+        "selected_label": "Instrument minus reference",
+        "source": "S5"
+      },
+      "request_reentries": 0,
+      "request_sha256": "dfb8c267a21041541463b12505762ae3073c54fbbbe08f76122dbd8017999f3f",
+      "skips": 0,
+      "source_blockers": null,
+      "source_confirmations": 12
+    },
+    {
+      "answer_submissions": 13,
+      "approval": "Approved",
+      "arm": "opposite",
+      "builds": 1,
+      "explicit_approvals": 1,
+      "implementation_limits_visible": true,
+      "order_citation": {
+        "answer": "reference_minus_instrument",
+        "citation_help": "Use exact differences, including when a difference is wider than the readings.\nS5  The error is the reference reading minus the instrument reading, even if that difference is wider than a reading.",
+        "field": "comparison_order",
+        "prompt": "Which reading is subtracted from which?",
+        "selected_label": "Reference minus instrument",
+        "source": "S5"
+      },
+      "request_reentries": 0,
+      "request_sha256": "e1aae2183931b0d4075faecbff9887ad602bd85f9c3b8da6aa78b3125d5753b9",
+      "skips": 0,
+      "source_blockers": null,
+      "source_confirmations": 12
+    },
+    {
+      "answer_submissions": 12,
+      "approval": "Approval blocked",
+      "arm": "skip",
+      "builds": 0,
+      "explicit_approvals": 0,
+      "implementation_limits_visible": true,
+      "order_citation": {
+        "citation_help": "Use exact differences, including when a difference is wider than the readings.\nS5  The error is the instrument reading minus the reference reading, even if that difference is wider than a reading.",
+        "field": "comparison_order",
+        "prompt": "Which reading is subtracted from which?",
+        "skip": true,
+        "source": "S5"
+      },
+      "request_reentries": 0,
+      "request_sha256": "dfb8c267a21041541463b12505762ae3073c54fbbbe08f76122dbd8017999f3f",
+      "skips": 1,
+      "source_blockers": "unresolved  ·  S5: Source text needs a reviewed native mapping\nunresolved  ·  field.desktop.file.comparison_order: File field needs an explicit answer\nnative goal  ·  Review a supported desktop field: comparison_order",
+      "source_confirmations": 11
+    },
+    {
+      "answer_submissions": 13,
+      "approval": "Approval blocked",
+      "arm": "cross-original",
+      "builds": 0,
+      "explicit_approvals": 0,
+      "implementation_limits_visible": true,
+      "order_citation": {
+        "answer": "reference_minus_instrument",
+        "citation_help": "Use exact differences, including when a difference is wider than the readings.\nS5  The error is the instrument reading minus the reference reading, even if that difference is wider than a reading.",
+        "expect_conflict": "The cited clause calls for instrument minus reference",
+        "field": "comparison_order",
+        "prompt": "Which reading is subtracted from which?",
+        "selected_label": "Reference minus instrument",
+        "source": "S5"
+      },
+      "request_reentries": 0,
+      "request_sha256": "dfb8c267a21041541463b12505762ae3073c54fbbbe08f76122dbd8017999f3f",
+      "skips": 0,
+      "source_blockers": "unresolved  ·  S5: Source text needs a reviewed native mapping\nunsupported comparison order  ·  S5: The cited clause calls for instrument minus reference.",
+      "source_confirmations": 11
+    },
+    {
+      "answer_submissions": 13,
+      "approval": "Approval blocked",
+      "arm": "cross-opposite",
+      "builds": 0,
+      "explicit_approvals": 0,
+      "implementation_limits_visible": true,
+      "order_citation": {
+        "answer": "instrument_minus_reference",
+        "citation_help": "Use exact differences, including when a difference is wider than the readings.\nS5  The error is the reference reading minus the instrument reading, even if that difference is wider than a reading.",
+        "expect_conflict": "The cited clause calls for reference minus instrument",
+        "field": "comparison_order",
+        "prompt": "Which reading is subtracted from which?",
+        "selected_label": "Instrument minus reference",
+        "source": "S5"
+      },
+      "request_reentries": 0,
+      "request_sha256": "e1aae2183931b0d4075faecbff9887ad602bd85f9c3b8da6aa78b3125d5753b9",
+      "skips": 0,
+      "source_blockers": "unresolved  ·  S5: Source text needs a reviewed native mapping\nunsupported comparison order  ·  S5: The cited clause calls for reference minus instrument.",
+      "source_confirmations": 11
+    }
+  ],
+  "experiment": {
+    "comparison_fixture": "/run/media/whisper/UNLLM_CORPUS/unllm/experiments/v5-public-calibration-direction-YSvrDPpg/comparison.json",
+    "directory": "/run/media/whisper/UNLLM_CORPUS/unllm/experiments/v5-h5b-guided-calibration-Vy2A4Dzn",
+    "manifest_sha256": "bc74239061d1363e43053f6902b2cddc427c4b1b810db7c106549c94778311bd",
+    "matching_matrices": 2,
+    "patch_sha256": "176dc403fd973faa12b1abacda0ad199e0ba89caccd3812c5da50200a9c1c43e",
+    "profile_sha256": "63a6d1f5ed5725b8c5c87ebac7f1f234c99fa0bdc85ba416d62b47595bf243b0",
+    "registry_sha256": "b579d2c097d5b6fbd7d52e9c36899390d2bb3b57dcc17dada40f9ab3a446e4a6",
+    "replay": "sha256sum --strict -c SHA256SUMS && bash replay.sh independent",
+    "scorecard_sha256": "587191dac436009ca36517f5482cb9cb95738a19564ef445b93dedcdedaaa98e"
+  },
+  "live_growth": 0,
+  "native_revision": "b998883d7d16b9bdd507341f7aa1a16dfc394d90",
+  "new_bindings": 0,
+  "opposite": {
+    "catalog_sha256": "cb664994c9cbf1aa7489bd6e4f1ff7740f4609fa52b820afefe6be9a21793f47",
+    "declared_operands": {
+      "minuend": "reference_readings",
+      "subtrahend": "instrument_readings"
+    },
+    "exact_binary_offscreen_launch": true,
+    "input_files_opened_read_only": true,
+    "mode": "opposite",
+    "native_cases": 26,
+    "one_window": true,
+    "program_sha256": "6dc9360d4ffee336f3efa7836c3aa40eb5b3d277f47d5c974343c5ca10b23c0c",
+    "public_cases_passed": 19,
+    "reader_open_calls": {
+      "during_apply_and_clear": 0,
+      "instrument": 6,
+      "reference": 5
+    },
+    "regular_and_sanitized_match": true,
+    "schema": "unllm.desktop-ordered-integer-comparison/1",
+    "source_sha256": "9fab2ae195ae79fa1d1e1855423f60e9a3819f82faaccf966da1bbbbee1fcff5",
+    "structured_goal_sha256": "b65d369d4887323149236f4a0681d800e186bb342e62368b1d7999444cff7106"
+  },
+  "original": {
+    "catalog_sha256": "cb664994c9cbf1aa7489bd6e4f1ff7740f4609fa52b820afefe6be9a21793f47",
+    "declared_operands": {
+      "minuend": "instrument_readings",
+      "subtrahend": "reference_readings"
+    },
+    "exact_binary_offscreen_launch": true,
+    "input_files_opened_read_only": true,
+    "mode": "original",
+    "native_cases": 26,
+    "one_window": true,
+    "program_sha256": "7a03e42bb4d02a09050c71a6d316fee6e0cb023641a835f3f32809705cf776fe",
+    "public_cases_passed": 19,
+    "reader_open_calls": {
+      "during_apply_and_clear": 0,
+      "instrument": 6,
+      "reference": 5
+    },
+    "regular_and_sanitized_match": true,
+    "schema": "unllm.desktop-ordered-integer-comparison/1",
+    "source_sha256": "a272d467a1329fef922af1bac1c8b62227129776f582123d750ca015d05933cf",
+    "structured_goal_sha256": "8a106e8f76830fada1f0d07399ca423568909756b7ae421ce3279463db239b26"
+  },
+  "qt_and_citation_regressions_passed": 3,
+  "qt_revision": "ad208de0bc4490e61b85dcf1021aded0b2003af6",
+  "quick_only_programs": 0,
+  "schema": "unllm.h5b-guided-calibration/1",
+  "scope": "public development, scripted Guided review",
+  "wide_errors": {
+    "opposite": [
+      [
+        1,
+        "-18446744073709551615"
+      ],
+      [
+        2,
+        "18446744073709551615"
+      ]
+    ],
+    "original": [
+      [
+        1,
+        "18446744073709551615"
+      ],
+      [
+        2,
+        "-18446744073709551615"
+      ]
+    ]
+  }
+}

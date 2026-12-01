@@ -779,6 +779,14 @@
       "sha256": "f6fe0f69f64167fc7cf3ff8a17e37afaa0a5cbacb713eb0e4e4d6b8d2641b455"
     },
     {
+      "id": "h5b-guided-calibration",
+      "kind": "development",
+      "path": "docs/evidence/v5-h5b/guided-calibration.json",
+      "store": "repo",
+      "check": "Replay both signed calibration requests through same-window Quick to Guided and explicit Build. Check the saved operand citations, 19 window steps per direction, and the zero-build refusal for Skip and both crossed orders.",
+      "sha256": "053dcf79692b8dfb8e82787a203994271be74909ec2e34520f4530ba4b6a7457"
+    },
+    {
       "id": "h5b-guided-cue-boundary-review",
       "kind": "development",
       "path": "docs/evidence/v5-h5b/guided-cue-boundary-review.json",
@@ -2700,6 +2708,7 @@
             "h5b-guided-shared-desktop",
             "h5b-guided-rehearsal-cues",
             "h5b-guided-cue-boundary-review",
+            "h5b-guided-calibration",
             "h5b-guided-text-sort",
             "h5b-guided-sort-input-premises",
             "h5b-guided-sort-output-order",
