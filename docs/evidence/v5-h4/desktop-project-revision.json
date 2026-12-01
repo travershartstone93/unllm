@@ -1,0 +1,32 @@
+{
+  "schema": "unllm.h4-desktop-project-revision-evidence/1",
+  "isolated_revision": "0ac6721e042d481fafc72e23a49a98d92c6406fc",
+  "build_handoff_baseline": "1596dbb",
+  "clean_behavior_reference": "19011e4",
+  "catalog_sha256": "1822836cbc91f88f4be6f49895747f59e5f65aab900d8fad09689b545b6038ff",
+  "evidence": {
+    "directory": "/run/media/whisper/UNLLM_CORPUS/unllm/experiments/v5-h4-desktop-feedback-RRCaZp3D",
+    "replay": "REPLAY.md",
+    "summary": "summary.json",
+    "summary_sha256": "4972a5a8bf583a91d5be7cec0bbc175c8d359b71fe0092e11c189f46fadba2ee",
+    "checksums": "SHA256SUMS",
+    "checksums_sha256": "7538adb8c339d928e99de2e7d86bad9c8f44b935859df5367b4bd5e3d466e78f",
+    "checked_files": 153
+  },
+  "parent_program_sha256": "201c76ef1d8f26e920016c84cf8caefa346bdf90721eb20298d062fb85c990ed",
+  "child_program_sha256": "58a82b75c2ade82baeb7af225c1d644484534d60394d1b00977054473aa72a55",
+  "changes": ["12-byte to 8-byte path display limit", "Revision request provenance"],
+  "results": {
+    "matching_replays": 2,
+    "cancellation_jobs": 0,
+    "child_matches_clean_program": true,
+    "child_public_opens": "2/2 with regular and sanitized agreement",
+    "parent_reopened_and_ran": true,
+    "child_remained_current": true,
+    "planner_control": "Both plan opens and cycle rollback passed",
+    "file_control": "13/13",
+    "native_regression_suites": "6/6",
+    "scripted_acceptance": false
+  },
+  "scope": "Scripted feedback and confirmed edit. The exact programs launched and closed under Wayland. The two-archive behavior checks ran through the existing native GUI scorer. Personal acceptance is deferred."
+}
