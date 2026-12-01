@@ -995,6 +995,14 @@
       "sha256": "c7d93dce76420dc608a4fdf7b27ba31cff1dab0f8db51cacce509e93bb780d51"
     },
     {
+      "id": "h5b-guided-sort-output-lf",
+      "kind": "development",
+      "path": "docs/evidence/v5-h5b/guided-sort-output-lf.json",
+      "store": "repo",
+      "check": "S7 finishes the cited Guided sort goal and the actual export reaches the record permutation evidence gate in the ordinary build",
+      "sha256": "3ed09df3f56b9a483b31ad8c08e6acb7ec02f19037bdc2df47f7faae5df65057"
+    },
+    {
       "id": "h5b-expert-clause-approval",
       "kind": "development",
       "path": "docs/evidence/v5-h5b/expert-clause-approval.json",
@@ -2068,6 +2076,7 @@
             "h5b-guided-sort-input-premises",
             "h5b-guided-sort-output-order",
             "h5b-guided-sort-duplicates",
+            "h5b-guided-sort-output-lf",
             "h5b-expert-clause-approval",
             "h5b-native-file-clarification",
             "h5b-reviewer-effort",

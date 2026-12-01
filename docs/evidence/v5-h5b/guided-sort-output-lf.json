@@ -1,0 +1,320 @@
+{
+  "actual_qt_export": "experiments/v5-h5b-sort-output-lf-rLxiPIVQ/run-a/confirm/approved.json",
+  "arms": [
+    {
+      "approvals": 1,
+      "arm": "confirm",
+      "before_review": {
+        "id": "S7",
+        "reason": "Source text needs a reviewed native mapping",
+        "status": "unresolved"
+      },
+      "before_source_review_sha256": "4ce3c49f7468b6bb44fe83bf8af148c4d378f4578fae1af51aec75d24ce6379b",
+      "catalog_review": {
+        "catalog_status": "50 categories · 31 distinct capabilities and class types\nShowing 1–1 of 1.",
+        "confirmed": false,
+        "diagnostic": "50 categories · 31 distinct capabilities and class types\nShowing 1–1 of 1.",
+        "has_reviewed_advice": false,
+        "label": "text processing",
+        "provenance": "Catalog: 0a7449074b90d2ed13c1a85966a636ddfa6be5eec448beaaa033615088c22e1f\nReviewed category generation: e36d8bf5ce6d2b68c75422bd1555db77f463e5be6264c4d69d07c16116223621",
+        "rank": null,
+        "ranked_cards": [
+          {
+            "category": "application/text_utilities",
+            "label": "text utilities",
+            "rank": 1
+          },
+          {
+            "category": "application/report_generation",
+            "label": "report generation",
+            "rank": 2
+          },
+          {
+            "category": "application/grouped_reports",
+            "label": "grouped reports",
+            "rank": 3
+          }
+        ],
+        "search_cards": [
+          {
+            "category": "application/text_processing",
+            "label": "text processing",
+            "rank": 1
+          }
+        ],
+        "visible_cards": 1,
+        "visible_diagnostic": "Category questions unavailable. Category questions belong to a different generation or question registry"
+      },
+      "exported": true,
+      "input": {
+        "cardinality": "sequence",
+        "domain": "ascii_bytes",
+        "port": "strings",
+        "record_framing": "lf_delimited_bytes",
+        "record_termination": "every_record_ends_with_lf",
+        "separator_policy": "exclude_from_record"
+      },
+      "open_sources": [],
+      "output": {
+        "cardinality": "sequence",
+        "comparator": "ascii-bytewise",
+        "direction": "ascending",
+        "port": "strings",
+        "record_relation": "permutation",
+        "record_termination": "one_lf_per_record"
+      },
+      "question": {
+        "offered": [
+          {
+            "label": "Exactly one LF after each output record",
+            "value": "one_lf_per_record"
+          }
+        ],
+        "prompt": "How should each output record end?",
+        "question": "file.output.record_termination",
+        "source": "Write one LF after each output record.",
+        "status": null,
+        "value": "one_lf_per_record"
+      },
+      "reopened_draft_sha256": "af65a9d68764e2bb14b499a9617f57da9d2bd99d2e901ff299ae542f1a0610ae",
+      "s2_s4_s5_preserved": true,
+      "source_after_reopen": {
+        "bindings": [
+          {
+            "path": [
+              "output",
+              "record_termination"
+            ],
+            "value": "one_lf_per_record"
+          }
+        ],
+        "id": "S7",
+        "status": "mapped"
+      }
+    },
+    {
+      "approvals": 0,
+      "arm": "skip",
+      "before_review": {
+        "id": "S7",
+        "reason": "Source text needs a reviewed native mapping",
+        "status": "unresolved"
+      },
+      "before_source_review_sha256": "4c3bf848a7cfb0415d077b02fb34eff4432fe48c66d9b9f06c3b566c96396815",
+      "catalog_review": {
+        "catalog_status": "50 categories · 31 distinct capabilities and class types\nShowing 1–1 of 1.",
+        "confirmed": false,
+        "diagnostic": "50 categories · 31 distinct capabilities and class types\nShowing 1–1 of 1.",
+        "has_reviewed_advice": false,
+        "label": "text processing",
+        "provenance": "Catalog: 0a7449074b90d2ed13c1a85966a636ddfa6be5eec448beaaa033615088c22e1f\nReviewed category generation: e36d8bf5ce6d2b68c75422bd1555db77f463e5be6264c4d69d07c16116223621",
+        "rank": null,
+        "ranked_cards": [
+          {
+            "category": "application/text_utilities",
+            "label": "text utilities",
+            "rank": 1
+          },
+          {
+            "category": "application/report_generation",
+            "label": "report generation",
+            "rank": 2
+          },
+          {
+            "category": "application/grouped_reports",
+            "label": "grouped reports",
+            "rank": 3
+          }
+        ],
+        "search_cards": [
+          {
+            "category": "application/text_processing",
+            "label": "text processing",
+            "rank": 1
+          }
+        ],
+        "visible_cards": 1,
+        "visible_diagnostic": "Category questions unavailable. Category questions belong to a different generation or question registry"
+      },
+      "exported": false,
+      "input": {
+        "cardinality": "sequence",
+        "domain": "ascii_bytes",
+        "port": "strings",
+        "record_framing": "lf_delimited_bytes",
+        "record_termination": "every_record_ends_with_lf",
+        "separator_policy": "exclude_from_record"
+      },
+      "open_sources": [
+        {
+          "id": "S7",
+          "quote": "Write one LF after each output record."
+        }
+      ],
+      "output": {
+        "cardinality": "sequence",
+        "comparator": "ascii-bytewise",
+        "direction": "ascending",
+        "port": "strings",
+        "record_relation": "permutation"
+      },
+      "question": {
+        "offered": [
+          {
+            "label": "Exactly one LF after each output record",
+            "value": "one_lf_per_record"
+          }
+        ],
+        "prompt": "How should each output record end?",
+        "question": "file.output.record_termination",
+        "source": "Write one LF after each output record.",
+        "status": "skipped",
+        "value": null
+      },
+      "reopened_draft_sha256": "9ea4e87425f615d556d64e96bac3b5ec34849d31524ddcf9e0959ea495badf0f",
+      "s2_s4_s5_preserved": true,
+      "source_after_reopen": {
+        "id": "S7",
+        "reason": "Source text needs a reviewed native mapping",
+        "status": "unresolved"
+      }
+    }
+  ],
+  "artifact_manifest": {
+    "path": "experiments/v5-h5b-sort-output-lf-rLxiPIVQ/SHA256SUMS",
+    "sha256": "c8b7e26eec15c991ec1a949a88630ea2c663a05bd32237e55253fa82edc4c7e7"
+  },
+  "build": {
+    "approved_goal_sha256": "b78c320708e35179e560d5de2e18508cf3b0bf5e5146daff9457b14f78b7a08c",
+    "behavior": {
+      "executed": 0,
+      "frozen": 3,
+      "passed": 0
+    },
+    "compiler_started": false,
+    "first_blocker": {
+      "diagnostic": "This resolver requires reviewed record permutation evidence",
+      "stage": "resolver_qualification"
+    },
+    "planner_started": false,
+    "program_sha256": null,
+    "reply_status": "missing_evidence",
+    "resolver_calls": 1,
+    "scoped_lookup": {
+      "considered": [],
+      "eligible": [],
+      "output_record_relation_diagnostic": "This resolver requires reviewed record permutation evidence",
+      "package": "0a7449074b90d2ed13c1a85966a636ddfa6be5eec448beaaa033615088c22e1f",
+      "search_complete": false,
+      "status": "missing_evidence",
+      "task_sha256": "d295a0ff36ab34dba6791e621daf746eead60101b435ce7b7e77c5d51da54129",
+      "unrecognized": []
+    },
+    "selected_bindings": [],
+    "ui_message": "Delivery did not complete.\nFile build did not deliver: missing_evidence\n"
+  },
+  "byte_controls": {
+    "exact_frozen_observations": [
+      {
+        "expected": {
+          "bytes": 0,
+          "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+        },
+        "id": "empty",
+        "matched": true,
+        "observed": {
+          "bytes": 0,
+          "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+        }
+      },
+      {
+        "expected": {
+          "bytes": 22,
+          "sha256": "71980abe39c8f5fa263abd32de101e97fdafbbb260f9177a5d97cf923e1f2ff8"
+        },
+        "id": "duplicates",
+        "matched": true,
+        "observed": {
+          "bytes": 22,
+          "sha256": "71980abe39c8f5fa263abd32de101e97fdafbbb260f9177a5d97cf923e1f2ff8"
+        }
+      },
+      {
+        "expected": {
+          "bytes": 8,
+          "sha256": "ab7ca21e4d15131245c33a485337f11e4a78054ec304e19f2de9e2eebdb5b925"
+        },
+        "id": "byte_order",
+        "matched": true,
+        "observed": {
+          "bytes": 8,
+          "sha256": "ab7ca21e4d15131245c33a485337f11e4a78054ec304e19f2de9e2eebdb5b925"
+        }
+      }
+    ],
+    "extra_lf_for_empty": {
+      "expected": {
+        "bytes": 0,
+        "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+      },
+      "matched": false,
+      "observed": {
+        "bytes": 1,
+        "sha256": "01ba4719c80b6fe911b091a7c05124b64eeece964e09c058ef8f9805daca546b"
+      }
+    },
+    "missing_final_lf": {
+      "expected": {
+        "bytes": 22,
+        "sha256": "71980abe39c8f5fa263abd32de101e97fdafbbb260f9177a5d97cf923e1f2ff8"
+      },
+      "matched": false,
+      "observed": {
+        "bytes": 21,
+        "sha256": "1b36060dd01f42acb28dd83d20d71aa3234046f6bde82bae90b2c5194da51093"
+      }
+    }
+  },
+  "catalog_sha256": "0a7449074b90d2ed13c1a85966a636ddfa6be5eec448beaaa033615088c22e1f",
+  "decision": "The frozen request reaches an approved Guided export after S7 confirmation. Skip keeps S7 open. The ordinary build stops before binding selection at the record permutation evidence gate.",
+  "delivery_profile_sha256": "7b0014316b25ff94265ec3b1c10a28f38829492360036411346e57b5fd771bde",
+  "drafts": [
+    {
+      "arm": "confirm",
+      "before_source_review": "experiments/v5-h5b-sort-output-lf-rLxiPIVQ/run-a/confirm/before-source-review.draft.json",
+      "reopened": "experiments/v5-h5b-sort-output-lf-rLxiPIVQ/run-a/confirm/reopened-draft.json"
+    },
+    {
+      "arm": "skip",
+      "before_source_review": "experiments/v5-h5b-sort-output-lf-rLxiPIVQ/run-a/skip/before-source-review.draft.json",
+      "reopened": "experiments/v5-h5b-sort-output-lf-rLxiPIVQ/run-a/skip/reopened-draft.json"
+    }
+  ],
+  "fixture_sha256": "a1ba6e1ecb345a74a74507497217b1185ec9c8d3879e9e5938b3fcab979b140c",
+  "isolated_revision": "7c6b0efe39942bc11ad935ebf417163204cfa6b2",
+  "links_sha256": "8adc2b7a370d2900ae453e9794cd3f5d1278daa24798305e82c9cfab2ec1bdf1",
+  "ordinary_cli_reply": {
+    "path": "experiments/v5-h5b-sort-output-lf-rLxiPIVQ/run-a/confirm/jobs/file-build-OaXvHv/cli/reply.json",
+    "sha256": "bb934eca7697578f4c47b40c40236dd4edb234a608c7030cb2bf0fce7aaf546f"
+  },
+  "patch": "experiments/v5-h5b-sort-output-lf-rLxiPIVQ/sort-output-lf.patch",
+  "patch_sha256": "e97a1628831a4ef6a6c64f0b0d15a074617d533d9f6e1e587f23ba942e455338",
+  "prior_checkpoint": "ea9d12d",
+  "protected": {
+    "passed": 6,
+    "path": "experiments/v5-h5b-sort-output-lf-rLxiPIVQ/protected-default/results.log",
+    "sha256": "ee8f8f86d2290cd7fe28d33de3acd9012414d6d64567dc347faf0d7ab07fe33e",
+    "total": 6
+  },
+  "prototype_parent": "8aa421d4e203cd27aa2801211b46b9cf5be5cf37",
+  "registry_sha256": "377451737a83a23d0a0ed03863128693174fe5503af04cf9064f4c4baab9cb3f",
+  "repetitions": {
+    "first": "experiments/v5-h5b-sort-output-lf-rLxiPIVQ/run-a/scorecard.json",
+    "match": true,
+    "second": "experiments/v5-h5b-sort-output-lf-rLxiPIVQ/run-b/scorecard.json",
+    "sha256": "bae2521812a44c4dfe50718084e93b1f0a06d97e159222749b917557dbca08c1"
+  },
+  "replay": "experiments/v5-h5b-sort-output-lf-rLxiPIVQ/REPLAY.md",
+  "schema": "unllm.h5b-guided-sort-output-lf-evidence/1",
+  "scripted_choices": true
+}
