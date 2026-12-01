@@ -1,0 +1,332 @@
+{
+  "comparison_sha256": "69820eddcff94d4438acdcf5196655785f49a09b2aaca2c58037be75e69f10d2",
+  "completed_replays": 2,
+  "ctests_passed": 5,
+  "evidence": {
+    "checked_files": 129,
+    "checksums_sha256": "73ddea4a07a223df6360bf29ccfc42c4d912db781531f12e7c793f9718accf67",
+    "directory": "/run/media/whisper/UNLLM_CORPUS/unllm/experiments/v5-h4c-delimiter-history-t0brGiwI",
+    "replay": "REPLAY.md",
+    "summary_sha256": "bb297591b7a32c24ef03b763b0a70e3c883459ca6e895d16bd38676c37da70bd"
+  },
+  "fixture_manifest_sha256": "7923d6261952602b125fdfced1693374d7c4903fe01db4c74c94ab27f2ac121c",
+  "freeze_sha256": "ce4bc7d5d4509e9980c1f6eb3367e6f883f8ab62fb290dabb2eb3687a2612a1c",
+  "grammar_sha256": "e2284cf018b285906767982d7ecba889747c398cbcf9b3001433d8fe7015a475",
+  "initial_verification_limit": "80-node IR budget on duplicated equal terminal branches. Equal branches folded before final replay.",
+  "legacy_builder_revision": "7b9f924f008bcbd768d86b13cc29762d4883d8d0",
+  "live_manifest_sha256": "1822836cbc91f88f4be6f49895747f59e5f65aab900d8fad09689b545b6038ff",
+  "programs": [
+    {
+      "arguments": [
+        "INPUT_PATH",
+        "OUTPUT_PATH"
+      ],
+      "program": "/run/media/whisper/UNLLM_CORPUS/unllm/experiments/v5-h4c-delimiter-history-t0brGiwI/verified-v2/scoped/cli/artifacts/file-goal-XXaDnifY/build/program",
+      "run": "verified-v2",
+      "sha256": "b3a5794d4192f612feb80a6a3852b2aad91eff0bb910c04a028fb4ffaf6c82ac",
+      "trial": "scoped"
+    },
+    {
+      "arguments": [
+        "INPUT_PATH",
+        "OUTPUT_PATH"
+      ],
+      "program": "/run/media/whisper/UNLLM_CORPUS/unllm/experiments/v5-h4c-delimiter-history-t0brGiwI/verified-v2/discard/cli/artifacts/file-goal-XX889hTQ/build/program",
+      "run": "verified-v2",
+      "sha256": "499b809f348467a2c5078975acba8675c6595461de74edd67bb476f67588e251",
+      "trial": "discard"
+    },
+    {
+      "arguments": [
+        "INPUT_PATH",
+        "OUTPUT_PATH"
+      ],
+      "program": "/run/media/whisper/UNLLM_CORPUS/unllm/experiments/v5-h4c-delimiter-history-t0brGiwI/verified-v2/include/cli/artifacts/file-goal-XXbwFMi7/build/program",
+      "run": "verified-v2",
+      "sha256": "2f3d2a2389ad09094dc2d9d7c835988cdbf82e01eca28ec05cece6434e149304",
+      "trial": "include"
+    }
+  ],
+  "schema": "unllm.h4c-delimiter-history-evidence/1",
+  "scope": {
+    "activation": false,
+    "guided_approval_held": true,
+    "independent_transfer_credit": 0,
+    "mined_growth": 0,
+    "native_trial": true,
+    "new_catalog_bindings": 0,
+    "new_native_steps": 1,
+    "runtime_model_calls": 0
+  },
+  "source_goal_sha256": "708e367fd75c8bc122254236c304fe3ea6966ee90a7167629e58267483ec808a",
+  "source_revision": "c6a969709fc4478811bab9103d24fbc5f6065eb0",
+  "staged_catalog_sha256": "e36d8bf5ce6d2b68c75422bd1555db77f463e5be6264c4d69d07c16116223621",
+  "tool_pins_sha256": "e7c7f2fcf5be8cbd3eb322af504c44e509e4f9fd8783891582a349e1fec6fd36",
+  "trials": [
+    {
+      "build_calls": 0,
+      "case_executions": 0,
+      "diagnostic": "Typed file goal refusal: Scoped EOF requires both delimiter policies on a delimited run and no global trailing_run\n",
+      "goal_sha256": "5c4b21c7ea67f62e026aa92178b229d8c032347e3ab093b449e69816f707bf72",
+      "resolve_calls": 1,
+      "status": "unsupported",
+      "trial": "competing"
+    },
+    {
+      "build_calls": 1,
+      "catalog_sha256": "e36d8bf5ce6d2b68c75422bd1555db77f463e5be6264c4d69d07c16116223621",
+      "goal_sha256": "d1cc022749f06d523b12fd27876f8b8809e45d1b52f48076414f60291668c15f",
+      "ir_checks": {
+        "expired_deadline_refused": true,
+        "interpreted_sequences": 378,
+        "ir_sha256": "0f52be68f2bcd9f4d7122a62060df7da7ff5cabad1cb4ad3c819d31ccb021a2a",
+        "one_fewer_visit_refused": true,
+        "zero_budget_refused": true
+      },
+      "plan": [
+        {
+          "from": "in:application/json",
+          "provider": "read_json_integer_array_input",
+          "to": "integers"
+        },
+        {
+          "from": "integers",
+          "implementation": "native_synthesis",
+          "ir_sha256": "0f52be68f2bcd9f4d7122a62060df7da7ff5cabad1cb4ad3c819d31ccb021a2a",
+          "to": "integers"
+        },
+        {
+          "from": "integers",
+          "provider": "write_numbers",
+          "to": "out:application/json"
+        }
+      ],
+      "program_sha256": "499b809f348467a2c5078975acba8675c6595461de74edd67bb476f67588e251",
+      "public": {
+        "executed": 6,
+        "passed": 6
+      },
+      "resolve_calls": 1,
+      "status": "built",
+      "supplemental": null,
+      "synthesis": {
+        "budget": {
+          "candidate_visits": 33,
+          "supplied_examples": 0,
+          "wall_ms": 1000
+        },
+        "candidates": 26,
+        "example_checks": 0,
+        "ir_sha256": "0f52be68f2bcd9f4d7122a62060df7da7ff5cabad1cb4ad3c819d31ccb021a2a",
+        "method": "bounded_scalar_transition_composition",
+        "phase_candidates": {
+          "boundary_item": 9,
+          "comparison": 6,
+          "matching_item": 4,
+          "terminal": 7
+        },
+        "reason": "exact signed relation and typed scalar transitions",
+        "status": "candidate"
+      },
+      "trial": "discard"
+    },
+    {
+      "build_calls": 1,
+      "catalog_sha256": "e36d8bf5ce6d2b68c75422bd1555db77f463e5be6264c4d69d07c16116223621",
+      "goal_sha256": "d2420209faced17dde6f7b3eb5b50ceb5340870749dff5701d39b87ecc6ec1ee",
+      "ir_checks": {
+        "expired_deadline_refused": true,
+        "interpreted_sequences": 378,
+        "ir_sha256": "74b6a47564520c6d717ee2ef41d40e613ee6899be62b7bb288f7d3d2436b7010",
+        "one_fewer_visit_refused": true,
+        "zero_budget_refused": true
+      },
+      "plan": [
+        {
+          "from": "in:application/json",
+          "provider": "read_json_integer_array_input",
+          "to": "integers"
+        },
+        {
+          "from": "integers",
+          "implementation": "native_synthesis",
+          "ir_sha256": "74b6a47564520c6d717ee2ef41d40e613ee6899be62b7bb288f7d3d2436b7010",
+          "to": "integers"
+        },
+        {
+          "from": "integers",
+          "provider": "write_numbers",
+          "to": "out:application/json"
+        }
+      ],
+      "program_sha256": "2f3d2a2389ad09094dc2d9d7c835988cdbf82e01eca28ec05cece6434e149304",
+      "public": {
+        "executed": 6,
+        "passed": 6
+      },
+      "resolve_calls": 1,
+      "status": "built",
+      "supplemental": null,
+      "synthesis": {
+        "budget": {
+          "candidate_visits": 33,
+          "supplied_examples": 0,
+          "wall_ms": 1000
+        },
+        "candidates": 27,
+        "example_checks": 0,
+        "ir_sha256": "74b6a47564520c6d717ee2ef41d40e613ee6899be62b7bb288f7d3d2436b7010",
+        "method": "bounded_scalar_transition_composition",
+        "phase_candidates": {
+          "boundary_item": 9,
+          "comparison": 6,
+          "matching_item": 4,
+          "terminal": 8
+        },
+        "reason": "exact signed relation and typed scalar transitions",
+        "status": "candidate"
+      },
+      "trial": "include"
+    },
+    {
+      "build_calls": 0,
+      "case_executions": 0,
+      "diagnostic": "Typed file goal refusal: Scoped EOF requires both delimiter policies on a delimited run and no global trailing_run\n",
+      "goal_sha256": "fa98051f071b1ebfea7f42ceddd7d97f8a43db4a9ec8196a401cd404937368f4",
+      "resolve_calls": 1,
+      "status": "unsupported",
+      "trial": "missing-after"
+    },
+    {
+      "build_calls": 0,
+      "case_executions": 0,
+      "diagnostic": "Typed file goal refusal: Scoped EOF requires both delimiter policies on a delimited run and no global trailing_run\n",
+      "goal_sha256": "69545eb4e606f2756978e3a2ecaa86d18d1ea14f4911768998fda559d38e9047",
+      "resolve_calls": 1,
+      "status": "unsupported",
+      "trial": "missing-without"
+    },
+    {
+      "build_calls": 1,
+      "catalog_sha256": "e36d8bf5ce6d2b68c75422bd1555db77f463e5be6264c4d69d07c16116223621",
+      "goal_sha256": "708e367fd75c8bc122254236c304fe3ea6966ee90a7167629e58267483ec808a",
+      "ir_checks": {
+        "expired_deadline_refused": true,
+        "interpreted_sequences": 378,
+        "ir_sha256": "770e9ab0849f9a35108fb500b70ef96d463b9820ea612c63a07e4c78dfc5171d",
+        "one_fewer_visit_refused": true,
+        "scoped_policy_controls": [
+          {
+            "after_delimiter_eof": "include",
+            "candidates": 39,
+            "checks": 378,
+            "empty_runs": "include",
+            "without_delimiter_eof": "include"
+          },
+          {
+            "after_delimiter_eof": "discard",
+            "candidates": 38,
+            "checks": 378,
+            "empty_runs": "include",
+            "without_delimiter_eof": "include"
+          },
+          {
+            "after_delimiter_eof": "include",
+            "candidates": 38,
+            "checks": 378,
+            "empty_runs": "include",
+            "without_delimiter_eof": "discard"
+          },
+          {
+            "after_delimiter_eof": "discard",
+            "candidates": 37,
+            "checks": 378,
+            "empty_runs": "include",
+            "without_delimiter_eof": "discard"
+          },
+          {
+            "after_delimiter_eof": "include",
+            "candidates": 38,
+            "checks": 378,
+            "empty_runs": "discard",
+            "without_delimiter_eof": "include"
+          },
+          {
+            "after_delimiter_eof": "discard",
+            "candidates": 37,
+            "checks": 378,
+            "empty_runs": "discard",
+            "without_delimiter_eof": "include"
+          },
+          {
+            "after_delimiter_eof": "include",
+            "candidates": 37,
+            "checks": 378,
+            "empty_runs": "discard",
+            "without_delimiter_eof": "discard"
+          },
+          {
+            "after_delimiter_eof": "discard",
+            "candidates": 36,
+            "checks": 378,
+            "empty_runs": "discard",
+            "without_delimiter_eof": "discard"
+          }
+        ],
+        "zero_budget_refused": true
+      },
+      "plan": [
+        {
+          "from": "in:application/json",
+          "provider": "read_json_integer_array_input",
+          "to": "integers"
+        },
+        {
+          "from": "integers",
+          "implementation": "native_synthesis",
+          "ir_sha256": "770e9ab0849f9a35108fb500b70ef96d463b9820ea612c63a07e4c78dfc5171d",
+          "to": "integers"
+        },
+        {
+          "from": "integers",
+          "provider": "write_numbers",
+          "to": "out:application/json"
+        }
+      ],
+      "program_sha256": "b3a5794d4192f612feb80a6a3852b2aad91eff0bb910c04a028fb4ffaf6c82ac",
+      "public": {
+        "executed": 6,
+        "passed": 6
+      },
+      "resolve_calls": 1,
+      "status": "built",
+      "supplemental": {
+        "executed": 22,
+        "passed": 22
+      },
+      "synthesis": {
+        "budget": {
+          "candidate_visits": 40,
+          "supplied_examples": 0,
+          "wall_ms": 1000
+        },
+        "candidates": 38,
+        "example_checks": 0,
+        "ir_sha256": "770e9ab0849f9a35108fb500b70ef96d463b9820ea612c63a07e4c78dfc5171d",
+        "method": "bounded_delimiter_history_transition_composition",
+        "phase_candidates": {
+          "boundary_item": 9,
+          "comparison": 6,
+          "history_boundary_item": 3,
+          "history_matching_item": 1,
+          "matching_item": 4,
+          "terminal_after_delimiter": 8,
+          "terminal_without_delimiter": 7
+        },
+        "reason": "exact signed relation and typed scalar transitions",
+        "status": "candidate"
+      },
+      "trial": "scoped"
+    }
+  ]
+}

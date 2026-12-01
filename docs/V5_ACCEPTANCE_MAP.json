@@ -675,6 +675,14 @@
       "sha256": "1d179c3b194a9c4e84d1571ff3f2242153e8a623e54bd8c50b78d2677be59a7f"
     },
     {
+      "id": "h4c-delimiter-history",
+      "kind": "development",
+      "path": "docs/evidence/v5-h4c/delimiter-history.json",
+      "store": "repo",
+      "check": "Search typed delimiter-history transitions and build the unchanged scoped EOF goal. Check scoped and uniform executable behavior and reject incomplete or competing EOF policies.",
+      "sha256": "268bfd0d1ac5225dec67f0a399d63dcbcee42a8606d0212f3ed61e52e922e659"
+    },
+    {
       "id": "h4c-closed-lap-synthesis",
       "kind": "development",
       "path": "docs/evidence/v5-h4c/closed-lap-synthesis.json",
@@ -2461,7 +2469,8 @@
           "evidence": [
             "synthesis",
             "h4c-stockout-synthesis",
-            "h4c-closed-lap-synthesis"
+            "h4c-closed-lap-synthesis",
+            "h4c-delimiter-history"
           ],
           "assessment": "Both earlier bounded arms passed 47 independent file and boundary checks. The stock grammar exhaustion remains in the denominator. The stockout follow-up searched comparators using fixed maximal-run state logic and passed 26 of 26 executable checks in each of four public development arms. A separate typed closed-lap trial searched comparison, state update and emission choices for item, boundary and EOF events within a fixed scalar ABI. The delivered program passed 6 public and 21 supplemental checks, with zero examples supplied to search. The historical fixed-policy control passed 3 of 6. Both stockout executables and the count regression reproduced."
         },
