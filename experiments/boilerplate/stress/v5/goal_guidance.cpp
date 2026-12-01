@@ -1,5 +1,6 @@
 #include "goal_guidance.h"
 #include "file_format_proposals.h"
+#include "file_run_review.h"
 #include "semantic_task.h"
 
 #include <algorithm>
@@ -302,7 +303,8 @@ Json with_answer(const Json &draft, std::size_t selected, const Json &descriptor
       entry = mapped_decision(entry, descriptor, value);
     else if (entry["condition"]["parent"].text() == descriptor["id"].text())
       revise_branch(goal, entry);
-    else if (sources.contains(entry["id"].text()) && entry["status"].text() == "mapped" &&
+    else if (sources.contains(entry["id"].text()) &&
+             (entry["status"].text() == "mapped" || entry["status"].text() == "amended") &&
              std::ranges::any_of(entry["bindings"].items(), [&](const Json &link) {
                return canonical(link["path"]) == canonical(path);
              })) {
@@ -555,10 +557,18 @@ Json file_source_review_options(const Json &review) {
     if (entry["status"].text() == "unresolved" && !entry.contains("question"))
       unresolved.insert(required_text(entry, "id"));
   const auto citations = review["citations"]["locations"];
+  std::map<std::string, Json> run_conflicts;
+  for (const auto &issue : review["blockers"].items())
+    if (issue["kind"].text() == run_eof_issue)
+      run_conflicts.emplace(issue["amendment"]["source_id"].text(), issue["amendment"]);
   for (const auto &source : draft["goal"]["requirements"].items()) {
     const auto id = required_text(source, "id");
     if (!citations.contains(id)) continue;
-    if (needs_format_correction(review, id)) {
+    if (const auto conflict = run_conflicts.find(id); conflict != run_conflicts.end()) {
+      auto cited = source.clone();
+      cited.set("run_amendment", conflict->second);
+      sources.push(cited);
+    } else if (needs_format_correction(review, id)) {
       auto correction = source.clone();
       correction.set("correct_format", Json::boolean(true));
       sources.push(correction);
@@ -692,16 +702,22 @@ void record_file_admission(Json draft, const Json &decisions, const std::string 
 } // namespace
 
 Json confirm_file_source(const Json &draft, const std::string &source_id,
-                         const Json &field_paths) {
+                         const Json &field_paths, const Json &amendment) {
   const auto review = review_draft(draft);
   require(draft["native_goal"]["version"].text() == v5::semantic_task_schema &&
               review["citations"]["locations"].contains(source_id),
           "Confirm a cited file-task source obligation");
   require(field_paths.is_array() && field_paths.size() && field_paths.size() <= 32,
           "Choose file facts that cover this source obligation");
-  std::string quote;
+  Json source_clause;
   for (const auto &source : draft["goal"]["requirements"].items())
-    if (source["id"].text() == source_id) quote = required_text(source, "quote");
+    if (source["id"].text() == source_id) source_clause = source;
+  const auto quote = required_text(source_clause, "quote");
+  const auto conflict = run_eof_conflict(draft["native_goal"], source_clause);
+  const bool amended = !amendment.null();
+  require(conflict.null() == !amended,
+          conflict.null() ? "There is no current EOF conflict to amend."
+                          : "Revise the EOF answer or record an explicit amendment to this clause.");
   const bool correcting = needs_format_correction(review, source_id);
   const auto conflicts = [&](const Json &path) { return file_format_source_conflicts(quote, path); };
   const auto reviewed_fields = file_review_facts(draft);
@@ -719,6 +735,9 @@ Json confirm_file_source(const Json &draft, const std::string &source_id,
   }
   require(seen.size() > 1 || !seen.contains(R"(["version"])"),
           "A file-task selection needs a reviewed field to cover the source");
+  if (amended)
+    require(canonical(conflict) == canonical(amendment) && covers_run_amendment(conflict, seen),
+            "An amendment needs this exact quoted clause and its selected EOF facts.");
   auto revised = draft.clone();
   if (correcting) {
     for (auto entry : revised["decisions"].items()) {
@@ -739,15 +758,17 @@ Json confirm_file_source(const Json &draft, const std::string &source_id,
   for (auto entry : revised["decisions"].items()) {
     const auto id = entry["id"];
     if (id.text() == source_id) {
-      require(entry["status"].text() == "unresolved" && !entry.contains("question"),
-              "Confirm an unresolved source obligation without a pending field question");
+      const auto status = entry["status"].text();
+      require(!entry.contains("question") && (status == "unresolved" || (amended && status == "mapped")),
+              "Confirm an unresolved clause or explicitly amend its conflicting EOF policy.");
       entry = Json::object();
       entry.set("id", id);
-      entry.set("status", Json::string("mapped"));
+      entry.set("status", Json::string(amended ? "amended" : "mapped"));
       entry.set("bindings", chosen);
+      if (amended) entry.set("amendment", amendment);
       confirmed = true;
     }
-    complete &= entry["status"].text() == "mapped";
+    complete &= entry["status"].text() == "mapped" || entry["status"].text() == "amended";
     decisions.push(entry);
   }
   require(confirmed, "No unresolved source obligation was selected");

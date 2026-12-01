@@ -1,5 +1,6 @@
 #include "algorithm_goal.h"
 #include "file_format_proposals.h"
+#include "file_run_review.h"
 #include "goal_citation_validation.h"
 #include "goal_draft_review.h"
 #include "goal_guidance.h"
@@ -211,6 +212,19 @@ void inspect_decisions(const Json &draft, const Json &citations, Json &blockers)
     require(pending.erase(id) == 1, "Unknown or repeated obligation: " + id);
     auto status = required_text(entry, "status");
     const bool conditional = entry.contains("condition");
+    const bool amended = status == "amended";
+    const auto found_source = cited_sources.find(id);
+    const auto conflict = found_source == cited_sources.end()
+        ? Json{} : experiment::run_eof_conflict(goal, found_source->second);
+    if (!conflict.null() && !amended) {
+      auto issue = Json::object();
+      issue.set("kind", Json::string(experiment::run_eof_issue));
+      issue.set("detail", Json::string(id + ": The cited clause requires " +
+          conflict["original"].text() + ", but the EOF answer is " + conflict["replacement"].text() +
+          ". Revise the answer or amend this clause explicitly."));
+      issue.set("amendment", conflict);
+      blockers.push(issue);
+    }
     if (conditional) {
       require(status == "unresolved" || status == "mapped" || status == "inactive",
               "Unknown conditional decision state");
@@ -229,11 +243,15 @@ void inspect_decisions(const Json &draft, const Json &citations, Json &blockers)
       blocker(blockers, status, id + ": " + required_text(entry, "reason"));
       continue;
     }
-    require(status == "mapped" || (conditional && status == "inactive"),
+    require(!amended || (!conditional && found_source != cited_sources.end()),
+            "Only a cited source clause can carry a run-policy amendment");
+    require(status == "mapped" || amended || (conditional && status == "inactive"),
             "Unknown obligation decision: " + status);
     if (conditional)
       fields_only(entry, {"id", "status", "bindings", "origin", "question", "condition",
                           "previous_answer"});
+    else if (amended)
+      fields_only(entry, {"id", "status", "bindings", "amendment"});
     else
       fields_only(entry, {"id", "status", "bindings", "origin"});
     if (status == "inactive") require(!entry.contains("origin"), "Inactive field has an active origin");
@@ -266,6 +284,10 @@ void inspect_decisions(const Json &draft, const Json &citations, Json &blockers)
         blockers.push(issue);
       }
     }
+    if (amended && (conflict.null() || canonical(conflict) != canonical(entry["amendment"]) ||
+                    !experiment::covers_run_amendment(conflict, mapped)))
+      blocker(blockers, "invalid_run_eof_amendment",
+              id + ": The saved amendment differs from this source or the current EOF answer.");
     if (file_sources.contains(id) && std::ranges::all_of(bindings.items(), [](const Json &binding) {
           const auto root = binding["path"].at(0).text();
           return root == "version" || root == "admission";

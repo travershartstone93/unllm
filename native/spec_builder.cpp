@@ -1,6 +1,7 @@
 #include "spec_builder.h"
 
 #include "file_format_proposals.h"
+#include "file_run_review.h"
 #include "guided_delivery_refusal.h"
 #include "goal_citation_validation.h"
 #include "goal_guidance.h"
@@ -200,6 +201,12 @@ QString requirements_text(const Json &draft) {
           text(requirement["id"]), status, text(requirement["text"]))};
       if (decision.contains("reason"))
         lines.append(text(decision["reason"]));
+      if (decision.contains("amendment")) {
+        const auto amendment = decision["amendment"];
+        lines.append(QString("EOF policy amendment · %1 → %2").arg(
+            text(amendment["original"]), text(amendment["replacement"])));
+        lines.append("Original source · " + text(amendment["source_quote"]));
+      }
       for (const auto &binding : decision["bindings"].items())
         lines.append(binding_text(binding));
       if (decision.contains("previous_answer"))
@@ -813,17 +820,27 @@ void SpecBuilder::review_file_source() {
   auto *actions = new QDialogButtonBox;
   auto *confirm = actions->addButton("Confirm coverage", QDialogButtonBox::AcceptRole);
   confirm->setObjectName("confirmSourceCoverage");
+  auto *amend = actions->addButton("Record EOF amendment", QDialogButtonBox::ActionRole);
+  amend->setObjectName("amendRunEof");
+  amend->setAutoDefault(false);
   auto *leave = actions->addButton("Leave unresolved", QDialogButtonBox::RejectRole);
   leave->setObjectName("leaveSourceUnresolved");
   layout->addWidget(actions);
   const auto update = [=] {
     bool substantive = false;
+    std::set<std::string> paths;
     for (int i = 0; i < facts->count(); ++i) {
       const auto *item = facts->item(i);
-      substantive |= item->checkState() == Qt::Checked &&
-                     item->data(Qt::UserRole).toString() != QStringLiteral(R"(["version"])");
+      if (item->isHidden() || item->checkState() != Qt::Checked) continue;
+      auto path = item->data(Qt::UserRole).toString().toStdString();
+      substantive |= path != R"(["version"])";
+      paths.insert(std::move(path));
     }
-    confirm->setEnabled(source->currentIndex() >= 0 && substantive);
+    const auto clause = source->currentIndex() < 0 ? Json{} : clauses.at(source->currentIndex());
+    const auto conflict = clause["run_amendment"];
+    confirm->setEnabled(source->currentIndex() >= 0 && substantive && conflict.null());
+    amend->setVisible(!conflict.null());
+    amend->setEnabled(!conflict.null() && covers_run_amendment(conflict, paths));
   };
   connect(facts, &QListWidget::itemChanged, &dialog, update);
   connect(source, &QComboBox::currentIndexChanged, &dialog, [=, this](int index) {
@@ -832,8 +849,14 @@ void SpecBuilder::review_file_source() {
     const auto source_text = clause["quote"].text();
     const bool correcting = clause["correct_format"].flag();
     quote->setText(QString::fromStdString(source_text));
-    instruction->setText(correcting ? "Select the corrected format. Other reviewed facts are retained."
-                                   : "Select the facts that cover the whole clause.");
+    const auto conflict = clause["run_amendment"];
+    if (!conflict.null())
+      instruction->setText(QString("The cited clause requires %1. Your EOF answer is %2. "
+                                   "Revise the answer or explicitly amend this clause.")
+                               .arg(text(conflict["original"]), text(conflict["replacement"])));
+    else
+      instruction->setText(correcting ? "Select the corrected format. Other reviewed facts are retained."
+                                     : "Select the facts that cover the whole clause.");
     for (int i = 0; i < facts->count(); ++i) {
       auto *item = facts->item(i);
       const auto key = item->data(Qt::UserRole).toString().toStdString();
@@ -845,8 +868,11 @@ void SpecBuilder::review_file_source() {
   });
   connect(actions, &QDialogButtonBox::accepted, &dialog, &QDialog::accept);
   connect(actions, &QDialogButtonBox::rejected, &dialog, &QDialog::reject);
+  constexpr int record_amendment = QDialog::Accepted + 1;
+  connect(amend, &QPushButton::clicked, &dialog, [&] { dialog.done(record_amendment); });
   update();
-  if (dialog.exec() != QDialog::Accepted) return;
+  const int outcome = dialog.exec();
+  if (outcome != QDialog::Accepted && outcome != record_amendment) return;
   try {
     if (decision_["review_sha256"].text() != review_pin)
       throw Unsupported("The draft changed while reviewing this clause.");
@@ -854,11 +880,13 @@ void SpecBuilder::review_file_source() {
     auto paths = Json::array();
     for (int i = 0; i < facts->count(); ++i) {
       const auto *item = facts->item(i);
-      if (item->checkState() == Qt::Checked)
+      if (!item->isHidden() && item->checkState() == Qt::Checked)
         paths.push(Json::parse(item->data(Qt::UserRole).toString().toStdString()));
     }
+    const auto amendment = outcome == record_amendment
+        ? clauses.at(source->currentIndex())["run_amendment"] : Json{};
     const auto draft = confirm_file_source(decision_["review"]["draft"],
-        source->currentData().toString().toStdString(), paths);
+        source->currentData().toString().toStdString(), paths, amendment);
     show_draft(draft);
     message_->hide();
   } catch (const std::exception &error) {
