@@ -1170,6 +1170,10 @@ The existing H5a symbolic CLI received all 428 bytes of the same request as one 
 
 The text contains six sentences on one line. The engine trims the final newline and sends the line to ACE as one input. The diagnostic arrived before grounding a goal, asking for clarification or touching the catalog. The trial stopped at that first result. The staged arm and all 13 behavior checks remain unrun for this entry. The next intake question is whether bounded sentence parsing and linking can admit the unchanged request under the same limits. [Single-attempt receipt and replay](evidence/v5-h6/integer-array-native-english.json)
 
+### H5 and H6 warehouse stockout comparison
+
+The exact English request hit the ACE word limit before clarification or catalog access in all three arms. An independently authored file goal used the same CLI and budget. Live `1822836c` and reader-only `cb664994` returned `no_qualified_provider`. Pair `e36d8bf5` considered `integer_sequence_count` and returned `incompatible` on role, unit and cardinality. The proposed run-length role and day unit were unrecognized in all three vocabularies. The two staged catalogs contain the same qualified JSON int64 reader, and no trial reached reader use, planning or compilation. Two six-arm replays matched, with zero executables and zero of the five public examples run. [Pinned inputs, receipts and replay](evidence/v5-h6/stockout-transfer.json)
+
 ### H4 structured desktop log viewer
 
 The complete public log viewer requirements were supplied as a schema-2 desktop specification with explicit TSV, filter, identity, reload and persistence obligations. The ordinary native CLI returns `Unknown field: format` at the TSV Open action before selecting any binding. An admitted JSON record slice compiles. Its first validation stops when Qt selects row 0 in a save check that expected −1. Changing the single initial-selection field to 0 passes 24 checks across 12 regular and sanitized scenarios.

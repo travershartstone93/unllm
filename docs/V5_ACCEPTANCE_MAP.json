@@ -627,6 +627,14 @@
       "sha256": "d390e325402c8f9abc2bc20fbad936e85627f38ca9acec3af7fd80d19f311e6b"
     },
     {
+      "id": "h6-stockout-transfer",
+      "kind": "development",
+      "path": "docs/evidence/v5-h6/stockout-transfer.json",
+      "store": "repo",
+      "check": "Compare exact English and separately authored stockout file-goal intake across the live baseline, reader-only and pair. Reproduce the parser and semantic lookup refusals and distinguish reader presence from execution.",
+      "sha256": "24690f7d64738f1cbcd277611a82679e06807d5dc1e7a843aaad3904ad7bd2a0"
+    },
+    {
       "id": "h5a-inline-sentence-routing",
       "kind": "development",
       "path": "docs/evidence/v5-h5a/inline-sentence-routing.json",
@@ -2586,9 +2594,10 @@
             "intake",
             "clarification",
             "i4-first-stream-submission",
+            "h6-stockout-transfer",
             "p7-fresh"
           ],
-          "assessment": "One fresh public stream development request received one matched submission in Quick and Guided under the pinned offline profile. Quick stopped at the ACE enumeration timeout before producing a goal. Guided retained both source clauses but offered no applicable stream question and blocked approval. Both arms recorded zero model calls, builds, publications and behavior cases. The earlier fresh maintenance failure remains a separate comparison point.",
+          "assessment": "One fresh public stream development request received one matched submission in Quick and Guided under the pinned offline profile. Quick stopped at the ACE enumeration timeout before producing a goal. Guided retained both source clauses but offered no applicable stream question and blocked approval. The exact English warehouse stockout request hit the ACE word limit before catalog access or clarification on all three matched catalogs. These development arms delivered zero programs. The earlier fresh maintenance failure remains a separate comparison point.",
           "next": "Measure matched end-to-end yield, costs and protected regressions on the independent families."
         },
         {
@@ -2627,13 +2636,14 @@
             "h6-integer-array-final-local-review",
             "h6-integer-array-public-english",
             "h6-integer-array-native-english",
+            "h6-stockout-transfer",
             "h5a-inline-sentence-routing",
             "h5a-creation-intent",
             "h5a-file-representation",
             "h5a-confirmed-file-goal-bridge",
             "h5a-reader-connector-audit"
           ],
-          "assessment": "The isolated native --spec prototype now rejects a renamed unapproved reader connector before build. The genuine staged e36d8bf5 passes all 13 public structured cases. Live 1822836c resolved no qualified provider in the matched bridge comparison. English delivery and the evaluator's 0 of 1 independent transfer retain their separate results.",
+          "assessment": "The isolated native --spec prototype rejects a renamed unapproved reader connector before build. The genuine staged e36d8bf5 passes all 13 public structured count cases. The warehouse stockout goal reaches semantic lookup on all three catalogs. Its output role and unit are unrecognized, and the staged count mismatches role, unit and cardinality. No stockout arm reaches build. English delivery and the evaluator's 0 of 1 independent transfer retain their separate results.",
           "next": "Review the exact connector gate and structured dispatch together before considering integration."
         },
         {

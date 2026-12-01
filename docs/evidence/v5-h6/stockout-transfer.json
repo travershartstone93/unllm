@@ -1,0 +1,208 @@
+{
+  "arms": [
+    {
+      "actual_bindings": [],
+      "catalog": "live",
+      "catalog_manifest_accessed": false,
+      "catalog_sha256": "1822836cbc91f88f4be6f49895747f59e5f65aab900d8fad09689b545b6038ff",
+      "clarification_answers": [],
+      "clarification_questions": [],
+      "common_structured_barrier": null,
+      "compiler_processes": 0,
+      "considered": null,
+      "diagnostic": "ACE program parser error: too many words",
+      "first_blocked_step": "native_program_parser",
+      "input_sha256": "d963ada72614411089753544fff26552c746020228ea08ac110b0da5513acca5",
+      "planner_launches": 0,
+      "public_examples_executed": 0,
+      "resolver_launches": 0,
+      "route": "english",
+      "status": "error",
+      "unrecognized": null
+    },
+    {
+      "actual_bindings": [],
+      "catalog": "live",
+      "catalog_manifest_accessed": true,
+      "catalog_sha256": "1822836cbc91f88f4be6f49895747f59e5f65aab900d8fad09689b545b6038ff",
+      "clarification_answers": [],
+      "clarification_questions": [],
+      "common_structured_barrier": "unrecognized_output_role_and_unit",
+      "compiler_processes": 0,
+      "considered": [],
+      "diagnostic": null,
+      "first_blocked_step": "qualified_direct_semantic_lookup",
+      "input_sha256": "f9d18cb638fb14bf9048f8b07f81aedea86bcaf66b834090b5298ea625770537",
+      "planner_launches": 0,
+      "public_examples_executed": 0,
+      "resolver_launches": 1,
+      "route": "structured",
+      "status": "no_qualified_provider",
+      "unrecognized": [
+        "output.role",
+        "output.unit"
+      ]
+    },
+    {
+      "actual_bindings": [],
+      "catalog": "reader",
+      "catalog_manifest_accessed": false,
+      "catalog_sha256": "cb664994c9cbf1aa7489bd6e4f1ff7740f4609fa52b820afefe6be9a21793f47",
+      "clarification_answers": [],
+      "clarification_questions": [],
+      "common_structured_barrier": null,
+      "compiler_processes": 0,
+      "considered": null,
+      "diagnostic": "ACE program parser error: too many words",
+      "first_blocked_step": "native_program_parser",
+      "input_sha256": "d963ada72614411089753544fff26552c746020228ea08ac110b0da5513acca5",
+      "planner_launches": 0,
+      "public_examples_executed": 0,
+      "resolver_launches": 0,
+      "route": "english",
+      "status": "error",
+      "unrecognized": null
+    },
+    {
+      "actual_bindings": [],
+      "catalog": "reader",
+      "catalog_manifest_accessed": true,
+      "catalog_sha256": "cb664994c9cbf1aa7489bd6e4f1ff7740f4609fa52b820afefe6be9a21793f47",
+      "clarification_answers": [],
+      "clarification_questions": [],
+      "common_structured_barrier": "unrecognized_output_role_and_unit",
+      "compiler_processes": 0,
+      "considered": [],
+      "diagnostic": null,
+      "first_blocked_step": "qualified_direct_semantic_lookup",
+      "input_sha256": "f9d18cb638fb14bf9048f8b07f81aedea86bcaf66b834090b5298ea625770537",
+      "planner_launches": 0,
+      "public_examples_executed": 0,
+      "resolver_launches": 1,
+      "route": "structured",
+      "status": "no_qualified_provider",
+      "unrecognized": [
+        "output.role",
+        "output.unit"
+      ]
+    },
+    {
+      "actual_bindings": [],
+      "catalog": "pair",
+      "catalog_manifest_accessed": false,
+      "catalog_sha256": "e36d8bf5ce6d2b68c75422bd1555db77f463e5be6264c4d69d07c16116223621",
+      "clarification_answers": [],
+      "clarification_questions": [],
+      "common_structured_barrier": null,
+      "compiler_processes": 0,
+      "considered": null,
+      "diagnostic": "ACE program parser error: too many words",
+      "first_blocked_step": "native_program_parser",
+      "input_sha256": "d963ada72614411089753544fff26552c746020228ea08ac110b0da5513acca5",
+      "planner_launches": 0,
+      "public_examples_executed": 0,
+      "resolver_launches": 0,
+      "route": "english",
+      "status": "error",
+      "unrecognized": null
+    },
+    {
+      "actual_bindings": [],
+      "catalog": "pair",
+      "catalog_manifest_accessed": true,
+      "catalog_sha256": "e36d8bf5ce6d2b68c75422bd1555db77f463e5be6264c4d69d07c16116223621",
+      "clarification_answers": [],
+      "clarification_questions": [],
+      "common_structured_barrier": "unrecognized_output_role_and_unit",
+      "compiler_processes": 0,
+      "considered": [
+        {
+          "binding": "integer_sequence_count",
+          "mismatches": [
+            "output.role",
+            "output.unit",
+            "output.cardinality"
+          ],
+          "provider": "miner_integer_sequence_count",
+          "unknown": []
+        }
+      ],
+      "diagnostic": null,
+      "first_blocked_step": "qualified_direct_semantic_lookup",
+      "input_sha256": "f9d18cb638fb14bf9048f8b07f81aedea86bcaf66b834090b5298ea625770537",
+      "planner_launches": 0,
+      "public_examples_executed": 0,
+      "resolver_launches": 1,
+      "route": "structured",
+      "status": "incompatible",
+      "unrecognized": [
+        "output.role",
+        "output.unit"
+      ]
+    }
+  ],
+  "decision": "No delivery. Exact English refuses at the ACE word bound. Structured intake reaches the direct resolver and all catalogs lack the required output terms.",
+  "evidence": {
+    "checked_files": 114,
+    "checksums_sha256": "18dcebe57ae95fe039f3d3a86fc52a3393fe4500fc2f6b5eee93f4faab5122b3",
+    "directory": "/run/media/whisper/UNLLM_CORPUS/unllm/experiments/v5-h6-stockout-runs-RhEVQgs0",
+    "replay": "REPLAY.md",
+    "summary_sha256": "1596364e3b8284bee767c8db7cfe5c7a809ce74ea6f0fc8ce412557cadc502a1"
+  },
+  "frozen_public": {
+    "examples_sha256": "8a2213ac20031a94da0268c1097c09060eb1b5fded0a19bfc8570e079d5542f3",
+    "manifest_sha256": "c5b72659971bb77cd653c3ee0cc0bf2433d6241db72c89cf6be4c231129c24f7",
+    "public_examples": 5,
+    "request_bytes": 516,
+    "request_sha256": "d963ada72614411089753544fff26552c746020228ea08ac110b0da5513acca5",
+    "words_by_wc": 90
+  },
+  "matched": {
+    "cli_sha256": "3d973a5d1d72912c6e286973881d92e13c1b7c69a1085a5a81b8c9406cf6cfe3",
+    "file_cap_bytes": 1048576,
+    "gcc_major": 15,
+    "network": false,
+    "resolver_sha256": "62cea20a9688881658a083dd8d5930a57897ca0931657eedd1b525735321564d",
+    "runtime_model_calls": 0,
+    "t8_catalog_evidence_sha256": "b4cb004bb277bf66843947f527e16657226a862457368b90580c99774ee21281",
+    "wall_seconds": 30
+  },
+  "non_timing_replays_identical": true,
+  "qualified_reader_presence": {
+    "live": [],
+    "pair": [
+      "miner_read_json_integer_array"
+    ],
+    "reader": [
+      "miner_read_json_integer_array"
+    ]
+  },
+  "schema": "unllm.h6-stockout-development-comparison/1",
+  "scope": {
+    "activation": false,
+    "active_manifest_rechecked": true,
+    "active_manifest_sha256": "1822836cbc91f88f4be6f49895747f59e5f65aab900d8fad09689b545b6038ff",
+    "new_acquisition": false,
+    "public_development": true,
+    "transfer_credit": 0
+  },
+  "structured_authoring": {
+    "input_domain": "strict_json_int64_array",
+    "output_role": "ordered_nonpositive_run_lengths",
+    "output_unit": "day",
+    "role_registered": false,
+    "source_map_sha256": "a89941a4287db21e3f4c6f7e4b836d5c1fa7a6211fc8f69fab3aa487d48ad91a",
+    "source_obligations": 8,
+    "supplied_operations": 0,
+    "task_sha256": "f9d18cb638fb14bf9048f8b07f81aedea86bcaf66b834090b5298ea625770537"
+  },
+  "summary": {
+    "clarification_answers": 0,
+    "clarification_questions": 0,
+    "emitted_executables": 0,
+    "examples_executed": 0,
+    "repeat_count": 2,
+    "route_catalog_cases": 6,
+    "selected_bindings": 0
+  }
+}
