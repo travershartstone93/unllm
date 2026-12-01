@@ -17,8 +17,7 @@ Json synthesize_bounded(const Json &contract, std::size_t visits,
 // expressions.
 using FragmentSource = std::function<std::vector<Json>(const Json &)>;
 // The scalar-state reply is [next_state] or [next_state, emitted_value].
-Json synthesize_run_step_bounded(std::string_view comparison,
-                                std::string_view threshold, std::size_t visits,
+Json synthesize_run_step_bounded(const Json &operation, std::size_t visits,
                                 std::chrono::steady_clock::time_point deadline);
 Json synthesize_fragments_bounded(const Json &contract, std::size_t visits,
                                   std::chrono::steady_clock::time_point deadline,

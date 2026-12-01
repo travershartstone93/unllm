@@ -1,5 +1,6 @@
 #include "search.h"
 #include "repair.h"
+#include <array>
 #include <chrono>
 #include <set>
 namespace unllm::algorithm {
@@ -424,61 +425,130 @@ Json synthesize_bounded(const Json &contract, std::size_t visits,
   const SearchLimit limit{visits, deadline, example_checks};
   return search_contract(contract, {}, {}, {}, &limit);
 }
-Json synthesize_run_step_bounded(std::string_view comparison, std::string_view threshold,
-                                std::size_t visits, Clock::time_point deadline) {
-  // Each predicate's truth is determined by the three possible orderings of
-  // signed operands. Match that relation without any supplied output examples.
+Json synthesize_run_step_bounded(const Json &operation, std::size_t visits,
+                                Clock::time_point deadline) {
+  // Each signed predicate is a subset of the three possible orderings.
   constexpr unsigned less = 1, equal = 2, greater = 4, all = less | equal | greater;
-  const std::map<std::string_view, unsigned> relations{
+  const std::map<std::string, unsigned> relations{
       {"less_than", less}, {"less_equal", less | equal}, {"equal", equal},
       {"not_equal", less | greater}, {"greater_equal", equal | greater}, {"greater_than", greater}};
-  if (!relations.contains(comparison)) return result("unsupported", "Unknown run predicate");
+  const auto predicate = operation["predicate"];
+  const auto comparison = predicate["comparison"].text();
+  const auto runs = operation["runs"].text(), trailing = operation["trailing_run"].text();
+  const auto empty = operation["empty_runs"].text();
+  if (!relations.contains(comparison) || (runs != "maximal" && runs != "delimited") ||
+      (trailing != "include" && trailing != "discard") ||
+      (runs == "delimited" && empty != "include" && empty != "discard"))
+    return result("unsupported", "Unknown run predicate or boundary policy");
+
   const SearchLimit limit{visits, deadline};
+  const auto phases = std::array{"comparison", "matching_item", "boundary_item", "terminal"};
+  std::array<std::size_t, 4> counts{};
   std::size_t candidates = 0;
-  struct Predicate {
+  const auto visit = [&](std::size_t phase) {
+    if (candidates >= limit.visits || Clock::now() >= limit.deadline) return false;
+    ++candidates;
+    ++counts.at(phase);
+    return true;
+  };
+  const auto report = [&](const std::string &status, const std::string &reason) {
+    auto answer = result(status, reason), by_phase = Json::object();
+    for (std::size_t i = 0; i < phases.size(); ++i)
+      by_phase.set(phases[i], Json::number(counts[i]));
+    answer.set("method", word("bounded_scalar_transition_composition"));
+    answer.set("candidates", Json::number(candidates));
+    answer.set("phase_candidates", by_phase);
+    answer.set("example_checks", Json::number(0));
+    return answer;
+  };
+
+  struct Primitive {
     const char *op;
     bool swap;
     unsigned relation;
   };
-  const auto x = var("element"), boundary = node("int", {word(std::string(threshold))});
-  const auto state = var("state"), zero = number(0), one = number(1);
-  auto reply = [&](const Json &next) { return node("append", {node("empty"), next}); };
-  const auto close = array({node("if", {node("lt", {zero, state}),
-      array({assign("step", node("append", {reply(zero), state}))}), Json::array()})});
-  const auto advance = array({assign("step", reply(node("add", {state, one})))});
-  for (const auto &form : {Predicate{"lt", false, less}, Predicate{"lt", true, greater},
-                           Predicate{"eq", false, equal}}) {
-    for (const bool invert : {false, true}) {
-      if (candidates == limit.visits || Clock::now() >= limit.deadline) {
-        auto exhausted = result("exhausted", "search budget reached");
-        exhausted.set("candidates", Json::number(candidates));
-        return exhausted;
-      }
-      ++candidates;
-      if ((invert ? all ^ form.relation : form.relation) != relations.at(comparison)) continue;
-      const auto predicate = node(form.op, {form.swap ? boundary : x, form.swap ? x : boundary});
-      const auto dispatch = node("if", {predicate, invert ? close : advance, invert ? advance : close});
-      auto function = Json::object();
-      function.set("name", word("run_step"));
-      function.set("params", Json::parse(R"([["state","int"],["element","int"],["terminal","bool"]])"));
-      function.set("locals", array({array({word("step"), word("ints"), reply(zero)})}));
-      function.set("result", word("ints"));
-      function.set("body", array({node("if", {var("terminal"), close, array({dispatch})})}));
-      function.set("return", var("step"));
-      auto ir = Json::object();
-      ir.set("version", Json::number(1));
-      ir.set("functions", array({function}));
-      (void)decode(ir);
-      auto answer = result("candidate", "exact signed order relation and maximal-run transition");
-      answer.set("method", word("bounded_order_relation_composition"));
-      answer.set("candidates", Json::number(candidates));
-      answer.set("example_checks", Json::number(0));
-      answer.set("ir", ir);
-      answer.set("ir_sha256", word(native::digest(ir)));
-      return answer;
+  const auto x = var("element");
+  const auto threshold = node("int", {word(native::required_text(predicate, "threshold_int64"))});
+  Json condition;
+  bool invert = false;
+  for (const auto &form : {Primitive{"lt", false, less}, Primitive{"lt", true, greater},
+                           Primitive{"eq", false, equal}}) {
+    for (const bool complemented : {false, true}) {
+      if (!visit(0)) return report("exhausted", "search budget reached");
+      if ((complemented ? all ^ form.relation : form.relation) != relations.at(comparison)) continue;
+      condition = node(form.op, {form.swap ? threshold : x, form.swap ? x : threshold});
+      invert = complemented;
+      break;
     }
+    if (!condition.null()) break;
   }
-  return result("exhausted", "bounded grammar exhausted");
+  if (condition.null()) return report("exhausted", "predicate grammar exhausted");
+
+  enum class Update { keep, increment, reset };
+  enum class Emission { none, when_positive, always };
+  struct Action {
+    Update update;
+    Emission emission;
+  };
+  // Typed laws classify the old state as empty or nonempty. The grammar
+  // searches the update and event independently of the comparison.
+  struct Law {
+    bool accumulate, emit_empty, emit_nonempty;
+  };
+  const std::array laws{Law{true, false, false},
+                        Law{false, runs == "delimited" && empty == "include", true},
+                        Law{false, false, trailing == "include"}};
+  std::array<Action, 3> selected{};
+  auto choose = [&](std::size_t phase) {
+    const auto &law = laws.at(phase);
+    for (auto update : {Update::keep, Update::increment, Update::reset}) {
+      for (auto emission : {Emission::none, Emission::when_positive, Emission::always}) {
+        if (!visit(phase + 1)) return false;
+        const bool transition = law.accumulate ? update == Update::increment : update == Update::reset;
+        if (!transition || (emission == Emission::always) != law.emit_empty ||
+            (emission != Emission::none) != law.emit_nonempty) continue;
+        selected.at(phase) = {update, emission};
+        return true;
+      }
+    }
+    return false;
+  };
+  for (std::size_t phase = 0; phase < selected.size(); ++phase)
+    if (!choose(phase)) return report("exhausted", "transition search budget reached");
+
+  const auto state = var("state"), zero = number(0), one = number(1);
+  const auto reply = [&](const Json &next) { return node("append", {node("empty"), next}); };
+  const auto lower = [&](Action action) {
+    const auto next = action.update == Update::keep ? state :
+        action.update == Update::increment ? node("add", {state, one}) : zero;
+    auto body = Json::array();
+    if (action.emission == Emission::always) {
+      body.push(assign("step", node("append", {reply(next), state})));
+      return body;
+    }
+    if (action.update != Update::reset) body.push(assign("step", reply(next)));
+    if (action.emission == Emission::when_positive)
+      body.push(node("if", {node("lt", {zero, state}),
+          array({assign("step", node("append", {reply(next), state}))}), Json::array()}));
+    return body;
+  };
+  const auto advance = lower(selected[0]), boundary = lower(selected[1]), terminal = lower(selected[2]);
+  const auto dispatch = node("if", {condition, invert ? boundary : advance, invert ? advance : boundary});
+  auto function = Json::object();
+  function.set("name", word("run_step"));
+  function.set("params", Json::parse(R"([["state","int"],["element","int"],["terminal","bool"]])"));
+  function.set("locals", array({array({word("step"), word("ints"), reply(zero)})}));
+  function.set("result", word("ints"));
+  function.set("body", array({node("if", {var("terminal"), terminal, array({dispatch})})}));
+  function.set("return", var("step"));
+  auto ir = Json::object();
+  ir.set("version", Json::number(1));
+  ir.set("functions", array({function}));
+  (void)decode(ir);
+  auto answer = report("candidate", "exact signed relation and typed scalar transitions");
+  answer.set("ir", ir);
+  answer.set("ir_sha256", word(native::digest(ir)));
+  return answer;
 }
 Json synthesize_fragments_bounded(const Json &contract, std::size_t visits,
                                   std::chrono::steady_clock::time_point deadline,

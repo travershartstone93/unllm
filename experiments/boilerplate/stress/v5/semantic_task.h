@@ -43,7 +43,7 @@ inline constexpr ConfirmedField file_operation{
 
 inline void validate_run_operation(const Json &task) {
   const auto op = task[file_operation.key], predicate = op["predicate"];
-  fields_only(op, {"kind", "predicate", "runs", "order", "trailing_run", "empty_result", "measure"});
+  fields_only(op, {"kind", "predicate", "runs", "order", "trailing_run", "empty_result", "measure", "empty_runs"});
   fields_only(predicate, {"comparison", "threshold_int64"});
   const auto comparison = required_text(predicate, "comparison");
   constexpr std::array<std::string_view, 6> comparisons{
@@ -57,8 +57,11 @@ inline void validate_run_operation(const Json &task) {
   const auto parsed = std::from_chars(threshold.data(), end, value);
   if (parsed.ec != std::errc{} || parsed.ptr != end || std::to_string(value) != threshold)
     throw Unsupported("Run threshold must be canonical signed int64 decimal text");
-  if (op["kind"].text() != consecutive_run_lengths || op["runs"].text() != "maximal" ||
-      op["order"].text() != "input" || op["trailing_run"].text() != "include" ||
+  const auto runs = op["runs"].text(), trailing = op["trailing_run"].text(), empty = op["empty_runs"].text();
+  const bool boundary_policy = (runs == "maximal" && !op.contains("empty_runs")) ||
+      (runs == "delimited" && (empty == "include" || empty == "discard"));
+  if (op["kind"].text() != consecutive_run_lengths || !boundary_policy ||
+      op["order"].text() != "input" || (trailing != "include" && trailing != "discard") ||
       op["empty_result"].text() != "empty_sequence" || op["measure"].text() != "element_count")
     throw Unsupported("Unsupported consecutive run policy");
   const auto input = task["input"], output = task["output"];

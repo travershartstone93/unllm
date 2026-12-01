@@ -6,12 +6,10 @@
 
 namespace v5 {
 inline Json synthesize_file_run_step(const Json &requirement) {
-  const auto predicate = requirement["operation"]["predicate"];
-  constexpr auto visits = 6;
+  constexpr auto visits = 33;
   constexpr auto wall_ms = 1000;
   auto answer = unllm::algorithm::synthesize_run_step_bounded(
-      required_text(predicate, "comparison"), required_text(predicate, "threshold_int64"),
-      visits, after_ms(wall_ms));
+      requirement["operation"], visits, after_ms(wall_ms));
   auto budget = Json::object();
   budget.set("candidate_visits", Json::number(visits));
   budget.set("wall_ms", Json::number(wall_ms));
