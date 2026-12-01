@@ -1,0 +1,101 @@
+{
+  "approved_goal_sha256": "9aacccc0ffd820438fa5b9ff52ae5a47d37fe9f8e614cbe8e80bc5e7ba640376",
+  "baseline_revision": "cd78f96b38c206231ade209680cefdb5a50b8ada",
+  "evidence": {
+    "checked_files": 85,
+    "checksums_sha256": "b67b45388d54b1bf1c51a228d632844c94e88234409e7ff08fe1fdc9fdc1c266",
+    "directory": "/run/media/whisper/UNLLM_CORPUS/unllm/experiments/v5-t8-application-arrival-PPxzm1ZY",
+    "policy": "confirmed/policy.json",
+    "replay": "REPLAY.md",
+    "summary_sha256": "07447af0b7606dad200e7eba0217a11640aa44bed4a42083c1147a5f00022458"
+  },
+  "policy_sha256": "0aecd4a8e0185a98f2d6d406768ab8fdeae85bad114dd1d7ff21d2b2a528b657",
+  "results": {
+    "compared_against_frozen_guided_project": {
+      "executable_digest_identical": true,
+      "gap_identical": true,
+      "score_identical": true
+    },
+    "crossed_diagnostic": "Crossed or incomplete producer receipt and finalized package",
+    "ctests_passed": 3,
+    "pair": {
+      "executable": "/run/media/whisper/UNLLM_CORPUS/unllm/experiments/v5-t8-application-arrival-PPxzm1ZY/confirmed/workspace/f798c2e361a19c037adbe9987127cc9c39e6a55196728e8171d0a5ef33fd2b4d/application/project/revisions/cf3f0a4a37b6a4326f30505af1a4ccc0a10fcfc1d41d38dd0ab82a3f7a8eae66/project/program",
+      "identity": {
+        "approved_goal_sha256": "9aacccc0ffd820438fa5b9ff52ae5a47d37fe9f8e614cbe8e80bc5e7ba640376",
+        "manifest_sha256": "e36d8bf5ce6d2b68c75422bd1555db77f463e5be6264c4d69d07c16116223621",
+        "policy_sha256": "0aecd4a8e0185a98f2d6d406768ab8fdeae85bad114dd1d7ff21d2b2a528b657",
+        "producer_receipt_sha256": "e93534cab05fea8c600f8d0e2fe4a573136936485c4c5e0b8d31a7e3f878566b",
+        "profile_sha256": "ebe1415c4c882f39065fead7ddc9177043049e4b8c2ce7afc93ceeef3b39d1b7",
+        "projection_receipt_sha256": "9ab1782df13d430a1e9fb18e8c8960ec92137444ae8644a166ecf718761ff047"
+      },
+      "ledger_sha256": "c5bd4ed987ce2f39f4ff1fda9581cf3c708dc2cc49e607cb0b3b69edecfc2ec3",
+      "native_trace_sha256": "07826f013504f6847911379097612aa61be12c96f7951ba3b0e6efd35a15d2f1",
+      "program_sha256": "339cfba6a2e309506d5d84316e87a90c0299ee596f1a9533985eace7361652e6",
+      "public_cases": {
+        "executed": 13,
+        "passed": 13
+      },
+      "score_sha256": "8f82aa3cf3b87a1062c016293ff7c41d1135b97e8a2ecc6f50f69bedb47566c5",
+      "selected_bindings": [
+        "read_json_integer_array_input",
+        "integer_sequence_count",
+        "write_numbers"
+      ],
+      "status": "pass_verified"
+    },
+    "reader": {
+      "checked_gap_sha256": "68bb1b3f5194ac46f6fe67f89f42edeb1c9eccc7f9dff8cb8449ee4b873c593b",
+      "diagnostic": "no_qualified_provider",
+      "gap_sha256": "bf9fb1191ed0a4539e8deb0613b93556aee5d9eda89638608fc1816a812ef636",
+      "identity": {
+        "approved_goal_sha256": "9aacccc0ffd820438fa5b9ff52ae5a47d37fe9f8e614cbe8e80bc5e7ba640376",
+        "manifest_sha256": "cb664994c9cbf1aa7489bd6e4f1ff7740f4609fa52b820afefe6be9a21793f47",
+        "policy_sha256": "0aecd4a8e0185a98f2d6d406768ab8fdeae85bad114dd1d7ff21d2b2a528b657",
+        "producer_receipt_sha256": "7d375daa39193f16da93e589367135ba51ce14db569a6f9104817c9f7ea4ebf7",
+        "profile_sha256": "e99f01b948ebe52ab0946fc27e609123abe9dfb13416487a72b6b43c8e42e79d",
+        "projection_receipt_sha256": "145aa8b643c995d70e7d2b6d712f5a37d539194d50837a64739ef56f24420e89"
+      },
+      "ledger_sha256": "3c822ed404950f5badf55e75e5efc3d9c39e24b8d306a43ac0a32873e6e7c322",
+      "native_trace_sha256": "0e0a33d786ad17805e4272a922c9779f9743fca606b1d1a62367e3e3b2f67c9b",
+      "public_cases": {
+        "executed": 0,
+        "passed": 0
+      },
+      "status": "checked_no_qualified_provider"
+    },
+    "runs": {
+      "crossed": {
+        "application_regressions_started": 0,
+        "comparisons_started": 0,
+        "native_cli_launches": 0
+      },
+      "pair": {
+        "application_regressions_started": 1,
+        "comparisons_started": 1,
+        "native_cli_launches": 1
+      },
+      "reader": {
+        "application_regressions_started": 1,
+        "comparisons_started": 1,
+        "native_cli_launches": 1
+      },
+      "restart": {
+        "application_regressions_started": 0,
+        "comparisons_started": 0,
+        "native_cli_launches": 0
+      }
+    }
+  },
+  "schema": "unllm.t8-application-arrival-evidence/1",
+  "scope": {
+    "activation": false,
+    "active_manifest_sha256": "1822836cbc91f88f4be6f49895747f59e5f65aab900d8fad09689b545b6038ff",
+    "growth_credit": 0,
+    "historical_local_projection": true,
+    "model_off": true,
+    "public_development": true,
+    "task_source": "saved_approved_goal",
+    "transfer_credit": 0
+  },
+  "source_revision": "4d03e5344d46a37b91b7b789df23b9acb1d525c4"
+}

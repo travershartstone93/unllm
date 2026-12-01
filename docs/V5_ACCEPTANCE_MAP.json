@@ -1667,6 +1667,14 @@
       "sha256": "894a565820f5cf2e00ca492aef5835844d25a2bae8b54430df95a8808da6cd3f"
     },
     {
+      "id": "t8-application-arrival",
+      "kind": "development",
+      "path": "docs/evidence/v5-harness/t8-application-arrival.json",
+      "store": "repo",
+      "check": "Run one pinned approved public task on the package named by each verified projection. Reproduce the reader-only checked lookup miss and the pair's 13 behavior checks. Confirm restart and a crossed receipt launch neither projection nor delivery.",
+      "sha256": "b4cb004bb277bf66843947f527e16657226a862457368b90580c99774ee21281"
+    },
+    {
       "id": "h3a-dependency-ledger-join",
       "kind": "development",
       "path": "docs/evidence/v5-h3/dependency-ledger-join.json",
@@ -2617,7 +2625,8 @@
             "t8-reviewed-local-batch",
             "t8-arm-category-search",
             "t8-reviewed-stage-pickup",
-            "t8-mixed-root-pickup"
+            "t8-mixed-root-pickup",
+            "t8-application-arrival"
           ],
           "assessment": "T8 records 7.35 staged row bindings per worker CPU minute for one local batch, with human effort unmeasured. The one-change projection pilot established parity and found no consistent overall speed gain. Promoted nested snapshots and guided behavior at scale remain unmeasured.",
           "next": "Run the three-axis protocol at actual promoted checkpoints, including distinct-capability yield, a matched qualification baseline with review effort, retrieval and guided UI measurements."
