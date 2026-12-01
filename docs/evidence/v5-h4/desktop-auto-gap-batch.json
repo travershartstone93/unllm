@@ -1,0 +1,54 @@
+{
+  "schema": "unllm.v5-evidence/1",
+  "checkpoint": "desktop-automatic-verified-gap-batches",
+  "result": "producer_verified",
+  "source": {
+    "base": "bbf4212629e90911659351d5538f3e19d5d94858",
+    "isolated_revision": "851fceff257c0c263fb4a0012ed292dd5d67eaea"
+  },
+  "ordinary_entry": "unllm --engine symbolic --json --code cpp --spec <original desktop specification>",
+  "configuration": {
+    "UNLLM_BEHAVIOUR_DISCOVERY_MODULE": "qtcore-public",
+    "UNLLM_BEHAVIOUR_DISCOVERY_EXPERIMENTS": "/run/media/whisper/UNLLM_CORPUS/unllm/experiments"
+  },
+  "results": {
+    "repetitions": 2,
+    "entries_by_arm": {
+      "bytes-hash-points": 2,
+      "bytes-points-hash": 2,
+      "singleton-historical": 1,
+      "singleton-lookup-control": 1,
+      "selected_action": 0,
+      "validated_inspector": 0,
+      "header_pin_failure": 0,
+      "dependency_pin_failure": 0,
+      "discovery_unconfigured": 0
+    },
+    "checksum_route": "catalog_review",
+    "code_point_route": "intake",
+    "compiler_launches_in_failed_lookup_jobs": 0,
+    "miner_launches": 0,
+    "lookups_per_action": 1,
+    "stored_receipts_rechecked": true,
+    "provenance_refusals": 7,
+    "protected_native_cases": 4,
+    "protected_widget_cases": 2,
+    "ctests_passed": 4,
+    "mining_authorized": false
+  },
+  "evidence": {
+    "directory": "/run/media/whisper/UNLLM_CORPUS/unllm/experiments/v5-h4-desktop-auto-gap-batch-E9cqV5ZK",
+    "replay": "REPLAY.md",
+    "pinned_index": "summary.json",
+    "pinned_index_sha256": "90d8a245420bbcb970450dfb77f5304b58f8e5bd01ecd2e9139186bf01fb0495",
+    "checksums": "SHA256SUMS",
+    "checksums_sha256": "02e2d07f57144fd9c00e0955b37153ef9db514da6feb092c1ea6c4f79ce7f913",
+    "checked_files": 226
+  },
+  "handoff": {
+    "consumer_reference": "brick-miner/v5-gap-batch-77ucCYBo/batch.json",
+    "consumer_reference_sha256": "6cc218da0218225aba7f8309cf28d8f21e2cd012e0526fe3ba0c92759abc118c",
+    "sealed_consumer": "fc508a2d3e9eb4fea70bbeb545794779b23d3c32",
+    "dependency": "Multi-action ingestion requires the original reviewed action path and the registered multi-action checker. The sealed singleton checker refused the original multi-action layout. Each pinned output already reproduces with the prior per-action checker."
+  }
+}
