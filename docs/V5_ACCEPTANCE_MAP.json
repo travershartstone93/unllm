@@ -699,6 +699,14 @@
       "sha256": "32d4e5f6f54b470e3ab54cc8f7ac8a696674d35a07c5edf69d4f178a850d21c4"
     },
     {
+      "id": "h5b-guided-parts-gap",
+      "kind": "development",
+      "path": "docs/evidence/v5-h5b/guided-parts-gap.json",
+      "store": "repo",
+      "check": "Carry the exact parts request through Quick and Guided save, reopen, approval and Build. Check the selected-name reverse traversal gap and refuse Skip and crossed direction with zero jobs.",
+      "sha256": "8fc2ac36cfa21f7692d4b4792c3af6f219aa4dce68ccd4c43edb5a2db1df2282"
+    },
+    {
       "id": "h4c-delimiter-history",
       "kind": "development",
       "path": "docs/evidence/v5-h4c/delimiter-history.json",
@@ -2603,6 +2611,7 @@
             "h5b-scoped-run-eof",
             "h5b-guided-packing-line-delivery",
             "h5b-whole-eof-condition",
+            "h5b-guided-parts-gap",
             "h5b-guided-text-sort",
             "h5b-guided-sort-input-premises",
             "h5b-guided-sort-output-order",

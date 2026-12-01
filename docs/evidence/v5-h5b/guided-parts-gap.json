@@ -1,0 +1,57 @@
+{
+  "schema": "unllm.h5b-guided-parts-gap-evidence/1",
+  "classification": "public development reviewer-assisted intake and checked lookup",
+  "baseline": "bb4167b",
+  "qt_revision": "eb774989ffb2db2718aa925e1f0e454f2e351058",
+  "native_revision": "923a961eb800338f99dce627d3ff598113f30778",
+  "catalog_sha256": "1822836cbc91f88f4be6f49895747f59e5f65aab900d8fad09689b545b6038ff",
+  "request_sha256": "31af61701de148658c69a5e2b6304acdb107774f97b1cc73a5fa587522acb538",
+  "guided": {
+    "matching_runs": 2,
+    "quick_first_unresolved_sentence": 1,
+    "quick_status": "resource_limit",
+    "request_reentries_per_run": 0,
+    "question_registry_count": 28,
+    "scripted_answers_per_run": 13,
+    "confirmed_source_clauses_per_run": 10,
+    "explicit_approvals_per_run": 1,
+    "desktop_build_jobs_per_run": 1,
+    "canonical_draft_matches_after_reopen": true,
+    "approved_goal_sha256": "76204e4359c4556fa22bbd5ee18c89172e39b8d88cf0587e7511d3a5c7da593a",
+    "approved_spec_keeps_source_reviews": true,
+    "authored_app_spec_supplied": false
+  },
+  "checked_gap": {
+    "action": "query_graph",
+    "gap_id": "a91f892c793edabc13bef4527b598df6a1e58268478521b129a6cbee6e391d45",
+    "sha256": "58fd2d1f03285b54b53e43119ea7236d5d7de7e1033e0b631b7a619b43c04c70",
+    "reader": "x02/named_sets",
+    "effect": "reachable_nodes",
+    "port": "rows to strings",
+    "from_column": 1,
+    "to_column": 0,
+    "seed": "nodes_view, choices[selected_name].name",
+    "diagnosis": "no_qualified_provider",
+    "route": "catalog_review",
+    "structured_reference": "/run/media/whisper/UNLLM_CORPUS/unllm/experiments/v5-h4-parts-graph-QlAOPHSK/first-gap/checked.json",
+    "structured_reference_sha256": "0294a8f0a9d776783b849dedd857831d3b54d80c5831229d2b15ba2cdf7af02d",
+    "matches_structured_diagnosis_selector_and_reader": true,
+    "mining_authorized": false,
+    "parts_programs": 0,
+    "public_parts_observations_run": 0
+  },
+  "controls": {
+    "entry": "Guided with the exact public request",
+    "skipped_direction": {"only_open_source": "S5", "approval_enabled": false, "jobs": 0},
+    "crossed_direction": {"only_open_source": "S5", "approval_enabled": false, "jobs": 0},
+    "planner": {"native_validation_passes": 8, "frozen_window_score_matches": true}
+  },
+  "experiment": {
+    "directory": "/run/media/whisper/UNLLM_CORPUS/unllm/experiments/v5-h5b-guided-parts-iF09Ng5c",
+    "replay": "bash replay.sh review",
+    "manifest_sha256": "0200d5873c52985feb0397b87d48a5bc5972a365a56d1c12b6f31632fc1a62fc",
+    "inputs_sha256": "79dacddf0e8035c838c1d4032a47140bf3c75bfa6f35125f406502eb65592806",
+    "source_patch_sha256": "601219335f3b6160e29be05f6431c8e97e41cedb7b407d1ba7b900d141f94879",
+    "scorecard_sha256": "d813b9443f64692fc71c9ace55609875da62e6e0de18133a816962ebe2509cea"
+  }
+}
