@@ -667,6 +667,14 @@
       "sha256": "97609e8ee98b1bf8ad1f609f2b57d24a8e9cc55a5154131fa6bc6efb1c89a2bf"
     },
     {
+      "id": "h4-workshop-inventory-open",
+      "kind": "development",
+      "path": "docs/evidence/v5-h4/workshop-inventory-open.json",
+      "store": "repo",
+      "check": "Build the structured inventory Open slice twice through the ordinary CLI. Verify the exact LF reader, public ordering and rollback checks, and pre-compiler refusals for the parent and missing or crossed authority.",
+      "sha256": "fd21c9072d90f74f0108594777239a69d26e0bc1efde6ee94ff2f52e796ac01b"
+    },
+    {
       "id": "h4-desktop-ordered-integer-open",
       "kind": "development",
       "path": "docs/evidence/v5-h4/desktop-ordered-integer-open.json",
@@ -2542,6 +2550,7 @@
             "h4-desktop-status-pickup",
             "h4-desktop-inspector-status-delivery",
             "h4-parts-impact-graph",
+            "h4-workshop-inventory-open",
             "h4-desktop-ordered-integer-open",
             "h4-structured-rehearsal-cues",
             "h4-structured-calibration",
@@ -2870,6 +2879,7 @@
             "h6-rehearsal-cue-comparison",
             "h6-calibration-comparison",
             "h6-workshop-lending-comparison",
+            "h4-workshop-inventory-open",
             "h4-desktop-ordered-integer-open",
             "h4-structured-rehearsal-cues",
             "h6-run-measure-contract",
