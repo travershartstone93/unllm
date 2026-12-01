@@ -1371,6 +1371,14 @@
       "sha256": "6557b3cbaf58a615d239a5630a9b3f897e5d3c6c914b0da8c385084ad4f93279"
     },
     {
+      "id": "h4-keyed-log-view",
+      "kind": "development",
+      "path": "docs/evidence/v5-h4/keyed-log-view.json",
+      "store": "repo",
+      "check": "The ordinary JSON desktop build uses exact first-ID selection and exact severity filtering. It preserves the active view and source-keyed acknowledgement through append, reorder and failed reload, and restores the acknowledgement in a fresh process.",
+      "sha256": "3b77a2590acd7d2746d035ef33d503ccfc7a5cd3c3b6b76d6d639da4233647a1"
+    },
+    {
       "id": "h4-fleet-ledger-construction",
       "kind": "development",
       "path": "docs/evidence/v5-h4/fleet-ledger-construction.json",
@@ -2152,6 +2160,7 @@
             "stateful-held",
             "h4-log-triage-construction",
             "h4-durable-log-acknowledgement",
+            "h4-keyed-log-view",
             "h4-fleet-ledger-construction",
             "h4-keyed-reconciliation",
             "h4-keyed-reconciliation-review",
@@ -2566,6 +2575,7 @@
             "publish",
             "h4-log-triage-construction",
             "h4-durable-log-acknowledgement",
+            "h4-keyed-log-view",
             "h4-fleet-ledger-construction",
             "h4-keyed-reconciliation",
             "h4-keyed-reconciliation-review",

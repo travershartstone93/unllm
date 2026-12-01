@@ -1,0 +1,35 @@
+{
+  "schema": "unllm.h4-keyed-log-view-evidence/1",
+  "isolated_revision": "179301434a35708f1228958f9b519e879c9aa7e0",
+  "baseline": "9626f90",
+  "public_inventory_manifest_sha256": "abd749f8c3196a2e3a742aba2be2801d091f206ea8fcfd717bcff6a2d1c8f50a",
+  "entry_point": "unllm --engine symbolic --json --code cpp --spec",
+  "goal_sha256": "4b3ef16976950aa70664f93f721b6c44f3eea9f28d5d4eaf3891200b8c39a902",
+  "program_sha256": "35fc6af4b9986b02dc0ce365b59478a3a92cd3c1e995bd1987b1eb81c2fcb178",
+  "policy": {
+    "id": "Exact event ID",
+    "representative": "First physical row in current file order",
+    "errors_view": "Exact severity error on the representative"
+  },
+  "evidence": {
+    "directory": "/run/media/whisper/UNLLM_CORPUS/unllm/experiments/v5-h4-keyed-log-view-W4B4jZ57",
+    "replay": "REPLAY.md",
+    "summary_sha256": "27c4036e5faae0489497be5ba4fb4e3b275edf39c900953fdbab6a6b045d5b8a",
+    "checksums_sha256": "ac42f57c2ce31264abf4ec07699277b3f1ee1d519c56a3daff1b029b38e19b05",
+    "checked_files": 106
+  },
+  "results": {
+    "matching_replays": 2,
+    "native_gui_checks": 12,
+    "regression_suites": 5,
+    "marked_in_errors": "evt-03",
+    "visible_index_before_and_after_reorder": [0, 2],
+    "unique_ids_in_all": 8,
+    "visible_errors_after_reorder": ["evt-71", "evt-11", "evt-03", "EVT-03"],
+    "prior_mark_file": "Reopened and remained byte-identical",
+    "invalid_reload": "Preserved prior filtered rows and selection",
+    "strict_policy_control": "Repeated ID refused and hid the later event"
+  },
+  "qualified_live_bindings": 0,
+  "open": ["TSV input", "reviewed provider admission"]
+}
