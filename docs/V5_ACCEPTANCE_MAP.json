@@ -1683,6 +1683,14 @@
       "sha256": "dfb3785d87e2d7d21502b244d19f371df0db8243e85927f76b7437ee08a3dde9"
     },
     {
+      "id": "t8-backlog-resume",
+      "kind": "development",
+      "path": "docs/evidence/v5-harness/t8-backlog-resume.json",
+      "store": "repo",
+      "check": "Resume verified pickup across a producer root with more than 256 reviewed names. Reproduce the old refusal, grow the root between invocations, observe later finalization and match the small control without launching unchanged jobs.",
+      "sha256": "289afc10c30b33e5c4b7279e699bd8fb5fb6d08601ef5268ba10b23bbe798212"
+    },
+    {
       "id": "h3a-dependency-ledger-join",
       "kind": "development",
       "path": "docs/evidence/v5-h3/dependency-ledger-join.json",
@@ -2635,9 +2643,10 @@
             "t8-reviewed-stage-pickup",
             "t8-mixed-root-pickup",
             "t8-application-arrival",
-            "t8-staged-capability-union"
+            "t8-staged-capability-union",
+            "t8-backlog-resume"
           ],
-          "assessment": "T8 counts two distinct staged capabilities and one uncounted connector across four historical manifest proofs, with zero live admissions. It records 7.35 staged row bindings per worker CPU minute for one local batch, with human effort unmeasured. The one-change projection pilot established parity and found no consistent overall speed gain. Promoted nested snapshots and guided behavior at scale remain unmeasured.",
+          "assessment": "T8 resumes across 263 reviewed names with at most 256 candidate visits per pass. Its large and small controls count two distinct staged capabilities and one uncounted connector across four historical manifest proofs, with zero live admissions. It records 7.35 staged row bindings per worker CPU minute for one local batch, with human effort unmeasured. The one-change projection pilot established parity and found no consistent overall speed gain. Promoted nested snapshots and guided behavior at scale remain unmeasured.",
           "next": "Run the three-axis protocol at actual promoted checkpoints, including distinct-capability yield, a matched qualification baseline with review effort, retrieval and guided UI measurements."
         },
         {
