@@ -667,6 +667,14 @@
       "sha256": "827e8791da7d08e5be60723008ec2ec957569b87c54d784dc0173856f07374a7"
     },
     {
+      "id": "h5b-scoped-run-eof",
+      "kind": "development",
+      "path": "docs/evidence/v5-h5b/scoped-run-eof.json",
+      "store": "repo",
+      "check": "Review delimiter-present and delimiter-absent EOF choices separately. Preserve the scoped draft, refuse lossy approvals, verify the builder boundary, and replay uniform and amendment controls.",
+      "sha256": "1d179c3b194a9c4e84d1571ff3f2242153e8a623e54bd8c50b78d2677be59a7f"
+    },
+    {
       "id": "h4c-closed-lap-synthesis",
       "kind": "development",
       "path": "docs/evidence/v5-h4c/closed-lap-synthesis.json",
@@ -2550,6 +2558,7 @@
             "h5b-cross-mode-flow",
             "h5b-guided-closed-laps",
             "h5b-run-eof-review",
+            "h5b-scoped-run-eof",
             "h5b-guided-text-sort",
             "h5b-guided-sort-input-premises",
             "h5b-guided-sort-output-order",

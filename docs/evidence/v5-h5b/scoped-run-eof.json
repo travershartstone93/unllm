@@ -1,0 +1,336 @@
+{
+  "archived_uniform_on_mixed_cases": {
+    "discard": {
+      "executed": 6,
+      "passed": 4
+    },
+    "include": {
+      "executed": 6,
+      "passed": 5
+    }
+  },
+  "builder_probe": {
+    "build_commands": 0,
+    "compiler_commands": 0,
+    "diagnostic": "Typed file goal refusal: Unknown field: after_delimiter_eof\n",
+    "resolve_commands": 1,
+    "status": "unsupported"
+  },
+  "builder_revision": "7b9f924f008bcbd768d86b13cc29762d4883d8d0",
+  "comparison_sha256": "ad0344947c412b96611a10aaf7b6eefcc3a909203695c429b859481b85b7080f",
+  "ctests_passed": 4,
+  "evidence": {
+    "checked_files": 242,
+    "checksums_sha256": "4571bff3a918474779d4dfb01373086e4cd8ecaefa9ab7679f5b9f33c684da09",
+    "directory": "/run/media/whisper/UNLLM_CORPUS/unllm/experiments/v5-h5b-scoped-run-eof-HAYvOUMh",
+    "replay": "REPLAY.md",
+    "summary_sha256": "7501c7bd5f1f7c9bd17af16cf9e26765fe41a81183ec4eb6316ac07f0bca2a96"
+  },
+  "faithful_operation": {
+    "after_delimiter_eof": "include",
+    "empty_result": "empty_sequence",
+    "empty_runs": "include",
+    "kind": "consecutive_run_lengths",
+    "measure": "element_count",
+    "order": "input",
+    "predicate": {
+      "comparison": "not_equal",
+      "threshold_int64": "0"
+    },
+    "runs": "delimited",
+    "without_delimiter_eof": "discard"
+  },
+  "fixture_manifest_sha256": "7923d6261952602b125fdfced1693374d7c4903fe01db4c74c94ab27f2ac121c",
+  "inputs_sha256": "aada15f9a5eecf1ed82f7978867afb942539c416b697a48b600610305f4c2318",
+  "live_catalog_sha256": "1822836cbc91f88f4be6f49895747f59e5f65aab900d8fad09689b545b6038ff",
+  "programs": [
+    {
+      "program": "/run/media/whisper/UNLLM_CORPUS/unllm/experiments/v5-h5b-scoped-run-eof-HAYvOUMh/verified/discard-ok/jobs/file-build-sksEro/project/revisions/88513e16484f5a9b2e384d373147562759fd7eace4961a0308cf0d0a6c65015e/project/program",
+      "revision": "88513e16484f5a9b2e384d373147562759fd7eace4961a0308cf0d0a6c65015e",
+      "run": "verified",
+      "sha256": "499b809f348467a2c5078975acba8675c6595461de74edd67bb476f67588e251",
+      "trial": "discard-ok"
+    },
+    {
+      "program": "/run/media/whisper/UNLLM_CORPUS/unllm/experiments/v5-h5b-scoped-run-eof-HAYvOUMh/verified/include-ok/jobs/file-build-ZqpIBS/project/revisions/893a2539881caf1878c376b31238eff7a1774dcbeb2080626894fecc57ccd956/project/program",
+      "revision": "893a2539881caf1878c376b31238eff7a1774dcbeb2080626894fecc57ccd956",
+      "run": "verified",
+      "sha256": "2f3d2a2389ad09094dc2d9d7c835988cdbf82e01eca28ec05cece6434e149304",
+      "trial": "include-ok"
+    },
+    {
+      "program": "/run/media/whisper/UNLLM_CORPUS/unllm/experiments/v5-h5b-scoped-run-eof-HAYvOUMh/verified/discard-amend/jobs/file-build-sSezEP/project/revisions/1ce95f05c99a4d2700fd15cc5477e44575772e13f6a6f033b05a810c93d2e90e/project/program",
+      "revision": "1ce95f05c99a4d2700fd15cc5477e44575772e13f6a6f033b05a810c93d2e90e",
+      "run": "verified",
+      "sha256": "2f3d2a2389ad09094dc2d9d7c835988cdbf82e01eca28ec05cece6434e149304",
+      "trial": "discard-amend"
+    }
+  ],
+  "replays": 2,
+  "schema": "unllm.h5b-scoped-run-eof-evidence/1",
+  "scope": {
+    "activation": false,
+    "mixed_deliveries": 0,
+    "new_bindings": 0,
+    "personal_acceptance": false,
+    "scripted": true
+  },
+  "scoped_bindings": [
+    {
+      "bindings": [
+        {
+          "path": [
+            "operation",
+            "after_delimiter_eof"
+          ],
+          "value": "include"
+        }
+      ],
+      "id": "S7",
+      "status": "mapped"
+    },
+    {
+      "bindings": [
+        {
+          "path": [
+            "operation",
+            "empty_result"
+          ],
+          "value": "empty_sequence"
+        },
+        {
+          "path": [
+            "operation",
+            "without_delimiter_eof"
+          ],
+          "value": "discard"
+        }
+      ],
+      "id": "S9",
+      "status": "mapped"
+    }
+  ],
+  "shared_blockers": [
+    {
+      "detail": "Scoped EOF remains unsupported by the file builder. After a delimiter: include. Without a delimiter: discard. The current builder accepts one EOF rule and does not retain delimiter history.",
+      "kind": "native_goal"
+    }
+  ],
+  "source_revision": "b020d13585ac5db8cc34c5864162e20b585e8855",
+  "staged_catalog_sha256": "e36d8bf5ce6d2b68c75422bd1555db77f463e5be6264c4d69d07c16116223621",
+  "trials": [
+    {
+      "amendment_count": 2,
+      "answer_count": 18,
+      "approval": "Approved",
+      "build": {
+        "catalog_sha256": "e36d8bf5ce6d2b68c75422bd1555db77f463e5be6264c4d69d07c16116223621",
+        "plan": [
+          {
+            "from": "in:application/json",
+            "provider": "read_json_integer_array_input",
+            "to": "integers"
+          },
+          {
+            "from": "integers",
+            "implementation": "native_synthesis",
+            "ir_sha256": "74b6a47564520c6d717ee2ef41d40e613ee6899be62b7bb288f7d3d2436b7010",
+            "to": "integers"
+          },
+          {
+            "from": "integers",
+            "provider": "write_numbers",
+            "to": "out:application/json"
+          }
+        ],
+        "program_sha256": "2f3d2a2389ad09094dc2d9d7c835988cdbf82e01eca28ec05cece6434e149304",
+        "synthesis": {
+          "budget": {
+            "candidate_visits": 33,
+            "supplied_examples": 0,
+            "wall_ms": 1000
+          },
+          "candidates": 27,
+          "example_checks": 0,
+          "ir_sha256": "74b6a47564520c6d717ee2ef41d40e613ee6899be62b7bb288f7d3d2436b7010",
+          "method": "bounded_scalar_transition_composition",
+          "phase_candidates": {
+            "boundary_item": 9,
+            "comparison": 6,
+            "matching_item": 4,
+            "terminal": 8
+          },
+          "reason": "exact signed relation and typed scalar transitions",
+          "status": "candidate"
+        },
+        "task_bytes_sha256": "d6159e4901152e45ce8d8d129f0d9436974c8f1b34b2b987f380872219613ea3"
+      },
+      "cases": {
+        "executed": 6,
+        "passed": 6
+      },
+      "confirm_count": 8,
+      "file_builds": 1,
+      "reopened_draft_sha256": "e448ace66aa79efcebba9c17e101016478a334bc14ca65649bc54bc600275b2e",
+      "request_sha256": "3e1621856f0a68c10e95f10ad69369f1914456f3a2358f2d1c20a8a447b7779b",
+      "trial": "discard-amend"
+    },
+    {
+      "amendment_count": 0,
+      "answer_count": 18,
+      "approval": "Approved",
+      "build": {
+        "catalog_sha256": "e36d8bf5ce6d2b68c75422bd1555db77f463e5be6264c4d69d07c16116223621",
+        "plan": [
+          {
+            "from": "in:application/json",
+            "provider": "read_json_integer_array_input",
+            "to": "integers"
+          },
+          {
+            "from": "integers",
+            "implementation": "native_synthesis",
+            "ir_sha256": "0f52be68f2bcd9f4d7122a62060df7da7ff5cabad1cb4ad3c819d31ccb021a2a",
+            "to": "integers"
+          },
+          {
+            "from": "integers",
+            "provider": "write_numbers",
+            "to": "out:application/json"
+          }
+        ],
+        "program_sha256": "499b809f348467a2c5078975acba8675c6595461de74edd67bb476f67588e251",
+        "synthesis": {
+          "budget": {
+            "candidate_visits": 33,
+            "supplied_examples": 0,
+            "wall_ms": 1000
+          },
+          "candidates": 26,
+          "example_checks": 0,
+          "ir_sha256": "0f52be68f2bcd9f4d7122a62060df7da7ff5cabad1cb4ad3c819d31ccb021a2a",
+          "method": "bounded_scalar_transition_composition",
+          "phase_candidates": {
+            "boundary_item": 9,
+            "comparison": 6,
+            "matching_item": 4,
+            "terminal": 7
+          },
+          "reason": "exact signed relation and typed scalar transitions",
+          "status": "candidate"
+        },
+        "task_bytes_sha256": "d1cc022749f06d523b12fd27876f8b8809e45d1b52f48076414f60291668c15f"
+      },
+      "cases": {
+        "executed": 6,
+        "passed": 6
+      },
+      "confirm_count": 10,
+      "file_builds": 1,
+      "reopened_draft_sha256": "79af8173e4d4545e56814ea083f56d0269a708b27f435160da199819a6a7b934",
+      "request_sha256": "3e1621856f0a68c10e95f10ad69369f1914456f3a2358f2d1c20a8a447b7779b",
+      "trial": "discard-ok"
+    },
+    {
+      "amendment_count": 0,
+      "answer_count": 18,
+      "approval": "Approval blocked",
+      "build": null,
+      "cases": {
+        "executed": 0,
+        "passed": 0
+      },
+      "confirm_count": 8,
+      "file_builds": 0,
+      "reopened_draft_sha256": "f2563fb7332e08906c9201d18bff1fcc8a4affb9853cde6ac7158f3d06c585c6",
+      "request_sha256": "909953dc86659d68fabd73988faa7ddf3a5ba78b8e451b1151fd8b0b2d57a76b",
+      "trial": "global-discard"
+    },
+    {
+      "amendment_count": 0,
+      "answer_count": 18,
+      "approval": "Approval blocked",
+      "build": null,
+      "cases": {
+        "executed": 0,
+        "passed": 0
+      },
+      "confirm_count": 8,
+      "file_builds": 0,
+      "reopened_draft_sha256": "55bf84dcf01f4971757cf37e58736f81a22888429f8f1fc9a89c92db1784308e",
+      "request_sha256": "909953dc86659d68fabd73988faa7ddf3a5ba78b8e451b1151fd8b0b2d57a76b",
+      "trial": "global-include"
+    },
+    {
+      "amendment_count": 0,
+      "answer_count": 18,
+      "approval": "Approved",
+      "build": {
+        "catalog_sha256": "e36d8bf5ce6d2b68c75422bd1555db77f463e5be6264c4d69d07c16116223621",
+        "plan": [
+          {
+            "from": "in:application/json",
+            "provider": "read_json_integer_array_input",
+            "to": "integers"
+          },
+          {
+            "from": "integers",
+            "implementation": "native_synthesis",
+            "ir_sha256": "74b6a47564520c6d717ee2ef41d40e613ee6899be62b7bb288f7d3d2436b7010",
+            "to": "integers"
+          },
+          {
+            "from": "integers",
+            "provider": "write_numbers",
+            "to": "out:application/json"
+          }
+        ],
+        "program_sha256": "2f3d2a2389ad09094dc2d9d7c835988cdbf82e01eca28ec05cece6434e149304",
+        "synthesis": {
+          "budget": {
+            "candidate_visits": 33,
+            "supplied_examples": 0,
+            "wall_ms": 1000
+          },
+          "candidates": 27,
+          "example_checks": 0,
+          "ir_sha256": "74b6a47564520c6d717ee2ef41d40e613ee6899be62b7bb288f7d3d2436b7010",
+          "method": "bounded_scalar_transition_composition",
+          "phase_candidates": {
+            "boundary_item": 9,
+            "comparison": 6,
+            "matching_item": 4,
+            "terminal": 8
+          },
+          "reason": "exact signed relation and typed scalar transitions",
+          "status": "candidate"
+        },
+        "task_bytes_sha256": "d2420209faced17dde6f7b3eb5b50ceb5340870749dff5701d39b87ecc6ec1ee"
+      },
+      "cases": {
+        "executed": 6,
+        "passed": 6
+      },
+      "confirm_count": 10,
+      "file_builds": 1,
+      "reopened_draft_sha256": "735c366c1d4e224dc8f6ff40e08e92ea3cc4bbfb06a65fe1e3d9202643ac6396",
+      "request_sha256": "edeee118c4d8081f05427c1729d2033abb0100cf1e6f9213154a59dafecad889",
+      "trial": "include-ok"
+    },
+    {
+      "amendment_count": 0,
+      "answer_count": 19,
+      "approval": "Approval blocked",
+      "build": null,
+      "cases": {
+        "executed": 0,
+        "passed": 0
+      },
+      "confirm_count": 10,
+      "file_builds": 0,
+      "reopened_draft_sha256": "b2c2e0be37fedeef51a9a48ac27772fdcd7bf34433d3a758b012bf8567b207a0",
+      "request_sha256": "909953dc86659d68fabd73988faa7ddf3a5ba78b8e451b1151fd8b0b2d57a76b",
+      "trial": "scoped"
+    }
+  ]
+}
