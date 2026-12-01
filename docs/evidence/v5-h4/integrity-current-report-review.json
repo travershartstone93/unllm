@@ -1,0 +1,31 @@
+{
+  "scope": "Independent replay of the generated presence report and the open content-digest requirement on the pinned catalog.",
+  "worker_checkpoint": "869fbef",
+  "isolated_builder": "8dab6cc844832f8088f6f3e4b19c13f8e860c001",
+  "ordinary_build": {
+    "replay": "experiments/v5-h4-integrity-current-report-pwdk6IAc/REPLAY.md",
+    "scorecard": "experiments/v5-h4-integrity-current-report-pwdk6IAc/evaluator-I4NS3NrY/report/scorecard.json",
+    "scorecard_sha256": "326e856498820bd33b6f38e015965886046e5a9ee41e3f09a6b50f8ca31a315e",
+    "program_sha256": "1b364370ef944d0eee0c422efa6a59c5dfdde7ad4131211900e705424f2bf4a1",
+    "source_sha256": "c87775fdfc718feed559751a0b04bc38d7d47e279bf40c3abe37825771d1b9aa",
+    "comparison": "The rebuilt and archived scorecards agree after removing the per-run invocation path and CLI reply digest.",
+    "native_checks": 16,
+    "report_checks_passed": 9,
+    "regular_and_sanitized_match": true,
+    "live_catalog_bindings": []
+  },
+  "evaluator_cases": {
+    "public_result": "experiments/v5-evaluator-integrity-presence-public-D35Am8PM/run-rWTifDwS/result.json",
+    "frozen_presence_verdict_sha256": "a8479e85c875c7f5c7a91dcc2067499f23dfbbdbb31ed6cb7b2f95dfe7c8942f",
+    "observation": "The earlier public replay now clears the previous missing path on Check after a valid empty load. The previous version retains it. Both drivers also passed the frozen presence and restoration cases and the additional multiple-missing check. Failed or cancelled replacement in the public trial retained the last successful report."
+  },
+  "digest_requirement": {
+    "id": "F3",
+    "gap_id": "49d4f97bb96644ca90088215677934e5745957725a65e2dc7d43849cad2d85ea",
+    "catalog_sha256": "1822836cbc91f88f4be6f49895747f59e5f65aab900d8fad09689b545b6038ff",
+    "gap": "experiments/v5-h4-integrity-current-report-pwdk6IAc/evaluator-I4NS3NrY/gap/job/gap.json",
+    "gap_sha256": "77748eddc29f19b3f17aef264875611d952a5bf334896cc346373c0a7c6fde15",
+    "observation": "The replay reproduced the original gap and verifier output byte for byte. The task projects one file's raw bytes to its SHA-256 digest. Its goal ID contains the original request digest and its obligation list names F3. The wrong catalog and obligation controls refused. Intake stopped on the two unrecognized semantic roles before provider selection. The application displays file contents as unverified.",
+    "mining_authorized": false
+  }
+}
