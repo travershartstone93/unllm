@@ -1,0 +1,158 @@
+{
+  "accepted_lineage": {
+    "archive_sha256": "5732484bb1e453a06a1a77f9498f24840e08fde96d90e577ed724e0affd5e94f",
+    "binary_sha256": "44d826d741080282e8eb39dd34f4746eb6b85d21dea922bba25ce9f743276187",
+    "canonical_catalog_sha256": "877b5552f034f4b30233cc44634764e3852bbd14d92b50a6a025e578f6af65e5",
+    "catalog_sha256": "d15aee96917ff440f58f76270e3ca48575268dcfcf2bce951805c865aae3af63",
+    "compiled_object": "step_1.o",
+    "contract_sha256": "6f05a44149b0aad859a4d066f1dcedae08861893fa558a223f3796580fa13333",
+    "emitted_source": "step_1.cpp",
+    "extraction_cold_repeats": 2,
+    "extraction_receipt_sha256": "ac978eeed8dbc7e904b05027972fabd787f3e298382749c31685d704af64760b",
+    "header_sha256": "aa4f5de8ed2779d6ec3592f3178fe0a6a4926fc0c455f03c32436a547bcc5ccc",
+    "index_receipt_sha256": "3599f4bd7a9b3461bd541a3c0287945f42abc8dc9b1e49cb0224215f89b231b8",
+    "join_method": "The index and emitter are independent readers of the same pinned contract and selected binding.",
+    "object_sha256": "6ae393ce1606e71cb82ef125af6e564a58bdb6384f183145c0941188af57ecbc",
+    "souffle": [
+      "prefixed_lines",
+      "strings",
+      "strings"
+    ],
+    "source_sha256": "d3d031119f6e68b075d3a0f8fbd12a9d0a361ed7ac5cac46324ff851f87b28dc",
+    "sqlite_clean_incremental_match": true,
+    "tantivy_query": "beginning",
+    "tantivy_result": "prefixed_lines",
+    "transitive_header_sha256": "70f9703c46cfa989382bda5322ec4c0b92c27f701abcf7da1f06678eb93122b8"
+  },
+  "artifact": {
+    "directory": "/run/media/whisper/UNLLM_CORPUS/unllm/experiments/v5-h3a-dependency-ledger-ItXXiht5",
+    "ledger": "ledger.json",
+    "ledger_sha256": "49e509fd42f9cc6197d6910f180a5d74b72d4a728b36cfbcae4a97582d2f1368",
+    "manifest": "SHA256SUMS",
+    "manifest_sha256": "441669e486ce36517d2ec3ca1f249eccca3f6a5c97d7e85ef155748a8812bb2e",
+    "replay": "REPLAY.md"
+  },
+  "build": {
+    "build_behavior_checks": {
+      "empty-input": {
+        "cleanup": true,
+        "diagnostic_prefix": "",
+        "exit": 0,
+        "input_sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+        "output_sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+      },
+      "failed-publish": {
+        "cleanup": true,
+        "diagnostic_prefix": "h3: publish:",
+        "exit": 1,
+        "input_sha256": "87428fc522803d31065e7bce3cf03fe475096631e5e07bbd7a0fde60c4cf25c7",
+        "output_sha256": "79f076abdd19a752db7267bfff2f9022161d120dea919fdaca2ffdfc24ca8c96"
+      },
+      "missing-input": {
+        "cleanup": true,
+        "diagnostic_prefix": "h3: read_lines:",
+        "exit": 1,
+        "input_sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+        "output_sha256": "79f076abdd19a752db7267bfff2f9022161d120dea919fdaca2ffdfc24ca8c96"
+      },
+      "mixed": {
+        "cleanup": true,
+        "diagnostic_prefix": "",
+        "exit": 0,
+        "input_sha256": "ed5d44c1f8896cc7afd586c1d13e94e95d8b186c4287a208c15949c6e8736492",
+        "output_sha256": "5c8f2102fca125f70718f0b895ad36265e06ac0077faf0a997ea95d41e09434b"
+      },
+      "no-match": {
+        "cleanup": true,
+        "diagnostic_prefix": "",
+        "exit": 0,
+        "input_sha256": "9151dc6fcd8b0d69c9f371113c526cab2927a4fa5f79411610c7f5dddbaad437",
+        "output_sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+      }
+    },
+    "receipt_sha256": "1500b4edc617acf7751c24a95a0457fb6a91d24a26c723239837d9c0e5c9d80d",
+    "rule_delta": {
+      "rule_from_sha256": "ef186cdbb74d4c12f19ea63c956dd781544cf811ef5c1eeab7f31691422fea37",
+      "rule_to_sha256": "502fb1752cf97a29f79b44f9848ccf111996266b2a22650c68b8dc4cc6c5ce72"
+    },
+    "rule_edit_matches_strict_cold": true,
+    "runs": {
+      "baseline": {
+        "compiled": 4,
+        "emission": {
+          "action": "emitted",
+          "reason": "cold"
+        },
+        "reused": 0
+      },
+      "clean": {
+        "compiled": 4,
+        "emission": {
+          "action": "emitted",
+          "reason": "cold"
+        },
+        "reused": 0
+      },
+      "rule_change": {
+        "compiled": 0,
+        "emission": {
+          "action": "emitted",
+          "reason": "inputs_changed"
+        },
+        "reused": 4
+      },
+      "same_rules": {
+        "compiled": 0,
+        "emission": {
+          "action": "reused",
+          "reason": "verified_inputs_and_outputs"
+        },
+        "reused": 4
+      }
+    },
+    "same_executable_all_four_arms": true,
+    "unchanged_matches_legacy_cold": true
+  },
+  "component": {
+    "binding": "prefixed_lines",
+    "callable": "bricks::prefix",
+    "provider": "x16"
+  },
+  "handoff": {
+    "main": "Use a revision-aware index comparison and replay object invalidation against the same successor.",
+    "miner": "Provide or identify a reviewed isolated source successor through the normal qualification route."
+  },
+  "remaining": "An approved successor source/extraction lineage for changed bytes is needed before the index and ordinary build can consume a revision.",
+  "replay_verification": {
+    "extracted_receipt_and_emitter_receipt_byte_identical": true,
+    "ledger": "verification-replay/ledger.json",
+    "ledger_sha256": "44fb1e8a526c1b8a64dd7c62db0a44ae76362baf502d1f28633e0e66310cbc89",
+    "projection_observations_sha256": "68a07cb7dd27a990cdde235030c22bfe31dbf28e8ad29b1af6877301c785d073",
+    "same_after_excluding_timing_receipt_pin": true
+  },
+  "reused_evidence": [
+    "docs/evidence/v5-h3/incremental-objects.json",
+    "docs/evidence/v5-h3/emitter-rule-invalidation.json",
+    "docs/evidence/v5-harness/t8-incremental-projection.json"
+  ],
+  "schema": "unllm.h3a-dependency-ledger-replay/1",
+  "source_revision_controls": [
+    {
+      "archive_sha256": "dd2fbc192ad5e3afe3118ebb789af6792033f27395fe6d86ad24ee9b5f0f8fb1",
+      "cold_attempts": 2,
+      "diagnostic": "retained provider differs from pinned source headers/text_ops.hpp",
+      "downstream_runs": 0,
+      "first_failed_stage": "extraction",
+      "variant": "implementation"
+    },
+    {
+      "archive_sha256": "f435b9f25055bc02139b7f8f8c5cc9b1062b34efba392a48223828f034d8a152",
+      "cold_attempts": 2,
+      "diagnostic": "retained provider differs from pinned source providers/provider_types.hpp",
+      "downstream_runs": 0,
+      "first_failed_stage": "extraction",
+      "variant": "transitive_header"
+    }
+  ],
+  "status": "source_revision_blocked"
+}

@@ -343,6 +343,12 @@ The runner uses the existing Tantivy tools and SQLite session support. The SQLit
 
 Four measured pairs alternated the arm order. Generating and applying the two SQLite changesets took 18–38 ms versus 14–23 ms for clean reloads. The clean SQLite arm was faster in each pair when changeset generation was included. Summed wall time for all measured phases ranged from 80–177 ms incremental and 156–167 ms clean. Both arms used full Tantivy and Soufflé regeneration. The small pilot establishes parity and gives no consistent overall speed advantage for the incremental path.
 
+### H3a joined dependency ledger
+
+The x16 prefix trial ties the reproduced text-measures extraction to the same contract in clean and incremental projections. SQLite reports the same contract hash, Tantivy returns `prefixed_lines` for “beginning”, and Soufflé reports the tested transform. The configured emitter reads the corresponding canonical row. Its source map, staged implementation and transitive header hashes match the compiler dependency scan for `step_1.o` and the resulting executable.
+
+The unchanged build reused emission and four objects. The rule edit regenerated the emission ledger, reused all four objects and matched a strict-rule clean build. Five file checks passed in each arm. Two fresh extraction attempts per source variant refused the exact changed member, with separate witnesses for the implementation and transitive header. Revised extraction, index and compilation remain open pending an admitted isolated successor. [Joined ledger, refusal controls and replay](evidence/v5-h3/dependency-ledger-join.json)
+
 ### T8 qualification throughput and batch coverage
 
 The [batch registry](../experiments/boilerplate/stress/v5/harness_miner_batch_registry.json) audits the larger reviewed stage that includes `prefixed_lines`. It checks the 1,225 package pins against the stage checkpoint, reconciles all 18 committed jobs and verifies the release records for 55 program digests. The native miner verifier independently returned the same admitted set.

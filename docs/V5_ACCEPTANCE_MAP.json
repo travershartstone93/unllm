@@ -1523,6 +1523,14 @@
       "sha256": "1b95d97109ba7e33fde3618f29db3da302f768a3cac3b93256e76c65ea74f56c"
     },
     {
+      "id": "h3a-dependency-ledger-join",
+      "kind": "development",
+      "path": "docs/evidence/v5-h3/dependency-ledger-join.json",
+      "store": "repo",
+      "check": "A replay joins the reviewed x16 extraction and index to the emitted source and compiler object. Unchanged and rule-edit arms match their clean counterparts. Implementation and transitive header edits stop at retained-source member verification.",
+      "sha256": "def815dddd0826206d45888e0e12105f3f767c20d9ec951b697861f0a4f5e6e8"
+    },
+    {
       "id": "resume",
       "kind": "development",
       "path": "docs/evidence/v5-h3/resumable-build.json",
@@ -2082,10 +2090,11 @@
           "requirement": "Reconcile extraction, indexing and emitted-project invalidation.",
           "evidence": [
             "incremental",
-            "active"
+            "active",
+            "h3a-dependency-ledger-join"
           ],
-          "assessment": "The provider inventory and compiled-object invalidation have separate receipts.",
-          "next": "Verify the joined ledger for source, transitive dependency and rule changes."
+          "assessment": "The reviewed x16 extraction, clean and incremental indexes, generated source and compiler dependency records join on exact identities. Unchanged and rule-edit builds match their clean counterparts. Both isolated source edits stop at retained-source verification before a successor extraction receipt.",
+          "next": "Use a producer-approved isolated source successor to verify changed-source projection and object invalidation."
         }
       ]
     },
@@ -2544,10 +2553,11 @@
             "h4-durable-reconciliation",
             "h4-durable-reconciliation-review",
             "h4-device-cancel-construction",
-            "h4-device-cancel-review"
+            "h4-device-cancel-review",
+            "h3a-dependency-ledger-join"
           ],
-          "assessment": "The independently checked dashboard and portable diagnostic meet the respective UI and event scopes. The pinned dashboard revision covers clean equivalence, recovery and rollback. The independent ledger trial covers persisted adjustments across corrected imports. The governing H3a ledger still has separate receipts for provider inventory and compiled-object invalidation.",
-          "next": "Reconcile source, transitive dependency and rule changes across extraction, indexing and emitted artifacts under H3a.ledger for integration review. The portable device replay is complete."
+          "assessment": "The independently checked dashboard and portable diagnostic meet the respective UI and event scopes. The pinned dashboard revision covers clean equivalence, recovery and rollback. The independent ledger trial covers persisted adjustments across corrected imports. H3a now joins the approved x16 extraction through indexes and objects, with unchanged and rule-edit parity. Revised-source lineage remains open.",
+          "next": "Verify implementation and transitive dependency changes downstream of an admitted H3a source revision before integration review."
         }
       ]
     },
