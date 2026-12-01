@@ -41,6 +41,26 @@ inline constexpr ConfirmedField excluded_build_package{
 inline constexpr ConfirmedField file_operation{
     "operation", R"(["operation"])", "operation_obligations"};
 
+inline bool run_operation_field(const Json &path) {
+  if (path.size() < 2 || path.at(0).text() != file_operation.key) return false;
+  const auto field = path.at(1).text();
+  if (path.size() == 2)
+    return field == "kind" || field == "runs" || field == "order" ||
+           field == "trailing_run" || field == "empty_result" ||
+           field == "measure" || field == "empty_runs";
+  return path.size() == 3 && field == "predicate" &&
+         (path.at(2).text() == "comparison" || path.at(2).text() == "threshold_int64");
+}
+
+inline void validate_run_threshold(const std::string &threshold) {
+  // Decimal text preserves the signed operand before JSON numeric conversion.
+  std::int64_t value = 0;
+  const auto end = threshold.data() + threshold.size();
+  const auto parsed = std::from_chars(threshold.data(), end, value);
+  if (parsed.ec != std::errc{} || parsed.ptr != end || std::to_string(value) != threshold)
+    throw Unsupported("Run threshold must be canonical signed int64 decimal text");
+}
+
 inline void validate_run_operation(const Json &task) {
   const auto op = task[file_operation.key], predicate = op["predicate"];
   fields_only(op, {"kind", "predicate", "runs", "order", "trailing_run", "empty_result", "measure", "empty_runs"});
@@ -50,13 +70,7 @@ inline void validate_run_operation(const Json &task) {
       "less_than", "less_equal", "equal", "not_equal", "greater_equal", "greater_than"};
   if (std::find(comparisons.begin(), comparisons.end(), comparison) == comparisons.end())
     throw Unsupported("Unsupported signed run comparison");
-  // Decimal text preserves the signed operand before JSON numeric conversion.
-  const auto threshold = required_text(predicate, "threshold_int64");
-  std::int64_t value = 0;
-  const auto end = threshold.data() + threshold.size();
-  const auto parsed = std::from_chars(threshold.data(), end, value);
-  if (parsed.ec != std::errc{} || parsed.ptr != end || std::to_string(value) != threshold)
-    throw Unsupported("Run threshold must be canonical signed int64 decimal text");
+  validate_run_threshold(required_text(predicate, "threshold_int64"));
   const auto runs = op["runs"].text(), trailing = op["trailing_run"].text(), empty = op["empty_runs"].text();
   const bool boundary_policy = (runs == "maximal" && !op.contains("empty_runs")) ||
       (runs == "delimited" && (empty == "include" || empty == "discard"));
@@ -87,9 +101,15 @@ inline Json required_file_operation(const Json &task) {
 
 inline Json confirmed_field_obligations(const Json &decisions, const ConfirmedField &field) {
   auto ids = Json::array();
-  for (const auto &entry : decisions.items())
-    for (const auto &link : entry["bindings"].items())
-      if (unllm::native::canonical(link["path"]) == field.path) ids.push(entry["id"]);
+  for (const auto &entry : decisions.items()) {
+    const auto bindings = entry["bindings"].items();
+    const bool matches = std::ranges::any_of(bindings, [&](const Json &link) {
+      const auto path = link["path"];
+      return unllm::native::canonical(path) == field.path ||
+             (std::string_view(field.key) == file_operation.key && run_operation_field(path));
+    });
+    if (matches) ids.push(entry["id"]);
+  }
   return ids;
 }
 

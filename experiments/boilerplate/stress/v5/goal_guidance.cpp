@@ -61,6 +61,7 @@ bool file_descriptor(const Json &descriptor) {
 }
 
 bool file_field(const Json &path) {
+  if (v5::run_operation_field(path)) return true;
   const auto first = path.at(0).text(), last = path.at(path.size() - 1).text();
   if (path.size() == 1)
     return first == "input_type" || first == "output_type" || first == v5::excluded_build_package.key;
@@ -71,6 +72,11 @@ bool file_field(const Json &path) {
     return true;
   return path.size() == 2 && (first == "input" || first == "output") &&
          (last == "port" || last == "role" || last == "unit" || last == "cardinality");
+}
+
+bool run_threshold_field(const Json &path) {
+  return v5::run_operation_field(path) && path.size() == 3 &&
+         path.at(2).text() == "threshold_int64";
 }
 
 std::map<std::string, Json> descriptors(const Json &registry) {
@@ -104,8 +110,9 @@ std::map<std::string, Json> descriptors(const Json &registry) {
     const auto answer = entry["answer"];
     auto type = required_text(answer, "type");
     if (file_descriptor(entry)) {
-      const bool package = canonical(entry["path"]) == v5::excluded_build_package.path;
-      require(package ? type == "text" : type == "enum",
+      const auto path = entry["path"];
+      const bool literal = canonical(path) == v5::excluded_build_package.path || run_threshold_field(path);
+      require(literal ? type == "text" : type == "enum",
               "Unexpected answer type for the semantic file field");
     }
     if (type == "integer") {
@@ -163,6 +170,14 @@ bool matches_profile(const Json &goal, const Json &descriptor) {
 
 bool unoccupied(const Json &goal, const Json &descriptor) {
   const auto path = descriptor["path"];
+  if (file_descriptor(descriptor) && v5::run_operation_field(path)) {
+    const auto operation = goal[v5::file_operation.key];
+    const auto field = path.at(1).text();
+    if (field == "kind") return !goal.contains(v5::file_operation.key);
+    if (operation["kind"].text() != v5::consecutive_run_lengths) return false;
+    if (field == "empty_runs" && operation["runs"].text() != "delimited") return false;
+    if (path.size() == 3 && !operation.contains("predicate")) return true;
+  }
   const auto parent = field_parent(goal, path);
   return parent.is_object() && !parent.contains(path.at(path.size() - 1).text());
 }
@@ -257,6 +272,13 @@ Json with_answer(const Json &draft, std::size_t selected, const Json &descriptor
   }
   auto goal = updated["native_goal"];
   const auto path = descriptor["path"];
+  if (file_descriptor(descriptor) && v5::run_operation_field(path)) {
+    if (!goal.contains(v5::file_operation.key))
+      goal.set(v5::file_operation.key, Json::object());
+    auto operation = goal[v5::file_operation.key];
+    if (path.size() == 3 && !operation.contains("predicate"))
+      operation.set("predicate", Json::object());
+  }
   auto parent = field_parent(goal, path);
   const auto leaf = path.at(path.size() - 1).text();
   const bool changed = canonical(parent[leaf]) != canonical(value);
@@ -656,6 +678,8 @@ void record_file_admission(Json draft, const Json &decisions, const std::string 
   if (write_ids.size()) admission.set(v5::output_write_failure.obligations, write_ids);
   const auto package_ids = v5::confirmed_field_obligations(decisions, v5::excluded_build_package);
   if (package_ids.size()) admission.set(v5::excluded_build_package.obligations, package_ids);
+  const auto operation_ids = v5::confirmed_field_obligations(decisions, v5::file_operation);
+  if (operation_ids.size()) admission.set(v5::file_operation.obligations, operation_ids);
   draft["native_goal"].set("admission", admission);
   for (const auto &[key, value] : admission.members()) {
     auto path = Json::parse(R"(["admission"])");
@@ -947,6 +971,8 @@ Json guide_draft(const Json &registry, const Json &draft, const ReadSubmission &
     if (file_descriptor(descriptor) && canonical(descriptor["path"]) == v5::excluded_build_package.path)
       require(value.text().size() <= 128 && v5::valid_pkg_config_module(value.text()),
               "Choose one valid pkg-config build package name");
+    if (file_descriptor(descriptor) && run_threshold_field(descriptor["path"]))
+      v5::validate_run_threshold(value.text());
     const auto revised = review_draft(with_answer(draft, selected, descriptor, value));
     out.set("previous_review_sha256", out["review_sha256"]);
     out.set("answer_sha256", Json::string(digest(answer)));

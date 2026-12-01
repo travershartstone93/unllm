@@ -255,6 +255,10 @@
           {
             "value": "record_byte_length",
             "label": "Byte length of each input record"
+          },
+          {
+            "value": "consecutive_run_lengths",
+            "label": "Length of each consecutive run"
           }
         ]
       }
@@ -283,6 +287,259 @@
           {
             "value": "byte",
             "label": "Bytes"
+          },
+          {
+            "value": "sample",
+            "label": "Samples"
+          },
+          {
+            "value": "day",
+            "label": "Days"
+          }
+        ]
+      }
+    },
+    {
+      "id": "file.operation.kind",
+      "version": 1,
+      "profile": {
+        "version": "unllm.semantic-task/1"
+      },
+      "path": [
+        "operation",
+        "kind"
+      ],
+      "prompt": "What operation groups the sequence?",
+      "help": "Choose this when the output reports the lengths of runs of matching values.",
+      "widget": "select",
+      "required": true,
+      "answer": {
+        "type": "enum",
+        "options": [
+          {
+            "value": "consecutive_run_lengths",
+            "label": "Measure consecutive runs"
+          }
+        ]
+      }
+    },
+    {
+      "id": "file.operation.comparison",
+      "version": 1,
+      "profile": {
+        "version": "unllm.semantic-task/1"
+      },
+      "path": [
+        "operation",
+        "predicate",
+        "comparison"
+      ],
+      "prompt": "How does a value qualify for the current run?",
+      "help": "Compare the input value with the signed operand. Values that do not qualify close the run.",
+      "widget": "select",
+      "required": true,
+      "answer": {
+        "type": "enum",
+        "options": [
+          {
+            "value": "less_than",
+            "label": "Less than"
+          },
+          {
+            "value": "less_equal",
+            "label": "Less than or equal to"
+          },
+          {
+            "value": "equal",
+            "label": "Equal to"
+          },
+          {
+            "value": "not_equal",
+            "label": "Not equal to"
+          },
+          {
+            "value": "greater_equal",
+            "label": "Greater than or equal to"
+          },
+          {
+            "value": "greater_than",
+            "label": "Greater than"
+          }
+        ]
+      }
+    },
+    {
+      "id": "file.operation.threshold",
+      "version": 1,
+      "profile": {
+        "version": "unllm.semantic-task/1"
+      },
+      "path": [
+        "operation",
+        "predicate",
+        "threshold_int64"
+      ],
+      "prompt": "What number is the input value compared with?",
+      "help": "Enter the exact signed 64-bit integer in decimal.",
+      "widget": "text",
+      "required": true,
+      "answer": {
+        "type": "text",
+        "max_bytes": 20
+      }
+    },
+    {
+      "id": "file.operation.runs",
+      "version": 1,
+      "profile": {
+        "version": "unllm.semantic-task/1"
+      },
+      "path": [
+        "operation",
+        "runs"
+      ],
+      "prompt": "How are consecutive runs separated?",
+      "help": "Maximal runs consist of matching values. Marker-delimited runs end at every nonmatching value.",
+      "widget": "select",
+      "required": true,
+      "answer": {
+        "type": "enum",
+        "options": [
+          {
+            "value": "maximal",
+            "label": "Maximal runs of matching values"
+          },
+          {
+            "value": "delimited",
+            "label": "Every nonmatching value is a marker"
+          }
+        ]
+      }
+    },
+    {
+      "id": "file.operation.empty_runs",
+      "version": 1,
+      "profile": {
+        "version": "unllm.semantic-task/1"
+      },
+      "path": [
+        "operation",
+        "empty_runs"
+      ],
+      "prompt": "Should a marker with no matching values emit a result?",
+      "help": "This applies at the start and immediately after another marker.",
+      "widget": "select",
+      "required": true,
+      "answer": {
+        "type": "enum",
+        "options": [
+          {
+            "value": "include",
+            "label": "Emit a zero-length run"
+          },
+          {
+            "value": "discard",
+            "label": "Omit an empty run"
+          }
+        ]
+      }
+    },
+    {
+      "id": "file.operation.trailing_run",
+      "version": 1,
+      "profile": {
+        "version": "unllm.semantic-task/1"
+      },
+      "path": [
+        "operation",
+        "trailing_run"
+      ],
+      "prompt": "What happens to an unfinished run at the end of the file?",
+      "help": "Choose whether EOF closes a nonempty run. EOF never acts as a marker for an empty run.",
+      "widget": "select",
+      "required": true,
+      "answer": {
+        "type": "enum",
+        "options": [
+          {
+            "value": "include",
+            "label": "Emit the unfinished nonempty run"
+          },
+          {
+            "value": "discard",
+            "label": "Discard the unfinished run"
+          }
+        ]
+      }
+    },
+    {
+      "id": "file.operation.order",
+      "version": 1,
+      "profile": {
+        "version": "unllm.semantic-task/1"
+      },
+      "path": [
+        "operation",
+        "order"
+      ],
+      "prompt": "In what order should the run lengths appear?",
+      "help": "Choose the order of runs in the result.",
+      "widget": "select",
+      "required": true,
+      "answer": {
+        "type": "enum",
+        "options": [
+          {
+            "value": "input",
+            "label": "In input order"
+          }
+        ]
+      }
+    },
+    {
+      "id": "file.operation.measure",
+      "version": 1,
+      "profile": {
+        "version": "unllm.semantic-task/1"
+      },
+      "path": [
+        "operation",
+        "measure"
+      ],
+      "prompt": "How is each run measured?",
+      "help": "Choose what one emitted length counts.",
+      "widget": "select",
+      "required": true,
+      "answer": {
+        "type": "enum",
+        "options": [
+          {
+            "value": "element_count",
+            "label": "Count the matching input values"
+          }
+        ]
+      }
+    },
+    {
+      "id": "file.operation.empty_result",
+      "version": 1,
+      "profile": {
+        "version": "unllm.semantic-task/1"
+      },
+      "path": [
+        "operation",
+        "empty_result"
+      ],
+      "prompt": "What should the program write when no runs are emitted?",
+      "help": "This applies whenever the agreed boundaries and EOF rules produce no lengths.",
+      "widget": "select",
+      "required": true,
+      "answer": {
+        "type": "enum",
+        "options": [
+          {
+            "value": "empty_sequence",
+            "label": "Write an empty sequence"
           }
         ]
       }

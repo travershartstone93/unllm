@@ -364,6 +364,7 @@ Json unllm::native::experiment::review_draft(const Json &draft) {
       };
       for (const auto &field : v5::confirmed_input_fields) check_confirmed_links(field, "input ");
       check_confirmed_links(v5::excluded_build_package, "");
+      check_confirmed_links(v5::file_operation, "file ");
     }
   } catch (const Unsupported &error) {
     blocker(blockers, "native_goal", error.what());
