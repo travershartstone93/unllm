@@ -1,0 +1,51 @@
+{
+  "schema": "unllm.v5-evidence/1",
+  "checkpoint": "h4-zip-reported-paths",
+  "result": "isolated_application_verified",
+  "source": {
+    "base": "079bfee73162cbae7511a20b9f29ca700a7669f3",
+    "isolated_revision": "624e82f67c27380a1eee64f52c93b5ad69d1489c"
+  },
+  "catalog_sha256": "1822836cbc91f88f4be6f49895747f59e5f65aab900d8fad09689b545b6038ff",
+  "request_sha256": "adab05f33ccd1089abfc6cb3454a7e7e5b1daebe0847e94ae599b6cdb6545b2a",
+  "program": {
+    "path": "/run/media/whisper/UNLLM_CORPUS/unllm/experiments/v5-h4-zip-reported-paths-yq7DD6ys/final-a/artifacts/job-Bbxo0X/program",
+    "sha256": "fedcd4073513301842b6ad1d6a7842e061f0374fc6e37ad1202646d07aba30d1",
+    "usage": "Launch the program, choose Open ZIP, and select an archive. A successful second open replaces all rows."
+  },
+  "results": {
+    "repetitions": 2,
+    "reader": "x42/archive_files_zip",
+    "measurement": "x19/byte_lengths",
+    "sequence": "Direct ordered string vector passed from the reader to measurement.",
+    "native_cases_per_build": 8,
+    "one_window_public_rows": [
+      4,
+      2
+    ],
+    "spelling_contrast": "a/b reported for both archived spellings.",
+    "newline_in_member_preserved": true,
+    "cancel_and_failure_preserved_rows": true,
+    "identical_program_and_scorecard": true,
+    "exact_stored_spelling_open": true,
+    "refusal_controls": 5,
+    "standalone_smoke_passed": true,
+    "ctests_passed": 4,
+    "protected_text_inspector_program_reproduced": true,
+    "miner_launched": false
+  },
+  "evidence": {
+    "directory": "/run/media/whisper/UNLLM_CORPUS/unllm/experiments/v5-h4-zip-reported-paths-yq7DD6ys",
+    "replay": "REPLAY.md",
+    "summary": "summary.json",
+    "summary_sha256": "2db7db15fc324613de3a5defb14828e2874f9c95e09ad17241efe9e2e7041aa4",
+    "checksums": "SHA256SUMS",
+    "checksums_sha256": "599a40355923691f4fb11f11f7690d706083d79b178ab0e0e6eae2ab99186f7e",
+    "checked_files": 106
+  },
+  "peer": {
+    "revision": "7687e86",
+    "receipt": "brick-miner/v5-openssl-header-discovery-oeZ0oxby/receipt.json",
+    "scope": "OpenSSL buffer primitive discovery. Whole-file SHA-256 remains open."
+  }
+}
