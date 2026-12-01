@@ -1,0 +1,57 @@
+{
+  "schema": "unllm.v5-evidence/1",
+  "checkpoint": "h4-integrity-desktop-source-attribution",
+  "result": "producer_attribution_verified",
+  "source": {
+    "base": "6adbf407fc45a189723b04f5e6335f6ef848c6a1",
+    "isolated_revision": "64bf8d7dc13cad6f1b0f9f9454b1c725a68a6ec7"
+  },
+  "attribution": {
+    "original": {
+      "requirement": "F3",
+      "sha256": "ed644c084637cda7ba255fcdd460865c6ca4107811e833bd96814fb88fe3aa56"
+    },
+    "reordered": {
+      "requirement": "P19",
+      "sha256": "d494042914a0abc2f3673a5ae96e769e45cbaaabae065f0770f42ddbd5155008"
+    },
+    "source": "Admitted requirement clauses. The matcher requires an explicit computation, algorithm and whole-file operand.",
+    "input_link_files": 0,
+    "generated_schema": "unllm.desktop-requirement-links/2",
+    "lookup_task_sha256": "132f20b71cf12ee6616f7169bc53f044ca09e11d10c81d6de484bab02b8c71da"
+  },
+  "results": {
+    "repetitions": 2,
+    "pinned_batches_emitted": 8,
+    "live_route": "intake",
+    "vocabulary_trial_route": "catalog_review",
+    "lookup_launches_per_positive": 1,
+    "zero_lookup_admission_controls": 8,
+    "readback_refusals": 4,
+    "valid_legacy_readbacks_preserved": true,
+    "protected_inspector_native_cases": 4,
+    "ctest": {
+      "passed_on_cpu_2": 5,
+      "default_affinity_ace_timeouts": 2,
+      "budget_changed": false
+    },
+    "miner_launched": false,
+    "mining_authorized": false
+  },
+  "evidence": {
+    "directory": "/run/media/whisper/UNLLM_CORPUS/unllm/experiments/v5-h4-integrity-source-attribution-Varopmlt",
+    "replay": "REPLAY.md",
+    "summary": "summary.json",
+    "summary_sha256": "244ed80f49cfae8447d0bd682ff6ef47b97962112653ceb9eecf820d5e09c35b",
+    "checksums": "SHA256SUMS",
+    "checksums_sha256": "30b9a2ed45ccf8d80fb6db36548cc211207d90f316434ceae60d9f452b722565",
+    "checked_files": 261
+  },
+  "handoff": {
+    "miner_revision": "45c8127",
+    "registry_slot": "desktop-qt-requirements",
+    "checker_path": "native-build/native/v5-desktop-gap-check",
+    "checker_sha256": "ffd819796b43179d79d2f838f33743f6fc5b3d48d0682707e982cc9ce5f90c47",
+    "scope": "Pin the source-aware checker for isolated pickup of version 2 evidence. Qt stays discovery-only."
+  }
+}
