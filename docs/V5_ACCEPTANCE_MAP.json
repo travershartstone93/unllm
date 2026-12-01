@@ -1443,6 +1443,14 @@
       "sha256": "e597dac9f1484aa84ea32822fe6748c64e614b8bbe3a23053bf9d9cc6aee9393"
     },
     {
+      "id": "h4-integrity-current-report",
+      "kind": "development",
+      "path": "docs/evidence/v5-h4/integrity-current-report.json",
+      "store": "repo",
+      "check": "The same-window public replay reproduces the stale parent report and verifies the corrected empty report. Failed and cancelled loads preserve the last report. The existing gap verifier binds the unresolved F3 content check to the task and catalog.",
+      "sha256": "f6c4f2e1dc1c80c555ec58ac38947c7f1c0603736a1e84c432a66a715320fcb5"
+    },
+    {
       "id": "h4-durable-reconciliation-review",
       "kind": "independent",
       "path": "docs/evidence/v5-h4/durable-reconciliation-review.json",
@@ -2119,9 +2127,10 @@
             "h4-integrity-construction",
             "h4-integrity-admission-review",
             "h4-integrity-file-presence",
-            "h4-integrity-file-presence-review"
+            "h4-integrity-file-presence-review",
+            "h4-integrity-current-report"
           ],
-          "assessment": "The ordinary structured builder produced a portable diagnostic whose session captures a setting, records readings and restores the captured value on Cancel. The independent regular and sanitized Qt runs matched on both frozen cases. All fourteen checks passed, including duplicate readings. Changing Cancel to restore a constant broke both cases. This establishes transfer of the existing builder to an in-process lifecycle distinct from the dashboard and ledger. The author specified the state transitions. The independent integrity trial correctly reported missing paths and restoration on nonempty manifests. Checking a valid empty manifest retained the previous missing path. Raw-byte SHA-256 comparison, English intake, external device I/O and native workbook delivery remain open."
+          "assessment": "The ordinary structured builder produced a portable diagnostic whose session captures a setting, records readings and restores the captured value on Cancel. The independent regular and sanitized Qt runs matched on both frozen cases. All fourteen checks passed, including duplicate readings. Changing Cancel to restore a constant broke both cases. This establishes transfer of the existing builder to an in-process lifecycle distinct from the dashboard and ledger. The author specified the state transitions. The independent integrity trial correctly reported missing paths and restoration on nonempty manifests. The isolated correction clears the stale report after checking a loaded empty manifest and preserves the last report on failed or cancelled load. The checked F3 receipt identifies an unsupported whole-file SHA-256 meaning in the pinned catalog vocabulary. Raw-byte comparison, English intake, external device I/O and native workbook delivery remain open."
         },
         {
           "id": "H4.maintenance-baseline",

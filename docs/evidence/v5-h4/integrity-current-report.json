@@ -1,0 +1,191 @@
+{
+  "artifact": {
+    "directory": "/run/media/whisper/UNLLM_CORPUS/unllm/experiments/v5-h4-integrity-current-report-pwdk6IAc",
+    "pins": "SHA256SUMS",
+    "pins_sha256": "c8ddebb1a1ef2bf0ba852f1da60c259ee333fc3b74c58bf62dac96f504ebda78",
+    "replay": "REPLAY.md",
+    "report": "report-first/scorecard.json",
+    "report_sha256": "d1e8e1c18776410a568824b68527af98d2357bd58bea83a87c9ae317907c4aaf"
+  },
+  "authored_spec_sha256": "4618e2b8afd388c7a286100af6d43a340e223ff3ce16a5c54ae131f4a9a70304",
+  "candidate": {
+    "action_plans": {
+      "check": [
+        "filter_missing_files"
+      ],
+      "open_manifest": [
+        "choose_open",
+        "read_utf8",
+        "commit_state"
+      ]
+    },
+    "cli_reply_sha256": "33af680626dec5dc5d8f3563cdb658cf7f31f9b16ff1b11cfef286e2e96b9a12",
+    "invocation": [
+      "/run/media/whisper/UNLLM_CORPUS/unllm/experiments/v5-h4-integrity-current-report-pwdk6IAc/first/candidate/artifacts/job-VXckoQ/program"
+    ],
+    "live_catalog_bindings": [],
+    "native_gui_checks": 16,
+    "program_sha256": "1b364370ef944d0eee0c422efa6a59c5dfdde7ad4131211900e705424f2bf4a1",
+    "scenarios": 8,
+    "selected_builtin_providers": [
+      "action.check.goal",
+      "action.check.reported",
+      "action.check.state",
+      "action.open_manifest.committed",
+      "action.open_manifest.goal",
+      "action.open_manifest.loaded",
+      "action.open_manifest.opened",
+      "action.open_manifest.state",
+      "choose_open",
+      "commit_state",
+      "dispatch",
+      "effect.load_records_member",
+      "effect.missing_files",
+      "filter_missing_files",
+      "primitive.records_count",
+      "read_utf8",
+      "state",
+      "ui.button.cpp",
+      "ui.label.cpp",
+      "ui.line_edit.cpp",
+      "ui.record_list.cpp",
+      "ui.window.cpp"
+    ],
+    "source_sha256": "c87775fdfc718feed559751a0b04bc38d7d47e279bf40c3abe37825771d1b9aa",
+    "standalone_smoke": "ran until 2s deadline",
+    "verdict": {
+      "cases": [
+        {
+          "name": "original",
+          "passed": true
+        },
+        {
+          "name": "restored",
+          "passed": true
+        },
+        {
+          "name": "invalid root",
+          "passed": true
+        },
+        {
+          "name": "invalid path",
+          "passed": true
+        },
+        {
+          "name": "valid empty manifest clears old finding on check",
+          "passed": true
+        },
+        {
+          "name": "check before any successful load refuses",
+          "passed": true
+        },
+        {
+          "name": "failed replacement keeps previous report and loaded manifest",
+          "passed": true
+        },
+        {
+          "name": "cancelled replacement keeps previous report and loaded manifest",
+          "passed": true
+        },
+        {
+          "name": "file contents explicitly unverified everywhere",
+          "passed": true
+        }
+      ],
+      "empty_report": {
+        "entries": 0,
+        "error": "",
+        "label": "Missing paths: 0",
+        "manifest_loaded": true,
+        "missing": []
+      },
+      "failed_and_cancelled_report": {
+        "cancelled": [
+          "list.txt"
+        ],
+        "failed": [
+          "list.txt"
+        ]
+      },
+      "file_contents": "File contents: Unverified (whole-file SHA-256 unavailable)",
+      "passed": true
+    }
+  },
+  "entrypoint": "unllm --engine symbolic --json --code cpp --spec",
+  "evaluator_actions_sha256": "61af37eb4a55dd855a1bdce0f96aeb0f2b09f0c3cfb3ccee06e063968c184eae",
+  "evaluator_packet_sha256": "70c9fe34a077ed8398e0b5055a213e25c3735178f5be6a463fac8df502439b6a",
+  "f3_open": {
+    "acquisition_owner": "Miner",
+    "catalog_sha256": "1822836cbc91f88f4be6f49895747f59e5f65aab900d8fad09689b545b6038ff",
+    "checked": {
+      "application_delivered": false,
+      "diagnosis": {
+        "candidates": [],
+        "complete_within_scope": true,
+        "kind": "unsupported_semantics",
+        "route": "intake",
+        "scope": "qualified_direct_bindings",
+        "unrecognized": [
+          "input.role",
+          "output.role"
+        ]
+      },
+      "first_failed_stage": "intake",
+      "gap_id": "49d4f97bb96644ca90088215677934e5745957725a65e2dc7d43849cad2d85ea",
+      "goal_id": "h4.integrity.7e1d7c3ffe0050409616f972325fec3f107364bc3a8cda6d4bb0edbd0d4560dd",
+      "obligation_ids": [
+        "F3"
+      ],
+      "observed_status": "unsupported"
+    },
+    "crossed_obligation_refused": true,
+    "decision_sha256": "b990062481d5bb28e35316ba6b17f79cc3aa843e333b28bbe37cbd1044070ed8",
+    "gap_path": "gap-first/job/gap.json",
+    "gap_sha256": "77748eddc29f19b3f17aef264875611d952a5bf334896cc346373c0a7c6fde15",
+    "mining_authorized": false,
+    "original_requirement": {
+      "id": "F3",
+      "intent": "Compute SHA-256 over each present file's actual bytes and report a differing digest as changed, including changes that preserve byte length."
+    },
+    "original_spec_sha256": "ed644c084637cda7ba255fcdd460865c6ca4107811e833bd96814fb88fe3aa56",
+    "outcome": "Open intake vocabulary gap for a whole-file raw-byte SHA-256 digest.",
+    "prior_reviews": [
+      "41244e3",
+      "c0e9405"
+    ],
+    "repeated_byte_identically": true,
+    "task_path": "inputs/f3-task.json",
+    "task_sha256": "34ff0478e0242b625d3ad8d564e3a0b92aff8f6000a40d4a115a72b41d06d85e",
+    "verifier_sha256": "a643eadc87e280607768345f2f1ce9d35b75b901a79f8c2809aeb12914e08fab",
+    "wrong_catalog_refused": true
+  },
+  "isolated_builder": {
+    "parent": "113e53a",
+    "patch": "candidate.patch",
+    "patch_sha256": "0b7c6ed0966f67a90da365a31da7fac768b67ad99aa871f4cd28e4506cee88dd",
+    "revision": "8dab6cc844832f8088f6f3e4b19c13f8e860c001"
+  },
+  "parent": {
+    "matches_independent_reproduction": true,
+    "program_sha256": "90a5ecb0b7200ffbb06c24e52dc4534408efea4aa3facd1790ade475caa141ce",
+    "verdict": {
+      "empty_report_correct": false,
+      "empty_rows": 0,
+      "error": "Check the inputs before continuing",
+      "nonempty_missing": [
+        "list.txt"
+      ],
+      "remaining_count_label": "Missing paths: 1",
+      "shown_after_empty_check": [
+        "list.txt"
+      ]
+    }
+  },
+  "protected_native_suites": 4,
+  "protocol_sha256": "81962055a6431571c8183497e8c43bceb9f7a9057dcf615f3f735b19aa1b838a",
+  "public_fixture_sha256": "47993738c47727bc3627b26ee8e55e4038e08d71e16d43db474126f488094cc2",
+  "regular_and_sanitized_equal": true,
+  "runtime_manifest_sha256": "debfb7ee21516464b595ac2759c217d768cfd6f316421f4afcc77e82eeb4dc12",
+  "runtime_model_calls": 0,
+  "schema": "unllm.h4-integrity-current-report/1"
+}
