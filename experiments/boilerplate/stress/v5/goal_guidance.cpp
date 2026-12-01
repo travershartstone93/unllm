@@ -176,7 +176,8 @@ bool unoccupied(const Json &goal, const Json &descriptor) {
     const auto field = path.at(1).text();
     if (field == "kind") return !goal.contains(v5::file_operation.key);
     if (operation["kind"].text() != v5::consecutive_run_lengths) return false;
-    if (field == "empty_runs" && operation["runs"].text() != "delimited") return false;
+    if ((field == "empty_runs" || field == "after_delimiter_eof" || field == "without_delimiter_eof") &&
+        operation["runs"].text() != "delimited") return false;
     if (path.size() == 3 && !operation.contains("predicate")) return true;
   }
   const auto parent = field_parent(goal, path);
@@ -558,13 +559,21 @@ Json file_source_review_options(const Json &review) {
       unresolved.insert(required_text(entry, "id"));
   const auto citations = review["citations"]["locations"];
   std::map<std::string, Json> run_conflicts;
-  for (const auto &issue : review["blockers"].items())
+  std::map<std::string, Json> required_scopes;
+  for (const auto &issue : review["blockers"].items()) {
     if (issue["kind"].text() == run_eof_issue)
       run_conflicts.emplace(issue["amendment"]["source_id"].text(), issue["amendment"]);
+    else if (issue["kind"].text() == "run_eof_scope_required")
+      required_scopes.emplace(issue["source_id"].text(), issue["path"]);
+  }
   for (const auto &source : draft["goal"]["requirements"].items()) {
     const auto id = required_text(source, "id");
     if (!citations.contains(id)) continue;
-    if (const auto conflict = run_conflicts.find(id); conflict != run_conflicts.end()) {
+    if (const auto scope = required_scopes.find(id); scope != required_scopes.end()) {
+      auto cited = source.clone();
+      cited.set("required_run_policy_path", scope->second);
+      sources.push(cited);
+    } else if (const auto conflict = run_conflicts.find(id); conflict != run_conflicts.end()) {
       auto cited = source.clone();
       cited.set("run_amendment", conflict->second);
       sources.push(cited);
@@ -713,7 +722,9 @@ Json confirm_file_source(const Json &draft, const std::string &source_id,
   for (const auto &source : draft["goal"]["requirements"].items())
     if (source["id"].text() == source_id) source_clause = source;
   const auto quote = required_text(source_clause, "quote");
-  const auto conflict = run_eof_conflict(draft["native_goal"], source_clause);
+  const auto scoped_path = needs_scoped_run_review(draft, review["citations"]["locations"])
+      ? delimiter_scope_path(quote) : nullptr;
+  const auto conflict = scoped_path ? Json{} : run_eof_conflict(draft["native_goal"], source_clause);
   const bool amended = !amendment.null();
   require(conflict.null() == !amended,
           conflict.null() ? "There is no current EOF conflict to amend."
@@ -735,6 +746,9 @@ Json confirm_file_source(const Json &draft, const std::string &source_id,
   }
   require(seen.size() > 1 || !seen.contains(R"(["version"])"),
           "A file-task selection needs a reviewed field to cover the source");
+  if (scoped_path)
+    require(seen.contains(scoped_path),
+            "Confirm the separate EOF rule for this delimiter condition.");
   if (amended)
     require(canonical(conflict) == canonical(amendment) && covers_run_amendment(conflict, seen),
             "An amendment needs this exact quoted clause and its selected EOF facts.");
@@ -759,8 +773,9 @@ Json confirm_file_source(const Json &draft, const std::string &source_id,
     const auto id = entry["id"];
     if (id.text() == source_id) {
       const auto status = entry["status"].text();
-      require(!entry.contains("question") && (status == "unresolved" || (amended && status == "mapped")),
-              "Confirm an unresolved clause or explicitly amend its conflicting EOF policy.");
+      require(!entry.contains("question") &&
+                  (status == "unresolved" || ((amended || scoped_path) && status == "mapped")),
+              "Review an unresolved clause, a corrected scope or an explicit EOF amendment.");
       entry = Json::object();
       entry.set("id", id);
       entry.set("status", Json::string(amended ? "amended" : "mapped"));

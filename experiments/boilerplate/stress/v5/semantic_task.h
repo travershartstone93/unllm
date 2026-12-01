@@ -46,7 +46,8 @@ inline bool run_operation_field(const Json &path) {
   const auto field = path.at(1).text();
   if (path.size() == 2)
     return field == "kind" || field == "runs" || field == "order" ||
-           field == "trailing_run" || field == "empty_result" ||
+           field == "trailing_run" || field == "after_delimiter_eof" ||
+           field == "without_delimiter_eof" || field == "empty_result" ||
            field == "measure" || field == "empty_runs";
   return path.size() == 3 && field == "predicate" &&
          (path.at(2).text() == "comparison" || path.at(2).text() == "threshold_int64");

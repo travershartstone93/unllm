@@ -838,7 +838,9 @@ void SpecBuilder::review_file_source() {
     }
     const auto clause = source->currentIndex() < 0 ? Json{} : clauses.at(source->currentIndex());
     const auto conflict = clause["run_amendment"];
-    confirm->setEnabled(source->currentIndex() >= 0 && substantive && conflict.null());
+    const auto scope = clause["required_run_policy_path"];
+    confirm->setEnabled(source->currentIndex() >= 0 && substantive && conflict.null() &&
+                        (scope.null() || paths.contains(canonical(scope))));
     amend->setVisible(!conflict.null());
     amend->setEnabled(!conflict.null() && covers_run_amendment(conflict, paths));
   };
@@ -850,7 +852,12 @@ void SpecBuilder::review_file_source() {
     const bool correcting = clause["correct_format"].flag();
     quote->setText(QString::fromStdString(source_text));
     const auto conflict = clause["run_amendment"];
-    if (!conflict.null())
+    const auto scope = clause["required_run_policy_path"];
+    if (!scope.null())
+      instruction->setText(canonical(scope) == after_delimiter_eof_path
+          ? "Confirm the separate EOF rule for input with at least one delimiter."
+          : "Confirm the separate EOF rule for input without a delimiter.");
+    else if (!conflict.null())
       instruction->setText(QString("The cited clause requires %1. Your EOF answer is %2. "
                                    "Revise the answer or explicitly amend this clause.")
                                .arg(text(conflict["original"]), text(conflict["replacement"])));

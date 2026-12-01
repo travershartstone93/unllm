@@ -73,6 +73,7 @@ void check_file_clause_coverage(const std::string &request, const Json &located,
 
 void admit(const Json &goal, const Json &intent) {
   if (goal["version"].text() == v5::semantic_task_schema) {
+    experiment::check_scoped_run_build_support(goal);
     v5::validate_semantic_envelope(goal);
     require(v5::semantic_ports_resolved(goal), "Resolve semantic port units before approval");
     const auto identity = v5::admitted_identity(goal);
@@ -188,6 +189,7 @@ void inspect_decisions(const Json &draft, const Json &citations, Json &blockers)
   std::map<std::string, Json> cited_sources;
   std::map<std::string, std::string> single_parents;
   const auto goal = draft["native_goal"], intent = draft["goal"];
+  const bool scoped_run = experiment::needs_scoped_run_review(draft, citations["locations"]);
   if (goal["version"].text() == v5::semantic_task_schema) {
     for (const auto &source : intent["requirements"].items()) {
       const auto id = source["id"].text();
@@ -214,8 +216,25 @@ void inspect_decisions(const Json &draft, const Json &citations, Json &blockers)
     const bool conditional = entry.contains("condition");
     const bool amended = status == "amended";
     const auto found_source = cited_sources.find(id);
-    const auto conflict = found_source == cited_sources.end()
+    const auto scoped_path = scoped_run && found_source != cited_sources.end()
+        ? experiment::delimiter_scope_path(found_source->second["quote"].text()) : nullptr;
+    const auto conflict = found_source == cited_sources.end() || scoped_path
         ? Json{} : experiment::run_eof_conflict(goal, found_source->second);
+    if (scoped_path) {
+      const auto bindings = entry["bindings"].items();
+      if (!std::ranges::any_of(bindings, [&](const Json &binding) {
+            return canonical(binding["path"]) == scoped_path;
+          })) {
+        auto issue = Json::object();
+        issue.set("kind", Json::string("run_eof_scope_required"));
+        issue.set("source_id", entry["id"]);
+        issue.set("path", Json::parse(scoped_path));
+        issue.set("detail", Json::string(id + ": Review the EOF rule " +
+            (std::string_view(scoped_path) == experiment::after_delimiter_eof_path
+                ? "after at least one delimiter." : "when no delimiter appeared.")));
+        blockers.push(issue);
+      }
+    }
     if (!conflict.null() && !amended) {
       auto issue = Json::object();
       issue.set("kind", Json::string(experiment::run_eof_issue));

@@ -473,6 +473,34 @@
       }
     },
     {
+      "id": "file.operation.after_delimiter_eof",
+      "version": 1,
+      "profile": {"version": "unllm.semantic-task/1"},
+      "path": ["operation", "after_delimiter_eof"],
+      "prompt": "What happens to a nonempty unfinished run if a delimiter appeared?",
+      "help": "This applies to the items after the last delimiter. Cite the clause for this case.",
+      "widget": "select",
+      "required": true,
+      "answer": {"type": "enum", "options": [
+        {"value": "include", "label": "Emit the unfinished nonempty run"},
+        {"value": "discard", "label": "Discard the unfinished run"}
+      ]}
+    },
+    {
+      "id": "file.operation.without_delimiter_eof",
+      "version": 1,
+      "profile": {"version": "unllm.semantic-task/1"},
+      "path": ["operation", "without_delimiter_eof"],
+      "prompt": "What happens to a nonempty unfinished run if no delimiter appeared?",
+      "help": "This applies to inputs with matching items and no delimiter. Cite the clause for this case.",
+      "widget": "select",
+      "required": true,
+      "answer": {"type": "enum", "options": [
+        {"value": "include", "label": "Emit the unfinished nonempty run"},
+        {"value": "discard", "label": "Discard the unfinished run"}
+      ]}
+    },
+    {
       "id": "file.operation.order",
       "version": 1,
       "profile": {
