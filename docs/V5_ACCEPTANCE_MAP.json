@@ -1635,6 +1635,14 @@
       "sha256": "32bae0d1e163b314905c0e1da6f5f09ca2cb67f6de9cc52261836119f2f4e5de"
     },
     {
+      "id": "t8-reviewed-local-batch",
+      "kind": "development",
+      "path": "docs/evidence/v5-harness/t8-reviewed-local-batch.json",
+      "store": "repo",
+      "check": "From pinned packages, derive two qualified capability additions and an uncounted connector. Check the reviewed selection and qualification, match clean and incremental projections in both orders, and refuse a crossed parent.",
+      "sha256": "f9bd209d9c8025638269f2fc3b17a935c094ce0c6b988360ac9dac23b1d798f7"
+    },
+    {
       "id": "h3a-dependency-ledger-join",
       "kind": "development",
       "path": "docs/evidence/v5-h3/dependency-ledger-join.json",
@@ -2204,7 +2212,8 @@
             "incremental",
             "active",
             "h3a-dependency-ledger-join",
-            "t8-implementation-additions"
+            "t8-implementation-additions",
+            "t8-reviewed-local-batch"
           ],
           "assessment": "The reviewed x16 extraction, clean and incremental indexes, generated source and compiler dependency records join on exact identities. Unchanged and rule-edit builds match their clean counterparts. The historical XXH32 stage verifies index parity when a reviewed implementation is added. Both x16 source edits stop at retained-source verification before a successor extraction receipt.",
           "next": "Use a producer-approved isolated source successor to verify changed-source projection and object invalidation."
@@ -2580,7 +2589,8 @@
             "categories",
             "widening",
             "t8-projection",
-            "t8-batch"
+            "t8-batch",
+            "t8-reviewed-local-batch"
           ],
           "assessment": "T8 records 7.35 staged row bindings per worker CPU minute for one local batch, with human effort unmeasured. The one-change projection pilot established parity and found no consistent overall speed gain. Promoted nested snapshots and guided behavior at scale remain unmeasured.",
           "next": "Run the three-axis protocol at actual promoted checkpoints, including distinct-capability yield, a matched qualification baseline with review effort, retrieval and guided UI measurements."

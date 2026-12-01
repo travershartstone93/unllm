@@ -1,0 +1,48 @@
+{
+  "schema": "unllm.t8-reviewed-local-batch-evidence/1",
+  "baseline_revision": "b68081c2de78bd8e1ec53fe6e7fcee9b58c56a75",
+  "isolated_revision": "e9a22dda7cd15de00f822ac6c9287cd2db0b0de6",
+  "parent_sha256": "1822836cbc91f88f4be6f49895747f59e5f65aab900d8fad09689b545b6038ff",
+  "target_sha256": "e36d8bf5ce6d2b68c75422bd1555db77f463e5be6264c4d69d07c16116223621",
+  "qualification_sha256": "d957f036a1b8cff849a85b6b5818b70174fcf47a6ffef5045cc1fe34f174a272",
+  "selection_sha256": "8cd9d1f9d2bce91b83d7aed5c35e0c1c2962fe654a9a44ca7ad72e4f1cbba944",
+  "registry_sha256": "e8c9b1f21a4e6f272531bff72207e8f41cd33cbed25bef17a4abc50908b8604c",
+  "evidence": {
+    "directory": "/run/media/whisper/UNLLM_CORPUS/unllm/experiments/v5-t8-reviewed-local-ItBBF0Wz",
+    "replay": "REPLAY.md",
+    "stable_receipt": "checkpoint/stable-receipt.json",
+    "stable_receipt_sha256": "293d75aeaaf7aaad31b74f5191212a985c68b01926f99b06342bd85ffb8772a6",
+    "summary_sha256": "0638ca2834f9be2d99a3a6f24428425d09e3b19dae536c6eafce0653ef09bbf5",
+    "checksums_sha256": "0c83cfe9312fb8be8313791a5dc16245f845840d1c7eb92b9b73892aa2522434",
+    "checked_files": 249
+  },
+  "results": {
+    "arm_orders": ["incremental_first", "clean_first"],
+    "qualified_row_binding_additions": 2,
+    "distinct_row_capabilities_before_after": [28, 30],
+    "distinct_capability_additions": ["integer_sequence_count", "read_json_integer_array"],
+    "raw_binding_additions": 3,
+    "uncounted_connectors": ["read_json_integer_array_input"],
+    "sqlite_logical_parity": true,
+    "sqlite_derived_views_checked": 4,
+    "compatibility_tantivy_title_queries": 13,
+    "compatibility_tantivy_document_lookups": 25,
+    "category_row_memberships_read_back": 121,
+    "category_class_memberships_read_back": 4,
+    "excluded_raw_rows": 78,
+    "excluded_lookup_hits": 0,
+    "souffle_outputs_equal_to_sealed_target": 5,
+    "incremental_reused": ["TestedMethod"],
+    "incremental_recomputed": ["MeasuredOutput", "Observed", "ObservedEvent", "TestedTransform"],
+    "unchanged_souffle_launches": 0,
+    "stale_repair": "MeasuredOutput",
+    "crossed_parent_refused_before_projection": true,
+    "historical_enrichment_and_implementation_passed": true,
+    "ctests_passed": 3
+  },
+  "scope": {
+    "historical_local_projection": true,
+    "growth_credit": 0,
+    "activation": false
+  }
+}

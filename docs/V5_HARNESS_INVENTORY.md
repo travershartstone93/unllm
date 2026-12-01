@@ -355,6 +355,10 @@ The same registered comparison derives the transitive fact dependencies of each 
 
 Both arm orders for the historical XXH32 pair reproduced all five pinned output files byte for byte. The worker reused `TestedMethod` and recomputed four outputs. Two of the four still produced their old rows. An unchanged replay reused all five and launched no Soufflé process. A changed cached `MeasuredOutput` digest triggered a one-output rebuild. On the two measured runs the incremental Datalog phase took 28.5–29.0 ms, the clean phase 32.9–33.8 ms, and dependency setup 0.7–1.9 ms. Fact export and the Tantivy rebuild remained full in both arms. [Pinned measurements and replay](evidence/v5-harness/t8-incremental-souffle.json)
 
+### T8 projection comparison for a reviewed local batch
+
+The registered comparison validates the parent, embedded selection and qualification on the historical H6 pair. It derives two distinct capabilities and three raw additions, including one uncounted connector. Both arm orders match the reviewed SQLite rows and views, 13 compatibility searches and 25 exact document lookups, and all five Soufflé outputs. The H6 checker independently reproduces the sealed target's category memberships and exclusions. A crossed parent refuses before projection. [Batch pins and replay](evidence/v5-harness/t8-reviewed-local-batch.json)
+
 ### H3a joined dependency ledger
 
 The x16 prefix trial ties the reproduced text-measures extraction to the same contract in clean and incremental projections. SQLite reports the same contract hash, Tantivy returns `prefixed_lines` for “beginning”, and Soufflé reports the tested transform. The configured emitter reads the corresponding canonical row. Its source map, staged implementation and transitive header hashes match the compiler dependency scan for `step_1.o` and the resulting executable.
