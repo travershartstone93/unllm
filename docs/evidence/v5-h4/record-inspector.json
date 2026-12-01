@@ -1,0 +1,190 @@
+{
+  "activated": false,
+  "artifact": {
+    "directory": "/run/media/whisper/UNLLM_CORPUS/unllm/experiments/v5-h4-record-inspector-PxLrB19z",
+    "end_to_end_replay_verified": true,
+    "manifest": "SHA256SUMS",
+    "manifest_sha256": "31a2c22cd3e445c664783355663184bcb5b2567d8f27dc0afad6d81e281bc10e",
+    "replay": "REPLAY.md",
+    "scorecard": "first/scorecard.json",
+    "scorecard_sha256": "7b73c0f42c8c21ef863d1878172af58fb06ace7f7edaeefafbf2a3500067c967",
+    "stable_scorecard": "stable-scorecard.json",
+    "stable_scorecard_sha256": "d8bb278a26f708fd308f94be60f422941b29e7bc2c2c13a2bfac625a95738672"
+  },
+  "baseline": {
+    "both_provider_selections_reproduced_byte_for_byte": true,
+    "diagnostic": "Reviewed binding implementation differs from its contract",
+    "evaluator_reply_sha256": "99c3310f74898f47c8a6bff4517de23b69bcbdc4c4fd815e672257d885490d61",
+    "status": "failed"
+  },
+  "catalog_mount": "read-only",
+  "controls": [
+    {
+      "both_bindings_selected": true,
+      "catalog_sha256": "ca454bd110deecec23003dca1bff50273abc717b7d40e0e7fcccdd2e7daa26b2",
+      "changed_member": "headers/text_ops.hpp",
+      "compiler_started": false,
+      "diagnostic": "Reviewed binding source pin mismatch: headers/text_ops.hpp",
+      "program_published": false,
+      "source_emitted": false
+    },
+    {
+      "both_bindings_selected": true,
+      "catalog_sha256": "a4dd8a5caac05ede9c03b9a2d2afc701537d3cb933ba168c5aced84e847e733b",
+      "changed_member": "providers/provider_types.hpp",
+      "compiler_started": false,
+      "diagnostic": "Reviewed closure member pin mismatch: providers/provider_types.hpp",
+      "program_published": false,
+      "source_emitted": false
+    }
+  ],
+  "delivery": {
+    "application_delivered": true,
+    "cases": [
+      {
+        "byte_lengths": [
+          5,
+          0,
+          5,
+          4
+        ],
+        "checksums": [
+          1071462849,
+          46947589,
+          1071462849,
+          3773053558
+        ],
+        "input": [
+          "café",
+          "",
+          "café",
+          "plum"
+        ],
+        "passed": true
+      },
+      {
+        "byte_lengths": [
+          2,
+          3,
+          5
+        ],
+        "checksums": [
+          866461991,
+          2756231243,
+          630288796
+        ],
+        "input": [
+          "é",
+          "é",
+          "paper"
+        ],
+        "passed": true
+      }
+    ],
+    "independent_actions": true,
+    "invocation": [
+      "/run/media/whisper/UNLLM_CORPUS/unllm/experiments/v5-h4-record-inspector-PxLrB19z/first/artifacts/job-qYIRXN/program"
+    ],
+    "native_gui_checks": 4,
+    "one_window": true,
+    "passed": true,
+    "program_sha256": "e52f0febcafabeffe3c8f48ec0590fd0ea8333e1989a61da43c34287a23be11e",
+    "protocol_sha256": "854adea2f39ed0ef540decede4a1bd5cab0a0ddadd005d2e63b9a297ecee2489",
+    "public_fixture_sha256": "6bb5bba959e31b48399191f4e7c3df6adac438bc87071ee27fc9420e976324cc",
+    "regular_and_sanitized_identical": true,
+    "reviewed_bindings": {
+      "calculate": {
+        "binding": {
+          "args": [],
+          "brick": "miner_line_xxh32",
+          "call": "brick_miner::line_xxh32",
+          "effect": "line_xxh32",
+          "from": "strings",
+          "header": "miner_line_xxh32.hpp",
+          "id": "line_xxh32",
+          "to": "integers"
+        },
+        "bundle_sha256": "436db92629463daee559de2cbbc1c81519e12306d5bf01cc6d2883f3140e779c",
+        "catalog_sha256": "1822836cbc91f88f4be6f49895747f59e5f65aab900d8fad09689b545b6038ff",
+        "contract_sha256": "7c89d96a45964b8981314238bdd0e8596e49e453db03ea64f597442ff806713f",
+        "decision_sha256": "d0c24034514d622b6002d2605871cf1439611debccbf9968a9d3367b3a95de12",
+        "dependency_scan_sha256": "f558cb1f4f2f4115fbc28f5c7d66324b60fe15b619d7595def3aef27520a4b98",
+        "header": "reviewed/bundle/headers/miner_line_xxh32.hpp",
+        "header_members": {
+          "headers/miner_line_xxh32.hpp": "bfe53a5c41407c918c2403d96c0fd2ad35afa830fc227e76eab4f99d0242c4fd"
+        },
+        "header_sha256": "bfe53a5c41407c918c2403d96c0fd2ad35afa830fc227e76eab4f99d0242c4fd",
+        "packages": [
+          "libxxhash"
+        ],
+        "resolver_sha256": "ec4495b39e4ca7555e58ead1c092963f6c6c4560b2a87d446a5d6c0ef1b7de45",
+        "source_evidence": {},
+        "task_sha256": "7ef639fae2a124709a3c0ccf30db9733117efd7769dfbaf8f6c76fb2ef68a316",
+        "used_headers": {
+          "headers/miner_line_xxh32.hpp": "bfe53a5c41407c918c2403d96c0fd2ad35afa830fc227e76eab4f99d0242c4fd"
+        }
+      },
+      "measure": {
+        "binding": {
+          "args": [],
+          "brick": "x19",
+          "call": "bricks::lengths",
+          "effect": "byte_lengths",
+          "from": "strings",
+          "header": "text_ops.hpp",
+          "id": "byte_lengths",
+          "to": "integers"
+        },
+        "bundle_sha256": "436db92629463daee559de2cbbc1c81519e12306d5bf01cc6d2883f3140e779c",
+        "catalog_sha256": "1822836cbc91f88f4be6f49895747f59e5f65aab900d8fad09689b545b6038ff",
+        "contract_sha256": "e632d38fc295fc7643f794e30f724d1c30036d0977a9f99279798980a5032a9b",
+        "decision_sha256": "79be93e0f2b797a979f4b6200b1fbae141c052721624e3cf6fa2de3fd1b54bee",
+        "dependency_scan_sha256": "e6045527a5ec15774c432f464fb1ab0482fda53b39fedf374c726cfdd8a7ea89",
+        "header": "reviewed/bundle/headers/text_ops.hpp",
+        "header_members": {
+          "headers/text_ops.hpp": "aa4f5de8ed2779d6ec3592f3178fe0a6a4926fc0c455f03c32436a547bcc5ccc",
+          "providers/provider_types.hpp": "70f9703c46cfa989382bda5322ec4c0b92c27f701abcf7da1f06678eb93122b8"
+        },
+        "header_sha256": "aa4f5de8ed2779d6ec3592f3178fe0a6a4926fc0c455f03c32436a547bcc5ccc",
+        "packages": [
+          "Qt6Core"
+        ],
+        "resolver_sha256": "ec4495b39e4ca7555e58ead1c092963f6c6c4560b2a87d446a5d6c0ef1b7de45",
+        "source_evidence": {
+          "evidence/measure-source.json": "ac978eeed8dbc7e904b05027972fabd787f3e298382749c31685d704af64760b"
+        },
+        "task_sha256": "9526804949d5c2064cae41ec8f9c33009917912533465e66f96c0ff9f6c4076b",
+        "used_headers": {
+          "headers/text_ops.hpp": "aa4f5de8ed2779d6ec3592f3178fe0a6a4926fc0c455f03c32436a547bcc5ccc",
+          "providers/provider_types.hpp": "70f9703c46cfa989382bda5322ec4c0b92c27f701abcf7da1f06678eb93122b8"
+        }
+      }
+    },
+    "runtime_model_calls": 0,
+    "source_sha256": "af645edac55095068f522e635d36b6eff39a0cb09a5dd1ad3f92afd0dcb1fa5f",
+    "standalone_event_loop": true,
+    "structured_spec_sha256": "e1dbaee2e52043a09d9f8a426d8b16248ff459e0895df188b174fbc56fc6d331",
+    "visible_at_end": true
+  },
+  "input": {
+    "entry": "unllm --engine symbolic --json --code cpp --spec",
+    "oracle_access_observed_during_build": false,
+    "public_fixture_sha256": "6bb5bba959e31b48399191f4e7c3df6adac438bc87071ee27fc9420e976324cc",
+    "scope": "two successive LF-framed UTF-8 record lists in the same Qt window",
+    "structured_spec_sha256": "e1dbaee2e52043a09d9f8a426d8b16248ff459e0895df188b174fbc56fc6d331"
+  },
+  "matching_rebuilds": true,
+  "regressions": {
+    "assembly_configuration_receipt_sha256": "5c36aea8259719afe668e1f26c4e7382a692203d4dd87b024a95aa2a2ee3a232",
+    "assembly_receipt_and_header_inventories_match": true,
+    "targeted_ctests_passed": 4
+  },
+  "schema": "unllm.h4-record-inspector-evidence/1",
+  "source": {
+    "base": "2825d7a50db955622c98f33eb5d105f427986c80",
+    "patch": "candidate.patch",
+    "patch_sha256": "d5df02d718cc17346c5fc341deb064255dcd3302c7495001342c4121dce171ae",
+    "revision": "00e700fecd353646b5393e4f80fd210d66f55ff0",
+    "shared_dependency_scanner": "include/unllm/symbolic/compiler_dependencies.h"
+  }
+}
