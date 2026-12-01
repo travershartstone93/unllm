@@ -1,0 +1,64 @@
+{
+  "schema": "unllm.v5-evidence/1",
+  "checkpoint": "h4-guided-work-planner",
+  "result": "reviewed_english_to_verified_desktop_application",
+  "source": {
+    "base": "79bc5ccb94ae5464fcc6b6d78ba50a25b3d16172",
+    "isolated_guided_revision": "08be5364d157ba60f5614d3667bd8bbc4aae1e30",
+    "ordinary_builder_revision": "9a65b00679ce6fb344b7b49e954874d6da8a2316"
+  },
+  "catalog_sha256": "1822836cbc91f88f4be6f49895747f59e5f65aab900d8fad09689b545b6038ff",
+  "intake": {
+    "inline_request_sha256": "0244203786f9b791927f7f644a6f058da752ad00b4b9163885693876d098773e",
+    "multiline_request_sha256": "3659e0a7be99493c3ff47eb13f0f933346119773dacc37ef977088e8168ef031",
+    "scripted_continue_and_profile_choices_per_run": 2,
+    "scripted_cited_field_answers_per_run": 8,
+    "scripted_source_confirmations_per_run": 7,
+    "scripted_approvals_per_run": 1,
+    "exact_request_preserved_through_reopen": true,
+    "request_reentries": 0,
+    "final_draft_sha256": "00334a21c5c54f285b5ab72daa4695e714b05d0998173ebea01a1d119d0701dc",
+    "inline_export_sha256": "ec9c007fe44eeabacda8f2afe60b7cbb3a41dcd758c0e9e391d4789c47be0729",
+    "multiline_export_sha256": "edd1692d142500e106376b84351eedb6843e26017cd7df549d0a5b0beaaa0d80"
+  },
+  "build": {
+    "input": "The unchanged approved export from the Qt widget",
+    "command": "unllm --engine symbolic --json --code cpp --spec APPROVED.json",
+    "selected_bindings": ["x02/named_sets", "d82/schedule"],
+    "matching_builds": 2,
+    "validation_cases_per_build": 8,
+    "stage_counts_after_first_second_and_cycle": [4, 2, 2],
+    "cycle_status": "Dependency cycle",
+    "last_valid_plan_preserved": true,
+    "regular_and_sanitized_observations_match": true,
+    "program": "run-a-build/artifacts/job-Z12Ak1/program",
+    "program_sha256": "ddf7fc7f9c667aad9ca835dae103a6d09afeb5ab174fa2687f8a5ddf9ccc3947"
+  },
+  "controls": {
+    "skip_leaves_cycle_requirement_open": true,
+    "incompatible_cycle_answer_refused": true,
+    "additional_conflicting_clause_open": true,
+    "crossed_field_choices_hidden": true,
+    "partial_grouping_source_confirmation_refused": true,
+    "negative_drafts_exported": 0,
+    "negative_builds": 0,
+    "qt_and_language_checks_passed": 6
+  },
+  "evidence": {
+    "directory": "/run/media/whisper/UNLLM_CORPUS/unllm/experiments/v5-h4-guided-work-planner-VmxtVkOp",
+    "replay": "REPLAY.md",
+    "summary": "summary.json",
+    "summary_sha256": "7b0530e80ee672b53eaa4c49da9bd8c5af9f0906d245a06b81da3699b8673c64",
+    "checksums": "SHA256SUMS",
+    "checksums_sha256": "e8cb75b5f7aff7a8caf2b27f7805001f2aec8a8cd1d0f2e5a2b5b44a5b674ad3",
+    "checked_files": 109
+  },
+  "peer": {
+    "revision": "d66b739",
+    "receipt": "brick-miner/v5-registered-discovery-QqCFHp9Q/receipt.json",
+    "receipt_sha256": "32f48919e1986ed93f0635ce1764b079a46ed6c0862de92ba41536add9e911e2",
+    "registered_sources": 3,
+    "live_checksum_coverage": true,
+    "whole_file_sha256_open": true
+  }
+}

@@ -1226,6 +1226,8 @@ The ordinary structured desktop builder now connects an exact JSON reader to a p
 
 A subsequent isolated English trial carried all seven work-planner clauses from Quick into the same Guided draft in both paragraph layouts. The JSON task-to-prerequisites map remained visibly unresolved because the available Guided profile serves file-to-file goals. Saving and reopening preserved every quote. Approval, export and build stayed blocked. [Guided draft and replay](evidence/v5-h4/english-work-planner.json)
 
+The isolated desktop profile then carried eight cited answers and seven explicit clause confirmations through save, reopen and approval. The ordinary CLI built the actual Qt export on `1822836c`. Both layouts produced the same executable and passed the two public plan opens and cycle rollback. Skip and a conflicting cycle requirement kept approval blocked. [Guided work planner and replay](evidence/v5-h4/guided-work-planner.json)
+
 ### H5a inline sentence routing trial
 
 An isolated worker uses the existing ICU boundaries to route single-line requests with multiple sentences through paragraph intake. It passes the original request bytes to the handler. The unchanged ballast request and a control with five spaces replaced by line breaks each accounted for all six sentence spans and 422 visible bytes. Their per-sentence results matched exactly. Five sentences reached the 128-reading limit and the remaining sentence had eight readings with no supported interpretation. Grounding sentence one stopped on the unsupported `_build_v_1` concept. The worker returned a diagnostic without a complete goal or a ballast program.
