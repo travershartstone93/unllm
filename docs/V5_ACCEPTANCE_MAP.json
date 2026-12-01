@@ -1363,6 +1363,14 @@
       "sha256": "8d644f866d6c65624b74a786f8907ba6a9836621bb49e40e1faf27e26cf1abc0"
     },
     {
+      "id": "h4-durable-log-acknowledgement",
+      "kind": "development",
+      "path": "docs/evidence/v5-h4/durable-log-acknowledgement.json",
+      "store": "repo",
+      "check": "The ordinary JSON desktop build preserves a source-keyed mark across append, reorder and restart, keeps an identical second source unmarked, and preserves the last good state through reload and atomic write failures.",
+      "sha256": "6557b3cbaf58a615d239a5630a9b3f897e5d3c6c914b0da8c385084ad4f93279"
+    },
+    {
       "id": "h4-fleet-ledger-construction",
       "kind": "development",
       "path": "docs/evidence/v5-h4/fleet-ledger-construction.json",
@@ -2143,6 +2151,7 @@
             "controller",
             "stateful-held",
             "h4-log-triage-construction",
+            "h4-durable-log-acknowledgement",
             "h4-fleet-ledger-construction",
             "h4-keyed-reconciliation",
             "h4-keyed-reconciliation-review",
@@ -2556,6 +2565,7 @@
             "controller",
             "publish",
             "h4-log-triage-construction",
+            "h4-durable-log-acknowledgement",
             "h4-fleet-ledger-construction",
             "h4-keyed-reconciliation",
             "h4-keyed-reconciliation-review",

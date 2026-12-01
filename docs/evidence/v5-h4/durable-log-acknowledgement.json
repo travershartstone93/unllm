@@ -1,0 +1,29 @@
+{
+  "schema": "unllm.h4-durable-log-acknowledgement-evidence/1",
+  "isolated_revision": "9626f908925221070b6f75aab2b53a19dbc7f8b3",
+  "baseline": "4327b8e",
+  "atomic_store_reference": "ced37ed",
+  "entry_point": "unllm --engine symbolic --json --code cpp --spec",
+  "catalog_sha256": "1822836cbc91f88f4be6f49895747f59e5f65aab900d8fad09689b545b6038ff",
+  "qualified_live_bindings": 0,
+  "goal_sha256": "8f2ea53372f730a5fea0999097cd3b26be9b25c79593b95e37029816d8005a26",
+  "program_sha256": "25fd75122987df2e296a5037f65192bd6b6a0100706b24dfd0a8cb25df28b44f",
+  "evidence": {
+    "directory": "/run/media/whisper/UNLLM_CORPUS/unllm/experiments/v5-h4-durable-log-ack-89ys0cQz",
+    "replay": "REPLAY.md",
+    "summary_sha256": "a227bfa75abea2dd0d003ceef5f34fe294cfeb5456314055f221b14eb1cc6753",
+    "checksums_sha256": "f7f844ad7c6903b5dc7d3c011c3771ab3390800e7cbc44d5e51a16e634b12c3d",
+    "checked_files": 86
+  },
+  "results": {
+    "matched_replays": 2,
+    "native_gui_checks": 12,
+    "native_behaviour_and_language_suites": 5,
+    "same_source": "evt-03 stays marked after append, reorder and reopen in a new process.",
+    "second_source": "An identical file with the same event ID opens without the mark.",
+    "failed_reload": "Prior rows and selection stay visible alongside the error.",
+    "failed_store_write": "The temporary store write hits the 199-byte cap. The previous store and visible mark remain intact.",
+    "inputs": "Frozen inputs are unchanged. Only the observer replaces its synthetic source copy to exercise reload."
+  },
+  "open": ["TSV input", "all/errors filtering"]
+}
