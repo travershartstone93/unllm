@@ -995,6 +995,14 @@
       "sha256": "acd6667d7d8247feda8fd735d059c81fbb034532df4829e0d3cd58e4948f3908"
     },
     {
+      "id": "h5b-cross-mode-flow",
+      "kind": "development",
+      "path": "docs/evidence/v5-h5b/cross-mode-flow.json",
+      "store": "repo",
+      "check": "Two matched local Qt trials verify the Quick sum and an English LF request carried from incomplete Quick through Guided discovery to Expert approval and verified Build. The scorecard reuses the prior Guided JSON delivery.",
+      "sha256": "ed9e59a3c7988c9c5deee2206a0e5788fd2423a53242d37bc4ea38f000d5b2bf"
+    },
+    {
       "id": "h5b-guided-text-sort",
       "kind": "development",
       "path": "docs/evidence/v5-h5b/guided-text-sort.json",
@@ -2105,7 +2113,7 @@
         },
         {
           "id": "H5b.flow",
-          "state": "uncovered",
+          "state": "pending_review",
           "requirement": "Exercise ordinary category discovery, confirmation and verified delivery across Quick, Guided and Expert modes.",
           "evidence": [
             "guidance",
@@ -2148,6 +2156,7 @@
             "h5b-guided-build-package-policy",
             "h5b-guided-build-package-allowed",
             "h5b-guided-build-package-advice",
+            "h5b-cross-mode-flow",
             "h5b-guided-text-sort",
             "h5b-guided-sort-input-premises",
             "h5b-guided-sort-output-order",
@@ -2184,8 +2193,8 @@
             "h5b-reviewer-first-pass-launcher",
             "h5b-reviewer-first-judgment-display"
           ],
-          "assessment": "Isolated Expert and Guided delivered the public integer-array count task. The single-session Guided widget passed all 13 cases twice and blocked export on unresolved and reopened source clauses. The browser matched both additive stages. Guided and Expert LF exports later delivered ten of ten cases each in an opt-in CLI trial that verifies the exact reader and both claims. Two reader-evidence controls stopped before build and the default entry still refused trial status. Native LF intake reached its enumeration limit in the earlier frozen comparison. S5 edits and reopened drafts matched fresh exports after reconfirmation. The isolated incremental question check matched full recomputation on LF, JSON and a conditional edit, reusing 1,428 of 1,740 applicability checks. At 15, 24 and 32 registry rows, the fixed LF case kept parity and both modes stayed below the provisional 200 ms update target. A 33-row control reached the existing registry limit. S4 explicit searches found both expected categories. The pinned catalog provides their qualified memberships, and the legacy reviewed link reader rejected the category field and both file-question probes. The matched S3 runner confirmed LF 10/10 and JSON 13/13 in both Guided and Expert. Quick and targeted confirmation stopped before catalog-dependent construction on both tasks. The JSON Expert draft was approved without the explicit strict input-domain field, although the selected reader passed the behavior checks.",
-          "next": "Use the updated first-pass tester launcher. It preserves the displayed mappings and edit history at first judgment, including unsaved edits and resume. Two simulated replays distinguished cancelled inspection from applied changes and classified an unsaved post-edit Keep separately. Human results remain empty. Score original, post-edit and unverified judgments separately."
+          "assessment": "Two matching scripted trials on unchanged Qt df092fd exercise the ordinary cross-mode flow under pinned local profiles. Quick sum verifies one native build with 74 launches and the published version returns 15 on the public example. LF Quick stops at the 128-reading bound. Explicit continuation retains the request, Guided selection of text processing offers the reviewed output-unit question, and switching to Expert after eight cited answers preserves the active draft byte for byte. The reviewer answers two fields in Expert, confirms three source clauses and explicitly approves. Build in the same window passes 10/10 intent and 10/10 behavior with the exact reviewed reader. The reused Guided JSON run passes 13/13 with its cited sqlite3 exclusion. Earlier controls cover unresolved and custom intent, import citation review, and clean versus incremental guidance. The current scorecard distinguishes Quick-only from reviewer-assisted delivery and measures the local development profiles.",
+          "next": "Review the bounded Quick, Guided and Expert development evidence against the H5b exit criteria. Full-corpus scale qualification belongs to H6. Personal testing, including the first-pass tester launcher, is deferred until V5 is complete."
         },
         {
           "id": "H5b.user-feedback",
@@ -2193,7 +2202,7 @@
           "requirement": "Let the user try a delivered version, accept it or request a revision, and retest the verified change.",
           "evidence": ["h5b-user-feedback-handoff", "h5b-creation-review-handoff", "h5b-failed-write-revision", "h5b-file-goal-revision-build", "h5b-qt-revision-handoff", "h5b-quick-post-delivery", "h5b-quick-stream-revision", "h5b-quick-feedback-follow-up", "h5b-quick-decimal-revision", "h5b-quick-second-no"],
           "assessment": "The evaluator reported that an eight-byte limit left partial JSON over an existing result. Qt saves the report and offers the supported output policy for explicit selection and confirmation. Cancelling keeps the parent current. The ordinary file builder verifies the 11 revised cases before H3a publishes the child. A scripted Qt retest preserved the previous result. A separate tester project starts at the original version for a tester-operated retest and explicit acceptance.",
-          "next": "Have a tester try the verified file revision and record their answer in the linked H3a project. The Quick launcher now supports a second saved No, cancellation, another verified edit and the new version's own satisfaction prompt. Use a separate copy for tester decisions. Personal acceptance remains open."
+          "next": "Personal testing is deferred until V5 is complete. The separate H3a tester project is preserved for a later retest and an explicit response linked to the verified version."
         }
       ]
     },

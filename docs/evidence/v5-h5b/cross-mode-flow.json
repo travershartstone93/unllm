@@ -1,0 +1,331 @@
+{
+  "actual_artifacts": {
+    "json": {
+      "goal": "experiments/v5-h5b-guided-package-advice-uqvDmvGx/run-b/reviewed/approved.json",
+      "scorecard": "experiments/v5-h5b-guided-package-advice-uqvDmvGx/run-b/scorecard.json"
+    },
+    "lf": {
+      "goal": "experiments/v5-h5b-cross-mode-flow-tIOkW8jO/run-a/lf-assisted/approved.json",
+      "provenance": "experiments/v5-h5b-cross-mode-flow-tIOkW8jO/run-a/lf-provenance.json",
+      "retained_program": "experiments/v5-h5b-cross-mode-flow-tIOkW8jO/run-a/lf-assisted/jobs/file-build-BAzlmC/project/revisions/f6b9d2f988934632a7f520d9868a808b0b3be19eaadfd8f321e92764f729e9e7/project/program",
+      "typed_reply": "experiments/v5-h5b-cross-mode-flow-tIOkW8jO/run-a/lf-assisted/jobs/file-build-BAzlmC/cli/reply.json",
+      "widget": "experiments/v5-h5b-cross-mode-flow-tIOkW8jO/run-a/lf-assisted/widget.json"
+    },
+    "quick": {
+      "goal": "experiments/v5-h5b-cross-mode-flow-tIOkW8jO/run-a/quick-sum/actual-goal.json",
+      "native_reply": "experiments/v5-h5b-cross-mode-flow-tIOkW8jO/run-a/quick-sum/jobs/quick-iFhHff/cli/reply.json",
+      "retained_program": "experiments/v5-h5b-cross-mode-flow-tIOkW8jO/run-a/quick-sum/jobs/quick-iFhHff/project/revisions/b5a31f5cc21b5fdf9e1d7b710487203b19ce4281cf18f99ddd0b1b543634fdb8/project/program",
+      "widget": "experiments/v5-h5b-cross-mode-flow-tIOkW8jO/run-a/quick-sum/widget.json"
+    }
+  },
+  "artifact_manifest": {
+    "path": "experiments/v5-h5b-cross-mode-flow-tIOkW8jO/SHA256SUMS",
+    "sha256": "68a656866bb1df3f047875eb7cbb739cfb52059dbd6e639c8688c10fe8af29f8"
+  },
+  "catalog_changes": 0,
+  "decision": "The bounded local development flow verifies Quick-only sum and same-window reviewer-assisted LF from ordinary English, using Guided discovery and Expert review and build. The prior Guided JSON result supplies a different assisted file goal.",
+  "mode_control": "f720bca",
+  "personal_testing": "deferred_until_v5_complete",
+  "product_changes": 0,
+  "profiles": {
+    "new_trial": {
+      "cli_runtime_parent": {
+        "checkpoint": "dd53274",
+        "path": "experiments/v5-h5b-quick-post-delivery-YAdWxv82/profile.json",
+        "sha256": "2c3a5c17b81e053630052dfc9c3781e4442a8534661f7e5ac1b5eddb2ea1d963"
+      },
+      "lf_claim_scoring_parent": {
+        "checkpoint": "06d87ee",
+        "path": "experiments/v5-h5b-lf-discovery-delivery-hMnBS35U/delivery-profile.json",
+        "sha256": "b4bd003c8fd13e68ec5e3c4fc6a6bcbedade251a7d3f0fff787c44efe9063073"
+      },
+      "path": "experiments/v5-h5b-cross-mode-flow-tIOkW8jO/profile.json",
+      "sha256": "4abf7c65fb52b753ae0dc257c348a4470618a305bb7fd322d35578acd2cda976"
+    },
+    "reused_json": {
+      "path": "experiments/v5-h5b-guided-dependency-policy-qq0e2p7h/profile.json",
+      "sha256": "7c7ba403c631826d541292b984611a624d41b758fd75aecbe5682a8757ed111a"
+    }
+  },
+  "repetitions": {
+    "first": "experiments/v5-h5b-cross-mode-flow-tIOkW8jO/run-a/scorecard.json",
+    "match": true,
+    "second": "experiments/v5-h5b-cross-mode-flow-tIOkW8jO/run-b/scorecard.json",
+    "sha256": "863b6f389b67c612f01cb00166c703bc552d5b29648fe769db064e259e48e2d5"
+  },
+  "replay": "experiments/v5-h5b-cross-mode-flow-tIOkW8jO/REPLAY.md",
+  "schema": "unllm.h5b-cross-mode-flow-evidence/1",
+  "scorecard": {
+    "guided_json": {
+      "actual_goal_sha256": "601f1028f459fb7007258f5dc2fa6a102cbe61a6f459b674ea1c8b17d80cba59",
+      "approvals": 1,
+      "catalog_review": {
+        "advice": [
+          "file.input.domain"
+        ],
+        "approve_enabled": false,
+        "build_enabled": false,
+        "cards": [
+          "application/integer_records"
+        ],
+        "category": "application/integer_records",
+        "confirmed": true,
+        "export_enabled": false,
+        "initial_advice": [],
+        "label": "integer records",
+        "rank": 1,
+        "source_selected": false,
+        "summary": "Suggested application categories"
+      },
+      "catalog_sha256": "e36d8bf5ce6d2b68c75422bd1555db77f463e5be6264c4d69d07c16116223621",
+      "credit": "reviewer_assisted",
+      "domain_review": {
+        "answer_selected_before_choice": false,
+        "ask_without_source": false,
+        "citation": "S2  The input file is one JSON array of signed 64-bit integer literals.",
+        "question_help": "Choose the exact accepted representation. Leave the question open for other domains or rejection policies.\nS2  The input file is one JSON array of signed 64-bit integer literals.",
+        "source_selected_before_choice": false,
+        "submit_without_answer": false
+      },
+      "field_answers": 9,
+      "package_restriction": {
+        "package": "sqlite3",
+        "source": "Do not use sqlite3 to build this program."
+      },
+      "program_sha256": "339cfba6a2e309506d5d84316e87a90c0299ee596f1a9533985eace7361652e6",
+      "public_behavior": {
+        "executed": 13,
+        "passed": 13
+      },
+      "request_reentries": 0,
+      "reuse_checkpoint": "2f23f15",
+      "scorecard_sha256": "0f3ea8b7b3a7ff9dc9f13d0f04902f7725b56512228993c5d4b7d42a509ec274",
+      "source_confirmations": 7,
+      "trial_profile_sha256": "7c7ba403c631826d541292b984611a624d41b758fd75aecbe5682a8757ed111a"
+    },
+    "isolated_qt_revision": "df092fd97935e4d7ab6f5f2501ab4dea367aaa49",
+    "lf_assisted": {
+      "acceptances": 0,
+      "active_draft_sha256_at_switch": "790728ff2aeae06a4bfc352a0cf35a31f8b1dd9a3b3e474899cdb4d42f3235e9",
+      "actual_goal_sha256": "c105ca74d0eed9695ba2b5edece6805e4643fb146cd4df93b72e40af1d2c7342",
+      "answers": [
+        {
+          "mode": "Guided",
+          "prompt": "What format is the input file?",
+          "question": "file.input.format",
+          "source": "Read an LF-delimited text file.",
+          "value": "text/plain"
+        },
+        {
+          "mode": "Guided",
+          "prompt": "What kind of values does the input contain?",
+          "question": "file.input.values",
+          "source": "Read an LF-delimited text file.",
+          "value": "strings"
+        },
+        {
+          "mode": "Guided",
+          "prompt": "How many values may the input contain?",
+          "question": "file.input.cardinality",
+          "source": "Read an LF-delimited text file.",
+          "value": "sequence"
+        },
+        {
+          "mode": "Guided",
+          "prompt": "What format should the output file use?",
+          "question": "file.output.format",
+          "source": "Write one JSON array giving the length in bytes of each line in input order.",
+          "value": "application/json"
+        },
+        {
+          "mode": "Guided",
+          "prompt": "What kind of values does the output contain?",
+          "question": "file.output.values",
+          "source": "Write one JSON array giving the length in bytes of each line in input order.",
+          "value": "integers"
+        },
+        {
+          "mode": "Guided",
+          "prompt": "How many values should the output contain?",
+          "question": "file.output.cardinality",
+          "source": "Write one JSON array giving the length in bytes of each line in input order.",
+          "value": "per_input_item"
+        },
+        {
+          "mode": "Guided",
+          "prompt": "What should the result measure?",
+          "question": "file.output.role",
+          "source": "Write one JSON array giving the length in bytes of each line in input order.",
+          "value": "record_byte_length"
+        },
+        {
+          "mode": "Guided",
+          "prompt": "What unit should the result use?",
+          "question": "file.output.unit",
+          "source": "Write one JSON array giving the length in bytes of each line in input order.",
+          "value": "byte"
+        },
+        {
+          "mode": "Expert",
+          "prompt": "How are input records framed?",
+          "question": "file.input.record_framing",
+          "source": "Read an LF-delimited text file.",
+          "value": "lf_delimited_bytes"
+        },
+        {
+          "mode": "Expert",
+          "prompt": "Does the LF separator belong to the input record?",
+          "question": "file.input.separator_policy",
+          "source": "Exclude the newline from each length.",
+          "value": "exclude_from_record"
+        }
+      ],
+      "approval_mode": "Expert",
+      "approvals": 1,
+      "builds": 1,
+      "catalog_review": {
+        "advice": [
+          "file.output.unit"
+        ],
+        "catalog_status": "Suggested application categories",
+        "category": "application/text_processing",
+        "confirmed": true,
+        "has_reviewed_advice": true,
+        "label": "text processing",
+        "provenance": "Catalog: 0a7449074b90d2ed13c1a85966a636ddfa6be5eec448beaaa033615088c22e1f\nReviewed category generation: e36d8bf5ce6d2b68c75422bd1555db77f463e5be6264c4d69d07c16116223621",
+        "visible_cards": 3,
+        "visible_diagnostic": ""
+      },
+      "catalog_sha256": "0a7449074b90d2ed13c1a85966a636ddfa6be5eec448beaaa033615088c22e1f",
+      "continued_explicitly": true,
+      "credit": "reviewer_assisted",
+      "intent": {
+        "executed": 10,
+        "passed": 10
+      },
+      "program_sha256": "b595fe6e5071fcea175da9d440209d00e478736d394905d7c5e93b03ee72c375",
+      "public_behavior": {
+        "executed": 10,
+        "passed": 10
+      },
+      "quick_diagnostic": "Quick result: resource_limit\nNo complete program contract among the first 128 grammatical readings. Observed reasons: Unsupported programming concept: _delimit_v_1 | Unsupported programming concept: excl",
+      "quick_programs": 0,
+      "quick_public_cases": 0,
+      "quick_status": "resource_limit",
+      "request_reentries": 0,
+      "request_sha256": "9e41b14212aa298477980265b6c4deaab896b392cb6fc76d2ab627842b2051c5",
+      "same_active_draft": true,
+      "selected_bindings": [
+        "read_lines",
+        "byte_lengths",
+        "write_numbers"
+      ],
+      "source_confirmations": [
+        {
+          "action": "confirm",
+          "fields": [
+            [
+              "output_type"
+            ],
+            [
+              "output",
+              "port"
+            ],
+            [
+              "output",
+              "cardinality"
+            ],
+            [
+              "output",
+              "role"
+            ],
+            [
+              "output",
+              "unit"
+            ]
+          ],
+          "source": "Write one JSON array giving the length in bytes of each line in input order."
+        },
+        {
+          "action": "confirm",
+          "fields": [
+            [
+              "input_type"
+            ],
+            [
+              "input",
+              "port"
+            ],
+            [
+              "input",
+              "cardinality"
+            ],
+            [
+              "input",
+              "record_framing"
+            ]
+          ],
+          "source": "Read an LF-delimited text file."
+        },
+        {
+          "action": "confirm",
+          "fields": [
+            [
+              "input",
+              "separator_policy"
+            ]
+          ],
+          "source": "Exclude the newline from each length."
+        }
+      ],
+      "typed_answer_reentries": 0
+    },
+    "quick_sum": {
+      "acceptance_records": 0,
+      "actual_goal": {
+        "assumptions": [
+          "Input is printable ASCII and tabs; numbers are finite decimals within +/-1e15.",
+          "Records use key TAB number. Results are written to standard output.",
+          "A single optional filename may replace standard input."
+        ],
+        "input": "numbers",
+        "invalid": "error",
+        "name": "process_data",
+        "output": "sum",
+        "schema": 1,
+        "steps": []
+      },
+      "actual_goal_sha256": "3597af54370ce28c9b35d2b696a943a95a513c19acf691e198d89de020cb0291",
+      "build_file_bytes": 8388608,
+      "credit": "quick_only",
+      "execution_file_bytes": 1048576,
+      "guided_approvals": 0,
+      "guided_builds": 0,
+      "native_jobs": 1,
+      "operation": "sum",
+      "program_sha256": "fbaff9cc8e8a5c62fc02721c1ea0f46b4f79e89af8e8cbcd8d34d06293683846",
+      "prompted_after_trial": true,
+      "public_behavior": {
+        "executed": 1,
+        "passed": 1
+      },
+      "reopened_feedback": false,
+      "reopened_same_version": true,
+      "reopened_trial": true,
+      "request_reentries": 0,
+      "request_sha256": "5a91fbd1aa481769532ff91ac05bf15a88a5178fcb7dd3896da315534e0cc2e5",
+      "review_offered": true,
+      "saved_feedback_requests": 0,
+      "scripted_action": "dismiss",
+      "status": "validated",
+      "trial_exit": 0,
+      "trial_io": "stdin_stdout",
+      "trial_program_matches": true,
+      "trial_stdout": "15\n",
+      "validator_launches": 74
+    },
+    "schema": "unllm.h5b-cross-mode-flow/1",
+    "scripted_choices": true,
+    "trial_profile_sha256": "4abf7c65fb52b753ae0dc257c348a4470618a305bb7fd322d35578acd2cda976"
+  }
+}

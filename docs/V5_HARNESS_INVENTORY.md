@@ -1386,6 +1386,12 @@ Two further replays use the same product and catalog to exclude installed sqlite
 
 Two matched replays start with the same restricted request and expanded registry. The reviewed category link lets the scripted reviewer select **integer records** and surfaces the input-domain question. The widget still requires an S2 source and an explicit answer, and normal confirmation and approval govern export and build. The old link displays the registry mismatch diagnostic and gives no advice. Both arms preserve the S7 sqlite3 exclusion, reproduce the baseline draft, approved goal, package policy and executable, and pass 13/13 public cases per build. The producer bundle and catalog are pinned. [Category advice evidence and replay](evidence/v5-h5b/guided-build-package-advice.json)
 
+### H5b Quick, Guided and Expert flow
+
+Two matched Qt replays on unchanged `df092fd` validate a Quick-only sum and a reviewer-assisted LF delivery. Quick sum uses one native job and 74 validator launches. Trying the exact published version on the frozen stdin example returns `15`. The LF request reaches Quick's 128-reading limit and carries its original bytes into Guided after explicit continuation. Selecting **text processing** offers the reviewed output-unit question. Eight cited answers survive the switch to Expert byte for byte. The reviewer answers two more fields, confirms three source clauses and explicitly approves. The ordinary Build action in the same window passes 10/10 intent checks and 10/10 behavior checks with the pinned LF reader. The scorecard reuses the separately profiled Guided JSON 13/13 build with the cited sqlite3 exclusion.
+
+The new arms share a local profile combining the pinned Quick CLI runtime and phase-specific caps with the LF bridge, catalog authority and scorer. The exact goals and executable identities are recorded per route. These are scripted development results. Personal testing remains deferred until V5 is complete. [Cross-mode evidence and replay](evidence/v5-h5b/cross-mode-flow.json)
+
 ### H5b Guided text sort
 
 Two replays start from the same frozen English request and offer Text utilities first. The scripted reviewer finds and selects Text processing through search, observes its output-unit suggestion and enters eight cited field answers. The input-domain question offers only a strict JSON integer array for S2's ASCII and LF-terminated premise. Skipping it keeps S2 open. The ordering, duplicates and output LF clauses also stay open. The draft reopens byte for byte with approval, export and build disabled.
