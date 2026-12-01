@@ -1,0 +1,45 @@
+{
+  "schema": "unllm.h4-desktop-return-pickup-evidence/1",
+  "verifier_baseline": "70dc81dc2dc5fc2e8b7fce9a9303815a60927781",
+  "isolated_revision": "e8e7b2d04a0a05bed14d7ccdb46f5f3c8353e6cf",
+  "return_sha256": "55054813c18a201cc0945ee87d69a72b2b79f3931f60fb618ed5bd9dd4afc0f6",
+  "specification_sha256": "f4d159c00335d745edd1c966a26ff75c19cbeee1ae166e95b5a6b739ecca1163",
+  "successor_catalog_sha256": "1822836cbc91f88f4be6f49895747f59e5f65aab900d8fad09689b545b6038ff",
+  "evidence": {
+    "directory": "/run/media/whisper/UNLLM_CORPUS/unllm/experiments/v5-h4-desktop-return-pickup-LSG7N1jn",
+    "replay": "REPLAY.md",
+    "scorecard": "pickup/scorecard.json",
+    "scorecard_sha256": "3e00e0ef9ce1b3f371bced0c01764b03582963e26fa68b3c36bd1a4afa2a4798",
+    "summary_sha256": "fa1220c7d8aab2b49c95c1aed2d74927c88d18565026ebf663bc758b21a63628",
+    "checksums_sha256": "f986d2fe617523b778ca77df94889e78e44c6df41e8924abdf2f963feea29f1c",
+    "checked_files": 52,
+    "ledger_sha256": "9e8feea8b4fa79b0b22fc7aedbcbd9972587957cdb898d28c63f8f2604024e8b"
+  },
+  "results": {
+    "derived_proofs": 2,
+    "retained_producer_jobs": [
+      "job-dAGlaf",
+      "job-AEtTM9"
+    ],
+    "ordinary_retry_launches": 1,
+    "resolver_lookups": 3,
+    "additional_launches_on_restart_or_equivalent_input": 0,
+    "altered_second_proof_refused_before_retry": true,
+    "measure_selection": "byte_lengths",
+    "calculate_selection": "line_xxh32",
+    "count_first_failure": "intake",
+    "count_unrecognized": [
+      "output.role",
+      "output.unit"
+    ],
+    "compilation_launches": 0,
+    "legacy_verifier_output_equal": true,
+    "native_regression_suites": 3
+  },
+  "scope": {
+    "historical_reuse": true,
+    "application_delivered": false,
+    "catalog_growth": 0,
+    "activation": false
+  }
+}

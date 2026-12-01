@@ -1435,6 +1435,14 @@
       "sha256": "21e4347f200153c0fceb87322496ce5cfebcdee25c7ad6f6e6f8399e7ff2e4cd"
     },
     {
+      "id": "h4-desktop-return-pickup",
+      "kind": "development",
+      "path": "docs/evidence/v5-h4/desktop-return-pickup.json",
+      "store": "repo",
+      "check": "Unattended desktop pickup verifies both producer proofs, retains both links and retries an unchanged full specification once. Restart and equivalent inputs reuse it. A crossed second proof refuses before retry, and the Count intake gap stops compilation.",
+      "sha256": "bac6f1520e15191d784484d07b59b2182c27f4c14392bb907e4072d30b2b9a9c"
+    },
+    {
       "id": "h4-fleet-ledger-construction",
       "kind": "development",
       "path": "docs/evidence/v5-h4/fleet-ledger-construction.json",
@@ -2224,6 +2232,7 @@
             "h4-guided-png-turn",
             "h4-guided-png-amendment",
             "h4-guided-quantity-amendment",
+            "h4-desktop-return-pickup",
             "h4-fleet-ledger-construction",
             "h4-keyed-reconciliation",
             "h4-keyed-reconciliation-review",
@@ -2646,6 +2655,7 @@
             "h4-guided-png-turn",
             "h4-guided-png-amendment",
             "h4-guided-quantity-amendment",
+            "h4-desktop-return-pickup",
             "h4-fleet-ledger-construction",
             "h4-keyed-reconciliation",
             "h4-keyed-reconciliation-review",
