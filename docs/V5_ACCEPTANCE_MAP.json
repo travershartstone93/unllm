@@ -659,6 +659,14 @@
       "sha256": "b8b81aaee82dd35ff449ac82fe317bd30acebfa16bc93c9923628c97f369b673"
     },
     {
+      "id": "h4-structured-rehearsal-cues",
+      "kind": "development",
+      "path": "docs/evidence/v5-h4/structured-rehearsal-cues.json",
+      "store": "repo",
+      "check": "Build the unchanged structured cue goal twice from the verified reader-only stage. Compare 16 public steps and the wide interval and Find checks, and replay the live miss and staged proof refusals.",
+      "sha256": "8a84efdb9d48ebff4327183dfd0e26cb257828608c937b1db46719932e6a6a6b"
+    },
+    {
       "id": "h6-run-measure-contract",
       "kind": "development",
       "path": "docs/evidence/v5-h6/run-measure-contract.json",
@@ -2471,6 +2479,7 @@
             "h4-desktop-inspector-status-delivery",
             "h4-parts-impact-graph",
             "h4-desktop-ordered-integer-open",
+            "h4-structured-rehearsal-cues",
             "h4-fleet-ledger-construction",
             "h4-keyed-reconciliation",
             "h4-keyed-reconciliation-review",
@@ -2790,6 +2799,7 @@
             "h6-parts-impact-comparison",
             "h6-rehearsal-cue-comparison",
             "h4-desktop-ordered-integer-open",
+            "h4-structured-rehearsal-cues",
             "h6-run-measure-contract",
             "h4c-stockout-synthesis",
             "h5a-inline-sentence-routing",
