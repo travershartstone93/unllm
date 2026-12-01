@@ -1,0 +1,224 @@
+{
+  "activation_performed": false,
+  "application_delivered": false,
+  "artifact": {
+    "directory": "/run/media/whisper/UNLLM_CORPUS/unllm/experiments/v5-t8-implementation-delta-bVrGRGP4",
+    "manifest": "SHA256SUMS",
+    "manifest_sha256": "8a610789d17f13be97921f3f148b15d9500f5188e6d9bb239496ff0d17fff307",
+    "replay": "REPLAY.md",
+    "stable_receipt": "verified/stable-receipt.json",
+    "stable_receipt_sha256": "f1e91c2dc98abc0c7b3dc9b0eb3e6c79ecc9b1e237d30f48236011404dbf6099"
+  },
+  "changesets": {
+    "contracts.sqlite": {
+      "bytes": 6112,
+      "sha256": "953d3c40174b77417047a835083ed1188d5fa7fef274bfb5a09997f65249c38b"
+    },
+    "packs/brickcontracts/shard-000.sqlite": {
+      "bytes": 2167,
+      "sha256": "4e4986007f7964091a893fc7dc404bcf89a4f9622e0295c02b970154d501629e"
+    }
+  },
+  "duplicate_changesets_refused": true,
+  "growth_credit": 0,
+  "implementation_additions": {
+    "added_bundle_members": {
+      "headers/miner_line_xxh32.hpp": "bfe53a5c41407c918c2403d96c0fd2ad35afa830fc227e76eab4f99d0242c4fd"
+    },
+    "changed_bundle_metadata": {
+      "catalog.json": {
+        "after": "6ec34c537be972d0f75cba62873b24eead57f513f958dbad6f96d4d6b2ae8742",
+        "before": "0a78a4c4863d7639055b376cc222a20d004970ae7687bdba64a9db1da8e5d07c"
+      },
+      "components.json": {
+        "after": "90d1e16d8cdb2e23f56aaaf51fa3143cc8714b0a5477a955c1567295982d867b",
+        "before": "51d5e8171ea5d3c82ef8039ee977d8a7ff0cf2e95797d6e1d2903614fe1b2f3f"
+      },
+      "providers/contracts.json": {
+        "after": "6f59e2f3ff002cbb29ddb02662dc2e462cddb76845b08a40ccfe9fe4ab50da24",
+        "before": "71788d8a6f5468d6d0f319cca7cb8eee1f6055842e34035e2abbf874c568b742"
+      },
+      "reviews.json": {
+        "after": "3f869eef4b0ca560a50e7e08de26593202cff662a33f5f10b1c112cc05af66af",
+        "before": "1b05de3fc17f945b5600a1108342e1c0aa28e34c0c9bef4bd0e13b72a68ac3e6"
+      },
+      "verification.json": {
+        "after": "aa7cc27e21bca9443e8f51f8b9896748a29b9c54d0485886141532fc823f4814",
+        "before": "0a68ac8a462f1dbd4947dc71c54195bd9e9179ee11c6be6f816ad3ffd82fd143"
+      }
+    },
+    "new_bindings": {
+      "miner_line_xxh32": {
+        "binding": {
+          "args": [],
+          "brick": "miner_line_xxh32",
+          "call": "brick_miner::line_xxh32",
+          "effect": "line_xxh32",
+          "from": "strings",
+          "header": "miner_line_xxh32.hpp",
+          "id": "line_xxh32",
+          "to": "integers"
+        },
+        "contract_sha256": "67204ea1c837b4ad14e4d153395c843a07534ae6f927b479ee9553ac3e3e4f49",
+        "extraction_evidence": {
+          "evidence/xxhash-source.json": "badf390c45c0da23736e2509b7de0362aa12d165b20f89860b1c4bb3d02f6429"
+        },
+        "source": {
+          "archive_sha256": "ef60bad0552de3eb8a0e1e2a07eb1bcaceaa771a5f36401a2cf0de135ffcc72b",
+          "header": "headers/miner_line_xxh32.hpp",
+          "id": "xxhash",
+          "implementation_sha256": "bfe53a5c41407c918c2403d96c0fd2ad35afa830fc227e76eab4f99d0242c4fd",
+          "revision": "sha256:ef60bad0552de3eb8a0e1e2a07eb1bcaceaa771a5f36401a2cf0de135ffcc72b",
+          "source_registry_sha256": "e1907fb15b0b24fa09e82cf4316eca28c2aadd96b10b5608705057b29f618648"
+        }
+      }
+    },
+    "parent_bundle_sha256": "d88d72aadba97c0ed0acd2775d6a1def3a7343abad945774ee8a9ff9620a7340",
+    "retained_contract_changes": {
+      "k42": {
+        "after_sha256": "31c0250d92541bfb3d7dafe84555ad789694abb81ffc955a0babcabfe73e5100",
+        "before_sha256": "3d139899fcb0a892fd0a3bef5ddc357e48ca69cf6fa7bac24ae3785062840044",
+        "fields": [
+          "source.source_registry_sha256",
+          "fingerprint.suite_sha256"
+        ]
+      },
+      "miner_number_option_prefix": {
+        "after_sha256": "e166956542339ee9b74916fdfa7b205e06f1377846c381de154b2af1024f6177",
+        "before_sha256": "c20d508d67103557ad3525883ca2dc3a13f7ccc4a00849664e1c45025973fa34",
+        "fields": [
+          "source.source_registry_sha256",
+          "fingerprint.suite_sha256"
+        ]
+      },
+      "miner_reverse_record_bytes": {
+        "after_sha256": "eaa48cbacac05e9c42985d94b64ff7ee8b436144259de2a9ac1515c28f0d9f4c",
+        "before_sha256": "b11e654f7ab486c9bc60b2975a1a1a25afd262a33b020ae8301ef0ffab8f4256",
+        "fields": [
+          "source.source_registry_sha256",
+          "fingerprint.suite_sha256"
+        ]
+      },
+      "u84": {
+        "after_sha256": "c06954feab877886b80b455b739e0ce66598f060293648455b53a47898fa65a9",
+        "before_sha256": "336231bb5b3ba802e0dd598488aafbc865c240a75b1145035e56cddbab004fa6",
+        "fields": [
+          "source.source_registry_sha256"
+        ]
+      },
+      "x19": {
+        "after_sha256": "b86f7e6191d281410f72f61b3b0b22bcc4bd62519eab0a863325aa55ea6ca3d3",
+        "before_sha256": "e91a3d5c47861d673cc032d116405ca9d056e6f7a2a9be295abe08972a0840c1",
+        "fields": [
+          "source.source_registry_sha256",
+          "fingerprint.suite_sha256"
+        ]
+      },
+      "x20": {
+        "after_sha256": "ec2dca6059e5b77e359f87768f1e7dd2c499f959fb1d2388c86370e2e15e0e29",
+        "before_sha256": "fea8217b1d2a5c829787d3bc20dedf1f25a01327df0945813336aee6846768c6",
+        "fields": [
+          "source.source_registry_sha256",
+          "fingerprint.suite_sha256"
+        ]
+      }
+    },
+    "target_bundle_sha256": "436db92629463daee559de2cbbc1c81519e12306d5bf01cc6d2883f3140e779c"
+  },
+  "matched_both_orders": true,
+  "observations": {
+    "souffle": {
+      "MeasuredOutput": [
+        "x19\tbyte_lengths\trecord_byte_length\tbyte\tper_input_item",
+        "x20\titem_count\tsequence_item_count\tunitless\tsingleton"
+      ],
+      "Observed": [
+        "byte_lengths\teffects",
+        "byte_lengths\tinvariants",
+        "byte_lengths\tpostconditions",
+        "item_count\teffects",
+        "item_count\tinvariants",
+        "item_count\tpostconditions",
+        "line_xxh32\teffects",
+        "line_xxh32\tinvariants",
+        "line_xxh32\tpostconditions",
+        "number_option_prefix\teffects",
+        "number_option_prefix\tinvariants",
+        "number_option_prefix\tpostconditions",
+        "number_option_prefix\trefinements",
+        "number_option_prefix\tupstream_usage",
+        "reverse_record_bytes\teffects",
+        "reverse_record_bytes\tinvariants",
+        "reverse_record_bytes\tmathematical_properties",
+        "reverse_record_bytes\tpostconditions",
+        "reverse_record_bytes\trefinements",
+        "reverse_record_bytes\tupstream_usage",
+        "threshold_entries\teffects",
+        "threshold_entries\tinvariants",
+        "threshold_entries\tpostconditions",
+        "threshold_entries\tstate_protocol"
+      ],
+      "ObservedEvent": [
+        "threshold_entries\thold\tsilent",
+        "threshold_entries\trearm\tsilent",
+        "threshold_entries\ttrigger\temitted",
+        "threshold_entries\ttrigger\tsilent"
+      ],
+      "TestedMethod": [
+        "u84\tcancel_value\tinteger",
+        "u84\tcancel_value\tstring",
+        "u84\tinsert_unique\tinteger",
+        "u84\tinsert_unique\tstring",
+        "u84\ttake_oldest\tinteger",
+        "u84\ttake_oldest\tstring"
+      ],
+      "TestedTransform": [
+        "byte_lengths\tstrings\tintegers",
+        "item_count\tstrings\tintegers",
+        "line_xxh32\tstrings\tintegers",
+        "number_option_prefix\trows\tintegers",
+        "reverse_record_bytes\tstrings\tstrings",
+        "threshold_entries\trows\tstrings"
+      ]
+    },
+    "sqlite_logical_sha256": {
+      "contracts.sqlite": "523a23c05977871b2f5c81fbd93689c74638a0ced4eca4675c772b796e290479",
+      "packs/brickcontracts/shard-000.sqlite": "8c84fe17f4485cc6b6ce7566ad396360b783af482012e5829c3b678b916b7c47"
+    },
+    "tantivy": {
+      "checksum": "line_xxh32",
+      "digit": "number_option_prefix",
+      "dimensionless": "item_count",
+      "multiplicity": "reverse_record_bytes",
+      "octet": "byte_lengths",
+      "oldest": "u84",
+      "rearm": "threshold_entries"
+    }
+  },
+  "parent_sha256": "4f87953e1e215409febd74393e3f319c7732b78cbd3f628d2412c05d2e2d3bd4",
+  "protected_controls": {
+    "handoff": {
+      "binding": "line_xxh32",
+      "file_checks_passed": 5,
+      "program_sha256": "d5f715c090439e4e8985a63d5364cd6d11467f93d7ac30f456d13bb2765d02a6"
+    },
+    "legacy_enrichment": {
+      "capability": "nonempty_lines",
+      "provider": "x14"
+    }
+  },
+  "providers": {
+    "miner_line_xxh32": "line_xxh32"
+  },
+  "refusals": {
+    "legacy_mode": "Projection experiment requires the same executable bundle and baseline",
+    "repinned_crossed_extraction": "Extraction witness differs from the added binding: miner_line_xxh32",
+    "reversed": "Implementation addition removed bundle member: headers/miner_line_xxh32.hpp",
+    "stale": "Projection generation digest mismatch"
+  },
+  "registry_sha256": "301725457317f96cd75d04b6ebc26d246bd8ceb3a04fb7d7d09e839b9fe53c45",
+  "retained_row_providers": 5,
+  "schema": "unllm.miner-projection-delta/1",
+  "scope": "Historical additive adapter comparison. SQLite changesets, full Tantivy and Souffle rebuilds, and comparison to clean projection readback.",
+  "target_sha256": "8f2a0a69687ba19c9a076f6e33847dd1081257a4e16bc059e0657409d1c070a6"
+}

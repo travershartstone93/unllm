@@ -178,13 +178,13 @@ Runner parse_runner(const Json &entry) {
   }
   if (name == "main.miner_projection_delta") {
     expect_oracle("miner_projection_delta_parity/1");
-    fields_only(inputs, {"parent", "target", "enriched_provider", "enriched_providers", "order", "tools"});
+    fields_only(inputs, {"parent", "target", "enriched_provider", "enriched_providers", "order", "tools", "mode"});
     for (const auto *arm : {"parent", "target"}) {
       fields_only(inputs[arm], {"run", "catalog_sha256"});
       (void)miner_run({}, inputs[arm], "v5-queue-");
       (void)pin(inputs[arm], "catalog_sha256");
     }
-    (void)projection_additions(inputs);
+    if (!projection_derives_additions(inputs)) (void)projection_additions(inputs);
     check(inputs["order"].text() == "incremental_first" || inputs["order"].text() == "clean_first", "Invalid projection comparison order");
     const auto tools = inputs["tools"];
     fields_only(tools, {"sqldiff", "tantivy_index", "souffle_launcher", "souffle"});
@@ -1021,7 +1021,18 @@ Json verify(const Test &test, const fs::path &work, const Json &inputs,
     observed = result;
   } else if (test.runner == Runner::miner_projection_delta) {
     const auto pins = test.spec["inputs"];
-    if (pins.contains("enriched_providers")) {
+    if (projection_derives_additions(pins)) {
+      const auto delta = result["implementation_additions"];
+      const auto providers = result["providers"];
+      check(delta.is_object() && providers.is_object() && providers.size() > 0 &&
+                delta["new_bindings"].size() == providers.size() &&
+                delta["parent_bundle_sha256"].text() != delta["target_bundle_sha256"].text(),
+            "Missing derived implementation additions");
+      for (const auto &[id, capability] : providers.members())
+        check(delta["new_bindings"][id]["binding"]["brick"].text() == id &&
+                  delta["new_bindings"][id]["binding"]["effect"].text() == capability.text(),
+              "Derived implementation receipt differs from provider inventory");
+    } else if (pins.contains("enriched_providers")) {
       const auto requested = projection_additions(pins);
       const auto providers = result["providers"];
       check(providers.is_object() && providers.size() == requested.size(), "Wrong projected enrichment count");

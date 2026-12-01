@@ -3,6 +3,15 @@
 #include <set>
 
 namespace v5 {
+inline bool projection_derives_additions(const Json &inputs) {
+  if (!inputs.contains("mode")) return false;
+  check(inputs["mode"].text() == "implementation_additions" &&
+            !inputs.contains("enriched_provider") &&
+            !inputs.contains("enriched_providers"),
+        "Implementation additions derive provider identities from both packages");
+  return true;
+}
+
 inline std::set<std::string> projection_additions(const Json &inputs) {
   const bool batch = inputs.contains("enriched_providers");
   check(batch != inputs.contains("enriched_provider"), "Declare one projection enrichment form");

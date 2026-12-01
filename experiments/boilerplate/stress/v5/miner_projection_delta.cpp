@@ -1,10 +1,11 @@
 #define SQLITE_ENABLE_SESSION 1
+#include "miner_batch_projection.h"
 #include "miner_recovery_inputs.h"
-#include "package_record.h"
 #include "projection_readback.h"
 #include <chrono>
 #include <iostream>
 #include <set>
+#include <sstream>
 #include <sys/resource.h>
 
 namespace {
@@ -83,6 +84,352 @@ std::pair<Json, std::size_t> verify_additions(const Stage &parent, const Stage &
   }
   check(added.size() == providers.size() && retained == previous.size(), "Missing enriched provider");
   return {added, retained};
+}
+
+using Records = std::map<std::string, Json>;
+using Members = std::map<std::string, std::string>;
+
+Records by_id(const Json &rows, const char *field) {
+  check(rows.is_array(), "Expected catalog inventory");
+  Records records;
+  for (const auto &row : rows.items())
+    check(records.emplace(required_text(row, field), row).second,
+          "Duplicate catalog identity");
+  return records;
+}
+
+Members bundle_members(const Stage &stage) {
+  check(stage.verify("bundle/SHA256SUMS") ==
+            required_text(stage.manifest, "bundle_sha256"),
+        "Unbound executable bundle");
+  std::istringstream lines(read_file(stage.root / "bundle/SHA256SUMS"));
+  Members members;
+  for (std::string line; std::getline(lines, line);) {
+    check(line.size() > 66 && line.substr(64, 2) == "  ",
+          "Invalid bundle checksum entry");
+    const auto name = line.substr(66);
+    const fs::path path(name);
+    check(!path.has_root_path() && path.lexically_normal() == path &&
+              name != "SHA256SUMS" &&
+              name.find_first_not_of("ABCDEFGHIJKLMNOPQRSTUVWXYZabcdefghijklmnopqrstuvwxyz0123456789._-/") == name.npos &&
+              std::none_of(path.begin(), path.end(), [](const auto &part) { return part == "." || part == ".."; }),
+          "Invalid bundle member path");
+    const auto hash = line.substr(0, 64);
+    check(members.emplace(name, hash).second &&
+              stage.verify("bundle/" + name) == hash,
+          "Unbound executable bundle member: " + name);
+  }
+  const auto root = stage.root / "bundle";
+  std::size_t seen = 0;
+  for (const auto &entry : fs::recursive_directory_iterator(root)) {
+    const auto status = entry.symlink_status();
+    if (fs::is_directory(status)) continue;
+    const auto name = entry.path().lexically_relative(root).generic_string();
+    check(fs::is_regular_file(status) &&
+              (name == "SHA256SUMS" || members.contains(name)),
+          "Unlisted or redirected bundle member: " + name);
+    ++seen;
+  }
+  const auto files = stage.manifest["files"].members();
+  const auto pinned = std::count_if(files.begin(), files.end(), [](const auto &item) {
+    return item.first.starts_with("bundle/");
+  });
+  check(!members.empty() && seen == members.size() + 1 &&
+            seen == static_cast<std::size_t>(pinned), "Incomplete bundle manifest");
+  return members;
+}
+
+struct Provenance {
+  PinnedEvidence evidence;
+  std::string source_pin;
+  Records sources;
+
+  explicit Provenance(const Stage &stage)
+      : evidence(stage.root, stage.manifest["files"]),
+        source_pin(stage.verify("sources.json")) {
+    const auto registry = pinned_json(stage.root / "sources.json", source_pin);
+    check(registry["schema"].text() == "unllm.source-registry/1", "Unsupported source registry");
+    sources = by_id(registry["sources"], "id");
+  }
+  const Json &source(const Json &record) const {
+    const auto origin = record["source"];
+    const auto id = required_text(origin, "id");
+    check(sources.contains(id), "Missing source registry entry: " + id);
+    const auto &source = sources.at(id);
+    check(origin["source_registry_sha256"].text() == source_pin &&
+              required_text(source, "sha256") == required_text(origin, "archive_sha256") &&
+              required_text(source, "revision") == required_text(origin, "revision") &&
+              source["approval"].text() == "local-pilot" &&
+              !required_text(source, "approval_reference").empty(),
+          "Contract source is outside the reviewed registry: " + id);
+    return source;
+  }
+};
+
+Json witness(const Stage &stage, PinnedEvidence &evidence, const std::string &ref) {
+  (void)evidence.check_reference(ref);
+  const auto split = ref.find('#');
+  const auto record = stage.document(ref.substr(0, split));
+  return split == ref.npos ? record : record[ref.substr(split + 1)];
+}
+
+void verify_retained(const Stage &parent, const Stage &target,
+                     Provenance &before, Provenance &after,
+                     const Records &previous, const Records &next,
+                     Json &changes) {
+  for (const auto &[id, prior] : previous) {
+    check(next.contains(id), "Implementation addition removed contract: " + id);
+    const auto &current = next.at(id);
+    check(canonical(before.source(prior)) == canonical(after.source(current)),
+          "Implementation addition changed a retained source: " + id);
+    auto fields = Json::array();
+    auto a = prior.clone(), b = current.clone();
+    if (a["source"]["source_registry_sha256"].text() != b["source"]["source_registry_sha256"].text())
+      fields.push(Json::string("source.source_registry_sha256"));
+    a["source"].erase("source_registry_sha256");
+    b["source"].erase("source_registry_sha256");
+    if (a["fingerprint"]["suite_sha256"].text() != b["fingerprint"]["suite_sha256"].text()) {
+      check(a["fingerprint"]["suite_sha256"].text() == parent.verify("evidence/requirements.json") &&
+                b["fingerprint"]["suite_sha256"].text() == target.verify("evidence/requirements.json"),
+            "Unbound change to a retained probe suite: " + id);
+      fields.push(Json::string("fingerprint.suite_sha256"));
+      a["fingerprint"].erase("suite_sha256");
+      b["fingerprint"].erase("suite_sha256");
+    }
+    check(canonical(a) == canonical(b), "Implementation addition changed a retained contract: " + id);
+    for (const auto *key : {"independent", "integration"}) {
+      const auto ref = required_text(prior["qualification"], key);
+      check(canonical(witness(parent, before.evidence, ref)) ==
+                canonical(witness(target, after.evidence, ref)),
+            "Implementation addition changed retained qualification: " + id);
+    }
+    if (fields.size()) {
+      auto change = Json::object();
+      change.set("fields", fields);
+      change.set("before_sha256", Json::string(record_hash(prior)));
+      change.set("after_sha256", Json::string(record_hash(current)));
+      changes.set(id, change);
+    }
+  }
+}
+
+bool contains_text(const Json &values, const std::string &text) {
+  const auto items = values.items();
+  return std::any_of(items.begin(), items.end(),
+                     [&](const auto &item) { return item.is_string() && item.text() == text; });
+}
+
+Json added_adapter(const Stage &target, Provenance &provenance,
+                   const Json &contract, const Json &binding, const Json &component,
+                   const Members &old_members, const Members &new_members) {
+  const auto origin = contract["source"];
+  const auto &source = provenance.source(contract);
+  const auto provider = required_text(contract, "provider_id");
+  const auto header = required_text(origin, "header");
+  const auto implementation = required_text(origin, "implementation_sha256");
+  const auto module_origin = component["provenance"];
+  check(!old_members.contains(header) && new_members.contains(header) &&
+            new_members.at(header) == implementation &&
+            fs::path(header).parent_path() == "headers" &&
+            fs::path(header).filename() == required_text(binding, "header") &&
+            component["source"].text() == header &&
+            component["operation"].text() == required_text(binding, "effect") &&
+            module_origin["source_id"].text() == origin["id"].text() &&
+            module_origin["revision"].text() == origin["revision"].text() &&
+            module_origin["implementation_sha256"].text() == implementation &&
+            source["adapter_sha256"].text() == implementation &&
+            source["method"].text() == "signed-local-package" &&
+            source["revision"].text() == "sha256:" + required_text(source, "sha256"),
+        "New binding is not a reviewed package adapter: " + provider);
+
+  // The producer names extraction evidence in the contract. Join it by
+  // provenance instead of deriving a filename from the provider or capability.
+  auto traces = Json::object();
+  std::set<std::string> checked_refs;
+  for (const auto &[_, claim] : contract["claims"].members()) {
+    for (const auto &value : claim["evidence"].items()) {
+      const auto ref = value.text();
+      if (!checked_refs.insert(ref).second) continue;
+      const auto record = witness(target, provenance.evidence, ref);
+      if (record["source_id"].text() != origin["id"].text()) continue;
+      check(record["archive_sha256"].text() == origin["archive_sha256"].text() &&
+                record["revision"].text() == origin["revision"].text() &&
+                record["adapter_sha256"].text() == implementation &&
+                source["files"].is_object() && source["files"].size() > 0 &&
+                canonical(record["members"]) == canonical(source["files"]) &&
+                canonical(record["pkg_config"]) == canonical(component["packages"]) &&
+                canonical(record["pkg_config"]) == canonical(source["pkg_config"]) &&
+                contains_text(source["symbols"], required_text(record["discovery"], "symbol")),
+            "Extraction witness differs from the added binding: " + provider);
+      traces.set(ref, Json::string(provenance.evidence.check_reference(ref)));
+    }
+  }
+  const auto qualification = contract["qualification"];
+  const auto independent = witness(target, provenance.evidence,
+                                   required_text(qualification, "independent"));
+  const auto staged = witness(target, provenance.evidence,
+                              required_text(qualification, "integration"))["staged"];
+  check(traces.size() &&
+            required_text(independent, "original_tasks_sha256") ==
+                required_text(source["tests"], "oracle_sha256") &&
+            required_text(independent, "client_sha256") ==
+                required_text(source["tests"], "client_sha256") &&
+            staged["result"].text() == "passed" &&
+            contains_text(staged["bricks"], provider) &&
+            staged["probes"].is_array() && staged["probes"].size() > 0,
+        "Missing extraction or ordinary build evidence: " + provider);
+  for (const auto &module : component["packages"].items())
+    check(contains_text(staged["packages"], module.text()),
+          "Ordinary build did not link a declared dependency: " + provider);
+  auto record = Json::object();
+  record.set("binding", binding);
+  record.set("contract_sha256", Json::string(record_hash(contract)));
+  record.set("source", origin);
+  record.set("extraction_evidence", traces);
+  return record;
+}
+
+std::set<std::string> projected_port_meaning(const Stage &stage) {
+  std::set<std::string> records;
+  for (auto port : stage.document("semantic-ports.json").items()) {
+    port.erase("contract_hash");
+    check(records.insert(canonical(port)).second, "Duplicate semantic port");
+  }
+  return records;
+}
+
+void verify_planner_delta(const Json &parent, const Json &target,
+                          const Json &added) {
+  auto before = parent.clone(), after = target.clone();
+  for (const auto *key : {"providers", "outcomes", "entry_outcomes"}) {
+    before.erase(key);
+    after.erase(key);
+  }
+  check(canonical(before) == canonical(after), "Implementation addition changed planner vocabulary");
+  std::set<std::string> effects;
+  for (const auto &[_, effect] : added.members()) effects.insert(effect.text());
+  const auto old_outcomes = parent["outcomes"], new_outcomes = target["outcomes"];
+  for (const auto &[name, outcome] : old_outcomes.members())
+    check(new_outcomes.contains(name) && canonical(new_outcomes[name]) == canonical(outcome),
+          "Implementation addition changed a retained outcome: " + name);
+  for (const auto &[name, _] : new_outcomes.members())
+    check(old_outcomes.contains(name) || effects.contains(name),
+          "Undeclared planner outcome: " + name);
+  const auto old_entries = parent["entry_outcomes"], new_entries = target["entry_outcomes"];
+  check(old_entries.size() == new_entries.size(), "Implementation addition changed planner entry formats");
+  for (const auto &[name, prior] : old_entries.members()) {
+    auto preserved = Json::array();
+    for (const auto &effect : new_entries[name].items())
+      if (!effects.contains(effect.text()) || contains_text(prior, effect.text()))
+        preserved.push(effect);
+    check(canonical(preserved) == canonical(prior), "Implementation addition changed planner entry outcomes: " + name);
+  }
+}
+
+Json implementation_delta(const Stage &parent, const Stage &target,
+                          const Json &expected) {
+  check(required_text(parent.manifest, "baseline_sha256") ==
+            required_text(target.manifest, "baseline_sha256") &&
+            canonical(parent.manifest["interfaces"]) == canonical(target.manifest["interfaces"]),
+        "Implementation addition requires the same baseline and projection interfaces");
+  const auto old_bundle = bundle_members(parent), new_bundle = bundle_members(target);
+  const std::set<std::string> mutable_metadata{
+      "catalog.json", "components.json", "providers/contracts.json", "reviews.json", "verification.json"};
+  auto changed_files = Json::object();
+  for (const auto &[name, hash] : old_bundle) {
+    check(new_bundle.contains(name), "Implementation addition removed bundle member: " + name);
+    if (new_bundle.at(name) == hash) continue;
+    check(mutable_metadata.contains(name), "Implementation addition rewrote retained bundle bytes: " + name);
+    auto change = Json::object();
+    change.set("before", Json::string(hash));
+    change.set("after", Json::string(new_bundle.at(name)));
+    changed_files.set(name, change);
+  }
+  const auto previous = by_id(parent.document("contracts.json"), "provider_id");
+  const auto next = by_id(target.document("contracts.json"), "provider_id");
+  const auto old_classes = by_id(parent.document("class-contracts.json"), "provider_id");
+  const auto new_classes = by_id(target.document("class-contracts.json"), "provider_id");
+  check(next.size() > previous.size() && old_classes.size() == new_classes.size(),
+        "Expected an additive row implementation stage");
+  Provenance before(parent), after(target);
+  auto retained_changes = Json::object();
+  verify_retained(parent, target, before, after, previous, next, retained_changes);
+  verify_retained(parent, target, before, after, old_classes, new_classes, retained_changes);
+
+  const auto old_checks = parent.document("cross-check.json");
+  (void)verify_batch_bindings(parent.root, parent.manifest["files"],
+                              old_checks["tantivy"], old_checks["logical"]);
+  auto verified = verify_batch_bindings(target.root, target.manifest["files"],
+                                        expected["tantivy"], expected["logical"]);
+  const auto old_ports = projected_port_meaning(parent), new_ports = projected_port_meaning(target);
+  check(std::includes(new_ports.begin(), new_ports.end(), old_ports.begin(), old_ports.end()),
+        "Implementation addition changed a retained semantic port");
+  const auto old_planner = parent.document("bundle/providers/contracts.json");
+  const auto new_planner = target.document("bundle/providers/contracts.json");
+  const auto old_raw = projection_values(old_planner["providers"]);
+  const auto new_raw = projection_values(new_planner["providers"]);
+  check(std::includes(new_raw.begin(), new_raw.end(), old_raw.begin(), old_raw.end()),
+        "Implementation addition altered a retained executable binding");
+  const auto old_components = by_id(parent.document("bundle/components.json"), "id");
+  const auto new_components = by_id(target.document("bundle/components.json"), "id");
+  const auto old_cards = by_id(parent.document("bundle/catalog.json"), "id");
+  const auto new_cards = by_id(target.document("bundle/catalog.json"), "id");
+  for (const auto &[id, row] : old_components)
+    check(new_components.contains(id) && canonical(new_components.at(id)) == canonical(row),
+          "Implementation addition changed a retained component: " + id);
+  for (const auto &[id, row] : old_cards)
+    check(new_cards.contains(id) && canonical(new_cards.at(id)) == canonical(row),
+          "Implementation addition changed a retained card: " + id);
+
+  auto additions = Json::object(), providers = Json::object();
+  std::set<std::string> headers;
+  for (const auto &row : verified.items()) {
+    const auto id = required_text(row, "provider");
+    if (row["kind"].text() != "row" || previous.contains(id)) continue;
+    const auto name = required_text(row, "binding");
+    Json binding;
+    for (const auto &raw : new_raw) {
+      if (old_raw.contains(raw)) continue;
+      const auto candidate = Json::parse(raw);
+      if (candidate["brick"].text() == id && candidate["id"].text() == name) {
+        check(binding.null(), "Ambiguous added runtime binding: " + id);
+        binding = candidate;
+      }
+    }
+    check(!binding.null() && !old_components.contains(id) && new_components.contains(id) &&
+              !old_cards.contains(id) && new_cards.contains(id),
+          "New qualified row is missing an added binding, component or card: " + id);
+    const auto &contract = next.at(id);
+    additions.set(id, added_adapter(target, after, contract, binding, new_components.at(id),
+                                    old_bundle, new_bundle));
+    providers.set(id, contract["capability_id"]);
+    headers.insert(required_text(contract["source"], "header"));
+  }
+  check(additions.size() == next.size() - previous.size() &&
+            additions.size() == new_raw.size() - old_raw.size() &&
+            additions.size() == new_components.size() - old_components.size() &&
+            additions.size() == new_cards.size() - old_cards.size(),
+        "Unqualified or untracked bundle addition");
+  auto added_files = Json::object();
+  for (const auto &[name, hash] : new_bundle) {
+    if (old_bundle.contains(name)) continue;
+    check(headers.contains(name), "Unowned added executable bytes: " + name);
+    added_files.set(name, Json::string(hash));
+  }
+  check(added_files.size() == headers.size() && added_files.size() > 0,
+        "Expected new executable bundle bytes");
+  verify_planner_delta(old_planner, new_planner, providers);
+
+  auto delta = Json::object();
+  delta.set("providers", providers);
+  delta.set("new_bindings", additions);
+  delta.set("retained_contract_changes", retained_changes);
+  delta.set("retained_row_providers", Json::number(previous.size()));
+  delta.set("parent_bundle_sha256", parent.manifest["bundle_sha256"]);
+  delta.set("target_bundle_sha256", target.manifest["bundle_sha256"]);
+  delta.set("added_bundle_members", added_files);
+  delta.set("changed_bundle_metadata", changed_files);
+  return delta;
 }
 
 using Db = std::unique_ptr<sqlite3, decltype(&sqlite3_close)>;
@@ -297,11 +644,27 @@ int main(int argc, char **argv) try {
   check(argc == 4, "Usage: v5-miner-projection-delta CORPUS_MOUNT INPUTS NEW_DIR");
   const auto corpus = fs::canonical(argv[1]);
   const auto inputs = Json::parse(read_file(argv[2], 65536));
+  const bool derive = projection_derives_additions(inputs);
+  if (derive) {
+    fields_only(inputs, {"parent", "target", "mode", "order", "tools"});
+    check(inputs["order"].text() == "incremental_first" ||
+              inputs["order"].text() == "clean_first",
+          "Invalid projection comparison order");
+  }
   const auto parent = stage(corpus, inputs["parent"]), target = stage(corpus, inputs["target"]);
   const bool batch = inputs.contains("enriched_providers");
-  const auto requested = projection_additions(inputs);
-  const auto [added, retained] = verify_additions(parent, target, requested, batch);
-  const auto expected = target.document("cross-check.json");
+  std::pair<Json, std::size_t> additions;
+  Json delta, expected;
+  if (derive) {
+    expected = target.document("cross-check.json");
+    delta = implementation_delta(parent, target, expected);
+    additions = {delta["providers"],
+                 static_cast<std::size_t>(delta["retained_row_providers"].integer())};
+  } else {
+    additions = verify_additions(parent, target, projection_additions(inputs), batch);
+    expected = target.document("cross-check.json");
+  }
+  const auto &[added, retained] = additions;
   check(expected["query_library"].text() == UNLLM_V5_RECOVERY_SEARCH_SHA256, "Tantivy reader differs from the reviewed projection");
   const fs::path source = UNLLM_SOURCE_DIR;
   const auto tools = inputs["tools"];
@@ -324,10 +687,15 @@ int main(int argc, char **argv) try {
   receipt.set("schema", Json::string("unllm.miner-projection-delta/1"));
   receipt.set("parent_sha256", Json::string(parent.pin));
   receipt.set("target_sha256", Json::string(target.pin));
-  if (batch) {
+  if (derive) {
+    receipt.set("providers", added);
+    delta.erase("providers");
+    delta.erase("retained_row_providers");
+    receipt.set("implementation_additions", delta);
+  } else if (batch) {
     receipt.set("providers", added);
   } else {
-    const auto &id = *requested.begin();
+    const auto id = required_text(inputs, "enriched_provider");
     receipt.set("provider", Json::string(id));
     receipt.set("capability", added[id]);
   }

@@ -343,6 +343,12 @@ The runner uses the existing Tantivy tools and SQLite session support. The SQLit
 
 Four measured pairs alternated the arm order. Generating and applying the two SQLite changesets took 18–38 ms versus 14–23 ms for clean reloads. The clean SQLite arm was faster in each pair when changeset generation was included. Summed wall time for all measured phases ranged from 80–177 ms incremental and 156–167 ms clean. Both arms used full Tantivy and Soufflé regeneration. The small pilot establishes parity and gives no consistent overall speed advantage for the incremental path.
 
+### T8 projection comparison for added implementation bytes
+
+The [implementation additions registry](../experiments/boilerplate/stress/v5/harness_miner_implementation_delta_registry.json) supplies the reviewed parent and target pins for the historical XXH32 handoff. The comparator derives one new runtime binding and header from the packages. It joins them to the signed-package registry entry, extraction evidence and stored qualification. The five retained row contracts and one class have refreshed provenance or suite pins with preserved implementations, claims, port meanings and qualification results.
+
+SQLite changesets reproduce the target rows in both run orders. Fresh Tantivy and Soufflé runs match seven lexical results and five relations. Stale pins, reversed packages and a crossed extraction archive hash refuse before projection output. The existing enrichment test still passes. The T8 handoff independently reproduces five file checks and the historical executable. The historical replay earns zero growth credit. [Receipt and replay](evidence/v5-harness/t8-implementation-additions.json)
+
 ### H3a joined dependency ledger
 
 The x16 prefix trial ties the reproduced text-measures extraction to the same contract in clean and incremental projections. SQLite reports the same contract hash, Tantivy returns `prefixed_lines` for “beginning”, and Soufflé reports the tested transform. The configured emitter reads the corresponding canonical row. Its source map, staged implementation and transitive header hashes match the compiler dependency scan for `step_1.o` and the resulting executable.

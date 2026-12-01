@@ -1523,6 +1523,14 @@
       "sha256": "1b95d97109ba7e33fde3618f29db3da302f768a3cac3b93256e76c65ea74f56c"
     },
     {
+      "id": "t8-implementation-additions",
+      "kind": "development",
+      "path": "docs/evidence/v5-harness/t8-implementation-additions.json",
+      "store": "repo",
+      "check": "Derive the added binding from the two reviewed catalog pins, verify implementation and retained-contract lineage, compare both rebuild orders, and reject stale and crossed inputs.",
+      "sha256": "32bae0d1e163b314905c0e1da6f5f09ca2cb67f6de9cc52261836119f2f4e5de"
+    },
+    {
       "id": "h3a-dependency-ledger-join",
       "kind": "development",
       "path": "docs/evidence/v5-h3/dependency-ledger-join.json",
@@ -2091,9 +2099,10 @@
           "evidence": [
             "incremental",
             "active",
-            "h3a-dependency-ledger-join"
+            "h3a-dependency-ledger-join",
+            "t8-implementation-additions"
           ],
-          "assessment": "The reviewed x16 extraction, clean and incremental indexes, generated source and compiler dependency records join on exact identities. Unchanged and rule-edit builds match their clean counterparts. Both isolated source edits stop at retained-source verification before a successor extraction receipt.",
+          "assessment": "The reviewed x16 extraction, clean and incremental indexes, generated source and compiler dependency records join on exact identities. Unchanged and rule-edit builds match their clean counterparts. The historical XXH32 stage verifies index parity when a reviewed implementation is added. Both x16 source edits stop at retained-source verification before a successor extraction receipt.",
           "next": "Use a producer-approved isolated source successor to verify changed-source projection and object invalidation."
         }
       ]

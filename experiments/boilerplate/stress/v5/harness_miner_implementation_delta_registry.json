@@ -1,0 +1,37 @@
+{
+  "schema": "unllm.test-registry/1",
+  "tests": [
+    {
+      "id": "main.miner_projection_implementation_additions",
+      "revision": 1,
+      "owner": "unllm-upgrade",
+      "runner": "main.miner_projection_delta",
+      "suite": "development",
+      "milestones": ["T8", "H3a"],
+      "obligations": [],
+      "inputs": {
+        "mode": "implementation_additions",
+        "parent": {
+          "run": "v5-queue-XXkyvO7O",
+          "catalog_sha256": "4f87953e1e215409febd74393e3f319c7732b78cbd3f628d2412c05d2e2d3bd4"
+        },
+        "target": {
+          "run": "v5-queue-XXhWsRsj",
+          "catalog_sha256": "8f2a0a69687ba19c9a076f6e33847dd1081257a4e16bc059e0657409d1c070a6"
+        },
+        "order": "incremental_first",
+        "tools": {
+          "sqldiff": "28df2946b075c83083012c3898485a6b5399ea09d29ee1f0aedd00bbfcc52549",
+          "tantivy_index": "2aa7bddfaabc8a5a26740f808b62d30eaa2d65784f26d794e26b5ea39679380a",
+          "souffle_launcher": "43a52ebcd2b53134455156794816dcb52b69a0405ed2abc1212a92a2b0b66d57",
+          "souffle": "e8e4d8bff0b8377d2d42ae30886121a61061ec0c8bb948f1f5129e09aecfa9a1"
+        }
+      },
+      "oracle": {"id": "miner_projection_delta_parity/1", "scope": "public_development"},
+      "budget": {"wall_ms": 60000, "max_output_bytes": 1048576},
+      "expected": "pass_verified",
+      "environment": "linux_bwrap",
+      "evidence": {"baseline": "docs/evidence/v5-h1/hash-api.json"}
+    }
+  ]
+}
