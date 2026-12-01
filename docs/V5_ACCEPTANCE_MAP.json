@@ -1403,6 +1403,14 @@
       "sha256": "3c5e70c3e5ec64b9aff81b3323e1076f9a55a8f51253ca646eee94e3fedc2d18"
     },
     {
+      "id": "h4-structured-png-turn",
+      "kind": "development",
+      "path": "docs/evidence/v5-h4/structured-png-turn.json",
+      "store": "repo",
+      "check": "The ordinary structured desktop builder produces an app that previews a PNG, turns the current image twice and saves matching decoded pixels to a new file while preserving the original. The baseline refused image state.",
+      "sha256": "cd03478bda401fac4b42aedf1471e226e3a35633fcbcafca5d0402b6bf2e4a41"
+    },
+    {
       "id": "h4-fleet-ledger-construction",
       "kind": "development",
       "path": "docs/evidence/v5-h4/fleet-ledger-construction.json",
@@ -2188,6 +2196,7 @@
             "h4-direct-tsv-log-view",
             "h4-whole-file-utf8",
             "h4-guided-tsv-log",
+            "h4-structured-png-turn",
             "h4-fleet-ledger-construction",
             "h4-keyed-reconciliation",
             "h4-keyed-reconciliation-review",
@@ -2606,6 +2615,7 @@
             "h4-direct-tsv-log-view",
             "h4-whole-file-utf8",
             "h4-guided-tsv-log",
+            "h4-structured-png-turn",
             "h4-fleet-ledger-construction",
             "h4-keyed-reconciliation",
             "h4-keyed-reconciliation-review",

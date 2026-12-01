@@ -1168,6 +1168,8 @@ The shared Qt reader now rejects an unfinished UTF-8 character at EOF before a T
 
 The frozen English support log request now produces the TSV viewer through Guided review and Build. Two fresh runs recorded 13 scripted answers, six source confirmations and the same executable digest. The generated viewer passed the keyed filtering, reload, restart and incomplete UTF-8 replays. Skipping the severity policy blocked approval and started no desktop build. The native builder selected zero reviewed catalog bindings. [Guided TSV log evidence and replay](evidence/v5-h4/guided-tsv-log.json)
 
+An authored structured desktop goal now builds a PNG viewer through the ordinary native CLI. Two runs opened the frozen image, updated the preview after each of two clockwise turns and saved a new PNG with the expected decoded pixels. Both runs preserved the original bytes and refused an existing destination. The planner used native Qt operations with zero reviewed catalog bindings. Guided image intake remains open. [PNG viewer evidence and replay](evidence/v5-h4/structured-png-turn.json)
+
 ### H4 structured fleet ledger
 
 The full schema-2 ledger stops at `Unknown field: format` on the XLSX Load action before any planning. An authored fixed-row slice gives the ordinary builder numeric inputs, month-specific replace actions and a separate manual adjustment slot. The first 60-second wrapper expires during sanitized GUI validation. The same inputs and binary pass 58 native checks on a 120-second wrapper retry. Regular and sanitized driver runs compare all 41 defined public balance cells over five stages. The +525 cent delta survives unchanged and corrected-value replacement.

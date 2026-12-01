@@ -1,0 +1,36 @@
+{
+  "schema": "unllm.h4-structured-png-turn-evidence/1",
+  "isolated_revision": "8b2b10a3d02774cf933e4abd592e76f9be892402",
+  "baseline_revision": "e26b28cbfaee5d5ca4c0d5dd1d9eff0f715b0414",
+  "entry_point": "unllm --engine symbolic --json --code cpp --spec",
+  "request_sha256": "39ad6ed0d5e001adf3a4cf72447727f19f476722099c90417f5c5eae035dd8d6",
+  "goal_sha256": "6b7725c3ec169c3e8a19fac7a2beaa900bda3149eb8a1f337aeeed8666a571fb",
+  "catalog_sha256": "1822836cbc91f88f4be6f49895747f59e5f65aab900d8fad09689b545b6038ff",
+  "evidence": {
+    "directory": "/run/media/whisper/UNLLM_CORPUS/unllm/experiments/v5-h4-png-turn-4AhN3Kf6",
+    "replay": "REPLAY.md",
+    "summary_sha256": "e91b3f26bcafedaa32b03148f8c25e8112c71f2cb780ee311864f8a921222e15",
+    "checksums_sha256": "9266aabc5737de2e0df5c488a6450709f1cae7736819f6b216d014e042b589ec",
+    "checked_files": 106,
+    "scorecard": "oracle/candidate-a/scorecard.json",
+    "scorecard_sha256": "e961a6fd98616cc7c14e544b6c25d8071f606421b65acd24f510f3e890e0db61"
+  },
+  "results": {
+    "baseline": "Invalid initial state: picture",
+    "matched_builds": 2,
+    "native_checks_per_build": 22,
+    "public_decoded_pixel_comparisons_per_build": 4,
+    "original_preserved": true,
+    "existing_destination_preserved": true,
+    "program_sha256": "b5bff3cfaecf02e6b92707baf90b8da30cf52c99f19e1d7709e836384626c27a",
+    "saved_png_sha256": "a05de494ee564de1c9fde591ea946ba8c7209e3d569dac3d003a9e8d436bbdc6",
+    "regression_suites_passed": 7
+  },
+  "scope": {
+    "authored_structured_goal": true,
+    "guided_intake_tested": false,
+    "reviewed_catalog_bindings_selected": 0,
+    "catalogue_capabilities_added": 0,
+    "production_changed": false
+  }
+}
