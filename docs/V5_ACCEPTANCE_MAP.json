@@ -1555,6 +1555,14 @@
       "sha256": "0a988f9b6166f8f3234365d141d4a19207966ca632398fe739b3ae0621fe01cf"
     },
     {
+      "id": "h4-parts-impact-graph",
+      "kind": "development",
+      "path": "docs/evidence/v5-h4/parts-impact-graph.json",
+      "store": "repo",
+      "check": "Verify the qualified JSON graph open, edge projection and separate name choices in a reader-only desktop build. Reproduce the seed- and direction-bound exact query gap and preserve the planner control.",
+      "sha256": "c5c6fa3878874134af70d96fc0e399467dd17aa0e41b0ae7b8385afb28b4221d"
+    },
+    {
       "id": "h4-fleet-ledger-construction",
       "kind": "development",
       "path": "docs/evidence/v5-h4/fleet-ledger-construction.json",
@@ -2413,6 +2421,7 @@
             "h4-desktop-retry-recovery",
             "h4-desktop-status-pickup",
             "h4-desktop-inspector-status-delivery",
+            "h4-parts-impact-graph",
             "h4-fleet-ledger-construction",
             "h4-keyed-reconciliation",
             "h4-keyed-reconciliation-review",

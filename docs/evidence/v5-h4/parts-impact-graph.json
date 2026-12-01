@@ -1,0 +1,67 @@
+{
+  "schema": "unllm.h4-parts-graph-evidence/1",
+  "classification": "public development construction and qualification boundary",
+  "baseline": "bb4167b",
+  "source_revision": "923a961eb800338f99dce627d3ff598113f30778",
+  "parent_revision": "bab06ab7d1b8fdbd08f489764867607f491fbeb0",
+  "catalog_sha256": "1822836cbc91f88f4be6f49895747f59e5f65aab900d8fad09689b545b6038ff",
+  "entry": "unllm --engine symbolic --json --code cpp --spec",
+  "budget": {
+    "wall_seconds": 120,
+    "file_bytes": 16777216,
+    "network": "isolated",
+    "model": "off"
+  },
+  "inputs": {
+    "public_manifest_sha256": "66dd9f609d1484c4a4fcd0e41e348610834186b9bfbed0e0068b6c70206ca565",
+    "authored_full_spec_sha256": "ac775a113095d189ac8527dc8d4de2a150210f44eba8882f1adabbd374b9564a",
+    "authored_reader_only_spec_sha256": "bb4711254aa24b7e7be32a198b2de1e04bc4bd326befd583e8f8eec53d34f36d",
+    "inputs_sha256": "51c362e681f5266d9daa870b59de164b95d39b59d69ae29188aca15debecee40"
+  },
+  "full_goal": {
+    "exact_qualified_reader": "x02/named_sets",
+    "reader_contract_sha256": "429a63f84495a5d7e74170c1c3218879349b6aab9d37cdabb6ee3fdef8cffde1",
+    "rows": ["source assembly", "target part"],
+    "query": "reachable_nodes",
+    "from_column": 1,
+    "to_column": 0,
+    "seed": "parts view, available_names[selected_index].name",
+    "native_jobs": 2,
+    "exact_lookups_per_job": 2,
+    "qualified_query_matches_per_job": 0,
+    "compiler_launches": 0,
+    "programs": 0,
+    "public_window_observations_run": 0,
+    "public_window_observations_expected": 9,
+    "diagnosis": "no_qualified_provider",
+    "route": "catalog_review",
+    "mining_authorized": false,
+    "gap_id": "3cf8a98025239ee66ebc969d8efa5eae07ec8fd74d75dee97069b76f067cae7d",
+    "checked_sha256": "0294a8f0a9d776783b849dedd857831d3b54d80c5831229d2b15ba2cdf7af02d",
+    "control": "Reversing columns back to forward reachability changes the gap identity. Crossed reader, seed, direction, catalog and altered reader proof refuse."
+  },
+  "controls": {
+    "reader_only": {
+      "native_validation_passes": 10,
+      "same_window_observations_passed": 11,
+      "program_sha256": "e6505532a8898b7596c3d1b53664100fc2fbb24ce73132a5eebd94c2b1a74fc2"
+    },
+    "planner": {
+      "native_validation_passes": 8,
+      "frozen_window_score_matches": true,
+      "program_sha256": "460235400b2f89f37dca73ff48d40ed95b88a88f08ec18cc605d4ce497a7c927"
+    }
+  },
+  "detached_reference": {
+    "manifest": "/run/media/whisper/UNLLM_CORPUS/unllm/experiments/brick-miner/v5-reachable-nodes-direct-Vf0X3uoo/qualification/stage/manifest.json",
+    "sha256": "5e003782e2d438209bbdbae1a17f67a8f662a46109d1abbc960c68f608225cf5",
+    "scope": "Inventory reference. Live and pair each register the same raw binding and return zero qualified rows. No traversal execution or activation."
+  },
+  "experiment": {
+    "directory": "/run/media/whisper/UNLLM_CORPUS/unllm/experiments/v5-h4-parts-graph-QlAOPHSK",
+    "replay": "bash replay.sh review",
+    "manifest_sha256": "cf706c5d3bc5f998d37d9ca5d2ff061cbbe318ca5a83cc997686e4c71fc257bb",
+    "source_patch_sha256": "fc85ba0b93043d5bcfe18390d3fdce7da1435af94eb68382e6bd99b03029c240",
+    "scorecard_sha256": "077ec0192372493a8231f919b0a43bc78321d13bdfdcefdd5bc279f451a1386b"
+  }
+}
