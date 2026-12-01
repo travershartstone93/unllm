@@ -1,0 +1,55 @@
+{
+  "schema": "unllm.h5b-guided-graph-depth-evidence/1",
+  "classification": "public development approval repair",
+  "qt_revision": "4a2aa798a35345b082d7a39a677186000cfbf8ca",
+  "qt_parent": "eb774989ffb2db2718aa925e1f0e454f2e351058",
+  "native_revision": "923a961eb800338f99dce627d3ff598113f30778",
+  "catalog_sha256": "1822836cbc91f88f4be6f49895747f59e5f65aab900d8fad09689b545b6038ff",
+  "public_inputs": {
+    "directory": "/run/media/whisper/UNLLM_CORPUS/unllm/experiments/v5-public-parts-one-edge-ftVwUMIc",
+    "manifest_sha256": "66898eff62dc13b9716ba7f12405aab5da1552680addbaf9ce29072f430aa81a",
+    "request_sha256": "e6e62dd7f093a05c7b5df6a6d3895c3a17b64981f5847f199dda6848ba52812e",
+    "observed_seed_witness": {
+      "seed": "pin",
+      "one_edge_expected": ["frame", "pod", "rail"],
+      "transitive_expected": ["cart", "frame", "pod", "rail"],
+      "two_edge_path": ["cart", "frame", "pin"]
+    }
+  },
+  "baseline": {
+    "evidence_checkpoint": "6584e5c",
+    "approved_one_edge_as_transitive": true,
+    "ordinary_build_jobs": 1,
+    "mapped_draft_sha256": "8fb9df84cf8c55989e868a55a561b2f51575f30bcc25b9b47879dffc4dce8ffa",
+    "misattributed_gap_sha256": "a5135bdb5aa7c0143c131d267c245d2e2249b3282c4436865b8f0587bd03ffd9"
+  },
+  "repair": {
+    "depth_field": "graph_depth",
+    "direction_held_fixed": "incoming",
+    "matching_fresh_one_edge_runs": 2,
+    "scripted_answers_per_fresh_run": 14,
+    "unresolved_source_per_fresh_run": "S5",
+    "crossed_transitive_answer_blocks": true,
+    "previously_mapped_draft_reopens_with_depth_blocker": true,
+    "approval_attempts_refused_by_shared_validator": true,
+    "build_jobs_for_one_edge_arms": 0,
+    "new_gaps_for_one_edge_arms": 0,
+    "one_edge_programs": 0,
+    "one_edge_behavior_checks_run": 0,
+    "first_unavailable_step": "The desktop query path has no admitted one-edge graph operation"
+  },
+  "protected_controls": {
+    "legacy_transitive_goal_and_receipt_reproduced_byte_for_byte": true,
+    "legacy_transitive_checked_sha256": "58fd2d1f03285b54b53e43119ea7236d5d7de7e1033e0b631b7a619b43c04c70",
+    "fresh_transitive_same_query_parameters_reader_and_diagnosis": true,
+    "skip_jobs": 0,
+    "reversed_direction_jobs": 0
+  },
+  "experiment": {
+    "directory": "/run/media/whisper/UNLLM_CORPUS/unllm/experiments/v5-h5b-guided-depth-czfXKlVH",
+    "replay": "bash replay.sh review",
+    "manifest_sha256": "fa5e38d3a83bc648126a35c9e5842979726c93704c21a437213ff678e41dfcc8",
+    "source_patch_sha256": "7655234aec9c91db7662f96014c0767eaea6b1c202c378ea9595af71e2c52c63",
+    "scorecard_sha256": "800e4e2294b71054303fba59978a81b51875e0cb3e347097e35e16dd76181236"
+  }
+}

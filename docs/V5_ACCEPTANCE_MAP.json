@@ -707,6 +707,14 @@
       "sha256": "8fc2ac36cfa21f7692d4b4792c3af6f219aa4dce68ccd4c43edb5a2db1df2282"
     },
     {
+      "id": "h5b-guided-graph-depth",
+      "kind": "development",
+      "path": "docs/evidence/v5-h5b/guided-graph-depth.json",
+      "store": "repo",
+      "check": "Reproduce the mistaken transitive gap on the one-edge request. Verify cited depth and the mapped-draft readback block approval and native jobs, while the valid transitive receipt and direction controls reproduce.",
+      "sha256": "4f5df5132e23779616275ca9f428bb158c55b497665cd71110f79ba4bd08f9b7"
+    },
+    {
       "id": "h4c-delimiter-history",
       "kind": "development",
       "path": "docs/evidence/v5-h4c/delimiter-history.json",
@@ -2612,6 +2620,7 @@
             "h5b-guided-packing-line-delivery",
             "h5b-whole-eof-condition",
             "h5b-guided-parts-gap",
+            "h5b-guided-graph-depth",
             "h5b-guided-text-sort",
             "h5b-guided-sort-input-premises",
             "h5b-guided-sort-output-order",
