@@ -635,6 +635,14 @@
       "sha256": "24690f7d64738f1cbcd277611a82679e06807d5dc1e7a843aaad3904ad7bd2a0"
     },
     {
+      "id": "h6-run-measure-contract",
+      "kind": "development",
+      "path": "docs/evidence/v5-h6/run-measure-contract.json",
+      "store": "repo",
+      "check": "Compare the two source-linked signed run predicates on both staged catalogs. Check exact missing operation gaps and reader availability, refuse crossed proofs, and preserve the original count control.",
+      "sha256": "1b22a0b3acc61be2c90b304ea8261ec3f243e3a18c86645d1c2273471a55444f"
+    },
+    {
       "id": "h5a-inline-sentence-routing",
       "kind": "development",
       "path": "docs/evidence/v5-h5a/inline-sentence-routing.json",
@@ -2637,13 +2645,14 @@
             "h6-integer-array-public-english",
             "h6-integer-array-native-english",
             "h6-stockout-transfer",
+            "h6-run-measure-contract",
             "h5a-inline-sentence-routing",
             "h5a-creation-intent",
             "h5a-file-representation",
             "h5a-confirmed-file-goal-bridge",
             "h5a-reader-connector-audit"
           ],
-          "assessment": "The isolated native --spec prototype rejects a renamed unapproved reader connector before build. The genuine staged e36d8bf5 passes all 13 public structured count cases. The warehouse stockout goal reaches semantic lookup on all three catalogs. Its output role and unit are unrecognized, and the staged count mismatches role, unit and cardinality. No stockout arm reaches build. English delivery and the evaluator's 0 of 1 independent transfer retain their separate results.",
+          "assessment": "The isolated native --spec prototype rejects a renamed unapproved reader connector before build. The genuine staged e36d8bf5 passes all 13 public structured count cases. The label-only warehouse goal reached semantic lookup with unrecognized output terms. The typed run follow-up carries two distinct signed predicates and produces checked missing-operation gaps on both staged catalogs with reader evidence. No stockout arm reaches build. English delivery and the evaluator's 0 of 1 independent transfer retain their separate results.",
           "next": "Review the exact connector gate and structured dispatch together before considering integration."
         },
         {
