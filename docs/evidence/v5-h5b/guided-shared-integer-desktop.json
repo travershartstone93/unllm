@@ -1,0 +1,263 @@
+{
+  "calibration": {
+    "catalog_sha256": "cb664994c9cbf1aa7489bd6e4f1ff7740f4609fa52b820afefe6be9a21793f47",
+    "declared_operands": {
+      "minuend": "instrument_readings",
+      "subtrahend": "reference_readings"
+    },
+    "exact_binary_offscreen_launch": true,
+    "input_files_opened_read_only": true,
+    "mode": "original",
+    "native_cases": 26,
+    "one_window": true,
+    "program_sha256": "7a03e42bb4d02a09050c71a6d316fee6e0cb023641a835f3f32809705cf776fe",
+    "public_cases_passed": 19,
+    "reader_open_calls": {
+      "during_apply_and_clear": 0,
+      "instrument": 6,
+      "reference": 5
+    },
+    "regular_and_sanitized_match": true,
+    "schema": "unllm.desktop-ordered-integer-comparison/1",
+    "source_sha256": "a272d467a1329fef922af1bac1c8b62227129776f582123d750ca015d05933cf",
+    "structured_goal_sha256": "8a106e8f76830fada1f0d07399ca423568909756b7ae421ce3279463db239b26"
+  },
+  "cue": {
+    "catalog_sha256": "cb664994c9cbf1aa7489bd6e4f1ff7740f4609fa52b820afefe6be9a21793f47",
+    "exact_binary_offscreen_launch": true,
+    "input_files_opened_read_only": true,
+    "native_cases": 14,
+    "one_window": true,
+    "program_sha256": "65f8293aeca88d7ecec2eaefbd06fb99be79363069ae6555d29b9416b1f9b4b9",
+    "public_cases_passed": 16,
+    "reader_calls_during_find": 0,
+    "reader_open_calls": 8,
+    "regular_and_sanitized_match": true,
+    "schema": "unllm.desktop-duration-timeline/1",
+    "source_sha256": "31e93a32407f4b8c53606f84a14ca3e3d0b040ee8fe6422182a47eca3be22d6b",
+    "structured_goal_sha256": "b315b7b92bd64489a5e7867c3a1c98f04c644133d32aab8f76b7a8f84ea508b8",
+    "wide_cases_passed": 10
+  },
+  "effort": [
+    {
+      "answers": 13,
+      "approval": "Approved",
+      "arm": "calibration",
+      "blockers": null,
+      "confirmations": 12,
+      "desktop_builds": 1,
+      "explicit_approvals": 1,
+      "implementation_limits_visible": true,
+      "operation_answer": {
+        "answer": "ordered_integer_comparison",
+        "citation_help": "Confirm the cited operation. Its questions appear after you answer.\nS1  Build a desktop calibration comparator for my test bench.",
+        "field": "transform",
+        "prompt": "What should the desktop app compute?",
+        "question": "desktop.file.transform",
+        "selected_label": "Compare two ordered integer sequences",
+        "source": "S1"
+      },
+      "operation_options": [
+        "positive_duration_timeline",
+        "ordered_integer_comparison"
+      ],
+      "questions_after_operation": [
+        "desktop.file.comparison.comparison_initial_tolerance",
+        "desktop.file.comparison.comparison_order",
+        "desktop.file.comparison.comparison_pairing",
+        "desktop.file.comparison.comparison_reset",
+        "desktop.file.comparison.comparison_threshold",
+        "desktop.file.comparison.comparison_tolerance_input",
+        "desktop.file.comparison.display",
+        "desktop.file.comparison.interaction",
+        "desktop.file.comparison.on_invalid",
+        "desktop.file.comparison.on_open",
+        "desktop.file.comparison.reader",
+        "desktop.file.comparison.source_access"
+      ],
+      "quick": {
+        "specification": null,
+        "status": "resource_limit",
+        "text": "Sentence 1 could not be bound to a program requirement. Unsupported programming concept: _build_v_1"
+      },
+      "request_reentries": 0,
+      "request_sha256": "dfb8c267a21041541463b12505762ae3073c54fbbbe08f76122dbd8017999f3f",
+      "skips": 0
+    },
+    {
+      "answers": 12,
+      "approval": "Approved",
+      "arm": "cue",
+      "blockers": null,
+      "confirmations": 10,
+      "desktop_builds": 1,
+      "explicit_approvals": 1,
+      "implementation_limits_visible": true,
+      "operation_answer": {
+        "answer": "positive_duration_timeline",
+        "citation_help": "Confirm the cited operation. Its questions appear after you answer.\nS1  Build a desktop rehearsal cue sheet.",
+        "field": "transform",
+        "prompt": "What should the desktop app compute?",
+        "question": "desktop.file.transform",
+        "selected_label": "Build a duration timeline from the ordered inputs",
+        "source": "S1"
+      },
+      "operation_options": [
+        "positive_duration_timeline",
+        "ordered_integer_comparison"
+      ],
+      "questions_after_operation": [
+        "desktop.file.timeline.display",
+        "desktop.file.timeline.interaction",
+        "desktop.file.timeline.on_invalid",
+        "desktop.file.timeline.on_open",
+        "desktop.file.timeline.reader",
+        "desktop.file.timeline.sequence_policy",
+        "desktop.file.timeline.source_access",
+        "desktop.file.timeline.stage_origin",
+        "desktop.file.timeline.timeline_boundary",
+        "desktop.file.timeline.timeline_end",
+        "desktop.file.timeline.timeline_query"
+      ],
+      "quick": {
+        "specification": null,
+        "status": "error",
+        "text": "ACE program parser error: too many words"
+      },
+      "request_reentries": 0,
+      "request_sha256": "43f0f09429abaf0ae4950d4182aa05693a921083d22e39e88aa785635fd61550",
+      "skips": 0
+    },
+    {
+      "answers": 0,
+      "approval": "Approval blocked",
+      "arm": "skip",
+      "blockers": "unresolved  ·  S1: Source text needs a reviewed native mapping\nunresolved  ·  S2: Source text needs a reviewed native mapping\nunresolved  ·  S3: Source text needs a reviewed native mapping\nunresolved  ·  S4: Source text needs a reviewed native mapping\nunresolved  ·  S5: Source text needs a reviewed native mapping\nunresolved  ·  S6: Source text needs a reviewed native mapping\nunresolved  ·  S7: Source text needs a reviewed native mapping\nunresolved  ·  S8: Source text needs a reviewed native mapping\nunresolved  ·  S9: Source text needs a reviewed native mapping\nunresolved  ·  S10: Source text needs a reviewed native mapping\nunresolved  ·  S11: Source text needs a reviewed native mapping\nunresolved  ·  S12: Source text needs a reviewed native mapping\nunresolved  ·  field.desktop.file.transform: File field needs an explicit answer\nnative goal  ·  Review a supported desktop field: interaction",
+      "confirmations": 0,
+      "desktop_builds": 0,
+      "explicit_approvals": 0,
+      "implementation_limits_visible": false,
+      "operation_answer": {
+        "citation_help": "Confirm the cited operation. Its questions appear after you answer.\nS1  Build a desktop calibration comparator for my test bench.",
+        "field": "transform",
+        "prompt": "What should the desktop app compute?",
+        "question": "desktop.file.transform",
+        "skip": true,
+        "source": "S1"
+      },
+      "operation_options": [
+        "positive_duration_timeline",
+        "ordered_integer_comparison"
+      ],
+      "questions_after_operation": [],
+      "quick": {
+        "specification": null,
+        "status": "resource_limit",
+        "text": "Sentence 1 could not be bound to a program requirement. Unsupported programming concept: _build_v_1"
+      },
+      "request_reentries": 0,
+      "request_sha256": "dfb8c267a21041541463b12505762ae3073c54fbbbe08f76122dbd8017999f3f",
+      "skips": 1
+    }
+  ],
+  "experiment": {
+    "directory": "/run/media/whisper/UNLLM_CORPUS/unllm/experiments/v5-h5b-shared-integer-desktop-6fmb4Kpt",
+    "forward_scorecard_sha256": "c6ad1d8f2463e2b54eb427d7d69d52cdc5713016020678e4a964f9cc2ef9711b",
+    "guided_patch_sha256": "efa85fdb5c28c41b0ae0665baff607065165fdfd3608002be4d53c291d7e932c",
+    "manifest_sha256": "26ec82d821f0354f3519842021a4dcdef1d1702282ec683b5c29c099cc1aebf4",
+    "replay": [
+      "bash replay.sh independent-first calibration-first",
+      "bash replay.sh independent-second cue-first"
+    ],
+    "reverse_scorecard_sha256": "e5ed8ccf34ea2aa71d0bb6d11258c6819999aef1028bef8e4b00c371c914bb0e",
+    "widget_sha256": "6716e8d7796f3b63623a3bc01c29168bba2d5b7514a16b90d13a1327e9b8efe0"
+  },
+  "live_growth": 0,
+  "matching_verdicts": true,
+  "native_revision": "b998883d7d16b9bdd507341f7aa1a16dfc394d90",
+  "new_bindings": 0,
+  "qt_regressions_passed": 3,
+  "reader_selections": {
+    "calibration": {
+      "open_instrument.reader": {
+        "batch_member": "3f42d5044f94a697f4f2d7cd89b411bb45bab5fedac9d805b80a742451c8d7fc",
+        "binding": {
+          "args": [],
+          "brick": "miner_read_json_integer_array",
+          "call": "brick_miner::read_json_integer_array",
+          "effect": "read_json_integer_array",
+          "from": "in:application/json",
+          "header": "miner_read_json_integer_array.hpp",
+          "id": "read_json_integer_array",
+          "to": "integers"
+        },
+        "catalog_sha256": "cb664994c9cbf1aa7489bd6e4f1ff7740f4609fa52b820afefe6be9a21793f47",
+        "contract_sha256": "c4c50e6027f4f0db828ba6244ec9d8ce573a6b36892a06fb7ade917cbc75bf6f",
+        "decision_sha256": "ef39b0090486ce42a02cba4400d0ecfb460b28cf5af95a60692d11e9d26e71ec",
+        "header_sha256": "e2386c5a99df47092eab2448884a845eeab39cfa141483f640b42595ab488402"
+      },
+      "open_reference.reader": {
+        "batch_member": "3f42d5044f94a697f4f2d7cd89b411bb45bab5fedac9d805b80a742451c8d7fc",
+        "binding": {
+          "args": [],
+          "brick": "miner_read_json_integer_array",
+          "call": "brick_miner::read_json_integer_array",
+          "effect": "read_json_integer_array",
+          "from": "in:application/json",
+          "header": "miner_read_json_integer_array.hpp",
+          "id": "read_json_integer_array",
+          "to": "integers"
+        },
+        "catalog_sha256": "cb664994c9cbf1aa7489bd6e4f1ff7740f4609fa52b820afefe6be9a21793f47",
+        "contract_sha256": "c4c50e6027f4f0db828ba6244ec9d8ce573a6b36892a06fb7ade917cbc75bf6f",
+        "decision_sha256": "ef39b0090486ce42a02cba4400d0ecfb460b28cf5af95a60692d11e9d26e71ec",
+        "header_sha256": "e2386c5a99df47092eab2448884a845eeab39cfa141483f640b42595ab488402"
+      }
+    },
+    "cue": {
+      "open_cues.reader": {
+        "batch_member": "3f42d5044f94a697f4f2d7cd89b411bb45bab5fedac9d805b80a742451c8d7fc",
+        "binding": {
+          "args": [],
+          "brick": "miner_read_json_integer_array",
+          "call": "brick_miner::read_json_integer_array",
+          "effect": "read_json_integer_array",
+          "from": "in:application/json",
+          "header": "miner_read_json_integer_array.hpp",
+          "id": "read_json_integer_array",
+          "to": "integers"
+        },
+        "catalog_sha256": "cb664994c9cbf1aa7489bd6e4f1ff7740f4609fa52b820afefe6be9a21793f47",
+        "contract_sha256": "c4c50e6027f4f0db828ba6244ec9d8ce573a6b36892a06fb7ade917cbc75bf6f",
+        "decision_sha256": "ef39b0090486ce42a02cba4400d0ecfb460b28cf5af95a60692d11e9d26e71ec",
+        "header_sha256": "e2386c5a99df47092eab2448884a845eeab39cfa141483f640b42595ab488402"
+      }
+    }
+  },
+  "registry_questions": 24,
+  "schema": "unllm.h5b-shared-integer-desktop/1",
+  "scope": "scripted public development",
+  "sessions": [
+    {
+      "opened": [
+        "calibration",
+        "cue",
+        "skip"
+      ],
+      "profile_sha256": "2b72a99e358459265abc760ae3226ec35879c4a9dd4574a70ba8d26664672154",
+      "registry_sha256": "2e1d322824d444a0a60774653b9b05489d059882f68d9fd27ac7470528137dc7",
+      "window_count": 1
+    },
+    {
+      "opened": [
+        "cue",
+        "calibration",
+        "skip"
+      ],
+      "profile_sha256": "2b72a99e358459265abc760ae3226ec35879c4a9dd4574a70ba8d26664672154",
+      "registry_sha256": "2e1d322824d444a0a60774653b9b05489d059882f68d9fd27ac7470528137dc7",
+      "window_count": 1
+    }
+  ],
+  "source_revision": "21efa71889340c5f129759e6c6b062bff31e7e3c"
+}
