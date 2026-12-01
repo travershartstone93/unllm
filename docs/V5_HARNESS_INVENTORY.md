@@ -1214,6 +1214,10 @@ Desktop admission now derives the link from an explicit digest command in the st
 
 The digest attribution checker now accounts for the full cited requirement before lookup and during proof readback. Six controls previously exported a demand despite a prohibition or unresolved continuation. Two repeats on both catalogs stopped all 24 conflicting jobs before lookup, and the checker refused the six earlier proofs. F3, P19 and an additional reporting paraphrase retained both routes. Six valid archived receipts reproduced byte for byte. [Full-source replay and pickup pins](evidence/v5-h4/integrity-desktop-full-source.json)
 
+### H4 ZIP path budget construction
+
+On `1822836c`, exact lookup selected `archive_files_zip` and reproduced the earlier `byte_lengths` decision. The pinned archive qualification client under Qt's UTF-8 locale returned all six public names in order. The stored-spelling control returned `a/b` for archives storing distinct slash and backslash forms. Ordinary desktop admission refused the record-collection destination, and a reduced text-state draft refused the file-to-sequence edge. Both repeats stopped before provider lookup or compilation. UI display and replacement have zero scored cases. [ZIP fixtures, contract boundary and replay](evidence/v5-h4/zip-path-budget.json)
+
 ### H5a inline sentence routing trial
 
 An isolated worker uses the existing ICU boundaries to route single-line requests with multiple sentences through paragraph intake. It passes the original request bytes to the handler. The unchanged ballast request and a control with five spaces replaced by line breaks each accounted for all six sentence spans and 422 visible bytes. Their per-sentence results matched exactly. Five sentences reached the 128-reading limit and the remaining sentence had eight readings with no supported interpretation. Grounding sentence one stopped on the unsupported `_build_v_1` concept. The worker returned a diagnostic without a complete goal or a ballast program.

@@ -1,0 +1,47 @@
+{
+  "schema": "unllm.v5-evidence/1",
+  "checkpoint": "h4-zip-path-budget",
+  "result": "blocked_at_structured_admission",
+  "source_revision": "079bfee73162cbae7511a20b9f29ca700a7669f3",
+  "catalog_sha256": "1822836cbc91f88f4be6f49895747f59e5f65aab900d8fad09689b545b6038ff",
+  "specification_sha256": "0bccc6bd96168ee4c51f8c8e8408dbfc0047eb0bb4fde39e4eeeba2b6eb4aac8",
+  "public_fixture_manifest_sha256": "f0e2694b8294d05c8df7ac69dbb436bd3d0537f823590547d407a7e7c35ff309",
+  "results": {
+    "repetitions": 2,
+    "archive_binding": "x42/archive_files_zip",
+    "byte_length_binding": "x19/byte_lengths",
+    "byte_length_decision_identical_to_dbc363f": true,
+    "public_name_checks_in_qt_component_probe": 6,
+    "exact_stored_spelling_counterexample": {
+      "stored_names": [
+        "a\\b",
+        "a/b"
+      ],
+      "reported_name": "a/b"
+    },
+    "first_refusal": "Reviewed transforms need separate text input and output states",
+    "minimized_refusal": "Reviewed transform supports line records to integer sequences",
+    "ordinary_lookup_launches": 0,
+    "ordinary_compiler_launches": 0,
+    "ui_behavior_cases": 0,
+    "application_delivered": false,
+    "miner_launched": false
+  },
+  "evidence": {
+    "directory": "/run/media/whisper/UNLLM_CORPUS/unllm/experiments/v5-h4-zip-path-budget-sHQxCCtw",
+    "replay": "REPLAY.md",
+    "summary": "summary.json",
+    "summary_sha256": "33e717cc1fea26e893f0704260fa07a6b9b3f73bd7e317a0e0fe83d713666c15",
+    "checksums": "SHA256SUMS",
+    "checksums_sha256": "366248abdc4dba913078f9d2b27cb3ffd1069a629cc30741535b2f487d39922c",
+    "checked_files": 75
+  },
+  "handoff": {
+    "first_owner": "Main",
+    "required_contract": "Exact stored ZIP path preservation over the admitted name encoding and pathname domain.",
+    "required_construction": "A reviewed file-to-sequence action that can feed an ordered string vector into the per-record measure and replace visible rows.",
+    "peer_reference": "brick-miner/v5-xxhash-header-GYwOQRU8/receipt.json",
+    "peer_revision": "f6a2617",
+    "peer_scope": "Prior rediscovery of existing XXH32 only."
+  }
+}
