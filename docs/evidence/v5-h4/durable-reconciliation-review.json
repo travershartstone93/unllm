@@ -1,0 +1,51 @@
+{
+  "scope": "Independent rebuild of the structured JSON ledger and boundary check with actual workbook callback data from the approved offline pilot.",
+  "builder_revision": "e183ddb5e29607dbe34ec0815fca9170fbb772f8",
+  "miner_checkpoint": "d7700f5",
+  "ordinary_structured_entry": "unllm --engine symbolic --json --code cpp --spec",
+  "source_sha256": "7acdaa49542d60f04c122a8e89e17cbae3cd1edc5c27e21de514d803a7e650ad",
+  "standalone_sha256": "4f075177322778e224d389b69ecf28e40eaa6a7c777046c452d32894c9869b43",
+  "clean_build": {
+    "scorecard": "experiments/v5-h4-durable-reconciliation-BzpvoTXZ/evaluator-QplA4v2j/rebuild/scorecard.json",
+    "sha256": "1315714f4f1e2b158a628954d7094904832513ae22e4f67adea83e0f50bb9b10",
+    "native_checks": 26,
+    "public_row_totals": 36,
+    "public_balance_checks": 41,
+    "stages": 5,
+    "raw_fraction_refused": true,
+    "forced_write_failure": "EFBIG",
+    "last_good_snapshot_preserved": true
+  },
+  "independent_typed_rows": {
+    "prior_case_sha256": "390bb8faf42eafce85e7f13b07d009c2230fc7aabaa01355f29bdc8e76dedf94",
+    "receipt_sha256": "3bc3bb1224b8aba216ac905b911a8793c9721f031bb2032c08cfbdda0b8ff670",
+    "stages": 5,
+    "observations": 35,
+    "fresh_reopens_per_driver": 2,
+    "regular_and_sanitized_matched": true,
+    "scope": "Additional durable recovery on the previously frozen unfamiliar data. The application structure was the same."
+  },
+  "workbook_pilot": {
+    "receipt": "experiments/brick-miner/v5-evaluator-xlsx-callbacks-X5xZZrL0/replay/receipt.json",
+    "sha256": "92d6d5056812c554d32b72503fb917278f62cbb515ffe91a91d61c488dc57541",
+    "workbooks": 3,
+    "complete_callback_rows": 12,
+    "complete_rows_via_public_model": 0,
+    "new_live_bindings": 0
+  },
+  "combined_trial": {
+    "replay": "experiments/v5-evaluator-fleet-callback-ledger-R6O58ad4/replay.sh",
+    "result": "experiments/v5-evaluator-fleet-callback-ledger-R6O58ad4/joined/verdict.json",
+    "result_sha256": "035c3cb8d9ac11ce098d2475f468a8bcce5ef468ea9f7aa222823496b0b664c0",
+    "method": "Projected each fresh positioned callback row to four JSON fields, in input order. Only those files were mounted as ledger fixtures. Used the public manual credit and Qt actions. Each driver ran in three processes. All six traces and four snapshots matched the corresponding public controls byte for byte.",
+    "final_rows": 8,
+    "adjustments": 1,
+    "credit_cents": 525,
+    "fleet_total_cents": 349935
+  },
+  "open": [
+    "A qualified native XLSX reader and normal desktop Open action",
+    "First English delivery of the requested application",
+    "Independent fresh structural transfer across application families"
+  ]
+}
