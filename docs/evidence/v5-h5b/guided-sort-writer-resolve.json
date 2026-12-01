@@ -1,0 +1,170 @@
+{
+  "approval": {
+    "path": "experiments/v5-h5b-sort-output-lf-rLxiPIVQ/run-a/confirm/approved.json",
+    "sha256": "b78c320708e35179e560d5de2e18508cf3b0bf5e5146daff9457b14f78b7a08c"
+  },
+  "artifact_manifest": {
+    "path": "experiments/v5-h5b-sort-writer-resolve-JUHwzY4K/SHA256SUMS",
+    "sha256": "4f07db7f8b5ab8068e9e223ea0b542b2dca37f88d6176ddc725393852cddd464"
+  },
+  "builds": 0,
+  "cardinality_review_sha256": "ea34a36bc1eeda0f691e9ec8bf5be522e95dc12e19023e284be7770f6bb57c15",
+  "catalog": {
+    "path": "experiments/brick-miner/v5-input-claim-trial-XX6EazNk/package/manifest.json",
+    "sha256": "0a7449074b90d2ed13c1a85966a636ddfa6be5eec448beaaa033615088c22e1f"
+  },
+  "catalog_changes": 0,
+  "cited_draft": {
+    "path": "experiments/v5-h5b-sort-output-lf-rLxiPIVQ/run-a/confirm/reopened-draft.json",
+    "sha256": "af65a9d68764e2bb14b499a9617f57da9d2bd99d2e901ff299ae542f1a0610ae"
+  },
+  "controls": [
+    {
+      "control": "missing_s7_review",
+      "same_as_prior_cardinality_lookup": true,
+      "status": "missing_evidence"
+    },
+    {
+      "control": "existing_single_binding_claim",
+      "same_as_archived_decision": true,
+      "status": "selected"
+    },
+    {
+      "control": "default_trial_gate",
+      "diagnostic": "Disposable input claim package requires resolve-only review",
+      "exit": 1
+    },
+    {
+      "control": "wrong_parent",
+      "diagnostic": "Digest mismatch for manifest.json",
+      "exit": 1
+    },
+    {
+      "control": "same_header_substitution",
+      "diagnostic": "Writer LF review does not match the exact effectless output binding",
+      "exit": 1
+    },
+    {
+      "control": "missing_final_lf",
+      "diagnostic": "Writer witness bytes differ from the LF rule: sort-repeated-lines",
+      "exit": 1
+    },
+    {
+      "control": "missing_s7_field_citation",
+      "diagnostic": "Writer LF review does not match the cited termination requirement",
+      "exit": 1
+    }
+  ],
+  "decision": "Two resolve-only lookups support S7 for the exact detached writer. The current catalog has the raw writer and lacks its qualified admission.",
+  "detached_stage": {
+    "path": "experiments/brick-miner/v5-writer-XXdWY2it/stage/manifest.json",
+    "sha256": "0e0bfbb5626a8caffd0f5c7391b09912e21217d53cc02a0062020c4d25f07b3c"
+  },
+  "isolated_revision": "eeb4859bb9427d893458cd533d8132f8c63eb308",
+  "lookup": {
+    "considered": 13,
+    "eligible": 0,
+    "first": "experiments/v5-h5b-sort-writer-resolve-JUHwzY4K/run-a/lookup.json",
+    "next_diagnostic": "This catalog lacks the exact qualified writer for construction",
+    "output_record_termination_evidence": {
+      "binding": {
+        "binding_sha256": "3ba40cca66fc8a10bca316cf0a208cefc743dba86247986c1755955d496de1c7",
+        "call": "bricks::save_lines",
+        "contract_sha256": "6f814a2f072cde8c9a9fefaf4bda81f0e97accf9baa17ba565028a467245f9f0",
+        "effect": null,
+        "header": "text_ops.hpp",
+        "header_sha256": "aa4f5de8ed2779d6ec3592f3178fe0a6a4926fc0c455f03c32436a547bcc5ccc",
+        "key": {
+          "binding_id": "write_lines",
+          "component_id": "x09",
+          "from": "strings",
+          "to": "out:text/plain"
+        },
+        "logical_id": "9b9d0aaebaab9f73c568f8e2893768ee118a5b42524f8bec49d213c084acc694",
+        "qualification": "ordinary-emission-tested"
+      },
+      "detached_manifest_sha256": "0e0bfbb5626a8caffd0f5c7391b09912e21217d53cc02a0062020c4d25f07b3c",
+      "obligations": [
+        "S7",
+        "field.file.output.record_termination"
+      ],
+      "one_empty_record_hex": "0a",
+      "qualification_parent_sha256": "d15aee96917ff440f58f76270e3ca48575268dcfcf2bce951805c865aae3af63",
+      "receipt_sha256": "77649c4b3b3a993251fb8f5fc3773b4312f6ae48b6edca5752035fd97f29061d",
+      "review_sha256": "909813f6fd0bdb2a831bee85f0d6929c8b3b41060022d249da3f6cab15646ffe",
+      "source_obligation": "S7",
+      "stored_successes": {
+        "ordinary": 4,
+        "standalone": 5
+      },
+      "value": "one_lf_per_record",
+      "zero_records_bytes": 0
+    },
+    "search_complete": false,
+    "second": "experiments/v5-h5b-sort-writer-resolve-JUHwzY4K/run-b/lookup.json",
+    "sha256": "74a4a1a34e68f3c7e010a7a652e7cb5c8fa2ff249fb359c7809a3e26bcf063be",
+    "status": "missing_evidence",
+    "structural_lookup_complete": true,
+    "writer_admission": {
+      "binding_rows": 0,
+      "category_rows": 0,
+      "compatibility_contracts": 0,
+      "current_qualified_writer": false,
+      "key": {
+        "binding_id": "write_lines",
+        "component_id": "x09",
+        "from": "strings",
+        "to": "out:text/plain"
+      },
+      "logical_id": "9b9d0aaebaab9f73c568f8e2893768ee118a5b42524f8bec49d213c084acc694",
+      "qualified_records": 0,
+      "raw_present": true,
+      "semantic_rows": 0,
+      "status": "missing_current_qualification"
+    }
+  },
+  "miner_receipt": {
+    "independent_replay": "experiments/v5-h5b-sort-writer-resolve-JUHwzY4K/run-a/miner-readback.json",
+    "match": true,
+    "path": "experiments/brick-miner/v5-s7-writer-readback-v5w8lJUd/first.json",
+    "sha256": "77649c4b3b3a993251fb8f5fc3773b4312f6ae48b6edca5752035fd97f29061d"
+  },
+  "order_review_sha256": "aecdd1f9c9e19d4f6fcb891bb8170a9225a7ac0081f5adf5671267a53bb0e754",
+  "patch": {
+    "path": "experiments/v5-h5b-sort-writer-resolve-JUHwzY4K/writer-resolve.patch",
+    "sha256": "1b4d33a8d1fb50701d8dbe1b9c572ce9dc73c00d59c49ff31ca10fcbb534834f"
+  },
+  "permutation_review_sha256": "2f5ef3510ddac9ccbda1d13ca5c3d3dc0c37192d87f5021e959461f4e621c407",
+  "prior_checkpoint": "f3620fe",
+  "protected": {
+    "passed": 6,
+    "path": "experiments/v5-h5b-sort-writer-resolve-JUHwzY4K/protected.log",
+    "sha256": "d70bdad3cb1deb3514ee517bff23896f30cd047891e4501d050de6833ac634ce",
+    "total": 6
+  },
+  "prototype_parent": "528e42dc869b156c4e11a600760ba82744b37266",
+  "provider_executions": 0,
+  "qualification_executions": 0,
+  "qualification_parent": {
+    "path": "experiments/brick-miner/v5-queue-XXH5XMi9/stage/package/manifest.json",
+    "sha256": "d15aee96917ff440f58f76270e3ca48575268dcfcf2bce951805c865aae3af63"
+  },
+  "remaining_requirements": [
+    "current_writer_admission",
+    "ordinary_build_and_delivery"
+  ],
+  "repetitions": {
+    "first": "experiments/v5-h5b-sort-writer-resolve-JUHwzY4K/run-a/scorecard.json",
+    "match": true,
+    "second": "experiments/v5-h5b-sort-writer-resolve-JUHwzY4K/run-b/scorecard.json",
+    "sha256": "c0cfe78f9a1c95127d25343c307003831f3540ffc15bb6099829b52ae9b83d02"
+  },
+  "replay": "experiments/v5-h5b-sort-writer-resolve-JUHwzY4K/REPLAY.md",
+  "resolver_sha256": "026783a2cbc8add6df6578ad0ad139e3b58635070e459da2679a0721638949d2",
+  "review_only": true,
+  "schema": "unllm.h5b-guided-sort-writer-resolve-evidence/1",
+  "writer_lf_review": {
+    "path": "experiments/v5-h5b-writer-lf-review-52k8lbr6/review.json",
+    "sha256": "909813f6fd0bdb2a831bee85f0d6929c8b3b41060022d249da3f6cab15646ffe"
+  }
+}
