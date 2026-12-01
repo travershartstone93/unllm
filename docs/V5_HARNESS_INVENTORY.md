@@ -1166,6 +1166,8 @@ The ordinary Qt builder now lowers a typed TSV column projection into that keyed
 
 The shared Qt reader now rejects an unfinished UTF-8 character at EOF before a TSV or JSON parser can publish rows. The earlier executables silently accepted all six incomplete reloads. Two rebuilt pairs refused all six and retained the previous rows, selection and marks. The corrected files reloaded successfully, including valid TSV rows without a final LF. Existing GUI replays also passed. This is authored typed desktop evidence. [Whole-file UTF-8 evidence and replay](evidence/v5-h4/whole-file-utf8.json)
 
+The frozen English support log request now produces the TSV viewer through Guided review and Build. Two fresh runs recorded 13 scripted answers, six source confirmations and the same executable digest. The generated viewer passed the keyed filtering, reload, restart and incomplete UTF-8 replays. Skipping the severity policy blocked approval and started no desktop build. The native builder selected zero reviewed catalog bindings. [Guided TSV log evidence and replay](evidence/v5-h4/guided-tsv-log.json)
+
 ### H4 structured fleet ledger
 
 The full schema-2 ledger stops at `Unknown field: format` on the XLSX Load action before any planning. An authored fixed-row slice gives the ordinary builder numeric inputs, month-specific replace actions and a separate manual adjustment slot. The first 60-second wrapper expires during sanitized GUI validation. The same inputs and binary pass 58 native checks on a 120-second wrapper retry. Regular and sanitized driver runs compare all 41 defined public balance cells over five stages. The +525 cent delta survives unchanged and corrected-value replacement.

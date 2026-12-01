@@ -1,0 +1,45 @@
+{
+  "schema": "unllm.h4-guided-tsv-log-evidence/1",
+  "isolated_revision": "b257be6d130d3935437fd2a20552399b496b885c",
+  "typed_worker_revision": "e26b28cbfaee5d5ca4c0d5dd1d9eff0f715b0414",
+  "entry_point": "Qt Guided review and Build from the frozen English request",
+  "request_sha256": "8fa1773009027886fa3bc409a18338930b07d856eb77f830ee51aa42da85784c",
+  "approved_goal_sha256": "8e6b54a194a06e92f87cc6334d83378f8e937e827637ed847b0e20fea73da9c4",
+  "program_sha256": "a974a1c8f5dcf83cebc039bc7f20a622421803246e3e8a8c06ec81bcceab215f",
+  "evidence": {
+    "directory": "/run/media/whisper/UNLLM_CORPUS/unllm/experiments/v5-h4-guided-tsv-log-dyvOPNwn",
+    "replay": "REPLAY.md",
+    "summary_sha256": "b7acb6db8ab2d8592210eb060e37f7e2a30018978d29e1ef7eb4fa80772855bc",
+    "checksums_sha256": "aa6de2a03a749658aa1ae4c3090a31749f6b3b2e9411da50745f3aaa6d1a3199",
+    "checked_files": 221,
+    "scorecard": "log-a/delivery-scorecard.json",
+    "scorecard_sha256": "d70928bb245736df9036b5dd68f8badf651e3fc059292022ed59e523a478013d"
+  },
+  "results": {
+    "matched_deliveries": 2,
+    "reviewer_answers": 13,
+    "cited_source_confirmations": 6,
+    "request_reentries": 0,
+    "manual_exports": 0,
+    "native_gui_checks_per_run": 16,
+    "gui_reload_and_restart": "Passed regular and sanitized replays using the emitted source",
+    "incomplete_tsv_tails_rejected_per_run": 3,
+    "completed_tsv_tails_reloaded_per_run": 3,
+    "exact_binary_launch": "Passed in both replays",
+    "skipped_severity_policy": "Blocked approval and started zero desktop builds in both runs",
+    "prior_controls": [
+      "Guided planner and cycle rollback",
+      "Guided ZIP checker",
+      "Guided JSON count 13/13",
+      "Six Qt and source regression suites"
+    ]
+  },
+  "scope": {
+    "reviewer_assisted": true,
+    "reviewer_actions": "Scripted",
+    "quick_executables": 0,
+    "qualified_brick_bindings_selected": 0,
+    "catalogue_capabilities_added": 0,
+    "production_changed": false
+  }
+}
