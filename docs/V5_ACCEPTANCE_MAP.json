@@ -1395,6 +1395,14 @@
       "sha256": "c0056dd87e481e75c842cacf2f8bc2fdfdb46f2d918bbce9095162a411df1391"
     },
     {
+      "id": "h4-device-cancel-construction",
+      "kind": "development",
+      "path": "docs/evidence/v5-h4/device-cancel-construction.json",
+      "store": "repo",
+      "check": "The ordinary native builder emits a structured fake-device diagnostic. Two cancellation cycles restore their own starting settings and preserve four ordered readings. The frozen English request stopped at intake.",
+      "sha256": "36b8d36863f6e1807097888e84e46ecee81c0cc35956b505e0899e718badfb8e"
+    },
+    {
       "id": "h4-durable-reconciliation-review",
       "kind": "independent",
       "path": "docs/evidence/v5-h4/durable-reconciliation-review.json",
@@ -2065,10 +2073,11 @@
             "h4-keyed-reconciliation",
             "h4-keyed-reconciliation-review",
             "h4-durable-reconciliation",
-            "h4-durable-reconciliation-review"
+            "h4-durable-reconciliation-review",
+            "h4-device-cancel-construction"
           ],
-          "assessment": "The portable tree, mock controller and queue exercise different state transitions. The log viewer stopped at TSV admission. The independently rebuilt JSON ledger passed all 36 public row totals, 41 public balances and 35 observations on unfamiliar data across process restarts. A failed save preserved its snapshot. The miner recovered 12 positioned rows from three public workbooks. An external conversion fed those rows into the ledger and reproduced the public traces. The requested native workbook workflow and broader structural transfer remain open.",
-          "next": "Measure a distinct application lifecycle on a simulated device. Resume the spreadsheet workflow when the ordinary Open action can select a qualified reader."
+          "assessment": "The portable tree, mock controller and queue exercise different state transitions. The log viewer stopped at TSV admission. The independently rebuilt JSON ledger passed all 36 public row totals, 41 public balances and 35 observations on unfamiliar data across process restarts. A failed save preserved its snapshot. The miner recovered 12 positioned rows from three public workbooks. An external conversion fed those rows into the ledger and reproduced the public traces. The authored fake-device goal built through the ordinary Qt route and passed two cancellation cycles with different initial settings. Its English request stopped at intake. The requested native workbook workflow and broader structural transfer remain open.",
+          "next": "Independently replay the fake-device cancellation contract and assess its transfer scope. Resume the spreadsheet workflow when the ordinary Open action can select a qualified reader."
         },
         {
           "id": "H4.maintenance-baseline",
@@ -2471,9 +2480,10 @@
             "h4-keyed-reconciliation",
             "h4-keyed-reconciliation-review",
             "h4-durable-reconciliation",
-            "h4-durable-reconciliation-review"
+            "h4-durable-reconciliation-review",
+            "h4-device-cancel-construction"
           ],
-          "assessment": "The dashboard and portable controls exercised state and recovery. The log viewer supports ordered JSON acknowledgements. Independent replay verified durable adjustment recovery across restart and corrected imports. Pilot workbook rows produced the same results through an externally supplied JSON conversion. Direct workbook import and full application acceptance remain open.",
+          "assessment": "The dashboard and portable controls exercised state and recovery. The log viewer supports ordered JSON acknowledgements. Independent replay verified durable adjustment recovery across restart and corrected imports. Pilot workbook rows produced the same results through an externally supplied JSON conversion. An authored structured fake-device diagnostic restored the setting at each Cancel and preserved its in-session reading log across diagnoses. Direct workbook import and full application acceptance remain open.",
           "next": "Obtain independent fresh complementary application acceptance and join the scoped integration evidence."
         }
       ]

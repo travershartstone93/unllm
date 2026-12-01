@@ -1,0 +1,322 @@
+{
+  "artifact": {
+    "directory": "/run/media/whisper/UNLLM_CORPUS/unllm/experiments/v5-h4-device-cancel-construction-AELiaave",
+    "manifest": "SHA256SUMS",
+    "manifest_sha256": "56efe97d906292d42863e17af0fe0d25a9a22331eee18b141ee3af17b58decb7",
+    "receipt": "first/scorecard.json",
+    "receipt_sha256": "67c9c9834b649666c99529d4990617bd98aa3324baeeff23a942df4f44db43e4",
+    "replay": "REPLAY.md"
+  },
+  "budget": {
+    "builder_file_bytes": 16777216,
+    "builder_wall_seconds": 120,
+    "driver_cpu_seconds": 15,
+    "driver_file_bytes": 8388608,
+    "driver_modes": [
+      "regular",
+      "sanitized"
+    ],
+    "driver_wall_seconds": 35,
+    "native_target": "C++ Qt6",
+    "network": "isolated",
+    "runtime_models": "off",
+    "schema": "unllm.h4-device-trial-budget/1",
+    "smoke_wall_seconds": 2
+  },
+  "catalog_available_sha256": "1822836cbc91f88f4be6f49895747f59e5f65aab900d8fad09689b545b6038ff",
+  "english": {
+    "alternate_status": "resource_limit",
+    "catalog_or_compile_observed": false,
+    "diagnostic": "No complete program contract among the first 128 grammatical readings. Observed reasons: Unsupported programming concept: _build_v_1",
+    "family": "device",
+    "first_reply": "device/reply.json",
+    "first_status": "resource_limit",
+    "generated_programs": 0,
+    "phrasing_control": "check-device/reply.json"
+  },
+  "english_artifact": {
+    "directory": "/run/media/whisper/UNLLM_CORPUS/unllm/experiments/v5-application-breadth-elAmUhTO",
+    "receipt": "result.json",
+    "request": "requests/device.txt"
+  },
+  "english_receipt_sha256": "8a0c620b9c607cdb1553954f42a6616fb95d1e4c7e617ded994550f4775ca3b0",
+  "entrypoint": "unllm --engine symbolic --json --code cpp --spec",
+  "inputs_manifest_sha256": "f628060b7c90958af85ad9177d9f0f63acceca1f3a867753c01f25d48adf50ca",
+  "request_sha256": "bda94a64ef5c5c3e2ec7e79c0b00e57e5dae0f541f4134f72d89c1acc6b0a5f8",
+  "runtime_model_calls": 0,
+  "schema": "unllm.h4-device-cancel-construction/1",
+  "scope": "Public structured construction trial with authored behavior and synthetic inputs. Independent H4 transfer remains pending review.",
+  "structured": {
+    "action_steps": {
+      "log": [
+        "append_record"
+      ]
+    },
+    "builtin_providers": [
+      "action.log.goal",
+      "action.log.state",
+      "action.log.updated",
+      "append_record",
+      "assign",
+      "dispatch",
+      "effect.append_record",
+      "primitive.number_text",
+      "primitive.records_count",
+      "state",
+      "ui.button.cpp",
+      "ui.label.cpp",
+      "ui.number_input.cpp",
+      "ui.record_list.cpp",
+      "ui.window.cpp"
+    ],
+    "catalog_access_observed": false,
+    "equal_regular_and_sanitized": true,
+    "expected_sha256": "d7f09a8a2b3238c8ac440bd9652088396dfdd2134f1728f4bf51a73cb052b02d",
+    "external_checks": {
+      "continuous_session": true,
+      "cycle": [
+        {
+          "event_index": 2,
+          "name": "begin first",
+          "observed": {
+            "active": true,
+            "original": 17,
+            "readings": [],
+            "session": 1,
+            "setting": 17
+          },
+          "passed": true
+        },
+        {
+          "event_index": 6,
+          "name": "temporary first",
+          "observed": {
+            "active": true,
+            "original": 17,
+            "readings": [
+              {
+                "display": "103 @ 17",
+                "reading": 103,
+                "session": 1,
+                "setting": 17
+              }
+            ],
+            "session": 1,
+            "setting": 80
+          },
+          "passed": true
+        },
+        {
+          "event_index": 9,
+          "name": "cancel first",
+          "observed": {
+            "active": false,
+            "original": 17,
+            "readings": [
+              {
+                "display": "103 @ 17",
+                "reading": 103,
+                "session": 1,
+                "setting": 17
+              },
+              {
+                "display": "108 @ 80",
+                "reading": 108,
+                "session": 1,
+                "setting": 80
+              }
+            ],
+            "session": 1,
+            "setting": 17
+          },
+          "passed": true
+        },
+        {
+          "event_index": 12,
+          "name": "begin second",
+          "observed": {
+            "active": true,
+            "original": -42,
+            "readings": [
+              {
+                "display": "103 @ 17",
+                "reading": 103,
+                "session": 1,
+                "setting": 17
+              },
+              {
+                "display": "108 @ 80",
+                "reading": 108,
+                "session": 1,
+                "setting": 80
+              }
+            ],
+            "session": 2,
+            "setting": -42
+          },
+          "passed": true
+        },
+        {
+          "event_index": 14,
+          "name": "temporary second",
+          "observed": {
+            "active": true,
+            "original": -42,
+            "readings": [
+              {
+                "display": "103 @ 17",
+                "reading": 103,
+                "session": 1,
+                "setting": 17
+              },
+              {
+                "display": "108 @ 80",
+                "reading": 108,
+                "session": 1,
+                "setting": 80
+              }
+            ],
+            "session": 2,
+            "setting": 6
+          },
+          "passed": true
+        },
+        {
+          "event_index": 18,
+          "name": "second temporary change",
+          "observed": {
+            "active": true,
+            "original": -42,
+            "readings": [
+              {
+                "display": "103 @ 17",
+                "reading": 103,
+                "session": 1,
+                "setting": 17
+              },
+              {
+                "display": "108 @ 80",
+                "reading": 108,
+                "session": 1,
+                "setting": 80
+              },
+              {
+                "display": "201 @ 6",
+                "reading": 201,
+                "session": 2,
+                "setting": 6
+              }
+            ],
+            "session": 2,
+            "setting": -9
+          },
+          "passed": true
+        },
+        {
+          "event_index": 21,
+          "name": "cancel second",
+          "observed": {
+            "active": false,
+            "original": -42,
+            "readings": [
+              {
+                "display": "103 @ 17",
+                "reading": 103,
+                "session": 1,
+                "setting": 17
+              },
+              {
+                "display": "108 @ 80",
+                "reading": 108,
+                "session": 1,
+                "setting": 80
+              },
+              {
+                "display": "201 @ 6",
+                "reading": 201,
+                "session": 2,
+                "setting": 6
+              },
+              {
+                "display": "202 @ -9",
+                "reading": 202,
+                "session": 2,
+                "setting": -9
+              }
+            ],
+            "session": 2,
+            "setting": -42
+          },
+          "passed": true
+        }
+      ],
+      "final_labels_passed": true,
+      "guards": [
+        {
+          "observed": {
+            "active": true,
+            "diagnostic": "Check the inputs before continuing",
+            "original": 17,
+            "readings": [],
+            "session": 1,
+            "setting": 80
+          },
+          "passed": true
+        },
+        {
+          "observed": {
+            "active": false,
+            "diagnostic": "Check the inputs before continuing",
+            "original": 17,
+            "readings": [
+              {
+                "display": "103 @ 17",
+                "reading": 103,
+                "session": 1,
+                "setting": 17
+              },
+              {
+                "display": "108 @ 80",
+                "reading": 108,
+                "session": 1,
+                "setting": 80
+              }
+            ],
+            "session": 1,
+            "setting": 17
+          },
+          "passed": true
+        }
+      ],
+      "labels": {
+        "active": "Diagnosis active: false",
+        "current": "Current device setting: -42",
+        "log_count": "Logged readings: 4",
+        "status": ""
+      },
+      "passed": true,
+      "score": {
+        "checkpoints": 7,
+        "guards": 2
+      }
+    },
+    "invocation": [
+      "/run/media/whisper/UNLLM_CORPUS/unllm/experiments/v5-h4-device-cancel-construction-AELiaave/first/artifacts/job-4ahFch/program"
+    ],
+    "program_sha256": "7b7553f60dcf5e6bd2ec73ff01b31340ec508aed26dba5a876b88384748ac0f2",
+    "protocol_sha256": "867439ed42a1231e6e23ea2907ed20fc2f159f0ce7cfc7d166f19e163270c96d",
+    "reply_sha256": "70cc3fc608ac7d76b7ecf5ef13d205fdedf7a4be399e852c914783e0d03a8109",
+    "scope": "In-process synthetic device scalar and session reading log; no attached hardware or persistent log was exercised.",
+    "source_origin": "authored schema-2 application specification",
+    "source_sha256": "a3f2f3b4f1e086c5a60ff69f6c06be416f491f44168d1ff95f3f7c4d38830f47",
+    "spec_sha256": "7cb58675c167c9864c4056afb6c3f9ac5d6ff90c7a245f3d7f799c5da21bc382",
+    "standalone_launch_smoke": "event loop reached the 2-second deadline",
+    "status": "validated",
+    "validation": {
+      "cases": 38,
+      "sanitizers": true,
+      "scenarios": 19
+    }
+  },
+  "tool_sha256": "3d973a5d1d72912c6e286973881d92e13c1b7c69a1085a5a81b8c9406cf6cfe3"
+}

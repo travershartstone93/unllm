@@ -1158,6 +1158,12 @@ The isolated ordinary builder saves and reopens the authoritative JSON rows and 
 
 Separate processes exercise initial save, fresh reopen, identical and corrected reimports, and recovery after an actual capped write failure. The corrected snapshot keeps the +525 cent adjustment on the moved row. All 36 public row totals and 41 balance cells match. An invalid import followed by save reproduces the prior bytes. The capped write reaches `EFBIG` and leaves the last good snapshot byte-identical. Regular and sanitized observations match. [Pinned executable, snapshots and replay](evidence/v5-h4/durable-reconciliation.json)
 
+### H4 fake-device cancellation
+
+The frozen English device request reached the 128-reading bound without a complete program contract. An authored schema-2 goal with a deterministic fake device goes through the ordinary native Qt builder with the model off. It selects built-in assignment, record append and widget operators and passes 38 native checks. The generated application captures its current setting on Begin, records readings with the setting active at capture, and restores the captured value on Cancel.
+
+Regular and sanitized Qt drivers run the same frozen events. Seven checkpoints and two guard controls agree byte for byte. One window restores 17 after a change to 80, then −42 after changes to 6 and −9. Four readings remain in order. The standalone executable starts offscreen. This development trial uses an in-process setting and log. [Frozen inputs, exact executable and replay](evidence/v5-h4/device-cancel-construction.json)
+
 ### H5a inline sentence routing trial
 
 An isolated worker uses the existing ICU boundaries to route single-line requests with multiple sentences through paragraph intake. It passes the original request bytes to the handler. The unchanged ballast request and a control with five spaces replaced by line breaks each accounted for all six sentence spans and 422 visible bytes. Their per-sentence results matched exactly. Five sentences reached the 128-reading limit and the remaining sentence had eight readings with no supported interpretation. Grounding sentence one stopped on the unsupported `_build_v_1` concept. The worker returned a diagnostic without a complete goal or a ballast program.
