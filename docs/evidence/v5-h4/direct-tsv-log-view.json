@@ -1,0 +1,40 @@
+{
+  "schema": "unllm.h4-direct-tsv-log-view-evidence/1",
+  "isolated_revision": "97d989404547fdd4223def2e1b1bc2d06ab0c734",
+  "baseline": "1793014",
+  "entry_point": "unllm --engine symbolic --json --code cpp --spec",
+  "request_sha256": "8fa1773009027886fa3bc409a18338930b07d856eb77f830ee51aa42da85784c",
+  "source_linked_requirements": 8,
+  "goal_sha256": "38a48e11339099edf3247ada612f1e4b21f8740f6e568fd705bfcd48ba82e79b",
+  "program_sha256": "277579f67a7f5da92d0b725cd82196821b802b2e8a1e37da1899ae6fd49b5434",
+  "native_lowering": {
+    "open": ["choose_open_tsv", "open_tsv_marked_records"],
+    "reload": ["reload_tsv_marked_records"],
+    "columns": ["event_id", "severity", "message"],
+    "scope": "Headerless plain UTF-8 TSV with exact column count, LF or CRLF, and an optional final line terminator. Display and acknowledgement fields are constructed inside the generated program."
+  },
+  "provider_reuse": {
+    "reviewed_compatibility_matches": 0,
+    "reviewed_qualified_matches": 0,
+    "selected_bricks": [],
+    "inventory_manifest_sha256": "abd749f8c3196a2e3a742aba2be2801d091f206ea8fcfd717bcff6a2d1c8f50a"
+  },
+  "evidence": {
+    "directory": "/run/media/whisper/UNLLM_CORPUS/unllm/experiments/v5-h4-direct-tsv-log-4KU7eEAN",
+    "replay": "REPLAY.md",
+    "summary_sha256": "c82ec5fbea70cbeeefff851a56394da141693e03618ec1a4f81e8a15412f9755",
+    "checksums_sha256": "ccded0ca407095ce03ef1ee62d804bd7ba5b51036e4f3921d79b7c7b4311d5b4",
+    "checked_files": 99
+  },
+  "results": {
+    "matching_replays": 2,
+    "native_gui_checks": 14,
+    "regression_suites": 5,
+    "direct_picker": "Opened raw TSV under TSV files",
+    "mark": "evt-03 remained selected and acknowledged through append and reorder in Errors and restored on fresh reopen.",
+    "rejected_reload": "Wrong-width rows and malformed UTF-8 preserved the previous filtered view.",
+    "source_isolation": "The mark did not transfer to the identical second TSV or from a prior JSON source.",
+    "json_control": "Passed using the previous specification and native JSON route."
+  },
+  "open": ["reviewed provider admission"]
+}
