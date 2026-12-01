@@ -1,0 +1,39 @@
+{
+  "scope": "Independent review of the ordinary generated missing-file application.",
+  "builder": "113e53a512de3c7d8cc2a099caae9d83e0734532",
+  "worker_checkpoint": "c4569dd",
+  "public_rebuild": {
+    "scorecard": "experiments/v5-h4-file-presence-RUuY7zKD/evaluator-bfiMf51w/rebuild/scorecard.json",
+    "scorecard_sha256": "5dd90453505be4fc8182827f98de5928a5e084a560d629988fedecfdf634bdd1",
+    "source_sha256": "abe263dd77718592e7d762e2287102cd0c356ddb0e23aa7da760769aa792e43f",
+    "executable_sha256": "90a5ecb0b7200ffbb06c24e52dc4534408efea4aa3facd1790ade475caa141ce",
+    "public_checks": 4,
+    "native_checks": 14,
+    "protected_suites_in_worker_receipt": 4,
+    "trace_confirmed": true,
+    "live_bricks_selected": 0
+  },
+  "independent": {
+    "previously_frozen_fixture_sha256": "444e2bb3752dc8786d0ea00dd9894671d1b08af54933bcc9f90b259fbb114ef4",
+    "verdict_sha256": "c303384ba0ca556f1e69f8ae7ccea4ef213f7066a640fe2559108b07856e1678",
+    "archived_and_rebuilt_runs_match": true,
+    "regular_and_sanitized_match": true,
+    "observations": "Five manifest entries with unfamiliar names, including a space and an empty file. The generated app found the single missing file, cleared it after restoration, and exactly identified three missing paths in a supplemental directory. Unlisted files did not appear in the report. Changed files counted as present."
+  },
+  "empty_manifest": {
+    "scope": "Supplemental public check with the files member of the original public manifest replaced with an empty array.",
+    "replay": "experiments/v5-evaluator-integrity-presence-public-D35Am8PM/replay.sh",
+    "result": "run-CrZSu1fV/result.json",
+    "result_sha256": "e4023ab94fd1277b97833f1d9ac6a98cb46da3230a7fb4ee56a6c86b4887621b",
+    "expected": "A successful check of a valid, loaded empty manifest returns zero missing paths.",
+    "actual": "The program accepted the manifest with zero entries. Check refused and the visible report retained list.txt from the previous manifest.",
+    "cause": "The authored Check action requires records_count(entries) > 0. Row count alone cannot distinguish an empty manifest from the absence of a loaded manifest."
+  },
+  "content_verification": {
+    "requirement": "F3 requires whole-file SHA-256 on the bytes of each listed regular file.",
+    "prior_consumer_readback": "docs/evidence/v5-h4/integrity-admission-review.json",
+    "available_lead": "At Miner d7700f5 the acquisition utility uses QCryptographicHash::Sha256 with a read-only QFile. The installed header and libQt6Core matched the members of the signed local qt6-base 6.12.0-5.1 package.",
+    "archive_sha256": "a71be33abc20d7602a7fdddf30a4aa158e1df3b34c7daae5ad2fcbe21e1da2a4",
+    "miner_registry": "qtbase is discovery-only in v5/sources.json. The previous user approval covers the separate Orcus/Ixion XLSX trial. Whole-file SHA-256 qualification and catalog admission remain open."
+  }
+}
