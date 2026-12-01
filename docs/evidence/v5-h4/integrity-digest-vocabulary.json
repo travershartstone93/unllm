@@ -1,0 +1,124 @@
+{
+  "activated": false,
+  "application_delivered": false,
+  "baseline": {
+    "catalog_sha256": "1822836cbc91f88f4be6f49895747f59e5f65aab900d8fad09689b545b6038ff",
+    "checked": {
+      "application_delivered": false,
+      "diagnosis": {
+        "candidates": [],
+        "complete_within_scope": true,
+        "kind": "unsupported_semantics",
+        "route": "intake",
+        "scope": "qualified_direct_bindings",
+        "unrecognized": [
+          "input.role",
+          "output.role"
+        ]
+      },
+      "first_failed_stage": "intake",
+      "gap_id": "49d4f97bb96644ca90088215677934e5745957725a65e2dc7d43849cad2d85ea",
+      "goal_id": "h4.integrity.7e1d7c3ffe0050409616f972325fec3f107364bc3a8cda6d4bb0edbd0d4560dd",
+      "obligation_ids": [
+        "F3"
+      ],
+      "observed_status": "unsupported"
+    },
+    "decision_sha256": "b990062481d5bb28e35316ba6b17f79cc3aa843e333b28bbe37cbd1044070ed8",
+    "gap_sha256": "77748eddc29f19b3f17aef264875611d952a5bf334896cc346373c0a7c6fde15",
+    "reproduces_archived_bytes": true,
+    "vocabulary_sha256": "81e554928fd7caef058b2631c576361ba7900df3af810e51757601d005e2df16"
+  },
+  "controls": {
+    "crossed_catalog_refused": true,
+    "stale_vocabulary_refused": true,
+    "unknown_role": {
+      "application_delivered": false,
+      "diagnosis": {
+        "candidates": [],
+        "complete_within_scope": true,
+        "kind": "unsupported_semantics",
+        "route": "intake",
+        "scope": "qualified_direct_bindings",
+        "unrecognized": [
+          "output.role"
+        ]
+      },
+      "first_failed_stage": "intake",
+      "gap_id": "8f9b4803780c5253753964cde369d90f365812b5745cae663f2c6bf9909ae572",
+      "goal_id": "h4.integrity.7e1d7c3ffe0050409616f972325fec3f107364bc3a8cda6d4bb0edbd0d4560dd",
+      "obligation_ids": [
+        "F3"
+      ],
+      "observed_status": "unsupported"
+    },
+    "xxh32_as_f3": {
+      "binding": {
+        "binding": "line_xxh32",
+        "mismatches": [
+          "input.role",
+          "input.cardinality",
+          "output.role",
+          "output.cardinality"
+        ],
+        "provider": "miner_line_xxh32",
+        "unknown": []
+      },
+      "eligible": [],
+      "status": "incompatible"
+    },
+    "xxh32_own_contract": {
+      "binding": "line_xxh32",
+      "status": "selected"
+    }
+  },
+  "miner": {
+    "artifact": "experiments/brick-miner/v5-digest-family-di6IxYOC/first.json",
+    "scope": "Qt SHA-256 source discovery only",
+    "sha256": "103cf3700a0077bca1da16b75418d5ae7d6d5c7a30532e41648e6cefdd5494e8"
+  },
+  "mining_authorized": false,
+  "replay": {
+    "directory": "/run/media/whisper/UNLLM_CORPUS/unllm/experiments/v5-h4-f3-vocabulary-orVHwNPD",
+    "instructions": "REPLAY.md",
+    "manifest": "SHA256SUMS",
+    "manifest_sha256": "82721b70c9df5a993394ea6c092a81e9ab6413673034343f37e3b46fc70b6e4f",
+    "receipt": "first/receipt.json",
+    "receipt_sha256": "7e72cd68562dd74f9da8224b1a1644d5a08558fb92cabbeb97a8e58f727f311d",
+    "repeat_byte_identical": true
+  },
+  "schema": "unllm.h4-f3-vocabulary-evidence/1",
+  "task_sha256": "34ff0478e0242b625d3ad8d564e3a0b92aff8f6000a40d4a115a72b41d06d85e",
+  "trial": {
+    "catalog_sha256": "5a22465d815028f5b747276926a550a20838e362f3fc5c8c9e56e71433486daf",
+    "changed_catalog_member": "semantic-vocabulary.json",
+    "checked": {
+      "application_delivered": false,
+      "diagnosis": {
+        "candidates": [],
+        "complete_within_scope": true,
+        "kind": "no_qualified_provider",
+        "route": "catalog_review",
+        "scope": "qualified_direct_bindings",
+        "unrecognized": []
+      },
+      "first_failed_stage": "qualified_provider_lookup",
+      "gap_id": "49d4f97bb96644ca90088215677934e5745957725a65e2dc7d43849cad2d85ea",
+      "goal_id": "h4.integrity.7e1d7c3ffe0050409616f972325fec3f107364bc3a8cda6d4bb0edbd0d4560dd",
+      "obligation_ids": [
+        "F3"
+      ],
+      "observed_status": "construction_failure"
+    },
+    "decision_sha256": "6c0344c4b8fd832fa3f8098caab41a650bbccd7e5f51d915f5c16b0f5f0d5e3e",
+    "exact_port_inventory": {
+      "compatibility": 0,
+      "exact_view": 0
+    },
+    "gap_sha256": "56355caca20006e4471f2ab528d85f1c2ffaafc07d0e73bad71086a1791d932e",
+    "matching_raw_bindings": 0,
+    "vocabulary_sha256": "93e0964debc9c3aca887a85124fb278774e91f8f541c0681fe59c0f7ca8ed1bc"
+  },
+  "verifier_sha256": "54675ef842722afe11cd5eacb881ee99e8730a1be0353136c3d6d22872024664",
+  "worker_sha256": "ec4495b39e4ca7555e58ead1c092963f6c6c4560b2a87d446a5d6c0ef1b7de45"
+}
