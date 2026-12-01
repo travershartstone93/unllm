@@ -1168,7 +1168,9 @@ The shared Qt reader now rejects an unfinished UTF-8 character at EOF before a T
 
 The frozen English support log request now produces the TSV viewer through Guided review and Build. Two fresh runs recorded 13 scripted answers, six source confirmations and the same executable digest. The generated viewer passed the keyed filtering, reload, restart and incomplete UTF-8 replays. Skipping the severity policy blocked approval and started no desktop build. The native builder selected zero reviewed catalog bindings. [Guided TSV log evidence and replay](evidence/v5-h4/guided-tsv-log.json)
 
-An authored structured desktop goal now builds a PNG viewer through the ordinary native CLI. Two runs opened the frozen image, updated the preview after each of two clockwise turns and saved a new PNG with the expected decoded pixels. Both runs preserved the original bytes and refused an existing destination. The planner used native Qt operations with zero reviewed catalog bindings. Guided image intake remains open. [PNG viewer evidence and replay](evidence/v5-h4/structured-png-turn.json)
+An authored structured desktop goal builds a PNG viewer through the ordinary native CLI. Two runs opened the frozen image, updated the preview after each of two clockwise turns and saved a new PNG with the expected decoded pixels. Both runs preserved the original bytes and refused an existing destination. The planner used native Qt operations with zero reviewed catalog bindings. [Structured PNG evidence and replay](evidence/v5-h4/structured-png-turn.json)
+
+The frozen English PNG request also delivers through Guided review and ordinary Build. Eight scripted answers and four source confirmations produced the clockwise app and its one-word counterclockwise control. Both pairs of builds matched their distinct first-turn pixel oracles and the same half-turn image after two turns. Save As preserved the original. The unanswered direction question survived reopening and blocked approval and Build in both repetitions. No reviewed bindings were selected. [Guided PNG evidence and replay](evidence/v5-h4/guided-png-turn.json)
 
 ### H4 structured fleet ledger
 

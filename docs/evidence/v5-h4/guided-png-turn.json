@@ -1,0 +1,40 @@
+{
+  "schema": "unllm.h4-guided-png-turn-evidence/1",
+  "isolated_guided_revision": "0851e5161b592d554ac21371866a07e1ab6b3ee0",
+  "native_image_worker_revision": "8b2b10a3d02774cf933e4abd592e76f9be892402",
+  "entry_point": "Ordinary Qt Guided review and Build from the frozen English request",
+  "request_sha256": "39ad6ed0d5e001adf3a4cf72447727f19f476722099c90417f5c5eae035dd8d6",
+  "counterclockwise_request_sha256": "e6fc1d857fcfad3f26b9c0ab8d191ea4a4a260cf2037492e55c8e282370ef488",
+  "unanswered_direction_request_sha256": "077f4975e95fe14460b1e4c4b2dfa75870447a0acc71c3cb4a662626ec769b15",
+  "catalog_sha256": "1822836cbc91f88f4be6f49895747f59e5f65aab900d8fad09689b545b6038ff",
+  "evidence": {
+    "directory": "/run/media/whisper/UNLLM_CORPUS/unllm/experiments/v5-h4-guided-png-2FjIdt4M",
+    "replay": "REPLAY.md",
+    "summary_sha256": "e88018697cf27db6a10e236da373eb90df6aa136eb895ed9994a41d91392ce76",
+    "checksums_sha256": "3003cef85a4f3ba2e84bb111383072b60066e81dfc23161e564a3aba320ffd54",
+    "checked_files": 228,
+    "contrast": "contrast-b.json",
+    "contrast_sha256": "865923e7706d37b0a73fd6774fcf181e5da210ae73ecc9293af6f0451b6d7bc4"
+  },
+  "results": {
+    "matched_contrasts": 2,
+    "reviewer_answers_per_delivery": 8,
+    "source_confirmations_per_delivery": 4,
+    "native_gui_checks_per_delivery": 22,
+    "public_pixel_checks_per_delivery": 4,
+    "first_turns_match_distinct_oracles": true,
+    "second_turns_and_saved_png_match_both_directions": true,
+    "source_preserved": true,
+    "unanswered_question_survived_reopen": true,
+    "unanswered_desktop_jobs": 0,
+    "qt_and_source_regression_suites": 6
+  },
+  "scope": {
+    "reviewer_actions": "Scripted",
+    "authored_spec_supplied_to_intake": false,
+    "manual_exports": 0,
+    "reviewed_bricks_selected": 0,
+    "catalogue_capabilities_added": 0,
+    "production_changed": false
+  }
+}

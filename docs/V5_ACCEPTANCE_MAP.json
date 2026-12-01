@@ -1411,6 +1411,14 @@
       "sha256": "cd03478bda401fac4b42aedf1471e226e3a35633fcbcafca5d0402b6bf2e4a41"
     },
     {
+      "id": "h4-guided-png-turn",
+      "kind": "development",
+      "path": "docs/evidence/v5-h4/guided-png-turn.json",
+      "store": "repo",
+      "check": "The frozen English PNG request and its one-word direction control deliver through Guided Build. Each first turn matches its pixel oracle, both second turns agree, and Save As preserves the original. An unanswered direction starts zero jobs.",
+      "sha256": "50a4f42a372a667b11a42aa7603481c41c6ebb759cdc8e372ff5ce949d644ab7"
+    },
+    {
       "id": "h4-fleet-ledger-construction",
       "kind": "development",
       "path": "docs/evidence/v5-h4/fleet-ledger-construction.json",
@@ -2197,6 +2205,7 @@
             "h4-whole-file-utf8",
             "h4-guided-tsv-log",
             "h4-structured-png-turn",
+            "h4-guided-png-turn",
             "h4-fleet-ledger-construction",
             "h4-keyed-reconciliation",
             "h4-keyed-reconciliation-review",
@@ -2616,6 +2625,7 @@
             "h4-whole-file-utf8",
             "h4-guided-tsv-log",
             "h4-structured-png-turn",
+            "h4-guided-png-turn",
             "h4-fleet-ledger-construction",
             "h4-keyed-reconciliation",
             "h4-keyed-reconciliation-review",
