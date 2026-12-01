@@ -1,0 +1,219 @@
+{
+  "approval": {
+    "path": "experiments/v5-h5b-sort-output-lf-rLxiPIVQ/run-a/confirm/approved.json",
+    "sha256": "b78c320708e35179e560d5de2e18508cf3b0bf5e5146daff9457b14f78b7a08c"
+  },
+  "artifact_manifest": {
+    "path": "experiments/v5-h5b-sort-cardinality-resolve-CGeeiRZO/SHA256SUMS",
+    "sha256": "768e4c788cb41a57f69373e505539595d7a0ca898492b5930adf2eff57470cfe"
+  },
+  "builds": 0,
+  "cardinality_review": {
+    "path": "experiments/v5-h5b-sort-port-review-yjheh2ei/review.json",
+    "sha256": "ea34a36bc1eeda0f691e9ec8bf5be522e95dc12e19023e284be7770f6bb57c15"
+  },
+  "catalog": {
+    "path": "experiments/brick-miner/v5-input-claim-trial-XX6EazNk/package/manifest.json",
+    "sha256": "0a7449074b90d2ed13c1a85966a636ddfa6be5eec448beaaa033615088c22e1f"
+  },
+  "cited_draft": {
+    "path": "experiments/v5-h5b-sort-output-lf-rLxiPIVQ/run-a/confirm/reopened-draft.json",
+    "sha256": "af65a9d68764e2bb14b499a9617f57da9d2bd99d2e901ff299ae542f1a0610ae"
+  },
+  "controls": [
+    {
+      "control": "missing_both_port_reviews",
+      "same_as_prior_s4_s5_lookup": true,
+      "status": "missing_evidence"
+    },
+    {
+      "control": "missing_input_review",
+      "unknown": [
+        "input.cardinality"
+      ]
+    },
+    {
+      "control": "missing_output_review",
+      "unknown": [
+        "output.cardinality"
+      ]
+    },
+    {
+      "control": "default_trial_gate",
+      "diagnostic": "Disposable input claim package requires resolve-only review",
+      "exit": 1
+    },
+    {
+      "control": "swapped_directions",
+      "diagnostic": "Cardinality witness direction differs from the reviewed port",
+      "exit": 1
+    },
+    {
+      "control": "swapped_citations",
+      "diagnostic": "Cardinality review does not match the source clause for input",
+      "exit": 1
+    },
+    {
+      "control": "reader_output_substitution",
+      "diagnostic": "Cardinality receipt differs from the current output port",
+      "exit": 1
+    },
+    {
+      "control": "same_count_wrong_side",
+      "diagnostic": "Cardinality receipt differs from the stored output witness",
+      "exit": 1
+    }
+  ],
+  "decision": "The resolve-only lookup applies separate sequence cardinality reviews to the exact sorter and preserves S4 and S5. The output LF framing gate remains open.",
+  "isolated_revision": "528e42dc869b156c4e11a600760ba82744b37266",
+  "lookup": {
+    "considered": 13,
+    "eligible": 0,
+    "first": "experiments/v5-h5b-sort-cardinality-resolve-CGeeiRZO/run-a/lookup.json",
+    "next_diagnostic": "This resolver requires reviewed output framing evidence",
+    "reviewed_candidate": {
+      "binding": "sort_lines",
+      "mismatches": [],
+      "provider": "x09",
+      "record_cardinality_evidence": {
+        "input": {
+          "binding": {
+            "binding_sha256": "2a58ba60791bd1c58c44066ec5ac05e1c8ea97075c61e31396dc7fe27f251984",
+            "call": "bricks::sorted",
+            "contract_sha256": "daac60f18d7a3b194390e329ff699a7020cafccbc9f791ce2e3d47e607d512a9",
+            "effect": "sort_lines",
+            "header": "text_ops.hpp",
+            "header_sha256": "aa4f5de8ed2779d6ec3592f3178fe0a6a4926fc0c455f03c32436a547bcc5ccc",
+            "key": {
+              "binding_id": "sort_lines",
+              "component_id": "x09",
+              "from": "strings",
+              "to": "strings"
+            },
+            "logical_id": "d92dfb6f4ac181472f4eadba7b3946937c016bd6100f86e3292ef7047517504d",
+            "qualification": "ordinary-emission-tested"
+          },
+          "catalog_status": "unknown",
+          "catalog_value": null,
+          "direction": "input",
+          "draft_sha256": "af65a9d68764e2bb14b499a9617f57da9d2bd99d2e901ff299ae542f1a0610ae",
+          "goal_obligations": [
+            "S1",
+            "field.file.input.cardinality"
+          ],
+          "receipt_sha256": "62149bc390ae47e0e740137b5b9e1da4d1de14553e9bd4f76a50bc7a2e912e9d",
+          "review_sha256": "ea34a36bc1eeda0f691e9ec8bf5be522e95dc12e19023e284be7770f6bb57c15",
+          "value": "sequence",
+          "witness_counts": [
+            0,
+            1,
+            6,
+            4,
+            4,
+            3,
+            8
+          ],
+          "witness_side": "input"
+        },
+        "output": {
+          "binding": {
+            "binding_sha256": "2a58ba60791bd1c58c44066ec5ac05e1c8ea97075c61e31396dc7fe27f251984",
+            "call": "bricks::sorted",
+            "contract_sha256": "daac60f18d7a3b194390e329ff699a7020cafccbc9f791ce2e3d47e607d512a9",
+            "effect": "sort_lines",
+            "header": "text_ops.hpp",
+            "header_sha256": "aa4f5de8ed2779d6ec3592f3178fe0a6a4926fc0c455f03c32436a547bcc5ccc",
+            "key": {
+              "binding_id": "sort_lines",
+              "component_id": "x09",
+              "from": "strings",
+              "to": "strings"
+            },
+            "logical_id": "d92dfb6f4ac181472f4eadba7b3946937c016bd6100f86e3292ef7047517504d",
+            "qualification": "ordinary-emission-tested"
+          },
+          "catalog_status": "unknown",
+          "catalog_value": null,
+          "direction": "output",
+          "draft_sha256": "af65a9d68764e2bb14b499a9617f57da9d2bd99d2e901ff299ae542f1a0610ae",
+          "goal_obligations": [
+            "S6",
+            "field.file.output.cardinality"
+          ],
+          "receipt_sha256": "62149bc390ae47e0e740137b5b9e1da4d1de14553e9bd4f76a50bc7a2e912e9d",
+          "review_sha256": "ea34a36bc1eeda0f691e9ec8bf5be522e95dc12e19023e284be7770f6bb57c15",
+          "value": "sequence",
+          "witness_counts": [
+            0,
+            1,
+            6,
+            4,
+            4,
+            3,
+            8
+          ],
+          "witness_side": "output"
+        }
+      },
+      "unknown": []
+    },
+    "search_complete": false,
+    "second": "experiments/v5-h5b-sort-cardinality-resolve-CGeeiRZO/run-b/lookup.json",
+    "sha256": "bc4c5f8072b08ab7d6107cad1e2c56a079bcc0c40ccf0a5055cd77debeb606d6",
+    "status": "missing_evidence",
+    "structural_lookup_complete": true
+  },
+  "miner_receipt": {
+    "independent_replay": "experiments/v5-h5b-sort-cardinality-resolve-CGeeiRZO/run-a/miner-readback.json",
+    "match": true,
+    "path": "experiments/brick-miner/v5-sort-cardinality-readback-EUdNTvUo/first.json",
+    "sha256": "62149bc390ae47e0e740137b5b9e1da4d1de14553e9bd4f76a50bc7a2e912e9d"
+  },
+  "order_review": {
+    "path": "experiments/v5-h5b-sort-order-review-5vj0njjp/review.json",
+    "sha256": "aecdd1f9c9e19d4f6fcb891bb8170a9225a7ac0081f5adf5671267a53bb0e754"
+  },
+  "patch": {
+    "path": "experiments/v5-h5b-sort-cardinality-resolve-CGeeiRZO/cardinality-resolve.patch",
+    "sha256": "5d91793819665a458c659c7e6222415d974dde61fce8cf945906fb3b2f646aef"
+  },
+  "permutation_review": {
+    "path": "experiments/v5-h5b-sort-relation-review-uhjq669u/review.json",
+    "sha256": "2f5ef3510ddac9ccbda1d13ca5c3d3dc0c37192d87f5021e959461f4e621c407"
+  },
+  "prior_checkpoint": "b1f2ca7",
+  "protected": {
+    "passed": 6,
+    "path": "experiments/v5-h5b-sort-cardinality-resolve-CGeeiRZO/protected.log",
+    "sha256": "3961398a46a9b2d017c7498ad0bd9ced2446c0d9d67a0e1e00d4f2c45dcfdb36",
+    "total": 6
+  },
+  "prototype_parent": "19920904590756e5042d4423c06455600acacbc0",
+  "provider_executions": 0,
+  "raw_catalog_ports": [
+    {
+      "cardinality": null,
+      "cardinality_status": "unknown",
+      "direction": "input"
+    },
+    {
+      "cardinality": null,
+      "cardinality_status": "unknown",
+      "direction": "output"
+    }
+  ],
+  "remaining_requirements": [
+    "output.record_termination",
+    "writer_and_delivery"
+  ],
+  "repetitions": {
+    "first": "experiments/v5-h5b-sort-cardinality-resolve-CGeeiRZO/run-a/scorecard.json",
+    "match": true,
+    "second": "experiments/v5-h5b-sort-cardinality-resolve-CGeeiRZO/run-b/scorecard.json",
+    "sha256": "a9c84a3a612548de4aa4c15815af7cf2628166a67b612521ea50893a23cb0385"
+  },
+  "replay": "experiments/v5-h5b-sort-cardinality-resolve-CGeeiRZO/REPLAY.md",
+  "resolver_sha256": "e40d87955c83905a4d94f143e290c2249ed139cdbb380b822e4c14d8e246bae9",
+  "review_only": true,
+  "schema": "unllm.h5b-guided-sort-cardinality-resolve-evidence/1"
+}

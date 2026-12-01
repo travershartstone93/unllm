@@ -1019,6 +1019,14 @@
       "sha256": "42a101afa332deabfe8ec2b03a223dcd7b7387d46e7ed301f684b815206f293c"
     },
     {
+      "id": "h5b-guided-sort-cardinality-resolve",
+      "kind": "development",
+      "path": "docs/evidence/v5-h5b/guided-sort-cardinality-resolve.json",
+      "store": "repo",
+      "check": "Two isolated lookups apply separate cited sequence cardinality reviews to the exact sorter. Omitting either side leaves it unknown and crossed evidence refuses.",
+      "sha256": "4ae54deef16d812ad6a4ab4e154220a198435dfb7f971957f0951252d528c25e"
+    },
+    {
       "id": "h5b-expert-clause-approval",
       "kind": "development",
       "path": "docs/evidence/v5-h5b/expert-clause-approval.json",
@@ -2095,6 +2103,7 @@
             "h5b-guided-sort-output-lf",
             "h5b-guided-sort-permutation-resolve",
             "h5b-guided-sort-order-resolve",
+            "h5b-guided-sort-cardinality-resolve",
             "h5b-expert-clause-approval",
             "h5b-native-file-clarification",
             "h5b-reviewer-effort",
