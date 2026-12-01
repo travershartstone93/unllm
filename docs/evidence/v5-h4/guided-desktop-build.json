@@ -1,0 +1,38 @@
+{
+  "schema": "unllm.h4-guided-desktop-build-evidence/1",
+  "baseline": "19011e4",
+  "isolated_revision": "1596dbb44a2c3f89410155594cde3d1b97a52054",
+  "entry_point": "Existing Qt Guided Build on the approved desktop draft",
+  "native_builder_revision": "9a65b00",
+  "catalog_sha256": "1822836cbc91f88f4be6f49895747f59e5f65aab900d8fad09689b545b6038ff",
+  "profile_sha256": "20a4fcc64e897f21c360cd3e6c9fb5a6649ba07551091c3ff1bcbab2c2f85bec",
+  "evidence": {
+    "directory": "/run/media/whisper/UNLLM_CORPUS/unllm/experiments/v5-h4-guided-desktop-build-KJ0MfVlG",
+    "replay": "REPLAY.md",
+    "summary": "summary.json",
+    "summary_sha256": "de3bb09e3236c16af36e90b45d8af29dc112ec0949f7b0ca474d9384604e615a",
+    "checksums": "SHA256SUMS",
+    "checksums_sha256": "75a9f5f0244adc3b122a505da1a5e2fb2f9b6c4f2fa43636c8edcb0b3ba321e0",
+    "checked_files": 142
+  },
+  "zip": {
+    "approved_sha256": "35e34c0edb13490f21d6f88074ed8a3746d3b46b8ba9b1ea66630c64b39410b9",
+    "program_sha256": "201c76ef1d8f26e920016c84cf8caefa346bdf90721eb20298d062fb85c990ed",
+    "bindings": ["archive_files_zip", "byte_lengths"],
+    "result": "Both public archives displayed their expected rows and flags in one window."
+  },
+  "planner": {
+    "approved_sha256": "eff6ccf57ea510f9f778ae9d9d0ca59c35b7a8289389b0dfa9efd03dd5903e9b",
+    "program_sha256": "ddf7fc7f9c667aad9ca835dae103a6d09afeb5ab174fa2687f8a5ddf9ccc3947",
+    "bindings": ["named_sets", "schedule"],
+    "result": "The window displayed both plans and kept the last valid plan after a visible cycle error."
+  },
+  "controls": {
+    "matching_runs_per_arm": 2,
+    "unresolved_draft_jobs": 0,
+    "wrong_catalog_pin": "Refused before the native builder started.",
+    "file_goal_behavior": "13/13 with the prior goal and executable.",
+    "native_regressions": "6/6"
+  },
+  "scope": "Scripted review and explicit approval. Local opt-in profile. The desktop window presents the verified executable path. Live publication was outside the trial."
+}
