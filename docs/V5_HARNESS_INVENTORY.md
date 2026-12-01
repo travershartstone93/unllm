@@ -1134,6 +1134,12 @@ The existing H5a symbolic CLI received all 428 bytes of the same request as one 
 
 The text contains six sentences on one line. The engine trims the final newline and sends the line to ACE as one input. The diagnostic arrived before grounding a goal, asking for clarification or touching the catalog. The trial stopped at that first result. The staged arm and all 13 behavior checks remain unrun for this entry. The next intake question is whether bounded sentence parsing and linking can admit the unchanged request under the same limits. [Single-attempt receipt and replay](evidence/v5-h6/integer-array-native-english.json)
 
+### H4 structured desktop log viewer
+
+The complete public log viewer requirements were supplied as a schema-2 desktop specification with explicit TSV, filter, identity, reload and persistence obligations. The ordinary native CLI returns `Unknown field: format` at the TSV Open action before selecting any binding. An admitted JSON record slice compiles. Its first validation stops when Qt selects row 0 in a save check that expected −1. Changing the single initial-selection field to 0 passes 24 checks across 12 regular and sanitized scenarios.
+
+The built-in behavior planner chooses the record list, load, selected-record update and atomic save operators. Direct driver checks preserve supplied order, acknowledge the selected record, verify the saved snapshot and restore that snapshot in a fresh process. Raw TSV is refused, duplicate JSON IDs remain and replacement can discard an unsaved acknowledgement. Groundwork independently found zero exact reviewed live hits for the detached TSV, grouping, row selector and severity-filter bindings. The scoped JSON executable and launch instructions are retained. [Construction boundary, capability inventory and replay](evidence/v5-h4/log-triage-construction.json)
+
 ### H5a inline sentence routing trial
 
 An isolated worker uses the existing ICU boundaries to route single-line requests with multiple sentences through paragraph intake. It passes the original request bytes to the handler. The unchanged ballast request and a control with five spaces replaced by line breaks each accounted for all six sentence spans and 422 visible bytes. Their per-sentence results matched exactly. Five sentences reached the 128-reading limit and the remaining sentence had eight readings with no supported interpretation. Grounding sentence one stopped on the unsupported `_build_v_1` concept. The worker returned a diagnostic without a complete goal or a ballast program.

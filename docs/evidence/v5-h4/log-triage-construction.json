@@ -1,0 +1,172 @@
+{
+  "artifact_manifest": {
+    "path": "experiments/v5-h4-log-triage-construction-w3XABEY7/SHA256SUMS",
+    "sha256": "215e1686add54bb59e1bf2e6aaeb8b4aba0b8928aff5487f5d71588cd74133cc"
+  },
+  "attribution": "Trial author supplied requirements, schema-2 records and actions, and public inputs. The ordinary native builder generated all application code.",
+  "decision": "The full desktop viewer blocks at schema-2 TSV admission. Existing native Qt operators build and validate an explicitly narrower JSON record and acknowledgement snapshot.",
+  "groundwork_inventory": {
+    "manifest": "experiments/v5-h4-log-triage-inventory-K8cAnYob/SHA256SUMS",
+    "manifest_sha256": "abd749f8c3196a2e3a742aba2be2801d091f206ea8fcfd717bcff6a2d1c8f50a",
+    "report": "experiments/v5-h4-log-triage-inventory-K8cAnYob/report.md",
+    "report_sha256": "0e014e3d624f56865922a711dbff0a4bb7c17c745d5b590a54a133766f90708e"
+  },
+  "inputs_and_replies": {
+    "first_slice": {
+      "input": "experiments/v5-h4-log-triage-construction-w3XABEY7/inputs/slice.json",
+      "reply": "experiments/v5-h4-log-triage-construction-w3XABEY7/first/slice/reply.json"
+    },
+    "full": {
+      "input": "experiments/v5-h4-log-triage-construction-w3XABEY7/inputs/full.json",
+      "reply": "experiments/v5-h4-log-triage-construction-w3XABEY7/first/full/reply.json"
+    },
+    "slice": {
+      "input": "experiments/v5-h4-log-triage-construction-w3XABEY7/inputs/slice-select-first.json",
+      "reply": "experiments/v5-h4-log-triage-construction-w3XABEY7/selected/slice/reply.json"
+    }
+  },
+  "public_request": {
+    "path": "experiments/v5-h4-log-triage-styDni2f/request.txt",
+    "quick_checkpoint": "experiments/v5-h4-log-triage-styDni2f/checkpoint.json",
+    "quick_checkpoint_sha256": "13b0dfb5c71a9363cba9affe86c6f3e9472c871e38e7f9763c2d4d4b163fee1c",
+    "sha256": "8fa1773009027886fa3bc409a18338930b07d856eb77f830ee51aa42da85784c"
+  },
+  "replay": "experiments/v5-h4-log-triage-construction-w3XABEY7/REPLAY.md",
+  "requirements": {
+    "path": "experiments/v5-h4-log-triage-construction-w3XABEY7/inputs/requirements.json",
+    "sha256": "60c596167b381a48220c87a4972e4771613402fb48f7a5fda2e9ccd4e183d146"
+  },
+  "results": {
+    "catalog_available_sha256": "1822836cbc91f88f4be6f49895747f59e5f65aab900d8fad09689b545b6038ff",
+    "entrypoint": "unllm --engine symbolic --json --code cpp --spec",
+    "first_slice": {
+      "change_for_control": "selected.initial set to 0",
+      "expected_initial_selection": -1,
+      "observed_selection": 0,
+      "reply_sha256": "9e69f09678f4597d0dba6e4be46f6e03cd0f6a5085a2d4b3683324b9c10fb819",
+      "scenario": "save-save_snapshot",
+      "stage": "native_gui_validation",
+      "status": "failed"
+    },
+    "full": {
+      "behavior_cases": 0,
+      "builds": 0,
+      "diagnostic": "Unknown field: format",
+      "first_stage": "behaviour_schema2_admission",
+      "input_sha256": "b5449a1a6a63ed3fa2b6beede450abdaf030867f819b7acc5ebb3958c1bf1c89",
+      "reply_sha256": "f331817d17c83b8aa77557250bfef46480cb771c483c05a7cf2f8b6f068a41b1",
+      "selected_bindings": [],
+      "status": "unsupported"
+    },
+    "request_sha256": "8fa1773009027886fa3bc409a18338930b07d856eb77f830ee51aa42da85784c",
+    "runtime_model_calls": 0,
+    "schema": "unllm.h4-log-triage-construction/1",
+    "slice": {
+      "action_steps": {
+        "ack_event": [
+          "set_record"
+        ],
+        "open_events": [
+          "confirm_discard",
+          "choose_open",
+          "read_utf8",
+          "commit_state",
+          "remember_path",
+          "mark_saved"
+        ],
+        "save_snapshot": [
+          "encode_state",
+          "choose_save",
+          "write_atomic_utf8",
+          "remember_path",
+          "mark_saved"
+        ]
+      },
+      "built_in_operator_catalog": true,
+      "code_sha256": "ea82fbac8637f715cffbcbea7f891988a2a8842638a4f2b47c8a16a2e61d4090",
+      "external_checks": {
+        "duplicate_ids_kept": true,
+        "equal_regular_and_sanitized": true,
+        "explicit_reopen_fresh": true,
+        "explicit_save_exact": true,
+        "json_order_kept": true,
+        "replacement_drops_unsaved_acknowledgement": true,
+        "selected_event_acknowledged": true,
+        "standalone_launch_smoke": "ran_until_2s_timeout",
+        "tsv_refused": true
+      },
+      "input_sha256": "28651c8d8ffc72946810dbae37e199229bc3665a93d268e99a44aaf23ee815bd",
+      "invocation": [
+        "/run/media/whisper/UNLLM_CORPUS/unllm/experiments/v5-h4-log-triage-construction-w3XABEY7/selected/slice/artifacts/job-XTk4ad/program"
+      ],
+      "live_catalog_lookups": 0,
+      "native_validation": {
+        "cases": 24,
+        "sanitizers": true,
+        "scenarios": 12
+      },
+      "open_requirements": [
+        "TSV input",
+        "event ID deduplication",
+        "all and errors filter",
+        "append reload preserving filter and acknowledgements",
+        "same-TSV restart restore"
+      ],
+      "program_sha256": "6ca449b4eff35a2c0dbccfcdf7127f25dbe9edb442158738b56cbc3b81f92bc3",
+      "reply_sha256": "ef8bda44d02591a540a66bd87b9ed91e35edd4a84cbb21f94ed29c3914fd8abb",
+      "selected_bindings": [
+        "action.ack_event.goal",
+        "action.ack_event.state",
+        "action.ack_event.updated",
+        "action.open_events.committed",
+        "action.open_events.discarded",
+        "action.open_events.goal",
+        "action.open_events.load_path",
+        "action.open_events.loaded",
+        "action.open_events.loaded_clean",
+        "action.open_events.opened",
+        "action.open_events.state",
+        "action.save_snapshot.encoded",
+        "action.save_snapshot.goal",
+        "action.save_snapshot.new_path",
+        "action.save_snapshot.saved_as_clean",
+        "action.save_snapshot.saved_as_path",
+        "action.save_snapshot.state",
+        "action.save_snapshot.written_as",
+        "choose_existing_or_save",
+        "choose_open",
+        "choose_save",
+        "commit_state",
+        "confirm_discard",
+        "dispatch",
+        "effect.load",
+        "effect.save_as",
+        "effect.set_record",
+        "encode_state",
+        "mark_saved",
+        "primitive.count_true",
+        "primitive.records_count",
+        "read_utf8",
+        "remember_path",
+        "set_record",
+        "state",
+        "ui.button.cpp",
+        "ui.label.cpp",
+        "ui.record_list.cpp",
+        "ui.window.cpp",
+        "write_atomic_utf8"
+      ],
+      "status": "validated"
+    }
+  },
+  "schema": "unllm.h4-log-triage-construction-evidence/1",
+  "scope": "Structured local development. The successful JSON slice earns no full TSV viewer, fresh-English or held-out transfer credit.",
+  "scorecard": {
+    "path": "experiments/v5-h4-log-triage-construction-w3XABEY7/selected/scorecard.json",
+    "sha256": "5d3f21d5d4bd726a5874cce33ffd6550922ed53f693e5ad8988c7263dee9ad68"
+  },
+  "validated_slice_program": {
+    "path": "experiments/v5-h4-log-triage-construction-w3XABEY7/selected/slice/artifacts/job-XTk4ad/program",
+    "sha256": "6ca449b4eff35a2c0dbccfcdf7127f25dbe9edb442158738b56cbc3b81f92bc3"
+  }
+}

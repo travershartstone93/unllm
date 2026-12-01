@@ -1355,6 +1355,14 @@
       "sha256": "ae8639a6b257d20efdac34a5253288581f8bec7e298dc0851d787f12ff4ee3e0"
     },
     {
+      "id": "h4-log-triage-construction",
+      "kind": "development",
+      "path": "docs/evidence/v5-h4/log-triage-construction.json",
+      "store": "repo",
+      "check": "The ordinary native desktop builder refuses the full TSV specification and validates the scoped ordered JSON record, acknowledgement and explicit snapshot slice. Direct witnesses record the remaining boundaries.",
+      "sha256": "8d644f866d6c65624b74a786f8907ba6a9836621bb49e40e1faf27e26cf1abc0"
+    },
+    {
       "id": "reuse",
       "kind": "development",
       "path": "docs/evidence/v5-h2a/behavior-reuse.json",
@@ -2011,9 +2019,10 @@
           "evidence": [
             "tree",
             "controller",
-            "stateful-held"
+            "stateful-held",
+            "h4-log-triage-construction"
           ],
-          "assessment": "The typed portable tree, mock controller and separately scored queue cover distinct state and lifecycle behavior.",
+          "assessment": "The typed portable tree, mock controller and separately scored queue cover distinct state and lifecycle behavior. The full desktop log viewer stops at TSV format admission. The ordinary builder validates a supplied JSON record slice with ordered display, selected-row acknowledgement and explicit snapshot save and reopen. Event-ID deduplication, filtering, state-preserving reload and same-TSV restoration remain open.",
           "next": "Score a fresh complementary subsystem through the ordinary construction path with sealed obligations."
         },
         {
@@ -2411,9 +2420,10 @@
             "dashboard-held",
             "dashboard-revision",
             "controller",
-            "publish"
+            "publish",
+            "h4-log-triage-construction"
           ],
-          "assessment": "Dashboard and recovery evidence coexist with bounded portable controls.",
+          "assessment": "Dashboard and recovery evidence coexist with bounded portable controls. The structured log viewer experiment adds an ordinary native desktop JSON acknowledgement slice. The full TSV application remains blocked at schema-2 admission.",
           "next": "Obtain independent fresh complementary application acceptance and join the scoped integration evidence."
         }
       ]
