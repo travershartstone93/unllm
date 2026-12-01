@@ -1,0 +1,457 @@
+{
+  "baseline_revision": "59c39e2d9244a4e2c6838ab989bddf654428e9ab",
+  "baseline_scored_refusals": [
+    {
+      "executed": 6,
+      "failures": [
+        {
+          "actual": [
+            1,
+            1
+          ],
+          "case": 1,
+          "expected": [
+            1
+          ]
+        }
+      ],
+      "passed": 5,
+      "trial": "after-map"
+    },
+    {
+      "executed": 6,
+      "failures": [
+        {
+          "actual": [
+            0,
+            0
+          ],
+          "case": 2,
+          "expected": [
+            0,
+            0,
+            1
+          ]
+        },
+        {
+          "actual": [
+            1,
+            1
+          ],
+          "case": 3,
+          "expected": [
+            1,
+            1,
+            2
+          ]
+        }
+      ],
+      "passed": 4,
+      "trial": "after-amend"
+    },
+    {
+      "executed": 6,
+      "failures": [
+        {
+          "actual": [
+            1
+          ],
+          "case": 1,
+          "expected": []
+        },
+        {
+          "actual": [
+            2
+          ],
+          "case": 2,
+          "expected": []
+        }
+      ],
+      "passed": 4,
+      "trial": "without-map"
+    },
+    {
+      "executed": 6,
+      "failures": [
+        {
+          "actual": [],
+          "case": 3,
+          "expected": [
+            3
+          ]
+        }
+      ],
+      "passed": 5,
+      "trial": "without-amend"
+    }
+  ],
+  "comparison_sha256": "321dc9a8efd77b5eebb69daa2ac4962f761e494c52067a6b05d478b46a5a8c45",
+  "completed_replays": 2,
+  "ctests_passed": 4,
+  "evidence": {
+    "checked_files": 357,
+    "checksums_sha256": "a7887db18c434e355e4e14fee61ad748d77cd320b7295113a20bb80a844cea25",
+    "directory": "/run/media/whisper/UNLLM_CORPUS/unllm/experiments/v5-h5b-whole-eof-condition-d6bPx4v1",
+    "replay": "REPLAY.md",
+    "summary_sha256": "7898aa135f2bd483f513d547ef3a7e70bea0cdc83468074ee4d544c3d557075f"
+  },
+  "imported_mapped_and_amended_controls": [
+    {
+      "blockers": [
+        {
+          "detail": "S7: The full delimiter condition is unresolved. For a recording that contains a boundary and only if at least two boundaries have appeared, add the count of any items left after the last boundary.",
+          "kind": "run_eof_condition_unverified",
+          "path": [
+            "operation",
+            "after_delimiter_eof"
+          ],
+          "source_id": "S7",
+          "source_quote": "For a recording that contains a boundary and only if at least two boundaries have appeared, add the count of any items left after the last boundary."
+        },
+        {
+          "detail": "S7: The saved amendment differs from this source or the current EOF answer.",
+          "kind": "invalid_run_eof_amendment"
+        }
+      ],
+      "status": "blocked"
+    },
+    {
+      "blockers": [
+        {
+          "detail": "S7: The full delimiter condition is unresolved. For a recording that contains a boundary and only if at least two boundaries have appeared, add the count of any items left after the last boundary.",
+          "kind": "run_eof_condition_unverified",
+          "path": [
+            "operation",
+            "after_delimiter_eof"
+          ],
+          "source_id": "S7",
+          "source_quote": "For a recording that contains a boundary and only if at least two boundaries have appeared, add the count of any items left after the last boundary."
+        }
+      ],
+      "status": "blocked"
+    },
+    {
+      "blockers": [
+        {
+          "detail": "S9: The full delimiter condition is unresolved. For a recording with no boundary and only if it contains at least three items, output one count for all its items, or an empty array if there are no items.",
+          "kind": "run_eof_condition_unverified",
+          "path": [
+            "operation",
+            "without_delimiter_eof"
+          ],
+          "source_id": "S9",
+          "source_quote": "For a recording with no boundary and only if it contains at least three items, output one count for all its items, or an empty array if there are no items."
+        },
+        {
+          "detail": "S9: The saved amendment differs from this source or the current EOF answer.",
+          "kind": "invalid_run_eof_amendment"
+        }
+      ],
+      "status": "blocked"
+    },
+    {
+      "blockers": [
+        {
+          "detail": "S9: The full delimiter condition is unresolved. For a recording with no boundary and only if it contains at least three items, output one count for all its items, or an empty array if there are no items.",
+          "kind": "run_eof_condition_unverified",
+          "path": [
+            "operation",
+            "without_delimiter_eof"
+          ],
+          "source_id": "S9",
+          "source_quote": "For a recording with no boundary and only if it contains at least three items, output one count for all its items, or an empty array if there are no items."
+        }
+      ],
+      "status": "blocked"
+    }
+  ],
+  "imports_comparison_sha256": "116d058b1bc0b35353ea237c4e34c1b42280efe635098e8eac31a3fbcf5cb985",
+  "inputs_sha256": "83eb602028fe2e6952cfd6f6865b1fd2f0d56e210c071fc2b696c0c72a0a77c1",
+  "live_catalog_sha256": "1822836cbc91f88f4be6f49895747f59e5f65aab900d8fad09689b545b6038ff",
+  "programs": [
+    {
+      "program": "/run/media/whisper/UNLLM_CORPUS/unllm/experiments/v5-h5b-whole-eof-condition-d6bPx4v1/first/original/jobs/file-build-lQlhBw/project/revisions/0ebea1ca58515565df775934a04a7cc0e5c5bf2e0a808ac2dd55b9e42a35923f/project/program",
+      "revision": "0ebea1ca58515565df775934a04a7cc0e5c5bf2e0a808ac2dd55b9e42a35923f",
+      "run": "first",
+      "sha256": "b3a5794d4192f612feb80a6a3852b2aad91eff0bb910c04a028fb4ffaf6c82ac",
+      "trial": "original",
+      "verified_delivery": true
+    },
+    {
+      "program": "/run/media/whisper/UNLLM_CORPUS/unllm/experiments/v5-h5b-whole-eof-condition-d6bPx4v1/first/reverse/jobs/file-build-vqmBMk/project/revisions/e95c0f12c2b4a244bd1b541b409c272cf1968076bf6289b3816c82f315a681f4/project/program",
+      "revision": "e95c0f12c2b4a244bd1b541b409c272cf1968076bf6289b3816c82f315a681f4",
+      "run": "first",
+      "sha256": "17a01c70cd3c687fa4a50c841226e329a6a93b4b65a8c1dd470ca3d6ad1e7e35",
+      "trial": "reverse",
+      "verified_delivery": true
+    },
+    {
+      "program": "/run/media/whisper/UNLLM_CORPUS/unllm/experiments/v5-h5b-whole-eof-condition-d6bPx4v1/first/scope-amend/jobs/file-build-jjwHbL/project/revisions/f737ea82e30ff5321106dc07f2209c7ab7fdc67039986448d0c8694f9e7b4ca1/project/program",
+      "revision": "f737ea82e30ff5321106dc07f2209c7ab7fdc67039986448d0c8694f9e7b4ca1",
+      "run": "first",
+      "sha256": "17a01c70cd3c687fa4a50c841226e329a6a93b4b65a8c1dd470ca3d6ad1e7e35",
+      "trial": "scope-amend",
+      "verified_delivery": true
+    },
+    {
+      "program": "/run/media/whisper/UNLLM_CORPUS/unllm/experiments/v5-h5b-whole-eof-condition-d6bPx4v1/first/uniform-amend/jobs/file-build-rAfmFt/project/revisions/823ab718b4af9681e579518fb407ccd7b7b96d8140254af602194ce69dff362e/project/program",
+      "revision": "823ab718b4af9681e579518fb407ccd7b7b96d8140254af602194ce69dff362e",
+      "run": "first",
+      "sha256": "2f3d2a2389ad09094dc2d9d7c835988cdbf82e01eca28ec05cece6434e149304",
+      "trial": "uniform-amend",
+      "verified_delivery": true
+    }
+  ],
+  "qualified_fixture_manifest_sha256": "dbcd8348701b08687dd48d26b607c91cec54928140186c9983af9232cf027872",
+  "schema": "unllm.h5b-whole-eof-condition-evidence/1",
+  "scope": {
+    "activation": false,
+    "new_catalog_bindings": 0,
+    "personal_acceptance": false,
+    "qualified_builds_on_candidate": 0,
+    "runtime_model_calls": 0,
+    "scripted": true,
+    "unsupported": "count restrictions on scoped EOF"
+  },
+  "scoped_builder_revision": "c6a969709fc4478811bab9103d24fbc5f6065eb0",
+  "source_revision": "9a3c9e4ae0ed1a96eb257152417f8805e1c1345b",
+  "staged_catalog_sha256": "e36d8bf5ce6d2b68c75422bd1555db77f463e5be6264c4d69d07c16116223621",
+  "trials": [
+    {
+      "amendments": 0,
+      "answers": 19,
+      "approval": "Approval blocked",
+      "build": null,
+      "cases": {
+        "executed": 0,
+        "passed": 0
+      },
+      "file_builds": 0,
+      "ordinary_confirmations": 9,
+      "reopened_draft_sha256": "a4798acfb465cf03ddff64925537b07511d84f4ef08a4cabcb18d31f1e97c8d4",
+      "request_sha256": "dfc8cd0129f187de10bac996e61ab77a35f8d86b36aed0867350cb56865432d7",
+      "trial": "after-amend",
+      "unresolved_conditions": [
+        {
+          "quote": "For a recording that contains a boundary and only if at least two boundaries have appeared, add the count of any items left after the last boundary.",
+          "source_id": "S7"
+        }
+      ]
+    },
+    {
+      "amendments": 0,
+      "answers": 19,
+      "approval": "Approval blocked",
+      "build": null,
+      "cases": {
+        "executed": 0,
+        "passed": 0
+      },
+      "file_builds": 0,
+      "ordinary_confirmations": 9,
+      "reopened_draft_sha256": "0d3d387c4c9cccc10070b5dfc9a8a7fb61020d1697be9a0e7d5c1f87ffebb9b4",
+      "request_sha256": "dfc8cd0129f187de10bac996e61ab77a35f8d86b36aed0867350cb56865432d7",
+      "trial": "after-map",
+      "unresolved_conditions": [
+        {
+          "quote": "For a recording that contains a boundary and only if at least two boundaries have appeared, add the count of any items left after the last boundary.",
+          "source_id": "S7"
+        }
+      ]
+    },
+    {
+      "amendments": 0,
+      "answers": 19,
+      "approval": "Approved",
+      "build": {
+        "catalog_sha256": "e36d8bf5ce6d2b68c75422bd1555db77f463e5be6264c4d69d07c16116223621",
+        "plan": [
+          {
+            "from": "in:application/json",
+            "provider": "read_json_integer_array_input",
+            "to": "integers"
+          },
+          {
+            "from": "integers",
+            "implementation": "native_synthesis",
+            "ir_sha256": "770e9ab0849f9a35108fb500b70ef96d463b9820ea612c63a07e4c78dfc5171d",
+            "to": "integers"
+          },
+          {
+            "from": "integers",
+            "provider": "write_numbers",
+            "to": "out:application/json"
+          }
+        ],
+        "program_sha256": "b3a5794d4192f612feb80a6a3852b2aad91eff0bb910c04a028fb4ffaf6c82ac",
+        "task_bytes_sha256": "ba79e7868f19c790bbca41cb2e1d188e494ee7797d8f3d0a7c425ab299f53c0e"
+      },
+      "cases": {
+        "executed": 6,
+        "passed": 6
+      },
+      "file_builds": 1,
+      "ordinary_confirmations": 10,
+      "reopened_draft_sha256": "b2c2e0be37fedeef51a9a48ac27772fdcd7bf34433d3a758b012bf8567b207a0",
+      "request_sha256": "909953dc86659d68fabd73988faa7ddf3a5ba78b8e451b1151fd8b0b2d57a76b",
+      "trial": "original",
+      "unresolved_conditions": []
+    },
+    {
+      "amendments": 0,
+      "answers": 19,
+      "approval": "Approved",
+      "build": {
+        "catalog_sha256": "e36d8bf5ce6d2b68c75422bd1555db77f463e5be6264c4d69d07c16116223621",
+        "plan": [
+          {
+            "from": "in:application/json",
+            "provider": "read_json_integer_array_input",
+            "to": "integers"
+          },
+          {
+            "from": "integers",
+            "implementation": "native_synthesis",
+            "ir_sha256": "be57618efa6309eccdd75ec76c48f547ef0c987c64ac6e95c944bcbb08334aa6",
+            "to": "integers"
+          },
+          {
+            "from": "integers",
+            "provider": "write_numbers",
+            "to": "out:application/json"
+          }
+        ],
+        "program_sha256": "17a01c70cd3c687fa4a50c841226e329a6a93b4b65a8c1dd470ca3d6ad1e7e35",
+        "task_bytes_sha256": "bd7dc9fac86204f046c638164b2b418595fc3e915d923e27ff5d4ab05d5f7db3"
+      },
+      "cases": {
+        "executed": 6,
+        "passed": 6
+      },
+      "file_builds": 1,
+      "ordinary_confirmations": 10,
+      "reopened_draft_sha256": "761b7d4b23979ffdbccd41a14da8af51edf7ba03cc0b1ea648836cbac2990119",
+      "request_sha256": "7c4f36c51aa810ed0c3738d485d0033b2ee8781c2b612496cddc78150530eb05",
+      "trial": "reverse",
+      "unresolved_conditions": []
+    },
+    {
+      "amendments": 2,
+      "answers": 19,
+      "approval": "Approved",
+      "build": {
+        "catalog_sha256": "e36d8bf5ce6d2b68c75422bd1555db77f463e5be6264c4d69d07c16116223621",
+        "plan": [
+          {
+            "from": "in:application/json",
+            "provider": "read_json_integer_array_input",
+            "to": "integers"
+          },
+          {
+            "from": "integers",
+            "implementation": "native_synthesis",
+            "ir_sha256": "be57618efa6309eccdd75ec76c48f547ef0c987c64ac6e95c944bcbb08334aa6",
+            "to": "integers"
+          },
+          {
+            "from": "integers",
+            "provider": "write_numbers",
+            "to": "out:application/json"
+          }
+        ],
+        "program_sha256": "17a01c70cd3c687fa4a50c841226e329a6a93b4b65a8c1dd470ca3d6ad1e7e35",
+        "task_bytes_sha256": "9e02a852e1226946f9afa573f385ebeea0e4337418fedd7dbd365066e3fb97e9"
+      },
+      "cases": {
+        "executed": 6,
+        "passed": 6
+      },
+      "file_builds": 1,
+      "ordinary_confirmations": 8,
+      "reopened_draft_sha256": "7cfdc5b1e96093a4b5a9531f554cd19adab7698d8cd9f2a3516f0562f5893244",
+      "request_sha256": "909953dc86659d68fabd73988faa7ddf3a5ba78b8e451b1151fd8b0b2d57a76b",
+      "trial": "scope-amend",
+      "unresolved_conditions": []
+    },
+    {
+      "amendments": 2,
+      "answers": 18,
+      "approval": "Approved",
+      "build": {
+        "catalog_sha256": "e36d8bf5ce6d2b68c75422bd1555db77f463e5be6264c4d69d07c16116223621",
+        "plan": [
+          {
+            "from": "in:application/json",
+            "provider": "read_json_integer_array_input",
+            "to": "integers"
+          },
+          {
+            "from": "integers",
+            "implementation": "native_synthesis",
+            "ir_sha256": "74b6a47564520c6d717ee2ef41d40e613ee6899be62b7bb288f7d3d2436b7010",
+            "to": "integers"
+          },
+          {
+            "from": "integers",
+            "provider": "write_numbers",
+            "to": "out:application/json"
+          }
+        ],
+        "program_sha256": "2f3d2a2389ad09094dc2d9d7c835988cdbf82e01eca28ec05cece6434e149304",
+        "task_bytes_sha256": "d6159e4901152e45ce8d8d129f0d9436974c8f1b34b2b987f380872219613ea3"
+      },
+      "cases": {
+        "executed": 6,
+        "passed": 6
+      },
+      "file_builds": 1,
+      "ordinary_confirmations": 8,
+      "reopened_draft_sha256": "e448ace66aa79efcebba9c17e101016478a334bc14ca65649bc54bc600275b2e",
+      "request_sha256": "3e1621856f0a68c10e95f10ad69369f1914456f3a2358f2d1c20a8a447b7779b",
+      "trial": "uniform-amend",
+      "unresolved_conditions": []
+    },
+    {
+      "amendments": 0,
+      "answers": 19,
+      "approval": "Approval blocked",
+      "build": null,
+      "cases": {
+        "executed": 0,
+        "passed": 0
+      },
+      "file_builds": 0,
+      "ordinary_confirmations": 9,
+      "reopened_draft_sha256": "8df97374e578f2851d83b6885c915f73ef93bac154d376c0d657f590cb083c1a",
+      "request_sha256": "46bf4bf3660d8d7331b6a7bc4819622a02bdee97f117f968788933e5e48b311c",
+      "trial": "without-amend",
+      "unresolved_conditions": [
+        {
+          "quote": "For a recording with no boundary and only if it contains at least three items, output one count for all its items, or an empty array if there are no items.",
+          "source_id": "S9"
+        }
+      ]
+    },
+    {
+      "amendments": 0,
+      "answers": 19,
+      "approval": "Approval blocked",
+      "build": null,
+      "cases": {
+        "executed": 0,
+        "passed": 0
+      },
+      "file_builds": 0,
+      "ordinary_confirmations": 9,
+      "reopened_draft_sha256": "229f66bcf065cdd0c0c7726a854b454fbc6f0bfee045988ff20654c2f635b465",
+      "request_sha256": "46bf4bf3660d8d7331b6a7bc4819622a02bdee97f117f968788933e5e48b311c",
+      "trial": "without-map",
+      "unresolved_conditions": [
+        {
+          "quote": "For a recording with no boundary and only if it contains at least three items, output one count for all its items, or an empty array if there are no items.",
+          "source_id": "S9"
+        }
+      ]
+    }
+  ]
+}

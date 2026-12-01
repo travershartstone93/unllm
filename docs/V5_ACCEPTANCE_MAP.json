@@ -683,6 +683,14 @@
       "sha256": "fc1cf186239f39f9e70601b69cd35ec7cedf97c314b9c4352f3fd592eb4a25ab"
     },
     {
+      "id": "h5b-whole-eof-condition",
+      "kind": "development",
+      "path": "docs/evidence/v5-h5b/whole-eof-condition.json",
+      "store": "repo",
+      "check": "Keep unsupported count qualifiers unresolved before ordinary Scoped EOF confirmation or amendment. Verify reopened mapped and amended drafts plus the supported build regressions.",
+      "sha256": "32d4e5f6f54b470e3ab54cc8f7ac8a696674d35a07c5edf69d4f178a850d21c4"
+    },
+    {
       "id": "h4c-delimiter-history",
       "kind": "development",
       "path": "docs/evidence/v5-h4c/delimiter-history.json",
@@ -2577,6 +2585,7 @@
             "h5b-run-eof-review",
             "h5b-scoped-run-eof",
             "h5b-guided-packing-line-delivery",
+            "h5b-whole-eof-condition",
             "h5b-guided-text-sort",
             "h5b-guided-sort-input-premises",
             "h5b-guided-sort-output-order",
