@@ -1,0 +1,334 @@
+{
+  "budget": {
+    "desktop": {
+      "build_file_bytes": 16777216,
+      "wall_seconds": 120
+    },
+    "models": "off",
+    "network": "isolated",
+    "quick": {
+      "build_file_bytes": 8388608,
+      "execution_file_bytes": 1048576,
+      "wall_seconds": 30
+    },
+    "window_observation_deadline_seconds": 175
+  },
+  "experiment": {
+    "directory": "/run/media/whisper/UNLLM_CORPUS/unllm/experiments/v5-h5-h6-calibration-TsIpjBtP",
+    "manifest_sha256": "552377a361bd5f0da524f9cf6e469b637fe163d9b70f7936a493639536560685",
+    "matched_trials": 2,
+    "replay": "bash replay.sh independent",
+    "scorecard": "first/scorecard.json",
+    "scorecard_sha256": "d3a9e5d80bfcf8936fb8fb29e11676668f1a91c382adb393208cb37929822219",
+    "structured_goal": "inputs/structured.json",
+    "structured_goal_sha256": "ae1e996463b807e85e5e241f655e02921cd68b70bdc79f61384769909c3fb2aa"
+  },
+  "fixture_manifest_sha256": "695500c892db4d78303cfdf76a2e3e2b842eff3effe6be3fe1cef44afee94b84",
+  "live": {
+    "catalog_sha256": "1822836cbc91f88f4be6f49895747f59e5f65aab900d8fad09689b545b6038ff",
+    "detached_reader_checks": {
+      "app_reader_executions": 0,
+      "compatibility_candidates": [],
+      "exact_effect_with_postconditions": [],
+      "verified_local_batch": false
+    },
+    "guided": {
+      "approval": "Approval blocked",
+      "catalog_manifest_opened": false,
+      "compiler_launches": 0,
+      "desktop_build_actions": 0,
+      "explicit_approvals": 0,
+      "first_blocker": "No reader choice for signed int64 micrometre arrays",
+      "open_source_clauses": 12,
+      "published_programs": 0,
+      "reader_executions": 0,
+      "reader_lookups": 0,
+      "readers_selected": 0,
+      "request_reentries": 0,
+      "reviewer_actions": [
+        {
+          "action": "answer",
+          "answer": "file_chooser",
+          "prompt": "How should users supply a file?",
+          "question": "desktop.file.interaction",
+          "quote": "S2  Let me open the reference readings and the instrument readings in either order, from two separate files.",
+          "source": "S2",
+          "visible_choices": [
+            {
+              "label": "Open through a file chooser",
+              "value": "file_chooser"
+            }
+          ]
+        },
+        {
+          "action": "inspect_skip",
+          "prompt": "Which values does opening the selected file produce?",
+          "question": "desktop.file.reader",
+          "quote": "S3  Each file contains a nonempty JSON array of signed 64-bit whole numbers in micrometres; pair the readings by their position in the files.",
+          "skipped": true,
+          "source": "S3",
+          "visible_choices": [
+            {
+              "label": "JSON object mapping each name to its prerequisite name list",
+              "value": "json_named_prerequisites"
+            },
+            {
+              "label": "JSON object mapping each name to the names it directly contains",
+              "value": "json_named_adjacency"
+            },
+            {
+              "label": "ZIP regular-file paths as reported by the archive reader",
+              "value": "zip_reported_regular_paths"
+            },
+            {
+              "label": "Text columns from a tab-separated file",
+              "value": "tsv_text_columns"
+            },
+            {
+              "label": "An image decoded from a PNG file",
+              "value": "png_image"
+            },
+            {
+              "label": "Nonempty JSON list of positive whole millisecond durations",
+              "value": "json_positive_int64_durations"
+            }
+          ]
+        }
+      ],
+      "runtime_model_calls": 0,
+      "same_window": true,
+      "source_confirmations": 0,
+      "window_checks": {
+        "available": 19,
+        "passed": 0,
+        "run": 0
+      }
+    },
+    "quick": {
+      "catalog_manifest_opened": false,
+      "compiler_launches": 0,
+      "desktop_build_actions": 0,
+      "first_blocker": {
+        "byte_end": 57,
+        "byte_start": 0,
+        "diagnostic": "Unsupported programming concept: _build_v_1",
+        "stage": "requirement_grounding",
+        "text": "Build a desktop calibration comparator for my test bench."
+      },
+      "goal": null,
+      "published_programs": 0,
+      "reader_executions": 0,
+      "reader_lookups": 0,
+      "readers_selected": 0,
+      "runtime_model_calls": 0,
+      "sentences_observed": 12,
+      "status": "resource_limit",
+      "submissions": 1,
+      "window_checks": {
+        "available": 19,
+        "passed": 0,
+        "run": 0
+      }
+    },
+    "request_sha256": "dfb8c267a21041541463b12505762ae3073c54fbbbe08f76122dbd8017999f3f",
+    "structured": {
+      "catalog_manifest_opened": false,
+      "cli_submissions": 1,
+      "compiler_launches": 0,
+      "first_blocker": {
+        "diagnostic": "Unknown effect or incompatible state",
+        "effect": "compare_ordered_integer_sequences",
+        "stage": "desktop action admission"
+      },
+      "generated_jobs": 0,
+      "goal_sha256": "ae1e996463b807e85e5e241f655e02921cd68b70bdc79f61384769909c3fb2aa",
+      "published_programs": 0,
+      "reader_executions": 0,
+      "reader_lookups": 0,
+      "readers_selected": 0,
+      "runtime_model_calls": 0,
+      "status": "unsupported",
+      "supplied_input": "manually authored from the public request",
+      "window_checks": {
+        "available": 19,
+        "passed": 0,
+        "run": 0
+      }
+    }
+  },
+  "live_growth": 0,
+  "production_manifest_readback": {
+    "path": "/run/media/whisper/UNLLM_CORPUS/unllm/experiments/brick-miner/v5-qualified-category-stage-XXA2RjPW/stage/package/manifest.json",
+    "sha256": "1822836cbc91f88f4be6f49895747f59e5f65aab900d8fad09689b545b6038ff"
+  },
+  "public_inputs": {
+    "directory": "/run/media/whisper/UNLLM_CORPUS/unllm/experiments/v5-public-calibration-nciM0hMV",
+    "oracle_sha256": "344fed2bad227dd8fe04df746bf13abddfef0e4bb8c4d09be4f155a660c5879a"
+  },
+  "reader_only": {
+    "catalog_sha256": "cb664994c9cbf1aa7489bd6e4f1ff7740f4609fa52b820afefe6be9a21793f47",
+    "detached_reader_checks": {
+      "app_reader_executions": 0,
+      "compatibility_candidates": [
+        {
+          "args": [],
+          "brick": "miner_read_json_integer_array",
+          "call": "brick_miner::read_json_integer_array",
+          "effect": "read_json_integer_array",
+          "from": "in:application/json",
+          "header": "miner_read_json_integer_array.hpp",
+          "id": "read_json_integer_array",
+          "to": "integers"
+        }
+      ],
+      "exact_effect_with_postconditions": [],
+      "verified_local_batch": true
+    },
+    "guided": {
+      "approval": "Approval blocked",
+      "catalog_manifest_opened": false,
+      "compiler_launches": 0,
+      "desktop_build_actions": 0,
+      "explicit_approvals": 0,
+      "first_blocker": "No reader choice for signed int64 micrometre arrays",
+      "open_source_clauses": 12,
+      "published_programs": 0,
+      "reader_executions": 0,
+      "reader_lookups": 0,
+      "readers_selected": 0,
+      "request_reentries": 0,
+      "reviewer_actions": [
+        {
+          "action": "answer",
+          "answer": "file_chooser",
+          "prompt": "How should users supply a file?",
+          "question": "desktop.file.interaction",
+          "quote": "S2  Let me open the reference readings and the instrument readings in either order, from two separate files.",
+          "source": "S2",
+          "visible_choices": [
+            {
+              "label": "Open through a file chooser",
+              "value": "file_chooser"
+            }
+          ]
+        },
+        {
+          "action": "inspect_skip",
+          "prompt": "Which values does opening the selected file produce?",
+          "question": "desktop.file.reader",
+          "quote": "S3  Each file contains a nonempty JSON array of signed 64-bit whole numbers in micrometres; pair the readings by their position in the files.",
+          "skipped": true,
+          "source": "S3",
+          "visible_choices": [
+            {
+              "label": "JSON object mapping each name to its prerequisite name list",
+              "value": "json_named_prerequisites"
+            },
+            {
+              "label": "JSON object mapping each name to the names it directly contains",
+              "value": "json_named_adjacency"
+            },
+            {
+              "label": "ZIP regular-file paths as reported by the archive reader",
+              "value": "zip_reported_regular_paths"
+            },
+            {
+              "label": "Text columns from a tab-separated file",
+              "value": "tsv_text_columns"
+            },
+            {
+              "label": "An image decoded from a PNG file",
+              "value": "png_image"
+            },
+            {
+              "label": "Nonempty JSON list of positive whole millisecond durations",
+              "value": "json_positive_int64_durations"
+            }
+          ]
+        }
+      ],
+      "runtime_model_calls": 0,
+      "same_window": true,
+      "source_confirmations": 0,
+      "window_checks": {
+        "available": 19,
+        "passed": 0,
+        "run": 0
+      }
+    },
+    "quick": {
+      "catalog_manifest_opened": false,
+      "compiler_launches": 0,
+      "desktop_build_actions": 0,
+      "first_blocker": {
+        "byte_end": 57,
+        "byte_start": 0,
+        "diagnostic": "Unsupported programming concept: _build_v_1",
+        "stage": "requirement_grounding",
+        "text": "Build a desktop calibration comparator for my test bench."
+      },
+      "goal": null,
+      "published_programs": 0,
+      "reader_executions": 0,
+      "reader_lookups": 0,
+      "readers_selected": 0,
+      "runtime_model_calls": 0,
+      "sentences_observed": 12,
+      "status": "resource_limit",
+      "submissions": 1,
+      "window_checks": {
+        "available": 19,
+        "passed": 0,
+        "run": 0
+      }
+    },
+    "request_sha256": "dfb8c267a21041541463b12505762ae3073c54fbbbe08f76122dbd8017999f3f",
+    "structured": {
+      "catalog_manifest_opened": false,
+      "cli_submissions": 1,
+      "compiler_launches": 0,
+      "first_blocker": {
+        "diagnostic": "Unknown effect or incompatible state",
+        "effect": "compare_ordered_integer_sequences",
+        "stage": "desktop action admission"
+      },
+      "generated_jobs": 0,
+      "goal_sha256": "ae1e996463b807e85e5e241f655e02921cd68b70bdc79f61384769909c3fb2aa",
+      "published_programs": 0,
+      "reader_executions": 0,
+      "reader_lookups": 0,
+      "readers_selected": 0,
+      "runtime_model_calls": 0,
+      "status": "unsupported",
+      "supplied_input": "manually authored from the public request",
+      "window_checks": {
+        "available": 19,
+        "passed": 0,
+        "run": 0
+      }
+    }
+  },
+  "revisions": {
+    "native": "366153650e9a4641a244501a2d3e74bcd2d669dc",
+    "repaired": "21de2b4bd1e1dd7fe1622b6d0bc93593e438945d"
+  },
+  "schema": "unllm.h5-h6-calibration-comparison/1",
+  "scope": "public development",
+  "transfer_credit": 0,
+  "verified_stage_member": {
+    "binding_sha256": "6b0f2263efa7dfe6878e2446fc79497afee7c39b924d469ef2c3a8dbc5ed6484",
+    "call": "brick_miner::read_json_integer_array",
+    "contract_sha256": "c4c50e6027f4f0db828ba6244ec9d8ce573a6b36892a06fb7ade917cbc75bf6f",
+    "effect": "read_json_integer_array",
+    "header": "miner_read_json_integer_array.hpp",
+    "header_sha256": "e2386c5a99df47092eab2448884a845eeab39cfa141483f640b42595ab488402",
+    "key": {
+      "binding_id": "read_json_integer_array",
+      "component_id": "miner_read_json_integer_array",
+      "from": "in:application/json",
+      "to": "integers"
+    },
+    "logical_id": "3f42d5044f94a697f4f2d7cd89b411bb45bab5fedac9d805b80a742451c8d7fc",
+    "qualification": "ordinary-emission-tested"
+  }
+}

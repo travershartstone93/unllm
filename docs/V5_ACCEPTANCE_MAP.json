@@ -643,6 +643,14 @@
       "sha256": "220d73e1ff174335e65b8372e8c881bd82bce0f9cc0c43718ac87fb351531194"
     },
     {
+      "id": "h6-calibration-comparison",
+      "kind": "development",
+      "path": "docs/evidence/v5-h6/calibration-comparison.json",
+      "store": "repo",
+      "check": "Replay the public calibration request through Quick and Guided and a separately frozen structured goal on live and reader-only catalogs. Verify the first blocker and unrun window checks on each route, and check staged reader availability separately.",
+      "sha256": "018e6302fbc00999ca58dedfa2b2fbcb1822f6d2c0c42c109eca8bd99e716e2e"
+    },
+    {
       "id": "h6-rehearsal-cue-comparison",
       "kind": "development",
       "path": "docs/evidence/v5-h6/rehearsal-cue-comparison.json",
@@ -2816,6 +2824,7 @@
             "h6-stockout-transfer",
             "h6-parts-impact-comparison",
             "h6-rehearsal-cue-comparison",
+            "h6-calibration-comparison",
             "h4-desktop-ordered-integer-open",
             "h4-structured-rehearsal-cues",
             "h6-run-measure-contract",
