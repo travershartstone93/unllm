@@ -1,0 +1,218 @@
+{
+  "artifact_manifest": {
+    "path": "experiments/v5-h5b-guided-package-advice-uqvDmvGx/SHA256SUMS",
+    "sha256": "4e86741d699b4128b94003267e455c753ba8f362d3f92b22ac700cda09a94b59"
+  },
+  "baseline_checkpoint": "7f75198",
+  "catalog_changes": 0,
+  "decision": "Confirmed integer records category selection restores the input-domain suggestion for the expanded registry. Both arms still require the cited answer and explicit approval and deliver the same sqlite3-restricted program.",
+  "delivery_artifacts": {
+    "approved_goal": "experiments/v5-h5b-guided-package-advice-uqvDmvGx/run-b/reviewed/approved.json",
+    "behavior": "experiments/v5-h5b-guided-package-advice-uqvDmvGx/run-b/reviewed/behavior.json",
+    "dependency_policy": "experiments/v5-h5b-guided-package-advice-uqvDmvGx/run-b/reviewed/dependency-policy.json",
+    "retained_program": "experiments/v5-h5b-guided-package-advice-uqvDmvGx/run-b/reviewed/jobs/file-build-jpoQcj/project/revisions/6b78cb132edff84eb394d5c9fa8312137d7e9f259f030895f7d0bb10f27a30a7/project/program",
+    "revision": "experiments/v5-h5b-guided-package-advice-uqvDmvGx/run-b/reviewed/jobs/file-build-jpoQcj/project/revisions/6b78cb132edff84eb394d5c9fa8312137d7e9f259f030895f7d0bb10f27a30a7/revision.json",
+    "saved_draft": "experiments/v5-h5b-guided-package-advice-uqvDmvGx/run-b/reviewed/reopened.draft.json"
+  },
+  "producer": {
+    "decision": "experiments/brick-miner/v5-s4-reviewed-links-XXEQAQxP/bundle/decision.json",
+    "decision_sha256": "dd36d740d6c3e57288f879d8f2564aba8cbdb45816535cfc6a04ee1df5637d29",
+    "manifest": "experiments/brick-miner/v5-s4-reviewed-links-XXEQAQxP/bundle/manifest.json",
+    "manifest_sha256": "4ee118c5b549b1c2a7418d5d7fea36273a66e73c30f5c45053062c6cf303527b"
+  },
+  "product_changes": 0,
+  "repetitions": {
+    "first": "experiments/v5-h5b-guided-package-advice-uqvDmvGx/run-b/scorecard.json",
+    "match": true,
+    "second": "experiments/v5-h5b-guided-package-advice-uqvDmvGx/run-c/scorecard.json",
+    "sha256": "0f3ea8b7b3a7ff9dc9f13d0f04902f7725b56512228993c5d4b7d42a509ec274"
+  },
+  "replay": "experiments/v5-h5b-guided-package-advice-uqvDmvGx/REPLAY.md",
+  "schema": "unllm.h5b-guided-package-advice-evidence/1",
+  "scorecard": {
+    "baseline_draft_goal_policy_and_behavior_match": true,
+    "baseline_scorecard_sha256": "26b7f6bd807d9462b6010d33a1ff47e861c1aea82d2106eca04a8db4784a8b47",
+    "bundle_sha256": "4ee118c5b549b1c2a7418d5d7fea36273a66e73c30f5c45053062c6cf303527b",
+    "catalog_sha256": "e36d8bf5ce6d2b68c75422bd1555db77f463e5be6264c4d69d07c16116223621",
+    "isolated_revision": "df092fd97935e4d7ab6f5f2501ab4dea367aaa49",
+    "old_link": {
+      "link_sha256": "647a00280dbdf9f900a77917dc9e85cd19041751b4690d3de2ba9b0a955e3bf2",
+      "widget": {
+        "advice": [],
+        "approve_enabled": false,
+        "build_enabled": false,
+        "cards": [
+          "application/integer_records"
+        ],
+        "category": "application/integer_records",
+        "confirmed": false,
+        "diagnostic": "Category questions unavailable. Category questions belong to a different generation or question registry",
+        "export_enabled": false,
+        "initial_advice": [],
+        "label": "integer records",
+        "rank": 1,
+        "source_selected": false,
+        "summary": "Suggested application categories"
+      }
+    },
+    "profile_sha256": "7c7ba403c631826d541292b984611a624d41b758fd75aecbe5682a8757ed111a",
+    "question_registry_sha256": "a2129bbafbd6c6ec2f25c37aa1bc560f350729b38fe42709e976c3b32918a67c",
+    "reviewed": {
+      "link_sha256": "c201ba85638f1c00be983a79003467613249f8939a07044c9ea3d5b0d7a3f716",
+      "widget": {
+        "advice": [
+          "file.input.domain"
+        ],
+        "approve_enabled": false,
+        "build_enabled": false,
+        "cards": [
+          "application/integer_records"
+        ],
+        "category": "application/integer_records",
+        "confirmed": true,
+        "export_enabled": false,
+        "initial_advice": [],
+        "label": "integer records",
+        "rank": 1,
+        "source_selected": false,
+        "summary": "Suggested application categories"
+      }
+    },
+    "schema": "unllm.h5b-guided-package-advice/1",
+    "scripted_actions": true,
+    "shared": {
+      "approvals": 1,
+      "delivery_per_arm": {
+        "approved_goal_sha256": "601f1028f459fb7007258f5dc2fa6a102cbe61a6f459b674ea1c8b17d80cba59",
+        "delivered_requirements_sha256": "601f1028f459fb7007258f5dc2fa6a102cbe61a6f459b674ea1c8b17d80cba59",
+        "elf_needed": [
+          "libQt6Core.so.6",
+          "libjson-c.so.5",
+          "libpugixml.so.1",
+          "libjsoncpp.so.27",
+          "libstdc++.so.6",
+          "libm.so.6",
+          "libgcc_s.so.1",
+          "libc.so.6"
+        ],
+        "link_packages": [
+          "Qt6Core",
+          "json-c",
+          "pugixml",
+          "jsoncpp"
+        ],
+        "program_sha256": "339cfba6a2e309506d5d84316e87a90c0299ee596f1a9533985eace7361652e6",
+        "public_cases": {
+          "executed": 13,
+          "passed": 13
+        },
+        "reopened_draft_sha256": "107526926f4a21cf1724bb9e1b6890a38c484348785319e6eef3e2f3aeb8f2c4",
+        "request_sha256": "744aff0bc4d60bfeec6d87706505ed2ced1ceeb993986185323efa6a1782b907",
+        "resolved_libraries": [
+          "libQt6Core.so.6",
+          "libb2.so.1",
+          "libbrotlicommon.so.1",
+          "libbrotlidec.so.1",
+          "libbrotlienc.so.1",
+          "libc.so.6",
+          "libcrypto.so.4",
+          "libdouble-conversion.so.3",
+          "libgcc_s.so.1",
+          "libglib-2.0.so.0",
+          "libgomp.so.1",
+          "libicudata.so.78",
+          "libicui18n.so.78",
+          "libicuuc.so.78",
+          "libjson-c.so.5",
+          "libjsoncpp.so.27",
+          "libm.so.6",
+          "libpcre2-16.so.0",
+          "libpcre2-8.so.0",
+          "libpugixml.so.1",
+          "libstdc++.so.6",
+          "libsystemd.so.0",
+          "liburing.so.2",
+          "libz.so.1",
+          "libzstd.so.1"
+        ]
+      },
+      "dependency_policy_sha256": "9503fb62f0d388b0c549da18851f21d7268bda500a57c6b00572c787da1bf20c",
+      "domain_review": {
+        "answer_selected_before_choice": false,
+        "ask_without_source": false,
+        "citation": "S2  The input file is one JSON array of signed 64-bit integer literals.",
+        "question_help": "Choose the exact accepted representation. Leave the question open for other domains or rejection policies.\nS2  The input file is one JSON array of signed 64-bit integer literals.",
+        "source_selected_before_choice": false,
+        "submit_without_answer": false
+      },
+      "field_answers": 9,
+      "original_clause_confirmations": 6,
+      "policy_status": "allowed",
+      "restriction": {
+        "action": "confirm",
+        "answer_action": "answer",
+        "before_source_confirmation": {
+          "citation": "S7  Do not use sqlite3 to build this program.",
+          "confirm_without_fact_enabled": false,
+          "quote": "Do not use sqlite3 to build this program.",
+          "visible_fact_paths": [
+            [
+              "excluded_build_package"
+            ],
+            [
+              "input",
+              "cardinality"
+            ],
+            [
+              "input",
+              "domain"
+            ],
+            [
+              "input",
+              "port"
+            ],
+            [
+              "input_type"
+            ],
+            [
+              "output",
+              "cardinality"
+            ],
+            [
+              "output",
+              "port"
+            ],
+            [
+              "output",
+              "role"
+            ],
+            [
+              "output",
+              "unit"
+            ],
+            [
+              "output_type"
+            ],
+            [
+              "version"
+            ]
+          ]
+        },
+        "fields": [
+          [
+            "excluded_build_package"
+          ]
+        ],
+        "question": "file.build.excluded_package",
+        "question_help": "Use the package name stated in the request. The build checks this exclusion for its packages and their dependencies.\nS7  Do not use sqlite3 to build this program.",
+        "question_prompt": "Which package must the build avoid?",
+        "source": "Do not use sqlite3 to build this program.",
+        "value": "sqlite3"
+      }
+    }
+  },
+  "widget_receipts": {
+    "old_link": "experiments/v5-h5b-guided-package-advice-uqvDmvGx/run-b/old-link/widget.json",
+    "reviewed": "experiments/v5-h5b-guided-package-advice-uqvDmvGx/run-b/reviewed/widget.json"
+  }
+}

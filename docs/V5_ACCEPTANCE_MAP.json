@@ -987,6 +987,14 @@
       "sha256": "d0546b33da10b0f514f73827c2de50f4f5e2b0d3246f5e95cba7f80765a96193"
     },
     {
+      "id": "h5b-guided-build-package-advice",
+      "kind": "development",
+      "path": "docs/evidence/v5-h5b/guided-build-package-advice.json",
+      "store": "repo",
+      "check": "Two matched Guided replays verify that the reviewed category link offers input-domain advice on the expanded registry and the old link refuses. Both arms require an explicit cited answer and approval, preserve the sqlite3 exclusion and deliver with 13 of 13 cases.",
+      "sha256": "acd6667d7d8247feda8fd735d059c81fbb034532df4829e0d3cd58e4948f3908"
+    },
+    {
       "id": "h5b-guided-text-sort",
       "kind": "development",
       "path": "docs/evidence/v5-h5b/guided-text-sort.json",
@@ -2139,6 +2147,7 @@
             "h5b-guided-dependency-restriction",
             "h5b-guided-build-package-policy",
             "h5b-guided-build-package-allowed",
+            "h5b-guided-build-package-advice",
             "h5b-guided-text-sort",
             "h5b-guided-sort-input-premises",
             "h5b-guided-sort-output-order",
