@@ -667,6 +667,14 @@
       "sha256": "b8b81aaee82dd35ff449ac82fe317bd30acebfa16bc93c9923628c97f369b673"
     },
     {
+      "id": "h4-structured-calibration",
+      "kind": "development",
+      "path": "docs/evidence/v5-h4/structured-calibration.json",
+      "store": "repo",
+      "check": "Build the frozen calibration goal twice through the ordinary desktop CLI with the verified reader-only catalog. Check all 19 same-window steps, reverse the declared operands as a control, and verify that live and missing opt-in refuse before compilation.",
+      "sha256": "0bf03915f5f9b7a6f5fb7b9ea5a07e62506651c0f98fc90cba8516e3cc09db63"
+    },
+    {
       "id": "h4-structured-rehearsal-cues",
       "kind": "development",
       "path": "docs/evidence/v5-h4/structured-rehearsal-cues.json",
@@ -2504,6 +2512,7 @@
             "h4-parts-impact-graph",
             "h4-desktop-ordered-integer-open",
             "h4-structured-rehearsal-cues",
+            "h4-structured-calibration",
             "h4-fleet-ledger-construction",
             "h4-keyed-reconciliation",
             "h4-keyed-reconciliation-review",

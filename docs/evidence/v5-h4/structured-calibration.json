@@ -1,0 +1,797 @@
+{
+  "acquisition": {
+    "activation": false,
+    "new_bindings": 0
+  },
+  "classification": "public development, structured desktop delivery",
+  "controls": {
+    "live": {
+      "catalog_sha256": "1822836cbc91f88f4be6f49895747f59e5f65aab900d8fad09689b545b6038ff",
+      "compiler_launches": 0,
+      "diagnostic": "No qualified file reader for effect: read_json_integer_array",
+      "reader_calls": 0,
+      "status": "refused"
+    },
+    "missing_stage_opt_in": {
+      "catalog_sha256": "cb664994c9cbf1aa7489bd6e4f1ff7740f4609fa52b820afefe6be9a21793f47",
+      "compiler_launches": 0,
+      "diagnostic": "Expected a regular reviewed catalog package",
+      "reader_calls": 0,
+      "status": "refused"
+    }
+  },
+  "engine_regression_tests_passed": 3,
+  "english_baseline": "docs/evidence/v5-h6/calibration-comparison.json",
+  "experiment": {
+    "directory": "/run/media/whisper/UNLLM_CORPUS/unllm/experiments/v5-h4-structured-calibration-6PQB7PJc",
+    "manifest_sha256": "a88f7c3d57ce44abaf812cf9928744414d699de0c2183396a946915a10c5904e",
+    "patch_sha256": "e65f041d6bd0ea35609b850f896adafb9f7044eb05ce39854bac6b299a0473f3",
+    "replay": "sha256sum --strict -c SHA256SUMS && bash replay.sh independent",
+    "runtime_manifest_sha256": "06dd1974962a16ed2a8eaca249d720b554a7482885e59d9780447e0c66ce648f",
+    "scorecard_sha256": "76669648e72add4779ccee2444a276795a1bf056a4f9b156de257c5e162780ff"
+  },
+  "guided_delivery_deferred": true,
+  "matched_staged_builds": 2,
+  "public_manifest_sha256": "695500c892db4d78303cfdf76a2e3e2b842eff3effe6be3fe1cef44afee94b84",
+  "public_oracle_sha256": "344fed2bad227dd8fe04df746bf13abddfef0e4bb8c4d09be4f155a660c5879a",
+  "reversed": {
+    "catalog_sha256": "cb664994c9cbf1aa7489bd6e4f1ff7740f4609fa52b820afefe6be9a21793f47",
+    "declared_operands": {
+      "minuend": "reference_readings",
+      "subtrahend": "instrument_readings"
+    },
+    "exact_binary_offscreen_launch": true,
+    "input_files_opened_read_only": true,
+    "mode": "reversed",
+    "native_cases": 26,
+    "observations": [
+      {
+        "action": "open instrument",
+        "applied_tolerance": "0",
+        "argument": "instrument.json",
+        "error": "",
+        "rows": [],
+        "step": 1,
+        "visible": []
+      },
+      {
+        "action": "open reference",
+        "applied_tolerance": "0",
+        "argument": "reference.json",
+        "error": "",
+        "rows": [
+          [
+            1,
+            "-2"
+          ],
+          [
+            2,
+            "3"
+          ],
+          [
+            4,
+            "-4"
+          ],
+          [
+            5,
+            "2"
+          ]
+        ],
+        "step": 2,
+        "visible": [
+          "1: -2 µm",
+          "2: 3 µm",
+          "4: -4 µm",
+          "5: 2 µm"
+        ]
+      },
+      {
+        "action": "apply",
+        "applied_tolerance": "2",
+        "argument": "2",
+        "error": "",
+        "rows": [
+          [
+            2,
+            "3"
+          ],
+          [
+            4,
+            "-4"
+          ]
+        ],
+        "step": 3,
+        "visible": [
+          "2: 3 µm",
+          "4: -4 µm"
+        ]
+      },
+      {
+        "action": "open instrument",
+        "applied_tolerance": "2",
+        "argument": "short.json",
+        "error": "The two files must contain the same number of readings",
+        "rows": [
+          [
+            2,
+            "3"
+          ],
+          [
+            4,
+            "-4"
+          ]
+        ],
+        "step": 4,
+        "visible": [
+          "2: 3 µm",
+          "4: -4 µm"
+        ]
+      },
+      {
+        "action": "apply",
+        "applied_tolerance": "3",
+        "argument": "3",
+        "error": "",
+        "rows": [
+          [
+            4,
+            "-4"
+          ]
+        ],
+        "step": 5,
+        "visible": [
+          "4: -4 µm"
+        ]
+      },
+      {
+        "action": "open reference",
+        "applied_tolerance": "3",
+        "argument": "malformed.json",
+        "error": "Expected one JSON integer array",
+        "rows": [
+          [
+            4,
+            "-4"
+          ]
+        ],
+        "step": 6,
+        "visible": [
+          "4: -4 µm"
+        ]
+      },
+      {
+        "action": "open instrument",
+        "applied_tolerance": "3",
+        "argument": "new-instrument.json",
+        "error": "",
+        "rows": [
+          [
+            3,
+            "-5"
+          ]
+        ],
+        "step": 7,
+        "visible": [
+          "3: -5 µm"
+        ]
+      },
+      {
+        "action": "apply",
+        "applied_tolerance": "5",
+        "argument": "5",
+        "error": "",
+        "rows": [],
+        "step": 8,
+        "visible": []
+      },
+      {
+        "action": "apply",
+        "applied_tolerance": "2",
+        "argument": "2",
+        "error": "",
+        "rows": [
+          [
+            3,
+            "-5"
+          ]
+        ],
+        "step": 9,
+        "visible": [
+          "3: -5 µm"
+        ]
+      },
+      {
+        "action": "open reference",
+        "applied_tolerance": "2",
+        "argument": "new-reference.json",
+        "error": "",
+        "rows": [
+          [
+            3,
+            "3"
+          ]
+        ],
+        "step": 10,
+        "visible": [
+          "3: 3 µm"
+        ]
+      },
+      {
+        "action": "open instrument",
+        "applied_tolerance": "2",
+        "argument": "empty.json",
+        "error": "Expected at least one integer",
+        "rows": [
+          [
+            3,
+            "3"
+          ]
+        ],
+        "step": 11,
+        "visible": [
+          "3: 3 µm"
+        ]
+      },
+      {
+        "action": "apply",
+        "applied_tolerance": "1",
+        "argument": "1",
+        "error": "",
+        "rows": [
+          [
+            3,
+            "3"
+          ],
+          [
+            4,
+            "2"
+          ],
+          [
+            5,
+            "2"
+          ]
+        ],
+        "step": 12,
+        "visible": [
+          "3: 3 µm",
+          "4: 2 µm",
+          "5: 2 µm"
+        ]
+      },
+      {
+        "action": "clear both",
+        "applied_tolerance": "0",
+        "argument": null,
+        "error": "",
+        "rows": [],
+        "step": 13,
+        "visible": []
+      },
+      {
+        "action": "open reference",
+        "applied_tolerance": "0",
+        "argument": "wide-reference.json",
+        "error": "",
+        "rows": [],
+        "step": 14,
+        "visible": []
+      },
+      {
+        "action": "open instrument",
+        "applied_tolerance": "0",
+        "argument": "wide-instrument.json",
+        "error": "",
+        "rows": [
+          [
+            1,
+            "-18446744073709551615"
+          ],
+          [
+            2,
+            "18446744073709551615"
+          ]
+        ],
+        "step": 15,
+        "visible": [
+          "1: -18446744073709551615 µm",
+          "2: 18446744073709551615 µm"
+        ]
+      },
+      {
+        "action": "apply",
+        "applied_tolerance": "9223372036854775807",
+        "argument": "9223372036854775807",
+        "error": "",
+        "rows": [
+          [
+            1,
+            "-18446744073709551615"
+          ],
+          [
+            2,
+            "18446744073709551615"
+          ]
+        ],
+        "step": 16,
+        "visible": [
+          "1: -18446744073709551615 µm",
+          "2: 18446744073709551615 µm"
+        ]
+      },
+      {
+        "action": "clear both",
+        "applied_tolerance": "0",
+        "argument": null,
+        "error": "",
+        "rows": [],
+        "step": 17,
+        "visible": []
+      },
+      {
+        "action": "open reference",
+        "applied_tolerance": "0",
+        "argument": "reference.json",
+        "error": "",
+        "rows": [],
+        "step": 18,
+        "visible": []
+      },
+      {
+        "action": "open instrument",
+        "applied_tolerance": "0",
+        "argument": "instrument.json",
+        "error": "",
+        "rows": [
+          [
+            1,
+            "-2"
+          ],
+          [
+            2,
+            "3"
+          ],
+          [
+            4,
+            "-4"
+          ],
+          [
+            5,
+            "2"
+          ]
+        ],
+        "step": 19,
+        "visible": [
+          "1: -2 µm",
+          "2: 3 µm",
+          "4: -4 µm",
+          "5: 2 µm"
+        ]
+      }
+    ],
+    "one_window": true,
+    "program_sha256": "b142f6450c64052e5abb87706424670f9bb17d53341e087e718dac381b3f5457",
+    "public_cases_passed": 19,
+    "reader_open_calls": {
+      "during_apply_and_clear": 0,
+      "instrument": 6,
+      "reference": 5
+    },
+    "regular_and_sanitized_match": true,
+    "schema": "unllm.desktop-ordered-integer-comparison/1",
+    "source_sha256": "08cd4b71bc80e5a2a2ad66b89f3be2892618fa5235c4844dfb3a4ee63aba506b",
+    "structured_goal_sha256": "b9014d85fb7927fa5e0d770320fb717e9a9ab634688ac25e82703389083b2293"
+  },
+  "schema": "unllm.h4-structured-calibration/1",
+  "source_revision": "b998883d7d16b9bdd507341f7aa1a16dfc394d90",
+  "staged": {
+    "catalog_sha256": "cb664994c9cbf1aa7489bd6e4f1ff7740f4609fa52b820afefe6be9a21793f47",
+    "declared_operands": {
+      "minuend": "instrument_readings",
+      "subtrahend": "reference_readings"
+    },
+    "exact_binary_offscreen_launch": true,
+    "input_files_opened_read_only": true,
+    "mode": "normal",
+    "native_cases": 26,
+    "observations": [
+      {
+        "action": "open instrument",
+        "applied_tolerance": "0",
+        "argument": "instrument.json",
+        "error": "",
+        "rows": [],
+        "step": 1,
+        "visible": []
+      },
+      {
+        "action": "open reference",
+        "applied_tolerance": "0",
+        "argument": "reference.json",
+        "error": "",
+        "rows": [
+          [
+            1,
+            "2"
+          ],
+          [
+            2,
+            "-3"
+          ],
+          [
+            4,
+            "4"
+          ],
+          [
+            5,
+            "-2"
+          ]
+        ],
+        "step": 2,
+        "visible": [
+          "1: 2 µm",
+          "2: -3 µm",
+          "4: 4 µm",
+          "5: -2 µm"
+        ]
+      },
+      {
+        "action": "apply",
+        "applied_tolerance": "2",
+        "argument": "2",
+        "error": "",
+        "rows": [
+          [
+            2,
+            "-3"
+          ],
+          [
+            4,
+            "4"
+          ]
+        ],
+        "step": 3,
+        "visible": [
+          "2: -3 µm",
+          "4: 4 µm"
+        ]
+      },
+      {
+        "action": "open instrument",
+        "applied_tolerance": "2",
+        "argument": "short.json",
+        "error": "The two files must contain the same number of readings",
+        "rows": [
+          [
+            2,
+            "-3"
+          ],
+          [
+            4,
+            "4"
+          ]
+        ],
+        "step": 4,
+        "visible": [
+          "2: -3 µm",
+          "4: 4 µm"
+        ]
+      },
+      {
+        "action": "apply",
+        "applied_tolerance": "3",
+        "argument": "3",
+        "error": "",
+        "rows": [
+          [
+            4,
+            "4"
+          ]
+        ],
+        "step": 5,
+        "visible": [
+          "4: 4 µm"
+        ]
+      },
+      {
+        "action": "open reference",
+        "applied_tolerance": "3",
+        "argument": "malformed.json",
+        "error": "Expected one JSON integer array",
+        "rows": [
+          [
+            4,
+            "4"
+          ]
+        ],
+        "step": 6,
+        "visible": [
+          "4: 4 µm"
+        ]
+      },
+      {
+        "action": "open instrument",
+        "applied_tolerance": "3",
+        "argument": "new-instrument.json",
+        "error": "",
+        "rows": [
+          [
+            3,
+            "5"
+          ]
+        ],
+        "step": 7,
+        "visible": [
+          "3: 5 µm"
+        ]
+      },
+      {
+        "action": "apply",
+        "applied_tolerance": "5",
+        "argument": "5",
+        "error": "",
+        "rows": [],
+        "step": 8,
+        "visible": []
+      },
+      {
+        "action": "apply",
+        "applied_tolerance": "2",
+        "argument": "2",
+        "error": "",
+        "rows": [
+          [
+            3,
+            "5"
+          ]
+        ],
+        "step": 9,
+        "visible": [
+          "3: 5 µm"
+        ]
+      },
+      {
+        "action": "open reference",
+        "applied_tolerance": "2",
+        "argument": "new-reference.json",
+        "error": "",
+        "rows": [
+          [
+            3,
+            "-3"
+          ]
+        ],
+        "step": 10,
+        "visible": [
+          "3: -3 µm"
+        ]
+      },
+      {
+        "action": "open instrument",
+        "applied_tolerance": "2",
+        "argument": "empty.json",
+        "error": "Expected at least one integer",
+        "rows": [
+          [
+            3,
+            "-3"
+          ]
+        ],
+        "step": 11,
+        "visible": [
+          "3: -3 µm"
+        ]
+      },
+      {
+        "action": "apply",
+        "applied_tolerance": "1",
+        "argument": "1",
+        "error": "",
+        "rows": [
+          [
+            3,
+            "-3"
+          ],
+          [
+            4,
+            "-2"
+          ],
+          [
+            5,
+            "-2"
+          ]
+        ],
+        "step": 12,
+        "visible": [
+          "3: -3 µm",
+          "4: -2 µm",
+          "5: -2 µm"
+        ]
+      },
+      {
+        "action": "clear both",
+        "applied_tolerance": "0",
+        "argument": null,
+        "error": "",
+        "rows": [],
+        "step": 13,
+        "visible": []
+      },
+      {
+        "action": "open reference",
+        "applied_tolerance": "0",
+        "argument": "wide-reference.json",
+        "error": "",
+        "rows": [],
+        "step": 14,
+        "visible": []
+      },
+      {
+        "action": "open instrument",
+        "applied_tolerance": "0",
+        "argument": "wide-instrument.json",
+        "error": "",
+        "rows": [
+          [
+            1,
+            "18446744073709551615"
+          ],
+          [
+            2,
+            "-18446744073709551615"
+          ]
+        ],
+        "step": 15,
+        "visible": [
+          "1: 18446744073709551615 µm",
+          "2: -18446744073709551615 µm"
+        ]
+      },
+      {
+        "action": "apply",
+        "applied_tolerance": "9223372036854775807",
+        "argument": "9223372036854775807",
+        "error": "",
+        "rows": [
+          [
+            1,
+            "18446744073709551615"
+          ],
+          [
+            2,
+            "-18446744073709551615"
+          ]
+        ],
+        "step": 16,
+        "visible": [
+          "1: 18446744073709551615 µm",
+          "2: -18446744073709551615 µm"
+        ]
+      },
+      {
+        "action": "clear both",
+        "applied_tolerance": "0",
+        "argument": null,
+        "error": "",
+        "rows": [],
+        "step": 17,
+        "visible": []
+      },
+      {
+        "action": "open reference",
+        "applied_tolerance": "0",
+        "argument": "reference.json",
+        "error": "",
+        "rows": [],
+        "step": 18,
+        "visible": []
+      },
+      {
+        "action": "open instrument",
+        "applied_tolerance": "0",
+        "argument": "instrument.json",
+        "error": "",
+        "rows": [
+          [
+            1,
+            "2"
+          ],
+          [
+            2,
+            "-3"
+          ],
+          [
+            4,
+            "4"
+          ],
+          [
+            5,
+            "-2"
+          ]
+        ],
+        "step": 19,
+        "visible": [
+          "1: 2 µm",
+          "2: -3 µm",
+          "4: 4 µm",
+          "5: -2 µm"
+        ]
+      }
+    ],
+    "one_window": true,
+    "program_sha256": "2774ab895497d38aaacf430a53d07f71ac006dcefd8b86312166ab3491602587",
+    "public_cases_passed": 19,
+    "reader_open_calls": {
+      "during_apply_and_clear": 0,
+      "instrument": 6,
+      "reference": 5
+    },
+    "regular_and_sanitized_match": true,
+    "schema": "unllm.desktop-ordered-integer-comparison/1",
+    "source_sha256": "d8b1915fac251206c4dcb852afdabed84f845ccd234982f4d7cc973a9c950c75",
+    "structured_goal_sha256": "ae1e996463b807e85e5e241f655e02921cd68b70bdc79f61384769909c3fb2aa"
+  },
+  "staged_reader": {
+    "open_instrument.reader": {
+      "batch_member": "3f42d5044f94a697f4f2d7cd89b411bb45bab5fedac9d805b80a742451c8d7fc",
+      "binding": {
+        "args": [],
+        "brick": "miner_read_json_integer_array",
+        "call": "brick_miner::read_json_integer_array",
+        "effect": "read_json_integer_array",
+        "from": "in:application/json",
+        "header": "miner_read_json_integer_array.hpp",
+        "id": "read_json_integer_array",
+        "to": "integers"
+      },
+      "catalog_sha256": "cb664994c9cbf1aa7489bd6e4f1ff7740f4609fa52b820afefe6be9a21793f47",
+      "contract_sha256": "c4c50e6027f4f0db828ba6244ec9d8ce573a6b36892a06fb7ade917cbc75bf6f",
+      "decision_sha256": "ef39b0090486ce42a02cba4400d0ecfb460b28cf5af95a60692d11e9d26e71ec",
+      "header_sha256": "e2386c5a99df47092eab2448884a845eeab39cfa141483f640b42595ab488402",
+      "packages": [
+        "jsoncpp"
+      ]
+    },
+    "open_reference.reader": {
+      "batch_member": "3f42d5044f94a697f4f2d7cd89b411bb45bab5fedac9d805b80a742451c8d7fc",
+      "binding": {
+        "args": [],
+        "brick": "miner_read_json_integer_array",
+        "call": "brick_miner::read_json_integer_array",
+        "effect": "read_json_integer_array",
+        "from": "in:application/json",
+        "header": "miner_read_json_integer_array.hpp",
+        "id": "read_json_integer_array",
+        "to": "integers"
+      },
+      "catalog_sha256": "cb664994c9cbf1aa7489bd6e4f1ff7740f4609fa52b820afefe6be9a21793f47",
+      "contract_sha256": "c4c50e6027f4f0db828ba6244ec9d8ce573a6b36892a06fb7ade917cbc75bf6f",
+      "decision_sha256": "ef39b0090486ce42a02cba4400d0ecfb460b28cf5af95a60692d11e9d26e71ec",
+      "header_sha256": "e2386c5a99df47092eab2448884a845eeab39cfa141483f640b42595ab488402",
+      "packages": [
+        "jsoncpp"
+      ]
+    }
+  },
+  "wide_control": {
+    "normal_wide": [
+      [
+        1,
+        "18446744073709551615"
+      ],
+      [
+        2,
+        "-18446744073709551615"
+      ]
+    ],
+    "reversed_wide": [
+      [
+        1,
+        "-18446744073709551615"
+      ],
+      [
+        2,
+        "18446744073709551615"
+      ]
+    ]
+  }
+}
