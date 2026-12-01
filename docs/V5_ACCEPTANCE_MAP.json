@@ -643,6 +643,14 @@
       "sha256": "1b22a0b3acc61be2c90b304ea8261ec3f243e3a18c86645d1c2273471a55444f"
     },
     {
+      "id": "h4c-stockout-synthesis",
+      "kind": "development",
+      "path": "docs/evidence/v5-h4c/stockout-synthesis.json",
+      "store": "repo",
+      "check": "Derive two signed run steps within the IR search budget and deliver them through approved reader and writer endpoints. Verify the public and supplemental behavior and preserve the count control.",
+      "sha256": "dbabe96fc9d2bce1ae08117b0af6f71a5adee5ab560c0ea74132e0e61564de33"
+    },
+    {
       "id": "h5a-inline-sentence-routing",
       "kind": "development",
       "path": "docs/evidence/v5-h5a/inline-sentence-routing.json",
@@ -2419,9 +2427,10 @@
           "state": "satisfied",
           "requirement": "Synthesize absent logic within the grammar, integrate it and pass independent behavior checks.",
           "evidence": [
-            "synthesis"
+            "synthesis",
+            "h4c-stockout-synthesis"
           ],
-          "assessment": "Both successful bounded arms passed 47 independent file and boundary checks. The stock grammar exhaustion remains in the denominator."
+          "assessment": "Both earlier bounded arms passed 47 independent file and boundary checks. The stock grammar exhaustion remains in the denominator. The isolated file-goal follow-up derived two scalar-state run steps from complete typed predicates, with 26 of 26 executable checks in each of four public development arms."
         },
         {
           "id": "H4c.recipes",
@@ -2646,13 +2655,14 @@
             "h6-integer-array-native-english",
             "h6-stockout-transfer",
             "h6-run-measure-contract",
+            "h4c-stockout-synthesis",
             "h5a-inline-sentence-routing",
             "h5a-creation-intent",
             "h5a-file-representation",
             "h5a-confirmed-file-goal-bridge",
             "h5a-reader-connector-audit"
           ],
-          "assessment": "The isolated native --spec prototype rejects a renamed unapproved reader connector before build. The genuine staged e36d8bf5 passes all 13 public structured count cases. The label-only warehouse goal reached semantic lookup with unrecognized output terms. The typed run follow-up carries two distinct signed predicates and produces checked missing-operation gaps on both staged catalogs with reader evidence. No stockout arm reaches build. English delivery and the evaluator's 0 of 1 independent transfer retain their separate results.",
+          "assessment": "The isolated native --spec prototype rejects a renamed unapproved reader connector before build. The genuine staged e36d8bf5 passes all 13 public structured count cases. Checked missing-operation gaps distinguish the two signed stockout predicates. A separate isolated native synthesis trial delivers both through the approved reader and writer on both staged catalogs, with 26 of 26 executable checks per arm. This development trial adds zero mined bindings or promotion credit. English delivery and the evaluator's 0 of 1 independent transfer retain their separate results.",
           "next": "Review the exact connector gate and structured dispatch together before considering integration."
         },
         {

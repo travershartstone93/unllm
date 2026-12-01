@@ -1,0 +1,322 @@
+{
+  "arms": [
+    {
+      "bindings": [
+        "read_json_integer_array_input",
+        "write_numbers"
+      ],
+      "candidate_visits": 4,
+      "catalog_sha256": "cb664994c9cbf1aa7489bd6e4f1ff7740f4609fa52b820afefe6be9a21793f47",
+      "goal_sha256": "21a79f42d081e4ff762e9dccde85491187a39987833caf6a78358368ca474900",
+      "ir_sha256": "2dd0be72cd97fa01bf44d3973a965ad55560b86a10b70a48fd598e1ed949f5f2",
+      "ir_validation": {
+        "expired_deadline_refused": true,
+        "interpreted_sequences": 377,
+        "ir_sha256": "2dd0be72cd97fa01bf44d3973a965ad55560b86a10b70a48fd598e1ed949f5f2",
+        "zero_budget_refused": true
+      },
+      "mode": "less-equal",
+      "program_sha256": "3a4df499bf6551afe70e007f3ba885bff0aab7a40510b7e7eae3638959ae8cd4",
+      "public": {
+        "executed": 5,
+        "passed": 5
+      },
+      "public_score_sha256": "04952909d1cc076b9dd944ab8ae96b6a82c8b77c12d711c36835063f2707b7e1",
+      "source_sha256": "da9ec2998dd244efb9c06b48ff3b2861d171f0893365fc9ca4eea756b847f89e",
+      "status": "built",
+      "steps": [
+        {
+          "from": "in:application/json",
+          "provider": "read_json_integer_array_input",
+          "to": "integers"
+        },
+        {
+          "from": "integers",
+          "implementation": "native_synthesis",
+          "ir_sha256": "2dd0be72cd97fa01bf44d3973a965ad55560b86a10b70a48fd598e1ed949f5f2",
+          "to": "integers"
+        },
+        {
+          "from": "integers",
+          "provider": "write_numbers",
+          "to": "out:application/json"
+        }
+      ],
+      "supplemental": {
+        "executed": 21,
+        "passed": 21
+      }
+    },
+    {
+      "bindings": [
+        "read_json_integer_array_input",
+        "write_numbers"
+      ],
+      "candidate_visits": 1,
+      "catalog_sha256": "cb664994c9cbf1aa7489bd6e4f1ff7740f4609fa52b820afefe6be9a21793f47",
+      "goal_sha256": "a8bafbe09c6088c4b89de51697649f5e3fc2fed4329ccf753c3fe84f08382b5f",
+      "ir_sha256": "7525d72bdff14b66bc7b7e5579c8eeb6b68257f3c6fc2c262ee77e1972d39bc2",
+      "ir_validation": {
+        "expired_deadline_refused": true,
+        "interpreted_sequences": 377,
+        "ir_sha256": "7525d72bdff14b66bc7b7e5579c8eeb6b68257f3c6fc2c262ee77e1972d39bc2",
+        "zero_budget_refused": true
+      },
+      "mode": "less-than",
+      "program_sha256": "274164ad1a3bf8592abe0d12f4badfd079c7c21b94a8b456793c6afd619f3361",
+      "public": {
+        "executed": 5,
+        "passed": 5
+      },
+      "public_score_sha256": "cba28e852947534de3ba0bc902e31fbd68fdf55d921cc4fd22e1e4efe8284bc5",
+      "source_sha256": "0ec2249f6bcd1f2b84cb7655c9ac411a77df763c0dde1d11efbe37a3e591ec28",
+      "status": "built",
+      "steps": [
+        {
+          "from": "in:application/json",
+          "provider": "read_json_integer_array_input",
+          "to": "integers"
+        },
+        {
+          "from": "integers",
+          "implementation": "native_synthesis",
+          "ir_sha256": "7525d72bdff14b66bc7b7e5579c8eeb6b68257f3c6fc2c262ee77e1972d39bc2",
+          "to": "integers"
+        },
+        {
+          "from": "integers",
+          "provider": "write_numbers",
+          "to": "out:application/json"
+        }
+      ],
+      "supplemental": {
+        "executed": 21,
+        "passed": 21
+      }
+    },
+    {
+      "bindings": [
+        "read_json_integer_array_input",
+        "write_numbers"
+      ],
+      "candidate_visits": 4,
+      "catalog_sha256": "e36d8bf5ce6d2b68c75422bd1555db77f463e5be6264c4d69d07c16116223621",
+      "goal_sha256": "21a79f42d081e4ff762e9dccde85491187a39987833caf6a78358368ca474900",
+      "ir_sha256": "2dd0be72cd97fa01bf44d3973a965ad55560b86a10b70a48fd598e1ed949f5f2",
+      "ir_validation": {
+        "expired_deadline_refused": true,
+        "interpreted_sequences": 377,
+        "ir_sha256": "2dd0be72cd97fa01bf44d3973a965ad55560b86a10b70a48fd598e1ed949f5f2",
+        "zero_budget_refused": true
+      },
+      "mode": "less-equal",
+      "program_sha256": "3a4df499bf6551afe70e007f3ba885bff0aab7a40510b7e7eae3638959ae8cd4",
+      "public": {
+        "executed": 5,
+        "passed": 5
+      },
+      "public_score_sha256": "04952909d1cc076b9dd944ab8ae96b6a82c8b77c12d711c36835063f2707b7e1",
+      "source_sha256": "da9ec2998dd244efb9c06b48ff3b2861d171f0893365fc9ca4eea756b847f89e",
+      "status": "built",
+      "steps": [
+        {
+          "from": "in:application/json",
+          "provider": "read_json_integer_array_input",
+          "to": "integers"
+        },
+        {
+          "from": "integers",
+          "implementation": "native_synthesis",
+          "ir_sha256": "2dd0be72cd97fa01bf44d3973a965ad55560b86a10b70a48fd598e1ed949f5f2",
+          "to": "integers"
+        },
+        {
+          "from": "integers",
+          "provider": "write_numbers",
+          "to": "out:application/json"
+        }
+      ],
+      "supplemental": {
+        "executed": 21,
+        "passed": 21
+      }
+    },
+    {
+      "bindings": [
+        "read_json_integer_array_input",
+        "write_numbers"
+      ],
+      "candidate_visits": 1,
+      "catalog_sha256": "e36d8bf5ce6d2b68c75422bd1555db77f463e5be6264c4d69d07c16116223621",
+      "goal_sha256": "a8bafbe09c6088c4b89de51697649f5e3fc2fed4329ccf753c3fe84f08382b5f",
+      "ir_sha256": "7525d72bdff14b66bc7b7e5579c8eeb6b68257f3c6fc2c262ee77e1972d39bc2",
+      "ir_validation": {
+        "expired_deadline_refused": true,
+        "interpreted_sequences": 377,
+        "ir_sha256": "7525d72bdff14b66bc7b7e5579c8eeb6b68257f3c6fc2c262ee77e1972d39bc2",
+        "zero_budget_refused": true
+      },
+      "mode": "less-than",
+      "program_sha256": "274164ad1a3bf8592abe0d12f4badfd079c7c21b94a8b456793c6afd619f3361",
+      "public": {
+        "executed": 5,
+        "passed": 5
+      },
+      "public_score_sha256": "cba28e852947534de3ba0bc902e31fbd68fdf55d921cc4fd22e1e4efe8284bc5",
+      "source_sha256": "0ec2249f6bcd1f2b84cb7655c9ac411a77df763c0dde1d11efbe37a3e591ec28",
+      "status": "built",
+      "steps": [
+        {
+          "from": "in:application/json",
+          "provider": "read_json_integer_array_input",
+          "to": "integers"
+        },
+        {
+          "from": "integers",
+          "implementation": "native_synthesis",
+          "ir_sha256": "7525d72bdff14b66bc7b7e5579c8eeb6b68257f3c6fc2c262ee77e1972d39bc2",
+          "to": "integers"
+        },
+        {
+          "from": "integers",
+          "provider": "write_numbers",
+          "to": "out:application/json"
+        }
+      ],
+      "supplemental": {
+        "executed": 21,
+        "passed": 21
+      }
+    },
+    {
+      "bindings": [
+        "read_json_integer_array_input",
+        "integer_sequence_count",
+        "write_numbers"
+      ],
+      "candidate_visits": null,
+      "catalog_sha256": "e36d8bf5ce6d2b68c75422bd1555db77f463e5be6264c4d69d07c16116223621",
+      "goal_sha256": "9aacccc0ffd820438fa5b9ff52ae5a47d37fe9f8e614cbe8e80bc5e7ba640376",
+      "ir_sha256": null,
+      "ir_validation": null,
+      "mode": "count",
+      "program_sha256": "339cfba6a2e309506d5d84316e87a90c0299ee596f1a9533985eace7361652e6",
+      "public": {
+        "executed": 13,
+        "passed": 13
+      },
+      "public_score_sha256": "8f82aa3cf3b87a1062c016293ff7c41d1135b97e8a2ecc6f50f69bedb47566c5",
+      "source_sha256": "49aec921c1af86f3d971029a7416f6642f51a1094273d7633161ebf194583185",
+      "status": "built",
+      "steps": [
+        {
+          "from": "in:application/json",
+          "provider": "read_json_integer_array_input",
+          "to": "integers"
+        },
+        {
+          "from": "integers",
+          "provider": "integer_sequence_count",
+          "to": "integers"
+        },
+        {
+          "from": "integers",
+          "provider": "write_numbers",
+          "to": "out:application/json"
+        }
+      ],
+      "supplemental": {
+        "executed": 0,
+        "passed": 0
+      }
+    }
+  ],
+  "baseline_revision": "96d3ed1e8b7c1af4c0f19a4bac3c27135c0122e8",
+  "budgets": {
+    "candidate_visits_per_search": 6,
+    "file_cap_bytes": 1048576,
+    "native_cli_wall_seconds": 30,
+    "supplied_examples": 0,
+    "wall_ms_per_search": 1000
+  },
+  "ctests_passed": 5,
+  "evidence": {
+    "checked_files": 240,
+    "checksums_sha256": "8756d185aec8f21ddee91230b5ee955e9a6634663209c96bad8991535088e620",
+    "directory": "/run/media/whisper/UNLLM_CORPUS/unllm/experiments/v5-h4c-run-synthesis-8owaiKgj",
+    "replay": "REPLAY.md",
+    "summary_sha256": "cca080af0a418d8bb4fabd9377668d0a23339f767f82bd43d1378efa9f57ae5b"
+  },
+  "live_manifest_sha256": "1822836cbc91f88f4be6f49895747f59e5f65aab900d8fad09689b545b6038ff",
+  "measured_per_replay": {
+    "IR_sequences_checked": 1508,
+    "count_builds": 1,
+    "count_cases_executed": 13,
+    "count_cases_passed": 13,
+    "search_candidate_visits": 20,
+    "stockout_builds": 4,
+    "stockout_public_executed": 20,
+    "stockout_public_passed": 20,
+    "stockout_supplemental_executed": 84,
+    "stockout_supplemental_passed": 84,
+    "synthesis_calls": 8,
+    "unique_stockout_programs": 2
+  },
+  "observed_sha256": "a58978ba9890e55ded853f1defcc8caab3fbb091ff98faeddb4d3a8be9c57027",
+  "prior_contract_evidence_sha256": "9a46f091f0ee85a838dfa13f9cba8be51548e5c2ff93446f55a5276dfabbb13f",
+  "regression_controls": {
+    "alternating_emitted_runs": 129,
+    "expired_deadline_refusal": true,
+    "long_run_input_elements": 300,
+    "malformed_or_out_of_range_cases_per_arm": 8,
+    "numeric_fixture_serialization_corrected": true,
+    "zero_visit_refusal": true
+  },
+  "repeat_observations_identical": true,
+  "resolver_sha256": "aaa34af6f7d120c78f3a3ab0f00bdd7420af9f644bac185ba5cfcd8cb0b6a149",
+  "retained_programs": [
+    {
+      "catalog": "reader",
+      "mode": "less-equal",
+      "program": "/run/media/whisper/UNLLM_CORPUS/unllm/experiments/v5-h4c-run-synthesis-8owaiKgj/verified/reader/less-equal/project/revisions/c58ca3599b0569922a883ba118a1082f5fd561c033f466464c28a2bec6ed389f/project/program",
+      "sha256": "3a4df499bf6551afe70e007f3ba885bff0aab7a40510b7e7eae3638959ae8cd4"
+    },
+    {
+      "catalog": "reader",
+      "mode": "less-than",
+      "program": "/run/media/whisper/UNLLM_CORPUS/unllm/experiments/v5-h4c-run-synthesis-8owaiKgj/verified/reader/less-than/project/revisions/e06e3d721f2e3448ea3347e1dbc4e1a018592e483897cef8259a66de57d70dbb/project/program",
+      "sha256": "274164ad1a3bf8592abe0d12f4badfd079c7c21b94a8b456793c6afd619f3361"
+    },
+    {
+      "catalog": "pair",
+      "mode": "less-equal",
+      "program": "/run/media/whisper/UNLLM_CORPUS/unllm/experiments/v5-h4c-run-synthesis-8owaiKgj/verified/pair/less-equal/project/revisions/37aa58d1486b25cf0789e4ef3c508f63ecc62c25d56d5e74db0f7838932b7bdf/project/program",
+      "sha256": "3a4df499bf6551afe70e007f3ba885bff0aab7a40510b7e7eae3638959ae8cd4"
+    },
+    {
+      "catalog": "pair",
+      "mode": "less-than",
+      "program": "/run/media/whisper/UNLLM_CORPUS/unllm/experiments/v5-h4c-run-synthesis-8owaiKgj/verified/pair/less-than/project/revisions/54596ac7db656a118ebcbea9597b93479e5c5456d5630578997bbc017d192056/project/program",
+      "sha256": "274164ad1a3bf8592abe0d12f4badfd079c7c21b94a8b456793c6afd619f3361"
+    },
+    {
+      "catalog": "pair",
+      "mode": "count",
+      "program": "/run/media/whisper/UNLLM_CORPUS/unllm/experiments/v5-h4c-run-synthesis-8owaiKgj/verified/pair/count/project/revisions/788df98796a9e19d2b020f9e7cd41c91ccc4b688debf65ef1c48fdd8b2d2f430/project/program",
+      "sha256": "339cfba6a2e309506d5d84316e87a90c0299ee596f1a9533985eace7361652e6"
+    }
+  ],
+  "schema": "unllm.h4c-stockout-synthesis-evidence/1",
+  "scope": {
+    "activation": false,
+    "mined_growth": 0,
+    "native_step_implementations": 2,
+    "network": false,
+    "new_catalog_bindings": 0,
+    "public_development": true,
+    "runtime_model_calls": 0,
+    "transfer_credit": 0
+  },
+  "source_revision": "67dde6574c0493ea3cd2ab3a5f50c414bb986cbb",
+  "validator_sha256": "58cbd704dfb44ccb8b00819b835fd2fe1106d6aed450ed5ca0ad7af58263dd49"
+}
