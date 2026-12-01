@@ -1,0 +1,56 @@
+{
+  "schema": "unllm.h4-desktop-retry-recovery-evidence/1",
+  "baseline": "e8e7b2d04a0a05bed14d7ccdb46f5f3c8353e6cf",
+  "isolated_revision": "1452d4c740d84663f0d2b0cce5fde79a2c835f20",
+  "specification_sha256": "f4d159c00335d745edd1c966a26ff75c19cbeee1ae166e95b5a6b739ecca1163",
+  "successor_catalog_sha256": "1822836cbc91f88f4be6f49895747f59e5f65aab900d8fad09689b545b6038ff",
+  "return_sha256": "55054813c18a201cc0945ee87d69a72b2b79f3931f60fb618ed5bd9dd4afc0f6",
+  "evidence": {
+    "directory": "/run/media/whisper/UNLLM_CORPUS/unllm/experiments/v5-h4-desktop-retry-recovery-RrLGxpDZ",
+    "replay": "REPLAY.md",
+    "scorecards": [
+      "recovered-a/scorecard.json",
+      "recovered-b/scorecard.json"
+    ],
+    "scorecard_sha256": "fced91eefe13c3593c46c9fb2bb4ca48dfbff8a10635e93c715de1d8791c1e7b",
+    "summary_sha256": "9d903315a7294332dbf39e4e6de57fce91571f88171143066e5bf51f19ea5a28",
+    "checksums_sha256": "cccce501eba1ccf30e4f35ba5e9e72bf74ba1215f12a42cdb8d5b85e03659db7",
+    "checked_files": 176
+  },
+  "results": {
+    "real_interruptions_after_native_exit_before_reply_save": 2,
+    "ordinary_native_jobs_per_interrupted_workspace": 1,
+    "additional_native_jobs_on_recovery_restart_or_equivalent_receipt": 0,
+    "saved_reply_present_after_recovery": false,
+    "readback_evidence": "terminal_native_report",
+    "producer_jobs_retained": [
+      "job-dAGlaf",
+      "job-AEtTM9"
+    ],
+    "matches_clean_per_action_outcome": true,
+    "measure_selection": "byte_lengths",
+    "calculate_selection": "line_xxh32",
+    "count_status": "intake",
+    "count_unrecognized": [
+      "output.role",
+      "output.unit"
+    ],
+    "compile_launches": 0,
+    "started_claim_preserved_for": [
+      "missing action decision",
+      "crossed action selection",
+      "ambiguous job directory",
+      "preliminary report",
+      "conflicting batch digest"
+    ],
+    "saved_reply_recovery_matches_earlier_result": true,
+    "legacy_positional_readback_equal": true,
+    "native_regression_suites": 3
+  },
+  "scope": {
+    "historical_reuse": true,
+    "application_delivered": false,
+    "catalog_growth": 0,
+    "activation": false
+  }
+}

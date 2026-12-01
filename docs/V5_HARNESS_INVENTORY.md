@@ -1256,6 +1256,8 @@ The desktop return readback binds Calculate to job-dAGlaf, its original decision
 
 The unattended consumer now derives both producer jobs from the pinned duplicate return. Pickup verified both proofs, retained both job links and ran one ordinary retry of the unchanged full specification. Restart, proof reordering and the equivalent single-proof return reused the saved result. A changed second proof refused before retry. Calculate selected `line_xxh32`, and Count remained at intake with zero compilation. [Pickup ledger, report and replay](evidence/v5-h4/desktop-return-pickup.json)
 
+Two interrupted pickups each recovered their single native job after the worker exited and before the reply save. Both results matched the clean action outcomes and retained both producer links. Restart and equivalent input started zero jobs. Missing, conflicting and ambiguous artifacts left the claims open. [Recovery ledger and replay](evidence/v5-h4/desktop-retry-recovery.json)
+
 An isolated vocabulary adds the code-point role and unit for the unchanged three-action desktop goal. Count moves from intake to catalog review with zero eligible bindings in a complete lookup. The checked batch retains the original Count identity and both sibling selections. The H5b decomposition witness distinguishes three bytes, two code points and one grapheme. [Vocabulary pins, checked batch and replay](evidence/v5-h4/desktop-code-point-vocabulary.json)
 
 ### H5a inline sentence routing trial

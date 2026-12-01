@@ -1443,6 +1443,14 @@
       "sha256": "bac6f1520e15191d784484d07b59b2182c27f4c14392bb907e4072d30b2b9a9c"
     },
     {
+      "id": "h4-desktop-retry-recovery",
+      "kind": "development",
+      "path": "docs/evidence/v5-h4/desktop-retry-recovery.json",
+      "store": "repo",
+      "check": "After two real interruptions before reply persistence, pickup rechecks completed native artifacts, retains both producer links and matches clean action results with zero additional jobs. Incomplete, ambiguous and conflicting artifacts leave the claim open.",
+      "sha256": "21ee9cf0fc25fdbcb7967af03474615f0cf1dc612cceee1b937d37f82bd347c5"
+    },
+    {
       "id": "h4-fleet-ledger-construction",
       "kind": "development",
       "path": "docs/evidence/v5-h4/fleet-ledger-construction.json",
@@ -2233,6 +2241,7 @@
             "h4-guided-png-amendment",
             "h4-guided-quantity-amendment",
             "h4-desktop-return-pickup",
+            "h4-desktop-retry-recovery",
             "h4-fleet-ledger-construction",
             "h4-keyed-reconciliation",
             "h4-keyed-reconciliation-review",
@@ -2656,6 +2665,7 @@
             "h4-guided-png-amendment",
             "h4-guided-quantity-amendment",
             "h4-desktop-return-pickup",
+            "h4-desktop-retry-recovery",
             "h4-fleet-ledger-construction",
             "h4-keyed-reconciliation",
             "h4-keyed-reconciliation-review",
