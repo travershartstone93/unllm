@@ -643,6 +643,14 @@
       "sha256": "220d73e1ff174335e65b8372e8c881bd82bce0f9cc0c43718ac87fb351531194"
     },
     {
+      "id": "h6-rehearsal-cue-comparison",
+      "kind": "development",
+      "path": "docs/evidence/v5-h6/rehearsal-cue-comparison.json",
+      "store": "repo",
+      "check": "Replay the rehearsal cue request through Quick, Guided and the structured desktop entry on live and reader-only catalogs. Check the reader lookup and the staged status gate separately from cue behavior.",
+      "sha256": "97609e8ee98b1bf8ad1f609f2b57d24a8e9cc55a5154131fa6bc6efb1c89a2bf"
+    },
+    {
       "id": "h6-run-measure-contract",
       "kind": "development",
       "path": "docs/evidence/v5-h6/run-measure-contract.json",
@@ -2771,6 +2779,7 @@
             "h6-integer-array-native-english",
             "h6-stockout-transfer",
             "h6-parts-impact-comparison",
+            "h6-rehearsal-cue-comparison",
             "h6-run-measure-contract",
             "h4c-stockout-synthesis",
             "h5a-inline-sentence-routing",

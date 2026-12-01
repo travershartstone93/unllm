@@ -1,0 +1,224 @@
+{
+  "catalogs": [
+    {
+      "catalog": "live",
+      "cue_programs_emitted": 0,
+      "cue_window_checks": {
+        "passed": 0,
+        "required": 16,
+        "run": 0,
+        "unrun": 16
+      },
+      "manifest_sha256": "1822836cbc91f88f4be6f49895747f59e5f65aab900d8fad09689b545b6038ff",
+      "manifest_status": "local staged review",
+      "offline_reader": {
+        "compatibility_hits": [],
+        "executed": false,
+        "qualified_hits": []
+      }
+    },
+    {
+      "catalog": "reader",
+      "cue_programs_emitted": 0,
+      "cue_window_checks": {
+        "passed": 0,
+        "required": 16,
+        "run": 0,
+        "unrun": 16
+      },
+      "manifest_sha256": "cb664994c9cbf1aa7489bd6e4f1ff7740f4609fa52b820afefe6be9a21793f47",
+      "manifest_status": "local additive staged review",
+      "offline_reader": {
+        "compatibility_hits": [
+          {
+            "args": [],
+            "brick": "miner_read_json_integer_array",
+            "call": "brick_miner::read_json_integer_array",
+            "effect": "read_json_integer_array",
+            "from": "in:application/json",
+            "header": "miner_read_json_integer_array.hpp",
+            "id": "read_json_integer_array",
+            "to": "integers"
+          }
+        ],
+        "executed": false,
+        "qualified_hits": []
+      }
+    }
+  ],
+  "classification": "public development boundary measurement",
+  "experiment": {
+    "directory": "/run/media/whisper/UNLLM_CORPUS/unllm/experiments/v5-h5-h6-rehearsal-cues-khdXOeF9",
+    "inputs_sha256": "6a688fb4dd1a16af7905e0db6fe99e6cdd114523868d7627e9830613c7bc0d78",
+    "manifest_sha256": "f20678eeb2b571d0472f81b015474f4711337f037d49a466bb4a1b4643320af3",
+    "matched_trials": 2,
+    "replay": "bash replay.sh independent",
+    "scorecard_sha256": "611d2c41adfd423e7ce04779495be49ee4311d138299eb1bd8183498ed9e29b0"
+  },
+  "live_growth": 0,
+  "models_or_mining_launched": 0,
+  "public_inputs": {
+    "directory": "/run/media/whisper/UNLLM_CORPUS/unllm/experiments/v5-public-rehearsal-cues-F7hMRPLU",
+    "manifest_sha256": "3df1091541dddabd89d5b6c3b6aa5f15cf45f6bee2c7e9391eb9636af4040e0e",
+    "oracle_sha256": "7d636143939d8df242eaf83248179ed1c06bfb79b25fed768f11592fe021fea1",
+    "request_sha256": "43f0f09429abaf0ae4950d4182aa05693a921083d22e39e88aa785635fd61550",
+    "window_checks": 16
+  },
+  "route": {
+    "budget": {
+      "desktop": {
+        "build_file_bytes": 16777216,
+        "wall_seconds": 120
+      },
+      "models": "off",
+      "network": "isolated",
+      "quick": {
+        "build_file_bytes": 8388608,
+        "execution_file_bytes": 1048576,
+        "wall_seconds": 30
+      },
+      "window_observation_deadline_seconds": 175
+    },
+    "executable_sha256": "8e9f86e0e6757c509d740c5e31ee0999910234b72405c2e6c876369ef2ba8bc6",
+    "native_revision": "2887e7e705694b79952110f031bf3c0fb38c8f8b",
+    "profiles": {
+      "live": "67eb185e66cfe0a744a26bcd34f3220283476d4aead48ce52e2b3e5f85b25aa9",
+      "reader_only": "dce4b776fb0c6c82bcf311e0c40906a68ce48402f47c77bf2aca42e56e60ba76"
+    },
+    "qt_revision": "739c2a659018c03006ac335e028607487bec3118",
+    "shared_install": "/run/media/whisper/UNLLM_CORPUS/unllm/experiments/v5-h5b-shared-desktop-CPbHJXDV",
+    "structured_goal_sha256": "807c5bf97d0640f43bea1c6eecf9bca4eeecfa995eda8bad27f2a43ac1f5638c",
+    "structured_scope": "Separately authored behavior and ports. Integer JSON decoding, positive duration validation, cumulative cue rows and playhead lookup remain separate requirements.",
+    "symbolic_worker_sha256": "dbdbbb17901360caab5735850fa4e47404ac84357b0c85ff3006ffb3d35ac1b7"
+  },
+  "same_cue_outcome": {
+    "guided": {
+      "actions": [
+        {
+          "action": "answer",
+          "answer": "file_chooser",
+          "prompt": "How should users supply a file?",
+          "question": "desktop.file.interaction",
+          "quote": "S2  Let me open a local JSON file containing a nonempty list of positive whole cue durations in milliseconds.",
+          "source": "S2",
+          "visible_choices": [
+            {
+              "label": "Open through a file chooser",
+              "value": "file_chooser"
+            }
+          ]
+        },
+        {
+          "action": "inspect_skip",
+          "prompt": "Which values does opening the selected file produce?",
+          "question": "desktop.file.reader",
+          "quote": "S2  Let me open a local JSON file containing a nonempty list of positive whole cue durations in milliseconds.",
+          "skipped": true,
+          "source": "S2",
+          "visible_choices": [
+            {
+              "label": "JSON object mapping each name to its prerequisite name list",
+              "value": "json_named_prerequisites"
+            },
+            {
+              "label": "JSON object mapping each name to the names it directly contains",
+              "value": "json_named_adjacency"
+            },
+            {
+              "label": "ZIP regular-file paths as reported by the archive reader",
+              "value": "zip_reported_regular_paths"
+            },
+            {
+              "label": "Text columns from a tab-separated file",
+              "value": "tsv_text_columns"
+            },
+            {
+              "label": "An image decoded from a PNG file",
+              "value": "png_image"
+            }
+          ]
+        }
+      ],
+      "additional_request_file_opens": 1,
+      "approval": "Approval blocked",
+      "approval_enabled": false,
+      "approvals": 0,
+      "binding_executions": 0,
+      "build_enabled": false,
+      "catalog_lookups": 0,
+      "desktop_build_jobs": 0,
+      "export_enabled": false,
+      "fallback_offers_desktop_profile": false,
+      "fallback_preserved_request": true,
+      "native_goal": {
+        "interaction": "file_chooser",
+        "version": "unllm.desktop-file-pipeline/1"
+      },
+      "profile_choice": "Choose desktop file task",
+      "question_count": 2,
+      "quick_status": "Quick result: error\nACE program parser error: too many words",
+      "request_reentries": 0,
+      "same_window_continuation": false,
+      "skips": 1,
+      "source_confirmations": 0,
+      "source_obligations_unresolved": 10,
+      "submitted_answers": 1
+    },
+    "quick": {
+      "automatic_questions": 0,
+      "binding_executions": 0,
+      "build_attempts": 0,
+      "catalog_lookups": 0,
+      "desktop_catalog_opened": false,
+      "entry": "Qt Try Quick",
+      "native_invocations": 1,
+      "program_intake": null,
+      "specification": null,
+      "status": "error",
+      "text": "ACE program parser error: too many words"
+    },
+    "structured": {
+      "binding_executions": 0,
+      "bindings_selected": [],
+      "catalog_lookups": 0,
+      "catalog_manifest_read": false,
+      "compiler_launches": 0,
+      "entry": "unllm --engine symbolic --json --code cpp --spec",
+      "first_blocker": "desktop_specification_admission",
+      "native_invocations": 1,
+      "status": "unsupported",
+      "text": "Reviewed file pipeline needs prerequisites to layers"
+    }
+  },
+  "schema": "unllm.h5-h6-rehearsal-cue-evidence/1",
+  "separate_parts_gate_control": {
+    "goal_sha256": "6e68c825fba175092a4bae1852d7206f482047568205ab8b87c472382f4c09d5",
+    "results": [
+      {
+        "catalog": "live",
+        "result": {
+          "binary_sha256": "b09108f4cb1b021d9c94c5caf1c5d0b2d1e1a9bf9552685c6537ad9cb00b7f0d",
+          "diagnostic": null,
+          "native_cases": 10,
+          "native_catalog_lookups": 1,
+          "selected": [
+            "named_sets"
+          ],
+          "status": "validated"
+        }
+      },
+      {
+        "catalog": "reader",
+        "result": {
+          "binary_sha256": null,
+          "diagnostic": "Expected a regular reviewed catalog package",
+          "native_cases": 0,
+          "native_catalog_lookups": 0,
+          "selected": [],
+          "status": "failed"
+        }
+      }
+    ]
+  },
+  "staged_reader_changed_cue_delivery": false
+}
