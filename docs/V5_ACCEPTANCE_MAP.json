@@ -647,8 +647,16 @@
       "kind": "development",
       "path": "docs/evidence/v5-h4c/stockout-synthesis.json",
       "store": "repo",
-      "check": "Derive two signed run steps within the IR search budget and deliver them through approved reader and writer endpoints. Verify the public and supplemental behavior and preserve the count control.",
+      "check": "Search the two signed comparators and use a fixed maximal-run state template between approved reader and writer endpoints. Verify public and supplemental behavior and preserve the count control.",
       "sha256": "dbabe96fc9d2bce1ae08117b0af6f71a5adee5ab560c0ea74132e0e61564de33"
+    },
+    {
+      "id": "h4c-closed-lap-synthesis",
+      "kind": "development",
+      "path": "docs/evidence/v5-h4c/closed-lap-synthesis.json",
+      "store": "repo",
+      "check": "Search a bounded scalar transition grammar for a typed closed-run file goal. Compare the historical fixed policy, score delivered programs and preserve both stockout and count regressions.",
+      "sha256": "ba4978609330d631051d67eca0efdaf94b8d524661d701d47e1e86c4234a6326"
     },
     {
       "id": "h5a-inline-sentence-routing",
@@ -2428,9 +2436,10 @@
           "requirement": "Synthesize absent logic within the grammar, integrate it and pass independent behavior checks.",
           "evidence": [
             "synthesis",
-            "h4c-stockout-synthesis"
+            "h4c-stockout-synthesis",
+            "h4c-closed-lap-synthesis"
           ],
-          "assessment": "Both earlier bounded arms passed 47 independent file and boundary checks. The stock grammar exhaustion remains in the denominator. The isolated file-goal follow-up derived two scalar-state run steps from complete typed predicates, with 26 of 26 executable checks in each of four public development arms."
+          "assessment": "Both earlier bounded arms passed 47 independent file and boundary checks. The stock grammar exhaustion remains in the denominator. The stockout follow-up searched comparators using fixed maximal-run state logic and passed 26 of 26 executable checks in each of four public development arms. A separate typed closed-lap trial searched comparison, state update and emission choices for item, boundary and EOF events within a fixed scalar ABI. The delivered program passed 6 public and 21 supplemental checks, with zero examples supplied to search. The historical fixed-policy control passed 3 of 6. Both stockout executables and the count regression reproduced."
         },
         {
           "id": "H4c.recipes",

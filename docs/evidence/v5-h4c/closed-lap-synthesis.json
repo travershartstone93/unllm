@@ -1,0 +1,485 @@
+{
+  "arms": [
+    {
+      "bindings": [
+        "read_json_integer_array_input",
+        "write_numbers"
+      ],
+      "catalog_sha256": "e36d8bf5ce6d2b68c75422bd1555db77f463e5be6264c4d69d07c16116223621",
+      "decision_operation": {
+        "operation": {
+          "empty_result": "empty_sequence",
+          "empty_runs": "include",
+          "kind": "consecutive_run_lengths",
+          "measure": "element_count",
+          "order": "input",
+          "predicate": {
+            "comparison": "not_equal",
+            "threshold_int64": "0"
+          },
+          "runs": "delimited",
+          "trailing_run": "discard"
+        },
+        "unit": "sample"
+      },
+      "goal_sha256": "9c9e945be1488abf9518ac7b632ce0bbb809e0b36e209d53c482c4d993c1e50a",
+      "ir_validation": {
+        "expired_deadline_refused": true,
+        "interpreted_sequences": 377,
+        "ir_sha256": "0f52be68f2bcd9f4d7122a62060df7da7ff5cabad1cb4ad3c819d31ccb021a2a",
+        "one_fewer_visit_refused": true,
+        "zero_budget_refused": true
+      },
+      "mode": "closed",
+      "program_sha256": "499b809f348467a2c5078975acba8675c6595461de74edd67bb476f67588e251",
+      "public": {
+        "executed": 6,
+        "passed": 6
+      },
+      "public_score_sha256": "b7b6019f74d6b607e609b9cdf4af9bbd95544c88d7f395120aaecd61f02cccad",
+      "reader_evidence": {
+        "connector": "read_json_integer_array_input",
+        "contract_sha256": "c4c50e6027f4f0db828ba6244ec9d8ce573a6b36892a06fb7ade917cbc75bf6f",
+        "direct_cases": 22,
+        "domain": "strict_json_int64_array",
+        "evidence": {
+          "integration.json": "09c1940521a5181ab4ec4bdce8c2664199cfe07a58d74cd762a96bd5d79f6c91",
+          "spec.json": "e92760d09e2e1357d1edc9982f6dc1eb4b67a893a0a056d26a6814682ffa9d0d",
+          "standalone.json": "6456a3026e888c37bed7a3da18c421a8c359a88d0af497b9ee113f9bc56fcf7f"
+        },
+        "ordinary_cases": 44
+      },
+      "source_sha256": "8f24c3158f0fcaed60130cd57ed8eace8671873d595cfc7efe50994f869d0e73",
+      "status": "built",
+      "steps": [
+        {
+          "from": "in:application/json",
+          "provider": "read_json_integer_array_input",
+          "to": "integers"
+        },
+        {
+          "from": "integers",
+          "implementation": "native_synthesis",
+          "ir_sha256": "0f52be68f2bcd9f4d7122a62060df7da7ff5cabad1cb4ad3c819d31ccb021a2a",
+          "to": "integers"
+        },
+        {
+          "from": "integers",
+          "provider": "write_numbers",
+          "to": "out:application/json"
+        }
+      ],
+      "supplemental": {
+        "executed": 21,
+        "passed": 21
+      },
+      "synthesis": {
+        "budget": {
+          "candidate_visits": 33,
+          "supplied_examples": 0,
+          "wall_ms": 1000
+        },
+        "candidates": 26,
+        "example_checks": 0,
+        "ir_sha256": "0f52be68f2bcd9f4d7122a62060df7da7ff5cabad1cb4ad3c819d31ccb021a2a",
+        "method": "bounded_scalar_transition_composition",
+        "phase_candidates": {
+          "boundary_item": 9,
+          "comparison": 6,
+          "matching_item": 4,
+          "terminal": 7
+        },
+        "reason": "exact signed relation and typed scalar transitions",
+        "status": "candidate"
+      }
+    },
+    {
+      "bindings": [
+        "read_json_integer_array_input",
+        "write_numbers"
+      ],
+      "catalog_sha256": "e36d8bf5ce6d2b68c75422bd1555db77f463e5be6264c4d69d07c16116223621",
+      "decision_operation": {
+        "operation": {
+          "empty_result": "empty_sequence",
+          "kind": "consecutive_run_lengths",
+          "measure": "element_count",
+          "order": "input",
+          "predicate": {
+            "comparison": "less_equal",
+            "threshold_int64": "0"
+          },
+          "runs": "maximal",
+          "trailing_run": "include"
+        },
+        "unit": "day"
+      },
+      "goal_sha256": "21a79f42d081e4ff762e9dccde85491187a39987833caf6a78358368ca474900",
+      "ir_validation": {
+        "expired_deadline_refused": true,
+        "interpreted_sequences": 377,
+        "ir_sha256": "2dd0be72cd97fa01bf44d3973a965ad55560b86a10b70a48fd598e1ed949f5f2",
+        "one_fewer_visit_refused": true,
+        "zero_budget_refused": true
+      },
+      "mode": "less-equal",
+      "program_sha256": "3a4df499bf6551afe70e007f3ba885bff0aab7a40510b7e7eae3638959ae8cd4",
+      "public": {
+        "executed": 5,
+        "passed": 5
+      },
+      "public_score_sha256": "04952909d1cc076b9dd944ab8ae96b6a82c8b77c12d711c36835063f2707b7e1",
+      "reader_evidence": {
+        "connector": "read_json_integer_array_input",
+        "contract_sha256": "c4c50e6027f4f0db828ba6244ec9d8ce573a6b36892a06fb7ade917cbc75bf6f",
+        "direct_cases": 22,
+        "domain": "strict_json_int64_array",
+        "evidence": {
+          "integration.json": "09c1940521a5181ab4ec4bdce8c2664199cfe07a58d74cd762a96bd5d79f6c91",
+          "spec.json": "e92760d09e2e1357d1edc9982f6dc1eb4b67a893a0a056d26a6814682ffa9d0d",
+          "standalone.json": "6456a3026e888c37bed7a3da18c421a8c359a88d0af497b9ee113f9bc56fcf7f"
+        },
+        "ordinary_cases": 44
+      },
+      "source_sha256": "da9ec2998dd244efb9c06b48ff3b2861d171f0893365fc9ca4eea756b847f89e",
+      "status": "built",
+      "steps": [
+        {
+          "from": "in:application/json",
+          "provider": "read_json_integer_array_input",
+          "to": "integers"
+        },
+        {
+          "from": "integers",
+          "implementation": "native_synthesis",
+          "ir_sha256": "2dd0be72cd97fa01bf44d3973a965ad55560b86a10b70a48fd598e1ed949f5f2",
+          "to": "integers"
+        },
+        {
+          "from": "integers",
+          "provider": "write_numbers",
+          "to": "out:application/json"
+        }
+      ],
+      "supplemental": {
+        "executed": 21,
+        "passed": 21
+      },
+      "synthesis": {
+        "budget": {
+          "candidate_visits": 33,
+          "supplied_examples": 0,
+          "wall_ms": 1000
+        },
+        "candidates": 24,
+        "example_checks": 0,
+        "ir_sha256": "2dd0be72cd97fa01bf44d3973a965ad55560b86a10b70a48fd598e1ed949f5f2",
+        "method": "bounded_scalar_transition_composition",
+        "phase_candidates": {
+          "boundary_item": 8,
+          "comparison": 4,
+          "matching_item": 4,
+          "terminal": 8
+        },
+        "reason": "exact signed relation and typed scalar transitions",
+        "status": "candidate"
+      }
+    },
+    {
+      "bindings": [
+        "read_json_integer_array_input",
+        "write_numbers"
+      ],
+      "catalog_sha256": "e36d8bf5ce6d2b68c75422bd1555db77f463e5be6264c4d69d07c16116223621",
+      "decision_operation": {
+        "operation": {
+          "empty_result": "empty_sequence",
+          "kind": "consecutive_run_lengths",
+          "measure": "element_count",
+          "order": "input",
+          "predicate": {
+            "comparison": "less_than",
+            "threshold_int64": "0"
+          },
+          "runs": "maximal",
+          "trailing_run": "include"
+        },
+        "unit": "day"
+      },
+      "goal_sha256": "a8bafbe09c6088c4b89de51697649f5e3fc2fed4329ccf753c3fe84f08382b5f",
+      "ir_validation": {
+        "expired_deadline_refused": true,
+        "interpreted_sequences": 377,
+        "ir_sha256": "7525d72bdff14b66bc7b7e5579c8eeb6b68257f3c6fc2c262ee77e1972d39bc2",
+        "one_fewer_visit_refused": true,
+        "zero_budget_refused": true
+      },
+      "mode": "less-than",
+      "program_sha256": "274164ad1a3bf8592abe0d12f4badfd079c7c21b94a8b456793c6afd619f3361",
+      "public": {
+        "executed": 5,
+        "passed": 5
+      },
+      "public_score_sha256": "cba28e852947534de3ba0bc902e31fbd68fdf55d921cc4fd22e1e4efe8284bc5",
+      "reader_evidence": {
+        "connector": "read_json_integer_array_input",
+        "contract_sha256": "c4c50e6027f4f0db828ba6244ec9d8ce573a6b36892a06fb7ade917cbc75bf6f",
+        "direct_cases": 22,
+        "domain": "strict_json_int64_array",
+        "evidence": {
+          "integration.json": "09c1940521a5181ab4ec4bdce8c2664199cfe07a58d74cd762a96bd5d79f6c91",
+          "spec.json": "e92760d09e2e1357d1edc9982f6dc1eb4b67a893a0a056d26a6814682ffa9d0d",
+          "standalone.json": "6456a3026e888c37bed7a3da18c421a8c359a88d0af497b9ee113f9bc56fcf7f"
+        },
+        "ordinary_cases": 44
+      },
+      "source_sha256": "0ec2249f6bcd1f2b84cb7655c9ac411a77df763c0dde1d11efbe37a3e591ec28",
+      "status": "built",
+      "steps": [
+        {
+          "from": "in:application/json",
+          "provider": "read_json_integer_array_input",
+          "to": "integers"
+        },
+        {
+          "from": "integers",
+          "implementation": "native_synthesis",
+          "ir_sha256": "7525d72bdff14b66bc7b7e5579c8eeb6b68257f3c6fc2c262ee77e1972d39bc2",
+          "to": "integers"
+        },
+        {
+          "from": "integers",
+          "provider": "write_numbers",
+          "to": "out:application/json"
+        }
+      ],
+      "supplemental": {
+        "executed": 21,
+        "passed": 21
+      },
+      "synthesis": {
+        "budget": {
+          "candidate_visits": 33,
+          "supplied_examples": 0,
+          "wall_ms": 1000
+        },
+        "candidates": 21,
+        "example_checks": 0,
+        "ir_sha256": "7525d72bdff14b66bc7b7e5579c8eeb6b68257f3c6fc2c262ee77e1972d39bc2",
+        "method": "bounded_scalar_transition_composition",
+        "phase_candidates": {
+          "boundary_item": 8,
+          "comparison": 1,
+          "matching_item": 4,
+          "terminal": 8
+        },
+        "reason": "exact signed relation and typed scalar transitions",
+        "status": "candidate"
+      }
+    },
+    {
+      "bindings": [
+        "read_json_integer_array_input",
+        "integer_sequence_count",
+        "write_numbers"
+      ],
+      "catalog_sha256": "e36d8bf5ce6d2b68c75422bd1555db77f463e5be6264c4d69d07c16116223621",
+      "decision_operation": null,
+      "goal_sha256": "9aacccc0ffd820438fa5b9ff52ae5a47d37fe9f8e614cbe8e80bc5e7ba640376",
+      "ir_validation": null,
+      "mode": "count",
+      "program_sha256": "339cfba6a2e309506d5d84316e87a90c0299ee596f1a9533985eace7361652e6",
+      "public": {
+        "executed": 13,
+        "passed": 13
+      },
+      "public_score_sha256": "8f82aa3cf3b87a1062c016293ff7c41d1135b97e8a2ecc6f50f69bedb47566c5",
+      "reader_evidence": {
+        "connector": "read_json_integer_array_input",
+        "contract_sha256": "c4c50e6027f4f0db828ba6244ec9d8ce573a6b36892a06fb7ade917cbc75bf6f",
+        "direct_cases": 22,
+        "domain": "strict_json_int64_array",
+        "evidence": {
+          "integration.json": "09c1940521a5181ab4ec4bdce8c2664199cfe07a58d74cd762a96bd5d79f6c91",
+          "spec.json": "e92760d09e2e1357d1edc9982f6dc1eb4b67a893a0a056d26a6814682ffa9d0d",
+          "standalone.json": "6456a3026e888c37bed7a3da18c421a8c359a88d0af497b9ee113f9bc56fcf7f"
+        },
+        "ordinary_cases": 44
+      },
+      "source_sha256": "49aec921c1af86f3d971029a7416f6642f51a1094273d7633161ebf194583185",
+      "status": "built",
+      "steps": [
+        {
+          "from": "in:application/json",
+          "provider": "read_json_integer_array_input",
+          "to": "integers"
+        },
+        {
+          "from": "integers",
+          "provider": "integer_sequence_count",
+          "to": "integers"
+        },
+        {
+          "from": "integers",
+          "provider": "write_numbers",
+          "to": "out:application/json"
+        }
+      ],
+      "supplemental": {
+        "executed": 0,
+        "passed": 0
+      },
+      "synthesis": null
+    }
+  ],
+  "completed_replays": 2,
+  "ctests_passed": 5,
+  "evidence": {
+    "checked_files": 174,
+    "checksums_sha256": "b2fce94e124c75f19abaca91c90c225d78be97451330b4f0c3b52d9601b614ae",
+    "directory": "/run/media/whisper/UNLLM_CORPUS/unllm/experiments/v5-h4c-closed-laps-S7HXTyFE",
+    "replay": "REPLAY.md",
+    "summary_sha256": "aec9728f42cd4fe54a3c0b913e3a8f148c44e071bef85f672ed7711ab4d70df8"
+  },
+  "freeze_sha256": "c45b96987d635ad5cf64e5b1102bf45bb3ef0458773ec0a3abd4f122fd3bd0be",
+  "grammar_sha256": "8f5350f41b554fe501779678a69609aa5d5bcbc99545698f55a09eb7ce7776a3",
+  "historical": {
+    "exact_lap_goal": {
+      "diagnostic": "Typed file goal refusal: Unknown field: empty_runs\n",
+      "executed": 0,
+      "status": "unsupported"
+    },
+    "fixed_policy_control": {
+      "comparison_candidates": 6,
+      "goal_sha256": "6f0495c6c660eb1cbceccf71586bc377f8604039b80e5236c6cf1a143c9f098f",
+      "program_sha256": "d295bdb11f478f1a66ead0d0823bf13d12600f83f28a9689b7925ac78b3c97f1",
+      "score": {
+        "cases": [
+          {
+            "actual": [
+              2,
+              1
+            ],
+            "case": 1,
+            "exit": 0,
+            "expected": [
+              0,
+              2,
+              0
+            ],
+            "passed": false
+          },
+          {
+            "actual": [
+              2
+            ],
+            "case": 2,
+            "exit": 0,
+            "expected": [],
+            "passed": false
+          },
+          {
+            "actual": [
+              2
+            ],
+            "case": 3,
+            "exit": 0,
+            "expected": [
+              2
+            ],
+            "passed": true
+          },
+          {
+            "actual": [],
+            "case": 4,
+            "exit": 0,
+            "expected": [],
+            "passed": true
+          },
+          {
+            "actual": [],
+            "case": 5,
+            "exit": 0,
+            "expected": [
+              0
+            ],
+            "passed": false
+          },
+          {
+            "actual": null,
+            "case": 6,
+            "exit": 1,
+            "expected": "reject",
+            "passed": true
+          }
+        ],
+        "executed": 6,
+        "passed": 3
+      },
+      "transition_candidates": 0
+    }
+  },
+  "historical_observation_sha256": "688753b1112787bb30f27cba9e6a371d81d7f61ea42e5f74ef0710eb464b2c86",
+  "live_manifest_sha256": "1822836cbc91f88f4be6f49895747f59e5f65aab900d8fad09689b545b6038ff",
+  "measured_per_replay": {
+    "current_builder_search_visits": 142,
+    "current_builder_searches": 6,
+    "current_native_builds": 4,
+    "current_program_checks_passed": 92,
+    "historical_control_builds": 1,
+    "historical_refusal_compiles": 0,
+    "independent_ir_sequences": 1131
+  },
+  "observation_sha256": "26f72fd0f22c6ec44e80b9c9d8e656d79132f2c21351c0ffc01ee54acfd5edea",
+  "prior_stockout_attribution": {
+    "comparator_visits_per_call": {
+      "less-equal": 4,
+      "less-than": 1
+    },
+    "evidence_sha256": "dbabe96fc9d2bce1ae08117b0af6f71a5adee5ab560c0ea74132e0e61564de33",
+    "run_state_template": "maximal_runs_skip_empty_and_flush_eof",
+    "update_emission_eof_search_visits": 0
+  },
+  "programs_sha256": "eb11b5123861c94b08eaf61449e72c9674ff8559e018afa8e08826b951aae450",
+  "retained_programs": [
+    {
+      "mode": "closed",
+      "program": "/run/media/whisper/UNLLM_CORPUS/unllm/experiments/v5-h4c-closed-laps-S7HXTyFE/verified-v2/pair/closed/project/revisions/d7b7163c026e1cc304529d9526856d08e17d1cc4bb5ab402e9ea4319cda6df22/project/program",
+      "sha256": "499b809f348467a2c5078975acba8675c6595461de74edd67bb476f67588e251"
+    },
+    {
+      "mode": "less-equal",
+      "program": "/run/media/whisper/UNLLM_CORPUS/unllm/experiments/v5-h4c-closed-laps-S7HXTyFE/verified-v2/pair/less-equal/project/revisions/5ca0abc776a56cb006c024186dc39e797829fbbcd1c7af1aa157a591614cf801/project/program",
+      "sha256": "3a4df499bf6551afe70e007f3ba885bff0aab7a40510b7e7eae3638959ae8cd4"
+    },
+    {
+      "mode": "less-than",
+      "program": "/run/media/whisper/UNLLM_CORPUS/unllm/experiments/v5-h4c-closed-laps-S7HXTyFE/verified-v2/pair/less-than/project/revisions/26b7526aeca100e7433ecb3a56b5532f88f9cfb9e373899579265ad139d1145e/project/program",
+      "sha256": "274164ad1a3bf8592abe0d12f4badfd079c7c21b94a8b456793c6afd619f3361"
+    },
+    {
+      "mode": "count",
+      "program": "/run/media/whisper/UNLLM_CORPUS/unllm/experiments/v5-h4c-closed-laps-S7HXTyFE/verified-v2/pair/count/project/revisions/5f03948c7fda7159e154c39f3b1be097e27b08540f4485b4d8eff0574bd10516/project/program",
+      "sha256": "339cfba6a2e309506d5d84316e87a90c0299ee596f1a9533985eace7361652e6"
+    },
+    {
+      "mode": "fixed-control",
+      "program": "/run/media/whisper/UNLLM_CORPUS/unllm/experiments/v5-h4c-closed-laps-S7HXTyFE/verified-v2/historical/fixed-control/artifacts/file-goal-XX2GmslA/build/program",
+      "sha256": "d295bdb11f478f1a66ead0d0823bf13d12600f83f28a9689b7925ac78b3c97f1"
+    }
+  ],
+  "schema": "unllm.h4c-closed-lap-synthesis-evidence/1",
+  "scope": {
+    "activation": false,
+    "examples_supplied_to_search": 0,
+    "independent_transfer_credit": 0,
+    "mined_growth": 0,
+    "native_new_step_implementations": 1,
+    "network": false,
+    "new_catalog_bindings": 0,
+    "public_development": true,
+    "runtime_model_calls": 0,
+    "structured_goal_authored_from_request": true
+  },
+  "source_revision": "7b9f924f008bcbd768d86b13cc29762d4883d8d0"
+}
