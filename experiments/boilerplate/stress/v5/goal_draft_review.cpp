@@ -73,7 +73,6 @@ void check_file_clause_coverage(const std::string &request, const Json &located,
 
 void admit(const Json &goal, const Json &intent) {
   if (goal["version"].text() == v5::semantic_task_schema) {
-    experiment::check_scoped_run_build_support(goal);
     v5::validate_semantic_envelope(goal);
     require(v5::semantic_ports_resolved(goal), "Resolve semantic port units before approval");
     const auto identity = v5::admitted_identity(goal);
@@ -186,6 +185,7 @@ void check_condition(const Json &draft, const Json &entry, Json &blockers) {
 
 void inspect_decisions(const Json &draft, const Json &citations, Json &blockers) {
   std::set<std::string> pending, links, file_sources;
+  std::set<std::string> reviewed_scopes;
   std::map<std::string, Json> cited_sources;
   std::map<std::string, std::string> single_parents;
   const auto goal = draft["native_goal"], intent = draft["goal"];
@@ -218,9 +218,17 @@ void inspect_decisions(const Json &draft, const Json &citations, Json &blockers)
     const auto found_source = cited_sources.find(id);
     const auto scoped_path = scoped_run && found_source != cited_sources.end()
         ? experiment::delimiter_scope_path(found_source->second["quote"].text()) : nullptr;
-    const auto conflict = found_source == cited_sources.end() || scoped_path
-        ? Json{} : experiment::run_eof_conflict(goal, found_source->second);
+    const auto conflict = found_source == cited_sources.end()
+        ? Json{} : experiment::run_eof_conflict(goal, found_source->second, scoped_path);
     if (scoped_path) {
+      const auto action = experiment::scoped_eof_action(found_source->second["quote"].text(), scoped_path);
+      if (action.empty()) {
+        auto issue = Json::object();
+        issue.set("kind", Json::string("run_eof_action_unverified"));
+        issue.set("source_id", entry["id"]);
+        issue.set("detail", Json::string(id + ": The requested EOF action is unresolved for this delimiter condition."));
+        blockers.push(issue);
+      }
       const auto bindings = entry["bindings"].items();
       if (!std::ranges::any_of(bindings, [&](const Json &binding) {
             return canonical(binding["path"]) == scoped_path;
@@ -233,6 +241,8 @@ void inspect_decisions(const Json &draft, const Json &citations, Json &blockers)
             (std::string_view(scoped_path) == experiment::after_delimiter_eof_path
                 ? "after at least one delimiter." : "when no delimiter appeared.")));
         blockers.push(issue);
+      } else if (!action.empty()) {
+        reviewed_scopes.insert(scoped_path);
       }
     }
     if (!conflict.null() && !amended) {
@@ -313,6 +323,10 @@ void inspect_decisions(const Json &draft, const Json &citations, Json &blockers)
         }))
       blocker(blockers, "unreviewed_clause", id + ": Review a file fact that covers the clause");
   }
+  if (experiment::has_scoped_eof(goal) &&
+      (!reviewed_scopes.contains(experiment::after_delimiter_eof_path) ||
+       !reviewed_scopes.contains(experiment::without_delimiter_eof_path)))
+    blocker(blockers, "unreviewed_run_eof_scopes", "Review a cited action for each delimiter condition.");
   for (const auto &id : pending) blocker(blockers, "unassessed_obligation", id);
   for (const auto &assumption : assumptions.items()) {
     fields_only(assumption, {"path", "value", "reason"});

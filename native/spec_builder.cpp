@@ -503,8 +503,25 @@ void SpecBuilder::set_delivery_source(const QString &profile, const QString &pin
   delivery_profile_ = profile;
   delivery_pin_ = pin;
   delivery_workspace_ = workspace;
+  scoped_eof_builder_ = false;
+  if (!profile.isEmpty()) {
+    try {
+      // The isolated scoped EOF trial authorizes the verified native builder.
+      constexpr auto scoped_builder_pin =
+          "aa1c97644f02f6689034f443cba74de6a49be6dc8212ea1f75a6bb4b976f0df6";
+      const auto delivery = v5::pinned_json(profile.toStdString(), pin.toStdString());
+      const auto bridge = v5::pinned_json(required_text(delivery["bridge"], "path"),
+                                         required_text(delivery["bridge"], "sha256"));
+      scoped_eof_builder_ = bridge["builder_sha256"].text() == scoped_builder_pin &&
+          v5::sha256(v5::read_file(required_text(bridge, "builder"))) == scoped_builder_pin;
+    } catch (const std::exception &) {
+      // Ordinary delivery still reports its normal profile diagnostic.
+    }
+  }
   build_->setVisible(!profile.isEmpty());
-  update_actions();
+  const auto current = decision_["review"]["draft"];
+  if (current.null()) update_actions();
+  else show_draft(current);
 }
 
 void SpecBuilder::open_draft(const QString &path) {
@@ -649,6 +666,8 @@ void SpecBuilder::show_draft(const Json &draft, bool answer_update) {
     kind.replace('_', ' ');
     issues.append(kind + "  ·  " + text(issue["detail"]));
   }
+  if (!delivery_supports_current_goal())
+    issues.append("Scoped EOF requires the pinned delimiter-history builder.");
   blockers_->setPlainText(issues.join('\n'));
   blockers_->setVisible(!issues.empty());
 
@@ -665,7 +684,8 @@ void SpecBuilder::show_draft(const Json &draft, bool answer_update) {
   }
 
   const auto status = decision_["status"].text();
-  status_->setText(status == "blocked" ? "Approval blocked" : "Ready for approval");
+  status_->setText(status == "blocked" || !delivery_supports_current_goal()
+                       ? "Approval blocked" : "Ready for approval");
   show_file_options(draft);
   show_question(guidance_);
 }
@@ -840,6 +860,7 @@ void SpecBuilder::review_file_source() {
     const auto conflict = clause["run_amendment"];
     const auto scope = clause["required_run_policy_path"];
     confirm->setEnabled(source->currentIndex() >= 0 && substantive && conflict.null() &&
+                        !clause["run_action_unverified"].flag() &&
                         (scope.null() || paths.contains(canonical(scope))));
     amend->setVisible(!conflict.null());
     amend->setEnabled(!conflict.null() && covers_run_amendment(conflict, paths));
@@ -853,7 +874,9 @@ void SpecBuilder::review_file_source() {
     quote->setText(QString::fromStdString(source_text));
     const auto conflict = clause["run_amendment"];
     const auto scope = clause["required_run_policy_path"];
-    if (!scope.null())
+    if (clause["run_action_unverified"].flag())
+      instruction->setText("The requested EOF action is unresolved for this delimiter condition.");
+    else if (!scope.null())
       instruction->setText(canonical(scope) == after_delimiter_eof_path
           ? "Confirm the separate EOF rule for input with at least one delimiter."
           : "Confirm the separate EOF rule for input without a delimiter.");
@@ -1061,7 +1084,8 @@ void SpecBuilder::update_actions() {
   decline_guided_->setVisible(quick_phase_ == QuickPhase::offer);
   review_format_sources_->setVisible(editing_draft && format_source_links_.size());
   review_format_sources_->setEnabled(revision_id_.empty());
-  approve_->setEnabled(editing_draft && decision_["status"].text() == "review_ready" && revision_id_.empty());
+  approve_->setEnabled(editing_draft && delivery_supports_current_goal() &&
+                       decision_["status"].text() == "review_ready" && revision_id_.empty());
   save_->setEnabled(import_ready && have_draft);
   export_->setEnabled(can_export());
   build_->setEnabled(!delivery_profile_.isEmpty() && can_export() &&
@@ -1281,7 +1305,11 @@ void SpecBuilder::save_draft() {
 
 bool SpecBuilder::can_export() const {
   return import_phase_ == ImportReviewPhase::idle && quick_phase_ == QuickPhase::guided && revision_id_.empty() &&
-         decision_["status"].text() == "approved";
+         delivery_supports_current_goal() && decision_["status"].text() == "approved";
+}
+
+bool SpecBuilder::delivery_supports_current_goal() const {
+  return scoped_eof_builder_ || !has_scoped_eof(decision_["review"]["draft"]["native_goal"]);
 }
 
 void SpecBuilder::start_quick() try {

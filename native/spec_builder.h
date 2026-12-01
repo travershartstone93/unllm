@@ -64,6 +64,7 @@ private:
   void complete_delivery(bool completed);
   void present_review(const std::filesystem::path &project, const std::string &revision);
   bool can_export() const;
+  bool delivery_supports_current_goal() const;
   void start_quick();
   void complete_quick(bool completed);
   void continue_in_guided();
@@ -86,6 +87,7 @@ private:
   QString review_project_;
   RevisionBuildSource revision_build_;
   QString delivery_profile_, delivery_pin_, delivery_workspace_, delivery_job_;
+  bool scoped_eof_builder_ = false;
   std::string delivery_task_pin_;
   QProcess *delivery_process_;
   QProcess *quick_process_;

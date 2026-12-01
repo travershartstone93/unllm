@@ -64,7 +64,8 @@ inline void validate_run_threshold(const std::string &threshold) {
 
 inline void validate_run_operation(const Json &task) {
   const auto op = task[file_operation.key], predicate = op["predicate"];
-  fields_only(op, {"kind", "predicate", "runs", "order", "trailing_run", "empty_result", "measure", "empty_runs"});
+  fields_only(op, {"kind", "predicate", "runs", "order", "trailing_run", "empty_result", "measure", "empty_runs",
+                   "after_delimiter_eof", "without_delimiter_eof"});
   fields_only(predicate, {"comparison", "threshold_int64"});
   const auto comparison = required_text(predicate, "comparison");
   constexpr std::array<std::string_view, 6> comparisons{
@@ -72,11 +73,18 @@ inline void validate_run_operation(const Json &task) {
   if (std::find(comparisons.begin(), comparisons.end(), comparison) == comparisons.end())
     throw Unsupported("Unsupported signed run comparison");
   validate_run_threshold(required_text(predicate, "threshold_int64"));
-  const auto runs = op["runs"].text(), trailing = op["trailing_run"].text(), empty = op["empty_runs"].text();
+  const auto runs = op["runs"].text(), empty = op["empty_runs"].text();
   const bool boundary_policy = (runs == "maximal" && !op.contains("empty_runs")) ||
       (runs == "delimited" && (empty == "include" || empty == "discard"));
+  const auto eof_policy = [](const Json &value) {
+    return value.is_string() && (value.text() == "include" || value.text() == "discard");
+  };
+  const bool scoped = op.contains("after_delimiter_eof") || op.contains("without_delimiter_eof");
+  if (scoped && (runs != "delimited" || op.contains("trailing_run") ||
+                 !eof_policy(op["after_delimiter_eof"]) || !eof_policy(op["without_delimiter_eof"])))
+    throw Unsupported("Scoped EOF requires both delimiter policies on a delimited run and no global trailing_run");
   if (op["kind"].text() != consecutive_run_lengths || !boundary_policy ||
-      op["order"].text() != "input" || (trailing != "include" && trailing != "discard") ||
+      op["order"].text() != "input" || (!scoped && !eof_policy(op["trailing_run"])) ||
       op["empty_result"].text() != "empty_sequence" || op["measure"].text() != "element_count")
     throw Unsupported("Unsupported consecutive run policy");
   const auto input = task["input"], output = task["output"];

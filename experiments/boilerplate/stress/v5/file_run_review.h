@@ -57,17 +57,9 @@ inline bool needs_scoped_run_review(const Json &draft, const Json &locations) {
   });
 }
 
-inline void check_scoped_run_build_support(const Json &goal) {
+inline bool has_scoped_eof(const Json &goal) {
   const auto operation = goal[v5::file_operation.key];
-  if (!operation.contains("after_delimiter_eof") && !operation.contains("without_delimiter_eof")) return;
-  const auto after = operation["after_delimiter_eof"].text();
-  const auto without = operation["without_delimiter_eof"].text();
-  const auto valid = [](const std::string &policy) { return policy == "include" || policy == "discard"; };
-  if (!delimited_run_goal(goal) || !valid(after) || !valid(without))
-    throw Unsupported("Review both EOF policies for delimiter-present and delimiter-absent input.");
-  throw Unsupported("Scoped EOF remains unsupported by the file builder. After a delimiter: " +
-                    after + ". Without a delimiter: " + without +
-                    ". The current builder accepts one EOF rule and does not retain delimiter history.");
+  return operation.contains("after_delimiter_eof") || operation.contains("without_delimiter_eof");
 }
 
 struct RunEofClaim {
@@ -103,24 +95,65 @@ inline RunEofClaim run_eof_claim(const std::string &quote) {
   return {};
 }
 
-inline Json run_eof_conflict(const Json &goal, const Json &source) {
+// Check the complete action in the cited condition. Recognition of the scope
+// alone cannot establish what should be emitted there.
+inline std::string_view scoped_eof_action(const std::string &quote, std::string_view path) {
+  if (quote.size() > 512) return {};
+  constexpr auto flags = std::regex::icase | std::regex::optimize;
+  static const std::string condition = R"((?:for|when|if)\s+[^,.;!?]{1,120},\s+)";
+  static const std::string output = R"((?:add|emit|write|output|produce|return))";
+  static const std::string tokens = R"((?:items|readings|samples|values|records|elements))";
+  static const std::string empty = R"((?:an?\s+empty\s+(?:array|sequence)|\[\]))";
+  static const std::string tail = R"((?:any\s+|the\s+)?)" + tokens +
+      R"(\s+(?:left|remaining)\s+after\s+(?:the\s+)?(?:last|final)\s+(?:marker|boundary|delimiter)[.!]?)";
+  static const std::regex include_tail(
+      condition + output + R"(\s+(?:the\s+)?(?:count|length)\s+of\s+)" + tail, flags);
+  static const std::regex discard_tail(condition + R"((?:discard|ignore|omit)\s+)" + tail, flags);
+  if (path == after_delimiter_eof_path) {
+    if (std::regex_match(quote, include_tail)) return "include";
+    if (std::regex_match(quote, discard_tail)) return "discard";
+    return {};
+  }
+  static const std::string no_delimiter = "(?:" + condition +
+      R"(|(?:an?|the|any)\s+[^,.;!?]{1,120}\s+(?:must|shall|should)\s+))";
+  static const std::regex discard_no_marker(no_delimiter + output + "\\s+" + empty +
+      R"((?:,?\s+even\s+(?:when|if)\s+(?:it|the\s+input)\s+(?:has|contains)\s+)" + tokens +
+      R"()?[.!]?)", flags);
+  static const std::regex include_no_marker(no_delimiter + output +
+      R"(\s+(?:one|a\s+single)\s+(?:count|length)\s+(?:for|covering|of)\s+all\s+(?:(?:its|the)\s+)?)" +
+      tokens + R"(,?\s+or\s+)" + empty +
+      R"(\s+if\s+(?:there\s+are\s+no\s+)" + tokens +
+      R"(|(?:the\s+)?input\s+is\s+empty)[.!]?)", flags);
+  if (std::regex_match(quote, discard_no_marker)) return "discard";
+  if (std::regex_match(quote, include_no_marker)) return "include";
+  const auto legacy = run_eof_claim(quote);
+  return legacy.scope == "no_marker" ? legacy.policy : std::string_view{};
+}
+
+inline Json run_eof_conflict(const Json &goal, const Json &source, const char *scoped_path = nullptr) {
   const auto operation = goal[v5::file_operation.key];
   if (!delimited_run_goal(goal)) return {};
-  const auto answer = operation["trailing_run"].text();
+  const auto path = Json::parse(scoped_path ? scoped_path : run_eof_path);
+  const auto answer = operation[path.at(1).text()].text();
   if (answer != "include" && answer != "discard") return {};
-  const auto claim = run_eof_claim(source["quote"].text());
+  const auto quote = source["quote"].text();
+  auto claim = run_eof_claim(quote);
+  if (scoped_path)
+    claim = {scoped_eof_action(quote, scoped_path), std::string_view(scoped_path) == after_delimiter_eof_path
+        ? "after_delimiter" : "without_delimiter"};
   if (claim.policy.empty() || claim.policy == answer) return {};
   auto conflict = Json::object();
   conflict.set("source_id", source["id"]);
   conflict.set("source_quote", source["quote"]);
-  conflict.set("path", Json::parse(run_eof_path));
+  conflict.set("path", path);
   conflict.set("scope", Json::string(std::string(claim.scope)));
   conflict.set("original", Json::string(std::string(claim.policy)));
   conflict.set("replacement", Json::string(answer));
   return conflict;
 }
 inline bool covers_run_amendment(const Json &conflict, const std::set<std::string> &paths) {
-  return paths.contains(run_eof_path) &&
-         (conflict["scope"].text() != "no_marker" || paths.contains(run_empty_result_path));
+  const auto scope = conflict["scope"].text();
+  return paths.contains(canonical(conflict["path"])) &&
+         ((scope != "no_marker" && scope != "without_delimiter") || paths.contains(run_empty_result_path));
 }
 } // namespace unllm::native::experiment

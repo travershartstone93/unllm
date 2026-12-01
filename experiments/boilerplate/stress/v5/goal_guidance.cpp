@@ -560,22 +560,29 @@ Json file_source_review_options(const Json &review) {
   const auto citations = review["citations"]["locations"];
   std::map<std::string, Json> run_conflicts;
   std::map<std::string, Json> required_scopes;
+  std::set<std::string> unresolved_actions;
   for (const auto &issue : review["blockers"].items()) {
     if (issue["kind"].text() == run_eof_issue)
       run_conflicts.emplace(issue["amendment"]["source_id"].text(), issue["amendment"]);
     else if (issue["kind"].text() == "run_eof_scope_required")
       required_scopes.emplace(issue["source_id"].text(), issue["path"]);
+    else if (issue["kind"].text() == "run_eof_action_unverified")
+      unresolved_actions.insert(issue["source_id"].text());
   }
   for (const auto &source : draft["goal"]["requirements"].items()) {
     const auto id = required_text(source, "id");
     if (!citations.contains(id)) continue;
-    if (const auto scope = required_scopes.find(id); scope != required_scopes.end()) {
+    if (unresolved_actions.contains(id)) {
       auto cited = source.clone();
-      cited.set("required_run_policy_path", scope->second);
+      cited.set("run_action_unverified", Json::boolean(true));
       sources.push(cited);
     } else if (const auto conflict = run_conflicts.find(id); conflict != run_conflicts.end()) {
       auto cited = source.clone();
       cited.set("run_amendment", conflict->second);
+      sources.push(cited);
+    } else if (const auto scope = required_scopes.find(id); scope != required_scopes.end()) {
+      auto cited = source.clone();
+      cited.set("required_run_policy_path", scope->second);
       sources.push(cited);
     } else if (needs_format_correction(review, id)) {
       auto correction = source.clone();
@@ -700,13 +707,17 @@ void record_file_admission(Json draft, const Json &decisions, const std::string 
   const auto operation_ids = v5::confirmed_field_obligations(decisions, v5::file_operation);
   if (operation_ids.size()) admission.set(v5::file_operation.obligations, operation_ids);
   draft["native_goal"].set("admission", admission);
+  auto assumptions = Json::array();
+  for (const auto &fact : draft["assumptions"].items())
+    if (fact["path"].at(0).text() != "admission") assumptions.push(fact);
   for (const auto &[key, value] : admission.members()) {
     auto path = Json::parse(R"(["admission"])");
     path.push(Json::string(key));
     auto fact = binding_for(path, value).at(0);
     fact.set("reason", Json::string("Derived from confirmed source review"));
-    draft["assumptions"].push(fact);
+    assumptions.push(fact);
   }
+  draft.set("assumptions", assumptions);
 }
 } // namespace
 
@@ -724,7 +735,10 @@ Json confirm_file_source(const Json &draft, const std::string &source_id,
   const auto quote = required_text(source_clause, "quote");
   const auto scoped_path = needs_scoped_run_review(draft, review["citations"]["locations"])
       ? delimiter_scope_path(quote) : nullptr;
-  const auto conflict = scoped_path ? Json{} : run_eof_conflict(draft["native_goal"], source_clause);
+  if (scoped_path)
+    require(!scoped_eof_action(quote, scoped_path).empty(),
+            "Resolve the requested EOF action for this delimiter condition.");
+  const auto conflict = run_eof_conflict(draft["native_goal"], source_clause, scoped_path);
   const bool amended = !amendment.null();
   require(conflict.null() == !amended,
           conflict.null() ? "There is no current EOF conflict to amend."
@@ -774,7 +788,8 @@ Json confirm_file_source(const Json &draft, const std::string &source_id,
     if (id.text() == source_id) {
       const auto status = entry["status"].text();
       require(!entry.contains("question") &&
-                  (status == "unresolved" || ((amended || scoped_path) && status == "mapped")),
+                  (status == "unresolved" || ((amended || scoped_path) && status == "mapped") ||
+                   (amended && status == "amended")),
               "Review an unresolved clause, a corrected scope or an explicit EOF amendment.");
       entry = Json::object();
       entry.set("id", id);
