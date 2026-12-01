@@ -1539,6 +1539,14 @@
       "sha256": "c7ffb0b81dd1d2934ae2fd061b04df8dc22ab0e160b5e866ec807c9d65c1a7bb"
     },
     {
+      "id": "i4-first-stream-submission",
+      "kind": "development",
+      "path": "docs/evidence/v5-i4/first-stream-submission.json",
+      "store": "repo",
+      "check": "Matched first submissions of a fresh public stream request record the Quick enumeration timeout and the Guided goal-mapping block with zero runtime model calls and zero publications.",
+      "sha256": "da61461dda2024e483e33a93bdb550d5db7c29f8841f7a0a3858f9a59369cccd"
+    },
+    {
       "id": "categories",
       "kind": "development",
       "path": "docs/evidence/v5-h5b/category-view.json",
@@ -2244,9 +2252,10 @@
           "evidence": [
             "intake",
             "clarification",
+            "i4-first-stream-submission",
             "p7-fresh"
           ],
-          "assessment": "Current intake probes and the fresh maintenance failure establish limited comparison points.",
+          "assessment": "One fresh public stream development request received one matched submission in Quick and Guided under the pinned offline profile. Quick stopped at the ACE enumeration timeout before producing a goal. Guided retained both source clauses but offered no applicable stream question and blocked approval. Both arms recorded zero model calls, builds, publications and behavior cases. The earlier fresh maintenance failure remains a separate comparison point.",
           "next": "Measure matched end-to-end yield, costs and protected regressions on the independent families."
         },
         {
@@ -2414,9 +2423,10 @@
           "evidence": [
             "intake",
             "guidance",
-            "dashboard-native"
+            "dashboard-native",
+            "i4-first-stream-submission"
           ],
-          "assessment": "Fixed-goal native construction and guided controls have scoped evidence.",
+          "assessment": "Fixed-goal native construction and guided controls have scoped evidence. A fresh public request to double and reverse whole numbers on standard streams stopped at intake in both ordinary Qt arms. Quick timed out during ACE enumeration and Guided could not express the cited stream request through its available questions.",
           "next": "Score fresh English, confirmation and assisted paths as separate arms under common downstream budgets."
         }
       ]

@@ -1392,6 +1392,10 @@ Two matched Qt replays on unchanged `df092fd` validate a Quick-only sum and a re
 
 The new arms share a local profile combining the pinned Quick CLI runtime and phase-specific caps with the LF bridge, catalog authority and scorer. The exact goals and executable identities are recorded per route. These are scripted development results. Personal testing remains deferred until V5 is complete. [Cross-mode evidence and replay](evidence/v5-h5b/cross-mode-flow.json)
 
+### I4 and H5 first stream submission
+
+Two fresh Qt workspaces on unchanged `df092fd` receive the same frozen English request to double whole numbers read from stdin and print them in reverse input order. On its first attempt Quick reaches the four-second ACE timeout while unpacking, before it produces a goal or starts a build. Ordinary Guided preserves the two exact source clauses. The scripted reviewer chooses Custom and supplies no answers because no applicable stream question appears. Approval and Build stay disabled. Both first outcomes use the pinned offline profile and record zero runtime model calls, published programs and behavior cases. [First-outcome evidence and replay](evidence/v5-i4/first-stream-submission.json)
+
 ### H5b Guided text sort
 
 Two replays start from the same frozen English request and offer Text utilities first. The scripted reviewer finds and selects Text processing through search, observes its output-unit suggestion and enters eight cited field answers. The input-domain question offers only a strict JSON integer array for S2's ASCII and LF-terminated premise. Skipping it keeps S2 open. The ordering, duplicates and output LF clauses also stay open. The draft reopens byte for byte with approval, export and build disabled.

@@ -1,0 +1,169 @@
+{
+  "artifact_manifest": {
+    "path": "experiments/v5-i4-stream-first-submission-IRZkIuLs/SHA256SUMS",
+    "sha256": "1c3e26a7b29b627493c42f8b7a220693193d12c0027435f7a7d7bb9fab1733ee"
+  },
+  "decision": "Quick stops at ACE enumeration. Ordinary Guided preserves both source clauses and stops without a stream goal or applicable question. Both outcomes precede construction.",
+  "first_outcomes": {
+    "path": "experiments/v5-i4-stream-first-submission-IRZkIuLs/first/scorecard.json",
+    "sha256": "96e4bf5581a82c96410dcc2645ec9656212b7b07a991ef37c5a876d060aeb9e2",
+    "submissions_per_arm": 1
+  },
+  "frozen_input": {
+    "manifest": "experiments/v5-i4-stream-request-DkrBbisN/SHA256SUMS",
+    "manifest_sha256": "63d84fc86fdbd2f73c26fc26ac7dbb5296dca704b9e8262fb7ad6f0a8bb259d9",
+    "path": "experiments/v5-i4-stream-request-DkrBbisN/request.txt",
+    "sha256": "7af292f15d8844e76fbafa24d47a0730e9c5cf7fbd54f40766315b5fd6a62894"
+  },
+  "independent_behavior_cases": 0,
+  "profile": {
+    "ace_reading_limit": 128,
+    "ace_timeout_seconds": 4,
+    "cli_deadline_seconds": 30,
+    "compiler_file_cap_bytes": 8388608,
+    "path": "experiments/v5-h5b-cross-mode-flow-tIOkW8jO/profile.json",
+    "runtime_file_cap_bytes": 1048576,
+    "sha256": "4abf7c65fb52b753ae0dc257c348a4470618a305bb7fd322d35578acd2cda976"
+  },
+  "published_executables": 0,
+  "raw": {
+    "guided": {
+      "saved_draft": "experiments/v5-i4-stream-first-submission-IRZkIuLs/first/guided/draft.json",
+      "widget": "experiments/v5-i4-stream-first-submission-IRZkIuLs/first/guided/widget.json"
+    },
+    "quick": {
+      "process_trace": "experiments/v5-i4-stream-first-submission-IRZkIuLs/first/quick/jobs/quick-QYGXVY/cli/process.log",
+      "reply": "experiments/v5-i4-stream-first-submission-IRZkIuLs/first/quick/jobs/quick-QYGXVY/cli/reply.json"
+    }
+  },
+  "replay": "experiments/v5-i4-stream-first-submission-IRZkIuLs/REPLAY.md",
+  "result": {
+    "guided": {
+      "approvals": 0,
+      "builds": 0,
+      "first_stage": "guided_native_goal_mapping",
+      "interpreted_goal": {},
+      "published_programs": 0,
+      "runtime_model_calls": 0,
+      "saved_draft_sha256": "b86e157a3f9a4c9051ec590b5a3fad27d010a8e5c74b13c6288df6e042d295f6",
+      "source_requirements": [
+        {
+          "id": "S1",
+          "quote": "Read whole numbers from standard input, one per line.",
+          "text": "Read whole numbers from standard input, one per line.",
+          "words": [
+            1,
+            11
+          ]
+        },
+        {
+          "id": "S2",
+          "quote": "Double each number and print the results in reverse input order, one per line.",
+          "text": "Double each number and print the results in reverse input order, one per line.",
+          "words": [
+            12,
+            27
+          ]
+        }
+      ],
+      "status": "blocked",
+      "ui": {
+        "after_custom": {
+          "approval_blockers": "unresolved  ·  S1: Source text needs a reviewed native mapping\nunresolved  ·  S2: Source text needs a reviewed native mapping\nnative goal  ·  No supported native goal profile selected",
+          "approval_status": "Approval blocked",
+          "approveDraft": false,
+          "buildVerifiedGoal": false,
+          "exportGoal": false,
+          "offered_answers": [],
+          "prompt": "No guided question is available.",
+          "question_id": "",
+          "reviewSourceClause": false,
+          "selectFileTask": true
+        },
+        "cards": [
+          {
+            "id": "application/text_utilities",
+            "label": "text utilities"
+          },
+          {
+            "id": "application/report_generation",
+            "label": "report generation"
+          },
+          {
+            "id": "application/grouped_reports",
+            "label": "grouped reports"
+          }
+        ],
+        "catalog_provenance": "Catalog: 0a7449074b90d2ed13c1a85966a636ddfa6be5eec448beaaa033615088c22e1f\nReviewed category generation: e36d8bf5ce6d2b68c75422bd1555db77f463e5be6264c4d69d07c16116223621",
+        "catalog_summary": "Suggested application categories",
+        "category_choice": "Custom",
+        "construction_actions": 0,
+        "initial": {
+          "approval_blockers": "unresolved  ·  S1: Source text needs a reviewed native mapping\nunresolved  ·  S2: Source text needs a reviewed native mapping\nnative goal  ·  No supported native goal profile selected",
+          "approval_status": "Approval blocked",
+          "approveDraft": false,
+          "buildVerifiedGoal": false,
+          "exportGoal": false,
+          "offered_answers": [],
+          "prompt": "No guided question is available.",
+          "question_id": "",
+          "reviewSourceClause": false,
+          "selectFileTask": true
+        },
+        "mode": "guided",
+        "request_reentries": 0,
+        "reviewer_answers": [],
+        "worker_starts": 0
+      },
+      "unresolved": [
+        "S1",
+        "S2"
+      ],
+      "user_effort": {
+        "additional_requirements": 0,
+        "browse_actions": 1,
+        "custom_choices": 1,
+        "request_submissions": 1,
+        "reviewer_answers": 0
+      }
+    },
+    "independent_behavior_scoring": "pending_for_published_programs",
+    "qt_revision": "df092fd97935e4d7ab6f5f2501ab4dea367aaa49",
+    "quick": {
+      "catalog_dependent_file_builds": 0,
+      "cli_reply_sha256": "60d7c9717959e6214321d0bedeb7d8ae67e603e8668bd657dd19be4f149f9ea9",
+      "first_diagnostic": "ACE could not complete program enumeration: timeout, ran out of time while unpacking",
+      "first_stage": "native_intake",
+      "interpreted_goal": null,
+      "native_build_job": false,
+      "program_sha256": null,
+      "published_programs": 0,
+      "runtime_model_calls": 0,
+      "status": "resource_limit",
+      "ui": {
+        "construction_actions": 1,
+        "guided_offered": true,
+        "machine_elapsed_ms": 4445,
+        "mode": "quick",
+        "quick_status_text": "Quick result: resource_limit\nACE could not complete program enumeration: timeout, ran out of time while unpacking",
+        "request_reentries": 0,
+        "review_offered": false,
+        "reviewer_answers": [],
+        "worker_starts": 1
+      },
+      "user_effort": {
+        "additional_requirements": 0,
+        "construction_actions": 1,
+        "request_submissions": 1,
+        "reviewer_answers": 0
+      }
+    },
+    "registry_sha256": "ed0b85d9966e729b0363884983da1db1acf44e875d56eb54e328256ae3b05eee",
+    "request_sha256": "7af292f15d8844e76fbafa24d47a0730e9c5cf7fbd54f40766315b5fd6a62894",
+    "runtime_models": "off",
+    "schema": "unllm.i4-first-submission-development/1",
+    "scripted_reviewer": true,
+    "trial_profile_sha256": "4abf7c65fb52b753ae0dc257c348a4470618a305bb7fd322d35578acd2cda976"
+  },
+  "schema": "unllm.i4-first-submission-development-evidence/1"
+}
