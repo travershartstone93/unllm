@@ -651,6 +651,14 @@
       "sha256": "97609e8ee98b1bf8ad1f609f2b57d24a8e9cc55a5154131fa6bc6efb1c89a2bf"
     },
     {
+      "id": "h4-desktop-ordered-integer-open",
+      "kind": "development",
+      "path": "docs/evidence/v5-h4/desktop-ordered-integer-open.json",
+      "store": "repo",
+      "check": "Build the structured int64 Open slice twice from the verified local batch. Check exact ordered values and rollback in the same window, and refuse the live miss, crossed receipt and staged guard controls.",
+      "sha256": "b8b81aaee82dd35ff449ac82fe317bd30acebfa16bc93c9923628c97f369b673"
+    },
+    {
       "id": "h6-run-measure-contract",
       "kind": "development",
       "path": "docs/evidence/v5-h6/run-measure-contract.json",
@@ -2462,6 +2470,7 @@
             "h4-desktop-status-pickup",
             "h4-desktop-inspector-status-delivery",
             "h4-parts-impact-graph",
+            "h4-desktop-ordered-integer-open",
             "h4-fleet-ledger-construction",
             "h4-keyed-reconciliation",
             "h4-keyed-reconciliation-review",
@@ -2780,6 +2789,7 @@
             "h6-stockout-transfer",
             "h6-parts-impact-comparison",
             "h6-rehearsal-cue-comparison",
+            "h4-desktop-ordered-integer-open",
             "h6-run-measure-contract",
             "h4c-stockout-synthesis",
             "h5a-inline-sentence-routing",
