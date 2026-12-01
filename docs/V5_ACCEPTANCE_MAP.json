@@ -763,6 +763,14 @@
       "sha256": "f6fe0f69f64167fc7cf3ff8a17e37afaa0a5cbacb713eb0e4e4d6b8d2641b455"
     },
     {
+      "id": "h5b-guided-cue-boundary-review",
+      "kind": "development",
+      "path": "docs/evidence/v5-h5b/guided-cue-boundary-review.json",
+      "store": "repo",
+      "check": "Replay the starting and ending cue requests, including the previously mapped ending draft. Pass seven starting-cue checks, preserve the original delivery and block ending, Skip and crossed controls before build.",
+      "sha256": "0f53bd414c94eee13b5eb40b07663ef9b059a11a1dbac72e67679babf65d08ab"
+    },
+    {
       "id": "h4c-delimiter-history",
       "kind": "development",
       "path": "docs/evidence/v5-h4c/delimiter-history.json",
@@ -2674,6 +2682,7 @@
             "h5b-guided-one-edge-delivery",
             "h5b-guided-shared-desktop",
             "h5b-guided-rehearsal-cues",
+            "h5b-guided-cue-boundary-review",
             "h5b-guided-text-sort",
             "h5b-guided-sort-input-premises",
             "h5b-guided-sort-output-order",

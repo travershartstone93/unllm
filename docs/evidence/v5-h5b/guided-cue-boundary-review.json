@@ -1,0 +1,184 @@
+{
+  "baseline": {
+    "directory": "/run/media/whisper/UNLLM_CORPUS/unllm/experiments/v5-evaluator-guided-cues-W0NFYLM7/finishes",
+    "finishes": {
+      "arm": "finishes",
+      "checks": 7,
+      "errors": [
+        {
+          "ms": 300,
+          "pass": false,
+          "saw": "Cue 2: 0 ms elapsed",
+          "visible": "Match: Cue 2: 0 ms elapsed",
+          "want": "Cue 1: 300 ms elapsed"
+        },
+        {
+          "ms": 500,
+          "pass": false,
+          "saw": "Cue 3: 0 ms elapsed",
+          "visible": "Match: Cue 3: 0 ms elapsed",
+          "want": "Cue 2: 200 ms elapsed"
+        }
+      ],
+      "passed": 5
+    },
+    "oracle_result_sha256": "9a83759cd7d8f5a67f27fe082556977d59eb69c60d0672f19700419d4e2ddf14",
+    "previously_mapped_draft_sha256": "3e760894695c1e9b79f04b01a8a7fceb5c805a5b92e818fdacdb40012aa41c14",
+    "shared_review": "review_ready"
+  },
+  "baseline_qt_revision": "07b09f7a93d39f59b28bb4b215936ea29fa16972",
+  "catalog_sha256": "cb664994c9cbf1aa7489bd6e4f1ff7740f4609fa52b820afefe6be9a21793f47",
+  "classification": "public development, scripted source-review regression",
+  "effort_per_matrix": [
+    {
+      "answer_submissions": 12,
+      "approval": "Approved",
+      "arm": "starts",
+      "blockers": null,
+      "desktop_build_jobs": 1,
+      "explicit_approvals": 1,
+      "quick_jobs": 1,
+      "skipped_fields": 0,
+      "source_confirmations": 10
+    },
+    {
+      "answer_submissions": 12,
+      "approval": "Approved",
+      "arm": "deliver",
+      "blockers": null,
+      "desktop_build_jobs": 1,
+      "explicit_approvals": 1,
+      "quick_jobs": 1,
+      "skipped_fields": 0,
+      "source_confirmations": 10
+    },
+    {
+      "answer_submissions": 12,
+      "approval": "Approval blocked",
+      "arm": "finishes",
+      "blockers": "unresolved  ·  S6: Source text needs a reviewed native mapping\nunsupported timeline boundary  ·  S6: The cited clause chooses the cue that ends there. That boundary rule is unavailable.",
+      "desktop_build_jobs": 0,
+      "explicit_approvals": 0,
+      "quick_jobs": 1,
+      "skipped_fields": 0,
+      "source_confirmations": 9
+    },
+    {
+      "answer_submissions": 0,
+      "approval": "Approval blocked",
+      "arm": "legacy",
+      "blockers": "unresolved  ·  S6: The cited boundary rule requires source review.\nunsupported timeline boundary  ·  S6: The cited clause chooses the cue that ends there. That boundary rule is unavailable.",
+      "desktop_build_jobs": 0,
+      "explicit_approvals": 0,
+      "quick_jobs": 0,
+      "skipped_fields": 0,
+      "source_confirmations": 0
+    },
+    {
+      "answer_submissions": 11,
+      "approval": "Approval blocked",
+      "arm": "skip",
+      "blockers": "unresolved  ·  S6: Source text needs a reviewed native mapping\nunresolved  ·  field.desktop.file.timeline_boundary: File field needs an explicit answer\nnative goal  ·  Review a supported desktop field: timeline_boundary",
+      "desktop_build_jobs": 0,
+      "explicit_approvals": 0,
+      "quick_jobs": 1,
+      "skipped_fields": 1,
+      "source_confirmations": 9
+    },
+    {
+      "answer_submissions": 12,
+      "approval": "Approval blocked",
+      "arm": "conflict",
+      "blockers": "unresolved  ·  S6: Source text needs a reviewed native mapping\nunsupported timeline boundary  ·  S6: The cited clause chooses the cue that starts there. Choose that cue at the boundary.\nnative goal  ·  The exact duration builder requires the cue that starts at a shared boundary",
+      "desktop_build_jobs": 0,
+      "explicit_approvals": 0,
+      "quick_jobs": 1,
+      "skipped_fields": 0,
+      "source_confirmations": 9
+    }
+  ],
+  "experiment": {
+    "directory": "/run/media/whisper/UNLLM_CORPUS/unllm/experiments/v5-h5b-cue-boundary-S1z5oka7",
+    "guided_patch_sha256": "49cd297733255a064912ae6e5397138eef4fbc836895995a29a2e57d86616aeb",
+    "manifest_sha256": "ed734331dd13c53ff11ef6e118bd0d792a28a8e941d01a4fefab1bf36f8c9d0e",
+    "matching_matrices": 2,
+    "replay": "bash replay.sh independent",
+    "scorecard_sha256": "d1be689530be1c5890cb8ef16a2f933a3b865a0f983d924b4267e1e3187a0370"
+  },
+  "live_growth": 0,
+  "native_revision": "366153650e9a4641a244501a2d3e74bcd2d669dc",
+  "profile_sha256": "06a7d6a9116e4f6f7a374e8f77a612cdf281b4dd187112400d0551aa49ec0f07",
+  "public_input": {
+    "directory": "/run/media/whisper/UNLLM_CORPUS/unllm/experiments/v5-public-cue-boundary-review-Z9ZsGZNl",
+    "manifest_sha256": "5933f4b9ffae7584149598603a8a506067b30d39b8ea4556cf157158088823b2"
+  },
+  "qt_regressions_passed": 2,
+  "qt_revision": "21de2b4bd1e1dd7fe1622b6d0bc93593e438945d",
+  "question_registry_sha256": "24c990f9c87d5572a60374dda0234c7c4ccc1d633bb57c332fd5e7ebd5d84809",
+  "repaired": {
+    "finishes_checks_run": 0,
+    "fresh_starts": {
+      "catalog_sha256": "cb664994c9cbf1aa7489bd6e4f1ff7740f4609fa52b820afefe6be9a21793f47",
+      "checks_passed": 7,
+      "native_cases": 14,
+      "observations": [
+        {
+          "cue": 1,
+          "elapsed_ms": 299,
+          "playhead_ms": 299,
+          "visible": "Match: Cue 1: 299 ms elapsed"
+        },
+        {
+          "cue": 2,
+          "elapsed_ms": 0,
+          "playhead_ms": 300,
+          "visible": "Match: Cue 2: 0 ms elapsed"
+        },
+        {
+          "cue": 2,
+          "elapsed_ms": 1,
+          "playhead_ms": 301,
+          "visible": "Match: Cue 2: 1 ms elapsed"
+        },
+        {
+          "cue": 2,
+          "elapsed_ms": 199,
+          "playhead_ms": 499,
+          "visible": "Match: Cue 2: 199 ms elapsed"
+        },
+        {
+          "cue": 3,
+          "elapsed_ms": 0,
+          "playhead_ms": 500,
+          "visible": "Match: Cue 3: 0 ms elapsed"
+        },
+        {
+          "cue": 3,
+          "elapsed_ms": 1,
+          "playhead_ms": 501,
+          "visible": "Match: Cue 3: 1 ms elapsed"
+        },
+        {
+          "cue": null,
+          "elapsed_ms": null,
+          "playhead_ms": 800,
+          "visible": "Match: End"
+        }
+      ],
+      "one_window": true,
+      "program_sha256": "65f8293aeca88d7ecec2eaefbd06fb99be79363069ae6555d29b9416b1f9b4b9",
+      "regular_and_sanitized_match": true,
+      "schema": "unllm.h5b-cue-boundary-starts/1",
+      "structured_goal_sha256": "5142486ed7dd1e385d372b6c4e94187b3825d7ad4a09e540adc8c889b088f8ea"
+    },
+    "legacy_shared_review": "blocked",
+    "original": {
+      "native_checks": 14,
+      "program_sha256": "65f8293aeca88d7ecec2eaefbd06fb99be79363069ae6555d29b9416b1f9b4b9",
+      "public_steps": 16,
+      "wide_steps": 10
+    }
+  },
+  "schema": "unllm.h5b-guided-cue-boundary-review-evidence/1",
+  "staged_bindings_added": 0
+}
