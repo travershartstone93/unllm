@@ -1,0 +1,49 @@
+{
+  "schema": "unllm.v5-evidence/1",
+  "checkpoint": "h4-integrity-desktop-full-source",
+  "result": "whole_requirement_verified",
+  "source": {
+    "base": "64bf8d7dc13cad6f1b0f9f9454b1c725a68a6ec7",
+    "isolated_revision": "079bfee73162cbae7511a20b9f29ca700a7669f3"
+  },
+  "rule": "A digest command qualifies only when the entire requirement is resolved. The reporting continuation grammar covers digest mismatches and equal-size changes.",
+  "results": {
+    "repetitions": 2,
+    "positive_requirements": [
+      "F3",
+      "P19",
+      "P26"
+    ],
+    "catalog_routes": {
+      "live": "intake",
+      "vocabulary_trial": "catalog_review"
+    },
+    "positive_batches": 12,
+    "blocked_builds": 24,
+    "blocked_lookup_launches": 0,
+    "blocked_exports": 0,
+    "conflicting_previous_proofs_refused": 6,
+    "valid_archived_readbacks_preserved": 6,
+    "ctests_passed": 4,
+    "miner_launched": false,
+    "mining_authorized": false
+  },
+  "evidence": {
+    "directory": "/run/media/whisper/UNLLM_CORPUS/unllm/experiments/v5-h4-integrity-full-source-2sTbIbTR",
+    "replay": "REPLAY.md",
+    "summary": "summary.json",
+    "summary_sha256": "1d01842463895b42c966568ff9abe990a4b962b84f0f447c2c048042e9bdf667",
+    "checksums": "SHA256SUMS",
+    "checksums_sha256": "afebc05487745b0a448e7273cadd7b3e0b5228ece235b36e4bc1405b8a9887fc",
+    "checked_files": 376
+  },
+  "handoff": {
+    "miner_revision": "45c8127",
+    "registry_slot": "desktop-qt-requirements",
+    "checker_path": "native-build/native/v5-desktop-gap-check",
+    "checker_sha256": "5bb861743f68fd126fa8b5b1ceb4c13a6660fa8c11644f9473e95bd3694e6d2b",
+    "prior_pickup_receipt": "brick-miner/v5-f3-incremental-bSaIDDkJ/receipt.json",
+    "prior_pickup_receipt_sha256": "85ba86c824979faa77bf93333e958120f87c55fa6d24650edc55ac912444f551",
+    "prior_incremental_searches": 0
+  }
+}
