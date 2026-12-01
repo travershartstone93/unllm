@@ -723,6 +723,14 @@
       "sha256": "8ade6d793701f1895b01b65097388405927c1e448917ba3969491e9006216848"
     },
     {
+      "id": "h5b-guided-shared-desktop",
+      "kind": "development",
+      "path": "docs/evidence/v5-h5b/guided-shared-desktop.json",
+      "store": "repo",
+      "check": "Open, approve and build the saved one-edge and PNG drafts in both orders with one isolated install. Score both generated apps and preserve the transitive gap and zero-job refusals.",
+      "sha256": "d6fd3e5cadeddde01d6bc7420e1139917e2cbfbd58fd9d1af83dde96abd6ad30"
+    },
+    {
       "id": "h4c-delimiter-history",
       "kind": "development",
       "path": "docs/evidence/v5-h4c/delimiter-history.json",
@@ -2630,6 +2638,7 @@
             "h5b-guided-parts-gap",
             "h5b-guided-graph-depth",
             "h5b-guided-one-edge-delivery",
+            "h5b-guided-shared-desktop",
             "h5b-guided-text-sort",
             "h5b-guided-sort-input-premises",
             "h5b-guided-sort-output-order",

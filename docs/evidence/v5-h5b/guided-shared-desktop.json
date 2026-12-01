@@ -1,0 +1,111 @@
+{
+  "catalog_additions": 0,
+  "catalog_sha256": "1822836cbc91f88f4be6f49895747f59e5f65aab900d8fad09689b545b6038ff",
+  "classification": "public development, automated reopening and delivery",
+  "cli_sha256": "8e9f86e0e6757c509d740c5e31ee0999910234b72405c2e6c876369ef2ba8bc6",
+  "controls": {
+    "native_regressions_passed": 4,
+    "qt_regressions_passed": 2,
+    "transitive_compiler_launches": 0,
+    "transitive_gap_same_bytes": true,
+    "transitive_gap_sha256": "58fd2d1f03285b54b53e43119ea7236d5d7de7e1033e0b631b7a619b43c04c70",
+    "zero_job_refusals": [
+      "wrong-depth",
+      "saved-direct",
+      "skipped",
+      "reversed"
+    ]
+  },
+  "delivery_worker_sha256": "11234de492f49f80078f9c20babc4f403b40be5225f14a7abca19d8264b95b36",
+  "experiment": {
+    "directory": "/run/media/whisper/UNLLM_CORPUS/unllm/experiments/v5-h5b-shared-desktop-CPbHJXDV",
+    "manifest_sha256": "02f32ffacf20b624be96e81da5147fe74479e3c788ab27f5f547cfc9ed7e3e47",
+    "native_patch_sha256": "517a3ed44a048c0440bbd5f099cc070526fa0ccf8984f03b3ce9c1084dc8bb7f",
+    "replay": "bash replay.sh review",
+    "scorecard_sha256": "4c9a971b098d8a5c21cf52443214e22aeda232158dcc2d2d2c2e3ac14d9fdc7b",
+    "tools_sha256": "2fbb2696586b9955550026ac5e1cc1363fd021d1448ca482970f7250a41b8801"
+  },
+  "logic_worker_sha256": "43628e1c8105c08ea4526f51f48762b5a284f2e95f17cab5b9cd678b08f60969",
+  "native_revision": "2887e7e705694b79952110f031bf3c0fb38c8f8b",
+  "parts": {
+    "approved_goal_sha256": "6e68c825fba175092a4bae1852d7206f482047568205ab8b87c472382f4c09d5",
+    "invalid_open": {
+      "invalid_open_retained": true,
+      "open": "invalid.json",
+      "results": [
+        "north",
+        "rack"
+      ],
+      "selected": "east",
+      "step": 7,
+      "visible_error": "Expected an array"
+    },
+    "native_query": "query_edge_rows",
+    "native_validation_passes": 10,
+    "pin_results": [
+      "frame",
+      "pod",
+      "rail"
+    ],
+    "program_sha256": "b09108f4cb1b021d9c94c5caf1c5d0b2d1e1a9bf9552685c6537ad9cb00b7f0d",
+    "public_window_checks": 9,
+    "qualified_bindings": [
+      "x02/named_sets"
+    ],
+    "self_duplicate_case": {
+      "passed": true,
+      "results": [
+        "B",
+        "b"
+      ],
+      "selected": "A"
+    }
+  },
+  "png": {
+    "approved_goal_sha256": "d91e4fc9296b30c03582d5a8501bf265534179aafc48425b8a153a882d020ab0",
+    "exact_binary_offscreen_launch": true,
+    "existing_output_preserved": true,
+    "external_pixel_assertions": 4,
+    "native_validation_cases": 22,
+    "original_preserved": true,
+    "program_sha256": "25f68f2c83bbbde661ddbd41b6e495092d766b8a56d926bc72716d2e09da0250",
+    "regular_and_sanitized_match": true,
+    "reviewed_catalog_bindings": [],
+    "saved_png_sha256": "a05de494ee564de1c9fde591ea946ba8c7209e3d569dac3d003a9e8d436bbdc6",
+    "selected_builtins": {
+      "choose_open_png": "behaviour:choose_open_png",
+      "choose_save_png": "behaviour:choose_save_png",
+      "decode_png": "behaviour:decode_png",
+      "turn_image_quarters": "behaviour:turn_image_quarters",
+      "ui.image_preview.cpp": "behaviour:ui.image_preview.cpp",
+      "write_new_png": "behaviour:write_new_png"
+    }
+  },
+  "profile_sha256": "93a34253d47a45b5262f40a6c07d3fc274002f0bfc879c8302a4ddf6bd68233f",
+  "qt_builder_sha256": "8a6af92a41805b82a6333a518216eeb6521b794c8b0bf51c28aa82b09fdbc40f",
+  "qt_revision": "739c2a659018c03006ac335e028607487bec3118",
+  "same_program_bytes_across_orders": true,
+  "schema": "unllm.h5b-guided-shared-desktop-evidence/1",
+  "symbolic_worker_sha256": "dbdbbb17901360caab5735850fa4e47404ac84357b0c85ff3006ffb3d35ac1b7",
+  "workflow": {
+    "model_or_miner_launches": 0,
+    "native_build_jobs_per_order": 2,
+    "new_field_answers": 0,
+    "orders": [
+      [
+        "parts",
+        "png"
+      ],
+      [
+        "png",
+        "parts"
+      ]
+    ],
+    "qualified_reader_lookups_per_order": 1,
+    "request_reentries": 0,
+    "same_pinned_install": true,
+    "same_qt_window_per_order": true,
+    "scripted_approvals_per_order": 2,
+    "unchanged_saved_drafts_and_approved_specs": true
+  }
+}
