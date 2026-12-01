@@ -755,6 +755,14 @@
       "sha256": "d6fd3e5cadeddde01d6bc7420e1139917e2cbfbd58fd9d1af83dde96abd6ad30"
     },
     {
+      "id": "h5b-guided-rehearsal-cues",
+      "kind": "development",
+      "path": "docs/evidence/v5-h5b/guided-rehearsal-cues.json",
+      "store": "repo",
+      "check": "Continue the frozen Quick request in the same Guided window, confirm the source and build with the pinned reader-only batch. Match 16 public and ten wide steps. Refuse skipped and conflicting boundary controls.",
+      "sha256": "f6fe0f69f64167fc7cf3ff8a17e37afaa0a5cbacb713eb0e4e4d6b8d2641b455"
+    },
+    {
       "id": "h4c-delimiter-history",
       "kind": "development",
       "path": "docs/evidence/v5-h4c/delimiter-history.json",
@@ -2665,6 +2673,7 @@
             "h5b-guided-graph-depth",
             "h5b-guided-one-edge-delivery",
             "h5b-guided-shared-desktop",
+            "h5b-guided-rehearsal-cues",
             "h5b-guided-text-sort",
             "h5b-guided-sort-input-premises",
             "h5b-guided-sort-output-order",

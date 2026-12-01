@@ -1,0 +1,260 @@
+{
+  "catalog_sha256": "cb664994c9cbf1aa7489bd6e4f1ff7740f4609fa52b820afefe6be9a21793f47",
+  "classification": "public development, reviewer-assisted Guided delivery",
+  "construction": {
+    "batch_proof": {
+      "checker_sha256": "9603a56f6f95dcfb06152520f7a0b73ee8cac27b41b7d4f196609af201b83dbc",
+      "manifest_sha256": "cb664994c9cbf1aa7489bd6e4f1ff7740f4609fa52b820afefe6be9a21793f47",
+      "member": {
+        "binding_sha256": "6b0f2263efa7dfe6878e2446fc79497afee7c39b924d469ef2c3a8dbc5ed6484",
+        "call": "brick_miner::read_json_integer_array",
+        "contract_sha256": "c4c50e6027f4f0db828ba6244ec9d8ce573a6b36892a06fb7ade917cbc75bf6f",
+        "effect": "read_json_integer_array",
+        "header": "miner_read_json_integer_array.hpp",
+        "header_sha256": "e2386c5a99df47092eab2448884a845eeab39cfa141483f640b42595ab488402",
+        "key": {
+          "binding_id": "read_json_integer_array",
+          "component_id": "miner_read_json_integer_array",
+          "from": "in:application/json",
+          "to": "integers"
+        },
+        "logical_id": "3f42d5044f94a697f4f2d7cd89b411bb45bab5fedac9d805b80a742451c8d7fc",
+        "qualification": "ordinary-emission-tested"
+      },
+      "mode": "reviewed_local_batch",
+      "parent_sha256": "1822836cbc91f88f4be6f49895747f59e5f65aab900d8fad09689b545b6038ff",
+      "policy_sha256": "0aecd4a8e0185a98f2d6d406768ab8fdeae85bad114dd1d7ff21d2b2a528b657",
+      "qualification_sha256": "d957f036a1b8cff849a85b6b5818b70174fcf47a6ffef5045cc1fe34f174a272",
+      "receipt_sha256": "7d375daa39193f16da93e589367135ba51ce14db569a6f9104817c9f7ea4ebf7",
+      "selection_sha256": "b1ded64dc811d7c0f69db65b72a9c52cbeb905903ef5774eb9800d94b3db4b56"
+    },
+    "binding": {
+      "args": [],
+      "brick": "miner_read_json_integer_array",
+      "call": "brick_miner::read_json_integer_array",
+      "effect": "read_json_integer_array",
+      "from": "in:application/json",
+      "header": "miner_read_json_integer_array.hpp",
+      "id": "read_json_integer_array",
+      "to": "integers"
+    },
+    "contract_sha256": "c4c50e6027f4f0db828ba6244ec9d8ce573a6b36892a06fb7ade917cbc75bf6f",
+    "decision_sha256": "ef39b0090486ce42a02cba4400d0ecfb460b28cf5af95a60692d11e9d26e71ec",
+    "header_sha256": "e2386c5a99df47092eab2448884a845eeab39cfa141483f640b42595ab488402",
+    "packages": [
+      "jsoncpp"
+    ]
+  },
+  "controls": {
+    "conflict": "unresolved  ·  S6: Source text needs a reviewed native mapping\nunsupported timeline boundary  ·  S6: The cited clause chooses the cue that starts there. Choose that cue at the boundary.\nnative goal  ·  The exact duration builder requires the cue that starts at a shared boundary",
+    "skip": "unresolved  ·  S6: Source text needs a reviewed native mapping\nunresolved  ·  field.desktop.file.timeline_boundary: File field needs an explicit answer\nnative goal  ·  Review a supported desktop field: timeline_boundary",
+    "zero_desktop_jobs": true
+  },
+  "delivery": {
+    "exact_program_bytes_match": true,
+    "native_checks_per_build": 14,
+    "one_window": true,
+    "program_sha256": "65f8293aeca88d7ecec2eaefbd06fb99be79363069ae6555d29b9416b1f9b4b9",
+    "public_steps_per_build": 16,
+    "regular_and_sanitized_match": true,
+    "retained_project_revision_sha256": "245509253f36acfdebc6b0161b402a9a8c9eb9e4f0550de39475a887e6b2b10e",
+    "wide_signed_boundary": {
+      "find": "9223372036854775808",
+      "match": "Cue 4: 9205357638345293821 ms elapsed"
+    },
+    "wide_steps_per_build": 10
+  },
+  "experiment": {
+    "directory": "/run/media/whisper/UNLLM_CORPUS/unllm/experiments/v5-h5b-guided-rehearsal-cues-WHDTuMel",
+    "guided_patch_sha256": "992fd13455fd3a49a31bf313284a43b65241d46e8f2479ee2aca3b8ebfe59278",
+    "manifest_sha256": "c7e5c927dc38377504eb955f2ba9667274f43dfb9d896d913d7eb7dec4cf442b",
+    "replay": "bash replay.sh independent",
+    "scorecard_sha256": "24a04c316e728ed95ea88997596b0f3f000c7cdbb9e178b5bba94c3f1fb2766c"
+  },
+  "guided": {
+    "approved_goal_sha256": "b315b7b92bd64489a5e7867c3a1c98f04c644133d32aab8f76b7a8f84ea508b8",
+    "authored_goal_supplied": false,
+    "cited_confirmations": 10,
+    "explicit_approvals_per_build": 1,
+    "field_reviews": [
+      {
+        "answer": "positive_duration_timeline",
+        "citation_help": "Choose a transform with a matching input type.\nS1  Build a desktop rehearsal cue sheet.",
+        "field": "transform",
+        "prompt": "What should be computed from the reader's values?",
+        "selected_label": "Build a duration timeline from the ordered inputs",
+        "source": "S1"
+      },
+      {
+        "answer": "file_chooser",
+        "citation_help": "Choose how a user opens input in the desktop window.\nS2  Let me open a local JSON file containing a nonempty list of positive whole cue durations in milliseconds.",
+        "field": "interaction",
+        "prompt": "How should users supply a file?",
+        "selected_label": "Open through a file chooser",
+        "source": "S2"
+      },
+      {
+        "answer": "json_positive_int64_durations",
+        "citation_help": "Choose the file format and the values supplied by its reader. Duration timeline implementation limits are 10,000 rows and signed 64-bit input integers.\nS2  Let me open a local JSON file containing a nonempty list of positive whole cue durations in milliseconds.",
+        "field": "reader",
+        "prompt": "Which values does opening the selected file produce?",
+        "selected_label": "Nonempty JSON list of positive whole millisecond durations",
+        "source": "S2"
+      },
+      {
+        "answer": "preserve_order_and_duplicates",
+        "citation_help": "Set the order and duplicate policy for the selected display.\nS3  In one window show the cues in file order, numbered from one, with start and end times measured from zero.",
+        "field": "sequence_policy",
+        "prompt": "How should the reader's sequence be retained?",
+        "selected_label": "Retain reader order and duplicates",
+        "source": "S3"
+      },
+      {
+        "answer": "one",
+        "citation_help": "Confirm the starting number for the stage labels.\nS3  In one window show the cues in file order, numbered from one, with start and end times measured from zero.",
+        "field": "stage_origin",
+        "prompt": "What number should the first displayed row or stage use?",
+        "selected_label": "Stage 1",
+        "source": "S3"
+      },
+      {
+        "answer": "nonnegative_whole_ms_find",
+        "citation_help": "Review the playhead input domain and the action that runs the query.\nS4  Let me enter a nonnegative whole playhead time and choose Find.",
+        "field": "timeline_query",
+        "prompt": "How does the user find a cue?",
+        "selected_label": "Enter a nonnegative whole playhead in milliseconds and choose Find",
+        "source": "S4"
+      },
+      {
+        "answer": "cue_intervals_and_elapsed",
+        "citation_help": "Choose a display for the current values.\nS5  Show the cue number and how many milliseconds have elapsed in that cue.",
+        "field": "display",
+        "prompt": "What should the window show?",
+        "selected_label": "Show cue intervals and the matching cue number and elapsed milliseconds",
+        "source": "S5"
+      },
+      {
+        "answer": "cue_starting_here",
+        "citation_help": "Choose the rule stated by the cited request.\nS6  At a boundary choose the cue that starts there.",
+        "field": "timeline_boundary",
+        "prompt": "Which cue wins at a shared boundary?",
+        "selected_label": "Use the cue that starts at the boundary",
+        "source": "S6"
+      },
+      {
+        "answer": "end_and_clear",
+        "citation_help": "Review what the window displays and what happens to the previous match.\nS7  At or beyond the end show End and clear the previous match.",
+        "field": "timeline_end",
+        "prompt": "What should Find show at or past the final end?",
+        "selected_label": "Show End and clear the previous match",
+        "source": "S7"
+      },
+      {
+        "answer": "replace_and_reset",
+        "citation_help": "Choose how a successful open updates the existing view.\nS8  Opening another valid file replaces the rows and clears the match.",
+        "field": "on_open",
+        "prompt": "What should a successful open do to the previous display?",
+        "selected_label": "Replace available names and clear selection and results",
+        "source": "S8"
+      },
+      {
+        "answer": "report_and_preserve",
+        "citation_help": "Confirm the error and what stays usable after malformed or wrong-shape input.\nS9  If a file is malformed or its durations are invalid, show an error and keep the previous sheet and match usable.",
+        "field": "on_invalid",
+        "prompt": "What should happen if opening a file fails?",
+        "selected_label": "Show an error and preserve the last file, selection and results",
+        "source": "S9"
+      },
+      {
+        "answer": "read_only",
+        "citation_help": "Confirm which access the ordinary open action uses.\nS10  Leave the input files unchanged.",
+        "field": "source_access",
+        "prompt": "May the app modify the input file?",
+        "selected_label": "Open the original read-only",
+        "source": "S10"
+      }
+    ],
+    "frozen_structured_comparison_sha256": "807c5bf97d0640f43bea1c6eecf9bca4eeecfa995eda8bad27f2a43ac1f5638c",
+    "implementation_limits": {
+      "input": "signed_int64",
+      "rows": 10000
+    },
+    "implementation_limits_visible": true,
+    "matching_builds": 2,
+    "ordinary_build_actions": 1,
+    "save_reopen_exact": true,
+    "scripted_answers": 12,
+    "source_reviews": [
+      {
+        "confirmed": true,
+        "quote": "Build a desktop rehearsal cue sheet.",
+        "source": "S1"
+      },
+      {
+        "confirmed": true,
+        "quote": "Leave the input files unchanged.",
+        "source": "S10"
+      },
+      {
+        "confirmed": true,
+        "quote": "Let me open a local JSON file containing a nonempty list of positive whole cue durations in milliseconds.",
+        "source": "S2"
+      },
+      {
+        "confirmed": true,
+        "quote": "In one window show the cues in file order, numbered from one, with start and end times measured from zero.",
+        "source": "S3"
+      },
+      {
+        "confirmed": true,
+        "quote": "Let me enter a nonnegative whole playhead time and choose Find.",
+        "source": "S4"
+      },
+      {
+        "confirmed": true,
+        "quote": "Show the cue number and how many milliseconds have elapsed in that cue.",
+        "source": "S5"
+      },
+      {
+        "confirmed": true,
+        "quote": "At a boundary choose the cue that starts there.",
+        "source": "S6"
+      },
+      {
+        "confirmed": true,
+        "quote": "At or beyond the end show End and clear the previous match.",
+        "source": "S7"
+      },
+      {
+        "confirmed": true,
+        "quote": "Opening another valid file replaces the rows and clears the match.",
+        "source": "S8"
+      },
+      {
+        "confirmed": true,
+        "quote": "If a file is malformed or its durations are invalid, show an error and keep the previous sheet and match usable.",
+        "source": "S9"
+      }
+    ]
+  },
+  "live_growth": 0,
+  "native_revision": "366153650e9a4641a244501a2d3e74bcd2d669dc",
+  "profile_sha256": "06a7d6a9116e4f6f7a374e8f77a612cdf281b4dd187112400d0551aa49ec0f07",
+  "public_input": {
+    "directory": "/run/media/whisper/UNLLM_CORPUS/unllm/experiments/v5-public-rehearsal-cues-F7hMRPLU",
+    "manifest_sha256": "3df1091541dddabd89d5b6c3b6aa5f15cf45f6bee2c7e9391eb9636af4040e0e",
+    "request_sha256": "43f0f09429abaf0ae4950d4182aa05693a921083d22e39e88aa785635fd61550"
+  },
+  "qt_regressions_passed": 2,
+  "qt_revision": "07b09f7a93d39f59b28bb4b215936ea29fa16972",
+  "questions_sha256": "24c990f9c87d5572a60374dda0234c7c4ccc1d633bb57c332fd5e7ebd5d84809",
+  "quick": {
+    "delivered_programs": 0,
+    "desktop_profile_selected": true,
+    "request_reentries": 0,
+    "same_window": true,
+    "status": "Quick result: error\nACE program parser error: too many words"
+  },
+  "schema": "unllm.h5b-guided-rehearsal-cues-evidence/1",
+  "staged_bindings_added": 0
+}
