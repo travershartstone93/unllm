@@ -1,0 +1,72 @@
+{
+  "schema": "unllm.v5-evidence/1",
+  "checkpoint": "h4-desktop-work-planner",
+  "result": "structured_construction_verified",
+  "source": {
+    "base": "155ac25f044d9ac8d2d7fa0a3955a7c617ce2e2a",
+    "isolated_revision": "9a65b00679ce6fb344b7b49e954874d6da8a2316"
+  },
+  "catalog_sha256": "1822836cbc91f88f4be6f49895747f59e5f65aab900d8fad09689b545b6038ff",
+  "structured": {
+    "command": "unllm --engine symbolic --json --code cpp --spec inputs/spec.json",
+    "goal_origin": "authored from the public request",
+    "goal_names_binding": false,
+    "spec_sha256": "68c1c8e03e4db4625a2ee516b03ea7a62b29e602ca4ed61cd7e6c6b06ae67e",
+    "selected_bindings": [
+      {
+        "binding": "x02/named_sets",
+        "effect": "named_sets",
+        "ports": ["in:application/json", "prerequisites"],
+        "contract_sha256": "429a63f84495a5d7e74170c1c3218879349b6aab9d37cdabb6ee3fdef8cffde1"
+      },
+      {
+        "binding": "d82/schedule",
+        "effect": "parallel_layers",
+        "ports": ["prerequisites", "layers"],
+        "contract_sha256": "68c78710562aa671637afb15e59b7e38d291de8bae08534761d36a5295e5c825"
+      }
+    ],
+    "program": "run-a/artifacts/job-ADEsH4/program",
+    "program_sha256": "460235400b2f89f37dca73ff48d40ed95b88a88f08ec18cc605d4ce497a7c927",
+    "repetitions": 2,
+    "identical_source_program_and_scorecard": true,
+    "validation_cases_per_build": 8,
+    "validation_gui_scenarios_per_build": 4,
+    "same_window_public_opens": ["first.json", "second.json", "cycle.json"],
+    "stage_counts_after_each_open": [4, 2, 2],
+    "cycle_status": "Dependency cycle",
+    "cycle_preserved_previous_rows": true,
+    "regular_and_sanitized_observations_match": true
+  },
+  "english": {
+    "request_sha256": "0244203786f9b791927f7f644a6f058da752ad00b4b9163885693876d098773e",
+    "first_blocker": "ACE program parser error: too many words",
+    "provider_lookups": 0,
+    "program_emitted": false
+  },
+  "controls": {
+    "previous_guard": "Reviewed transform supports line records to integer sequences",
+    "disconnected_ports": "refused before lookup",
+    "unqualified_effect_and_ports": "refused before compilation",
+    "changed_reader_dependency": "refused before compilation",
+    "protected_zip_program_identical": true,
+    "protected_zip_visible_opens_passed": 2,
+    "native_ctests_passed": 4
+  },
+  "evidence": {
+    "directory": "/run/media/whisper/UNLLM_CORPUS/unllm/experiments/v5-h4-desktop-work-planner-RDarecKc",
+    "replay": "REPLAY.md",
+    "summary": "summary.json",
+    "summary_sha256": "f9f79112574cb5b4d5371966ed1708f2e4d407832de837ce4b61b182ce8e2996",
+    "checksums": "SHA256SUMS",
+    "checksums_sha256": "eb13395e41f30e111098ea691637e922e504fd7a8285205c742af7cced233ef8",
+    "checked_files": 100
+  },
+  "peer": {
+    "revision": "2d4f4bf121291197d37088b5af932e11f7b1ae8e",
+    "receipt": "brick-miner/v5-active-v1-admission-uFyJnJuC/receipt.json",
+    "receipt_sha256": "a062455d917bd95258c5d581964bdf2bca2ca0f307f1b28be263b3fc0ec0fcd6",
+    "valid_v1_pickup_source_searches_repeated": 0,
+    "miner_launched": false
+  }
+}
