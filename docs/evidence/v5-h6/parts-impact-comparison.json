@@ -1,0 +1,104 @@
+{
+  "schema": "unllm.h5-h6-parts-impact-evidence/1",
+  "classification": "public development boundary measurement",
+  "public_inputs": {
+    "directory": "/run/media/whisper/UNLLM_CORPUS/unllm/experiments/v5-public-parts-impact-IHUTKNok",
+    "manifest_sha256": "66dd9f609d1484c4a4fcd0e41e348610834186b9bfbed0e0068b6c70206ca565",
+    "request_sha256": "31af61701de148658c69a5e2b6304acdb107774f97b1cc73a5fa587522acb538",
+    "observations": 9
+  },
+  "route": {
+    "guided_revision": "1596dbb44a2c3f89410155594cde3d1b97a52054",
+    "desktop_revision": "9a65b00679ce6fb344b7b49e954874d6da8a2316",
+    "structured_spec_sha256": "3550b11af99ffe4ca8fbed4e6d4af87a0dddf716afb8b754ba293758c71dd7cc",
+    "frozen_inputs_sha256": "94952c5d5d6c8869e0f49a77fb438a21e778936b9206ecc8b80840fe2d8a1e90",
+    "model": "off",
+    "network": "isolated",
+    "quick_wall_seconds": 30,
+    "quick_build_file_bytes": 8388608,
+    "quick_execution_file_bytes": 1048576,
+    "desktop_wall_seconds": 120,
+    "desktop_file_bytes": 16777216
+  },
+  "catalogs": {
+    "live": "1822836cbc91f88f4be6f49895747f59e5f65aab900d8fad09689b545b6038ff",
+    "staged_pair": "e36d8bf5ce6d2b68c75422bd1555db77f463e5be6264c4d69d07c16116223621"
+  },
+  "same_parts_results_per_catalog": {
+    "quick": {
+      "entry": "Qt Try Quick",
+      "status": "resource_limit",
+      "first_blocked_step": "requirement grounding",
+      "first_unresolved_sentence": 1,
+      "diagnostic": "Unsupported programming concept: _build_v_1",
+      "intake_jobs": 1,
+      "ace_processes": 10,
+      "clarifications": 0
+    },
+    "guided": {
+      "entry": "Continue in Guided in the same Qt window",
+      "request_reentries": 0,
+      "desktop_profile_selected": true,
+      "provisional_answers": ["file_chooser", "json_named_prerequisites"],
+      "skipped_question": "desktop.file.transform",
+      "skipped_source": "S5",
+      "visible_transforms": ["earliest_parallel_layers", "utf8_byte_length"],
+      "source_confirmations": 0,
+      "source_clauses_still_open_after_reopen": 10,
+      "approval_enabled": false,
+      "export_enabled": false,
+      "build_enabled": false
+    },
+    "structured": {
+      "entry": "unllm --engine symbolic --json --code cpp --spec",
+      "cli_invocations": 1,
+      "manual_input": "Separately authored schema-2 probe declaring the reader, the output choice list and the selected-name query intent, with no binding IDs or supplied implementation.",
+      "status": "unsupported",
+      "first_blocked_step": "desktop action schema admission",
+      "diagnostic": "Reviewed file pipeline needs prerequisites to layers"
+    },
+    "application_catalog_lookups_per_route": 0,
+    "selected_bindings_per_route": [],
+    "desktop_build_jobs_started_per_route": 0,
+    "executables": 0,
+    "public_observations_run": 0
+  },
+  "separate_catalog_readback": {
+    "exact_queries_per_catalog": 4,
+    "graph_reader": "x02/named_sets, in:application/json to prerequisites",
+    "planner": "d82/schedule, prerequisites to layers",
+    "choice_list_and_impact_exact_effect_hits_per_catalog": 0
+  },
+  "planner_control": {
+    "live": {
+      "approved_via_qt": true,
+      "desktop_build_jobs": 1,
+      "binding_decisions": ["x02/named_sets", "d82/schedule"],
+      "native_validation_cases_passed": 8,
+      "public_window_observations_passed": 3,
+      "regular_and_sanitized_match": true,
+      "program_sha256": "ddf7fc7f9c667aad9ca835dae103a6d09afeb5ab174fa2687f8a5ddf9ccc3947"
+    },
+    "staged_pair": {
+      "approved_via_qt": true,
+      "desktop_build_jobs": 1,
+      "status": "failed",
+      "first_blocked_step": "catalog snapshot admission",
+      "diagnostic": "Expected a regular reviewed catalog package",
+      "actual_manifest_status": "local additive staged review",
+      "binding_decisions": [],
+      "public_window_observations_run": 0
+    }
+  },
+  "experiment": {
+    "directory": "/run/media/whisper/UNLLM_CORPUS/unllm/experiments/v5-h5-h6-parts-impact-SOAaKM1y",
+    "manifest_sha256": "5fdb8cb85c37a17566b127c8baf835072561f95fb7f5f35cf9cc0cceebcc5ecb",
+    "replay": "bash replay.sh independent",
+    "scorecard": "confirmed/scorecard.json",
+    "scorecard_sha256": "83f5b33a6d14425ea0f0eb892944038747200cb6adc681464814e2f93b79ac49",
+    "repeat_check_sha256": "3d0db927294af92fcdd68d950a0c7e5381937a6ff96bf5388f8bee79eb793852",
+    "parts_delivery": false,
+    "new_acquisitions": 0,
+    "production_publications": 0
+  }
+}

@@ -635,6 +635,14 @@
       "sha256": "24690f7d64738f1cbcd277611a82679e06807d5dc1e7a843aaad3904ad7bd2a0"
     },
     {
+      "id": "h6-parts-impact-comparison",
+      "kind": "development",
+      "path": "docs/evidence/v5-h6/parts-impact-comparison.json",
+      "store": "repo",
+      "check": "Replay the public desktop parts request through Quick, Guided and a separately pinned structured goal on live and staged catalogs. Check exact graph-reader availability and the ordinary planner control independently of parts delivery.",
+      "sha256": "220d73e1ff174335e65b8372e8c881bd82bce0f9cc0c43718ac87fb351531194"
+    },
+    {
       "id": "h6-run-measure-contract",
       "kind": "development",
       "path": "docs/evidence/v5-h6/run-measure-contract.json",
@@ -2717,6 +2725,7 @@
             "h6-integer-array-public-english",
             "h6-integer-array-native-english",
             "h6-stockout-transfer",
+            "h6-parts-impact-comparison",
             "h6-run-measure-contract",
             "h4c-stockout-synthesis",
             "h5a-inline-sentence-routing",
