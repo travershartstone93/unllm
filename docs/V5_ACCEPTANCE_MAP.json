@@ -1419,6 +1419,14 @@
       "sha256": "414a3ac1351767aa3c46d99579175510eb068048e4484820e56c999bc209a50f"
     },
     {
+      "id": "h4-integrity-admission-review",
+      "kind": "independent",
+      "path": "docs/evidence/v5-h4/integrity-admission-review.json",
+      "store": "repo",
+      "check": "Replay the admission refusal, test the existing loader on the original manifest and a projected record array, and compare the catalog's directory and checksum contracts against the requested behavior.",
+      "sha256": "96d65fd28054a7f77d2ba22290b13db4d0a3aab71e7cd967cd8f11879ff1e615"
+    },
+    {
       "id": "h4-durable-reconciliation-review",
       "kind": "independent",
       "path": "docs/evidence/v5-h4/durable-reconciliation-review.json",
@@ -2092,7 +2100,8 @@
             "h4-durable-reconciliation-review",
             "h4-device-cancel-construction",
             "h4-device-cancel-review",
-            "h4-integrity-construction"
+            "h4-integrity-construction",
+            "h4-integrity-admission-review"
           ],
           "assessment": "The ordinary structured builder produced a portable diagnostic whose session captures a setting, records readings and restores the captured value on Cancel. The independent regular and sanitized Qt runs matched on both frozen cases. All fourteen checks passed, including duplicate readings. Changing Cancel to restore a constant broke both cases. This establishes transfer of the existing builder to an in-process lifecycle distinct from the dashboard and ledger. The author specified the state transitions. A separate integrity checker trial stopped at structured admission for manifest-driven byte comparison. English intake, external device I/O and native workbook delivery remain open."
         },

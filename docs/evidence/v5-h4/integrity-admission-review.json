@@ -1,0 +1,37 @@
+{
+  "scope": "Independent replay of the integrity-checker refusal, followed by separate public-input loader and catalog checks.",
+  "source_checkpoint": "8185c693d3170249e4d62031bd7c10e084515cad",
+  "experiment": "experiments/v5-evaluator-integrity-admission-hI6LsPgl",
+  "full_request": {
+    "goal_sha256": "ed644c084637cda7ba255fcdd460865c6ca4107811e833bd96814fb88fe3aa56",
+    "replay": "scorecard.json",
+    "scorecard_sha256": "1d3cf703dd35da53df3a2ac2365128c77ab07c1378e48444d4435efcb1e0ec21",
+    "attempts": 2,
+    "first_stage": "schema-2 expression admission",
+    "diagnostic": "Unsupported primitive: sha256_manifest_differences",
+    "provider_lookups": 0,
+    "compiler_launches": 0,
+    "delivered_executables": 0,
+    "behavior_cases": 0
+  },
+  "loader_control": {
+    "scope": "Separate structured goal using the existing record-list load action.",
+    "spec_sha256": "61211981388d30f6f321c24a2394d4aa0efb7282e0cf3ffde4f9e6e051a74097",
+    "program_sha256": "8c4784b24cf177f4e288a644aef28e6150a55fb356a6337c9ac4aae7be678eb2",
+    "regular_and_sanitized_match": true,
+    "projected_public_manifest_rows": 3,
+    "original_manifest_rows": 0,
+    "original_error": "Expected a JSON record array",
+    "receipt": "loader-8mPKLIoV/verdict.json",
+    "receipt_sha256": "5706f8552a5734252ece638bfc88d2ddb3b6896efdc96be2a9e58e4cd99d5e6b"
+  },
+  "catalog_readback": {
+    "manifest_sha256": "1822836cbc91f88f4be6f49895747f59e5f65aab900d8fad09689b545b6038ff",
+    "component_port_inventory": 22,
+    "exact_qualified_row_inventory": 9,
+    "directory_lookup": "x23/recursive_files returns a list of regular files relative to the root in the compatibility view. The exact qualified-row query returned no match. Consumer selection was not exercised.",
+    "related_checksum": "line_xxh32 returns an unsigned 32-bit xxHash for each input record. Neither inspected inventory declares whole-file SHA-256 over raw bytes.",
+    "private_or_detached_catalogs_examined": false
+  },
+  "conclusion": "The full task still has no executable. Manifest loading and file presence can be evaluated separately. Full verification requires a digest over the actual file bytes."
+}
