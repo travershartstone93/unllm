@@ -1379,6 +1379,14 @@
       "sha256": "95d8b5f1d92486ac198bcb8140a07da98473a6ccabd42980f21843fe174d59c6"
     },
     {
+      "id": "h4-keyed-reconciliation-review",
+      "kind": "independent",
+      "path": "docs/evidence/v5-h4/keyed-reconciliation-review.json",
+      "store": "repo",
+      "check": "The rebuilt JSON ledger reproduced the public scores and passed 35 held-out observations on two Qt drivers. A supplemental import rounded a fractional amount near the numeric limit.",
+      "sha256": "2618b3b9163b43c1c959f294f56b4a675d4bfcc894e40d5c443db7b7fa4866e9"
+    },
+    {
       "id": "reuse",
       "kind": "development",
       "path": "docs/evidence/v5-h2a/behavior-reuse.json",
@@ -2038,10 +2046,11 @@
             "stateful-held",
             "h4-log-triage-construction",
             "h4-fleet-ledger-construction",
-            "h4-keyed-reconciliation"
+            "h4-keyed-reconciliation",
+            "h4-keyed-reconciliation-review"
           ],
-          "assessment": "The typed portable tree, mock controller and scored queue cover distinct state and lifecycle behavior. The full log viewer stops at TSV format admission, with a verified ordered JSON record and snapshot slice. The full fleet ledger stops at XLSX format admission. In the isolated native builder, authored reconciliation now imports dynamic typed JSON, updates bases by composite key and preserves identified adjustments. Row and adjustment counts, 36 row totals and 41 public balance cells pass across the five sealed stages. Unseen keys pass on the same emitted application source. The trial uses in-memory state. XLSX ingestion, durable reopen and independently held-out application acceptance remain open.",
-          "next": "Score a fresh complementary subsystem through the ordinary construction path with sealed obligations."
+          "assessment": "The typed portable tree, mock controller and scored queue cover distinct state and lifecycle behavior. The log viewer delivered a JSON snapshot and stopped at TSV admission. The in-memory JSON ledger passed 36 public row checks, 41 public balance checks and 35 independently frozen observations on unfamiliar data. A supplemental fractional amount rounded to an integer at import. Full native spreadsheet delivery and independent application transfer remain open.",
+          "next": "Verify ledger recovery through a fresh process and exact integer handling before scoring delivery of the complete spreadsheet workflow."
         },
         {
           "id": "H4.maintenance-baseline",
@@ -2441,9 +2450,10 @@
             "publish",
             "h4-log-triage-construction",
             "h4-fleet-ledger-construction",
-            "h4-keyed-reconciliation"
+            "h4-keyed-reconciliation",
+            "h4-keyed-reconciliation-review"
           ],
-          "assessment": "Dashboard and recovery evidence coexist with bounded portable controls. The desktop experiments validate an ordered JSON acknowledgement slice and now dynamic keyed JSON reconciliation with identified adjustments. Independent app acceptance and native TSV and XLSX admission remain open.",
+          "assessment": "Dashboard and recovery evidence coexist with bounded portable controls. The log viewer supports ordered JSON acknowledgements. An independent five-stage trial confirmed the generated JSON ledger preserves identified adjustments across corrected imports in memory. Durable ledger recovery and full application acceptance remain open.",
           "next": "Obtain independent fresh complementary application acceptance and join the scoped integration evidence."
         }
       ]
