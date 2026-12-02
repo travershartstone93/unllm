@@ -1379,6 +1379,14 @@
       "sha256": "2c227bb1d474dd339c1ae5e78eeafcf1ceee6b1edee72c2c99a6f30892269727"
     },
     {
+      "id": "h5b-quick-timeout-handoff",
+      "kind": "development",
+      "path": "docs/evidence/v5-h5b/quick-timeout-handoff.json",
+      "store": "repo",
+      "check": "Exercise the real 30-second Quick deadline on the frozen workshop request. Check the pristine same-window Guided draft, two 30-step deliveries, zero-build Decline and crossed-pin controls, and the successful Quick sum.",
+      "sha256": "5ff1f5f05c014f587d39a2f428fdde743c22beed36399111cb73202ab3373f4d"
+    },
+    {
       "id": "h5b-quick-guided-handoff",
       "kind": "development",
       "path": "docs/evidence/v5-h5b/quick-guided-handoff.json",
@@ -2788,6 +2796,7 @@
             "h5b-cited-format-proposals",
             "h5b-fresh-format-precision",
             "h5b-quick-guided-handoff",
+            "h5b-quick-timeout-handoff",
             "h5b-quick-outcome-routing",
             "h5b-quick-phase-limits",
             "h5b-quick-single-job",

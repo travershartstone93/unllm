@@ -1,0 +1,93 @@
+{
+  "controls": {
+    "crossed": {
+      "cli_exit": 124,
+      "declined": null,
+      "explicit_approvals": 0,
+      "mode": "crossed",
+      "native_builds": 0,
+      "refusals": {
+        "crossed_capture": "Quick request differs from the selected request",
+        "crossed_receipt": "Quick timeout receipt differs from the selected request"
+      },
+      "request_sha256": "07834b5a971056838bd2ce0da831a7fd9ae58b3dbad7918976c94ab469c0a537"
+    },
+    "decline": {
+      "cli_exit": 124,
+      "declined": true,
+      "explicit_approvals": 0,
+      "mode": "decline",
+      "native_builds": 0,
+      "refusals": null,
+      "request_sha256": "07834b5a971056838bd2ce0da831a7fd9ae58b3dbad7918976c94ab469c0a537"
+    },
+    "quick_sum": {
+      "cli_exit": 0,
+      "guided_jobs": 0,
+      "native_jobs": 1,
+      "program_sha256": "fbaff9cc8e8a5c62fc02721c1ea0f46b4f79e89af8e8cbcd8d34d06293683846",
+      "quick_jobs": 1,
+      "stdout": "15\n",
+      "validation_cases": 74,
+      "verified_review": true
+    }
+  },
+  "delivery": {
+    "approvals": 1,
+    "cli_exit": 124,
+    "guided_jobs": 1,
+    "native_validation_cases": 16,
+    "original_clauses_open": 19,
+    "program_sha256": "ecee43df1b62606feba376e02d00e47b0e2699c7a9956cba2167ca5aa09afa8a",
+    "public_checks_passed": 30,
+    "quick_jobs": 1,
+    "reader_calls_per_driver": 9,
+    "reentries": 0,
+    "request_sha256": "07834b5a971056838bd2ce0da831a7fd9ae58b3dbad7918976c94ab469c0a537",
+    "same_window": true,
+    "source_confirmations": 19,
+    "source_linked_answers": 21
+  },
+  "experiment": {
+    "directory": "/run/media/whisper/UNLLM_CORPUS/unllm/experiments/v5-h5b-quick-timeout-handoff-XTaQF0oj",
+    "manifest_sha256": "1697b4ba62423bd68962873c92228bb9abf1d766b9e342bcb74bfdae3e66b3b9",
+    "matching_delivery_runs": 2,
+    "replay": "bash replay.sh independent",
+    "scorecard": "runs/clean-a/handoff-scorecard.json",
+    "scorecard_sha256": "bc15afe000c302bc249791f08ee2998b34954415d3df7932634b294376214f9d"
+  },
+  "fixtures": {
+    "prior_timeout_packet_sha256": "3efe571a1ed73ae6f5ed5312652120dac30841d41bee956bc830b6ab7d259bc4",
+    "synthetic_partial_sha256": "5a4004b0c4cfbe5f872c564a718cde6432f05c5a7ce06c1cba24b4fc6a78b085",
+    "workshop_sha256": "84f171cbd2534be1bb7f2c8d1329340c8c32eb0904220bd18e88b69672fc14bf"
+  },
+  "initial_sum_profile_refusal": "The desktop stream reply lacks the existing file-limit attestation. The positive sum control uses the archived stream profile.",
+  "installed": {
+    "base": "5bf552e30b905633c640ee68c02ff309b0684908",
+    "catalog_sha256": "0a7449074b90d2ed13c1a85966a636ddfa6be5eec448beaaa033615088c22e1f",
+    "desktop_native": "af4afcd4e180cadb5a211a8e8894e9b4c4fb1023",
+    "desktop_profile_sha256": "a7f769c09bc3ba5e4cd0db75b5fbe876023dd21dbefe281f4b3a47183c2e9ad7",
+    "isolated_revision": "f3166da32d85e9ee4d0bd18eacecdd9b1a68aae5",
+    "quick_runner_sha256": "6c006c6b14ea66fe3fc34a62dbd6cccb42780bb49a6a0a58f9a9b76e1657df29",
+    "sum_profile_sha256": "2c3a5c17b81e053630052dfc9c3781e4442a8534661f7e5ac1b5eddb2ea1d963"
+  },
+  "new_admissions": 0,
+  "regressions": {
+    "spec_builder": true,
+    "spec_builder_persistence": true
+  },
+  "schema": "unllm.h5b-quick-timeout-handoff/1",
+  "scope": "Isolated public Quick to Guided regression",
+  "timeout": {
+    "cli_exit": 124,
+    "cpu_competitors_per_probe": 2,
+    "deadline_seconds": 30,
+    "diagnostic": "Quick did not complete.\nQuick CLI exited unsuccessfully (exit 124: deadline expired).",
+    "measured_ui_ms": [
+      30202,
+      30209
+    ],
+    "one_cpu_per_probe": true,
+    "probe_stops_competitors_after_quick": true
+  }
+}
