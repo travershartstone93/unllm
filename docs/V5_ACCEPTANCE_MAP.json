@@ -1755,6 +1755,14 @@
       "sha256": "c0056dd87e481e75c842cacf2f8bc2fdfdb46f2d918bbce9095162a411df1391"
     },
     {
+      "id": "h4-purchase-order-reconciliation",
+      "kind": "development",
+      "path": "docs/evidence/v5-h4/purchase-order-reconciliation.json",
+      "store": "repo",
+      "check": "Two ordinary structured builds match five initial and four replacement purchase-order rows in the same window. The aggregate join preserves the current orders and refuses invalid replacements. Archived ledger readback matches and English stops at intake.",
+      "sha256": "6c078307e4b9205d188344a0800061eaff765b5784021ffeafd46ad332a3d958"
+    },
+    {
       "id": "h4-device-cancel-construction",
       "kind": "development",
       "path": "docs/evidence/v5-h4/device-cancel-construction.json",
@@ -2592,6 +2600,7 @@
             "h4-keyed-reconciliation-review",
             "h4-durable-reconciliation",
             "h4-durable-reconciliation-review",
+            "h4-purchase-order-reconciliation",
             "h4-device-cancel-construction",
             "h4-device-cancel-review",
             "h4-integrity-construction",

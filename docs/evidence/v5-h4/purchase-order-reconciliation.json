@@ -1,0 +1,101 @@
+{
+  "artifact_manifest": {
+    "path": "experiments/v5-h4-order-reconciliation-6Be1YC2p/SHA256SUMS",
+    "sha256": "d612bfe785d08dc030df9c2793d06ceecacb7afa4c010a4d11de282130d494f7"
+  },
+  "candidate": {
+    "scorecard": "experiments/v5-h4-order-reconciliation-6Be1YC2p/candidate/scorecard.json",
+    "sha256": "663b05b53c83e6a643cc97c1787f4bedeb753f302b1ac99bd65d30f5bce7507d"
+  },
+  "dataset": {
+    "manifest": "experiments/v5-public-order-reconciliation-wLkF8dSy/SHA256SUMS",
+    "sha256": "89b6e352f92ef7db53fc18e395a3be6819e4be028ca47b60b1d44779d904786b"
+  },
+  "decision": "The shared grouped operator delivered 5 initial and 4 replacement rows. Both builds agreed, and the prior durable ledger readback matched. This establishes the public structured result for review.",
+  "english": {
+    "build_jobs": 0,
+    "delivery": false,
+    "elapsed_ms": 1047.50566,
+    "request": "experiments/v5-h4-order-reconciliation-6Be1YC2p/inputs/request.txt",
+    "status": "error",
+    "text": "ACE program parser error: too many words"
+  },
+  "isolated_builder": {
+    "command": "install/bin/unllm --engine symbolic --json --code cpp --spec inputs/spec.json",
+    "parent": "e183ddb5e29607dbe34ec0815fca9170fbb772f8",
+    "patch": "experiments/v5-h4-order-reconciliation-6Be1YC2p/candidate.patch",
+    "patch_sha256": "18b9e9bb04101c9b2835bce32c75704be7822f681e21f0a0d4b8badb93fe2878",
+    "revision": "94233da8cf2a00c63140932c8f57adccb487573f",
+    "runtime_manifest": "experiments/v5-h4-order-reconciliation-6Be1YC2p/runtime.sha256",
+    "runtime_manifest_sha256": "dac7537119146a36e30a8fb4583dfc7e8906be34fc91a0bff19f7c8132ba9d95",
+    "worker_sha256": "da3d1e1706856150241f6e15a0dc035e6f399c8f02af009b469018fa766aa050"
+  },
+  "old_structured": {
+    "build_jobs": 0,
+    "status": "unsupported",
+    "text": "Unknown field: grouped_reconciliation"
+  },
+  "protected_ledger": {
+    "path": "experiments/v5-h4-order-reconciliation-6Be1YC2p/durable-control/protected.json",
+    "sha256": "b6c37c34e86720928b3129364b1e5a60b1d29044ef0b3b70809dbb245e559219"
+  },
+  "repeat": {
+    "scorecard": "experiments/v5-h4-order-reconciliation-6Be1YC2p/repeat/scorecard.json",
+    "sha256": "9b38a077a8c484724af03547c018a94631a8d1ecb2ef9b18a1962b91de9254ee"
+  },
+  "replay": "experiments/v5-h4-order-reconciliation-6Be1YC2p/REPLAY.md",
+  "results": {
+    "emitted_sha256": "6264fb518d84806273210496f3a2f47d123bc2e27a271a0d81bb60b597010b2e",
+    "executable": "/run/media/whisper/UNLLM_CORPUS/unllm/experiments/v5-h4-order-reconciliation-6Be1YC2p/candidate/artifacts/job-bGKHhe/program",
+    "executable_sha256": "76cad404b0afebcb1670365fcb597bf9ed4e962d813add8161dd8e3031523c2a",
+    "observation_sha256": "35de1e88cdb5a080c913f6d519d8e823e79e40a747447dc2d0f52cfc7791e3e8",
+    "operator_plans": {
+      "open_orders": [
+        "choose_open",
+        "read_utf8",
+        "replace_grouped_input"
+      ],
+      "open_receipts": [
+        "choose_open",
+        "read_utf8",
+        "replace_grouped_input"
+      ]
+    },
+    "public_rows": {
+      "first": 5,
+      "matching": 9,
+      "replacement": 4
+    },
+    "regular_sanitized_parity": true,
+    "revision": "94233da8cf2a00c63140932c8f57adccb487573f",
+    "rollback": {
+      "cancel": true,
+      "fractional_quantity": true,
+      "group_overflow": true
+    },
+    "runtime_manifest_sha256": "dac7537119146a36e30a8fb4583dfc7e8906be34fc91a0bff19f7c8132ba9d95",
+    "runtime_model_calls": 0,
+    "schema": "unllm.h4-grouped-reconciliation/1",
+    "scored_tsv_sha256": "3e3c4cd4ff4fa02ef9f25714c9083fec089b91851479020cb25d882add30e6e0",
+    "selected_brick_bindings": [],
+    "specification_sha256": "56425bc73664245a8365963d42a64758bb80572208628b119d238557610d1571",
+    "standalone_smoke": true,
+    "validation": {
+      "cases": 16,
+      "gui_scenarios": 8,
+      "sanitizers": true,
+      "valid": true
+    }
+  },
+  "schema": "unllm.v5-h4-purchase-order-reconciliation/1",
+  "scope": "Public authored structured desktop construction and same-window behavior. Independent frozen-builder transfer belongs to the evaluator.",
+  "structured_input": {
+    "authored": "Typed input schemas, group and join policies, status labels, two Open actions and report view",
+    "path": "experiments/v5-h4-order-reconciliation-6Be1YC2p/inputs/spec.json",
+    "sha256": "56425bc73664245a8365963d42a64758bb80572208628b119d238557610d1571"
+  },
+  "verified_replay": {
+    "path": "experiments/v5-h4-order-reconciliation-6Be1YC2p/full-replay.json",
+    "sha256": "e6e6425fa0d5d96be415af17b1cd693fe4636a2d371c542b22d0adcf791ffbce"
+  }
+}
