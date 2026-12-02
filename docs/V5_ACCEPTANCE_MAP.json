@@ -803,6 +803,14 @@
       "sha256": "f6fe0f69f64167fc7cf3ff8a17e37afaa0a5cbacb713eb0e4e4d6b8d2641b455"
     },
     {
+      "id": "h5b-lending-name-review",
+      "kind": "development",
+      "path": "docs/evidence/v5-h5b/lending-name-review.json",
+      "store": "repo",
+      "check": "Regenerate the previously mapped case-insensitive public draft, score the old step-26 mismatch, and check that fresh and imported drafts reopen blocked with zero builds. Replay the exact-name delivery and both Return controls.",
+      "sha256": "b49c0e4cce0e411bf937363000c5ee927378cf43ba3eb77d62632094dc7baf93"
+    },
+    {
       "id": "h5b-guided-workshop-lending",
       "kind": "development",
       "path": "docs/evidence/v5-h5b/guided-workshop-lending.json",
@@ -2762,6 +2770,7 @@
             "h5b-guided-shared-integer-desktop",
             "h5b-guided-operation-revision",
             "h5b-guided-workshop-lending",
+            "h5b-lending-name-review",
             "h5b-guided-text-sort",
             "h5b-guided-sort-input-premises",
             "h5b-guided-sort-output-order",

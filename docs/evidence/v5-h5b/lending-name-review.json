@@ -1,0 +1,157 @@
+{
+  "baseline": {
+    "approved_and_built": true,
+    "draft_regenerated_from_public_text": true,
+    "guided_revision": "51bfd925ae13cafa1f2d6598f54b19248c3e0d1c",
+    "matched_intake": "Direct Guided",
+    "observed": {
+      "borrower_label": "Borrower: Bo",
+      "error": "",
+      "selected": "DRILL",
+      "tools": [
+        "SAW-2",
+        "DRILL",
+        "LEVEL"
+      ],
+      "waiting": [
+        "bo"
+      ]
+    },
+    "original_draft_sha256": "7d266f14dae3114b51406b10ca56fc485cc987d8dd622650beff22909d4d209d",
+    "preliminary_quick_exit": 124,
+    "program_sha256": "e99d1fdb3df0749dc395d25bee2fbbde445a5e670896c44b0d79fd18dea6de6e",
+    "requested": {
+      "borrower": "Bo",
+      "error": true,
+      "selected": "DRILL",
+      "waiting": []
+    },
+    "step": 26,
+    "step_receipt_sha256": "8ef44467850a7ce8b4f5f436d1df3cdb26df2e74b7a5c21d568efc066fb260a8",
+    "verdict": "failed"
+  },
+  "exact": {
+    "goal_sha256": "b9dcc64deb5649e7d55fc0ab313a0c50bd401f99f4bfadd4fd437c19ae04edb4",
+    "identical_to_previous_guided_application_score": true,
+    "native_validation_cases": 16,
+    "program_sha256": "ecee43df1b62606feba376e02d00e47b0e2699c7a9956cba2167ca5aa09afa8a",
+    "public_checks_passed": 30,
+    "public_checks_run": 30,
+    "reader_calls_per_driver": 9,
+    "reader_proof": {
+      "authority_sha256": "8dfa2363bab908e466d4f3e37d2cc459e30b2d63dbc3cbd863ccef1b70efddf3",
+      "binding": {
+        "args": [],
+        "brick": "x09",
+        "call": "bricks::lines",
+        "from": "in:text/plain",
+        "header": "text_ops.hpp",
+        "id": "read_lines",
+        "to": "strings"
+      },
+      "input_record_claim_evidence": {
+        "attachment_sha256": "a1249ca65b6aa609f9b6ebb6ff840763bbf58272657e612b2ae8e26651c4e3c6",
+        "binding": {
+          "binding_sha256": "fd2c90ae69f814a660554800e1085d7b5981245266a688ebdd8b691eb0becf35",
+          "contract_sha256": "071d27f24ae73ea6e0276576d46945719b1b0bbb2da00bb3c9feb95d115d4e0b",
+          "logical_id": "46f10b77e23fbbc4cafb0bf0c85114ee38decfea08261da10d26c3ea5555ccd0"
+        },
+        "connector": "read_lines",
+        "distinct_witnesses": 6,
+        "evidence": {
+          "evidence/retained-bindings/46f10b77e23fbbc4cafb0bf0c85114ee38decfea08261da10d26c3ea5555ccd0/integration.json": "3d87d0577a150b0299955e83755485e08a32e51e36a406f6b35d655c9b25c010",
+          "evidence/retained-bindings/46f10b77e23fbbc4cafb0bf0c85114ee38decfea08261da10d26c3ea5555ccd0/spec.json": "9c60c82f99794bae279373333797cd53812c7ec33fee6fd066edb3db8bca502e",
+          "evidence/retained-bindings/46f10b77e23fbbc4cafb0bf0c85114ee38decfea08261da10d26c3ea5555ccd0/standalone.json": "8092eaa16f4ab424fb9a1bb3a6ee87bf2be892e694f3f5f40196821bf4b056a3"
+        },
+        "qualification_manifest_sha256": "9f96dcae0c9b6e6744ed9b3c4c7944858b3585652b5c10bad3411f7157e064e6",
+        "record_framing": {
+          "cases": [
+            "zero-byte-file",
+            "consecutive-and-leading-lf",
+            "crlf-and-unterminated-cr",
+            "unterminated-record"
+          ],
+          "value": "lf_delimited_bytes"
+        },
+        "review_sha256": "4964118065d084133196a90a9cee44518efc142871a37db43fe6ff0ea741f52e",
+        "separator_policy": {
+          "cases": [
+            "one-terminated-record",
+            "one-lf",
+            "crlf-and-unterminated-cr"
+          ],
+          "value": "exclude_from_record"
+        },
+        "status": "fixture_verified",
+        "witness_observations": 18
+      },
+      "package": "0a7449074b90d2ed13c1a85966a636ddfa6be5eec448beaaa033615088c22e1f",
+      "selector_sha256": "0ded04fbcf215cfa6a504d15c57d67f2970f134f58bf0ffbb5eb6bc0d069cd49",
+      "status": "selected"
+    },
+    "scorecard_sha256": "bd5a6b04b1248349dcfee4fae389512cf269e275d6bb1933aa1d6fbb83d22ae0",
+    "source_sha256": "8c7cb7491234730b9b6012bfae9d5366cd9b921f22da8dd4b4ab9ad79a428b14"
+  },
+  "experiment": {
+    "directory": "/run/media/whisper/UNLLM_CORPUS/unllm/experiments/v5-h5b-lending-name-review-w5Pta42j",
+    "fixture_manifest_sha256": "f64fe2c120612eb1e3b6807560792d684698021103e5ae480bce9b422467115a",
+    "manifest_sha256": "3efe571a1ed73ae6f5ed5312652120dac30841d41bee956bc830b6ab7d259bc4",
+    "replay": "bash replay.sh independent"
+  },
+  "installed": {
+    "guided_revision": "5bf552e30b905633c640ee68c02ff309b0684908",
+    "native_revision": "af4afcd4e180cadb5a211a8e8894e9b4c4fb1023",
+    "profile_sha256": "a7f769c09bc3ba5e4cd0db75b5fbe876023dd21dbefe281f4b3a47183c2e9ad7"
+  },
+  "new_admissions": 0,
+  "prior_return_controls": [
+    {
+      "blockers": "unresolved  ·  S13: Source text needs a reviewed native mapping\nunresolved  ·  field.desktop.file.lending.return_handoff: File field needs an explicit answer\nunsupported return order  ·  S13: Link a confirmed handoff choice to this Return clause.\nnative goal  ·  Review a supported desktop field: return_handoff",
+      "explicit_approvals": 0,
+      "mode": "skip",
+      "native_builds": 0,
+      "preapproval_status": "Approval blocked",
+      "request_sha256": "07834b5a971056838bd2ce0da831a7fd9ae58b3dbad7918976c94ab469c0a537",
+      "save_reopen_checked": true,
+      "unresolved_source": "S13"
+    },
+    {
+      "blockers": "unresolved  ·  S13: Source text needs a reviewed native mapping\nunsupported return order  ·  S13: This clause gives the tool to the last waiting person. Only first-waiter handoff is available.",
+      "explicit_approvals": 0,
+      "mode": "last",
+      "native_builds": 0,
+      "preapproval_status": "Approval blocked",
+      "request_sha256": "1dbb8e99d90846b073ad6735f3399d32f2d56d774bd850d435f13eb9b85deaa1",
+      "save_reopen_checked": true,
+      "unresolved_source": "S13"
+    }
+  ],
+  "regressions": {
+    "spec_builder": true,
+    "spec_builder_persistence": true
+  },
+  "repaired": [
+    {
+      "blockers": "unresolved  ·  S11: Source text needs a reviewed native mapping\nunsupported name identity  ·  S11: The cited rule ignores ASCII letter case. The lending builder supports exact names only.",
+      "explicit_approvals": 0,
+      "mode": "mismatch",
+      "native_builds": 0,
+      "preapproval_status": "Approval blocked",
+      "request_sha256": "9ed18b749054b5495ef504649c20650e21de06986fc075c09fa95fa915772d29",
+      "save_reopen_checked": true,
+      "unresolved_source": "S11"
+    },
+    {
+      "blockers": "unresolved  ·  S11: S11: The cited rule ignores ASCII letter case. The lending builder supports exact names only.\nunsupported name identity  ·  S11: The cited rule ignores ASCII letter case. The lending builder supports exact names only.",
+      "explicit_approvals": 0,
+      "mode": "legacy",
+      "native_builds": 0,
+      "preapproval_status": "Approval blocked",
+      "request_sha256": "9ed18b749054b5495ef504649c20650e21de06986fc075c09fa95fa915772d29",
+      "save_reopen_checked": true,
+      "unresolved_source": "S11"
+    }
+  ],
+  "schema": "unllm.h5b-lending-name-review/1",
+  "scope": "Public Guided approval regression"
+}
