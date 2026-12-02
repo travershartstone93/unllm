@@ -1,0 +1,147 @@
+{
+  "authority_sha256": "8dfa2363bab908e466d4f3e37d2cc459e30b2d63dbc3cbd863ccef1b70efddf3",
+  "controls": [
+    {
+      "compiler_launches": 0,
+      "control": "parent",
+      "diagnostic": "Expected a pinned catalog with reviewed line framing claims",
+      "programs": 0,
+      "verdict": "refused",
+      "verifier_launches": 0
+    },
+    {
+      "compiler_launches": 0,
+      "control": "missing-proof",
+      "diagnostic": "Reviewed transform requires UNLLM_BEHAVIOUR_LINE_AUTHORITY",
+      "programs": 0,
+      "verdict": "refused",
+      "verifier_launches": 0
+    },
+    {
+      "compiler_launches": 0,
+      "control": "crossed-proof",
+      "diagnostic": "Reviewed line reader refused: Input-record claim review pin differs\n",
+      "programs": 0,
+      "verdict": "refused",
+      "verifier_launches": 1
+    }
+  ],
+  "experiment": {
+    "baseline_goal_sha256": "48ee54cfb12dd36c16e499b4dbfe6e43ada6938aa0dd102537e41e8091309065",
+    "directory": "/run/media/whisper/UNLLM_CORPUS/unllm/experiments/v5-h4-workshop-lending-SQseL4cF",
+    "fixture_manifest_sha256": "84f171cbd2534be1bb7f2c8d1329340c8c32eb0904220bd18e88b69672fc14bf",
+    "manifest_sha256": "9fdb89bc77a0a73e347f53f5a07c86531a68ed2be4688c80ff521eee0a015734",
+    "matched_builds": 2,
+    "replay": "bash replay.sh independent",
+    "scorecard": "runs/child-a/scorecard.json",
+    "scorecard_sha256": "9f7219847bb57faf690c9d56242df3b76ec9c28eae2b6a7df80010964f44fde9",
+    "structured_goal": "inputs/structured-lending.json"
+  },
+  "failed_save": {
+    "borrower": "Bo",
+    "byte_identical_store": true,
+    "cap_bytes": 169,
+    "fresh_process_restored": true,
+    "store_sha256": "6787e0c111a084cd39f159b5a962289671660017154ecd0d14e684b29bfd9d27",
+    "visible_error": "Unknown error",
+    "visible_prior_state_preserved": true,
+    "waiting": [
+      "bo"
+    ],
+    "write_refusal": "EFBIG"
+  },
+  "goal_sha256": "786d2a1ad6451ed23d22ada50abebfea13a1023c19588b26fa59983a4c686b96",
+  "limits": {
+    "desktop_build_file_bytes": 16777216,
+    "desktop_wall_seconds": 120,
+    "models": "off",
+    "network": "isolated",
+    "window_file_bytes": 1048576,
+    "window_wall_seconds": 20
+  },
+  "model_calls": 0,
+  "native_validation_cases": 16,
+  "new_admissions": 0,
+  "processes_per_driver": 3,
+  "production_changed": false,
+  "production_manifest_readback_sha256": "1822836cbc91f88f4be6f49895747f59e5f65aab900d8fad09689b545b6038ff",
+  "program_sha256": "f556ebcec5d04cbd6a563bd0176bc585f91fcf55b64926890452cf9e9b5206e2",
+  "public_checks_passed": 30,
+  "public_checks_run": 30,
+  "reader_calls_per_driver": 9,
+  "reader_proof": {
+    "authority_sha256": "8dfa2363bab908e466d4f3e37d2cc459e30b2d63dbc3cbd863ccef1b70efddf3",
+    "binding": {
+      "args": [],
+      "brick": "x09",
+      "call": "bricks::lines",
+      "from": "in:text/plain",
+      "header": "text_ops.hpp",
+      "id": "read_lines",
+      "to": "strings"
+    },
+    "input_record_claim_evidence": {
+      "attachment_sha256": "a1249ca65b6aa609f9b6ebb6ff840763bbf58272657e612b2ae8e26651c4e3c6",
+      "binding": {
+        "binding_sha256": "fd2c90ae69f814a660554800e1085d7b5981245266a688ebdd8b691eb0becf35",
+        "contract_sha256": "071d27f24ae73ea6e0276576d46945719b1b0bbb2da00bb3c9feb95d115d4e0b",
+        "logical_id": "46f10b77e23fbbc4cafb0bf0c85114ee38decfea08261da10d26c3ea5555ccd0"
+      },
+      "connector": "read_lines",
+      "distinct_witnesses": 6,
+      "evidence": {
+        "evidence/retained-bindings/46f10b77e23fbbc4cafb0bf0c85114ee38decfea08261da10d26c3ea5555ccd0/integration.json": "3d87d0577a150b0299955e83755485e08a32e51e36a406f6b35d655c9b25c010",
+        "evidence/retained-bindings/46f10b77e23fbbc4cafb0bf0c85114ee38decfea08261da10d26c3ea5555ccd0/spec.json": "9c60c82f99794bae279373333797cd53812c7ec33fee6fd066edb3db8bca502e",
+        "evidence/retained-bindings/46f10b77e23fbbc4cafb0bf0c85114ee38decfea08261da10d26c3ea5555ccd0/standalone.json": "8092eaa16f4ab424fb9a1bb3a6ee87bf2be892e694f3f5f40196821bf4b056a3"
+      },
+      "qualification_manifest_sha256": "9f96dcae0c9b6e6744ed9b3c4c7944858b3585652b5c10bad3411f7157e064e6",
+      "record_framing": {
+        "cases": [
+          "zero-byte-file",
+          "consecutive-and-leading-lf",
+          "crlf-and-unterminated-cr",
+          "unterminated-record"
+        ],
+        "value": "lf_delimited_bytes"
+      },
+      "review_sha256": "4964118065d084133196a90a9cee44518efc142871a37db43fe6ff0ea741f52e",
+      "separator_policy": {
+        "cases": [
+          "one-terminated-record",
+          "one-lf",
+          "crlf-and-unterminated-cr"
+        ],
+        "value": "exclude_from_record"
+      },
+      "status": "fixture_verified",
+      "witness_observations": 18
+    },
+    "package": "0a7449074b90d2ed13c1a85966a636ddfa6be5eec448beaaa033615088c22e1f",
+    "selector_sha256": "0ded04fbcf215cfa6a504d15c57d67f2970f134f58bf0ffbb5eb6bc0d069cd49",
+    "status": "selected"
+  },
+  "real_process_restarts_per_driver": 2,
+  "regular_and_sanitized_observations_match": true,
+  "runtime": {
+    "base": "b1126aeeb962c3a68fcbe24d84559e32cb75917a",
+    "install_sha256": "1d5676f71cd89419f3102af04fffe873de6c7c0a488fd888897707e3a62f5a95",
+    "isolated_revision": "af4afcd4e180cadb5a211a8e8894e9b4c4fb1023",
+    "reader_verifier_sha256": "4b083eb9dafe08b194787b6ae0183e01c652d133e50eb6bacd7aeb60651c4593"
+  },
+  "schema": "unllm.workshop-lending/1",
+  "scope": "Public structured workshop workflow",
+  "source_sha256": "f67d396a60ddacbc7d884eea19ab0002322a964442a6f14cd7b0e2d1d699be29",
+  "workflow": {
+    "key": [
+      "canonical_inventory_path",
+      "exact_tool_code"
+    ],
+    "process_steps": [
+      19,
+      7,
+      4
+    ],
+    "source_mark_pattern": "docs/evidence/v5-h4/durable-log-acknowledgement.json",
+    "store": "unllm.keyed-fifo/1"
+  }
+}

@@ -667,6 +667,14 @@
       "sha256": "97609e8ee98b1bf8ad1f609f2b57d24a8e9cc55a5154131fa6bc6efb1c89a2bf"
     },
     {
+      "id": "h4-workshop-lending",
+      "kind": "development",
+      "path": "docs/evidence/v5-h4/workshop-lending.json",
+      "store": "repo",
+      "check": "Build the structured workshop desk twice with the pinned LF authority. Score all 30 public observations across fresh processes and verify that an actual failed atomic save preserves the visible borrower and queue and the previous store.",
+      "sha256": "1d9610e5c8e93194ba0bef0f69916f9f3afbf9b5c75bfae1d5e76022e1b69820"
+    },
+    {
       "id": "h4-workshop-inventory-open",
       "kind": "development",
       "path": "docs/evidence/v5-h4/workshop-inventory-open.json",
@@ -2551,6 +2559,7 @@
             "h4-desktop-inspector-status-delivery",
             "h4-parts-impact-graph",
             "h4-workshop-inventory-open",
+            "h4-workshop-lending",
             "h4-desktop-ordered-integer-open",
             "h4-structured-rehearsal-cues",
             "h4-structured-calibration",
@@ -2880,6 +2889,7 @@
             "h6-calibration-comparison",
             "h6-workshop-lending-comparison",
             "h4-workshop-inventory-open",
+            "h4-workshop-lending",
             "h4-desktop-ordered-integer-open",
             "h4-structured-rehearsal-cues",
             "h6-run-measure-contract",
