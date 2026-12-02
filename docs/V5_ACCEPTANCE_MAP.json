@@ -803,6 +803,14 @@
       "sha256": "f6fe0f69f64167fc7cf3ff8a17e37afaa0a5cbacb713eb0e4e4d6b8d2641b455"
     },
     {
+      "id": "h5b-guided-workshop-lending",
+      "kind": "development",
+      "path": "docs/evidence/v5-h5b/guided-workshop-lending.json",
+      "store": "repo",
+      "check": "Replay the exact workshop request from Quick through cited Guided review, save, reopen and Build. Verify 30 public steps and the selected LF reader. Confirm that skipping Return or citing FIFO against the last-waiter clause leaves approval blocked and starts zero builds.",
+      "sha256": "1724e1422af81a04fece8d749ac86e55fbe9ca8c492bfbf42b51ca2a3cefdf76"
+    },
+    {
       "id": "h5b-guided-operation-revision",
       "kind": "development",
       "path": "docs/evidence/v5-h5b/guided-operation-revision.json",
@@ -2753,6 +2761,7 @@
             "h5b-guided-calibration",
             "h5b-guided-shared-integer-desktop",
             "h5b-guided-operation-revision",
+            "h5b-guided-workshop-lending",
             "h5b-guided-text-sort",
             "h5b-guided-sort-input-premises",
             "h5b-guided-sort-output-order",
@@ -2890,6 +2899,7 @@
             "h6-workshop-lending-comparison",
             "h4-workshop-inventory-open",
             "h4-workshop-lending",
+            "h5b-guided-workshop-lending",
             "h4-desktop-ordered-integer-open",
             "h4-structured-rehearsal-cues",
             "h6-run-measure-contract",

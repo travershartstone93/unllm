@@ -1,0 +1,393 @@
+{
+  "application": {
+    "failed_save": {
+      "borrower": "Bo",
+      "byte_identical_store": true,
+      "cap_bytes": 169,
+      "fresh_process_restored": true,
+      "store_sha256": "6787e0c111a084cd39f159b5a962289671660017154ecd0d14e684b29bfd9d27",
+      "visible_error": "Unknown error",
+      "visible_prior_state_preserved": true,
+      "waiting": [
+        "bo"
+      ],
+      "write_refusal": "EFBIG"
+    },
+    "goal_sha256": "b9dcc64deb5649e7d55fc0ab313a0c50bd401f99f4bfadd4fd437c19ae04edb4",
+    "model_calls": 0,
+    "native_validation_cases": 16,
+    "processes_per_driver": 3,
+    "program_sha256": "ecee43df1b62606feba376e02d00e47b0e2699c7a9956cba2167ca5aa09afa8a",
+    "public_checks_passed": 30,
+    "public_checks_run": 30,
+    "reader_calls_per_driver": 9,
+    "reader_proof": {
+      "authority_sha256": "8dfa2363bab908e466d4f3e37d2cc459e30b2d63dbc3cbd863ccef1b70efddf3",
+      "binding": {
+        "args": [],
+        "brick": "x09",
+        "call": "bricks::lines",
+        "from": "in:text/plain",
+        "header": "text_ops.hpp",
+        "id": "read_lines",
+        "to": "strings"
+      },
+      "input_record_claim_evidence": {
+        "attachment_sha256": "a1249ca65b6aa609f9b6ebb6ff840763bbf58272657e612b2ae8e26651c4e3c6",
+        "binding": {
+          "binding_sha256": "fd2c90ae69f814a660554800e1085d7b5981245266a688ebdd8b691eb0becf35",
+          "contract_sha256": "071d27f24ae73ea6e0276576d46945719b1b0bbb2da00bb3c9feb95d115d4e0b",
+          "logical_id": "46f10b77e23fbbc4cafb0bf0c85114ee38decfea08261da10d26c3ea5555ccd0"
+        },
+        "connector": "read_lines",
+        "distinct_witnesses": 6,
+        "evidence": {
+          "evidence/retained-bindings/46f10b77e23fbbc4cafb0bf0c85114ee38decfea08261da10d26c3ea5555ccd0/integration.json": "3d87d0577a150b0299955e83755485e08a32e51e36a406f6b35d655c9b25c010",
+          "evidence/retained-bindings/46f10b77e23fbbc4cafb0bf0c85114ee38decfea08261da10d26c3ea5555ccd0/spec.json": "9c60c82f99794bae279373333797cd53812c7ec33fee6fd066edb3db8bca502e",
+          "evidence/retained-bindings/46f10b77e23fbbc4cafb0bf0c85114ee38decfea08261da10d26c3ea5555ccd0/standalone.json": "8092eaa16f4ab424fb9a1bb3a6ee87bf2be892e694f3f5f40196821bf4b056a3"
+        },
+        "qualification_manifest_sha256": "9f96dcae0c9b6e6744ed9b3c4c7944858b3585652b5c10bad3411f7157e064e6",
+        "record_framing": {
+          "cases": [
+            "zero-byte-file",
+            "consecutive-and-leading-lf",
+            "crlf-and-unterminated-cr",
+            "unterminated-record"
+          ],
+          "value": "lf_delimited_bytes"
+        },
+        "review_sha256": "4964118065d084133196a90a9cee44518efc142871a37db43fe6ff0ea741f52e",
+        "separator_policy": {
+          "cases": [
+            "one-terminated-record",
+            "one-lf",
+            "crlf-and-unterminated-cr"
+          ],
+          "value": "exclude_from_record"
+        },
+        "status": "fixture_verified",
+        "witness_observations": 18
+      },
+      "package": "0a7449074b90d2ed13c1a85966a636ddfa6be5eec448beaaa033615088c22e1f",
+      "selector_sha256": "0ded04fbcf215cfa6a504d15c57d67f2970f134f58bf0ffbb5eb6bc0d069cd49",
+      "status": "selected"
+    },
+    "real_process_restarts_per_driver": 2,
+    "regular_and_sanitized_observations_match": true,
+    "schema": "unllm.workshop-lending/1",
+    "scope": "Public structured workshop workflow",
+    "source_sha256": "8c7cb7491234730b9b6012bfae9d5366cd9b921f22da8dd4b4ab9ad79a428b14"
+  },
+  "controls": [
+    {
+      "blockers": "unresolved  ·  S13: Source text needs a reviewed native mapping\nunresolved  ·  field.desktop.file.lending.return_handoff: File field needs an explicit answer\nunsupported return order  ·  S13: Link a confirmed handoff choice to this Return clause.\nnative goal  ·  Review a supported desktop field: return_handoff",
+      "explicit_approvals": 0,
+      "mode": "skip",
+      "native_builds": 0,
+      "preapproval_status": "Approval blocked",
+      "request_sha256": "07834b5a971056838bd2ce0da831a7fd9ae58b3dbad7918976c94ab469c0a537"
+    },
+    {
+      "blockers": "unresolved  ·  S13: Source text needs a reviewed native mapping\nunsupported return order  ·  S13: This clause gives the tool to the last waiting person. Only first-waiter handoff is available.",
+      "explicit_approvals": 0,
+      "mode": "last",
+      "native_builds": 0,
+      "preapproval_status": "Approval blocked",
+      "request_sha256": "1dbb8e99d90846b073ad6735f3399d32f2d56d774bd850d435f13eb9b85deaa1"
+    }
+  ],
+  "experiment": {
+    "directory": "/run/media/whisper/UNLLM_CORPUS/unllm/experiments/v5-h5b-guided-workshop-7P76DzR5",
+    "manifest_sha256": "299b10d90dad8379ec1c709aafc7eea2925b693a539e65d5a9f848b7bf078714",
+    "matching_control_runs_each": 2,
+    "matching_delivery_runs": 2,
+    "replay": "bash replay.sh independent",
+    "scorecard": "runs/first/delivery-scorecard.json",
+    "scorecard_sha256": "1a309c7905237273a547dee5e8414cf9366b2c9548b093fb61d245400040d28d"
+  },
+  "fixtures": {
+    "public_sha256": "84f171cbd2534be1bb7f2c8d1329340c8c32eb0904220bd18e88b69672fc14bf",
+    "return_contrast_sha256": "41ea4a543ed8e836ca69106f566567487ab8ff7f3f9d6eb73eda73a2b36e5cec",
+    "structured_baseline_sha256": "9fdb89bc77a0a73e347f53f5a07c86531a68ed2be4688c80ff521eee0a015734"
+  },
+  "guided": {
+    "desktop_selection": 1,
+    "explicit_approvals": 1,
+    "native_builds": 1,
+    "request_reentries": 0,
+    "reviewed_sources": [
+      {
+        "confirmed": true,
+        "quote": "Build me a desktop lending desk for the tools in our shared workshop.",
+        "source": "S1"
+      },
+      {
+        "confirmed": true,
+        "quote": "Show an error for either rejection and keep the loans and waiting lists as they were.",
+        "source": "S10"
+      },
+      {
+        "confirmed": true,
+        "quote": "Compare names exactly.",
+        "source": "S11"
+      },
+      {
+        "confirmed": true,
+        "quote": "The same person can request a different tool.",
+        "source": "S12"
+      },
+      {
+        "confirmed": true,
+        "quote": "Return should hand the tool to its first waiting person.",
+        "source": "S13"
+      },
+      {
+        "confirmed": true,
+        "quote": "If nobody is waiting, mark it Available.",
+        "source": "S14"
+      },
+      {
+        "confirmed": true,
+        "quote": "Returning an available tool leaves it available.",
+        "source": "S15"
+      },
+      {
+        "confirmed": true,
+        "quote": "Remember the loans and waiting lists after I close and reopen the application and open the inventory again.",
+        "source": "S16"
+      },
+      {
+        "confirmed": true,
+        "quote": "Keep each inventory path's loans separate, even for two identical inventory files.",
+        "source": "S17"
+      },
+      {
+        "confirmed": true,
+        "quote": "If I open an empty inventory or one with a blank line, repeated code or invalid code, show an error and keep my current inventory and selected tool usable.",
+        "source": "S18"
+      },
+      {
+        "confirmed": true,
+        "quote": "Leave every input inventory file unchanged.",
+        "source": "S19"
+      },
+      {
+        "confirmed": true,
+        "quote": "Let me open an inventory file with one distinct tool code per line and list the tools in file order.",
+        "source": "S2"
+      },
+      {
+        "confirmed": true,
+        "quote": "Codes contain only uppercase ASCII letters, digits and hyphens and must not be empty.",
+        "source": "S3"
+      },
+      {
+        "confirmed": true,
+        "quote": "Use LF line endings and accept the last code with or without its final LF.",
+        "source": "S4"
+      },
+      {
+        "confirmed": true,
+        "quote": "When I select a tool, show its borrower, or Available, and its waiting list in request order.",
+        "source": "S5"
+      },
+      {
+        "confirmed": true,
+        "quote": "Let me type a name and press Request.",
+        "source": "S6"
+      },
+      {
+        "confirmed": true,
+        "quote": "Lend an available tool to that person immediately.",
+        "source": "S7"
+      },
+      {
+        "confirmed": true,
+        "quote": "If someone else has it, put the requester at the end of that tool's waiting list.",
+        "source": "S8"
+      },
+      {
+        "confirmed": true,
+        "quote": "Reject an empty name and reject a name already borrowing or waiting for that same tool.",
+        "source": "S9"
+      }
+    ],
+    "reviewer_answers": [
+      {
+        "answer": "keyed_fifo_allocation",
+        "citation_help": "Cite the relevant clause, then confirm the choice in source review.\nS1  Build me a desktop lending desk for the tools in our shared workshop.",
+        "field": "transform",
+        "question": "desktop.file.transform",
+        "source": "S1"
+      },
+      {
+        "answer": "file_chooser",
+        "citation_help": "Cite the relevant clause, then confirm the choice in source review.\nS2  Let me open an inventory file with one distinct tool code per line and list the tools in file order.",
+        "field": "interaction",
+        "question": "desktop.file.lending.interaction",
+        "source": "S2"
+      },
+      {
+        "answer": "ordered_distinct_line_keys",
+        "citation_help": "Cite the relevant clause, then confirm the choice in source review.\nS2  Let me open an inventory file with one distinct tool code per line and list the tools in file order.",
+        "field": "reader",
+        "question": "desktop.file.lending.reader",
+        "source": "S2"
+      },
+      {
+        "answer": "replace_and_reset",
+        "citation_help": "Cite the relevant clause, then confirm the choice in source review.\nS2  Let me open an inventory file with one distinct tool code per line and list the tools in file order.",
+        "field": "on_open",
+        "question": "desktop.file.lending.on_open",
+        "source": "S2"
+      },
+      {
+        "answer": "nonempty_uppercase_ascii_alnum_hyphen",
+        "citation_help": "Cite the relevant clause, then confirm the choice in source review.\nS3  Codes contain only uppercase ASCII letters, digits and hyphens and must not be empty.",
+        "field": "inventory_domain",
+        "question": "desktop.file.lending.inventory_domain",
+        "source": "S3"
+      },
+      {
+        "answer": "lf_optional_final_separator",
+        "citation_help": "Cite the relevant clause, then confirm the choice in source review.\nS4  Use LF line endings and accept the last code with or without its final LF.",
+        "field": "inventory_framing",
+        "question": "desktop.file.lending.inventory_framing",
+        "source": "S4"
+      },
+      {
+        "answer": "selected_holder_and_fifo",
+        "citation_help": "Cite the relevant clause, then confirm the choice in source review.\nS5  When I select a tool, show its borrower, or Available, and its waiting list in request order.",
+        "field": "display",
+        "question": "desktop.file.lending.display",
+        "source": "S5"
+      },
+      {
+        "answer": "name_and_request",
+        "citation_help": "Cite the relevant clause, then confirm the choice in source review.\nS6  Let me type a name and press Request.",
+        "field": "request_input",
+        "question": "desktop.file.lending.request_input",
+        "source": "S6"
+      },
+      {
+        "answer": "assign_now",
+        "citation_help": "Cite the relevant clause, then confirm the choice in source review.\nS7  Lend an available tool to that person immediately.",
+        "field": "request_available",
+        "question": "desktop.file.lending.request_available",
+        "source": "S7"
+      },
+      {
+        "answer": "append_to_queue",
+        "citation_help": "Cite the relevant clause, then confirm the choice in source review.\nS8  If someone else has it, put the requester at the end of that tool's waiting list.",
+        "field": "request_busy",
+        "question": "desktop.file.lending.request_busy",
+        "source": "S8"
+      },
+      {
+        "answer": "empty_or_duplicate_for_tool",
+        "citation_help": "Cite the relevant clause, then confirm the choice in source review.\nS9  Reject an empty name and reject a name already borrowing or waiting for that same tool.",
+        "field": "rejection_rule",
+        "question": "desktop.file.lending.rejection_rule",
+        "source": "S9"
+      },
+      {
+        "answer": "report_and_preserve_loans",
+        "citation_help": "Cite the relevant clause, then confirm the choice in source review.\nS10  Show an error for either rejection and keep the loans and waiting lists as they were.",
+        "field": "rejection_effect",
+        "question": "desktop.file.lending.rejection_effect",
+        "source": "S10"
+      },
+      {
+        "answer": "exact",
+        "citation_help": "Cite the relevant clause, then confirm the choice in source review.\nS11  Compare names exactly.",
+        "field": "name_identity",
+        "question": "desktop.file.lending.name_identity",
+        "source": "S11"
+      },
+      {
+        "answer": "per_tool",
+        "citation_help": "Cite the relevant clause, then confirm the choice in source review.\nS12  The same person can request a different tool.",
+        "field": "request_scope",
+        "question": "desktop.file.lending.request_scope",
+        "source": "S12"
+      },
+      {
+        "answer": "first_waiter",
+        "citation_help": "The reviewed builder supports first-waiter handoff. Leave other orders unresolved.\nS13  Return should hand the tool to its first waiting person.",
+        "field": "return_handoff",
+        "question": "desktop.file.lending.return_handoff",
+        "source": "S13"
+      },
+      {
+        "answer": "mark_available",
+        "citation_help": "Cite the relevant clause, then confirm the choice in source review.\nS14  If nobody is waiting, mark it Available.",
+        "field": "return_empty_queue",
+        "question": "desktop.file.lending.return_empty_queue",
+        "source": "S14"
+      },
+      {
+        "answer": "leave_available",
+        "citation_help": "Cite the relevant clause, then confirm the choice in source review.\nS15  Returning an available tool leaves it available.",
+        "field": "return_available",
+        "question": "desktop.file.lending.return_available",
+        "source": "S15"
+      },
+      {
+        "answer": "restore_loans_on_reopen",
+        "citation_help": "Cite the relevant clause, then confirm the choice in source review.\nS16  Remember the loans and waiting lists after I close and reopen the application and open the inventory again.",
+        "field": "persistence",
+        "question": "desktop.file.lending.persistence",
+        "source": "S16"
+      },
+      {
+        "answer": "inventory_path",
+        "citation_help": "Separate canonical inventory paths keep separate loans, including files with identical contents.\nS17  Keep each inventory path's loans separate, even for two identical inventory files.",
+        "field": "allocation_scope",
+        "question": "desktop.file.lending.allocation_scope",
+        "source": "S17"
+      },
+      {
+        "answer": "reject_bad_inventory_keep_selection",
+        "citation_help": "Cite the relevant clause, then confirm the choice in source review.\nS18  If I open an empty inventory or one with a blank line, repeated code or invalid code, show an error and keep my current inventory and selected tool usable.",
+        "field": "on_invalid",
+        "question": "desktop.file.lending.on_invalid",
+        "source": "S18"
+      },
+      {
+        "answer": "read_only",
+        "citation_help": "Cite the relevant clause, then confirm the choice in source review.\nS19  Leave every input inventory file unchanged.",
+        "field": "source_access",
+        "question": "desktop.file.lending.source_access",
+        "source": "S19"
+      }
+    ],
+    "same_window": true,
+    "source_confirmations": 19,
+    "source_linked_answers": 21
+  },
+  "installed": {
+    "delivery_worker_sha256": "36aaeca21431dcf79ccd1e2d51bb82478f3f3ebf08f07d1d1aef8ec8cf8cd0f7",
+    "guided_revision": "51bfd925ae13cafa1f2d6598f54b19248c3e0d1c",
+    "native_revision": "af4afcd4e180cadb5a211a8e8894e9b4c4fb1023",
+    "native_runtime_sha256": "b346b250bbaf635295f5abf6848868f4f0a3bc5d0fe0208ba43ba71b62872342",
+    "profile_sha256": "a7f769c09bc3ba5e4cd0db75b5fbe876023dd21dbefe281f4b3a47183c2e9ad7",
+    "registry_questions": 21,
+    "registry_sha256": "b706f9921547b2fc38c6b5f540eab14cccafd97ba3b595b07f62c22751b49105"
+  },
+  "matches_structured_behavior": true,
+  "new_admissions": 0,
+  "production_manifest_readback_sha256": "1822836cbc91f88f4be6f49895747f59e5f65aab900d8fad09689b545b6038ff",
+  "quick": {
+    "emitted_desktop_program": false,
+    "first_diagnostic": "Unsupported programming concept: _build_v_1",
+    "status": "resource_limit"
+  },
+  "regressions": {
+    "spec_builder": true,
+    "spec_builder_persistence": true
+  },
+  "request_sha256": "07834b5a971056838bd2ce0da831a7fd9ae58b3dbad7918976c94ab469c0a537",
+  "reviewer_policy": "Scripted source and field choices with explicit confirmation",
+  "schema": "unllm.guided-workshop-lending-evidence/1",
+  "scope": "Public Guided desktop delivery"
+}
