@@ -21,6 +21,8 @@ inline Json replay_admission(const Json &identity) {
     a.set(excluded_build_package.obligations, identity[excluded_build_package.obligations]);
   if (identity.contains(file_operation.obligations))
     a.set(file_operation.obligations, identity[file_operation.obligations]);
+  if (identity.contains(record_preprocess.obligations))
+    a.set(record_preprocess.obligations, identity[record_preprocess.obligations]);
   t.set("admission", a);
   return t;
 }

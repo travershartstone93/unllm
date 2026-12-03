@@ -59,6 +59,8 @@ inline constexpr ConfirmedField excluded_build_package{
     "excluded_build_package", R"(["excluded_build_package"])", "excluded_build_package_obligations"};
 inline constexpr ConfirmedField file_operation{
     "operation", R"(["operation"])", "operation_obligations"};
+inline constexpr ConfirmedField record_preprocess{
+    "preprocess", R"(["operation","preprocess"])", "operation_preprocess_obligations"};
 
 inline const char *lf_boundary_field(std::string_view field) {
   if (field == "blank_records") return "include";
@@ -89,7 +91,8 @@ inline bool adjacent_operation_field(const Json &path) {
 
 inline bool file_operation_field(const Json &path) {
   return run_operation_field(path) || adjacent_operation_field(path) ||
-         unllm::native::canonical(path) == R"(["operation","results"])";
+         unllm::native::canonical(path) == R"(["operation","results"])" ||
+         unllm::native::canonical(path) == record_preprocess.path;
 }
 
 inline bool adjacent_pair_task(const Json &task) {
@@ -164,12 +167,22 @@ inline void validate_position_results(const Json &results) {
 
 inline void validate_ordered_positions(const Json &task) {
   const auto op = task[file_operation.key], in = task["input"], out = task["output"];
-  fields_only(op, {"kind", "results"});
+  fields_only(op, {"kind", "results", record_preprocess.key});
   validate_position_results(op["results"]);
   const bool lf =
       task["input_type"].text() == "text/plain" && in["record_framing"].text() == lf_delimited_bytes &&
       in["separator_policy"].text() == exclude_record_separator;
   if (zip_record_source(task)) validate_zip_record_source(task);
+  if (op.contains(record_preprocess.key)) {
+    const auto preprocess = op[record_preprocess.key];
+    fields_only(preprocess, {"role", "cardinality", "order"});
+    const auto role = required_text(preprocess, "role");
+    if (!lf || role.size() > 64 ||
+        role.find_first_not_of("abcdefghijklmnopqrstuvwxyz0123456789_") != role.npos ||
+        preprocess["cardinality"].text() != "per_input_item" ||
+        preprocess["order"].text() != "input" || in["role"].text() != "ordered_text_records")
+      throw Unsupported("Preprocessing positions requires one ordered text result per input record");
+  }
   if ((!lf && !zip_record_source(task)) || task["output_type"].text() != "application/json" ||
       in["port"].text() != "strings" || in["cardinality"].text() != "sequence" ||
       in["access"].text() != "read_only" ||
@@ -417,7 +430,7 @@ inline Json admitted_identity(const Json &task) {
                           "input_member_selection_obligations",
                           output_write_failure.obligations, output_replacement.obligations,
                           excluded_build_package.obligations,
-                          file_operation.obligations});
+                          file_operation.obligations, record_preprocess.obligations});
   if (required_text(admission, "kind") != "confirmed-typed-input")
     throw Unsupported("Only explicit typed obligations can be exported");
   auto id = [](const Json &value) {
@@ -467,6 +480,7 @@ inline Json admitted_identity(const Json &task) {
   bind(output, output_order, "output");
   bind(task, excluded_build_package, "project");
   bind(task, file_operation, "file goal");
+  bind(task[file_operation.key], record_preprocess, "file goal");
   identity.set("typed_task", typed);
   return identity;
 }

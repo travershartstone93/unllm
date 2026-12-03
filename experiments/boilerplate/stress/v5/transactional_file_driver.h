@@ -15,6 +15,9 @@ int main(int count, char **arguments) {
     namespace fs = std::filesystem;
     const fs::path destination(arguments[2]);
     const auto previous = fs::symlink_status(destination);
+#ifdef UNLLM_REQUIRE_DISTINCT_IO
+    if (fs::exists(previous) && fs::equivalent(arguments[1], destination)) return 1;
+#endif
     if (fs::exists(previous) &&
         (!fs::is_regular_file(previous) || ::access(destination.c_str(), W_OK) != 0))
       return 1;

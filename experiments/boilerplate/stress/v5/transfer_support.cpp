@@ -48,7 +48,8 @@ Json emit_requirements(const fs::path &bundle, const fs::path &bin,
                        const Json &candidates,
                        const std::string &excluded_binding,
                        const std::string &required_writer,
-                       bool integration_ir) {
+                       bool integration_ir,
+                       const VerifiedFileProvider *added_provider) {
   const fs::path repo = UNLLM_SOURCE_DIR;
   auto goals = Json::object();
   goals.set("r", goal);
@@ -70,6 +71,23 @@ Json emit_requirements(const fs::path &bundle, const fs::path &bin,
       providers.push(row);
   for (auto &row : candidates.items())
     providers.push(row);
+  auto components = bundle / "components.json";
+  if (added_provider) {
+    const auto binding = added_provider->binding;
+    auto definitions = catalog["outcomes"];
+    const auto effect = required_text(binding, "effect");
+    check(!definitions.contains(effect), "Conditional provider shadows an ordinary outcome");
+    definitions.set(effect, Json::parse(R"({"parameters":{}})"));
+    providers.push(binding);
+    auto inventory = Json::parse(read_file(components));
+    check(std::ranges::none_of(inventory.items(), [&](const Json &entry) {
+            return entry["id"].text() == added_provider->component["id"].text();
+          }), "Conditional provider shadows an ordinary component");
+    inventory.push(added_provider->component);
+    components = dir / "components.json";
+    save(components, inventory.dump());
+    save(dir / required_text(binding, "header"), added_provider->implementation);
+  }
   catalog.set("providers", providers);
   save(dir / "contracts.json", catalog.dump());
   save(dir / "requirements.json", goals.dump());
@@ -82,7 +100,7 @@ Json emit_requirements(const fs::path &bundle, const fs::path &bin,
   Args arguments{repo,
                  bin / "unllm_logic_worker",
                  dir / "contracts.json",
-                 bundle / "components.json",
+                 components,
                  dir / "picks.json",
                  dir / "response.json",
                  dir / "route.json",
@@ -134,7 +152,8 @@ void check_package_exclusion(const fs::path &dir, const BuildPackageExclusion &e
 
 void compile(const fs::path &bundle, const fs::path &dir, const Json &plan,
              const std::string &driver, const Args &project_packages,
-             const Args &compile_options, Deadline deadline, const BuildPackageExclusion &exclusion) {
+             const Args &compile_options, Deadline deadline, const BuildPackageExclusion &exclusion,
+             const VerifiedFileProvider *added_provider) {
   auto invoke = [&](const Args &command) {
     const auto result =
         Process(command, dir).finish(std::min(deadline, after_ms(60000)));
@@ -158,8 +177,9 @@ void compile(const fs::path &bundle, const fs::path &dir, const Json &plan,
   check(plan["bricks"].is_array(), "Missing emitted brick inventory");
   for (auto id : plan["bricks"].items())
     needed.insert(id.text());
-  for (auto component :
-       Json::parse(read_file(bundle / "components.json")).items()) {
+  auto inventory = Json::parse(read_file(bundle / "components.json"));
+  if (added_provider) inventory.push(added_provider->component);
+  for (const auto &component : inventory.items()) {
     if (!needed.erase(component["id"].text()))
       continue;
     auto packages = component["packages"];
@@ -177,7 +197,11 @@ void compile(const fs::path &bundle, const fs::path &dir, const Json &plan,
   for (auto it = pkg.begin() + 3; it != pkg.end(); ++it)
     linked.push(Json::string(*it));
   save(dir / "link-packages.json", canonical(linked));
-  Args compile = {"c++",
+  if (added_provider)
+    check(read_file(dir / required_text(added_provider->binding, "header")) ==
+              added_provider->implementation,
+          "Conditional implementation changed after planning");
+  Args compile = {added_provider ? "/usr/bin/c++" : "c++",
                   "-std=c++17",
                   "-fPIC",
                   "-I" + (bundle / "providers").string(),

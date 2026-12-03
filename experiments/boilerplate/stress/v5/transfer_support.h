@@ -12,6 +12,11 @@ struct BuildPackageExclusion {
   std::string name;
   Json obligations;
 };
+struct VerifiedFileProvider {
+  Json binding;
+  Json component;
+  std::string implementation;
+};
 void check(bool ok, const std::string &why);
 void save(const fs::path &, const std::string &);
 std::string run(const Args &, const fs::path &dir = {});
@@ -28,13 +33,15 @@ Json emit_requirements(const fs::path &bundle, const fs::path &bin,
                        const Json &candidates,
                        const std::string &excluded_binding = {},
                        const std::string &required_writer = {},
-                       bool integration_ir = false);
+                       bool integration_ir = false,
+                       const VerifiedFileProvider *added_provider = nullptr);
 void compile(
     const fs::path &bundle, const fs::path &dir, const Json &plan,
     const std::string &driver = default_file_driver,
     const Args &project_packages = transfer_packages,
     const Args &compile_options = {}, Deadline deadline = Deadline::max(),
-    const BuildPackageExclusion &exclusion = {});
+    const BuildPackageExclusion &exclusion = {},
+    const VerifiedFileProvider *added_provider = nullptr);
 std::string execute(const fs::path &program, const fs::path &case_dir,
                     const std::string &data);
 std::string execute(const fs::path &program, const fs::path &case_dir,

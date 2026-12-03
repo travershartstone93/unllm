@@ -341,41 +341,63 @@ Json plan_ordered_results(const Json &schema, const std::set<std::string> &avail
                           const std::set<std::string> &preferred, const Json &requirement,
                           const Json &role, const std::string &mime, std::size_t slot,
                           NativeEngine &engine) {
-  fields_only(requirement, {"ordered_results", "runtime", "uncovered", "record_guard", "input_source"});
+  fields_only(requirement, {"ordered_results", "runtime", "uncovered", "record_guard",
+                            "input_source", "preprocess"});
   const auto outcomes = requirement["ordered_results"];
   if (!outcomes.is_array() || !outcomes.size() || outcomes.size() > 8)
     throw Unsupported("Expected one to eight ordered result branches");
 
   auto branches = Json::array(), transforms = Json::array();
-  Json reader, writer, reader_step, writer_step;
+  Json reader, writer, reader_step, writer_step, preprocess, preprocess_step;
   std::set<std::string> headers, bricks;
   const auto input_source = requirement["input_source"];
   if (!input_source.null()) fields_only(input_source, {"outcome", "parameters"});
+  const bool shared_preprocess = requirement.contains("preprocess");
+  const auto preprocess_request = requirement["preprocess"];
+  const auto enforce = record_guard_facts(requirement["record_guard"]).seven_bit;
+  if (shared_preprocess) {
+    fields_only(preprocess_request, {"outcome", "parameters"});
+    if (!enforce || !input_source.null())
+      throw Unsupported("Shared record preprocessing needs a guarded text reader");
+  }
+  const std::size_t result_step = shared_preprocess ? 2 : 1;
+  const auto sink_step = result_step + 1;
   for (const auto &outcome : outcomes.items()) {
     fields_only(outcome, {"outcome", "parameters"});
     auto branch_request = Json::object(), operations = Json::array();
     if (!input_source.null()) operations.push(input_source);
+    if (shared_preprocess) operations.push(preprocess_request);
     operations.push(outcome);
     branch_request.set("operations", operations);
     branch_request.set("uncovered", requirement["uncovered"]);
     auto branch = plan_role(schema, available, preferred, branch_request, role,
                             mime, slot, engine, {}, true);
     const auto plan = branch["plan"], bound = branch["integration_ir"]["steps"];
-    if (branch["status"].text() != "complete" || bound.size() != 3 ||
-        bound.at(0)["to"].text() != bound.at(1)["from"].text() ||
-        bound.at(1)["to"].text() != "integers" || bound.at(2)["from"].text() != "integers")
-      throw Unsupported("Each ordered result needs a reader, one integer sequence transform and a writer");
+    if (branch["status"].text() != "complete" || bound.size() != sink_step + 1 ||
+        bound.at(result_step - 1)["to"].text() != bound.at(result_step)["from"].text() ||
+        bound.at(result_step)["to"].text() != "integers" || bound.at(sink_step)["from"].text() != "integers")
+      throw Unsupported("Incomplete typed route for an ordered file result");
+    if (shared_preprocess &&
+        (bound.at(0)["to"].text() != "strings" || bound.at(1)["from"].text() != "strings" ||
+         bound.at(1)["to"].text() != "strings" || bound.at(1)["arguments_cpp"].size()))
+      throw Unsupported("Shared preprocessing needs one argument of ordered text records");
     if (reader.null()) {
       reader = bound.at(0);
-      writer = bound.at(2);
+      writer = bound.at(sink_step);
       reader_step = plan["steps"].at(0).clone();
       reader_step.set("provider", reader["id"]);
-      writer_step = plan["steps"].at(2).clone();
+      writer_step = plan["steps"].at(sink_step).clone();
       writer_step.set("provider", writer["id"]);
-    } else if (reader.dump() != bound.at(0).dump() || writer.dump() != bound.at(2).dump()) {
-      throw Unsupported("Ordered result branches disagree on the reader or writer");
+      if (shared_preprocess) {
+        preprocess = bound.at(1);
+        preprocess_step = plan["steps"].at(1).clone();
+        preprocess_step.set("provider", preprocess["id"]);
+      }
+    } else if (reader.dump() != bound.at(0).dump() || writer.dump() != bound.at(sink_step).dump() ||
+               (shared_preprocess && preprocess.dump() != bound.at(1).dump())) {
+      throw Unsupported("Ordered result branches disagree on their shared call path");
     }
-    transforms.push(bound.at(1));
+    transforms.push(bound.at(result_step));
     branches.push(plan);
     for (const auto &header : branch["headers"].items()) headers.insert(header.text());
     for (const auto &brick : branch["bricks"].items()) bricks.insert(brick.text());
@@ -387,10 +409,11 @@ Json plan_ordered_results(const Json &schema, const std::set<std::string> &avail
   };
   auto includes = Json::array(), ids = Json::array();
   const auto function = "component_" + std::to_string(slot);
-  const auto enforce = record_guard_facts(requirement["record_guard"]).seven_bit;
   std::ostringstream src;
   src << "#pragma once\n#include <stdexcept>\n#include \"provider_types.hpp\"\n";
   if (enforce) src << record_guard_source;
+  if (shared_preprocess)
+    src << "#include <cstddef>\n#include <cstdint>\n#include <limits>\n#include <type_traits>\n";
   for (const auto &header : headers) {
     src << "#include \"" << header << "\"\n";
     includes.push(Json::string(header));
@@ -399,17 +422,32 @@ Json plan_ordered_results(const Json &schema, const std::set<std::string> &avail
   src << "inline void " << function << "(const char* input_path, const char* output_path) {\n"
       << "    const auto input = " << call(reader, "input_path") << ");\n";
   if (enforce) src << record_guard_call("input");
-  src << "    " << value_type(schema, "integers") << " results;\n"
-      << "    results.reserve(" << transforms.size() << ");\n";
   auto steps = Json::array();
   steps.push(reader_step);
+  if (shared_preprocess) {
+    src << "    if (input.size() > std::numeric_limits<std::int64_t>::max())\n"
+        << "      throw std::length_error(\"Record positions exceed int64\");\n"
+        << "    for (const auto& record : input)\n"
+        << "      if (record.size() >= std::numeric_limits<std::ptrdiff_t>::max())\n"
+        << "        throw std::length_error(\"Record exceeds signed byte-operation size\");\n"
+        << "    using record_transform = std::vector<std::string> (*)(const std::vector<std::string>&);\n"
+        << "    static_assert(std::is_same_v<decltype(&" << required_text(preprocess, "call")
+        << "), record_transform>, \"Reviewed transform ABI differs\");\n"
+        << "    const auto transformed = " << call(preprocess, "input") << ");\n"
+        << "    if (transformed.size() != input.size())\n"
+        << "      throw std::runtime_error(\"Expected one transformed record per input record\");\n";
+    steps.push(preprocess_step);
+  }
+  src << "    " << value_type(schema, "integers") << " results;\n"
+      << "    results.reserve(" << transforms.size() << ");\n";
+  const auto branch_value = shared_preprocess ? "transformed" : "input";
   for (std::size_t i = 0; i < transforms.size(); ++i) {
     const auto result = "result_" + std::to_string(i);
-    src << "    const auto " << result << " = " << call(transforms.at(i), "input") << ");\n"
+    src << "    const auto " << result << " = " << call(transforms.at(i), branch_value) << ");\n"
         << "    if (" << result << ".size() != 1)\n"
         << "      throw std::runtime_error(\"Expected one value from an ordered result branch\");\n"
         << "    results.push_back(" << result << ".front());\n";
-    auto step = branches.at(i)["steps"].at(1).clone();
+    auto step = branches.at(i)["steps"].at(result_step).clone();
     step.set("provider", transforms.at(i)["id"]);
     steps.push(step);
   }
@@ -420,7 +458,8 @@ Json plan_ordered_results(const Json &schema, const std::set<std::string> &avail
   plan.set("kind", Json::string("ordered_results"));
   plan.set("branches", branches);
   plan.set("steps", steps);
-  const auto guard = record_guard_flow(requirement["record_guard"], steps, true, "input");
+  if (shared_preprocess) plan.set("preprocess", preprocess_step);
+  const auto guard = record_guard_flow(requirement["record_guard"], steps, !shared_preprocess, "input");
   if (!guard.null()) plan.set("record_guard", guard);
   result.set("function", Json::string(function));
   result.set("slot", Json::number(slot));

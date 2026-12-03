@@ -7,6 +7,7 @@
 #include "qualified_binding_view.h"
 #include "record_domain_review.h"
 #include "reviewed_archive_records.h"
+#include "reviewed_conditional_records.h"
 #include "reviewed_file_endpoints.h"
 #include "run_synthesis.h"
 #include "transactional_file_driver.h"
@@ -126,7 +127,8 @@ Json reviewed_record_order(const Json &contract, const Json &binding,
   return proof;
 }
 Json resolve(const fs::path &pkg, const std::string &pin, const Json &task,
-             const InputClaimReview *claim_review, const Json &endpoint_profile) {
+             const InputClaimReview *claim_review, const Json &endpoint_profile,
+             const Json &conditional_authority, ConditionalRecords &conditional) {
   validate_semantic_envelope(task);
   const auto in = task["input"], out = task["output"];
   const auto operation = required_file_operation(task);
@@ -500,10 +502,18 @@ Json resolve(const fs::path &pkg, const std::string &pin, const Json &task,
         requirements.set("connector", connector["id"]);
         requirements.set("provider", connector["brick"]);
         if (endpoint_profile.is_object()) {
+          const binding_admission::Package package{pkg, manifest};
           const auto endpoints =
-              reviewed_file_endpoints({pkg, manifest}, available, task, endpoint_profile);
+              reviewed_file_endpoints(package, available, task, endpoint_profile);
           decision.set("input_record_claim_evidence", endpoints["reader"]);
           decision.set("output_endpoint_evidence", endpoints["writer"]);
+          if (task["operation"].contains(record_preprocess.key)) {
+            const auto review = review_conditional_records(package, pin, task, conditional_authority,
+                                                           available, conditional);
+            decision.set("conditional_record_review", review);
+            if (conditional.selected.null())
+              return finish(review["status"].text() == "ambiguous" ? "ambiguous" : "missing_evidence");
+          }
           return finish("selected");
         }
         if (claim_review) {
@@ -515,7 +525,13 @@ Json resolve(const fs::path &pkg, const std::string &pin, const Json &task,
         // This catalog interface cannot attest to record framing or separator policy.
         decision.set("input_record_diagnostic", Json::string("Missing reviewed record framing and separator evidence"));
       } catch (const std::exception &error) {
-        decision.set("input_record_diagnostic", Json::string(error.what()));
+        if (task["operation"].contains(record_preprocess.key) &&
+            decision.contains("input_record_claim_evidence")) {
+          decision.set("conditional_record_review", binding_admission::object({
+              {"status", Json::string("unverified")}, {"diagnostic", Json::string(error.what())}}));
+        } else {
+          decision.set("input_record_diagnostic", Json::string(error.what()));
+        }
       }
       return finish("missing_evidence");
     }
@@ -552,16 +568,20 @@ int main(int argc, char **argv) try {
                               std::string_view(argv[6]) == "--reviewed-endpoints";
   const bool review_domains = endpoint_build && (argc == 12 || argc == 15) &&
                              std::string_view(argv[9]) == "--review-record-domains";
+  const bool review_conditional = endpoint_build && argc == 12 &&
+                                 std::string_view(argv[9]) == "--reviewed-conditional";
   const bool compare_record_review = review_domains && argc == 15 &&
                                      std::string_view(argv[12]) == "--expect-record-review";
   check((mode == "resolve" && argc == 5) || (mode == "build" && argc == 6) ||
             (review && argc == 7) || (reviewed_build && argc == 8) ||
-            (endpoint_build && argc == 9) || (review_domains && argc == 12) || compare_record_review,
+            (endpoint_build && argc == 9) || (review_domains && argc == 12) || compare_record_review ||
+            review_conditional,
         "Usage: v5-semantic-build resolve PACKAGE PIN TASK | build PACKAGE PIN TASK NEW_DIRECTORY | "
         "review-input-claims PACKAGE PIN TASK AUTHORITY PIN | "
         "build-reviewed-file PACKAGE PIN TASK NEW_DIRECTORY AUTHORITY PIN | "
         "build PACKAGE PIN TASK NEW_DIRECTORY --reviewed-endpoints PROFILE PIN "
-        "[--review-record-domains RECEIPT PIN [--expect-record-review PROOF PIN]]");
+        "[--review-record-domains RECEIPT PIN [--expect-record-review PROOF PIN] | "
+        "--reviewed-conditional HANDOFF PIN]");
   const auto pkg = fs::canonical(argv[2]);
   const auto task = Json::parse(read_file(argv[4], 64 * 1024));
   const auto identity = admitted_identity(task);
@@ -573,11 +593,14 @@ int main(int argc, char **argv) try {
     check(task["input"].contains("record_framing") && authority.build_catalog_pin == argv[3],
           "Reviewed file build requires the authorized LF trial catalog");
   const auto endpoint_profile = endpoint_build ? pinned_json(argv[7], argv[8]) : Json{};
+  const auto conditional_authority = review_conditional
+      ? conditional_return_authority(argv[10], argv[11]) : Json{};
   if (endpoint_build)
     check((task["input"].contains("record_framing") || zip_record_source(task)) && endpoint_profile.is_object(),
           "Endpoint proof requires a confirmed record source");
+  ConditionalRecords conditional;
   auto answer = resolve(pkg, argv[3], task, review || reviewed_build ? &authority : nullptr,
-                        endpoint_profile);
+                        endpoint_profile, conditional_authority, conditional);
   answer.set("task_sha256", Json::string(digest(normalized)));
   if (mode == "resolve" || review) {
     std::cout << canonical(answer) << '\n';
@@ -593,6 +616,7 @@ int main(int argc, char **argv) try {
   }
   verify_bundle(pkg, argv[3]);
   auto chosen = answer["eligible"];
+  const auto *added_provider = conditional.selected.null() ? nullptr : &conditional.provider;
   Json plan;
   try {
     const auto record_guard = task["input"]["record_guard"];
@@ -623,9 +647,12 @@ int main(int argc, char **argv) try {
         candidates.push(reader);
       }
       if (!record_guard.null()) requirement.set("record_guard", record_guard);
+      if (added_provider)
+        requirement.set("preprocess", binding_admission::object({
+            {"outcome", added_provider->binding["effect"]}, {"parameters", Json::object()}}));
       plan = emit_requirements(pkg / "bundle", builder,
-                               dir, required_text(task, "input_type"),
-                               required_text(task, "output_type"), requirement, candidates)
+                               dir, required_text(task, "input_type"), required_text(task, "output_type"),
+                               requirement, candidates, {}, {}, false, added_provider)
                  ["providers"].at(0);
     } else if (!record_guard.null()) {
       auto requirement = binding_admission::object({
@@ -659,18 +686,23 @@ int main(int argc, char **argv) try {
       const auto reader = zip_record_source(task)
           ? required_text(answer["archive_reader_review"]["selected"]["raw"], "id")
           : required_text(answer["input_record_claim_evidence"], "connector");
-      check(steps.size() == chosen.size() + 2 &&
+      const std::size_t first_result = added_provider ? 2 : 1;
+      check(steps.size() == chosen.size() + first_result + 1 &&
                 steps.at(0)["provider"].text() == reader &&
                 steps.at(steps.size() - 1)["provider"].text() ==
                     required_text(answer["output_endpoint_evidence"], "connector"),
             "File plan differs from the verified endpoints or result count");
       for (std::size_t i = 0; i < chosen.size(); ++i)
-        check(steps.at(i + 1)["provider"].text() == required_text(chosen.at(i), "id"),
+        check(steps.at(i + first_result)["provider"].text() == required_text(chosen.at(i), "id"),
               "File plan differs from the selected result order");
       if (ordered_positions_task(task))
         check(plan["plan"]["kind"].text() == "ordered_results", "Missing ordered result collection");
     }
     const auto guard = record_review::verified_guard(task, answer, plan);
+    if (added_provider) {
+      const auto proof = verified_conditional_flow(conditional, task, answer, plan, guard);
+      save(dir / "conditional-argument-proof.json", canonical(proof));
+    }
     if (review_domains) {
       const binding_admission::Package package{pkg, pinned_json(pkg / "manifest.json", argv[3])};
       const auto receipt = pinned_json(argv[10], argv[11]);
@@ -689,7 +721,9 @@ int main(int argc, char **argv) try {
                             ? transactional_file_driver : default_file_driver;
     const BuildPackageExclusion exclusion{task[excluded_build_package.key].text(),
         task["admission"][excluded_build_package.obligations]};
-    compile(pkg / "bundle", dir, plan, driver, transfer_packages, {}, Deadline::max(), exclusion);
+    const Args compile_options = added_provider ? Args{"-DUNLLM_REQUIRE_DISTINCT_IO"} : Args{};
+    compile(pkg / "bundle", dir, plan, driver, transfer_packages, compile_options, Deadline::max(), exclusion,
+            added_provider);
     if (review_domains) {
       const auto evidence = binding_admission::object({
           {"program_sha256", Json::string(binding_admission::file_pin(dir / "program"))},

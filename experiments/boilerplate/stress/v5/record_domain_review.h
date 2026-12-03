@@ -18,7 +18,8 @@ inline bool single_member(const std::string &name) {
 inline Json verified_guard(const Json &task, const Json &answer, const Json &emitted) {
   const auto requested = task["input"]["record_guard"], plan = emitted["plan"];
   const auto shared = plan["kind"].text() == "ordered_results";
-  const auto expected = unllm::native::record_guard_flow(requested, plan["steps"], shared,
+  const auto expected = unllm::native::record_guard_flow(requested, plan["steps"],
+                                                        shared && !plan.contains("preprocess"),
                                                         shared ? "input" : "value_1");
   check(canonical(expected) == canonical(plan["record_guard"]),
         "The emitted guard differs from the requested record flow");
