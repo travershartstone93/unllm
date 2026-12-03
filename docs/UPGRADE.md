@@ -94,6 +94,16 @@ For a callable integer-sequence function, pass input and output types and input-
 
 Results identify a source file and `report.json` inside `.artifacts/job-*`, with build/run commands, interpreted specification, assumptions, component proofs, solver results and executable checks. Stream utilities read standard input or one optional filename and write results to standard output. Inspect the interpreted specification as well as the code.
 
+For a reviewed file-to-file program, confirm the input record rules and result meaning in an `unllm.semantic-task/1` specification, then use the same CLI.
+
+```sh
+./build/unllm --json --code cpp --spec file-goal.json
+```
+
+This scoped route supports LF-delimited byte records with LF excluded, a confirmed maximum byte count per record, and a reviewed JSON sequence result. For example, use an input `strings` port with role `ordered_text_records`, cardinality `sequence`, framing `lf_delimited_bytes`, separator policy `exclude_from_record`, and domain `lf_records_max_4096_bytes`. An integer result that measures stored bytes identifies `record_byte_length`, cardinality `per_input_item`, unit `byte` and order `input` on its output port. Set `input_type` to `text/plain`, `output_type` to `application/json` and `parameters` to an empty object. The admission names the confirmed requirements by ID and supplies each applicable field's obligation list. The exact fields are `input_domain_obligations`, `input_record_framing_obligations`, `input_separator_policy_obligations` and `output_order_obligations`.
+
+The installed file builder takes one snapshot from `CORPUS_ROOT/boilerplate/active` and uses the matching generation's file-build profile. It reports the exact catalog, decision, gap or executable. A successful program takes `INPUT OUTPUT`, validates all record bounds before calling the selected operation and publishes the output after a successful write. English requests for a JSON file can reach a separate review prompt for the source and result fields. Provide the confirmed structured goal to build. [Catalog and profile setup](local-setup.md#reviewed-file-build-profiles)
+
 In an interactive conversation, these commands regenerate and revalidate the last program:
 
 ```text

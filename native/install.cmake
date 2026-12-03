@@ -2,7 +2,7 @@
 # generated-Python interpreter are separate from what is installed here.
 set(native_commands unllm_symbolic_worker unllm_logic_worker unllm_facts_native
     unllm_generate_stream unllm_generate_gui unllm_update_native
-    unllm_ingest_native unllm_evaluate_native)
+    unllm_ingest_native unllm_evaluate_native v5-semantic-build brick-provider-plan)
 set_target_properties(${native_commands} PROPERTIES INSTALL_RPATH "$ORIGIN/../lib")
 set_target_properties(unllm_native_logic PROPERTIES INSTALL_RPATH "$ORIGIN")
 install(TARGETS ${native_commands} unllm_native_logic RUNTIME DESTINATION bin LIBRARY DESTINATION lib)

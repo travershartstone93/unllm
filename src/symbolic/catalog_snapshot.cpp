@@ -3,7 +3,8 @@
 #include "unllm/symbolic/process.h"
 
 namespace unllm::native {
-ReviewedCatalogSnapshot capture_reviewed_catalog(const std::filesystem::path &selected) {
+ReviewedCatalogSnapshot capture_reviewed_catalog(const std::filesystem::path &selected,
+                                                 ReviewedCatalogUse use) {
   namespace fs = std::filesystem;
   const auto package = fs::canonical(selected);
   auto read_member = [&](const char *name) {
@@ -14,8 +15,11 @@ ReviewedCatalogSnapshot capture_reviewed_catalog(const std::filesystem::path &se
   };
   const auto bytes = read_member("manifest.json");
   const auto manifest = Json::parse(bytes);
-  if (manifest["schema"].text() != "unllm.staged-acquisition/1" ||
-      manifest["status"].text() != "local staged review" ||
+  const auto status = manifest["status"].text();
+  const bool reviewed = status == "local staged review" ||
+                        (use == ReviewedCatalogUse::file_construction &&
+                         status == "local additive staged review");
+  if (manifest["schema"].text() != "unllm.staged-acquisition/1" || !reviewed ||
       manifest["contract_version"].text() != "unllm.brick-contract/1")
     throw Unsupported("Expected a regular reviewed catalog package");
   const auto files = manifest["files"];

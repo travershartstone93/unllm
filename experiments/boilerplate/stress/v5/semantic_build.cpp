@@ -1,9 +1,14 @@
 // H1 consumer of reviewed per-port claims. Selection never receives an expected
 // provider.
 #include "capability_gap.h"
+#include "installed_file_build.h"
 #include "package_record.h"
 #include "pinned_database.h"
+#include "reviewed_file_endpoints.h"
+#include "reviewed_record_map.h"
+#include "transactional_file_driver.h"
 #include "transfer_support.h"
+#include "../../integrated/record_guard_emit.h"
 #include <iostream>
 #include <map>
 #include <set>
@@ -13,8 +18,8 @@ Json from_package(const fs::path &pkg, const Json &files,
                   const std::string &name) {
   return pinned_json(pkg / name, required_text(files, name));
 }
-bool validate_port(const Json &spec) {
-  fields_only(spec, {"port", "role", "unit", "unit_status", "cardinality"});
+bool validate_port(const Json &spec, bool bounded) {
+  if (!bounded) fields_only(spec, {"port", "role", "unit", "unit_status", "cardinality"});
   required_text(spec, "port");
   for (auto key : {"role", "unit", "cardinality"})
     if (spec.contains(key))
@@ -75,7 +80,7 @@ void verify_fact(const Json &fact, const Json &vocabulary,
   for (const auto &ref : refs.items())
     evidence.check_reference(ref.text());
 }
-Json resolve(const fs::path &pkg, const std::string &pin, const Json &task) {
+Json resolve(const fs::path &pkg, const std::string &pin, const Json &task, const Json &guard) {
   fields_only(task, {"version", "input", "output", "input_type", "output_type",
                      "parameters", "admission"});
   check(task["version"].text() == "unllm.semantic-task/1",
@@ -102,7 +107,7 @@ Json resolve(const fs::path &pkg, const std::string &pin, const Json &task) {
   check(manifest["schema"].text() == "unllm.staged-acquisition/1" &&
             manifest["contract_version"].text() == "unllm.brick-contract/1",
         "Unsupported package");
-  const bool input_known = validate_port(in), output_known = validate_port(out);
+  const bool input_known = validate_port(in, !guard.null()), output_known = validate_port(out, !guard.null());
   if (!input_known || !output_known)
     return finish("clarify");
   auto view = manifest["interfaces"]["semantic_ports"];
@@ -139,6 +144,17 @@ Json resolve(const fs::path &pkg, const std::string &pin, const Json &task) {
           "Duplicate qualified row contract");
   const auto available =
       from_package(pkg, files, "bundle/providers/contracts.json")["providers"];
+  const binding_admission::Package package{pkg, manifest};
+  Json families;
+  const auto family = manifest["interfaces"]["family_semantic_observations"];
+  if (in["port"].text() == "strings" && out["port"].text() == "strings" && family.is_object()) {
+    check(family["version"].text() == "unllm.family-semantic-observations/1" &&
+              family["ports"].text() == view["contracts"].text(),
+          "Unsupported family semantic observation view");
+    families = package.json(required_text(family, "evidence"));
+    check(families["schema"].text() == family["version"].text(), "Family observation schema differs");
+  }
+  if (!guard.null()) decision.set("record_guard_requirement", guard);
   PinnedDatabase db(pkg / "contracts.sqlite",
                     required_text(files, "contracts.sqlite"));
   // LEFT JOIN keeps structurally compatible providers visible if their semantic
@@ -228,12 +244,27 @@ Json resolve(const fs::path &pkg, const std::string &pin, const Json &task) {
   }
   check(expected == records.size(), "Incomplete structural projection");
   bool insufficient = false;
+  std::map<std::string, Json> bounded_maps;
+  PinnedEvidence order_witnesses(pkg, files);
   for (auto &[id, record] : records) {
     check(record.contains("input") && record.contains("output"),
           "Incomplete two-port projection");
     auto wrong = Json::array(), unknown = Json::array();
     compare_port(in, record["input"], "input", wrong, unknown);
     compare_port(out, record["output"], "output", wrong, unknown);
+    if (!wrong.size() && !unknown.size()) {
+      if (in["port"].text() == "strings" && out["port"].text() == "strings" &&
+          record["output"]["cardinality"].text() == "per_input_item") {
+        auto proof = reviewed_bounded_record_map(package, db.get(), available,
+                                                 families[record["binding"].text()], bindings.at(id),
+                                                 contracts.at(id), guard);
+        if (proof.null()) unknown.push(Json::string("bounded_record_map"));
+        else bounded_maps.emplace(record["binding"].text(), proof);
+      } else if (out.contains("order") &&
+                 reviewed_record_order(contracts.at(id), bindings.at(id), order_witnesses).null()) {
+        unknown.push(Json::string("output.order"));
+      }
+    }
     auto diag = Json::object();
     diag.set("binding", record["binding"]);
     diag.set("provider", record["provider"]);
@@ -246,8 +277,11 @@ Json resolve(const fs::path &pkg, const std::string &pin, const Json &task) {
       insufficient = true;
   }
   decision.set("search_complete", Json::boolean(true));
-  if (eligible.size() == 1)
+  if (eligible.size() == 1) {
+    const auto id = eligible.at(0)["id"].text();
+    if (bounded_maps.contains(id)) decision.set("bounded_record_map", bounded_maps.at(id));
     return finish("selected");
+  }
   if (eligible.size() > 1)
     return finish("ambiguous");
   if (!records.size())
@@ -256,17 +290,25 @@ Json resolve(const fs::path &pkg, const std::string &pin, const Json &task) {
 }
 } // namespace
 int main(int argc, char **argv) try {
-  check(argc == 5 || argc == 6, "Usage: v5-semantic-build resolve PACKAGE PIN "
-                                "TASK | build PACKAGE PIN TASK NEW_DIRECTORY");
+  if (argc == 4 && std::string_view(argv[1]) == "--installed")
+    return installed_file_build(argv[2], argv[3]);
+  if (argc == 5 && std::string_view(argv[1]) == "--review-request")
+    return clarify_installed_file(argv[2], std::string_view(argv[3]) == "archive",
+                                  std::string_view(argv[4]) == "json");
+  check(argc == 5 || argc == 6 || argc == 9, "Usage: v5-semantic-build resolve PACKAGE PIN "
+                                "TASK | build PACKAGE PIN TASK NEW_DIRECTORY [--reviewed-endpoints PROFILE PIN]");
   std::string mode = argv[1];
-  check((mode == "resolve" && argc == 5) || (mode == "build" && argc == 6),
+  const bool with_endpoints = argc == 9 && std::string_view(argv[6]) == "--reviewed-endpoints";
+  check((mode == "resolve" && argc == 5) || (mode == "build" && (argc == 6 || with_endpoints)),
         "Invalid command or argument count");
   const auto pkg = fs::canonical(argv[2]);
   const auto task = Json::parse(read_file(argv[4], 64 * 1024));
   const auto identity = admitted_identity(task);
   const auto normalized = identity.null() ? task : replay_admission(identity);
+  const auto guard = bounded_file_task(task) ? validate_bounded_file_task(task) : Json{};
+  check(!with_endpoints || !guard.null(), "Endpoint profile requires a confirmed bounded file goal");
   // Validate the original envelope before any normalization can remove fields.
-  auto answer = resolve(pkg, argv[3], task);
+  auto answer = resolve(pkg, argv[3], task, guard);
   answer.set("task_sha256", Json::string(digest(normalized)));
   if (mode == "resolve") {
     std::cout << canonical(answer) << '\n';
@@ -281,6 +323,32 @@ int main(int argc, char **argv) try {
   } else if (answer["unrecognized"].size()) {
     answer.set("status", Json::string("unsupported_semantics"));
   }
+  auto reader = Json{}, writer = Json{};
+  if (!guard.null() && answer["status"].text() == "selected") {
+    try {
+      check(with_endpoints, "Selected bounded file goal requires reviewed endpoints");
+      const auto path = fs::canonical(argv[7]);
+      const auto profile = pinned_json(path, argv[8]);
+      fields_only(profile, {"schema", "catalog_sha256", "compiler", "qualification_parent_sha256",
+                            "reader_stage", "reader_claim", "writer_stage", "writer_replay", "writer_runtime"});
+      const binding_admission::Package package{pkg, pinned_json(pkg / "manifest.json", argv[3])};
+      const auto status = package.manifest["status"].text();
+      check(profile["schema"].text() == "unllm.file-build-profile/1" &&
+                profile["catalog_sha256"].text() == argv[3] &&
+                (status == "local staged review" || status == "local additive staged review"),
+            "File-build profile requires the exact reviewed catalog generation");
+      const auto rows = package.json("bundle/providers/contracts.json")["providers"];
+      reader = reviewed_file_reader(package, task,
+          endpoint_connector(rows, "in:" + required_text(task, "input_type"),
+                             required_text(task["input"], "port")), profile, path.parent_path());
+      writer = reviewed_file_writer(package, rows, task, profile, path.parent_path());
+      answer.set("input_record_claim_evidence", reader);
+      answer.set("output_endpoint_evidence", writer);
+    } catch (const std::exception &error) {
+      answer.set("status", Json::string("missing_evidence"));
+      answer.set("input_record_diagnostic", Json::string(error.what()));
+    }
+  }
   save(dir / "decision.json", canonical(answer));
   if (answer["status"].text() != "selected") {
     write_gap(dir, identity, answer, answer["status"].text());
@@ -290,12 +358,34 @@ int main(int argc, char **argv) try {
   auto chosen = answer["eligible"];
   Json plan;
   try {
-    plan = emit(pkg / "bundle", fs::canonical("/proc/self/exe").parent_path(),
-                dir, required_text(task, "input_type"),
-                required_text(task, "output_type"),
-                required_text(chosen.at(0), "effect"), task["parameters"],
-                chosen)["providers"]
-               .at(0);
+    const auto bin = fs::canonical("/proc/self/exe").parent_path();
+    if (!guard.null()) {
+      const auto requirements = binding_admission::object({
+          {"outcome", chosen.at(0)["effect"]}, {"parameters", task["parameters"]},
+          {"uncovered", Json::array()}, {"record_guard", guard}});
+      auto candidates = Json::array();
+      for (const auto &row : {reader["raw"], chosen.at(0), writer["raw"]}) candidates.push(row);
+      plan = emit_requirements(pkg / "bundle", bin, dir, required_text(task, "input_type"),
+                               required_text(task, "output_type"), requirements,
+                               candidates, {}, {}, false, false)["providers"].at(0);
+      const auto steps = plan["plan"]["steps"];
+      check(steps.size() == 3 && steps.at(0)["provider"].text() == reader["raw"]["id"].text() &&
+                steps.at(1)["provider"].text() == chosen.at(0)["id"].text() &&
+                steps.at(2)["provider"].text() == writer["raw"]["id"].text(),
+            "File plan differs from the reviewed reader, operation and writer");
+      const auto flow = record_guard_flow(guard, steps, false, "value_1");
+      const auto source = required_text(plan, "source");
+      check(canonical(flow) == canonical(plan["plan"]["record_guard"]) &&
+                source.find(record_guard_call("value_1", guard)) != source.npos,
+            "File plan did not enforce its confirmed byte limit");
+      save(dir / "record-size-proof.json", canonical(binding_admission::object({
+          {"catalog_sha256", answer["package"]}, {"task_sha256", answer["task_sha256"]},
+          {"flow", flow}, {"source_sha256", Json::string(sha256(source))}})));
+    } else {
+      plan = emit(pkg / "bundle", bin, dir, required_text(task, "input_type"),
+                  required_text(task, "output_type"), required_text(chosen.at(0), "effect"),
+                  task["parameters"], chosen)["providers"].at(0);
+    }
     check(plan["status"].text() == "complete" && plan["uncovered"].is_array() &&
               !plan["uncovered"].size(),
           "Incomplete program plan");
@@ -304,7 +394,9 @@ int main(int argc, char **argv) try {
     throw;
   }
   try {
-    compile(pkg / "bundle", dir, plan);
+    if (guard.null()) compile(pkg / "bundle", dir, plan);
+    else compile(pkg / "bundle", dir, plan, transactional_file_driver, transfer_packages,
+                 {"-DUNLLM_REQUIRE_DISTINCT_IO"});
   } catch (const std::exception &) {
     write_gap(dir, identity, answer, "build_failed");
     throw;

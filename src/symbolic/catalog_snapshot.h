@@ -11,5 +11,7 @@ struct ReviewedCatalogSnapshot {
   std::string bundle_sha256;
 };
 
-ReviewedCatalogSnapshot capture_reviewed_catalog(const std::filesystem::path &selected);
+enum class ReviewedCatalogUse { regular, file_construction };
+ReviewedCatalogSnapshot capture_reviewed_catalog(
+    const std::filesystem::path &selected, ReviewedCatalogUse use = ReviewedCatalogUse::regular);
 }

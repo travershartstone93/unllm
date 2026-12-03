@@ -3,6 +3,7 @@
 #include "group_report.h"
 #include "report_goal.h"
 #include "source_words.h"
+#include "record_guard_emit.h"
 #include "provider_plan.h"
 #include "provider_text_argument.h"
 #include <algorithm>
@@ -227,6 +228,11 @@ Json plan_role(const Json &schema, const std::set<std::string> &available,
   if (plan["status"].text() == "unsupported")
     throw Unsupported("No provider chain for requested outcomes: " +
                       sequence.dump());
+  const auto predicate = requirements["record_guard"];
+  if (integration_ir && !predicate.null())
+    throw Unsupported("Integration IR cannot carry a runtime record guard");
+  const auto guard = record_guard_flow(predicate, plan["steps"], false, "value_1");
+  if (!guard.null()) plan.set("record_guard", guard);
   const auto fn = "component_" + std::to_string(slot);
   auto holes = Json::array(), ids = Json::array(), includes = Json::array();
   auto bound_steps = Json::array();
@@ -289,11 +295,15 @@ Json plan_role(const Json &schema, const std::set<std::string> &available,
       call = name + "(" + variable + (sink ? ", output_path" : "");
     }
     auto next = "value_" + std::to_string(++index);
-    body << "    " << (sink ? "" : "auto " + next + " = ") << call << ");\n";
+    const bool guarded_reader = !guard.null() && index == 1;
+    body << "    " << (sink ? "" : (guarded_reader ? "const auto " : "auto ") + next + " = ")
+         << call << ");\n";
+    if (guarded_reader) body << record_guard_call(next, predicate);
     variable = next;
   }
   std::ostringstream src;
   src << "#pragma once\n#include \"provider_types.hpp\"\n";
+  if (!guard.null()) src << record_guard_definition(predicate);
   for (const auto &h : headers) {
     src << "#include \"" << h << "\"\n";
     includes.push(Json::string(h));

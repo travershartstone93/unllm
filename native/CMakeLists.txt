@@ -578,6 +578,7 @@ target_link_libraries(v5-class-lookup PRIVATE unllm_native_core ${SQLITE_TARGET}
 add_dependencies(v5-fifo-transfer brick-header-emit v5-class-lookup)
 add_executable(v5-semantic-build EXCLUDE_FROM_ALL "${V5_DIR}/semantic_build.cpp")
 target_compile_definitions(v5-semantic-build PRIVATE QT_NO_KEYWORDS)
+target_include_directories(v5-semantic-build PRIVATE "${UNLLM_ROOT}/src/symbolic")
 target_link_libraries(v5-semantic-build PRIVATE v5-transfer-support Qt6::Core)
 add_dependencies(v5-semantic-build brick-provider-plan unllm_logic_worker)
 add_executable(v5-demand-acceptance EXCLUDE_FROM_ALL "${V5_DIR}/demand_acceptance.cpp"

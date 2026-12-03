@@ -49,7 +49,8 @@ Json emit_requirements(const fs::path &bundle, const fs::path &bin,
                        const std::string &required_writer,
                        bool integration_ir,
                        bool use_legacy_connectors) {
-  const fs::path repo = UNLLM_SOURCE_DIR;
+  const auto *installed = std::getenv("UNLLM_FILE_BUILD_RESOURCES");
+  const fs::path repo = installed && *installed ? installed : UNLLM_SOURCE_DIR;
   auto goals = Json::object();
   goals.set("r", goal);
   auto role = Json::parse(R"({"id":"r","content":"whole","multiple":false})");

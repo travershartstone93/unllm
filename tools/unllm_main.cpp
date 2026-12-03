@@ -723,7 +723,7 @@ int main(int argc, char** argv) {
         return 1;
     }
 #endif
-    std::string question, script;
+    std::string question, script, spec_path;
     int64_t fixed_now = 0;
     bool show_branch = false, show_brief = false, serve_mode = false;
     bool show_json = false, has_spec = false;
@@ -754,7 +754,8 @@ int main(int argc, char** argv) {
         if (a == "--facts" && i+1<argc) {setenv("UNLLM_FACT_DB",argv[++i],1);continue;}
         if (a == "--code" && i+1<argc) {setenv("UNLLM_CODE_LANGUAGE",argv[++i],1);continue;}
         if (a == "--spec" && i+1<argc) {
-            std::ifstream input(argv[++i]);
+            spec_path = argv[++i];
+            std::ifstream input(spec_path);
             if(!input){std::fprintf(stderr,"Cannot read program specification\n");return 2;}
             question.assign(std::istreambuf_iterator<char>(input),{});
             has_spec=true;
@@ -883,6 +884,50 @@ int main(int argc, char** argv) {
 #else
     if((getenv("UNLLM_CODE_LANGUAGE") || has_spec) && selected_engine && std::string(selected_engine)!="symbolic") {
         std::fprintf(stderr,"Program construction requires --engine symbolic\n");return 2;
+    }
+#endif
+#if defined(UNLLM_DEFAULT_NATIVE_RUNTIME) && defined(UNLLM_SYMBOLIC_READY)
+    if (has_spec) {
+        bool reviewed_file_spec = false;
+        try {
+            reviewed_file_spec = unllm::json::Value::parse(question)["version"].text() == "unllm.semantic-task/1";
+        } catch (const std::exception&) {
+            // The existing symbolic route reports invalid specifications.
+        }
+        if (reviewed_file_spec) {
+            const char* language = getenv("UNLLM_CODE_LANGUAGE");
+            if (serve_mode || !script.empty() || (language && std::string_view(language) != "cpp")) {
+                std::fputs("Reviewed file construction takes one C++ specification.\n", stderr);
+                return 2;
+            }
+            const auto layout = unllm::NativeLayout::locate(exe_dir(), UNLLM_UPGRADE_ROOT);
+            const auto worker = layout.bin / "v5-semantic-build";
+            execl(worker.c_str(), worker.c_str(), "--installed", spec_path.c_str(),
+                  layout.resources.c_str(), static_cast<char*>(nullptr));
+            std::perror("unllm reviewed file construction");
+            return 1;
+        }
+    }
+    const char* code_language = getenv("UNLLM_CODE_LANGUAGE");
+    if (!has_spec && !serve_mode && script.empty() && code_language &&
+        std::string_view(code_language) == "cpp" && question.size() <= 64 * 1024) {
+        const auto tokens = tokenize(question);
+        const auto has_word = [&](std::string_view word) {
+            return std::any_of(tokens.begin(), tokens.end(), [word](const Token& token) {
+                return token.lower == word;
+            });
+        };
+        const bool archive = question.find(".zip") != std::string::npos &&
+                             question.find(".json") != std::string::npos;
+        const bool file_json = has_word("read") && has_word("file") && has_word("write") && has_word("json");
+        if (archive || (file_json && !has_word("stdout"))) {
+            const auto layout = unllm::NativeLayout::locate(exe_dir(), UNLLM_UPGRADE_ROOT);
+            const auto worker = layout.bin / "v5-semantic-build";
+            execl(worker.c_str(), worker.c_str(), "--review-request", question.c_str(),
+                  archive ? "archive" : "records", show_json ? "json" : "text", static_cast<char*>(nullptr));
+            std::perror("unllm reviewed file intake");
+            return 1;
+        }
     }
 #endif
     auto now = [&] { return fixed_now ? fixed_now : int64_t(time(nullptr)); };

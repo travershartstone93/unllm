@@ -65,6 +65,12 @@ The research USB's `boilerplate/active` link selects reviewed package `1822836c`
 
 The legacy ranking and eligibility bundle and the rollback target are at `experiments/brick-miner/shared-needs-ot7p54bf/run-1/decisions/bundle` under `CORPUS_ROOT`. Its `SHA256SUMS` file has SHA-256 `e4564e3079f0b32b3379a411b170ce9af61ec80ab7938b6a974e724abd538328`. Use `BRICK_COMPONENT_CATALOG` for a one-run bundle override. Historical release-101 remains at `experiments/boilerplate-B32-FObAiR/release-101`. [Runner setup](../experiments/boilerplate/integrated/README.md)
 
+### Reviewed file-build profiles
+
+Install a reviewed file-build profile under `boilerplate/file-build/<manifest-sha256>/profile.json` beside the normal active pointer. Its schema is `unllm.file-build-profile/1` and `catalog_sha256` must match the captured manifest. The profile pins the compiler, qualification parent, detached reader stage, tested LF framing claims, writer stage, and JSON writer runtime. An exact text-writer replay can establish the string overload of the retained serializer. The evidence paths are relative to the profile directory, and system tool and runtime paths use verified absolute paths.
+
+The installed worker requires the existing bubblewrap sandbox, the pinned compiler with its development headers, pkg-config, Qt Core, json-c, and the selected components' declared build dependencies. A selected family can add dependencies such as libcrypto. The catalog stays read-only during construction. Keep the previous reviewed generation and its profile available when switching the pointer so rollback restores the earlier route.
+
 ## Pilot evidence on disk
 
 The [experiment log](EXPERIMENT_LOG.md) records results in Git. Some entries also link to raw artifacts kept on the research volume. Resolve the following paths relative to `CORPUS_ROOT`.
