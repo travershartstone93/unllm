@@ -442,6 +442,7 @@ Json unllm::native::experiment::review_draft(const Json &draft) {
       for (const auto &field : v5::confirmed_input_fields) check_confirmed_links(field, "input ");
       check_confirmed_links(v5::output_write_failure, "output ");
       check_confirmed_links(v5::output_replacement, "output ");
+      check_confirmed_links(v5::output_record_termination, "output ");
       check_confirmed_links(v5::output_order, "output ");
       check_confirmed_links(v5::excluded_build_package, "");
       check_confirmed_links(v5::file_operation, "file ");

@@ -1,6 +1,7 @@
 #include "file_intent_clarification.h"
 #include "goal_citation_validation.h"
 #include "job_files.h"
+#include "qualified_binding_view.h"
 #include "reviewed_conditional_records.h"
 
 #include <iostream>
@@ -27,6 +28,51 @@ struct Context {
   Pin catalog, receipt, endpoints, conditional;
 };
 
+void verify_current_import(const Context &context, const Json &manifest, const Json &receipt) {
+  const binding_admission::Package package{context.catalog.path, manifest};
+  const auto view = manifest["interfaces"]["current_contract_import"];
+  constexpr auto record_path = "evidence/current-contract-import/receipt.json";
+  constexpr auto parent_path = "evidence/current-contract-import/parent-manifest.json";
+  constexpr auto registry_path = "evidence/current-contract-import/registry.json";
+  check(view["version"].text() == "unllm.current-contract-import/1" &&
+            view["record"].text() == record_path &&
+            receipt["status"].text() == "verified" &&
+            receipt["record_sha256"].text() == package.pin(record_path) &&
+            receipt["semantic_ports_sha256"].text() == package.pin("semantic-ports.json"),
+        "Current import receipt differs from the catalog");
+  const auto record = package.json(record_path), scope = record["requested_scope"];
+  const auto authority = record["authority"], binding = record["binding"], key = binding["key"];
+  const auto request = required_text(record, "request_sha256");
+  check(record["schema"].text() == view["version"].text() &&
+            scope["schema"].text() == "unllm.current-contract-import-scope/1" &&
+            scope["permission"].text() == "isolated_exact_binding_import" &&
+            scope["parent_sha256"].text() == view["parent_sha256"].text() &&
+            scope["parent_sha256"].text() == package.pin(parent_path) &&
+            request == digest(scope) && view["request_sha256"].text() == request &&
+            receipt["request_sha256"].text() == request && authority["status"].text() == "approved" &&
+            authority["registry_section"].text() == "reviewed_import_batches" &&
+            record["registry"].text() == registry_path &&
+            authority["registry"]["sha256"].text() == package.pin(registry_path) &&
+            receipt["members"].size() == 1 && canonical(binding) == canonical(receipt["members"].at(0)) &&
+            canonical(binding) == canonical(scope["binding"]),
+        "Current import does not carry the authorized binding scope");
+  (void)package.json(parent_path);
+  const auto registry = package.json(registry_path);
+  const auto batches = authority["matched_batches"];
+  check(batches.is_array() && batches.size() == 1, "Expected one exact import authority");
+  const auto entry = binding_admission::exact_row(registry["reviewed_import_batches"][batches.at(0).text()],
+                                                    "binding_id", required_text(key, "binding_id"));
+  check(entry["current_contract_import"]["decision"].text() == "approved" &&
+            entry["current_contract_import"]["request_sha256"].text() == request,
+        "Scope is absent from the approved import registry");
+  PinnedDatabase db(package.root / "contracts.sqlite", package.pin("contracts.sqlite"));
+  const auto rows = package.json("bundle/providers/contracts.json")["providers"];
+  const auto selected = binding_admission::QualifiedBindingView(package).select(
+      db.get(), rows, required_text(key, "binding_id"), required_text(key, "from"),
+      required_text(key, "to"), {"postconditions"});
+  check(canonical(selected["record"]) == canonical(binding), "Receipt member is absent from exact lookup");
+}
+
 Context verify_context(const Pin &input) {
   const auto profile = pinned_json(input.path, input.sha256);
   fields_only(profile, {"schema", "catalog", "receipt", "endpoints", "conditional_return"});
@@ -45,7 +91,12 @@ Context verify_context(const Pin &input) {
   if (!result.endpoints.path.empty())
     (void)pinned_json(result.endpoints.path, result.endpoints.sha256);
   const auto view = manifest["interfaces"]["conditional_bindings"];
-  if (receipt["schema"].text() == "unllm.reviewed-local-batch/1") {
+  if (receipt["schema"].text() == "unllm.current-contract-import-result/1") {
+    check(result.conditional.path.empty() && !result.endpoints.path.empty() &&
+              (view.null() || view["ordinary_lookup"].text() == "excluded"),
+          "Current import context requires ordinary bindings and reviewed endpoints");
+    verify_current_import(result, manifest, receipt);
+  } else if (receipt["schema"].text() == "unllm.reviewed-local-batch/1") {
     const auto batch = manifest["interfaces"]["reviewed_local_batch"];
     check(view.null() && batch["version"].text() == "unllm.reviewed-local-batch/1" &&
               required_text(receipt, "parent_sha256") == batch["parent_sha256"].text() &&

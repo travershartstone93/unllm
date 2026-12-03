@@ -618,10 +618,131 @@ Json materialize(Reading &reading, const Json &answers) {
   return out;
 }
 
+using Sentence = std::tuple<std::string, std::string, std::string>;
+
+Json read_run_itinerary(const std::vector<Sentence> &sentences) {
+  const std::regex purpose{
+      R"((?:build|make|create|generate) .{1,100}(?:itinerary|visit report) from (?:a|the) (?:scanner|scan|event|visit) log)"};
+  const std::regex visits{
+      R"((?:report|write|show|list) (?:its |the )?visits in (?:travel|input|encounter) order,? with one (?:station |stop |site |location )?(?:record|identifier|line) per visit)"};
+  const std::regex repeated_visits{
+      R"((?:a|the) [a-z -]+ can (?:be scanned|appear|be recorded) (?:many times|more than once) at the same (?:stop|station|location),? and (?:it can |may )?(?:return to|revisit) an earlier (?:stop|station|location))"};
+  const std::regex run_rule{
+      R"((?:(?:keep|write|return) the first record of each maximal (?:consecutive |adjacent )?run of (?:byte-equal|byte-identical) records,? in (?:input|encounter) order|for a log with records s\[0\] through s\[n(?:−|-)1\], the itinerary contains s\[i\] for each index i such that i = 0 or s\[i\] differs byte-for-byte from s\[i(?:−|-)1\], in increasing order of i))"};
+  const auto matches = [](const std::string &text, const std::regex &rule) {
+    return text.size() <= 1024 && std::regex_match(text, rule);
+  };
+  const auto intent = std::ranges::find_if(sentences, [&](const auto &sentence) {
+    return matches(std::get<0>(sentence), purpose) || matches(std::get<0>(sentence), visits);
+  });
+  if (intent == sentences.end()) return {};
+
+  auto goal = Json::parse(R"({"version":"unllm.semantic-task/1","input":{},"output":{},"parameters":{}})");
+  auto grounds = Json::array(), questions = Json::array(), unresolved = Json::object();
+  std::map<std::string, Fact> facts;
+  FileIssues issues;
+  const std::regex identifier{
+      R"(each lf-delimited record is one nonempty identifier containing only letters a-z or a-z, digits 0-9, hyphen or underscore)"};
+  const std::regex output{
+      R"(create or replace output with the (?:itinerary|visit report) as ascii text, one (?:station |stop |site |location )?identifier followed by lf per visit)"};
+  bool invocation = false;
+  for (const auto &[text, quote, id] : sentences) {
+    const auto put = [&](const char *path, const char *value) {
+      record_file_fact(facts[path], Json::string(value), id, issues);
+    };
+    const auto shape = [&] {
+      put(R"(["operation","kind"])", v5::stable_run_representatives);
+      put(R"(["operation","runs"])", "maximal_consecutive");
+    };
+    if (matches(text, purpose)) {
+      put(R"(["input","role"])", "ordered_text_records");
+      put(R"(["output","role"])", "ordered_text_records");
+    } else if (matches(text, repeated_visits)) {
+      shape();
+    } else if (matches(text, visits)) {
+      shape();
+      put(R"(["operation","order"])", "input");
+      put(R"(["output","role"])", "ordered_text_records");
+      put(R"(["output","cardinality"])", "sequence");
+    } else if (matches(text, run_rule)) {
+      shape();
+      put(R"(["operation","comparison"])", "byte_equal");
+      put(R"(["operation","order"])", "input");
+      put(R"(["operation","representative"])", "first");
+    } else if (text == "identifier case is significant") {
+      // This narrower assertion is compatible with a byte-equality rule.
+      if (std::ranges::any_of(sentences, [&](const auto &item) {
+            return matches(std::get<0>(item), run_rule);
+          })) put(R"(["operation","comparison"])", "byte_equal");
+      else issues[id] = "Specify how consecutive records are compared.";
+    } else if (text == "input is an ascii file") {
+      put(R"(["input_type"])", "text/plain");
+    } else if (matches(text, identifier) && quote.find("A-Z") != quote.npos && quote.find("a-z") != quote.npos) {
+      put(R"(["input","domain"])", v5::ascii_identifier_records);
+      put(R"(["input","role"])", "ordered_text_records");
+      put(R"(["input","cardinality"])", "sequence");
+      put(R"(["input","record_framing"])", v5::lf_delimited_bytes);
+      put(R"(["input","separator_policy"])", v5::exclude_record_separator);
+      put(R"(["input","trailing_separator"])", "terminates_record");
+    } else if (text == "the last record may omit its lf") {
+      put(R"(["input","unterminated_record"])", "include_nonempty");
+    } else if (text == "a zero-byte file has no records") {
+      put(R"(["input","empty_input"])", "zero_records");
+    } else if (matches(text, output)) {
+      put(R"(["output_type"])", "text/plain");
+      put(R"(["output","record_termination"])", v5::one_lf_per_record);
+      put(R"(["output","replacement_policy"])", "replace_file");
+    } else if (text == "an empty itinerary is a zero-byte file" || text == "an empty visit report is a zero-byte file") {
+      put(R"(["operation","empty_result"])", "empty_sequence");
+    } else if (text == "exit 0 and preserve input") {
+      put(R"(["input","access"])", "read_only");
+    } else if (text == "run it as program input output") {
+      invocation = true;
+      put(R"(["input","port"])", "strings");
+      put(R"(["output","port"])", "strings");
+    } else {
+      issues[id] = "This clause needs a supported record or file requirement.";
+    }
+  }
+  for (const auto &[name, fact] : facts) {
+    if (fact.value.null()) continue;
+    const auto path = Json::parse(name);
+    auto parent = goal;
+    if (path.size() == 2) {
+      const auto section = path.at(0).text();
+      if (!goal.contains(section)) goal.set(section, Json::object());
+      parent = goal[section];
+    }
+    parent.set(path.at(path.size() - 1).text(), fact.value);
+    grounds.push(link(name, fact.value, fact.sources));
+  }
+  for (const auto &[id, issue] : issues) unresolved.set(id, Json::string(issue));
+
+  try {
+    if (!invocation) throw Unsupported("Specify input and output arguments.");
+    v5::validate_semantic_envelope(goal);
+    if (goal["input"]["domain"].null()) throw Unsupported("Specify valid input identifiers.");
+  } catch (const Unsupported &) {
+    auto question = Json::object();
+    question.set("id", Json::string("file.run_source_details"));
+    question.set("source_id", Json::string(std::get<2>(*intent)));
+    question.set("answer_kind", Json::string("source_text"));
+    question.set("prompt", Json::string("Provide the input record format, the exact visit boundary, and the output file and argument rules."));
+    questions.push(question);
+  }
+  auto result = Json::object();
+  result.set("goal", goal);
+  result.set("facts", grounds);
+  result.set("questions", questions);
+  result.set("answers", Json::array());
+  result.set("unresolved", unresolved);
+  return result;
+}
+
 } // namespace
 
 Json read_file_request(const Json &clauses, const Json &answers) {
-  std::vector<std::tuple<std::string, std::string, std::string>> sentences;
+  std::vector<Sentence> sentences;
   bool json_output = false, position_signal = false;
   for (const auto &clause : clauses.items()) {
     const auto quote = required_text(clause, "quote");
@@ -630,7 +751,7 @@ Json read_file_request(const Json &clauses, const Json &answers) {
     position_signal |= positional_clause(text);
     sentences.emplace_back(text, quote, required_text(clause, "id"));
   }
-  if (!json_output) return {};
+  if (!json_output) return read_run_itinerary(sentences);
   Reading reading;
   for (const auto &[text, quote, id] : sentences)
     if (text.size() <= 1024) reading.file.aligned.declare(text, id, reading.unresolved);

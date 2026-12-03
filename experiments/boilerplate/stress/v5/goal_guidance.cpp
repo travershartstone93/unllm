@@ -64,6 +64,7 @@ bool file_descriptor(const Json &descriptor) {
 bool file_field(const Json &path) {
   if (v5::file_operation_field(path)) return true;
   if (canonical(path) == v5::output_replacement.path) return true;
+  if (canonical(path) == v5::output_record_termination.path) return true;
   const auto first = path.at(0).text(), last = path.at(path.size() - 1).text();
   if (path.size() == 1)
     return first == "input_type" || first == "output_type" || first == v5::excluded_build_package.key;
@@ -719,6 +720,8 @@ void record_file_admission(Json draft, const Json &decisions, const std::string 
   if (write_ids.size()) admission.set(v5::output_write_failure.obligations, write_ids);
   const auto replacement_ids = v5::confirmed_field_obligations(decisions, v5::output_replacement);
   if (replacement_ids.size()) admission.set(v5::output_replacement.obligations, replacement_ids);
+  const auto termination_ids = v5::confirmed_field_obligations(decisions, v5::output_record_termination);
+  if (termination_ids.size()) admission.set(v5::output_record_termination.obligations, termination_ids);
   const auto order_ids = v5::confirmed_field_obligations(decisions, v5::output_order);
   if (order_ids.size()) admission.set(v5::output_order.obligations, order_ids);
   const auto package_ids = v5::confirmed_field_obligations(decisions, v5::excluded_build_package);

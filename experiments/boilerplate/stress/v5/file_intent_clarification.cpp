@@ -92,8 +92,8 @@ Json clarify_file_request(const std::filesystem::path &registry_path,
   const auto registry_bytes = read_file(registry_path, question_registry_file_limit);
   const auto registry = Json::parse(registry_bytes);
   const auto request_pin = sha256(request), registry_pin = sha256(registry_bytes);
-  const auto initial = select_file_goal(registry, draft_from_request(request));
-  const auto clauses = initial["goal"]["requirements"];
+  auto initial = select_file_goal(registry, draft_from_request(request));
+  auto clauses = initial["goal"]["requirements"];
   auto file_answers = Json::object();
   auto file_reading = read_file_request(clauses);
   auto draft = file_reading.null() ? initial : apply_file_grounding(initial, file_reading);
@@ -103,6 +103,7 @@ Json clarify_file_request(const std::filesystem::path &registry_path,
           "Expected a bounded array of clarification submissions");
 
   Json decision;
+  bool supplied_details = false;
   std::size_t index = 0;
   for (const auto &submission : submissions.items()) {
     require(decision.null(), "Clarification is already closed");
@@ -120,6 +121,18 @@ Json clarify_file_request(const std::filesystem::path &registry_path,
               "Answer or skip the missing file requirement");
       if (action == "answer") {
         require(submission.contains("value"), "Choose a displayed answer");
+        if (ticket["question"]["answer_kind"].text() == "source_text") {
+          const auto details = submission["value"].text();
+          require(!supplied_details && submission["value"].is_string() && !details.empty(),
+                  "Submit the missing requirements as a single source passage");
+          initial = select_file_goal(registry, draft_from_request(request + "\n\n" + details));
+          clauses = initial["goal"]["requirements"];
+          supplied_details = true;
+          file_reading = read_file_request(clauses);
+          require(!file_reading.null(), "The additional text did not resolve the file task");
+          draft = apply_file_grounding(initial, file_reading);
+          continue;
+        }
         file_answers.set(required_text(ticket["question"], "id"), submission["value"]);
         file_reading = read_file_request(clauses, file_answers);
         draft = apply_file_grounding(initial, file_reading);
