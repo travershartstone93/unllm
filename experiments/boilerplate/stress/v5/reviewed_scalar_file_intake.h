@@ -1,6 +1,7 @@
 #pragma once
 
 #include "reviewed_record_intake.h"
+#include "reviewed_named_file_intake.h"
 #include "reviewed_scalar_names.h"
 
 namespace v5 {
@@ -21,6 +22,8 @@ inline RecordIntake ground_scalar_file(const std::string &request, const std::st
     ask("request", "Provide at most 8192 bytes of file requirements.");
     return result;
   }
+
+  if (named_file_report_request(request)) return ground_named_file_report(request, answer);
 
   using Pattern = std::pair<const char *, std::regex>;
   // A whole clause has to match. A recognized fragment cannot hide an
@@ -122,37 +125,65 @@ inline RecordIntake ground_scalar_file(const std::string &request, const std::st
   return result;
 }
 
+inline bool named_file_report(const Json &task) {
+  return task["file_report"].contains("fields");
+}
+
+inline Json requested_file_fields(const Json &task) {
+  const auto report = task["file_report"];
+  if (named_file_report(task)) return report["fields"];
+  auto fields = Json::array();
+  fields.push(binding_admission::object({{"kind", report["kind"]}, {"meaning", report["meaning"]},
+      {"json_type", task["output"]["json_type"]}}));
+  return fields;
+}
+
 inline void validate_scalar_file(const Json &task) {
   fields_only(task, {"version", "input_type", "input", "output_type", "output", "file_report", "admission"});
   const auto admission = task["admission"];
   if (admission["kind"].text() == "cited_file_report") {
     const auto replay = ground_scalar_file(required_text(admission, "request"), {});
     check(!replay.task.null() && canonical(task) == canonical(replay.task),
-          "Cited requirements differ from the confirmed scalar file report");
-    return;
+          "Cited requirements differ from the confirmed file report");
+  } else {
+    fields_only(admission, {"kind"});
+    check(admission["kind"].text() == "confirmed-typed-input", "Unconfirmed file report");
   }
-  // A formal invocation can supply the same contract explicitly. The native
-  // English route always goes through the citation replay above.
-  fields_only(admission, {"kind"});
-  check(admission["kind"].text() == "confirmed-typed-input", "Unconfirmed scalar file report");
+
   const auto report = task["file_report"], input = task["input"], output = task["output"];
-  fields_only(report, {"kind", "meaning"});
+  const bool named = named_file_report(task);
+  if (named) fields_only(report, {"fields"});
+  else fields_only(report, {"kind", "meaning"});
   fields_only(input, {"domain", "max_bytes", "access"});
   fields_only(output, {"json_type", "publication"});
-  const bool checksum = report["kind"].text() == "checksum";
-  const auto meaning = required_text(report, "meaning");
+  const bool raw = task["input_type"].text() == "application/octet-stream";
   const auto limit = input["max_bytes"].integer(-1);
   check(task["version"].text() == "unllm.semantic-task/1" &&
-        (checksum || report["kind"].text() == "unicode_binary_property") &&
-        meaning == scalar_operation_name(checksum, meaning) &&
-        task["input_type"].text() == (checksum ? "application/octet-stream" : "application/json") &&
-        input["domain"].text() == (checksum ? "raw_bytes" : "json_unicode_scalar") &&
+        (raw || task["input_type"].text() == "application/json") &&
+        input["domain"].text() == (raw ? "raw_bytes" : "json_unicode_scalar") &&
         input["access"].text() == "read_only" && input["max_bytes"].is_integer() &&
-        input["max_bytes"].dump() == std::to_string(limit) && limit >= 0 && limit <= (checksum ? 4096 : 64) &&
+        input["max_bytes"].dump() == std::to_string(limit) && limit >= 0 && limit <= (raw ? 4096 : 64) &&
         task["output_type"].text() == "application/json" &&
-        output["json_type"].text() == (checksum ? "uint32" : "boolean") &&
+        output["json_type"].text() == (named ? "object" : raw ? "uint32" : "boolean") &&
         output["publication"].text() == "replace_on_success_preserve_on_failure",
-        "Invalid scalar file report domain, bound, result type or publication policy");
+        "Invalid file report domain, bound, result type or publication policy");
+  const auto fields = requested_file_fields(task);
+  check(fields.is_array() && fields.size() > 0 && fields.size() <= 8,
+        "Specify between one and eight report fields");
+  std::set<std::string> names;
+  for (const auto &field : fields.items()) {
+    if (named) {
+      fields_only(field, {"name", "kind", "meaning", "json_type"});
+      const auto name = required_text(field, "name");
+      check(valid_report_field(name) && names.insert(name).second,
+            "Invalid or duplicate JSON report field: " + name);
+    }
+    const auto meaning = required_text(field, "meaning");
+    check(field["kind"].text() == (raw ? "checksum" : "unicode_binary_property") &&
+          field["json_type"].text() == (raw ? "uint32" : "boolean") &&
+          meaning == scalar_operation_name(raw, meaning),
+          "Report operation crosses the input domain, JSON type or reviewed standard");
+  }
 }
 
 } // namespace v5

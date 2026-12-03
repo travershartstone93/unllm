@@ -3,6 +3,8 @@
 #include "qualified_binding_view.h"
 #include "reviewed_bulk_frame_union.h"
 #include "reviewed_scalar_file_intake.h"
+#include <iomanip>
+#include <sstream>
 
 namespace v5 {
 
@@ -70,6 +72,10 @@ inline Json resolve_scalar_file(const fs::path &pkg, const std::string &pin, con
   const Package catalog{pkg, pinned_json(pkg / "manifest.json", pin)};
   const auto &manifest = catalog.manifest;
   auto eligible = Json::array(), considered = Json::array();
+  auto field_results = Json::array();
+  const auto fields = requested_file_fields(task).items();
+  std::vector<Json> matches;
+  for (std::size_t i = 0; i < fields.size(); ++i) matches.push_back(Json::array());
   auto result = object({{"schema", Json::string("unllm.scalar-file-decision/1")},
       {"package", Json::string(pin)}, {"task_sha256", Json::string(digest(task))},
       {"input", task["input"]}, {"output", task["output"]}, {"file_report", task["file_report"]}});
@@ -95,9 +101,6 @@ inline Json resolve_scalar_file(const fs::path &pkg, const std::string &pin, con
     result.set("qualification_sha256", Json::string(catalog.pin(path)));
     const auto input_type = required_text(task, "input_type");
     const auto from = "in:" + input_type;
-    const auto type = task["output"]["json_type"].text();
-    const bool checksum = task["file_report"]["kind"].text() == "checksum";
-    const auto report_meaning = task["file_report"]["meaning"].text();
     verify_bundle(pkg, pin);
     const auto rows = catalog.json("bundle/providers/contracts.json")["providers"];
     PinnedDatabase db(pkg / "contracts.sqlite", catalog.pin("contracts.sqlite"));
@@ -147,10 +150,13 @@ inline Json resolve_scalar_file(const fs::path &pkg, const std::string &pin, con
           {"standalone_sha256", Json::string(catalog.pin(dir + "standalone.json"))},
           {"integration_sha256", Json::string(catalog.pin(dir + "integration.json"))},
           {"scope_sha256", Json::string(catalog.pin(dir + "scope.json"))}});
-      const bool matches = candidate_checksum == checksum && observed == report_meaning && observed_type == type;
-      entry.set("matches", Json::boolean(matches));
+      std::vector<std::size_t> assignments;
+      for (std::size_t i = 0; i < fields.size(); ++i)
+        if (fields[i]["meaning"].text() == observed && fields[i]["json_type"].text() == observed_type)
+          assignments.push_back(i);
+      entry.set("matches", Json::boolean(!assignments.empty()));
       considered.push(entry);
-      if (!matches) continue;
+      if (assignments.empty()) continue;
       const auto environment = catalog.json(dir + "environment.json");
       const auto runtime = environment["runtime"][family];
       const fs::path runtime_path = required_text(runtime, "path");
@@ -160,15 +166,33 @@ inline Json resolve_scalar_file(const fs::path &pkg, const std::string &pin, con
       auto selected = hit;
       selected.set("evidence", entry);
       selected.set("runtime", runtime);
-      eligible.push(selected);
+      for (const auto i : assignments) matches[i].push(selected);
     }
-    if (eligible.size() == 1) status = "selected";
-    if (eligible.size() > 1) status = "ambiguous";
   } catch (const std::exception &e) {
-    eligible = Json::array();
     status = "missing_evidence";
     result.set("diagnostic", Json::string(e.what()));
   }
+  if (status != "missing_evidence") {
+    bool missing = false, ambiguous = false;
+    for (std::size_t i = 0; i < fields.size(); ++i) {
+      missing |= matches[i].size() == 0;
+      ambiguous |= matches[i].size() > 1;
+      if (named_file_report(task)) {
+        const auto count = matches[i].size();
+        field_results.push(object({{"field", fields[i]}, {"matches", matches[i]},
+            {"status", Json::string(count == 1 ? "selected" : count == 0 ? "no_qualified_provider" : "ambiguous")}}));
+        if (count == 1) {
+          auto selection = matches[i].at(0).clone();
+          selection.set("field", fields[i]);
+          eligible.push(selection);
+        }
+      }
+    }
+    status = missing ? "no_qualified_provider" : ambiguous ? "ambiguous" : "selected";
+    if (!named_file_report(task)) eligible = matches.front();
+    else if (status != "selected") eligible = Json::array();
+  }
+  if (named_file_report(task)) result.set("field_results", field_results);
   if (status == "no_qualified_provider")
     result.set("diagnostic", Json::string("No reviewed binding matches this input domain, operation and JSON result type."));
   if (status == "ambiguous")
@@ -187,8 +211,33 @@ inline constexpr char scalar_file_driver[] = R"cpp(#include "component.hpp"
 #include <csignal>
 #include <cstdint>
 #include <filesystem>
+#include <stdexcept>
 #include <string_view>
 #include <unistd.h>
+
+namespace {
+QByteArray checked_value(const QString &path, bool boolean) {
+    QFile result(path);
+    if (!result.open(QIODevice::ReadOnly)) throw std::runtime_error("Missing report result");
+    const auto encoded = result.read(65);
+    if (encoded.size() > 64 || result.error() != QFile::NoError || !result.atEnd())
+        throw std::runtime_error("Invalid report result size");
+    const std::string_view json(encoded.constData(), encoded.size());
+    const auto begin = json.find_first_not_of(" \t\n\r");
+    if (begin == json.npos) throw std::runtime_error("Missing JSON scalar");
+    const auto value = json.substr(begin, json.find_last_not_of(" \t\n\r") - begin + 1);
+    if (boolean) {
+        if (value != "true" && value != "false") throw std::runtime_error("Expected a JSON boolean");
+    } else {
+        std::uint32_t count{};
+        const auto parsed = std::from_chars(value.data(), value.data() + value.size(), count);
+        if (value.front() < '0' || value.front() > '9' || (value.size() > 1 && value.front() == '0') ||
+            parsed.ec != std::errc{} || parsed.ptr != value.data() + value.size())
+            throw std::runtime_error("Expected an unsigned JSON integer");
+    }
+    return encoded;
+}
+}
 
 int main(int argc, char **argv) {
     if (argc != 3) return 2;
@@ -212,27 +261,34 @@ int main(int argc, char **argv) {
             !snapshot.flush()) return 1;
         snapshot.close();
         const auto in = QFile::encodeName(snapshot.fileName());
-        const auto out = QFile::encodeName(work.filePath("output"));
-        component_0(in.constData(), out.constData());
-
-        QFile result(QFile::decodeName(out));
-        if (!result.open(QIODevice::ReadOnly)) return 1;
-        const auto encoded = result.read(65);
-        if (encoded.size() > 64 || result.error() != QFile::NoError || !result.atEnd()) return 1;
-        const std::string_view json(encoded.constData(), encoded.size());
-        const auto begin = json.find_first_not_of(" \t\n\r");
-        if (begin == json.npos) return 1;
-        const auto value = json.substr(begin, json.find_last_not_of(" \t\n\r") - begin + 1);
-#ifdef UNLLM_SCALAR_BOOLEAN
-        if (value != "true" && value != "false") return 1;
+        QByteArray encoded;
+#ifdef UNLLM_NAMED_FILE_REPORT
+        if (!snapshot.setPermissions(QFileDevice::ReadOwner)) return 1;
+        encoded = "{";
+        int index = 0;
+        for (const auto &field : report_fields) {
+            const auto path = work.filePath(QString::number(index));
+            const auto out = QFile::encodeName(path);
+            field.read(in.constData(), out.constData());
+            const auto value = checked_value(path, field.boolean).trimmed();
+            if (index++) encoded += ',';
+            encoded += field.json_name;
+            encoded += ':';
+            encoded += value;
+        }
+        encoded += "}\n";
 #else
-        if (value.front() < '0' || value.front() > '9' ||
-            (value.size() > 1 && value.front() == '0')) return 1;
-        std::uint32_t checksum{};
-        const auto parsed = std::from_chars(value.data(), value.data() + value.size(), checksum);
-        if (parsed.ec != std::errc{} || parsed.ptr != value.data() + value.size()) return 1;
+        const auto path = work.filePath("output");
+        const auto out = QFile::encodeName(path);
+        component_0(in.constData(), out.constData());
+#ifdef UNLLM_SCALAR_BOOLEAN
+        encoded = checked_value(path, true);
+#else
+        encoded = checked_value(path, false);
+#endif
 #endif
         QSaveFile output(QFile::decodeName(argv[2]));
+        output.setDirectWriteFallback(false);
         if (!output.open(QIODevice::WriteOnly) || output.write(encoded) != encoded.size() ||
             !output.commit()) return 1;
         return 0;
@@ -242,20 +298,16 @@ int main(int argc, char **argv) {
 }
 )cpp";
 
-inline void build_scalar_file(const fs::path &pkg, const fs::path &dir,
-                              const Json &task, const Json &decision) {
-  check(decision["status"].text() == "selected" && decision["eligible"].size() == 1,
-        "Scalar emission requires one qualified file-report binding");
-  const auto bin = fs::canonical("/proc/self/exe").parent_path();
-  const auto row = decision["eligible"].at(0)["raw"];
+inline Json emit_scalar_field(const fs::path &bundle, const fs::path &bin, const fs::path &dir,
+                              const Json &task, const Json &row) {
   auto rows = Json::array();
   rows.push(row);
   const auto effect = row["effect"].text(required_text(row, "id"));
   const auto requirement = binding_admission::object({{"outcome", Json::string(effect)},
       {"parameters", Json::object()}, {"uncovered", Json::array()}});
-  const auto plan = emit_requirements(pkg / "bundle", bin, dir,
-      required_text(task, "input_type"), required_text(task, "output_type"),
-      requirement, rows, {}, {}, false, false)["providers"].at(0);
+  const auto plan = emit_requirements(bundle, bin, dir, required_text(task, "input_type"),
+                                     required_text(task, "output_type"), requirement,
+                                     rows, {}, {}, false, false)["providers"].at(0);
   const auto steps = plan["plan"]["steps"];
   check(plan["status"].text() == "complete" && plan["uncovered"].is_array() &&
         plan["uncovered"].size() == 0 && steps.size() == 1 &&
@@ -263,9 +315,68 @@ inline void build_scalar_file(const fs::path &pkg, const fs::path &dir,
         steps.at(0)["from"].text() == row["from"].text() &&
         steps.at(0)["to"].text() == row["to"].text(),
         "Scalar file plan differs from the selected binding");
+  return plan;
+}
+
+inline void build_named_file_report(const fs::path &bundle, const fs::path &bin, const fs::path &dir,
+                                   const Json &task, const Json &decision, Args options) {
+  using binding_admission::object;
+  auto fields = Json::array(), bricks = Json::array();
+  std::ostringstream header, initializers;
+  header << "struct ReportField { const char *json_name; bool boolean; "
+         << "void (*read)(const char *, const char *); };\n";
+  options.push_back("-DUNLLM_NAMED_FILE_REPORT");
+  const auto selected = decision["eligible"];
+  for (std::size_t i = 0; i < selected.size(); ++i) {
+    const auto slot = selected.at(i), field = task["file_report"]["fields"].at(i);
+    check(canonical(slot["field"]) == canonical(field), "File report field differs from its selection");
+    const auto row = slot["raw"];
+    const auto identifier = std::to_string(i);
+    const auto field_dir = dir / ("field-" + identifier);
+    fs::create_directory(field_dir);
+    const auto plan = emit_scalar_field(bundle, bin, field_dir, task, row);
+    const auto name = "read_report_field_" + identifier;
+    auto source = required_text(plan, "source");
+    constexpr std::string_view function = "inline void component_0";
+    const auto entry = source.find(std::string(function) + '(');
+    check(entry != source.npos, "Ordinary component entry missing");
+    source.replace(entry, function.size(), "void " + name);
+    const auto file = name + ".cpp";
+    save(dir / file, source);
+    options.push_back(file);
+    bricks.push(row["brick"]);
+    header << "void " << name << "(const char *, const char *);\n";
+    initializers << "  {" << std::quoted(field["name"].dump()) << ", "
+                 << (field["json_type"].text() == "boolean" ? "true" : "false") << ", &" << name << "},\n";
+    fields.push(object({{"field", field}, {"binding", slot["record"]}, {"entry", Json::string(name)},
+        {"emission_file", Json::string(field_dir.filename().string() + "/emission.json")},
+        {"emission_sha256", Json::string(binding_admission::file_pin(field_dir / "emission.json"))},
+        {"source_file", Json::string(file)}, {"source_sha256", Json::string(sha256(source))}}));
+  }
+  header << "inline constexpr ReportField report_fields[] = {\n" << initializers.str() << "};\n";
+  save(dir / "projection.json", canonical(object({
+      {"schema", Json::string("unllm.named-file-report-projection/1")},
+      {"package", decision["package"]}, {"task_sha256", decision["task_sha256"]},
+      {"input", Json::string("shared_complete_byte_snapshot")}, {"fields", fields}})));
+  compile(bundle, dir, object({{"source", Json::string(header.str())}, {"bricks", bricks}}),
+          scalar_file_driver, {"Qt6Core"}, options);
+}
+
+inline void build_scalar_file(const fs::path &pkg, const fs::path &dir,
+                              const Json &task, const Json &decision) {
+  check(decision["status"].text() == "selected" &&
+        decision["eligible"].size() == requested_file_fields(task).size(),
+        "File report emission requires one qualified binding for each requested result");
+  const auto bin = fs::canonical("/proc/self/exe").parent_path();
+  const auto bundle = pkg / "bundle";
   Args options{"-DUNLLM_SCALAR_MAX_BYTES=" + task["input"]["max_bytes"].dump()};
-  if (task["output"]["json_type"].text() == "boolean") options.push_back("-DUNLLM_SCALAR_BOOLEAN");
-  compile(pkg / "bundle", dir, plan, scalar_file_driver, {"Qt6Core"}, options);
+  if (named_file_report(task)) {
+    build_named_file_report(bundle, bin, dir, task, decision, options);
+  } else {
+    const auto plan = emit_scalar_field(bundle, bin, dir, task, decision["eligible"].at(0)["raw"]);
+    if (task["output"]["json_type"].text() == "boolean") options.push_back("-DUNLLM_SCALAR_BOOLEAN");
+    compile(bundle, dir, plan, scalar_file_driver, {"Qt6Core"}, options);
+  }
 }
 
 } // namespace v5
