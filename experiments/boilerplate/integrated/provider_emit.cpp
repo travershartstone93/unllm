@@ -232,7 +232,11 @@ Json plan_role(const Json &schema, const std::set<std::string> &available,
   if (integration_ir && !predicate.null())
     throw Unsupported("Integration IR cannot carry a runtime record guard");
   const auto guard = record_guard_flow(predicate, plan["steps"], false, "value_1");
+  const auto encoding = requirements["record_encoding"];
+  if (!encoding.null() && (guard.null() || encoding.text() != "utf8"))
+    throw Unsupported("Record encoding validation needs a guarded UTF-8 reader");
   if (!guard.null()) plan.set("record_guard", guard);
+  if (!encoding.null()) plan.set("record_encoding", encoding);
   const auto fn = "component_" + std::to_string(slot);
   auto holes = Json::array(), ids = Json::array(), includes = Json::array();
   auto bound_steps = Json::array();
@@ -298,12 +302,16 @@ Json plan_role(const Json &schema, const std::set<std::string> &available,
     const bool guarded_reader = !guard.null() && index == 1;
     body << "    " << (sink ? "" : (guarded_reader ? "const auto " : "auto ") + next + " = ")
          << call << ");\n";
-    if (guarded_reader) body << record_guard_call(next, predicate);
+    if (guarded_reader) {
+      body << record_guard_call(next, predicate);
+      if (!encoding.null()) body << record_utf8_guard_call(next);
+    }
     variable = next;
   }
   std::ostringstream src;
   src << "#pragma once\n#include \"provider_types.hpp\"\n";
   if (!guard.null()) src << record_guard_definition(predicate);
+  if (!encoding.null()) src << record_utf8_guard_source;
   for (const auto &h : headers) {
     src << "#include \"" << h << "\"\n";
     includes.push(Json::string(h));

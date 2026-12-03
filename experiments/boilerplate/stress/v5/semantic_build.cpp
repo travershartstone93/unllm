@@ -5,6 +5,7 @@
 #include "package_record.h"
 #include "pinned_database.h"
 #include "reviewed_file_endpoints.h"
+#include "reviewed_record_composition.h"
 #include "reviewed_record_map.h"
 #include "transactional_file_driver.h"
 #include "transfer_support.h"
@@ -288,6 +289,61 @@ Json resolve(const fs::path &pkg, const std::string &pin, const Json &task, cons
     return finish("no_qualified_provider");
   return finish(insufficient ? "missing_evidence" : "incompatible");
 }
+
+Json resolve_composition(const fs::path &pkg, const std::string &pin,
+                         const Json &task, const Json &guard) {
+  using binding_admission::object;
+  const binding_admission::Package package{pkg, pinned_json(pkg / "manifest.json", pin)};
+  PinnedDatabase db(pkg / "contracts.sqlite", package.pin("contracts.sqlite"));
+  const auto rows = package.json("bundle/providers/contracts.json")["providers"];
+  const auto reader = reviewed_zip_records(package, db.get(), rows, task);
+  const auto map_role = reviewed_digest_role(package, required_text(task["composition"]["map"], "algorithm"));
+  const auto position = task["composition"]["reduction"];
+  const auto position_port = reviewed_position_semantics(package, position);
+
+  auto intermediate = [&](const Json &output, const Json &predicate) {
+    auto stage = Json::parse(R"({
+      "version":"unllm.semantic-task/1","input_type":"application/zip","output_type":"application/json",
+      "input":{"port":"strings","role":"ordered_text_records","cardinality":"sequence"},"parameters":{}
+    })");
+    stage.set("output", output);
+    return resolve(pkg, pin, stage, predicate);
+  };
+  auto missing = [] {
+    return Json::parse(R"({"status":"no_qualified_provider","search_complete":true,"considered":[],"eligible":[],"unrecognized":[]})");
+  };
+  auto map_port = object({{"port", Json::string("strings")}, {"role", Json::string(map_role)},
+                          {"cardinality", Json::string("per_input_item")}});
+  auto map = map_role.empty() ? missing() : intermediate(map_port, guard);
+  auto reduction = position_port.null() ? missing() : intermediate(position_port, {});
+  if (reduction["status"].text() == "selected") {
+    const auto proof = verify_position(package, db.get(), rows, reduction["eligible"].at(0), position);
+    if (proof.null()) reduction.set("status", Json::string("missing_evidence"));
+    else reduction.set("position_evidence", proof);
+  }
+  auto result = object({
+      {"package", Json::string(pin)}, {"archive_reader_review", reader},
+      {"record_guard_requirement", guard}, {"unrecognized", Json::array()},
+      {"search_complete", Json::boolean(map["search_complete"].flag() && reduction["search_complete"].flag())}});
+  auto considered = Json::array(), selected = Json::array();
+  for (const auto &[stage, decision] : {std::pair{"reader", reader}, {"map", map}, {"reduction", reduction}})
+    considered.push(object({{"stage", Json::string(stage)}, {"decision", decision}}));
+  result.set("considered", considered);
+  std::string status;
+  if (reader["status"].text() != "verified") status = "missing_evidence";
+  else if (map["status"].text() != "selected") status = map["status"].text();
+  else status = reduction["status"].text();
+  if (status == "selected") {
+    selected.push(reader["selected"]["raw"]);
+    selected.push(map["eligible"].at(0));
+    selected.push(reduction["eligible"].at(0));
+    result.set("bounded_record_map", map["bounded_record_map"]);
+    result.set("position_evidence", reduction["position_evidence"]);
+  }
+  result.set("status", Json::string(status));
+  result.set("eligible", selected);
+  return result;
+}
 } // namespace
 int main(int argc, char **argv) try {
   if (argc == 4 && std::string_view(argv[1]) == "--installed")
@@ -308,7 +364,9 @@ int main(int argc, char **argv) try {
   const auto guard = bounded_file_task(task) ? validate_bounded_file_task(task) : Json{};
   check(!with_endpoints || !guard.null(), "Endpoint profile requires a confirmed bounded file goal");
   // Validate the original envelope before any normalization can remove fields.
-  auto answer = resolve(pkg, argv[3], task, guard);
+  const bool composed = task.contains("composition");
+  auto answer = composed ? resolve_composition(pkg, argv[3], task, guard)
+                         : resolve(pkg, argv[3], task, guard);
   answer.set("task_sha256", Json::string(digest(normalized)));
   if (mode == "resolve") {
     std::cout << canonical(answer) << '\n';
@@ -316,7 +374,7 @@ int main(int argc, char **argv) try {
   }
   const auto dir = fs::absolute(argv[5]);
   check(fs::create_directory(dir), "Use a fresh build directory");
-  if (!task["output"].contains("role") &&
+  if (!composed && !task["output"].contains("role") &&
       answer["status"].text() != "ambiguous") {
     answer.set("status", Json::string("clarify"));
     answer.set("question", Json::string("What should the output measure?"));
@@ -338,9 +396,10 @@ int main(int argc, char **argv) try {
                 (status == "local staged review" || status == "local additive staged review"),
             "File-build profile requires the exact reviewed catalog generation");
       const auto rows = package.json("bundle/providers/contracts.json")["providers"];
-      reader = reviewed_file_reader(package, task,
-          endpoint_connector(rows, "in:" + required_text(task, "input_type"),
-                             required_text(task["input"], "port")), profile, path.parent_path());
+      if (composed) reader = answer["archive_reader_review"]["selected"];
+      else reader = reviewed_file_reader(package, task,
+                   endpoint_connector(rows, "in:" + required_text(task, "input_type"),
+                                      required_text(task["input"], "port")), profile, path.parent_path());
       writer = reviewed_file_writer(package, rows, task, profile, path.parent_path());
       answer.set("input_record_claim_evidence", reader);
       answer.set("output_endpoint_evidence", writer);
@@ -360,23 +419,42 @@ int main(int argc, char **argv) try {
   try {
     const auto bin = fs::canonical("/proc/self/exe").parent_path();
     if (!guard.null()) {
-      const auto requirements = binding_admission::object({
-          {"outcome", chosen.at(0)["effect"]}, {"parameters", task["parameters"]},
+      auto requirements = binding_admission::object({
           {"uncovered", Json::array()}, {"record_guard", guard}});
       auto candidates = Json::array();
-      for (const auto &row : {reader["raw"], chosen.at(0), writer["raw"]}) candidates.push(row);
+      if (composed) {
+        auto operations = Json::array();
+        for (const auto &row : chosen.items()) {
+          candidates.push(row);
+          operations.push(binding_admission::object({{"outcome", row["effect"]}, {"parameters", Json::object()}}));
+        }
+        requirements.set("operations", operations);
+        requirements.set("record_encoding", task["input"]["member_selection"]["entry_name_domain"]);
+      } else {
+        candidates.push(reader["raw"]);
+        candidates.push(chosen.at(0));
+        requirements.set("outcome", chosen.at(0)["effect"]);
+        requirements.set("parameters", task["parameters"]);
+      }
+      candidates.push(writer["raw"]);
       plan = emit_requirements(pkg / "bundle", bin, dir, required_text(task, "input_type"),
                                required_text(task, "output_type"), requirements,
                                candidates, {}, {}, false, false)["providers"].at(0);
       const auto steps = plan["plan"]["steps"];
-      check(steps.size() == 3 && steps.at(0)["provider"].text() == reader["raw"]["id"].text() &&
-                steps.at(1)["provider"].text() == chosen.at(0)["id"].text() &&
-                steps.at(2)["provider"].text() == writer["raw"]["id"].text(),
-            "File plan differs from the reviewed reader, operation and writer");
+      check(steps.size() == candidates.size(), "File plan differs from the reviewed chain length");
+      for (std::size_t i = 0; i < candidates.size(); ++i) {
+        const auto step = steps.at(i), expected = candidates.at(i);
+        auto id = required_text(expected, "id");
+        if (composed && i < chosen.size()) id = "op_" + std::to_string(i) + "_" + id;
+        check(step["provider"].text() == id && step["from"].text() == expected["from"].text() &&
+                  step["to"].text() == expected["to"].text(),
+              "File plan differs from the reviewed reader, operations or writer");
+      }
       const auto flow = record_guard_flow(guard, steps, false, "value_1");
       const auto source = required_text(plan, "source");
       check(canonical(flow) == canonical(plan["plan"]["record_guard"]) &&
-                source.find(record_guard_call("value_1", guard)) != source.npos,
+                source.find(record_guard_call("value_1", guard)) != source.npos &&
+                (!composed || source.find(record_utf8_guard_call("value_1")) != source.npos),
             "File plan did not enforce its confirmed byte limit");
       save(dir / "record-size-proof.json", canonical(binding_admission::object({
           {"catalog_sha256", answer["package"]}, {"task_sha256", answer["task_sha256"]},
@@ -395,8 +473,11 @@ int main(int argc, char **argv) try {
   }
   try {
     if (guard.null()) compile(pkg / "bundle", dir, plan);
-    else compile(pkg / "bundle", dir, plan, transactional_file_driver, transfer_packages,
-                 {"-DUNLLM_REQUIRE_DISTINCT_IO"});
+    else {
+      Args options{"-DUNLLM_REQUIRE_DISTINCT_IO"};
+      if (composed) options.push_back("-DUNLLM_UTF8_ARCHIVE_PATHNAMES");
+      compile(pkg / "bundle", dir, plan, transactional_file_driver, transfer_packages, options);
+    }
   } catch (const std::exception &) {
     write_gap(dir, identity, answer, "build_failed");
     throw;

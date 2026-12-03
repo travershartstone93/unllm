@@ -16,7 +16,11 @@ inline constexpr FileObligationField file_obligation_fields[] = {
     {"input", "record_framing", "input_record_framing_obligations"},
     {"input", "separator_policy", "input_separator_policy_obligations"},
     {"input", "access", "input_access_obligations"},
-    {"output", "order", "output_order_obligations"}};
+    {"input", "member_selection", "input_member_selection_obligations"},
+    {"output", "order", "output_order_obligations"},
+    {"output", "publication", "output_publication_obligations"},
+    {"composition", "map", "record_map_obligations"},
+    {"composition", "reduction", "record_reduction_obligations"}};
 // The caller supplies only an admitted task. The scorer's examples, expected
 // outputs, and the identities of reference providers have no field here.
 inline Json admitted_identity(const Json &task) {
@@ -26,7 +30,9 @@ inline Json admitted_identity(const Json &task) {
   fields_only(admission, {"kind", "goal_id", "obligation_ids", "input_domain_obligations",
                           "input_record_guard_obligations", "input_record_framing_obligations",
                           "input_separator_policy_obligations", "input_access_obligations",
-                          "output_order_obligations"});
+                          "output_order_obligations", "input_member_selection_obligations",
+                          "output_publication_obligations", "record_map_obligations",
+                          "record_reduction_obligations"});
   check(required_text(admission, "kind") == "confirmed-typed-input",
         "Only explicit typed obligations can be exported");
   auto id = [](const Json &v) {
@@ -109,7 +115,8 @@ inline void write_gap(const fs::path &dir, const Json &identity,
   auto diagnosis = Json::object();
   diagnosis.set("kind", Json::string(status));
   diagnosis.set("route", Json::string(route));
-  diagnosis.set("scope", Json::string("qualified_direct_bindings"));
+  diagnosis.set("scope", Json::string(identity["typed_task"].contains("composition")
+                                        ? "qualified_record_composition" : "qualified_direct_bindings"));
   diagnosis.set("complete_within_scope", Json::boolean(searched));
   diagnosis.set("candidates", decision["considered"]);
   diagnosis.set("unrecognized", decision["unrecognized"]);

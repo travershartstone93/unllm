@@ -112,6 +112,8 @@ unllm --json --code cpp -- 'Read a file containing LF-delimited byte records, wi
 
 The build report links to a review with the cited request clauses. If the byte bound is missing or conflicting, resubmit the same request with `--file-answer max-bytes=4096` before `--` to confirm it. The response names other unresolved fields and reports the explicit answer separately from the source text.
 
+The same entry can compose ZIP regular-file names, a bounded per-name digest and a singleton JSON ordinal. Specify reported names in archive order, UTF-8 bytes, the per-name bound, digest algorithm and encoding, comparison and first-tie rule, zero-based position, empty result, and file publication behavior. The planner verifies each operation under the captured generation. The program checks size and UTF-8 before hashing the names and replaces the output only after successful completion.
+
 In an interactive conversation, these commands regenerate and revalidate the last program:
 
 ```text

@@ -3,6 +3,7 @@
 #include "catalog_snapshot.h"
 #include "record_file_goal.h"
 #include "package_record.h"
+#include "reviewed_archive_intake.h"
 #include "reviewed_record_intake.h"
 #include <cstdlib>
 #include <iostream>
@@ -129,10 +130,7 @@ inline int review_installed_file(const std::string &request, bool archive, bool 
                                         ReviewedCatalogUse::file_construction);
     registered = fs::is_regular_file(fs::symlink_status(installed_file_profile(catalog)));
     if (archive) {
-      intake.questions.push(binding_admission::object({
-          {"field", Json::string("input_source")},
-          {"question", Json::string("The installed record-digest route accepts LF byte records. "
-                                     "Archive member selection and name composition remain unresolved.")}}));
+      intake = ground_archive_record_intake(request, answer);
     } else {
       intake = ground_record_intake(request, answer, {catalog.package,
           pinned_json(catalog.package / "manifest.json", catalog.manifest_sha256)});

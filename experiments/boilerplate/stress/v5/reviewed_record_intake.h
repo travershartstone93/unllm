@@ -14,6 +14,51 @@ struct RecordIntake {
   Json questions = Json::array();
 };
 
+struct RecordSourceClause {
+  std::string id, statement;
+  Json citation;
+};
+
+inline std::vector<RecordSourceClause> record_source_clauses(const std::string &request) {
+  std::vector<RecordSourceClause> clauses;
+  for (std::size_t position = 0; position < request.size();) {
+    auto end = request.find('.', position);
+    while (end != request.npos && end + 1 < request.size() &&
+           !std::isspace(static_cast<unsigned char>(request[end + 1])))
+      end = request.find('.', end + 1);
+    const auto next = end == request.npos ? request.size() : end + 1;
+    const auto begin = request.find_first_not_of(" \t\r\n", position);
+    if (begin == request.npos) break;
+    const auto last = request.find_last_not_of(" \t\r\n.", next - 1);
+    position = next;
+    if (last == request.npos || last < begin || begin >= next) continue;
+    const auto quote_end = end == request.npos ? last + 1 : next;
+    clauses.push_back({"S" + std::to_string(clauses.size() + 1),
+                       request.substr(begin, last - begin + 1),
+                       binding_admission::object({{"begin", Json::number(begin)},
+                           {"end", Json::number(quote_end)},
+                           {"quote", Json::string(request.substr(begin, quote_end - begin))}})});
+  }
+  return clauses;
+}
+
+inline std::string normalized_algorithm(std::string algorithm) {
+  std::erase(algorithm, '-');
+  std::ranges::transform(algorithm, algorithm.begin(), [](unsigned char c) {
+    return static_cast<char>(std::tolower(c));
+  });
+  return algorithm;
+}
+
+inline Json reviewed_record_families(const binding_admission::Package &package) {
+  const auto view = package.manifest["interfaces"]["family_semantic_observations"];
+  if (view["version"].text() != "unllm.family-semantic-observations/1" ||
+      view["ports"].text() != "semantic-ports.json") return {};
+  const auto members = package.json(required_text(view, "evidence"));
+  check(members["schema"].text() == view["version"].text(), "Record operation evidence schema differs");
+  return members;
+}
+
 inline std::optional<std::int64_t> record_limit(std::string_view text) {
   std::string digits;
   for (const char c : text) if (c != ',') digits.push_back(c);
@@ -25,15 +70,9 @@ inline std::optional<std::int64_t> record_limit(std::string_view text) {
 
 inline std::string reviewed_digest_role(const binding_admission::Package &package,
                                        std::string algorithm) {
-  std::erase(algorithm, '-');
-  std::ranges::transform(algorithm, algorithm.begin(), [](unsigned char c) {
-    return static_cast<char>(std::tolower(c));
-  });
-  const auto view = package.manifest["interfaces"]["family_semantic_observations"];
-  if (view["version"].text() != "unllm.family-semantic-observations/1" ||
-      view["ports"].text() != "semantic-ports.json") return {};
-  const auto members = package.json(required_text(view, "evidence"));
-  check(members["schema"].text() == view["version"].text(), "Record operation evidence schema differs");
+  algorithm = normalized_algorithm(std::move(algorithm));
+  const auto members = reviewed_record_families(package);
+  if (members.null()) return {};
   std::set<std::string> roles;
   for (const auto &[id, member] : members.members()) {
     const auto facts = member["facts"], binding = member["binding"];
@@ -97,20 +136,9 @@ inline RecordIntake ground_record_intake(const std::string &request, const std::
       limit_id = id;
     }
   };
-  for (std::size_t position = 0, number = 0; position < request.size();) {
-    const auto end = request.find('.', position);
-    const auto next = end == request.npos ? request.size() : end + 1;
-    const auto begin = request.find_first_not_of(" \t\r\n", position);
-    if (begin == request.npos) break;
-    const auto last = request.find_last_not_of(" \t\r\n.", next - 1);
-    position = next;
-    if (last == request.npos || last < begin || begin >= next) continue;
-    const auto clause = request.substr(begin, last - begin + 1);
-    const auto id = "S" + std::to_string(++number);
+  for (const auto &[id, clause, citation] : record_source_clauses(request)) {
     obligations.push(Json::string(id));
-    citations.set(id, binding_admission::object({
-        {"begin", Json::number(begin)}, {"end", Json::number(end == request.npos ? last + 1 : next)},
-        {"quote", Json::string(request.substr(begin, (end == request.npos ? last + 1 : next) - begin))}}));
+    citations.set(id, citation);
     std::smatch match;
     if (std::regex_match(clause, match, source) && input_id.empty()) {
       input_id = id;
