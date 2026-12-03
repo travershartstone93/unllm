@@ -4,6 +4,8 @@
 #include "lf_input_record_claims.h"
 #include "package_record.h"
 #include "pinned_database.h"
+#include "qualified_binding_view.h"
+#include "reviewed_file_endpoints.h"
 #include "run_synthesis.h"
 #include "transactional_file_driver.h"
 #include "transfer_support.h"
@@ -62,11 +64,46 @@ void verify_fact(const Json &fact, const Json &vocabulary,
   for (const auto &ref : refs.items())
     evidence.check_reference(ref.text());
 }
+
+Json adjacent_observation(const Json &families, const Json &raw,
+                          const Json &input, const Json &output, const Json &request) {
+  const auto member = families[raw["id"].text()];
+  if (member["disposition"].text() != "selectable") return {};
+  const auto facts = member["facts"], boundary = facts["boundary"];
+  check(canonical(member["binding"]) == canonical(raw) &&
+            member["contract_sha256"].text() == output["contract_hash"].text(),
+        "Family observation differs from its exact binding or contract");
+  for (const auto &port : {input, output}) {
+    const auto projected = facts[required_text(port, "direction")];
+    for (auto field : {"role", "role_status", "unit", "unit_status", "cardinality", "cardinality_status"})
+      check(projected.contains(field) && canonical(projected[field]) == canonical(port[field]),
+            "Family observation differs from the selected semantic port");
+  }
+  const auto restriction = facts["input_restriction"];
+  if (facts["operator"].text() != "first_adjacent_equality" ||
+      restriction["status"].text() != "declared" ||
+      restriction["domain"].text() != "finite_ordered_byte_records" ||
+      !restriction["discharge_required"].is_boolean() || restriction["discharge_required"].flag())
+    return {};
+  if (request["relation"].text() != "byte_equal" ||
+      request["position"].text() != "first" ||
+      boundary["comparison"].text() != "adjacent_stored_byte_equality" ||
+      boundary["multiple_matches"].text() != "first" ||
+      request["index_base"].text() != "zero" ||
+      !boundary["position_origin"].is_integer() || boundary["position_origin"].integer() != 0 ||
+      request["no_match"].text() != "input_length" ||
+      boundary["nonempty_no_match"].text() != "input_record_count" ||
+      request["empty"].text() != "zero" ||
+      !boundary["empty_result"].is_integer() || boundary["empty_result"].integer() != 0)
+    return {};
+  return facts;
+}
 Json resolve(const fs::path &pkg, const std::string &pin, const Json &task,
-             const InputClaimReview *claim_review) {
+             const InputClaimReview *claim_review, const Json &endpoint_profile) {
   validate_semantic_envelope(task);
   const auto in = task["input"], out = task["output"];
   const auto operation = required_file_operation(task);
+  const bool adjacent_search = adjacent_pair_task(task);
   auto decision = Json::object(), eligible = Json::array(),
        considered = Json::array();
   decision.set("eligible", eligible);
@@ -109,7 +146,8 @@ Json resolve(const fs::path &pkg, const std::string &pin, const Json &task,
           "Missing semantic vocabulary dimension");
     for (std::string direction : {"input", "output"}) {
       // The typed operation supplies its output meaning and length unit.
-      if (!operation.null() && direction == "output" && (field == "role" || field == "unit"))
+      if (!operation.null() && direction == "output" &&
+          (field == "role" || field == "unit"))
         continue;
       if (task[direction].contains(field) &&
           !vocabulary[names].contains(task[direction][field].text()))
@@ -117,6 +155,20 @@ Json resolve(const fs::path &pkg, const std::string &pin, const Json &task,
     }
   }
   const auto facts = from_package(pkg, files, "semantic-ports.json");
+  Json families;
+  if (adjacent_search) {
+    const auto family = manifest["interfaces"]["family_semantic_observations"];
+    if (!family.is_object()) {
+      unrecognized.push(Json::string("operation.observation"));
+    } else {
+      check(family["version"].text() == "unllm.family-semantic-observations/1" &&
+                family["ports"].text() == view["contracts"].text(),
+            "Unsupported family semantic observation view");
+      families = from_package(pkg, files, required_text(family, "evidence"));
+      check(families["schema"].text() == family["version"].text(),
+            "Family observation schema differs from manifest");
+    }
+  }
   check(facts.is_array(), "Expected per-port contract array");
   Ports ports;
   for (const auto &fact : facts.items()) {
@@ -133,6 +185,30 @@ Json resolve(const fs::path &pkg, const std::string &pin, const Json &task,
       from_package(pkg, files, "bundle/providers/contracts.json")["providers"];
   PinnedDatabase db(pkg / "contracts.sqlite",
                     required_text(files, "contracts.sqlite"));
+  if (adjacent_search) {
+    auto exact = prepare(db.get(), R"SQL(
+      SELECT logical_id,component_id,binding_id FROM binding
+      WHERE qualification='ordinary-emission-tested' AND inport=? AND outport=?
+      ORDER BY logical_id LIMIT 65
+    )SQL");
+    bind_text(exact, 1, in["port"].text());
+    bind_text(exact, 2, out["port"].text());
+    auto hits = Json::array();
+    int step;
+    while ((step = sqlite3_step(exact.get())) == SQLITE_ROW) {
+      auto hit = Json::object();
+      int column = 0;
+      for (const auto *field : {"logical_id", "component_id", "binding_id"}) {
+        const auto *value = sqlite3_column_text(exact.get(), column++);
+        check(value, "Incomplete exact binding identity");
+        hit.set(field, Json::string(reinterpret_cast<const char *>(value)));
+      }
+      hits.push(hit);
+    }
+    check(step == SQLITE_DONE, sqlite3_errmsg(db.get()));
+    decision.set("exact_port_candidates", hits);
+    if (hits.size() > 64) return finish("candidate_budget");
+  }
   // LEFT JOIN keeps structurally compatible providers visible if their semantic
   // projection is damaged.
   auto q = prepare(db.get(), R"SQL(
@@ -220,15 +296,48 @@ Json resolve(const fs::path &pkg, const std::string &pin, const Json &task,
   }
   check(expected == records.size(), "Incomplete structural projection");
   bool insufficient = false;
+  Json reviewed_operation;
   for (auto &[id, record] : records) {
     check(record.contains("input") && record.contains("output"),
           "Incomplete two-port projection");
     auto wrong = Json::array(), unknown = Json::array();
     compare_port(in, record["input"], "input", wrong, unknown);
-    compare_port(out, record["output"], "output", wrong, unknown);
-    // A matching semantic port cannot establish a signed predicate or run
-    // policy. The current catalog interface has no exact operation proof.
-    if (!operation.null() && !wrong.size()) unknown.push(Json::string("operation"));
+    auto required_output = out.clone();
+    if (adjacent_search) {
+      // The draft's role describes the operation family. The catalog uses
+      // narrower roles, whose boundaries are discharged by the observations.
+      required_output.erase("role");
+      required_output.erase("unit");
+    }
+    compare_port(required_output, record["output"], "output", wrong, unknown);
+    if (!operation.null() && !wrong.size()) {
+      const auto fact = ports.at({id, record["binding"].text(), "output"});
+      // A named result role alone does not establish comparison, indexing
+      // origin or the empty/no-match policies.
+      if (!adjacent_search || families.null())
+        unknown.push(Json::string("operation"));
+      else {
+        const auto raw = bindings.at(id);
+        const auto input_fact = ports.at({id, record["binding"].text(), "input"});
+        const auto observed =
+            adjacent_observation(families, raw, input_fact, fact, operation["operation"]);
+        if (observed.null()) {
+          wrong.push(Json::string("operation"));
+        } else {
+          const auto references = fact["evidence"];
+          check(references.is_array() && references.size(),
+                "Observed operation lacks pinned evidence");
+          for (const auto &ref : references.items()) evidence.check_reference(ref.text());
+          const binding_admission::Package pinned{pkg, manifest};
+          const binding_admission::QualifiedBindingView exact(pinned);
+          if (exact.select(db.get(), available, record["binding"].text(), in["port"].text(),
+                           out["port"].text(), {"postconditions"}).null())
+            unknown.push(Json::string("exact_binding"));
+          else
+            reviewed_operation = observed;
+        }
+      }
+    }
     auto diag = Json::object();
     diag.set("binding", record["binding"]);
     diag.set("provider", record["provider"]);
@@ -241,7 +350,11 @@ Json resolve(const fs::path &pkg, const std::string &pin, const Json &task,
       insufficient = true;
   }
   decision.set("search_complete", Json::boolean(true));
-  if (!operation.null()) {
+  if (adjacent_search && eligible.size() == 0) {
+    if (unrecognized.size()) return finish("unsupported_semantics");
+    return finish(insufficient ? "missing_evidence" : "missing_operation");
+  }
+  if (!operation.null() && !adjacent_search) {
     auto reader = Json::object();
     try {
       const auto evidence = verify_strict_int64_reader(
@@ -266,6 +379,7 @@ Json resolve(const fs::path &pkg, const std::string &pin, const Json &task,
     return finish("missing_operation");
   }
   if (eligible.size() == 1) {
+    if (adjacent_search) decision.set("operation_observation", reviewed_operation);
     if (in.contains("record_framing")) {
       auto requirements = Json::object();
       requirements.set("record_framing", in["record_framing"]);
@@ -275,6 +389,13 @@ Json resolve(const fs::path &pkg, const std::string &pin, const Json &task,
         const auto connector = input_connector(available, task);
         requirements.set("connector", connector["id"]);
         requirements.set("provider", connector["brick"]);
+        if (endpoint_profile.is_object()) {
+          const auto endpoints =
+              reviewed_file_endpoints({pkg, manifest}, available, task, endpoint_profile);
+          decision.set("input_record_claim_evidence", endpoints["reader"]);
+          decision.set("output_endpoint_evidence", endpoints["writer"]);
+          return finish("selected");
+        }
         if (claim_review) {
           decision.set("input_record_claim_evidence",
                        reviewed_lf_input_claim(pkg, manifest, task, connector, *claim_review));
@@ -317,11 +438,14 @@ int main(int argc, char **argv) try {
   std::string mode = argv[1];
   const bool review = mode == "review-input-claims";
   const bool reviewed_build = mode == "build-reviewed-file";
+  const bool endpoint_build = mode == "build" && argc == 9 &&
+                              std::string_view(argv[6]) == "--reviewed-endpoints";
   check((mode == "resolve" && argc == 5) || (mode == "build" && argc == 6) ||
-            (review && argc == 7) || (reviewed_build && argc == 8),
+            (review && argc == 7) || (reviewed_build && argc == 8) || endpoint_build,
         "Usage: v5-semantic-build resolve PACKAGE PIN TASK | build PACKAGE PIN TASK NEW_DIRECTORY | "
         "review-input-claims PACKAGE PIN TASK AUTHORITY PIN | "
-        "build-reviewed-file PACKAGE PIN TASK NEW_DIRECTORY AUTHORITY PIN");
+        "build-reviewed-file PACKAGE PIN TASK NEW_DIRECTORY AUTHORITY PIN | "
+        "build PACKAGE PIN TASK NEW_DIRECTORY --reviewed-endpoints PROFILE PIN");
   const auto pkg = fs::canonical(argv[2]);
   const auto task = Json::parse(read_file(argv[4], 64 * 1024));
   const auto identity = admitted_identity(task);
@@ -332,7 +456,12 @@ int main(int argc, char **argv) try {
   if (reviewed_build)
     check(task["input"].contains("record_framing") && authority.build_catalog_pin == argv[3],
           "Reviewed file build requires the authorized LF trial catalog");
-  auto answer = resolve(pkg, argv[3], task, review || reviewed_build ? &authority : nullptr);
+  const auto endpoint_profile = endpoint_build ? pinned_json(argv[7], argv[8]) : Json{};
+  if (endpoint_build)
+    check(task["input"].contains("record_framing") && endpoint_profile.is_object(),
+          "Endpoint proof requires an explicitly confirmed framing requirement");
+  auto answer = resolve(pkg, argv[3], task, review || reviewed_build ? &authority : nullptr,
+                        endpoint_profile);
   answer.set("task_sha256", Json::string(digest(normalized)));
   if (mode == "resolve" || review) {
     std::cout << canonical(answer) << '\n';
@@ -375,12 +504,22 @@ int main(int argc, char **argv) try {
                 plan["plan"]["steps"].at(0)["provider"].text() ==
                     required_text(answer["input_record_claim_evidence"], "connector"),
             "File plan did not use the verified framing reader");
+    if (endpoint_build) {
+      const auto steps = plan["plan"]["steps"];
+      check(steps.size() == 3 &&
+                steps.at(0)["provider"].text() ==
+                    required_text(answer["input_record_claim_evidence"], "connector") &&
+                steps.at(1)["provider"].text() == required_text(chosen.at(0), "id") &&
+                steps.at(2)["provider"].text() ==
+                    required_text(answer["output_endpoint_evidence"], "connector"),
+            "File plan differs from the selected transform or verified endpoints");
+    }
   } catch (const std::exception &) {
     write_gap(dir, identity, answer, "planning_failed");
     throw;
   }
   try {
-    const auto driver = answer[output_write_failure.key].text() == preserve_on_write_failure
+    const auto driver = endpoint_build || answer[output_write_failure.key].text() == preserve_on_write_failure
                             ? transactional_file_driver : default_file_driver;
     const BuildPackageExclusion exclusion{task[excluded_build_package.key].text(),
         task["admission"][excluded_build_package.obligations]};

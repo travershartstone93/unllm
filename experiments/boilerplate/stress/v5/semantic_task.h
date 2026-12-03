@@ -23,6 +23,8 @@ inline constexpr char exclude_record_separator[] = "exclude_from_record";
 inline constexpr char preserve_on_write_failure[] = "preserve_on_write_failure";
 inline constexpr char file_revision_edit_schema[] = "unllm.file-goal-revision-edit/1";
 inline constexpr char consecutive_run_lengths[] = "consecutive_run_lengths";
+inline constexpr char first_adjacent_pair_index[] = "first_adjacent_pair_index";
+inline constexpr char ascii_alphanumeric_records[] = "ascii_alphanumeric_records";
 
 struct ConfirmedField {
   const char *key;
@@ -33,6 +35,7 @@ inline constexpr std::array confirmed_input_fields{
     ConfirmedField{"domain", R"(["input","domain"])", "input_domain_obligations"},
     ConfirmedField{"record_framing", R"(["input","record_framing"])", "input_record_framing_obligations"},
     ConfirmedField{"separator_policy", R"(["input","separator_policy"])", "input_separator_policy_obligations"},
+    ConfirmedField{"access", R"(["input","access"])", "input_access_obligations"},
 };
 inline constexpr ConfirmedField output_write_failure{
     "write_failure_policy", R"(["output","write_failure_policy"])", "output_write_failure_policy_obligations"};
@@ -51,6 +54,47 @@ inline bool run_operation_field(const Json &path) {
            field == "measure" || field == "empty_runs";
   return path.size() == 3 && field == "predicate" &&
          (path.at(2).text() == "comparison" || path.at(2).text() == "threshold_int64");
+}
+
+inline bool adjacent_operation_field(const Json &path) {
+  if (path.size() != 2 || path.at(0).text() != file_operation.key) return false;
+  const auto field = path.at(1).text();
+  return field == "relation" || field == "position" || field == "index_base" ||
+         field == "no_match" || field == "empty";
+}
+
+inline bool file_operation_field(const Json &path) {
+  return run_operation_field(path) || adjacent_operation_field(path);
+}
+
+inline bool adjacent_pair_task(const Json &task) {
+  return task["operation"]["kind"].text() == first_adjacent_pair_index;
+}
+
+inline void validate_adjacent_operation(const Json &task) {
+  const auto op = task[file_operation.key];
+  fields_only(op, {"kind", "relation", "position", "index_base", "no_match", "empty"});
+  auto one_of = [&](const char *field, const char *a, const char *b) {
+    const auto value = required_text(op, field);
+    return value == a || value == b;
+  };
+  if (!one_of("relation", "byte_equal", "byte_not_equal") ||
+      !one_of("position", "first", "second") ||
+      !one_of("index_base", "zero", "one") ||
+      !one_of("no_match", "input_length", "minus_one") ||
+      !one_of("empty", "zero", "minus_one"))
+    throw Unsupported("Unsupported adjacent-pair index policy");
+  const auto in = task["input"], out = task["output"];
+  if (task["input_type"].text() != "text/plain" ||
+      task["output_type"].text() != "application/json" ||
+      in["port"].text() != "strings" || in["cardinality"].text() != "sequence" ||
+      in["record_framing"].text() != lf_delimited_bytes ||
+      in["separator_policy"].text() != exclude_record_separator ||
+      in["access"].text() != "read_only" ||
+      out["port"].text() != "integers" || out["cardinality"].text() != "singleton" ||
+      out["role"].text() != first_adjacent_pair_index ||
+      out["unit"].text() != "record_index")
+    throw Unsupported("Adjacent-pair indices need read-only LF records and one JSON record index");
 }
 
 inline void validate_run_threshold(const std::string &threshold) {
@@ -101,7 +145,8 @@ inline void validate_run_operation(const Json &task) {
 
 inline Json required_file_operation(const Json &task) {
   if (!task.contains(file_operation.key)) return {};
-  validate_run_operation(task);
+  if (adjacent_pair_task(task)) validate_adjacent_operation(task);
+  else validate_run_operation(task);
   auto requirement = Json::object();
   requirement.set("operation", task[file_operation.key]);
   requirement.set("unit", task["output"]["unit"]);
@@ -115,7 +160,7 @@ inline Json confirmed_field_obligations(const Json &decisions, const ConfirmedFi
     const bool matches = std::ranges::any_of(bindings, [&](const Json &link) {
       const auto path = link["path"];
       return unllm::native::canonical(path) == field.path ||
-             (std::string_view(field.key) == file_operation.key && run_operation_field(path));
+             (std::string_view(field.key) == file_operation.key && file_operation_field(path));
     });
     if (matches) ids.push(entry["id"]);
   }
@@ -129,9 +174,11 @@ inline void validate_semantic_envelope(const Json &task) {
     throw Unsupported("Unsupported task version");
   required_text(task, "input_type");
   required_text(task, "output_type");
-  if (task.contains(file_operation.key)) validate_run_operation(task);
+  if (task.contains(file_operation.key)) (void)required_file_operation(task);
   else if (task["output"]["role"].text() == consecutive_run_lengths)
     throw Unsupported("Consecutive run lengths require a typed operation");
+  else if (task["output"]["role"].text() == first_adjacent_pair_index)
+    throw Unsupported("Adjacent-pair indices require a typed operation");
   if (task.contains(excluded_build_package.key)) {
     const auto name = required_text(task, excluded_build_package.key);
     if (name.size() > 128 || !valid_pkg_config_module(name))
@@ -146,7 +193,7 @@ inline bool semantic_ports_resolved(const Json &task) {
   bool resolved = true;
   for (const auto *direction : {"input", "output"}) {
     const auto port = task[direction];
-    fields_only(port, {"port", "role", "unit", "unit_status", "cardinality", "domain",
+    fields_only(port, {"port", "role", "unit", "unit_status", "cardinality", "domain", "access",
                        "record_framing", "separator_policy", output_write_failure.key});
     required_text(port, "port");
     if (port.contains(output_write_failure.key) &&
@@ -160,13 +207,16 @@ inline bool semantic_ports_resolved(const Json &task) {
       if (domain == strict_int64_array_domain) {
         if (task["input_type"].text() != "application/json" || port["port"].text() != "integers")
           throw Unsupported("Strict JSON int64 input domain requires a JSON integer input");
-      } else if (domain == valid_utf8_domain) {
+      } else if (domain == valid_utf8_domain || domain == ascii_alphanumeric_records) {
         if (task["input_type"].text() != "text/plain" || port["port"].text() != "strings")
-          throw Unsupported("A valid UTF-8 premise requires a plain text string input");
+          throw Unsupported("A text domain requires a plain text string input");
       } else {
         throw Unsupported("Unsupported file input domain");
       }
     }
+    if (port.contains("access") &&
+        (std::string_view(direction) != "input" || port["access"].text() != "read_only"))
+      throw Unsupported("File inputs only support read-only access");
     if (port.contains("record_framing") || port.contains("separator_policy")) {
       if (std::string_view(direction) != "input" ||
           task["input_type"].text() != "text/plain" ||
@@ -211,6 +261,7 @@ inline Json admitted_identity(const Json &task) {
   const auto admission = task["admission"];
   fields_only(admission, {"kind", "goal_id", "obligation_ids", "input_domain_obligations",
                           "input_record_framing_obligations", "input_separator_policy_obligations",
+                          "input_access_obligations",
                           output_write_failure.obligations, excluded_build_package.obligations,
                           file_operation.obligations});
   if (required_text(admission, "kind") != "confirmed-typed-input")

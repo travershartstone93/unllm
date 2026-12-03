@@ -41,8 +41,13 @@
     {
       "id": "file.input.domain",
       "version": 1,
-      "profile": {"version": "unllm.semantic-task/1"},
-      "path": ["input", "domain"],
+      "profile": {
+        "version": "unllm.semantic-task/1"
+      },
+      "path": [
+        "input",
+        "domain"
+      ],
       "prompt": "Which input should the program accept?",
       "help": "Choose the exact accepted representation. Leave the question open for other domains or rejection policies.",
       "widget": "select",
@@ -53,6 +58,10 @@
           {
             "value": "strict_json_int64_array",
             "label": "One JSON array of signed 64-bit integer literals. Reject malformed or out-of-range input."
+          },
+          {
+            "value": "ascii_alphanumeric_records",
+            "label": "Each supplied record has only ASCII letters and digits"
           }
         ]
       }
@@ -259,6 +268,10 @@
           {
             "value": "consecutive_run_lengths",
             "label": "Length of each consecutive run"
+          },
+          {
+            "value": "first_adjacent_pair_index",
+            "label": "Position from the first matching adjacent pair"
           }
         ]
       }
@@ -295,6 +308,10 @@
           {
             "value": "day",
             "label": "Days"
+          },
+          {
+            "value": "record_index",
+            "label": "Record position"
           }
         ]
       }
@@ -309,8 +326,8 @@
         "operation",
         "kind"
       ],
-      "prompt": "What operation groups the sequence?",
-      "help": "Choose this when the output reports the lengths of runs of matching values.",
+      "prompt": "What should the sequence operation do?",
+      "help": "Choose the observable result type before reviewing its comparison and boundaries.",
       "widget": "select",
       "required": true,
       "answer": {
@@ -319,6 +336,10 @@
           {
             "value": "consecutive_run_lengths",
             "label": "Measure consecutive runs"
+          },
+          {
+            "value": "first_adjacent_pair_index",
+            "label": "Report a position in the first matching adjacent pair"
           }
         ]
       }
@@ -568,6 +589,170 @@
           {
             "value": "empty_sequence",
             "label": "Write an empty sequence"
+          }
+        ]
+      }
+    },
+    {
+      "id": "file.input.access",
+      "version": 1,
+      "profile": {
+        "version": "unllm.semantic-task/1"
+      },
+      "path": [
+        "input",
+        "access"
+      ],
+      "prompt": "How may the program access the input?",
+      "help": "Read-only means the input file is preserved.",
+      "widget": "select",
+      "required": true,
+      "answer": {
+        "type": "enum",
+        "options": [
+          {
+            "value": "read_only",
+            "label": "Read only"
+          }
+        ]
+      }
+    },
+    {
+      "id": "file.operation.adjacent_relation",
+      "version": 1,
+      "profile": {
+        "version": "unllm.semantic-task/1"
+      },
+      "path": [
+        "operation",
+        "relation"
+      ],
+      "prompt": "What makes adjacent records match?",
+      "help": "Compare the stored record bytes, including case.",
+      "widget": "select",
+      "required": true,
+      "answer": {
+        "type": "enum",
+        "options": [
+          {
+            "value": "byte_equal",
+            "label": "Equal bytes"
+          },
+          {
+            "value": "byte_not_equal",
+            "label": "Different bytes"
+          }
+        ]
+      }
+    },
+    {
+      "id": "file.operation.adjacent_position",
+      "version": 1,
+      "profile": {
+        "version": "unllm.semantic-task/1"
+      },
+      "path": [
+        "operation",
+        "position"
+      ],
+      "prompt": "Which record position should be reported?",
+      "help": "Choose the location within the first matching pair.",
+      "widget": "select",
+      "required": true,
+      "answer": {
+        "type": "enum",
+        "options": [
+          {
+            "value": "first",
+            "label": "First record"
+          },
+          {
+            "value": "second",
+            "label": "Second record"
+          }
+        ]
+      }
+    },
+    {
+      "id": "file.operation.index_base",
+      "version": 1,
+      "profile": {
+        "version": "unllm.semantic-task/1"
+      },
+      "path": [
+        "operation",
+        "index_base"
+      ],
+      "prompt": "Where does positional numbering start?",
+      "help": "Specify the origin of the requested position.",
+      "widget": "select",
+      "required": true,
+      "answer": {
+        "type": "enum",
+        "options": [
+          {
+            "value": "zero",
+            "label": "Zero"
+          },
+          {
+            "value": "one",
+            "label": "One"
+          }
+        ]
+      }
+    },
+    {
+      "id": "file.operation.no_match",
+      "version": 1,
+      "profile": {
+        "version": "unllm.semantic-task/1"
+      },
+      "path": [
+        "operation",
+        "no_match"
+      ],
+      "prompt": "What value indicates no matching pair?",
+      "help": "Review the value for a nonempty input with no matching pair.",
+      "widget": "select",
+      "required": true,
+      "answer": {
+        "type": "enum",
+        "options": [
+          {
+            "value": "input_length",
+            "label": "Number of input records"
+          },
+          {
+            "value": "minus_one",
+            "label": "Minus one"
+          }
+        ]
+      }
+    },
+    {
+      "id": "file.operation.empty_index",
+      "version": 1,
+      "profile": {
+        "version": "unllm.semantic-task/1"
+      },
+      "path": [
+        "operation",
+        "empty"
+      ],
+      "prompt": "What value should an empty input report?",
+      "help": "Review the condition before selecting the empty-input result.",
+      "widget": "select",
+      "required": true,
+      "answer": {
+        "type": "enum",
+        "options": [
+          {
+            "value": "zero",
+            "label": "Zero"
+          },
+          {
+            "value": "minus_one",
+            "label": "Minus one"
           }
         ]
       }

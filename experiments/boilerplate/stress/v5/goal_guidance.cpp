@@ -62,7 +62,7 @@ bool file_descriptor(const Json &descriptor) {
 }
 
 bool file_field(const Json &path) {
-  if (v5::run_operation_field(path)) return true;
+  if (v5::file_operation_field(path)) return true;
   const auto first = path.at(0).text(), last = path.at(path.size() - 1).text();
   if (path.size() == 1)
     return first == "input_type" || first == "output_type" || first == v5::excluded_build_package.key;
@@ -171,10 +171,12 @@ bool matches_profile(const Json &goal, const Json &descriptor) {
 
 bool unoccupied(const Json &goal, const Json &descriptor) {
   const auto path = descriptor["path"];
-  if (file_descriptor(descriptor) && v5::run_operation_field(path)) {
+  if (file_descriptor(descriptor) && v5::file_operation_field(path)) {
     const auto operation = goal[v5::file_operation.key];
     const auto field = path.at(1).text();
     if (field == "kind") return !goal.contains(v5::file_operation.key);
+    if (v5::adjacent_operation_field(path))
+      return v5::adjacent_pair_task(goal) && !operation.contains(field);
     if (operation["kind"].text() != v5::consecutive_run_lengths) return false;
     if ((field == "empty_runs" || field == "after_delimiter_eof" || field == "without_delimiter_eof") &&
         operation["runs"].text() != "delimited") return false;
@@ -274,7 +276,7 @@ Json with_answer(const Json &draft, std::size_t selected, const Json &descriptor
   }
   auto goal = updated["native_goal"];
   const auto path = descriptor["path"];
-  if (file_descriptor(descriptor) && v5::run_operation_field(path)) {
+  if (file_descriptor(descriptor) && v5::file_operation_field(path)) {
     if (!goal.contains(v5::file_operation.key))
       goal.set(v5::file_operation.key, Json::object());
     auto operation = goal[v5::file_operation.key];
