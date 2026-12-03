@@ -63,6 +63,7 @@ bool file_descriptor(const Json &descriptor) {
 
 bool file_field(const Json &path) {
   if (v5::file_operation_field(path)) return true;
+  if (canonical(path) == v5::output_replacement.path) return true;
   const auto first = path.at(0).text(), last = path.at(path.size() - 1).text();
   if (path.size() == 1)
     return first == "input_type" || first == "output_type" || first == v5::excluded_build_package.key;
@@ -113,7 +114,8 @@ std::map<std::string, Json> descriptors(const Json &registry) {
     if (file_descriptor(entry)) {
       const auto path = entry["path"];
       const bool literal = canonical(path) == v5::excluded_build_package.path || run_threshold_field(path);
-      require(literal ? type == "text" : type == "enum",
+      require(canonical(path) == R"(["operation","results"])" ? type == "ordered_positions"
+                  : literal ? type == "text" : type == "enum",
               "Unexpected answer type for the semantic file field");
     }
     if (type == "integer") {
@@ -134,6 +136,10 @@ std::map<std::string, Json> descriptors(const Json &registry) {
                 "Duplicate question option");
         required_text(option, "label");
       }
+    } else if (type == "ordered_positions") {
+      fields_only(answer, {"type"});
+      require(file_descriptor(entry) && widget == "structured",
+              "Expected a structured positional result list");
     } else if (type == "text") {
       fields_only(answer, {"type", "max_bytes"});
       require(widget == "text" && answer["max_bytes"].is_integer() &&
@@ -175,6 +181,7 @@ bool unoccupied(const Json &goal, const Json &descriptor) {
     const auto operation = goal[v5::file_operation.key];
     const auto field = path.at(1).text();
     if (field == "kind") return !goal.contains(v5::file_operation.key);
+    if (field == "results") return v5::ordered_positions_task(goal) && !operation.contains(field);
     if (v5::adjacent_operation_field(path))
       return v5::adjacent_pair_task(goal) && !operation.contains(field);
     if (operation["kind"].text() != v5::consecutive_run_lengths) return false;
@@ -188,6 +195,11 @@ bool unoccupied(const Json &goal, const Json &descriptor) {
 
 Json answer_value(const Json &answer, const Json &domain) {
   const auto value = answer["value"];
+  if (domain["type"].text() == "ordered_positions") {
+    require(!answer.contains("unit"), "The positional result list has no separate answer unit");
+    v5::validate_position_results(value);
+    return value;
+  }
   if (domain["type"].text() == "integer") {
     require(value.is_integer() && value.integer() >= domain["minimum"].integer() &&
                 required_text(answer, "unit") == domain["unit"].text(),
@@ -505,7 +517,7 @@ void collect_file_facts(const Json &value, const Json &prefix, std::map<std::str
     path.push(Json::string(key));
     if (child.is_object())
       collect_file_facts(child, path, facts);
-    else if (child.is_string())
+    else if (child.is_string() || (child.is_array() && canonical(path) == R"(["operation","results"])"))
       facts.emplace(canonical(path), binding_for(path, child).at(0));
   }
 }
@@ -705,6 +717,8 @@ void record_file_admission(Json draft, const Json &decisions, const std::string 
   }
   const auto write_ids = v5::confirmed_field_obligations(decisions, v5::output_write_failure);
   if (write_ids.size()) admission.set(v5::output_write_failure.obligations, write_ids);
+  const auto replacement_ids = v5::confirmed_field_obligations(decisions, v5::output_replacement);
+  if (replacement_ids.size()) admission.set(v5::output_replacement.obligations, replacement_ids);
   const auto package_ids = v5::confirmed_field_obligations(decisions, v5::excluded_build_package);
   if (package_ids.size()) admission.set(v5::excluded_build_package.obligations, package_ids);
   const auto operation_ids = v5::confirmed_field_obligations(decisions, v5::file_operation);

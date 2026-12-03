@@ -102,6 +102,16 @@ std::string value_type(const Json &schema, const std::string &port) {
   return required_text(schema["types"], port);
 }
 
+std::string provider_call(const Json &descriptor, const std::string &input,
+                          bool sink, const std::vector<std::string> &args) {
+  auto call = required_text(descriptor, "call") + "(";
+  if (sink && descriptor["destination_first"].flag()) call += "output_path, ";
+  call += input;
+  for (const auto &arg : args) call += ", " + arg;
+  if (sink && !descriptor["destination_first"].flag()) call += ", output_path";
+  return call;
+}
+
 Json plan_role(const Json &schema, const std::set<std::string> &available,
                const std::set<std::string> &preferred, const Json &requirements,
                const Json &role, const std::string &mime, std::size_t slot,
@@ -252,14 +262,10 @@ Json plan_role(const Json &schema, const std::set<std::string> &available,
       }
       headers.insert(required_text(p, "header"));
       bricks.insert(required_text(p, "brick"));
-      call = required_text(p, "call") + "(";
-      if (sink && p["destination_first"].flag())
-        call += "output_path, ";
-      call += variable;
+      std::vector<std::string> args;
       for (auto name : p["args"].items())
-        call += ", " + binding.arguments.at(name.text());
-      if (sink && !p["destination_first"].flag())
-        call += ", output_path";
+        args.push_back(binding.arguments.at(name.text()));
+      call = provider_call(p, variable, sink, args);
     } else {
       auto hole = Json::object();
       auto name = "gap_" + std::to_string(slot) + "_" + std::to_string(index);
@@ -319,6 +325,91 @@ Json plan_role(const Json &schema, const std::set<std::string> &available,
     result.set("verified_row_expression", verified_rows);
   if (requirements.contains("report") || requirements.contains("goal"))
     result.set("planned_operations", sequence);
+  return result;
+}
+
+// Plan each independent outcome using the ordinary port solver. The collector
+// is structural: it shares one reader and writer and takes one value per branch.
+Json plan_ordered_results(const Json &schema, const std::set<std::string> &available,
+                          const std::set<std::string> &preferred, const Json &requirement,
+                          const Json &role, const std::string &mime, std::size_t slot,
+                          NativeEngine &engine) {
+  fields_only(requirement, {"ordered_results", "runtime", "uncovered"});
+  const auto outcomes = requirement["ordered_results"];
+  if (!outcomes.is_array() || !outcomes.size() || outcomes.size() > 8)
+    throw Unsupported("Expected one to eight ordered result branches");
+
+  auto branches = Json::array(), transforms = Json::array();
+  Json reader, writer, reader_step, writer_step;
+  std::set<std::string> headers, bricks;
+  for (const auto &outcome : outcomes.items()) {
+    fields_only(outcome, {"outcome", "parameters"});
+    auto branch_request = outcome.clone();
+    branch_request.set("uncovered", requirement["uncovered"]);
+    auto branch = plan_role(schema, available, preferred, branch_request, role,
+                            mime, slot, engine, {}, true);
+    const auto plan = branch["plan"], bound = branch["integration_ir"]["steps"];
+    if (branch["status"].text() != "complete" || bound.size() != 3 ||
+        bound.at(0)["to"].text() != bound.at(1)["from"].text() ||
+        bound.at(1)["to"].text() != "integers" || bound.at(2)["from"].text() != "integers")
+      throw Unsupported("Each ordered result needs a reader, one integer sequence transform and a writer");
+    if (reader.null()) {
+      reader = bound.at(0);
+      writer = bound.at(2);
+      reader_step = plan["steps"].at(0);
+      writer_step = plan["steps"].at(2);
+    } else if (reader.dump() != bound.at(0).dump() || writer.dump() != bound.at(2).dump()) {
+      throw Unsupported("Ordered result branches disagree on the reader or writer");
+    }
+    transforms.push(bound.at(1));
+    branches.push(plan);
+    for (const auto &header : branch["headers"].items()) headers.insert(header.text());
+    for (const auto &brick : branch["bricks"].items()) bricks.insert(brick.text());
+  }
+  auto call = [](const Json &step, const std::string &input, bool sink = false) {
+    std::vector<std::string> args;
+    for (const auto &arg : step["arguments_cpp"].items()) args.push_back(arg.text());
+    return provider_call(step, input, sink, args);
+  };
+  auto includes = Json::array(), ids = Json::array();
+  const auto function = "component_" + std::to_string(slot);
+  std::ostringstream src;
+  src << "#pragma once\n#include <stdexcept>\n#include \"provider_types.hpp\"\n";
+  for (const auto &header : headers) {
+    src << "#include \"" << header << "\"\n";
+    includes.push(Json::string(header));
+  }
+  for (const auto &brick : bricks) ids.push(Json::string(brick));
+  src << "inline void " << function << "(const char* input_path, const char* output_path) {\n"
+      << "    const auto input = " << call(reader, "input_path") << ");\n"
+      << "    " << value_type(schema, "integers") << " results;\n"
+      << "    results.reserve(" << transforms.size() << ");\n";
+  auto steps = Json::array();
+  steps.push(reader_step);
+  for (std::size_t i = 0; i < transforms.size(); ++i) {
+    const auto result = "result_" + std::to_string(i);
+    src << "    const auto " << result << " = " << call(transforms.at(i), "input") << ");\n"
+        << "    if (" << result << ".size() != 1)\n"
+        << "      throw std::runtime_error(\"Expected one value from an ordered result branch\");\n"
+        << "    results.push_back(" << result << ".front());\n";
+    steps.push(branches.at(i)["steps"].at(1));
+  }
+  src << "    " << call(writer, "results", true) << ");\n}\n";
+  steps.push(writer_step);
+
+  auto plan = Json::object(), result = Json::object();
+  plan.set("kind", Json::string("ordered_results"));
+  plan.set("branches", branches);
+  plan.set("steps", steps);
+  result.set("function", Json::string(function));
+  result.set("slot", Json::number(slot));
+  result.set("source", Json::string(src.str()));
+  result.set("bricks", ids);
+  result.set("headers", includes);
+  result.set("typed_gaps", Json::array());
+  result.set("uncovered", Json::array());
+  result.set("status", Json::string("complete"));
+  result.set("plan", plan);
   return result;
 }
 } // namespace
@@ -388,9 +479,11 @@ int main(int argc, char **argv) try {
               Json::string("Unverified runtime guarantee: " + claim.text()));
       }
       requirement.set("uncovered", residual);
-      auto provider = plan_role(schema, available, preferred, requirement, role,
-                                required_text(spec, "input_type"), i, engine, request,
-                                integration_ir);
+      const auto mime = required_text(spec, "input_type");
+      auto provider = requirement.contains("ordered_results")
+          ? plan_ordered_results(schema, available, preferred, requirement, role, mime, i, engine)
+          : plan_role(schema, available, preferred, requirement, role, mime, i, engine, request,
+                      integration_ir);
       provider.set("runtime", recognized);
       providers.push(provider);
     } catch (const Ambiguous &e) {

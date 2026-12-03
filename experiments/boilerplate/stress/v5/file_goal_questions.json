@@ -272,6 +272,10 @@
           {
             "value": "first_adjacent_pair_index",
             "label": "Position from the first matching adjacent pair"
+          },
+          {
+            "value": "ordered_record_positions",
+            "label": "List the requested record positions in order"
           }
         ]
       }
@@ -340,6 +344,10 @@
           {
             "value": "first_adjacent_pair_index",
             "label": "Report a position in the first matching adjacent pair"
+          },
+          {
+            "value": "ordered_record_positions",
+            "label": "List the requested record positions in order"
           }
         ]
       }
@@ -756,6 +764,30 @@
           }
         ]
       }
+    },
+    {
+      "id": "file.operation.results",
+      "version": 1,
+      "profile": {"version": "unllm.semantic-task/1"},
+      "path": ["operation", "results"],
+      "prompt": "Which record positions should be written, in order?",
+      "help": "For each result specify role, comparison, multiple_matches, position_origin, nonempty_no_match and empty_result. Roles include first_maximum_record_position and first_adjacent_equal_pair_position (the earlier member of the pair). Compare lexicographic_stored_bytes or adjacent_stored_byte_equality. Review ties, index origin, no-match and empty input separately against the request.",
+      "widget": "structured",
+      "required": true,
+      "answer": {"type": "ordered_positions"}
+    },
+    {
+      "id": "file.output.replacement",
+      "version": 1,
+      "profile": {"version": "unllm.semantic-task/1"},
+      "path": ["output", "replacement_policy"],
+      "prompt": "Should writing the result replace the existing output file?",
+      "help": "Replace the destination on successful output.",
+      "widget": "select",
+      "required": true,
+      "answer": {"type": "enum", "options": [
+        {"value": "replace_file", "label": "Replace the previous output"}
+      ]}
     }
   ]
 }

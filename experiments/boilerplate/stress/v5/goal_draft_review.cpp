@@ -438,6 +438,7 @@ Json unllm::native::experiment::review_draft(const Json &draft) {
                     " obligations differ from the reviewed links");
       };
       for (const auto &field : v5::confirmed_input_fields) check_confirmed_links(field, "input ");
+      check_confirmed_links(v5::output_replacement, "output ");
       check_confirmed_links(v5::excluded_build_package, "");
       check_confirmed_links(v5::file_operation, "file ");
     }

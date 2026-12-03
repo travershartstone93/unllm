@@ -65,11 +65,33 @@ void verify_fact(const Json &fact, const Json &vocabulary,
     evidence.check_reference(ref.text());
 }
 
-Json adjacent_observation(const Json &families, const Json &raw,
-                          const Json &input, const Json &output, const Json &request) {
+// Translate the earlier single-position goal onto the same evidence dimensions
+// as an entry in an ordered result list.
+Json position_requirements(const Json &task) {
+  const auto operation = task["operation"];
+  if (ordered_positions_task(task)) return operation["results"];
+  if (!adjacent_pair_task(task)) return {};
+  const auto first = operation["position"].text() == "first";
+  auto requirement = Json::object();
+  requirement.set("role", Json::string(first ? "first_adjacent_equal_pair_position"
+                                             : "second_in_first_adjacent_equal_pair_position"));
+  requirement.set("comparison", Json::string(operation["relation"].text() == "byte_equal"
+                    ? "adjacent_stored_byte_equality" : "adjacent_stored_byte_inequality"));
+  requirement.set("multiple_matches", Json::string("first"));
+  requirement.set("position_origin", Json::number(operation["index_base"].text() == "zero" ? 0 : 1));
+  requirement.set("nonempty_no_match", Json::string(operation["no_match"].text() == "input_length"
+                    ? "input_record_count" : "minus_one"));
+  requirement.set("empty_result", Json::number(operation["empty"].text() == "zero" ? 0 : -1));
+  auto results = Json::array();
+  results.push(requirement);
+  return results;
+}
+
+Json position_observation(const Json &families, const Json &raw,
+                          const Json &input, const Json &output) {
   const auto member = families[raw["id"].text()];
   if (member["disposition"].text() != "selectable") return {};
-  const auto facts = member["facts"], boundary = facts["boundary"];
+  const auto facts = member["facts"];
   check(canonical(member["binding"]) == canonical(raw) &&
             member["contract_sha256"].text() == output["contract_hash"].text(),
         "Family observation differs from its exact binding or contract");
@@ -80,30 +102,32 @@ Json adjacent_observation(const Json &families, const Json &raw,
             "Family observation differs from the selected semantic port");
   }
   const auto restriction = facts["input_restriction"];
-  if (facts["operator"].text() != "first_adjacent_equality" ||
-      restriction["status"].text() != "declared" ||
+  if (restriction["status"].text() != "declared" ||
       restriction["domain"].text() != "finite_ordered_byte_records" ||
-      !restriction["discharge_required"].is_boolean() || restriction["discharge_required"].flag())
-    return {};
-  if (request["relation"].text() != "byte_equal" ||
-      request["position"].text() != "first" ||
-      boundary["comparison"].text() != "adjacent_stored_byte_equality" ||
-      boundary["multiple_matches"].text() != "first" ||
-      request["index_base"].text() != "zero" ||
-      !boundary["position_origin"].is_integer() || boundary["position_origin"].integer() != 0 ||
-      request["no_match"].text() != "input_length" ||
-      boundary["nonempty_no_match"].text() != "input_record_count" ||
-      request["empty"].text() != "zero" ||
-      !boundary["empty_result"].is_integer() || boundary["empty_result"].integer() != 0)
+      !restriction["discharge_required"].is_boolean() || restriction["discharge_required"].flag() ||
+      input["role"].text() != "ordered_text_records" || input["role_status"].text() != "observed" ||
+      output["role_status"].text() != "observed" ||
+      output["cardinality"].text() != "singleton" || output["cardinality_status"].text() != "observed" ||
+      output["unit"].text() != "zero_based_record_position" || output["unit_status"].text() != "observed")
     return {};
   return facts;
+}
+
+bool matches_position(const Json &facts, const Json &requested) {
+  const auto boundary = facts["boundary"];
+  for (const auto &[field, value] : requested.members()) {
+    const auto observed = field == "role" ? facts["output"][field] : boundary[field];
+    if (canonical(observed) != canonical(value)) return false;
+  }
+  return true;
 }
 Json resolve(const fs::path &pkg, const std::string &pin, const Json &task,
              const InputClaimReview *claim_review, const Json &endpoint_profile) {
   validate_semantic_envelope(task);
   const auto in = task["input"], out = task["output"];
   const auto operation = required_file_operation(task);
-  const bool adjacent_search = adjacent_pair_task(task);
+  const auto positions = position_requirements(task);
+  const bool position_search = positions.size() != 0;
   auto decision = Json::object(), eligible = Json::array(),
        considered = Json::array();
   decision.set("eligible", eligible);
@@ -130,6 +154,8 @@ Json resolve(const fs::path &pkg, const std::string &pin, const Json &task,
     decision.set("input_domain_premise", in["domain"]);
   if (out.contains(output_write_failure.key))
     decision.set(output_write_failure.key, out[output_write_failure.key]);
+  if (out.contains(output_replacement.key))
+    decision.set(output_replacement.key, out[output_replacement.key]);
   auto view = manifest["interfaces"]["semantic_ports"];
   if (view.null())
     return finish("view_unavailable");
@@ -156,7 +182,7 @@ Json resolve(const fs::path &pkg, const std::string &pin, const Json &task,
   }
   const auto facts = from_package(pkg, files, "semantic-ports.json");
   Json families;
-  if (adjacent_search) {
+  if (position_search) {
     const auto family = manifest["interfaces"]["family_semantic_observations"];
     if (!family.is_object()) {
       unrecognized.push(Json::string("operation.observation"));
@@ -185,7 +211,7 @@ Json resolve(const fs::path &pkg, const std::string &pin, const Json &task,
       from_package(pkg, files, "bundle/providers/contracts.json")["providers"];
   PinnedDatabase db(pkg / "contracts.sqlite",
                     required_text(files, "contracts.sqlite"));
-  if (adjacent_search) {
+  if (position_search) {
     auto exact = prepare(db.get(), R"SQL(
       SELECT logical_id,component_id,binding_id FROM binding
       WHERE qualification='ordinary-emission-tested' AND inport=? AND outport=?
@@ -296,32 +322,35 @@ Json resolve(const fs::path &pkg, const std::string &pin, const Json &task,
   }
   check(expected == records.size(), "Incomplete structural projection");
   bool insufficient = false;
-  Json reviewed_operation;
+  std::vector<std::vector<Json>> position_matches(positions.size());
   for (auto &[id, record] : records) {
     check(record.contains("input") && record.contains("output"),
           "Incomplete two-port projection");
     auto wrong = Json::array(), unknown = Json::array();
     compare_port(in, record["input"], "input", wrong, unknown);
     auto required_output = out.clone();
-    if (adjacent_search) {
-      // The draft's role describes the operation family. The catalog uses
-      // narrower roles, whose boundaries are discharged by the observations.
+    if (position_search) {
+      // Each branch contributes one evidenced position to the result list.
       required_output.erase("role");
       required_output.erase("unit");
+      required_output.set("cardinality", Json::string("singleton"));
     }
     compare_port(required_output, record["output"], "output", wrong, unknown);
     if (!operation.null() && !wrong.size()) {
       const auto fact = ports.at({id, record["binding"].text(), "output"});
       // A named result role alone does not establish comparison, indexing
       // origin or the empty/no-match policies.
-      if (!adjacent_search || families.null())
+      if (!position_search || families.null())
         unknown.push(Json::string("operation"));
       else {
         const auto raw = bindings.at(id);
         const auto input_fact = ports.at({id, record["binding"].text(), "input"});
-        const auto observed =
-            adjacent_observation(families, raw, input_fact, fact, operation["operation"]);
-        if (observed.null()) {
+        const auto observed = position_observation(families, raw, input_fact, fact);
+        std::vector<std::size_t> matches;
+        if (!observed.null())
+          for (std::size_t slot = 0; slot < positions.size(); ++slot)
+            if (matches_position(observed, positions.at(slot))) matches.push_back(slot);
+        if (matches.empty()) {
           wrong.push(Json::string("operation"));
         } else {
           const auto references = fact["evidence"];
@@ -333,8 +362,13 @@ Json resolve(const fs::path &pkg, const std::string &pin, const Json &task,
           if (exact.select(db.get(), available, record["binding"].text(), in["port"].text(),
                            out["port"].text(), {"postconditions"}).null())
             unknown.push(Json::string("exact_binding"));
-          else
-            reviewed_operation = observed;
+          else if (!unknown.size()) {
+            auto selection = Json::object();
+            selection.set("binding", raw);
+            selection.set("contract_sha256", fact["contract_hash"]);
+            selection.set("observation", observed);
+            for (const auto slot : matches) position_matches[slot].push_back(selection);
+          }
         }
       }
     }
@@ -344,17 +378,34 @@ Json resolve(const fs::path &pkg, const std::string &pin, const Json &task,
     diag.set("mismatches", wrong);
     diag.set("unknown", unknown);
     considered.push(diag);
-    if (!wrong.size() && !unknown.size())
+    if (!position_search && !wrong.size() && !unknown.size())
       eligible.push(bindings.at(id));
     if (!wrong.size() && unknown.size())
       insufficient = true;
   }
   decision.set("search_complete", Json::boolean(true));
-  if (adjacent_search && eligible.size() == 0) {
+  if (position_search) {
+    auto results = Json::array();
+    bool missing = false, ambiguous = false;
+    for (std::size_t slot = 0; slot < positions.size(); ++slot) {
+      const auto &matches = position_matches[slot];
+      auto entry = Json::object(), evidence = Json::array();
+      for (const auto &match : matches) evidence.push(match);
+      entry.set("required", positions.at(slot));
+      entry.set("matches", evidence);
+      results.push(entry);
+      missing |= matches.empty();
+      ambiguous |= matches.size() > 1;
+      if (matches.size() == 1) eligible.push(matches.front()["binding"]);
+    }
+    decision.set("position_results", results);
     if (unrecognized.size()) return finish("unsupported_semantics");
-    return finish(insufficient ? "missing_evidence" : "missing_operation");
+    if (missing) return finish(insufficient ? "missing_evidence" : "missing_operation");
+    if (ambiguous) return finish("ambiguous");
+    if (adjacent_pair_task(task))
+      decision.set("operation_observation", position_matches.front().front()["observation"]);
   }
-  if (!operation.null() && !adjacent_search) {
+  if (!operation.null() && !position_search) {
     auto reader = Json::object();
     try {
       const auto evidence = verify_strict_int64_reader(
@@ -378,8 +429,7 @@ Json resolve(const fs::path &pkg, const std::string &pin, const Json &task,
     }
     return finish("missing_operation");
   }
-  if (eligible.size() == 1) {
-    if (adjacent_search) decision.set("operation_observation", reviewed_operation);
+  if (eligible.size() == 1 || position_search) {
     if (in.contains("record_framing")) {
       auto requirements = Json::object();
       requirements.set("record_framing", in["record_framing"]);
@@ -483,6 +533,24 @@ int main(int argc, char **argv) try {
       const auto manifest = pinned_json(pkg / "manifest.json", argv[3]);
       const auto rows = from_package(pkg, manifest["files"], "bundle/providers/contracts.json")["providers"];
       plan = emit_synthesized_run(rows, task, answer, dir);
+    } else if (ordered_positions_task(task)) {
+      check(endpoint_build, "Ordered file results require reviewed endpoints");
+      auto branches = Json::array(), candidates = Json::array();
+      std::set<std::string> seen;
+      for (const auto &binding : chosen.items()) {
+        auto branch = Json::object();
+        branch.set("outcome", binding["effect"]);
+        branch.set("parameters", task["parameters"]);
+        branches.push(branch);
+        if (seen.insert(required_text(binding, "id")).second) candidates.push(binding);
+      }
+      auto requirement = Json::object();
+      requirement.set("ordered_results", branches);
+      requirement.set("uncovered", Json::array());
+      plan = emit_requirements(pkg / "bundle", fs::canonical("/proc/self/exe").parent_path(),
+                               dir, required_text(task, "input_type"),
+                               required_text(task, "output_type"), requirement, candidates)
+                 ["providers"].at(0);
     } else {
       plan = emit(pkg / "bundle", fs::canonical("/proc/self/exe").parent_path(),
                 dir, required_text(task, "input_type"),
@@ -506,13 +574,17 @@ int main(int argc, char **argv) try {
             "File plan did not use the verified framing reader");
     if (endpoint_build) {
       const auto steps = plan["plan"]["steps"];
-      check(steps.size() == 3 &&
+      check(steps.size() == chosen.size() + 2 &&
                 steps.at(0)["provider"].text() ==
                     required_text(answer["input_record_claim_evidence"], "connector") &&
-                steps.at(1)["provider"].text() == required_text(chosen.at(0), "id") &&
-                steps.at(2)["provider"].text() ==
+                steps.at(steps.size() - 1)["provider"].text() ==
                     required_text(answer["output_endpoint_evidence"], "connector"),
-            "File plan differs from the selected transform or verified endpoints");
+            "File plan differs from the verified endpoints or result count");
+      for (std::size_t i = 0; i < chosen.size(); ++i)
+        check(steps.at(i + 1)["provider"].text() == required_text(chosen.at(i), "id"),
+              "File plan differs from the selected result order");
+      if (ordered_positions_task(task))
+        check(plan["plan"]["kind"].text() == "ordered_results", "Missing ordered result collection");
     }
   } catch (const std::exception &) {
     write_gap(dir, identity, answer, "planning_failed");
