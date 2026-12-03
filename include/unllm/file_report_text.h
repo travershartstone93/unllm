@@ -91,6 +91,13 @@ inline std::vector<Word> words(std::string_view text) {
   return result;
 }
 
+inline bool ascii_count_report(const std::vector<Word> &tokens) {
+  const auto has = [&](std::string_view word) {
+    return std::ranges::any_of(tokens, [&](const auto &token) { return token.key == word; });
+  };
+  return has("ascii") && has("count") && (has("bytes") || has("byte")) && has("object");
+}
+
 inline bool request_hint(std::string_view request) {
   const auto tokens = words(request);
   auto has = [&](std::string_view name) {
@@ -103,7 +110,8 @@ inline bool request_hint(std::string_view request) {
   if (!(has("report") || has("output") || has("result") || has("write") || has("save") || has("emit") || has("return")))
     return false;
   if (has("checksum") || has("checksums") ||
-      (has("unicode") && (has("property") || has("properties") || has("scalar"))))
+      (has("unicode") && (has("property") || has("properties") || has("scalar"))) ||
+      ascii_count_report(tokens))
     return true;
   if (has("array") && (has("integers") || has("integer") || has("numbers")) &&
       (has("object") || has("dictionary") || has("map")))

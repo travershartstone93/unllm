@@ -206,6 +206,174 @@ inline std::vector<ReportCohort> report_cohorts(const binding_admission::Package
   return additions;
 }
 
+struct ReportBehavior {
+  Json contract, direct, integration;
+};
+
+inline ReportBehavior verify_report_behavior(const binding_admission::Package &catalog, const Json &hit,
+                                             const Json &member, const Json &scope, const Json &batch,
+                                             const std::string &directory) {
+  const auto binding = member["binding"], candidate = scope["candidate"], profile = candidate["profile"];
+  const auto id = required_text(binding["key"], "binding_id");
+  const auto authority = required_text(scope, "authority");
+  const auto contract = catalog.json(directory + "contract.json");
+  const auto direct = catalog.json(directory + "standalone.json");
+  const auto integration = catalog.json(directory + "integration.json");
+  check(!hit.null() && canonical(binding) == canonical(hit["record"]) &&
+        member["manifest_sha256"].text() == hit["manifest_sha256"].text() &&
+        authority.size() == 64 && authority.find_first_not_of("0123456789abcdef") == authority.npos &&
+        candidate["operation"].text() == id && "in:" + required_text(profile, "from") == binding["key"]["from"].text() &&
+        scope["batch"].text() == batch.text() && candidate["family"].text() == contract["source"]["id"].text() &&
+        contract["qualification"]["independent"].text() == "standalone.json" &&
+        contract["qualification"]["integration"].text() == "integration.json" &&
+        direct["candidate_executed"].flag() && direct["exit"].integer(-1) == 0 &&
+        direct["behavior_sha256"].text() == contract["fingerprint"]["observations_sha256"].text() &&
+        canonical(integration["row"]) == canonical(hit["raw"]) &&
+        integration["header_sha256"].text() == binding["header_sha256"].text() &&
+        integration["ordinary_complete"].integer(-1) == 1 && integration["exact_removal_complete"].integer(-1) == 0,
+        "Scalar behavior evidence crossed its approved binding or batch: " + id);
+  return {contract, direct, integration};
+}
+
+struct AsciiClassifier {
+  Json selection, truth_values;
+};
+
+struct AsciiClassifierCatalog {
+  Json inventory = Json::array();
+  std::vector<AsciiClassifier> classifiers;
+};
+
+inline std::string verify_ascii_classifier(const binding_admission::Package &catalog, const Json &candidate,
+                                           const ReportBehavior &behavior, const std::string &directory,
+                                           Json &truth_values, Json &runtime) {
+  using binding_admission::file_pin;
+  const auto declaration = candidate["declaration"], profile = candidate["profile"];
+  const auto contract = behavior.contract, face = contract["interface"], claims = contract["claims"];
+  const auto description = required_text(candidate, "description");
+  static const std::regex classifier(R"(^true if C is an? (.+?)(?:;.*)?$)");
+  std::smatch phrase;
+  const auto symbol = required_text(declaration, "symbol");
+  const auto member = required_text(declaration, "member");
+  check(std::regex_match(description, phrase, classifier) &&
+        declaration["signature"].text() == "int (int)" && declaration["result"].text() == "int" &&
+        declaration["args"].dump() == R"(["int"])" && !declaration["variadic"].flag(true) &&
+        profile["breadth"].dump() == "1" && profile["policy"].is_boolean() && profile["policy"].flag() &&
+        profile["scope"].text() == "ASCII input byte 0..127; C locale; no Unicode, EOF or extended-byte claims; classification return projected to 0 or 1" &&
+        face["semantic_input"].text() == "JSON array of bounded ascii call arguments" &&
+        face["semantic_output"].text() == "ordered JSON array of native ascii results" &&
+        face["callable"].text() == "brick_miner::" + required_text(candidate, "wrapper") &&
+        claims["preconditions"]["status"].text() == "declared" &&
+        claims["preconditions"]["evidence"].dump() == R"(["scope.json"])" &&
+        claims["preconditions"]["detail"].text() ==
+            "A bounded JSON array of invocation arguments. " + required_text(profile, "scope") &&
+        claims["upstream_usage"]["detail"].text() == symbol &&
+        claims["postconditions"]["status"].text() == "observed" &&
+        claims["postconditions"]["detail"].text() == description &&
+        canonical(candidate["manual"]) == canonical(declaration["selected_manual"]) &&
+        declaration["archive_sha256"].text() == contract["source"]["archive_sha256"].text() &&
+        candidate["adapter_sha256"].text() == contract["source"]["implementation_sha256"].text(),
+        "ASCII classifier documentation, domain, ABI or retained adapter differs");
+  const auto meaning = ascii_class_key(phrase[1].str());
+  check(!meaning.empty(), "ASCII classifier has no documented category");
+
+  const auto environment = catalog.json(directory + "environment.json")["runtime"];
+  runtime = environment[required_text(candidate, "runtime_id")];
+  const auto runtime_path = required_text(runtime, "path");
+  const auto header_pin = required_text(declaration, "header_sha256");
+  check(runtime_path == "/usr/lib/libc.so.6" && file_pin(runtime_path) == required_text(runtime, "sha256") &&
+        member == "usr/include/ctype.h" && environment[member]["path"].text() == "/" + member &&
+        environment[member]["sha256"].text() == header_pin && file_pin("/" + member) == header_pin &&
+        catalog.pin(directory + "upstream/" + member) == header_pin,
+        "ASCII classifier runtime or signed development header differs");
+
+  const auto cases = behavior.direct["cases"], native = candidate["native_cases"];
+  check(cases.is_array() && cases.size() == 1 && canonical(cases) == canonical(candidate["cases"]) &&
+        native.is_array() && native.size() == 128, "Missing complete ASCII qualification coverage");
+  const auto probe = cases.at(0);
+  const auto bytes = required_text(probe, "bytes"), input_sha = sha256(bytes);
+  const auto batch = Json::parse(bytes), expected = probe["expected"];
+  check(batch.is_array() && batch.size() == 128 && expected.is_array() && expected.size() == 128,
+        "ASCII classifier proof is not one complete 128-value batch");
+  for (const auto &source : {behavior.direct, behavior.integration}) {
+    const auto rows = source["observations"], row = rows.at(0);
+    check(rows.is_array() && rows.size() == 1 && row["exit"].integer(-1) == 0 &&
+          row["input_sha256"].text() == input_sha && row["native_cases"].integer(-1) == 128 &&
+          row["native_mismatches"].is_array() && row["native_mismatches"].size() == 0 &&
+          canonical(row["value"]) == canonical(expected),
+          "ASCII classifier ordinary or standalone result differs from its independent model");
+  }
+  std::array<bool, 128> seen{};
+  std::array<int, 128> results{};
+  for (std::size_t i = 0; i < seen.size(); ++i) {
+    const auto args = batch.at(i), result = expected.at(i), witness = native.at(i);
+    const auto byte = args.at(0).integer(-1);
+    const auto value = result.integer(-1);
+    check(args.is_array() && args.size() == 1 && args.at(0).is_integer() &&
+          byte >= 0 && byte <= 127 && !seen[byte] && result.is_integer() && (value == 0 || value == 1) &&
+          canonical(args) == canonical(witness["args"]) && canonical(result) == canonical(witness["expected"]) &&
+          witness["proof"]["kind"].text() == "independent_model_of_pinned_manual",
+          "ASCII classifier witness has the wrong argument, projection or identity");
+    seen[byte] = true;
+    results[byte] = static_cast<int>(value);
+  }
+  truth_values = Json::array();
+  for (const auto bit : results) truth_values.push(Json::number(bit));
+  return meaning;
+}
+
+inline AsciiClassifierCatalog scan_ascii_classifiers(const binding_admission::Package &catalog,
+                                                     const std::string &pin) {
+  using namespace binding_admission;
+  AsciiClassifierCatalog result;
+  const auto cohorts = report_cohorts(catalog);
+  if (cohorts.empty()) return result;
+  verify_bundle(catalog.root, pin);
+  const auto rows = catalog.json("bundle/providers/contracts.json")["providers"];
+  PinnedDatabase db(catalog.root / "contracts.sqlite", catalog.pin("contracts.sqlite"));
+  QualifiedBindingView view(catalog);
+  for (const auto &[cohort_path, cohort] : cohorts) {
+    std::string authority;
+    for (const auto &member : cohort["members"].items()) {
+      const auto binding = member["binding"], key = binding["key"];
+      if (key["from"].text() != "in:application/json" || key["to"].text() != "out:application/json") continue;
+      const auto directory = "evidence/retained-bindings/" + required_text(binding, "logical_id") + "/";
+      const auto scope = catalog.json(directory + "scope.json"), candidate = scope["candidate"];
+      const auto profile = candidate["profile"];
+      if (profile["id"].text() != "native-abi-batch" || profile["method"].text() != "ascii") continue;
+      const bool classifier = profile["policy"].is_boolean() && profile["policy"].flag();
+      auto item = object({{"binding", binding}, {"profile", profile["meaning"]},
+          {"classification", Json::boolean(classifier)}, {"description", candidate["description"]}});
+      if (classifier) {
+        const auto id = required_text(key, "binding_id");
+        auto selection = view.select(db.get(), rows, id, "in:application/json", "out:application/json",
+                                     {"postconditions", "refinements", "effects"});
+        const auto behavior = verify_report_behavior(catalog, selection, member, scope, cohort["batch"], directory);
+        const auto accepted = required_text(scope, "authority");
+        check(authority.empty() || authority == accepted, "Mixed ASCII classifier qualification authority");
+        authority = accepted;
+        Json truth_values, runtime;
+        const auto meaning = verify_ascii_classifier(catalog, candidate, behavior, directory, truth_values, runtime);
+        item.set("meaning", Json::string(meaning));
+        auto evidence = item.clone();
+        evidence.set("scope_sha256", Json::string(catalog.pin(directory + "scope.json")));
+        evidence.set("standalone_sha256", Json::string(catalog.pin(directory + "standalone.json")));
+        evidence.set("integration_sha256", Json::string(catalog.pin(directory + "integration.json")));
+        evidence.set("qualification_sha256", Json::string(catalog.pin(cohort_path)));
+        evidence.set("runtime_symbol", candidate["declaration"]["symbol"]);
+        evidence.set("provider_input", Json::string("one_ascii_octet_per_invocation"));
+        evidence.set("provider_output", Json::string("ordered_zero_or_one"));
+        evidence.set("verified_batch_size", Json::number(128));
+        selection.set("evidence", evidence);
+        selection.set("runtime", runtime);
+        result.classifiers.push_back({selection, truth_values});
+      }
+      result.inventory.push(item);
+    }
+  }
+  return result;
+}
+
 inline Json resolve_scalar_file(const fs::path &pkg, const std::string &pin, const Json &task) {
   using namespace binding_admission;
   validate_scalar_file(task);
@@ -222,9 +390,36 @@ inline Json resolve_scalar_file(const fs::path &pkg, const std::string &pin, con
   auto status = std::string("no_qualified_provider");
   const bool integer = task["input"]["domain"].text() == "json_integer_array";
   const bool word = task["input"]["domain"].text() == "json_unsigned_word_array";
+  const bool ascii = task["input"]["domain"].text() == ascii_file_domain;
   const auto view = manifest["interfaces"]["bulk_qualification"];
   const auto successor = manifest["interfaces"]["bulk_qualification_successor"];
-  if (!view.null() || !manifest["interfaces"]["bulk_frame_union"].null() || !successor.null()) try {
+  const auto unavailable = [&](const std::exception &error) {
+    status = "missing_evidence";
+    result.set("diagnostic", Json::string(error.what()));
+  };
+  if (ascii) try {
+    const auto classifiers = scan_ascii_classifiers(catalog, pin);
+    result.set("ascii_inventory", classifiers.inventory);
+    for (const auto &classifier : classifiers.classifiers) {
+      auto evidence = classifier.selection["evidence"].clone();
+      auto matched = Json::array();
+      for (std::size_t i = 0; i < fields.size(); ++i) {
+        const auto &field = fields[i];
+        if (field["meaning"].text() != evidence["meaning"].text()) continue;
+        const auto assertions = field["byte_assertions"].items();
+        if (!std::ranges::all_of(assertions, [&](const Json &assertion) {
+              return classifier.truth_values.at(assertion["byte"].integer()).integer() ==
+                     (assertion["matches"].flag() ? 1 : 0);
+            })) continue;
+        matched.push(field["name"]);
+        matches[i].push(classifier.selection);
+      }
+      evidence.set("matching_fields", matched);
+      considered.push(evidence);
+    }
+  } catch (const std::exception &error) {
+    unavailable(error);
+  } else if (!view.null() || !manifest["interfaces"]["bulk_frame_union"].null() || !successor.null()) try {
     const auto cohorts = report_cohorts(catalog);
     const auto input_type = required_text(task, "input_type");
     const auto from = "in:" + input_type;
@@ -232,7 +427,6 @@ inline Json resolve_scalar_file(const fs::path &pkg, const std::string &pin, con
     const auto rows = catalog.json("bundle/providers/contracts.json")["providers"];
     PinnedDatabase db(pkg / "contracts.sqlite", catalog.pin("contracts.sqlite"));
     QualifiedBindingView qualified(catalog);
-    const auto exact = catalog.json("qualified-bindings.json")["records"];
     auto reviewed = Json::array();
     auto integer_inventory = Json::array();
     auto word_inventory = Json::array();
@@ -269,31 +463,11 @@ inline Json resolve_scalar_file(const fs::path &pkg, const std::string &pin, con
         }
         const auto hit = qualified.select(db.get(), rows, id, from, "out:application/json",
                                          {"postconditions", "refinements", "effects"});
-        check(!hit.null() && canonical(binding) == canonical(hit["record"]) &&
-              member["manifest_sha256"].text() == hit["manifest_sha256"].text() &&
-              std::ranges::any_of(exact.items(), [&](const Json &entry) {
-                return canonical(entry) == canonical(member);
-              }), "Scalar cohort member has no exact qualified binding: " + id);
-        const auto contract = catalog.json(dir + "contract.json");
-        const auto direct = catalog.json(dir + "standalone.json");
-        const auto integration = catalog.json(dir + "integration.json");
+        const auto [contract, direct, integration] = verify_report_behavior(catalog, hit, member, scope, cohort["batch"], dir);
         const auto family = required_text(scope["candidate"], "family");
         const auto admitted_authority = required_text(scope, "authority");
-        check(admitted_authority.size() == 64 && admitted_authority.find_first_not_of("0123456789abcdef") == admitted_authority.npos &&
-              (authority.empty() || authority == admitted_authority), "Mixed scalar qualification authority");
+        check(authority.empty() || authority == admitted_authority, "Mixed scalar qualification authority");
         authority = admitted_authority;
-        check(scope["candidate"]["operation"].text() == id && profile["from"].text() == input_type &&
-              scope["batch"].text() == cohort["batch"].text() &&
-              family == contract["source"]["id"].text() &&
-              contract["qualification"]["independent"].text() == "standalone.json" &&
-              contract["qualification"]["integration"].text() == "integration.json" &&
-              direct["candidate_executed"].flag() && direct["exit"].integer(-1) == 0 &&
-              direct["behavior_sha256"].text() == contract["fingerprint"]["observations_sha256"].text() &&
-              canonical(integration["row"]) == canonical(hit["raw"]) &&
-              integration["header_sha256"].text() == binding["header_sha256"].text() &&
-              integration["ordinary_complete"].integer(-1) == 1 &&
-              integration["exact_removal_complete"].integer(-1) == 0,
-              "Scalar behavior evidence crossed its approved binding or batch: " + id);
         const bool candidate_checksum = profile["id"].text() == "checksum";
         const auto kind = word ? report_intake::Kind::word : integer ? report_intake::Kind::integer :
             candidate_checksum ? report_intake::Kind::checksum : report_intake::Kind::unicode;
@@ -365,9 +539,8 @@ inline Json resolve_scalar_file(const fs::path &pkg, const std::string &pin, con
     if (reviewed.size()) result.set("qualification_sha256", reviewed.at(0)["sha256"]);
     if (integer) result.set("integer_inventory", integer_inventory);
     if (word) result.set("word_inventory", word_inventory);
-  } catch (const std::exception &e) {
-    status = "missing_evidence";
-    result.set("diagnostic", Json::string(e.what()));
+  } catch (const std::exception &error) {
+    unavailable(error);
   }
   if (status != "missing_evidence") {
     bool missing = false, ambiguous = false;
@@ -404,7 +577,7 @@ inline constexpr char scalar_file_driver[] = R"cpp(#include "component.hpp"
 #include <QFile>
 #include <QSaveFile>
 #include <QTemporaryDir>
-#ifdef UNLLM_INTEGER_FILE_REPORT
+#if defined(UNLLM_INTEGER_FILE_REPORT) || defined(UNLLM_ASCII_FILE_REPORT)
 #include <QJsonArray>
 #include <QJsonDocument>
 #endif
@@ -417,7 +590,37 @@ inline constexpr char scalar_file_driver[] = R"cpp(#include "component.hpp"
 #include <unistd.h>
 
 namespace {
-#ifdef UNLLM_INTEGER_FILE_REPORT
+#ifdef UNLLM_ASCII_FILE_REPORT
+QByteArray ascii_snapshot(const QByteArray &bytes) {
+    QJsonArray arguments;
+    for (const unsigned char byte : bytes) {
+        if (byte > 127) throw std::runtime_error("Input byte is outside ASCII");
+        arguments.append(QJsonArray{QJsonValue(static_cast<int>(byte))});
+    }
+    return QJsonDocument(arguments).toJson(QJsonDocument::Compact);
+}
+
+QByteArray checked_ascii_total(const QString &path, qsizetype count) {
+    QFile result(path);
+    if (!result.open(QIODevice::ReadOnly)) throw std::runtime_error("Missing classifier results");
+    const auto limit = count * 2 + 2;
+    const auto bytes = result.read(limit + 1);
+    if (bytes.size() > limit || result.error() != QFile::NoError || !result.atEnd())
+        throw std::runtime_error("Invalid classifier projection size");
+    QJsonParseError error;
+    const auto parsed = QJsonDocument::fromJson(bytes, &error);
+    if (error.error != QJsonParseError::NoError || !parsed.isArray() || parsed.array().size() != count)
+        throw std::runtime_error("Expected one classification per byte");
+    qsizetype total = 0;
+    for (const auto value : parsed.array()) {
+        const auto digit = value.toInt(-1);
+        if (!value.isDouble() || (digit != 0 && digit != 1))
+            throw std::runtime_error("Expected a zero-or-one classification");
+        total += digit;
+    }
+    return QByteArray::number(static_cast<qlonglong>(total));
+}
+#elif defined(UNLLM_INTEGER_FILE_REPORT)
 QJsonArray decimal_operands(std::string_view input) {
     constexpr std::string_view whitespace = " \t\r\n";
     const auto skip = [&] {
@@ -551,7 +754,9 @@ int main(int argc, char **argv) {
         if (!input.open(QIODevice::ReadOnly)) return 1;
         const auto bytes = input.read(UNLLM_SCALAR_MAX_BYTES + 1);
         if (bytes.size() > UNLLM_SCALAR_MAX_BYTES || input.error() != QFile::NoError || !input.atEnd()) return 1;
-#ifdef UNLLM_INTEGER_FILE_REPORT
+#ifdef UNLLM_ASCII_FILE_REPORT
+        const auto operands = ascii_snapshot(bytes);
+#elif defined(UNLLM_INTEGER_FILE_REPORT)
         const auto values = decimal_operands(std::string_view(bytes.constData(), bytes.size()));
         const auto operands = decimal_snapshot(values);
 #else
@@ -583,6 +788,10 @@ int main(int argc, char **argv) {
         for (const auto &field : report_fields) {
             const auto path = work.filePath(QString::number(index));
             const auto out = QFile::encodeName(path);
+#ifdef UNLLM_ASCII_FILE_REPORT
+            if (!bytes.isEmpty()) field.read(in.constData(), out.constData());
+            const auto value = bytes.isEmpty() ? QByteArray("0") : checked_ascii_total(path, bytes.size());
+#else
 #ifdef UNLLM_REVERSED_REPORT_OPERANDS
             field.read(field.reverse ? reversed.constData() : in.constData(), out.constData());
 #else
@@ -592,6 +801,7 @@ int main(int argc, char **argv) {
             const auto value = checked_integer_result(path, field.result_bits);
 #else
             const auto value = checked_value(path, field.boolean).trimmed();
+#endif
 #endif
             if (index++) encoded += ',';
             encoded += field.json_name;
@@ -627,7 +837,9 @@ inline Json emit_scalar_field(const fs::path &bundle, const fs::path &bin, const
   const auto effect = row["effect"].text(required_text(row, "id"));
   const auto requirement = binding_admission::object({{"outcome", Json::string(effect)},
       {"parameters", Json::object()}, {"uncovered", Json::array()}});
-  const auto plan = emit_requirements(bundle, bin, dir, required_text(task, "input_type"),
+  const auto input = task["input"]["domain"].text() == ascii_file_domain
+      ? std::string("application/json") : required_text(task, "input_type");
+  const auto plan = emit_requirements(bundle, bin, dir, input,
                                      required_text(task, "output_type"), requirement,
                                      rows, {}, {}, false, false)["providers"].at(0);
   const auto steps = plan["plan"]["steps"];
@@ -650,6 +862,8 @@ inline void build_named_file_report(const fs::path &bundle, const fs::path &bin,
   options.push_back("-DUNLLM_NAMED_FILE_REPORT");
   const bool integer = task["input"]["domain"].text() == "json_integer_array";
   const bool word = task["input"]["domain"].text() == "json_unsigned_word_array";
+  const bool ascii = task["input"]["domain"].text() == ascii_file_domain;
+  if (ascii) options.push_back("-DUNLLM_ASCII_FILE_REPORT");
   if (word) {
     options.insert(options.end(), {"-DUNLLM_INTEGER_FILE_REPORT", "-DUNLLM_WORD_FILE_REPORT", "-DUNLLM_INTEGER_COUNT=1"});
   } else if (integer) {
@@ -699,6 +913,15 @@ inline void build_named_file_report(const fs::path &bundle, const fs::path &bin,
         {"source_file", Json::string(file)}, {"source_sha256", Json::string(sha256(source))}});
     if (integer) projection.set("operand_order", Json::parse(reverse ? "[1,0]" : "[0,1]"));
     if (word) projection.set("result_bits", Json::number(result_bits));
+    if (ascii) {
+      const auto evidence = slot["evidence"];
+      check(task["input"]["max_bytes"].integer() <= evidence["verified_batch_size"].integer(-1),
+            "Input bound exceeds the tested classifier batch size");
+      projection.set("provider_input", evidence["provider_input"]);
+      projection.set("provider_output", evidence["provider_output"]);
+      projection.set("verified_batch_size", evidence["verified_batch_size"]);
+      projection.set("aggregation", Json::string("sum_zero_or_one"));
+    }
     fields.push(projection);
   }
   if (reverse_operands) options.push_back("-DUNLLM_REVERSED_REPORT_OPERANDS");
@@ -706,7 +929,7 @@ inline void build_named_file_report(const fs::path &bundle, const fs::path &bin,
   save(dir / "projection.json", canonical(object({
       {"schema", Json::string("unllm.named-file-report-projection/1")},
       {"package", decision["package"]}, {"task_sha256", decision["task_sha256"]},
-      {"input", Json::string(word ? "shared_checked_native_word_batch" :
+      {"input", Json::string(ascii ? "shared_checked_ascii_octet_batch" : word ? "shared_checked_native_word_batch" :
                              integer ? "shared_checked_decimal_operand_snapshot" : "shared_complete_byte_snapshot")},
       {"fields", fields}})));
   compile(bundle, dir, object({{"source", Json::string(header.str())}, {"bricks", bricks}}),

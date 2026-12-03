@@ -1,5 +1,6 @@
 #pragma once
 
+#include "reviewed_ascii_file_intake.h"
 #include "reviewed_report_facts.h"
 
 namespace v5 {
@@ -36,6 +37,7 @@ inline void record_report_answers(Json &state, const Json &answers) {
 }
 
 inline RecordIntake ground_scalar_file_answers(const std::string &request, const Json &answers) {
+  if (ascii_file_request(request)) return ground_ascii_file(request, answers);
   using namespace report_intake;
   RecordIntake result;
   auto ask = [&](const std::string &field, const std::string &question, Json evidence = {}) {
@@ -771,6 +773,14 @@ inline bool replay_report_without_argument_citations(const Json &task, const Jso
 inline void validate_scalar_file(const Json &task) {
   fields_only(task, {"version", "input_type", "input", "output_type", "output", "file_report", "admission"});
   const auto admission = task["admission"];
+  if (task["input"]["domain"].text() == ascii_file_domain) {
+    check(admission["kind"].text() == "cited_file_report", "Expected cited ASCII file requirements");
+    const auto request = required_text(admission, "request");
+    const auto replay = ground_ascii_file(request, saved_report_answers(admission));
+    check(ascii_file_request(request) && !replay.task.null() && canonical(task) == canonical(replay.task),
+          "Cited requirements differ from the confirmed ASCII file report");
+    return;
+  }
   if (admission["kind"].text() == "cited_file_report") {
     const auto replay = ground_scalar_file_answers(required_text(admission, "request"), saved_report_answers(admission));
     check(!replay.task.null() && (canonical(task) == canonical(replay.task) ||

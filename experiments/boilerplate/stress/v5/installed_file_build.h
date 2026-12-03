@@ -5,7 +5,7 @@
 #include "package_record.h"
 #include "reviewed_archive_intake.h"
 #include "reviewed_record_intake.h"
-#include "reviewed_scalar_file_intake.h"
+#include "reviewed_scalar_file.h"
 #include "frame_inventory_support.h"
 #include "reviewed_frame_intake.h"
 #include <cstdlib>
@@ -133,15 +133,73 @@ inline int installed_file_build(const fs::path &specification, const fs::path &r
   return build_installed_file(task_bytes, resources, catalog);
 }
 
+inline void attach_ascii_review_choices(RecordIntake &intake, const AsciiClassifierCatalog &catalog) {
+  using binding_admission::object;
+  std::map<std::string, std::vector<Json>> categories;
+  for (const auto &classifier : catalog.classifiers) {
+    const auto proof = classifier.selection["evidence"];
+    categories[required_text(proof, "meaning")].push_back(proof);
+  }
+  const auto open = intake.review["open_classifier_choices"].items();
+  auto questions = Json::array();
+  for (auto question : intake.questions.items()) {
+    const auto key = question["field"].text();
+    if (std::ranges::any_of(open, [&](const Json &field) { return field.text() == key; })) {
+      auto choices = Json::array();
+      for (const auto &[meaning, rows] : categories) if (rows.size() == 1) {
+        const auto &row = rows.front();
+        choices.push(object({{"label", Json::string(meaning)}, {"description", row["description"]},
+            {"answer", Json::string(key + "=" + meaning)}, {"contract_sha256", row["binding"]["contract_sha256"]},
+            {"scope_sha256", row["scope_sha256"]}}));
+      }
+      if (choices.size() == 0)
+        question.set("question", Json::string(question["question"].text() +
+            " The active catalog has no unique reviewed choices."));
+      question.set("choices", choices);
+    }
+    questions.push(question);
+  }
+  intake.questions = questions;
+  auto confirmed = Json::array();
+  std::size_t unverified = 0;
+  for (const auto &answer : saved_report_answers(intake.review).items()) {
+    const auto text = answer.text();
+    const auto equals = text.find('=');
+    check(equals != text.npos, "Malformed classifier answer");
+    const auto category = categories.find(text.substr(equals + 1));
+    if (category == categories.end() || category->second.size() != 1) {
+      ++unverified;
+      continue;
+    }
+    const auto &proof = category->second.front();
+    confirmed.push(object({{"answer", answer}, {"description", proof["description"]},
+        {"contract_sha256", proof["binding"]["contract_sha256"]}, {"scope_sha256", proof["scope_sha256"]}}));
+  }
+  if (unverified) {
+    intake.task = {};
+    intake.questions.push(object({{"field", Json::string("answer")},
+        {"question", Json::string("Choose a single verified classification from the active catalog.")}}));
+  }
+  intake.review.set("confirmed_classifier_choices", confirmed);
+}
+
+inline bool offered_classifier_answer(const RecordIntake &intake, const std::string &answer) {
+  for (const auto &question : intake.questions.items())
+    for (const auto &choice : question["choices"].items())
+      if (choice["answer"].text() == answer) return true;
+  return false;
+}
+
 inline int review_installed_file(const std::string &request, bool archive, bool json,
                                  const fs::path &resources, const std::string &answer,
-                                 std::optional<RecordIntake> prepared = {}) {
+                                 std::optional<RecordIntake> prepared = {},
+                                 std::optional<unllm::native::ReviewedCatalogSnapshot> captured = {}) {
   RecordIntake intake;
   unllm::native::ReviewedCatalogSnapshot catalog;
   bool registered = false;
   try {
-    catalog = capture_reviewed_catalog(installed_catalog_directory() / "active",
-                                        ReviewedCatalogUse::file_construction);
+    catalog = captured ? *captured : capture_reviewed_catalog(installed_catalog_directory() / "active",
+                                                               ReviewedCatalogUse::file_construction);
     registered = fs::is_regular_file(fs::symlink_status(installed_file_profile(catalog)));
     if (prepared) {
       intake = std::move(*prepared);
@@ -150,12 +208,24 @@ inline int review_installed_file(const std::string &request, bool archive, bool 
     } else if (frame_inventory_request(request)) {
       intake = ground_frame_inventory(request, answer);
     } else if (scalar_file_request(request)) {
-      intake = ground_scalar_file(request, answer);
+      const bool ascii = ascii_file_request(request);
+      intake = ground_scalar_file(request, ascii ? std::string{} : answer);
+      if (ascii && (intake.review["open_classifier_choices"].size() || !answer.empty())) {
+        const binding_admission::Package pkg{catalog.package, pinned_json(catalog.package / "manifest.json", catalog.manifest_sha256)};
+        const auto classifiers = scan_ascii_classifiers(pkg, catalog.manifest_sha256);
+        attach_ascii_review_choices(intake, classifiers);
+        if (!answer.empty()) {
+          check(offered_classifier_answer(intake, answer), "The classifier answer is not an offered choice for this field.");
+          intake = ground_scalar_file(request, answer);
+          attach_ascii_review_choices(intake, classifiers);
+        }
+      }
     } else {
       intake = ground_record_intake(request, answer, {catalog.package,
           pinned_json(catalog.package / "manifest.json", catalog.manifest_sha256)});
     }
   } catch (const std::exception &error) {
+    intake.task = {};
     intake.review.set("catalog_diagnostic", Json::string(error.what()));
   }
   auto &reply = intake.review;
@@ -175,7 +245,12 @@ inline int review_installed_file(const std::string &request, bool archive, bool 
     reply.set("catalog_diagnostic", Json::string("The active generation has no installed file-build profile."));
   if (json) std::cout << canonical(reply) << '\n';
   else {
-    for (const auto &item : intake.questions.items()) std::cout << item["question"].text() << '\n';
+    for (const auto &item : intake.questions.items()) {
+      std::cout << item["question"].text() << '\n';
+      for (const auto &choice : item["choices"].items())
+        std::cout << "  " << choice["label"].text() << " — " << choice["description"].text()
+                  << " (--file-answer '" << choice["answer"].text() << "')\n";
+    }
     if (reply.contains("catalog_diagnostic")) std::cout << reply["catalog_diagnostic"].text() << '\n';
   }
   return 2;
@@ -191,19 +266,33 @@ inline int reopen_installed_file_review(const fs::path &path, bool json, const f
         scalar_file_request(request), "Saved request identity or review kind differs");
   auto answers = saved_report_answers(saved);
   auto verified = ground_scalar_file_answers(request, answers);
+  std::optional<unllm::native::ReviewedCatalogSnapshot> captured;
+  std::optional<AsciiClassifierCatalog> classifiers;
+  if (ascii_file_request(request)) {
+    captured = capture_reviewed_catalog(installed_catalog_directory() / "active", ReviewedCatalogUse::file_construction);
+    check(saved["catalog_sha256"].text() == captured->manifest_sha256,
+          "Saved classifier review belongs to a different catalog generation");
+    const binding_admission::Package pkg{captured->package,
+        pinned_json(captured->package / "manifest.json", captured->manifest_sha256)};
+    classifiers = scan_ascii_classifiers(pkg, captured->manifest_sha256);
+    attach_ascii_review_choices(verified, *classifiers);
+  }
   for (auto key : {"source_clauses", "grounded_fields", "operation_mentions", "field_citations", "context",
-                   "answer", "answers"})
+                   "answer", "answers", "open_classifier_choices", "confirmed_classifier_choices"})
     check(canonical(verified.review[key]) == canonical(saved[key]), "Saved report facts or answers differ");
   check(verified.task.null() && canonical(verified.questions) == canonical(saved["questions"]),
         "Saved report questions differ");
   if (!answer.empty()) {
     check(answers.size() < 8 && answer.size() <= 256, "Too many report answers or answer too long");
+    check(!classifiers || offered_classifier_answer(verified, answer),
+          "The classifier answer is not an offered choice for this field.");
     answers.push(Json::string(answer));
     verified = ground_scalar_file_answers(request, answers);
+    if (classifiers) attach_ascii_review_choices(verified, *classifiers);
     check(canonical(saved_report_answers(verified.review)) == canonical(answers),
           "Answer does not resolve an open typed field. Reopen the prior review and try again.");
   }
-  return review_installed_file(request, false, json, resources, {}, std::move(verified));
+  return review_installed_file(request, false, json, resources, {}, std::move(verified), std::move(captured));
 } catch (const std::exception &error) {
   if (json) {
     std::cout << canonical(binding_admission::object({
