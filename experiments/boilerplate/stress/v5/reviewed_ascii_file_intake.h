@@ -44,16 +44,16 @@ inline RecordIntake ground_ascii_file(const std::string &request, const Json &an
   static const Rx count_join(R"(\s+and\s+count\s+)", insensitive);
   static const Rx count_term(R"(^(?:(?:the )?([a-z]+(?:[ -][a-z]+){0,3}) characters?|a class of characters)(?:,\s+(including|excluding) the (?:ordinary )?space(?: as ([a-z]+))?)?$)", insensitive);
   static const Rx c_locale(R"(^(?:use|classify bytes in) the c locale$)", insensitive);
-  static const Rx totals(R"fields(^(?:put|write) the (?:[a-z]+ )?integer totals? in a json object under ("[^"\\]+")(.*)$)fields", insensitive);
+  static const Rx totals(R"fields(^(?:put|write) the (?:(one|two|three|four|five|six|seven|eight|[1-8]) )?integer totals? in a json object under ("[^"\\]+")(.*)$)fields", insensitive);
   static const Rx next_name(R"fields(^\s*(?:(?:,\s*(?:and\s+)?)|(?:and\s+))("[^"\\]+")(.*)$)fields", insensitive);
   static const Rx repeats(R"(^count occurrences, including repeats$)", insensitive);
-  static const Rx empty(R"(^empty input gives zero(?: for (?:both|each|all(?: totals?)?))?$)", insensitive);
+  static const Rx empty(R"(^empty input gives zero(?: for (both|each|all(?: totals?)?))?$)", insensitive);
   static const Rx success(R"(^create or replace the (?:report|output|result) and exit zero on success$)", insensitive);
   static const Rx absence(R"(^if the (?:report|output|result) did not exist, leave it absent on failure$)", insensitive);
   static const Rx preserve(R"(^preserve the ([a-z]+)(?: file)?$)", insensitive);
   static const Rx failure(R"(^if the ([a-z]+)(?: file)? is (.+), exit nonzero and preserve the previous (?:report|output|result)$)", insensitive);
   static const Rx failure_join(R"(,\s*(?:or\s+)?|\s+or\s+)", insensitive);
-  static const Rx tool(R"(^(?:build|make|create) (?:a|an) (?:command-line )?(?:tool|program|utility)(?: to [a-z]+ (?:a|an|the) (?:[a-z]+ ){0,5}[a-z]+)?$)", insensitive);
+  static const Rx tool(R"(^(?:build|make|create) (?:a|an) (?:command-line )?(?:tool|program|utility)(?: to (?:audit|inspect|summarize|analyze|check|classify) (?:a|an|the) (?:[a-z]+ ){0,5}[a-z]+)?$)", insensitive);
   static const Rx unspecified(R"(^a class of characters$)", insensitive);
   static const Rx answer_class(R"(^[a-z]+(?: [a-z]+){0,3}$)");
 
@@ -65,6 +65,7 @@ inline RecordIntake ground_ascii_file(const std::string &request, const Json &an
   std::vector<std::pair<std::string, Json>> names;
   std::string source, read_source, failed_source, preserved_source;
   std::optional<int> max_bytes;
+  bool empty_both = false;
   std::set<std::string> seen;
   const auto ask = [&](std::string field, std::string question, const Json &evidence = {}) {
     auto entry = object({{"field", Json::string(field)}, {"question", Json::string(question)}});
@@ -96,6 +97,7 @@ inline RecordIntake ground_ascii_file(const std::string &request, const Json &an
     } else if (std::regex_match(text, part, repeats)) {
       record("output.occurrences", literal);
     } else if (std::regex_match(text, part, empty)) {
+      empty_both = folded_name(part[1].str()) == "both";
       record("output.empty", literal);
     } else if (std::regex_match(text, part, success)) {
       record("output.replacement", literal);
@@ -121,9 +123,10 @@ inline RecordIntake ground_ascii_file(const std::string &request, const Json &an
     } else if (std::regex_match(text, part, totals)) {
       record("output.json_object", literal);
       if (!names.empty()) continue;
-      auto rest = part[2].str();
-      names.emplace_back(Json::parse(part[1].str()).text(), cite(clause, span(part, 1)));
-      auto offset = span(part, 2).begin;
+      const auto quantity = folded_name(part[1].str());
+      auto rest = part[3].str();
+      names.emplace_back(Json::parse(part[2].str()).text(), cite(clause, span(part, 2)));
+      auto offset = span(part, 3).begin;
       while (std::regex_match(rest, part, next_name)) {
         const auto name = span(part, 1);
         names.emplace_back(Json::parse(part[1].str()).text(), cite(clause, {offset + name.begin, offset + name.end}));
@@ -133,6 +136,13 @@ inline RecordIntake ground_ascii_file(const std::string &request, const Json &an
       if ((names.size() == 1 && !rest.empty()) ||
           (names.size() > 1 && folded_name(rest) != "respectively"))
         ask("output.order", "Specify how the named fields correspond to the counts, in order.", literal);
+      if (!quantity.empty()) {
+        constexpr std::array<std::string_view, 8> cardinal{"one", "two", "three", "four", "five", "six", "seven", "eight"};
+        const auto found = std::ranges::find(cardinal, quantity);
+        const auto stated = found == cardinal.end() ? std::stoi(quantity) : found - cardinal.begin() + 1;
+        if (names.size() != static_cast<std::size_t>(stated))
+          ask("output.field_count", "The stated count and named report fields must agree.", literal);
+      }
     } else if (std::regex_match(text, c_locale)) {
       record("input.locale", literal);
     } else if (std::regex_match(text, part, count_start)) {
@@ -181,6 +191,8 @@ inline RecordIntake ground_ascii_file(const std::string &request, const Json &an
     if (!facts.contains(fact)) ask(fact, "State this requirement for the ASCII file report.");
   if (counts.empty() || counts.size() != names.size() || names.size() > 8)
     ask("output.fields", "Provide one named integer field per count, up to eight.");
+  if (empty_both && names.size() != 2)
+    ask("output.empty", "Clarify which fields are zero for empty input.", facts["output.empty"]);
 
   auto fields = Json::array();
   const auto submitted = answers.items();
