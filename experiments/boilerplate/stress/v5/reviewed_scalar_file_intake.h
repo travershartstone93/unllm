@@ -8,8 +8,11 @@ namespace v5 {
 
 
 inline bool scalar_file_request(const std::string &request) {
-  static const std::regex concept_words(R"(\b(?:checksum|unicode scalar value|unicode [a-z][a-z0-9_ -]* property)\b)", std::regex::icase);
-  return std::regex_search(request, concept_words);
+  static const std::regex concept_words(
+      R"(\b(?:checksum|unicode scalar value|unicode [a-z][a-z0-9_ -]{0,79} property)\b)", std::regex::icase);
+  static const std::regex field_assignment(R"(\bfield is\b)", std::regex::icase);
+  return std::regex_search(request, concept_words) ||
+      (named_file_report_request(request) && std::regex_search(request, field_assignment));
 }
 
 inline RecordIntake ground_scalar_file(const std::string &request, const std::string &answer) {
