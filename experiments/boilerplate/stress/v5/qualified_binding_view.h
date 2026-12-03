@@ -4,6 +4,31 @@
 
 namespace v5::binding_admission {
 
+inline Json qualified_port_hits(sqlite3 *db, const std::string &input,
+                                const std::string &output) {
+  auto exact = prepare(db, R"SQL(
+    SELECT logical_id,component_id,binding_id FROM binding
+    WHERE qualification='ordinary-emission-tested' AND inport=? AND outport=?
+    ORDER BY logical_id LIMIT 65
+  )SQL");
+  bind_text(exact, 1, input);
+  bind_text(exact, 2, output);
+  auto hits = Json::array();
+  int step;
+  while ((step = sqlite3_step(exact.get())) == SQLITE_ROW) {
+    auto hit = Json::object();
+    int column = 0;
+    for (const auto *field : {"logical_id", "component_id", "binding_id"}) {
+      const auto *value = sqlite3_column_text(exact.get(), column++);
+      check(value, "Incomplete exact binding identity");
+      hit.set(field, Json::string(reinterpret_cast<const char *>(value)));
+    }
+    hits.push(hit);
+  }
+  check(step == SQLITE_DONE, sqlite3_errmsg(db));
+  return hits;
+}
+
 // The compatibility lookup has a component key. This view joins the exact
 // binding, its evidence and its structural ports before returning a raw row.
 class QualifiedBindingView {
@@ -85,6 +110,21 @@ public:
   explicit QualifiedBindingView(const Package &catalog)
       : package(catalog), records(view(package)),
         registry(package.json("evidence/qualified-bindings-registry.json")) {}
+
+  Json edge(sqlite3 *db, const std::string &input, const std::string &output) const {
+    const auto hits = qualified_port_hits(db, input, output);
+    std::set<std::string> indexed, declared;
+    for (const auto &hit : hits.items()) indexed.insert(hit["logical_id"].text());
+    for (const auto &entry : records.items()) {
+      const auto row = entry["binding"], key = row["key"];
+      if (key["from"].text() == input && key["to"].text() == output)
+        check(declared.insert(required_text(row, "logical_id")).second, "Duplicate qualified port hit");
+    }
+    if (hits.size() <= 64)
+      check(indexed == declared && indexed.size() == hits.size(),
+            "Qualified port index differs from pinned records");
+    return hits;
+  }
 
   Json select(sqlite3 *db, const Json &rows, const std::string &binding,
               const std::string &input, const std::string &output,

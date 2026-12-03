@@ -1,11 +1,13 @@
 // H1 consumer of reviewed per-port claims. Selection never receives an expected
 // provider.
 #include "capability_gap.h"
+#include "harness_diagnostics.h"
 #include "lf_input_record_claims.h"
 #include "package_record.h"
 #include "pinned_database.h"
 #include "qualified_binding_view.h"
 #include "record_domain_review.h"
+#include "relational_reader_lookup.h"
 #include "reviewed_archive_records.h"
 #include "reviewed_conditional_records.h"
 #include "reviewed_file_endpoints.h"
@@ -209,6 +211,8 @@ Json resolve(const fs::path &pkg, const std::string &pin, const Json &task,
         "Disposable input claim package requires resolve-only review");
   if (!semantic_ports_resolved(task))
     return finish("clarify");
+  if (relational_report_task(task))
+    return lookup_relational_reader({pkg, manifest}, task, decision);
   if (in.contains("record_guard")) {
     decision.set("record_guard_requirement", in["record_guard"]);
     if (!endpoint_profile.is_object()) {
@@ -307,26 +311,7 @@ Json resolve(const fs::path &pkg, const std::string &pin, const Json &task,
     }
   }
   if (position_search) {
-    auto exact = prepare(db.get(), R"SQL(
-      SELECT logical_id,component_id,binding_id FROM binding
-      WHERE qualification='ordinary-emission-tested' AND inport=? AND outport=?
-      ORDER BY logical_id LIMIT 65
-    )SQL");
-    bind_text(exact, 1, in["port"].text());
-    bind_text(exact, 2, out["port"].text());
-    auto hits = Json::array();
-    int step;
-    while ((step = sqlite3_step(exact.get())) == SQLITE_ROW) {
-      auto hit = Json::object();
-      int column = 0;
-      for (const auto *field : {"logical_id", "component_id", "binding_id"}) {
-        const auto *value = sqlite3_column_text(exact.get(), column++);
-        check(value, "Incomplete exact binding identity");
-        hit.set(field, Json::string(reinterpret_cast<const char *>(value)));
-      }
-      hits.push(hit);
-    }
-    check(step == SQLITE_DONE, sqlite3_errmsg(db.get()));
+    const auto hits = binding_admission::qualified_port_hits(db.get(), in["port"].text(), out["port"].text());
     decision.set("exact_port_candidates", hits);
     if (hits.size() > 64) return finish("candidate_budget");
   }
@@ -632,6 +617,7 @@ Json resolve(const fs::path &pkg, const std::string &pin, const Json &task,
 int main(int argc, char **argv) try {
   check(argc >= 2, "Expected a semantic builder command");
   std::string mode = argv[1];
+  const bool check_gap = mode == "check-gap";
   const bool review = mode == "review-input-claims";
   const bool reviewed_build = mode == "build-reviewed-file";
   const bool endpoint_build = mode == "build" && argc >= 9 &&
@@ -642,11 +628,12 @@ int main(int argc, char **argv) try {
                                  std::string_view(argv[9]) == "--reviewed-conditional";
   const bool compare_record_review = review_domains && argc == 15 &&
                                      std::string_view(argv[12]) == "--expect-record-review";
-  check((mode == "resolve" && argc == 5) || (mode == "build" && argc == 6) ||
+  check((mode == "resolve" && argc == 5) || ((mode == "build" || check_gap) && argc == 6) ||
             (review && argc == 7) || (reviewed_build && argc == 8) ||
             (endpoint_build && argc == 9) || (review_domains && argc == 12) || compare_record_review ||
             review_conditional,
         "Usage: v5-semantic-build resolve PACKAGE PIN TASK | build PACKAGE PIN TASK NEW_DIRECTORY | "
+        "check-gap PACKAGE PIN TASK REFUSED_DIRECTORY | "
         "review-input-claims PACKAGE PIN TASK AUTHORITY PIN | "
         "build-reviewed-file PACKAGE PIN TASK NEW_DIRECTORY AUTHORITY PIN | "
         "build PACKAGE PIN TASK NEW_DIRECTORY --reviewed-endpoints PROFILE PIN "
@@ -677,6 +664,24 @@ int main(int argc, char **argv) try {
     return 0;
   }
   const auto dir = fs::absolute(argv[5]);
+  if (check_gap) {
+    check(relational_report_task(task) && answer["status"].text() == "no_qualified_provider",
+          "Expected a complete relational reader miss");
+    auto artifacts = Json::object();
+    const auto saved_decision = Json::parse(diagnostic_artifact(dir, "decision.json", artifacts));
+    const auto gap = Json::parse(diagnostic_artifact(dir, "gap.json", artifacts));
+    check(canonical(answer) == canonical(saved_decision) &&
+              canonical(gap) == canonical(capability_gap(identity, answer, "no_qualified_provider")),
+          "Saved relational gap differs from pinned lookup replay");
+    for (const auto &entry : fs::directory_iterator(dir)) {
+      const auto name = entry.path().filename();
+      check(name == "decision.json" || name == "gap.json", "Unexpected artifact in refused build");
+    }
+    auto checked = check_semantic_refusal(task, argv[3], 2, saved_decision, gap, {});
+    checked.set("artifacts", artifacts);
+    std::cout << canonical(checked) << '\n';
+    return 0;
+  }
   check(fs::create_directory(dir), "Use a fresh build directory");
   classify_file_build_decision(task, answer);
   save(dir / "decision.json", canonical(answer));

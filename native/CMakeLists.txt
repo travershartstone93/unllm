@@ -560,7 +560,7 @@ add_dependencies(v5-fifo-transfer brick-header-emit v5-class-lookup)
 add_executable(v5-semantic-build EXCLUDE_FROM_ALL "${V5_DIR}/semantic_build.cpp")
 target_include_directories(v5-semantic-build PRIVATE "${ALGORITHM_DIR}")
 target_compile_definitions(v5-semantic-build PRIVATE QT_NO_KEYWORDS)
-target_link_libraries(v5-semantic-build PRIVATE v5-transfer-support Qt6::Core)
+target_link_libraries(v5-semantic-build PRIVATE v5-harness-diagnostics Qt6::Core)
 add_dependencies(v5-semantic-build brick-provider-plan unllm_logic_worker)
 add_executable(v5-missing-logic-trial EXCLUDE_FROM_ALL
   "${V5_DIR}/missing_logic/trial.cpp")

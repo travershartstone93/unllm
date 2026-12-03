@@ -38,10 +38,8 @@ inline void classify_file_build_decision(const Json &task, Json &decision) {
   }
 }
 
-inline void write_gap(const fs::path &dir, const Json &identity,
-                      const Json &decision, const std::string &status) {
-  if (identity.null())
-    return;
+inline Json capability_gap(const Json &identity, const Json &decision, const std::string &status) {
+  if (identity.null()) return {};
   const bool searched = decision["search_complete"].flag();
   std::string route;
   if (status == "missing_evidence" || status == "view_unavailable")
@@ -75,8 +73,16 @@ inline void write_gap(const fs::path &dir, const Json &identity,
     diagnosis.set("required_operation", decision["required_operation"]);
     diagnosis.set("input_reader_availability", decision["input_reader_availability"]);
   }
+  if (decision.contains("relation_reader_lookup"))
+    diagnosis.set("relation_reader_lookup", decision["relation_reader_lookup"]);
   receipt.set("diagnosis", diagnosis);
   receipt.set("mining_authorized", Json::boolean(false));
-  save(dir / "gap.json", canonical(receipt));
+  return receipt;
+}
+
+inline void write_gap(const fs::path &dir, const Json &identity,
+                      const Json &decision, const std::string &status) {
+  const auto receipt = capability_gap(identity, decision, status);
+  if (!receipt.null()) save(dir / "gap.json", canonical(receipt));
 }
 } // namespace v5
