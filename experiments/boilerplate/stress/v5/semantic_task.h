@@ -35,6 +35,10 @@ inline constexpr char transformed_records[] = "transformed_records";
 inline constexpr std::size_t position_result_limit = 8;
 inline constexpr char ascii_alphanumeric_records[] = "ascii_alphanumeric_records";
 inline constexpr char ascii_text_domain[] = "ascii_text";
+// One nonempty ASCII string matching [A-Za-z0-9_-]+ per record.
+inline constexpr char ascii_identifier_records[] = "ascii_identifier_records";
+inline constexpr char stable_run_representatives[] = "stable_run_representatives";
+inline constexpr char one_lf_per_record[] = "one_lf_per_record";
 inline constexpr char record_byte_length[] = "record_byte_length";
 inline constexpr char archive_member_selection[] = "member_selection";
 
@@ -61,6 +65,8 @@ inline constexpr ConfirmedField output_replacement{
     "replacement_policy", R"(["output","replacement_policy"])", "output_replacement_policy_obligations"};
 inline constexpr ConfirmedField output_order{
     "order", R"(["output","order"])", "output_order_obligations"};
+inline constexpr ConfirmedField output_record_termination{
+    "record_termination", R"(["output","record_termination"])", "output_record_termination_obligations"};
 inline constexpr ConfirmedField excluded_build_package{
     "excluded_build_package", R"(["excluded_build_package"])", "excluded_build_package_obligations"};
 inline constexpr ConfirmedField file_operation{
@@ -129,6 +135,10 @@ inline bool ordered_positions_task(const Json &task) {
 
 inline bool aligned_group_task(const Json &task) {
   return task["operation"]["kind"].text() == aligned_group_sum;
+}
+
+inline bool stable_run_representatives_task(const Json &task) {
+  return task["operation"]["kind"].text() == stable_run_representatives;
 }
 
 inline bool aligned_values_task(const Json &task) {
@@ -387,11 +397,32 @@ inline void validate_run_operation(const Json &task) {
     throw Unsupported("Run length needs a named unit for one input element");
 }
 
+inline void validate_stable_run_representatives(const Json &task) {
+  const auto operation = task["operation"], in = task["input"], out = task["output"];
+  fields_only(operation, {"kind", "comparison", "runs", "representative", "order", "empty_result"});
+  if (operation["comparison"].text() != "byte_equal" ||
+      operation["runs"].text() != "maximal_consecutive" ||
+      operation["representative"].text() != "first" ||
+      operation["order"].text() != "input" || operation["empty_result"].text() != "empty_sequence")
+    throw Unsupported("Expected the first record of each maximal byte-equal run in input order");
+  if (!lf_record_source(task) || in["role"].text() != "ordered_text_records" ||
+      in["port"].text() != "strings" || in["cardinality"].text() != "sequence" ||
+      in["access"].text() != "read_only" || in["empty_input"].text() != "zero_records" ||
+      in["unterminated_record"].text() != "include_nonempty" ||
+      in["trailing_separator"].text() != "terminates_record" ||
+      task["output_type"].text() != "text/plain" || out["role"].text() != "ordered_text_records" ||
+      out["port"].text() != "strings" || out["cardinality"].text() != "sequence" ||
+      out[output_record_termination.key].text() != one_lf_per_record ||
+      out[output_replacement.key].text() != "replace_file")
+    throw Unsupported("Run representatives require reviewed LF input and one LF per output record");
+}
+
 inline Json required_file_operation(const Json &task) {
   if (!task.contains(file_operation.key)) return {};
   if (adjacent_pair_task(task)) validate_adjacent_operation(task);
   else if (ordered_positions_task(task)) validate_ordered_positions(task);
   else if (aligned_group_task(task)) validate_aligned_group(task);
+  else if (stable_run_representatives_task(task)) validate_stable_run_representatives(task);
   else if (preprocessed_measurement_task(task)) validate_preprocessed_measurement(task);
   else if (relational_row_task(task)) validate_relational_report(task);
   else validate_run_operation(task);
@@ -457,7 +488,7 @@ inline bool semantic_ports_resolved(const Json &task) {
     const auto port = task[direction];
     fields_only(port, {"port", "role", "unit", "unit_status", "cardinality", "domain", "access",
                        "record_framing", "separator_policy", output_write_failure.key,
-                       output_replacement.key, output_order.key, "blank_records",
+                       output_replacement.key, output_order.key, output_record_termination.key, "blank_records",
                        "unterminated_record", "trailing_separator", "empty_input", "record_guard",
                        archive_member_selection});
     required_text(port, "port");
@@ -469,9 +500,14 @@ inline bool semantic_ports_resolved(const Json &task) {
         (std::string_view(direction) != "output" ||
          (task["input"]["record_framing"].text() != lf_delimited_bytes && !zip_record_source(task)) ||
          task["input"]["access"].text() != "read_only" ||
-         task["output_type"].text() != "application/json" || port["port"].text() != "integers" ||
+         (!stable_run_representatives_task(task) &&
+          (task["output_type"].text() != "application/json" || port["port"].text() != "integers")) ||
          required_text(port, output_replacement.key) != "replace_file"))
       throw Unsupported("Unsupported output replacement policy");
+    if (port.contains(output_record_termination.key) &&
+        (std::string_view(direction) != "output" || !stable_run_representatives_task(task) ||
+         required_text(port, output_record_termination.key) != one_lf_per_record))
+      throw Unsupported("Unsupported output record termination");
     if (port.contains(archive_member_selection)) {
       if (std::string_view(direction) != "input")
         throw Unsupported("Archive member selection belongs to the input");
@@ -496,6 +532,7 @@ inline bool semantic_ports_resolved(const Json &task) {
         if (task["input_type"].text() != "application/json" || port["port"].text() != "integers")
           throw Unsupported("Strict JSON int64 input domain requires a JSON integer input");
       } else if (domain == valid_utf8_domain || domain == ascii_alphanumeric_records ||
+                 domain == ascii_identifier_records ||
                  domain == ascii_text_domain) {
         if (task["input_type"].text() != "text/plain" || port["port"].text() != "strings")
           throw Unsupported("A text domain requires a plain text string input");
@@ -553,6 +590,8 @@ inline Json admitted_identity(const Json &task) {
       throw Unsupported("Output replacement requires confirmed obligations");
     if (output.contains(output_order.key))
       throw Unsupported("Output order requires confirmed obligations");
+    if (output.contains(output_record_termination.key))
+      throw Unsupported("Output record termination requires confirmed obligations");
     if (task.contains(excluded_build_package.key))
       throw Unsupported("Excluded build package requires confirmed obligations");
     if (task.contains(file_operation.key))
@@ -567,7 +606,7 @@ inline Json admitted_identity(const Json &task) {
                           "input_empty_input_obligations", output_order.obligations,
                           "input_record_guard_obligations",
                           "input_member_selection_obligations",
-                          output_write_failure.obligations, output_replacement.obligations,
+                          output_write_failure.obligations, output_replacement.obligations, output_record_termination.obligations,
                           excluded_build_package.obligations,
                           file_operation.obligations, record_preprocess.obligations, result_record_stream.obligations});
   if (required_text(admission, "kind") != "confirmed-typed-input")
@@ -617,6 +656,7 @@ inline Json admitted_identity(const Json &task) {
   bind(output, output_write_failure, "output");
   bind(output, output_replacement, "output");
   bind(output, output_order, "output");
+  bind(output, output_record_termination, "output");
   bind(task, excluded_build_package, "project");
   bind(task, file_operation, "file goal");
   bind(task[file_operation.key], record_preprocess, "file goal");

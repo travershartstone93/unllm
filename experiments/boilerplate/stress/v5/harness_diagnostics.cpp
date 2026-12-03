@@ -98,6 +98,35 @@ Json check_semantic_refusal(const Json &task, const std::string &catalog,
       stage = "qualified_destination_lookup";
     }
     observed = "construction_failure";
+  } else if (stable_run_representatives_task(task) && route == "qualification" && kind == "missing_evidence") {
+    const auto lookup = decision["sequence_file_lookup"];
+    const auto transforms = lookup["eligible_transforms"];
+    check(exit_code == 2 && choice == kind && emission.null() && decision["search_complete"].flag() &&
+              !eligible.size() && !unrecognized.size() && transforms.is_array() &&
+              lookup["transform_index_hits"].is_array() && lookup["reader_index_hits"].is_array() &&
+              lookup["writer_index_hits"].is_array() &&
+              canonical(lookup) == canonical(diagnosis["sequence_file_lookup"]) &&
+              canonical(lookup["required_operation"]) == canonical(task["operation"]) &&
+              canonical(lookup["writer_requirement"]) == canonical(task["output"][output_record_termination.key]),
+          "Run selection refusal lost its exact lookup or source-linked operation");
+    if (lookup["reader_status"].text() == "unverified") {
+      (void)required_text(lookup, "reader_diagnostic");
+      check(lookup["reader_proof"].null(), "Unverified LF reader carries a proof");
+      stage = "reviewed_lf_reader";
+    } else {
+      check(lookup["reader_status"].text() == "reviewed_lf_framing" && lookup["reader_proof"].is_object(),
+            "Missing LF reader proof");
+      if (!transforms.size())
+        stage = "qualified_run_transform_lookup";
+      else {
+        check(transforms.size() == 1 && (lookup["writer_status"].text() == "no_qualified_writer" ||
+                  lookup["writer_status"].text() == "record_termination_unverified"),
+              "LF writer refusal lacks a verified transform and a missing writer obligation");
+        stage = "qualified_lf_writer";
+      }
+    }
+    check(stage == lookup["first_failed_stage"].text(), "Run selection stopped at a different obligation");
+    observed = "construction_failure";
   } else if (grouped && route == "qualification" && kind == "missing_evidence") {
     const auto source = decision["aligned_values_lookup"];
     check(exit_code == 2 && choice == kind && emission.null() && decision["search_complete"].flag() &&

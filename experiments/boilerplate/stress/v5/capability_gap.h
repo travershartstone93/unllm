@@ -17,6 +17,8 @@ inline Json replay_admission(const Json &identity) {
     a.set(output_replacement.obligations, identity[output_replacement.obligations]);
   if (identity.contains(output_order.obligations))
     a.set(output_order.obligations, identity[output_order.obligations]);
+  if (identity.contains(output_record_termination.obligations))
+    a.set(output_record_termination.obligations, identity[output_record_termination.obligations]);
   if (identity.contains(excluded_build_package.obligations))
     a.set(excluded_build_package.obligations, identity[excluded_build_package.obligations]);
   if (identity.contains(file_operation.obligations))
@@ -84,6 +86,8 @@ inline Json capability_gap(const Json &identity, const Json &decision, const std
                              "conditional_record_review", "input_record_claim_evidence",
                              "output_endpoint_evidence", "input_record_diagnostic"})
       if (decision.contains(field)) diagnosis.set(field, decision[field]);
+  if (decision.contains("sequence_file_lookup"))
+    diagnosis.set("sequence_file_lookup", decision["sequence_file_lookup"]);
   if (destination_gap)
     for (const auto *field : {"destination_update_lookup", "input_record_claim_evidence", "native_row_prefix"})
       diagnosis.set(field, decision[field]);

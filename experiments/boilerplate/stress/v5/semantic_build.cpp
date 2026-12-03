@@ -14,6 +14,7 @@
 #include "reviewed_conditional_records.h"
 #include "reviewed_file_endpoints.h"
 #include "run_synthesis.h"
+#include "sequence_order.h"
 #include "transactional_file_driver.h"
 #include "transfer_support.h"
 #include <iostream>
@@ -83,6 +84,80 @@ void compare_port(const Json &want, const Json &actual, const std::string &dir,
                                   : status != "not-applicable")
       mismatches.push(label);
   }
+}
+
+std::string lookup_run_representatives(
+    const binding_admission::Package &package, sqlite3 *db, const Json &task,
+    const Json &available, const Json &endpoint_profile,
+    const std::map<std::string, Json> &records, const std::map<std::string, Json> &bindings,
+    const std::map<std::string, Json> &contracts, Json &decision) {
+  using binding_admission::object;
+  const auto port = required_text(task["input"], "port");
+  const auto source = "in:" + required_text(task, "input_type");
+  const auto sink = "out:" + required_text(task, "output_type");
+  const binding_admission::QualifiedBindingView exact(package);
+  const auto transform_hits = exact.edge(db, port, port);
+  const auto reader_hits = exact.edge(db, source, port);
+  const auto writer_hits = exact.edge(db, port, sink);
+  if (transform_hits.size() > 64 || reader_hits.size() > 64 || writer_hits.size() > 64)
+    return "candidate_budget";
+
+  // These earlier rules are useful leads only while the exact identity and
+  // admission still match. A documented behavior does not create an index row.
+  const fs::path rules = fs::path(UNLLM_SOURCE_DIR) / "experiments/boilerplate/stress/v5";
+  const auto key_review = pinned_json(rules / "sequence_distinct_review.json",
+      "057361e30566d4f4154f827326415beba018a9c9903ce43037fc814fd264ee07");
+  const auto order_review = pinned_json(rules / "sequence_order_review.json",
+      required_text(key_review, "order_review_sha256"));
+  auto leads = Json::array(), eligible = Json::array();
+  for (const auto &[id, semantics] : records) {
+    const auto raw = bindings.at(id);
+    const auto name = required_text(raw, "id");
+    if (key_review["effects"][name].text() != "stable-runs") continue;
+    check(semantics.contains("input") && semantics.contains("output"), "Incomplete sequence port projection");
+    const auto record = binding_admission::binding_record(package, raw, contracts.at(id));
+    const auto rule = order_review[name];
+    const auto law = reviewed_order_law(rule, raw, record["contract_sha256"].text(),
+                                        record["header_sha256"].text());
+    auto wrong = Json::array(), unknown = Json::array();
+    compare_port(task["input"], semantics["input"], "input", wrong, unknown);
+    compare_port(task["output"], semantics["output"], "output", wrong, unknown);
+    const auto qualified = exact.select(db, available, name, port, port, {"postconditions", "invariants"});
+    if (qualified.null()) unknown.push(Json::string("exact_binding"));
+    if (law != OrderLaw::subsequence ||
+        (!qualified.null() && qualified["record"]["contract_sha256"].text() != rule["contract_sha256"].text()))
+      unknown.push(Json::string("run_relation_review"));
+    auto lead = object({
+        {"provider", raw["brick"]}, {"binding", raw["id"]}, {"identity", record},
+        {"historical_order_review", rule},
+        {"input", semantics["input"]}, {"output", semantics["output"]},
+        {"mismatches", wrong}, {"unknown", unknown}, {"qualified", qualified}});
+    leads.push(lead);
+    decision["considered"].push(lead);
+    if (!wrong.size() && !unknown.size()) eligible.push(qualified);
+  }
+
+  auto readback = object({{"required_operation", task["operation"]},
+      {"transform_index_hits", transform_hits}, {"reader_index_hits", reader_hits},
+      {"writer_index_hits", writer_hits}, {"historical_transform_leads", leads},
+      {"eligible_transforms", eligible}});
+  try {
+    readback.set("reader_proof", reviewed_lf_file_reader(package, available, task, endpoint_profile));
+    readback.set("reader_status", Json::string("reviewed_lf_framing"));
+  } catch (const std::exception &error) {
+    readback.set("reader_status", Json::string("unverified"));
+    readback.set("reader_diagnostic", Json::string(error.what()));
+  }
+  readback.set("writer_requirement", task["output"][output_record_termination.key]);
+  readback.set("writer_status", Json::string(writer_hits.size()
+      ? "record_termination_unverified" : "no_qualified_writer"));
+  const auto stage = !readback.contains("reader_proof") ? "reviewed_lf_reader"
+      : eligible.size() != 1 ? "qualified_run_transform_lookup" : "qualified_lf_writer";
+  readback.set("first_failed_stage", Json::string(stage));
+  decision.set("sequence_file_lookup", readback);
+  decision.set("search_complete", Json::boolean(true));
+  return readback["reader_status"].text() == "reviewed_lf_framing" && eligible.size() > 1
+      ? "ambiguous" : "missing_evidence";
 }
 
 using PortKey = std::tuple<std::string, std::string, std::string>;
@@ -456,6 +531,11 @@ Json resolve(const fs::path &pkg, const std::string &pin, const Json &task,
       ++expected;
   }
   check(expected == records.size(), "Incomplete structural projection");
+  if (stable_run_representatives_task(task)) {
+    if (unrecognized.size()) return finish("unsupported_semantics");
+    return finish(lookup_run_representatives(package, db.get(), task, available, endpoint_profile,
+                                            records, bindings, contracts, decision));
+  }
   bool insufficient = false;
   Json order_evidence;
   const auto requested_positions = positions.items();
