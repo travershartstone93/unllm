@@ -5,6 +5,7 @@
 #include "package_record.h"
 #include "pinned_database.h"
 #include "qualified_binding_view.h"
+#include "record_domain_review.h"
 #include "reviewed_file_endpoints.h"
 #include "run_synthesis.h"
 #include "transactional_file_driver.h"
@@ -151,6 +152,14 @@ Json resolve(const fs::path &pkg, const std::string &pin, const Json &task,
         "Disposable input claim package requires resolve-only review");
   if (!semantic_ports_resolved(task))
     return finish("clarify");
+  if (in.contains("record_guard")) {
+    decision.set("record_guard_requirement", in["record_guard"]);
+    if (!endpoint_profile.is_object()) {
+      decision.set("input_record_diagnostic",
+                   Json::string("A runtime record guard needs the reviewed LF endpoint profile"));
+      return finish("missing_evidence");
+    }
+  }
   const auto input_domain = in["domain"].text();
   if (input_domain == valid_utf8_domain)
     decision.set("input_domain_premise", in["domain"]);
@@ -501,14 +510,20 @@ int main(int argc, char **argv) try {
   std::string mode = argv[1];
   const bool review = mode == "review-input-claims";
   const bool reviewed_build = mode == "build-reviewed-file";
-  const bool endpoint_build = mode == "build" && argc == 9 &&
+  const bool endpoint_build = mode == "build" && argc >= 9 &&
                               std::string_view(argv[6]) == "--reviewed-endpoints";
+  const bool review_domains = endpoint_build && (argc == 12 || argc == 15) &&
+                             std::string_view(argv[9]) == "--review-record-domains";
+  const bool compare_record_review = review_domains && argc == 15 &&
+                                     std::string_view(argv[12]) == "--expect-record-review";
   check((mode == "resolve" && argc == 5) || (mode == "build" && argc == 6) ||
-            (review && argc == 7) || (reviewed_build && argc == 8) || endpoint_build,
+            (review && argc == 7) || (reviewed_build && argc == 8) ||
+            (endpoint_build && argc == 9) || (review_domains && argc == 12) || compare_record_review,
         "Usage: v5-semantic-build resolve PACKAGE PIN TASK | build PACKAGE PIN TASK NEW_DIRECTORY | "
         "review-input-claims PACKAGE PIN TASK AUTHORITY PIN | "
         "build-reviewed-file PACKAGE PIN TASK NEW_DIRECTORY AUTHORITY PIN | "
-        "build PACKAGE PIN TASK NEW_DIRECTORY --reviewed-endpoints PROFILE PIN");
+        "build PACKAGE PIN TASK NEW_DIRECTORY --reviewed-endpoints PROFILE PIN "
+        "[--review-record-domains RECEIPT PIN [--expect-record-review PROOF PIN]]");
   const auto pkg = fs::canonical(argv[2]);
   const auto task = Json::parse(read_file(argv[4], 64 * 1024));
   const auto identity = admitted_identity(task);
@@ -542,6 +557,8 @@ int main(int argc, char **argv) try {
   auto chosen = answer["eligible"];
   Json plan;
   try {
+    const auto record_guard = task["input"]["record_guard"];
+    const auto builder = fs::canonical("/proc/self/exe").parent_path();
     if (answer.contains("native_synthesis")) {
       const auto manifest = pinned_json(pkg / "manifest.json", argv[3]);
       const auto rows = from_package(pkg, manifest["files"], "bundle/providers/contracts.json")["providers"];
@@ -560,13 +577,20 @@ int main(int argc, char **argv) try {
       auto requirement = Json::object();
       requirement.set("ordered_results", branches);
       requirement.set("uncovered", Json::array());
-      plan = emit_requirements(pkg / "bundle", fs::canonical("/proc/self/exe").parent_path(),
+      if (!record_guard.null()) requirement.set("record_guard", record_guard);
+      plan = emit_requirements(pkg / "bundle", builder,
                                dir, required_text(task, "input_type"),
                                required_text(task, "output_type"), requirement, candidates)
                  ["providers"].at(0);
+    } else if (!record_guard.null()) {
+      auto requirement = binding_admission::object({
+          {"outcome", chosen.at(0)["effect"]}, {"parameters", task["parameters"]},
+          {"uncovered", Json::array()}, {"record_guard", record_guard}});
+      plan = emit_requirements(pkg / "bundle", builder, dir, required_text(task, "input_type"),
+                               required_text(task, "output_type"), requirement, chosen)
+                 ["providers"].at(0);
     } else {
-      plan = emit(pkg / "bundle", fs::canonical("/proc/self/exe").parent_path(),
-                dir, required_text(task, "input_type"),
+      plan = emit(pkg / "bundle", builder, dir, required_text(task, "input_type"),
                 required_text(task, "output_type"),
                 required_text(chosen.at(0), "effect"), task["parameters"],
                 chosen)["providers"]
@@ -599,6 +623,16 @@ int main(int argc, char **argv) try {
       if (ordered_positions_task(task))
         check(plan["plan"]["kind"].text() == "ordered_results", "Missing ordered result collection");
     }
+    const auto guard = record_review::verified_guard(task, answer, plan);
+    if (review_domains) {
+      const binding_admission::Package package{pkg, pinned_json(pkg / "manifest.json", argv[3])};
+      const auto receipt = pinned_json(argv[10], argv[11]);
+      const auto proof = record_review::pending_domains(package, receipt, argv[11], answer, plan, guard, argv[8]);
+      if (compare_record_review)
+        check(canonical(proof) == canonical(pinned_json(argv[13], argv[14])),
+              "Saved record-domain review differs from the actual reader, call edges or guard");
+      save(dir / "record-domain-review.json", canonical(proof));
+    }
   } catch (const std::exception &) {
     write_gap(dir, identity, answer, "planning_failed");
     throw;
@@ -609,6 +643,12 @@ int main(int argc, char **argv) try {
     const BuildPackageExclusion exclusion{task[excluded_build_package.key].text(),
         task["admission"][excluded_build_package.obligations]};
     compile(pkg / "bundle", dir, plan, driver, transfer_packages, {}, Deadline::max(), exclusion);
+    if (review_domains) {
+      const auto evidence = binding_admission::object({
+          {"program_sha256", Json::string(binding_admission::file_pin(dir / "program"))},
+          {"record_domain_review_sha256", Json::string(binding_admission::file_pin(dir / "record-domain-review.json"))}});
+      save(dir / "record-domain-program.json", canonical(evidence));
+    }
   } catch (const std::exception &) {
     write_gap(dir, identity, answer, "build_failed");
     throw;

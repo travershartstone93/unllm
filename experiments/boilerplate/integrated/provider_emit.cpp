@@ -3,6 +3,7 @@
 #include "report_goal.h"
 #include "source_words.h"
 #include "provider_plan.h"
+#include "record_guard_emit.h"
 #include "provider_text_argument.h"
 #include <algorithm>
 #include <charconv>
@@ -225,6 +226,8 @@ Json plan_role(const Json &schema, const std::set<std::string> &available,
   if (plan["status"].text() == "unsupported")
     throw Unsupported("No provider chain for requested outcomes: " +
                       sequence.dump());
+  const auto guard = record_guard_flow(requirements["record_guard"], plan["steps"], false, "value_1");
+  if (!guard.null()) plan.set("record_guard", guard);
   const auto fn = "component_" + std::to_string(slot);
   auto holes = Json::array(), ids = Json::array(), includes = Json::array();
   auto bound_steps = Json::array();
@@ -283,11 +286,15 @@ Json plan_role(const Json &schema, const std::set<std::string> &available,
       call = name + "(" + variable + (sink ? ", output_path" : "");
     }
     auto next = "value_" + std::to_string(++index);
-    body << "    " << (sink ? "" : "auto " + next + " = ") << call << ");\n";
+    const bool guarded_reader = !guard.null() && index == 1;
+    body << "    " << (sink ? "" : (guarded_reader ? "const auto " : "auto ") + next + " = ")
+         << call << ");\n";
+    if (guarded_reader) body << record_guard_call(next);
     variable = next;
   }
   std::ostringstream src;
   src << "#pragma once\n#include \"provider_types.hpp\"\n";
+  if (!guard.null()) src << record_guard_source;
   for (const auto &h : headers) {
     src << "#include \"" << h << "\"\n";
     includes.push(Json::string(h));
@@ -334,7 +341,7 @@ Json plan_ordered_results(const Json &schema, const std::set<std::string> &avail
                           const std::set<std::string> &preferred, const Json &requirement,
                           const Json &role, const std::string &mime, std::size_t slot,
                           NativeEngine &engine) {
-  fields_only(requirement, {"ordered_results", "runtime", "uncovered"});
+  fields_only(requirement, {"ordered_results", "runtime", "uncovered", "record_guard"});
   const auto outcomes = requirement["ordered_results"];
   if (!outcomes.is_array() || !outcomes.size() || outcomes.size() > 8)
     throw Unsupported("Expected one to eight ordered result branches");
@@ -373,16 +380,19 @@ Json plan_ordered_results(const Json &schema, const std::set<std::string> &avail
   };
   auto includes = Json::array(), ids = Json::array();
   const auto function = "component_" + std::to_string(slot);
+  const auto enforce = record_guard_facts(requirement["record_guard"]).seven_bit;
   std::ostringstream src;
   src << "#pragma once\n#include <stdexcept>\n#include \"provider_types.hpp\"\n";
+  if (enforce) src << record_guard_source;
   for (const auto &header : headers) {
     src << "#include \"" << header << "\"\n";
     includes.push(Json::string(header));
   }
   for (const auto &brick : bricks) ids.push(Json::string(brick));
   src << "inline void " << function << "(const char* input_path, const char* output_path) {\n"
-      << "    const auto input = " << call(reader, "input_path") << ");\n"
-      << "    " << value_type(schema, "integers") << " results;\n"
+      << "    const auto input = " << call(reader, "input_path") << ");\n";
+  if (enforce) src << record_guard_call("input");
+  src << "    " << value_type(schema, "integers") << " results;\n"
       << "    results.reserve(" << transforms.size() << ");\n";
   auto steps = Json::array();
   steps.push(reader_step);
@@ -401,6 +411,8 @@ Json plan_ordered_results(const Json &schema, const std::set<std::string> &avail
   plan.set("kind", Json::string("ordered_results"));
   plan.set("branches", branches);
   plan.set("steps", steps);
+  const auto guard = record_guard_flow(requirement["record_guard"], steps, true, "input");
+  if (!guard.null()) plan.set("record_guard", guard);
   result.set("function", Json::string(function));
   result.set("slot", Json::number(slot));
   result.set("source", Json::string(src.str()));
@@ -479,6 +491,10 @@ int main(int argc, char **argv) try {
               Json::string("Unverified runtime guarantee: " + claim.text()));
       }
       requirement.set("uncovered", residual);
+      if (requirement.contains("record_guard") && requirement["record_guard"].null())
+        throw Unsupported("Expected an explicit runtime record guard");
+      if (integration_ir && requirement.contains("record_guard"))
+        throw Unsupported("The integration IR does not carry a runtime record guard");
       const auto mime = required_text(spec, "input_type");
       auto provider = requirement.contains("ordered_results")
           ? plan_ordered_results(schema, available, preferred, requirement, role, mime, i, engine)

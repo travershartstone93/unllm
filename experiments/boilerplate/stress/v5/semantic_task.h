@@ -2,6 +2,7 @@
 
 #include "pkg_config_module.h"
 #include "unllm/symbolic/common.h"
+#include "unllm/symbolic/record_domain.h"
 
 #include <algorithm>
 #include <array>
@@ -44,6 +45,7 @@ inline constexpr std::array confirmed_input_fields{
     ConfirmedField{"unterminated_record", R"(["input","unterminated_record"])", "input_unterminated_record_obligations"},
     ConfirmedField{"trailing_separator", R"(["input","trailing_separator"])", "input_trailing_separator_obligations"},
     ConfirmedField{"empty_input", R"(["input","empty_input"])", "input_empty_input_obligations"},
+    ConfirmedField{"record_guard", R"(["input","record_guard"])", "input_record_guard_obligations"},
 };
 inline constexpr ConfirmedField output_write_failure{
     "write_failure_policy", R"(["output","write_failure_policy"])", "output_write_failure_policy_obligations"};
@@ -278,7 +280,7 @@ inline bool semantic_ports_resolved(const Json &task) {
     fields_only(port, {"port", "role", "unit", "unit_status", "cardinality", "domain", "access",
                        "record_framing", "separator_policy", output_write_failure.key,
                        output_replacement.key, output_order.key, "blank_records",
-                       "unterminated_record", "trailing_separator", "empty_input"});
+                       "unterminated_record", "trailing_separator", "empty_input", "record_guard"});
     required_text(port, "port");
     if (port.contains(output_write_failure.key) &&
         (std::string_view(direction) != "output" ||
@@ -329,6 +331,14 @@ inline bool semantic_ports_resolved(const Json &task) {
           required_text(port, "separator_policy") != exclude_record_separator)
         throw Unsupported("Unsupported record framing or separator policy");
     }
+    if (port.contains("record_guard")) {
+      if (std::string_view(direction) != "input" ||
+          port["record_framing"].text() != lf_delimited_bytes ||
+          port["access"].text() != "read_only")
+        throw Unsupported("A record guard requires read-only LF input");
+      if (!unllm::native::record_guard_facts(port["record_guard"]).seven_bit)
+        throw Unsupported("Expected an explicit record guard");
+    }
     for (const auto *key : {"role", "unit", "cardinality"})
       if (port.contains(key))
         required_text(port, key);
@@ -371,6 +381,7 @@ inline Json admitted_identity(const Json &task) {
                           "input_access_obligations", "input_blank_records_obligations",
                           "input_unterminated_record_obligations", "input_trailing_separator_obligations",
                           "input_empty_input_obligations", output_order.obligations,
+                          "input_record_guard_obligations",
                           output_write_failure.obligations, output_replacement.obligations,
                           excluded_build_package.obligations,
                           file_operation.obligations});
