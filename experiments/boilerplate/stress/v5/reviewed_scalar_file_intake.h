@@ -7,7 +7,7 @@ namespace v5 {
 
 
 inline bool scalar_file_request(const std::string &request) {
-  static const std::regex concept_words(R"(\b(?:checksum|unicode scalar value)\b)", std::regex::icase);
+  static const std::regex concept_words(R"(\b(?:checksum|unicode scalar value|unicode [a-z][a-z0-9_ -]* property)\b)", std::regex::icase);
   return std::regex_search(request, concept_words);
 }
 
