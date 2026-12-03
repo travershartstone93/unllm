@@ -233,8 +233,16 @@ inline std::string scope_question(const std::string &text) {
       R"(\b(?:input|source)\s+(?:(?:file|path|argument)\s+)?second\b|\b(?:report|output|destination)\s+(?:(?:file|path|argument)\s+)?first\b)",
       std::regex::icase);
   static const std::regex surrogate_input(R"(\b(?:allow|accept)\s+(?:any\s+)?surrogates?\b)", std::regex::icase);
+  static const std::regex array_report(
+      R"(\b(?:write|return|emit|produce|output|save|put)\s+(?:(?:a|an|the)\s+)?json\s+(?:array|list)\b)",
+      std::regex::icase);
+  static const std::regex reversed_predicate(
+      R"(\bfalse\b[^.;]{0,25}\b(?:if|when)\b(?:(?!\b(?:not|never|without|lacks?|otherwise)\b)[^.;]){0,55}\b(?:has|possesses|satisfies|matches|is)\b(?!\s+not)|\btrue\b[^.;]{0,25}\b(?:if|when)\b[^.;]{0,55}\b(?:does not have|lacks?|is not)\b)",
+      std::regex::icase);
   if (std::regex_search(text, crossed_paths)) return "Resolve the argument order. This interface takes the input first.";
   if (std::regex_search(text, surrogate_input)) return "Resolve the input domain. Unicode scalar values exclude surrogates.";
+  if (std::regex_search(text, array_report)) return "Resolve the array result. This route supports a scalar or named JSON object.";
+  if (std::regex_search(text, reversed_predicate)) return "Resolve the test polarity. This result is true when the property holds.";
   if (std::regex_search(text, conflicting_failure)) return "Resolve whether failure changes the destination report.";
   if (std::regex_search(text, additional_action)) return "Review the additional program action in this clause.";
   if (std::regex_search(text, unsupported)) return "Review the scope qualifier in this clause before building the report.";
