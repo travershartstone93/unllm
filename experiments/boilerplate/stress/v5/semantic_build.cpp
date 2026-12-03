@@ -280,6 +280,37 @@ Json reviewed_record_order(const Json &contract, const Json &binding,
   return proof;
 }
 
+Json reviewed_bounded_record_map(const binding_admission::Package &package, sqlite3 *db,
+                                 const Json &available, const Json &member,
+                                 const Json &binding, const Json &contract, const Json &guard) {
+  const auto facts = member["facts"];
+  const auto relation = facts["relation"], restriction = facts["input_restriction"];
+  if (member["disposition"].text() != "selectable" ||
+      canonical(member["binding"]) != canonical(binding) ||
+      member["contract_sha256"].text() != record_hash(contract) ||
+      facts["schema"].text() != "unllm.family-semantic-observations/1" ||
+      relation["kind"].text() != "map_each_record" || relation["order"].text() != "input" ||
+      restriction["status"].text() != "declared_by_adapter" ||
+      !restriction["discharge_required"].flag() ||
+      !restriction["argument_index"].is_integer() || restriction["argument_index"].integer() != 0 ||
+      !restriction["domain"].is_object())
+    return {};
+  fields_only(relation, {"kind", "order"});
+  fields_only(restriction, {"status", "discharge_required", "argument_index", "domain"});
+  const auto expected = unllm::native::record_guard_facts(restriction["domain"]);
+  if (!expected.upper || !unllm::native::record_domain_implies(unllm::native::record_guard_facts(guard), expected))
+    return {};
+
+  const auto qualified = binding_admission::QualifiedBindingView(package).select(
+      db, available, required_text(binding, "id"), required_text(binding, "from"),
+      required_text(binding, "to"), {"postconditions"});
+  if (qualified.null() ||
+      qualified["record"]["contract_sha256"].text() != member["contract_sha256"].text())
+    return {};
+  return binding_admission::object({{"binding", qualified}, {"relation", relation},
+                                    {"restriction", restriction}, {"checked_domain", guard}});
+}
+
 Json reviewed_measurement_binding(const binding_admission::Package &package,
                                   const Json &contract, const Json &binding) {
   // The inherited measure qualification predates the detached exact-row view.
@@ -366,9 +397,10 @@ Json resolve(const fs::path &pkg, const std::string &pin, const Json &task,
     return finish("clarify");
   if (relational_row_task(task))
     return lookup_relational_file({pkg, manifest}, task, endpoint_profile, decision);
-  if (in.contains("record_guard")) {
-    decision.set("record_guard_requirement", in["record_guard"]);
-    if (!endpoint_profile.is_object()) {
+  const auto guard = requested_record_guard(task);
+  if (!guard.null()) {
+    decision.set("record_guard_requirement", guard);
+    if (in.contains("record_guard") && !endpoint_profile.is_object()) {
       decision.set("input_record_diagnostic",
                    Json::string("A runtime record guard needs the reviewed record endpoints"));
       return finish("missing_evidence");
@@ -407,7 +439,8 @@ Json resolve(const fs::path &pkg, const std::string &pin, const Json &task,
   }
   const auto facts = from_package(pkg, files, "semantic-ports.json");
   Json families;
-  if (position_search || stable_run_representatives_task(task)) {
+  if (position_search || stable_run_representatives_task(task) ||
+      (in["port"].text() == "strings" && out["port"].text() == "strings")) {
     const auto family = manifest["interfaces"]["family_semantic_observations"];
     if (!family.is_object()) {
       if (position_search && !archive_source) unrecognized.push(Json::string("operation.observation"));
@@ -577,6 +610,7 @@ Json resolve(const fs::path &pkg, const std::string &pin, const Json &task,
   }
   bool insufficient = false;
   Json order_evidence;
+  std::map<std::string, Json> bounded_maps;
   const auto requested_positions = positions.items();
   std::vector<std::vector<Json>> position_matches(positions.size());
   for (auto &[id, record] : records) {
@@ -593,7 +627,15 @@ Json resolve(const fs::path &pkg, const std::string &pin, const Json &task,
       required_output.set("cardinality", Json::string("singleton"));
     }
     compare_port(required_output, record["output"], "output", wrong, unknown);
-    if (out.contains(output_order.key) && !wrong.size() && !unknown.size()) {
+    const auto mapped_string_records = in["port"].text() == "strings" && out["port"].text() == "strings" &&
+        record["output"]["cardinality"].text() == "per_input_item";
+    if (mapped_string_records && !wrong.size() && !unknown.size()) {
+      auto proof = reviewed_bounded_record_map(package, db.get(), available,
+                                               families[record["binding"].text()], bindings.at(id),
+                                               contracts.at(id), guard);
+      if (proof.null()) unknown.push(Json::string("bounded_record_map"));
+      else bounded_maps.emplace(record["binding"].text(), proof);
+    } else if (out.contains(output_order.key) && !wrong.size() && !unknown.size()) {
       auto proof = reviewed_record_order(contracts.at(id), bindings.at(id), evidence);
       if (measure && !proof.null()) {
         const auto binding = reviewed_measurement_binding(package, contracts.at(id), bindings.at(id));
@@ -721,6 +763,12 @@ Json resolve(const fs::path &pkg, const std::string &pin, const Json &task,
   }
   if (eligible.size() == 1 || position_search) {
     if (!order_evidence.null()) decision.set("output_order_evidence", order_evidence);
+    if (eligible.size() == 1 && bounded_maps.contains(eligible.at(0)["id"].text()))
+      decision.set("bounded_record_map", bounded_maps.at(eligible.at(0)["id"].text()));
+    if (unllm::native::record_guard_facts(guard).upper && !endpoint_profile.is_object()) {
+      decision.set("input_record_diagnostic", Json::string("A byte limit needs verified file endpoints"));
+      return finish("missing_evidence");
+    }
     if (out.contains(output_replacement.key) && !endpoint_profile.is_object()) {
       decision.set("output_endpoint_diagnostic", Json::string("Replacement requires reviewed file endpoints"));
       return finish("missing_evidence");
@@ -931,9 +979,10 @@ int main(int argc, char **argv) try {
   const auto projection = qualified_selection.is_object()
       ? prepare_qualified_typed_reader({pkg, pinned_json(pkg / "manifest.json", argv[3])}, qualified_selection)
       : preparation;
+  const auto record_guard = requested_record_guard(task);
+  const auto bounded = unllm::native::record_guard_facts(record_guard).upper.has_value();
   Json plan;
   try {
-    const auto record_guard = task["input"]["record_guard"];
     const auto builder = fs::canonical("/proc/self/exe").parent_path();
     if (projection.selected()) {
       plan = emit_prepared_projection(task, projection, dir, qualified_selection.is_object());
@@ -1067,6 +1116,16 @@ int main(int argc, char **argv) try {
       }
     }
     const auto guard = record_review::verified_guard(task, answer, plan);
+    if (bounded) {
+      const auto admission = task["admission"];
+      save(dir / "record-size-proof.json", canonical(binding_admission::object({
+          {"catalog_sha256", answer["package"]}, {"task_sha256", answer["task_sha256"]},
+          {"obligation_ids", admission[task["input"].contains("record_guard")
+                                          ? "input_record_guard_obligations"
+                                          : "input_domain_obligations"]},
+          {"reader_evidence", answer["input_record_claim_evidence"]},
+          {"flow", guard}, {"source_sha256", Json::string(sha256(required_text(plan, "source")))}})));
+    }
     if (added_provider) {
       const auto proof = verified_conditional_flow(conditional, task, answer, plan, guard);
       save(dir / "conditional-argument-proof.json", canonical(proof));
@@ -1095,7 +1154,7 @@ int main(int argc, char **argv) try {
       compile_options.push_back("-pipe");
       compile_options.push_back("-Os");
     }
-    if (added_provider || answer.contains("native_row_pipeline") || stable_run_representatives_task(task))
+    if (bounded || added_provider || answer.contains("native_row_pipeline") || stable_run_representatives_task(task))
       compile_options.push_back("-DUNLLM_REQUIRE_DISTINCT_IO");
     if (added_provider && reported_zip_records(task))
       compile_options.push_back("-DUNLLM_UTF8_ARCHIVE_PATHNAMES");

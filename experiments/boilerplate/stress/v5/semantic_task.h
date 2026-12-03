@@ -169,6 +169,32 @@ inline bool lf_record_source(const Json &task) {
          task["input"]["separator_policy"].text() == exclude_record_separator;
 }
 
+inline Json lf_record_size_guard(const Json &input) {
+  const auto domain = input["domain"].text();
+  std::string_view bytes = domain;
+  constexpr std::string_view prefix = "lf_records_max_", suffix = "_bytes";
+  if (!bytes.starts_with(prefix) || !bytes.ends_with(suffix)) return {};
+  bytes.remove_prefix(prefix.size());
+  if (bytes.size() < suffix.size()) throw Unsupported("Invalid LF record byte limit");
+  bytes.remove_suffix(suffix.size());
+  std::int64_t maximum{};
+  const auto [end, error] = std::from_chars(bytes.data(), bytes.data() + bytes.size(), maximum);
+  if (error != std::errc{} || end != bytes.data() + bytes.size() || maximum < 0)
+    throw Unsupported("Invalid LF record byte limit");
+  auto guard = Json::object();
+  guard.set("max_bytes", Json::number(maximum));
+  return guard;
+}
+
+inline Json requested_record_guard(const Json &task) {
+  const auto input = task["input"];
+  const auto bounds = lf_record_size_guard(input);
+  if (bounds.null()) return input["record_guard"];
+  if (input.contains("record_guard"))
+    throw Unsupported("Specify the runtime record guard once");
+  return bounds;
+}
+
 inline void validate_zip_record_source(const Json &task) {
   const auto in = task["input"], members = in[archive_member_selection];
   fields_only(members, {"filter", "order", "duplicates", "zero_length", "pathname_bytes", "entry_name_domain"});
@@ -533,6 +559,9 @@ inline bool semantic_ports_resolved(const Json &task) {
       if (domain == strict_int64_array_domain) {
         if (task["input_type"].text() != "application/json" || port["port"].text() != "integers")
           throw Unsupported("Strict JSON int64 input domain requires a JSON integer input");
+      } else if (!lf_record_size_guard(port).null()) {
+        if (!lf_record_source(task))
+          throw Unsupported("A bounded LF domain requires the byte-record framing and separator policy");
       } else if (domain == valid_utf8_domain || domain == ascii_alphanumeric_records ||
                  domain == ascii_identifier_records ||
                  domain == ascii_text_domain) {
@@ -559,7 +588,8 @@ inline bool semantic_ports_resolved(const Json &task) {
           (!lf_record_source(task) && !reported_zip_records(task)) ||
           port["access"].text() != "read_only")
         throw Unsupported("A record guard needs a read-only LF or reported ZIP record source");
-      if (!unllm::native::record_guard_facts(port["record_guard"]).seven_bit)
+      (void)unllm::native::record_guard_facts(requested_record_guard(task));
+      if (port["record_guard"].null())
         throw Unsupported("Expected an explicit record guard");
     }
     for (const auto *key : {"role", "unit", "cardinality"})

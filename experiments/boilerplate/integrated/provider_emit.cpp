@@ -322,12 +322,12 @@ Json plan_role(const Json &schema, const std::set<std::string> &available,
     const bool guarded_reader = !guard.null() && index == 1;
     body << "    " << (sink ? "" : (guarded_reader ? "const auto " : "auto ") + next + " = ")
          << call << ");\n";
-    if (guarded_reader) body << record_guard_call(next);
+    if (guarded_reader) body << record_guard_call(next, guard["predicate"]);
     variable = next;
   }
   std::ostringstream src;
   src << "#pragma once\n#include \"provider_types.hpp\"\n";
-  if (!guard.null()) src << record_guard_source;
+  if (!guard.null()) src << record_guard_definition(guard["predicate"]);
   for (const auto &h : headers) {
     src << "#include \"" << h << "\"\n";
     includes.push(Json::string(h));
@@ -399,11 +399,13 @@ Json plan_record_results(const Json &schema, const std::set<std::string> &availa
   if (!input_source.null()) fields_only(input_source, {"outcome", "parameters"});
   const bool shared_preprocess = requirement.contains("preprocess");
   const auto preprocess_request = requirement["preprocess"];
-  const auto enforce = record_guard_facts(requirement["record_guard"]).seven_bit;
+  const auto predicate = requirement["record_guard"];
+  const auto guard_facts = record_guard_facts(predicate);
+  const auto enforce = guard_facts.seven_bit || guard_facts.upper.has_value();
   if (shared_preprocess) {
     fields_only(preprocess_request, {"outcome", "parameters"});
-    if (!enforce)
-      throw Unsupported("Shared record preprocessing needs a guard on the reader's output");
+    if (!guard_facts.seven_bit)
+      throw Unsupported("Shared record preprocessing needs an ASCII guard on the reader's output");
   }
   const std::size_t result_step = shared_preprocess ? 2 : 1;
   const auto sink_step = result_step + 1;
@@ -472,7 +474,7 @@ Json plan_record_results(const Json &schema, const std::set<std::string> &availa
   const auto function = "component_" + std::to_string(slot);
   std::ostringstream src;
   src << "#pragma once\n#include <stdexcept>\n#include \"provider_types.hpp\"\n";
-  if (enforce) src << record_guard_source;
+  if (enforce) src << record_guard_definition(predicate);
   if (shared_preprocess)
     src << "#include <cstddef>\n#include <cstdint>\n#include <limits>\n#include <type_traits>\n";
   for (const auto &header : headers) {
@@ -487,7 +489,7 @@ Json plan_record_results(const Json &schema, const std::set<std::string> &availa
         << "(const char* input_path, const char* values_path) {\n";
   src
       << "    const auto input = " << call(reader, "input_path") << ");\n";
-  if (enforce) src << record_guard_call("input");
+  if (enforce) src << record_guard_call("input", predicate);
   auto steps = Json::array();
   steps.push(reader_step);
   if (shared_preprocess) {

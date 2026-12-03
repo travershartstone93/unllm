@@ -30,11 +30,52 @@ inline Json verify_endpoint_members(const binding_admission::Package &current,
 }
 
 inline InputClaimReview endpoint_review(const Json &profile) {
-  fields_only(profile, {"schema", "reader_package", "reader_authority", "writer_stage", "writer_runtime"});
+  fields_only(profile, {"schema", "reader_package", "reader_authority", "writer_stage", "writer_runtime",
+                        "writer_replay"});
   check(profile["schema"].text() == "unllm.reviewed-file-endpoints/1", "Unsupported endpoint profile");
   const auto authority = profile["reader_authority"];
   fields_only(authority, {"path", "sha256"});
   return input_claim_review(required_text(authority, "path"), required_text(authority, "sha256"));
+}
+
+// A historical ordinary replay can establish the text overload of the same
+// retained destination-first serializer. Keep its row, source and last step joined.
+inline Json reviewed_writer_replay(const Json &writer, const Json &replay,
+                                   const binding_admission::Package &stage) {
+  fields_only(replay, {"decision", "emission", "contracts"});
+  auto member = [&](const char *key) {
+    const auto ref = replay[key];
+    fields_only(ref, {"path", "sha256"});
+    return pinned_json(required_text(ref, "path"), required_text(ref, "sha256"));
+  };
+  const auto decision = member("decision"), emission = member("emission")["providers"];
+  const auto rows = member("contracts")["providers"];
+  const auto id = required_text(writer, "id");
+  const auto face = stage.json("contract.json")["interface"];
+  check(writer["from"].text() == "strings" && writer["to"].text() == "out:application/json" &&
+            writer["call"].text() == face["callable"].text() &&
+            writer["to"].text() == face["structural_output"].text(),
+        "Writer replay must use the retained JSON text overload");
+  check(canonical(binding_admission::exact_row(rows, "id", id)) == canonical(writer) &&
+            emission.is_array() && emission.size() == 1 && emission.at(0)["status"].text() == "complete",
+        "Missing or crossed ordinary writer replay binding");
+  const auto steps = emission.at(0)["plan"]["steps"];
+  check(steps.is_array() && steps.size(), "Writer replay has no emitted steps");
+  const auto sink = steps.at(steps.size() - 1), attempts = decision["writer_attempts"];
+  check(sink["provider"].text() == id && sink["from"].text() == writer["from"].text() &&
+            sink["to"].text() == writer["to"].text() && attempts.is_array() && attempts.size() == 1 &&
+            canonical(attempts.at(0)["steps"]) == canonical(steps) &&
+            attempts.at(0)["status"].text() == "complete" && decision["status"].text() == "built" &&
+            sha256(required_text(emission.at(0), "source")) == decision["source_sha256"].text() &&
+            decision["public_output_digests"].is_array() && decision["public_output_digests"].size(),
+        "Writer replay does not prove a successful ordinary text sink");
+  (void)stage.pin("original/headers/" + required_text(writer, "header"));
+  return binding_admission::object({
+      {"kind", Json::string("ordinary_writer_replay")}, {"raw", writer},
+      {"binding_sha256", Json::string(digest(writer))},
+      {"binary_sha256", Json::string(required_text(decision, "executable_sha256"))},
+      {"public_observations", Json::number(decision["public_output_digests"].size())},
+      {"evidence", replay}});
 }
 
 inline Json reviewed_file_writer(const binding_admission::Package &current, const Json &rows,
@@ -53,9 +94,29 @@ inline Json reviewed_file_writer(const binding_admission::Package &current, cons
   const auto writer_stage = endpoint_package(profile["writer_stage"]);
   // Both archived endpoints came from the same reviewed scoped qualification
   // parent, as established by the existing line-reader authority.
-  const auto record = binding_admission::qualified_binding(
-      current, writer_stage, writer_row, qualification_parent,
-      required_text(current.manifest, "baseline_sha256"));
+  auto qualification_row = writer_row;
+  const auto has_replay = from == "strings" && profile.contains("writer_replay");
+  if (has_replay) {
+    const auto original = writer_stage.json("contract.json")["interface"];
+    qualification_row = {};
+    for (const auto &row : rows.items()) {
+      if (row["from"].text() != original["structural_input"].text() ||
+          row["to"].text() != writer_row["to"].text() ||
+          row["header"].text() != writer_row["header"].text() ||
+          row["call"].text() != writer_row["call"].text() || !row["destination_first"].flag())
+        continue;
+      check(qualification_row.null(), "Ambiguous reviewed serializer implementation");
+      qualification_row = row;
+    }
+    check(!qualification_row.null(), "Missing retained serializer implementation");
+  }
+  auto record = binding_admission::qualified_binding(current, writer_stage, qualification_row, qualification_parent,
+                                                     required_text(current.manifest, "baseline_sha256"));
+  if (has_replay) {
+    const auto implementation = record;
+    record = reviewed_writer_replay(writer_row, profile["writer_replay"], writer_stage);
+    record.set("shared_serializer_implementation", implementation);
+  }
   const auto runtime = profile["writer_runtime"];
   fields_only(runtime, {"path", "sha256"});
   check(binding_admission::file_pin(required_text(runtime, "path")) ==
@@ -72,7 +133,8 @@ inline Json reviewed_lf_file_reader(const binding_admission::Package &current,
                                     const Json &rows, const Json &task, const Json &profile) {
   const auto reader_review = endpoint_review(profile);
   check(current.manifest["status"].text() == "local additive staged review" &&
-            task["input"]["access"].text() == "read_only",
+            (task["input"]["access"].text() == "read_only" ||
+             (!task["input"].contains("access") && !lf_record_size_guard(task["input"]).null())),
         "Reviewed endpoint transfer requires an isolated stage and read-only input");
   const auto proof_package = endpoint_package(profile["reader_package"]);
   check(reader_review.build_catalog_pin == required_text(profile["reader_package"], "sha256"),

@@ -16,7 +16,7 @@ inline bool single_member(const std::string &name) {
 }
 
 inline Json verified_guard(const Json &task, const Json &answer, const Json &emitted) {
-  const auto requested = task["input"]["record_guard"], plan = emitted["plan"];
+  const auto requested = requested_record_guard(task), plan = emitted["plan"];
   const auto kind = plan["kind"].text();
   const auto shared = kind == "ordered_results" || kind == "per_record_result" ||
                       kind == aligned_group_sum;
@@ -48,9 +48,9 @@ inline Json verified_guard(const Json &task, const Json &answer, const Json &emi
   }
   const auto source = required_text(emitted, "source");
   const auto value = required_text(expected, "checked_value");
-  const auto guard_at = source.find(unllm::native::record_guard_call(value));
+  const auto guard_at = source.find(unllm::native::record_guard_call(value, requested));
   const auto declaration = source.find("const auto " + value + " = ");
-  check(source.find(unllm::native::record_guard_source) != source.npos &&
+  check(source.find(unllm::native::record_guard_definition(requested)) != source.npos &&
             guard_at != source.npos && declaration != source.npos && declaration < guard_at,
         "The emitted guard is not present on the immutable reader value");
   return expected;

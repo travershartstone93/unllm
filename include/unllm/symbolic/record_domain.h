@@ -22,10 +22,18 @@ inline bool record_domain_implies(const RecordDomainFacts &given,
 
 inline RecordDomainFacts record_guard_facts(const Json &guard) {
   if (guard.null()) return {};
-  if (!guard.is_string() || guard.text() != ascii_byte_records)
-    throw Unsupported("Unsupported runtime record guard");
   RecordDomainFacts facts;
-  facts.seven_bit = true;
+  if (guard.is_object()) {
+    fields_only(guard, {"max_bytes"});
+    const auto bytes = guard["max_bytes"];
+    if (!bytes.is_integer() || bytes.integer() < 0)
+      throw Unsupported("Expected a nonnegative per-record byte limit");
+    facts.upper = bytes.integer();
+  } else if (guard.is_string() && guard.text() == ascii_byte_records) {
+    facts.seven_bit = true;
+  } else {
+    throw Unsupported("Unsupported runtime record guard");
+  }
   return facts;
 }
 
@@ -34,7 +42,8 @@ inline RecordDomainFacts record_guard_facts(const Json &guard) {
 // Results of those calls carry no inherited domain proof.
 inline Json record_guard_flow(const Json &guard, const Json &steps,
                               bool shared_reader, const std::string &value) {
-  if (!record_guard_facts(guard).seven_bit) return {};
+  const auto predicate = record_guard_facts(guard);
+  if (guard.null()) return {};
   if (!steps.is_array() || steps.size() < (shared_reader ? 3 : 2))
     throw Unsupported("A record guard needs a reader and a consumer");
   const auto reader = steps.at(0);
@@ -60,7 +69,8 @@ inline Json record_guard_flow(const Json &guard, const Json &steps,
   }
   auto flow = Json::object();
   flow.set("predicate", guard);
-  flow.set("scope", Json::string("every_byte_of_every_record"));
+  flow.set("scope", Json::string(predicate.upper ? "byte_size_of_every_record"
+                                                 : "every_byte_of_every_record"));
   flow.set("failure", Json::string("reject_before_consumer"));
   flow.set("reader_step", Json::number(0));
   flow.set("reader", reader);
