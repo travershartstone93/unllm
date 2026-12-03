@@ -5,6 +5,7 @@
 #include "package_record.h"
 #include "reviewed_archive_intake.h"
 #include "reviewed_record_intake.h"
+#include "reviewed_scalar_file_intake.h"
 #include <cstdlib>
 #include <iostream>
 
@@ -24,7 +25,8 @@ inline int build_installed_file(const std::string &task_bytes, const fs::path &r
                                const Json &intake = {}) {
   const auto task = Json::parse(task_bytes);
   check(task["version"].text() == "unllm.semantic-task/1", "Unsupported reviewed file specification");
-  (void)validate_bounded_file_task(task);
+  if (task.contains("file_report")) validate_scalar_file(task);
+  else (void)validate_bounded_file_task(task);
 
   const auto profile_path = installed_file_profile(catalog);
   check(fs::is_regular_file(fs::symlink_status(profile_path)),
@@ -131,6 +133,8 @@ inline int review_installed_file(const std::string &request, bool archive, bool 
     registered = fs::is_regular_file(fs::symlink_status(installed_file_profile(catalog)));
     if (archive) {
       intake = ground_archive_record_intake(request, answer);
+    } else if (scalar_file_request(request)) {
+      intake = ground_scalar_file(request, answer);
     } else {
       intake = ground_record_intake(request, answer, {catalog.package,
           pinned_json(catalog.package / "manifest.json", catalog.manifest_sha256)});

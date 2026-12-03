@@ -933,7 +933,8 @@ int main(int argc, char** argv) {
         };
         const bool archive = question.find(".zip") != std::string::npos &&
                              question.find(".json") != std::string::npos;
-        const bool file_json = has_word("read") && has_word("file") && has_word("json") &&
+        const bool file_input = has_word("read") || (has_word("input") && has_word("contains"));
+        const bool file_json = file_input && has_word("file") && has_word("json") &&
                                (has_word("write") || has_word("output"));
         if (archive || (file_json && !has_word("stdout"))) {
             const auto layout = unllm::NativeLayout::locate(exe_dir(), UNLLM_UPGRADE_ROOT);

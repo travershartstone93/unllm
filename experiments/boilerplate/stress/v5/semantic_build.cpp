@@ -7,6 +7,7 @@
 #include "reviewed_file_endpoints.h"
 #include "reviewed_record_composition.h"
 #include "reviewed_record_map.h"
+#include "reviewed_scalar_file.h"
 #include "transactional_file_driver.h"
 #include "transfer_support.h"
 #include "../../integrated/record_guard_emit.h"
@@ -359,6 +360,19 @@ int main(int argc, char **argv) try {
         "Invalid command or argument count");
   const auto pkg = fs::canonical(argv[2]);
   const auto task = Json::parse(read_file(argv[4], 64 * 1024));
+  if (task.contains("file_report")) {
+    const auto decision = resolve_scalar_file(pkg, argv[3], task);
+    if (mode == "resolve") {
+      std::cout << canonical(decision) << "\n";
+      return 0;
+    }
+    const auto dir = fs::absolute(argv[5]);
+    check(fs::create_directory(dir), "Use a fresh build directory");
+    save(dir / "decision.json", canonical(decision));
+    if (decision["status"].text() != "selected") return 2;
+    build_scalar_file(pkg, dir, task, decision);
+    return 0;
+  }
   const auto identity = admitted_identity(task);
   const auto normalized = identity.null() ? task : replay_admission(identity);
   const auto guard = bounded_file_task(task) ? validate_bounded_file_task(task) : Json{};
