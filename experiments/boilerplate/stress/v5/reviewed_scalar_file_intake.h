@@ -93,6 +93,12 @@ inline RecordIntake ground_scalar_file(const std::string &request, const std::st
   static const std::regex integer_destination(
       R"(\b(?:destination|result|output|report)\s+is\s+the\s+second\s+(?:argument|path|file)\b|\bsecond\s+(?:argument|path|file)\s+is\s+the\s+(?:destination|result|output|report)\b|\bresult\s+path\b)",
       std::regex::icase);
+  static const std::regex source_order(
+      R"(\b(?:first\s+(?:argument|path|file)\s+is\s+the\s+(?:source|input)(?:\s+(?:file|path))?|(?:source|input)\s+(?:file|path)\s+first|(?:source|input)\s+is\s+the\s+first\s+(?:argument|path|file))\b)",
+      std::regex::icase);
+  static const std::regex destination_order(
+      R"(\b(?:second\s+(?:argument|path|file)\s+is\s+the\s+(?:destination|result|output|report)(?:\s+(?:file|path))?|(?:destination|result|output|report)\s+(?:file|path)\s+second|(?:destination|result|output|report)\s+is\s+the\s+second\s+(?:argument|path|file))\b)",
+      std::regex::icase);
   static const std::regex exact_result(
       R"(\b(?:values?|results?|answers?)\s+(?:(?:must|should)\s+)?(?:be|are)\s+exact\b|\bexact\s+(?:integer|json\s+integer)\s+(?:results?|values?|arithmetic)\b)",
       std::regex::icase);
@@ -209,11 +215,13 @@ inline RecordIntake ground_scalar_file(const std::string &request, const std::st
       }
       if ((rule.fact == DecimalJson || rule.fact == ScalarValue || rule.fact == CodePoint) && !input_clause) continue;
       if (rule.fact == CompleteBytes && integer_input && std::regex_search(text, bound)) continue;
-      if (rule.fact == JsonEncoding && !std::regex_search(text, json_destination)) continue;
+      if (rule.fact == JsonEncoding && (word_input || !std::regex_search(text, json_destination))) continue;
       if (rule.fact == IntegerValues && (!integer_input ||
           !(output_object_section || std::regex_search(text, json_destination)))) continue;
       facts[rule.fact] = covered = true;
-      grounded.set(rule.name, cite(clause, span(part)));
+      if (!(word_input && ((rule.fact == SourcePath && grounded.contains("input.argument_order")) ||
+                           (rule.fact == ReportPath && grounded.contains("output.argument_order")))))
+        grounded.set(rule.name, cite(clause, span(part)));
       object_clause |= rule.fact == ObjectValue;
       if (rule.fact == Failure || rule.fact == InputRejection) {
         if (std::regex_search(text, part, surrogate)) {
@@ -283,6 +291,18 @@ inline RecordIntake ground_scalar_file(const std::string &request, const std::st
       if (word_input && std::regex_match(text, part, immutable_input)) {
         facts[ReadOnly] = covered = true;
         grounded.set("input.read_only", cite(clause, span(part)));
+      }
+      if (word_input && std::regex_search(text, part, source_order)) {
+        covered = facts[SourcePath] = true;
+        const auto evidence = cite(clause, span(part));
+        grounded.set("input.argument_order", evidence);
+        grounded.set("input.path", evidence);
+      }
+      if (word_input && std::regex_search(text, part, destination_order)) {
+        covered = facts[ReportPath] = true;
+        const auto evidence = cite(clause, span(part));
+        grounded.set("output.argument_order", evidence);
+        grounded.set("output.path", evidence);
       }
       if (output_object_section && std::regex_search(text, part, declared_only_field)) {
         count_conflict |= declared_count && *declared_count != 1;
