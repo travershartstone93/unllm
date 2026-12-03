@@ -64,6 +64,7 @@ struct Operation {
   Kind kind;
   std::string meaning;
   Json citation;
+  std::optional<bool> reverse_operands;
 };
 
 struct FieldLink {
@@ -154,9 +155,27 @@ inline std::vector<Operation> operations(const RecordSourceClause &clause, const
         ? std::string(unllm::file_report::integer_operation(name))
         : scalar_operation_name(kind == Kind::checksum, name);
     if (meaning.empty()) return false;
-    result.push_back({range, kind, meaning, cite(clause, range)});
+    result.push_back({range, kind, meaning, cite(clause, range), {}});
     return true;
   };
+  if (integer_input) {
+    static const std::string position = R"((?:the\s+)?(first|second)(?:\s+(?:integer|operand|number|value))?)";
+    static const std::regex difference(R"(\b)" + position + R"(\s+minus\s+)" + position + R"(\b)",
+                                       std::regex::icase);
+    static const std::regex subtract(R"(\bsubtract\s+)" + position + R"(\s+from\s+)" + position + R"(\b)",
+                                     std::regex::icase);
+    const auto collect = [&](const std::regex &form, bool from) {
+      for (std::sregex_iterator it(text.begin(), text.end(), form), end; it != end; ++it) {
+        const auto range = span(*it);
+        auto first = folded_name((*it)[1].str()), second = folded_name((*it)[2].str());
+        if (first == second || covered(range)) continue;
+        if (from) std::swap(first, second);
+        result.push_back({range, Kind::integer, "sub", cite(clause, range), first == "second"});
+      }
+    };
+    collect(difference, false);
+    collect(subtract, true);
+  }
   for (std::size_t i = 0; i < words.size(); ++i) {
     for (auto length = std::min<std::size_t>(4, words.size() - i); length > 0; --length)
       if (candidate(i, i + length, Kind::checksum)) break;
@@ -188,10 +207,16 @@ inline std::vector<FieldLink> associations(const RecordSourceClause &clause, con
       R"(^[\s:"'`-]*(?:(?:the|its|a|an|standard|value|of|checksum|result|for|called|named|has|unicode|property|goes|belongs|should|be|placed|written)[\s:"'`-]+)*$)",
       std::regex::icase);
   static const std::regex operand_phrase(
-      R"(^\s+of\s+(?:(?:the|both|these|those)\s+)*(?:two\s+)?([a-z][a-z-]*)\s+$)", std::regex::icase);
+      R"(^\s+of\s+(?:(?:the|both|these|those)\s+)*(?:two\s+)?([a-z][a-z-]*)\s*(?:goes\s+|belongs\s+|is\s+(?:placed|written)\s+)?$)",
+      std::regex::icase);
+  static const std::regex result_link(
+      R"(^\s*(?:,\s*)?(?:and\s+)?(?:then\s+)?(?:put|write|store|save|report)\s+(?:the\s+)?(?:result|value)\s+$)",
+      std::regex::icase);
+  static const std::regex next_field(R"((?:[,;]|\band\b)\s*$)", std::regex::icase);
   std::vector<FieldLink> result;
   for (const auto &field : fields) {
     const Operation *selected = nullptr;
+    std::size_t applied_end = field.range.end;
     for (const auto &op : operations) {
       if ((field.before && op.range.begin < field.range.end) ||
           (!field.before && field.range.begin < op.range.end)) continue;
@@ -201,17 +226,35 @@ inline std::vector<FieldLink> associations(const RecordSourceClause &clause, con
       std::smatch operands_named;
       if (!std::regex_match(between, glue) &&
           (op.kind != Kind::integer || field.before ||
-           !std::regex_match(between, operands_named, operand_phrase) ||
-           !operands.contains(folded_name(operands_named[1].str())))) continue;
+           !(std::regex_match(between, result_link) ||
+             (std::regex_match(between, operands_named, operand_phrase) &&
+              operands.contains(folded_name(operands_named[1].str())))))) continue;
+      auto operand_end = op.range.end;
+      if (field.before && op.kind == Kind::integer) {
+        auto limit = clause.statement.size();
+        for (const auto &following : fields)
+          if (following.range.begin >= op.range.end) limit = std::min(limit, following.range.begin);
+        auto tail = clause.statement.substr(op.range.end, limit - op.range.end);
+        if (limit != clause.statement.size()) tail = std::regex_replace(tail, next_field, "");
+        if (tail.find_first_not_of(" \t\r\n") != tail.npos) {
+          if (!std::regex_match(tail, operands_named, operand_phrase) ||
+              !operands.contains(folded_name(operands_named[1].str()))) continue;
+          operand_end += tail.size();
+        }
+      }
       if (selected) { selected = nullptr; break; }
       selected = &op;
+      applied_end = std::max(field.range.end, operand_end);
     }
     if (!selected) continue;
     const Range range{std::min(field.range.begin, selected->range.begin),
-                      std::max(field.range.end, selected->range.end)};
+                      applied_end};
     auto citation = cite(clause, range);
     citation.set("name", Json::string(field.name));
     citation.set("standard", selected->citation["quote"]);
+    if (selected->reverse_operands) {
+      citation.set("operand_order", Json::parse(*selected->reverse_operands ? "[1,0]" : "[0,1]"));
+    }
     result.push_back({field.name, *selected, citation});
   }
   return result;
@@ -250,9 +293,9 @@ inline const std::vector<Rule> &fact_rules() {
       {Replacement, "output.replacement", R"(\b(?:create[s]?\s+or\s+replace[s]?|replace[s]?\s+or\s+create[s]?)\s+(?:(?:the|a|existing|json)\s+)*(?:report|output|destination|result)\b|\b(?:success|successful)\b[^.;]{0,75}\b(?:replace[s]?|overwrite[s]?)\s+(?:(?:the|existing|any|json)\s+)*(?:report|output|destination|result)\b|\b(?:replace[s]?|overwrite[s]?)\s+(?:(?:the|existing|any|json)\s+)*(?:report|output|destination|result)\s+on\s+success\b)"},
       {Failure, "failure.status", R"(\b(?:exit|return|status)\b[^.;]{0,26}\b(?:nonzero|non-zero|failure)\b|\b(?:nonzero|non-zero|non zero|failure)\s+(?:exit\s+)?(?:status|code)\b|\b(?:must fail|fail with|fail for|fail without|fails without)\b)"},
       {InputRejection, "failure.input", R"(\b(?:reject|refuse)\b[^.;]{0,84}\b(?:malformed|invalid|surrogate|missing|oversized|unreadable|out-of-range)\b)"},
-      {Preserve, "failure.preserve", R"(\b(?:preserve|keep)\s+(?:(?:any|the|an?|prior|existing|previous|old)\s+)*(?:report|output|destination|result)\b|\bleave\s+(?:(?:any|the|an?|prior|existing|previous|old)\s+)*(?:report|output|destination|result)\s+(?:alone|unchanged|intact|untouched|as it was)\b|\bwithout\s+(?:creating\s+or\s+(?:overwriting|changing)|(?:overwriting|changing)\s+or\s+creating|changing|touching)\s+(?:the\s+)?(?:report|output|destination|result)\b)"},
+      {Preserve, "failure.preserve", R"(\b(?:preserve|keep)\s+(?:(?:any|the|an?|prior|existing|previous|old)\s+)*(?:report|output|destination|result)\b|\bleave\s+(?:(?:any|the|an?|prior|existing|previous|old)\s+)*(?:report|output|destination|result)\s+(?:alone|unchanged|intact|untouched|as it was)(?:, including when absent)?\b|\bwithout\s+(?:creating\s+or\s+(?:overwriting|changing)|(?:overwriting|changing)\s+or\s+creating|changing|touching)\s+(?:the\s+)?(?:report|output|destination|result)\b)"},
       {Distinct, "output.distinct", R"(\bdifferent\s+checksum\s+standards\b|\bdistinct\s+checksum\s+standards\b)"},
-      {Context, "context", R"(^\s*(?:i|we|our|my)\b|\b(?:make|build|create|generate)\s+(?:a|an|the)\s+(?:small\s+)?(?:command.line\s+|cli\s+)?(?:utility|tool|program|checker)\b)"}};
+      {Context, "context", R"(^\s*(?:i|we|our|my)\b|\b(?:make|build|create|generate)\s+(?:a|an|the)\s+(?:small\s+)?(?:command.line\s+|cli\s+)?(?:report\s+)?(?:utility|tool|program|checker)\b)"}};
     std::vector<Rule> rules;
     for (const auto &[fact, name, phrase] : fragments)
       rules.push_back({fact, name, std::regex(phrase, std::regex::icase)});
@@ -272,7 +315,7 @@ inline std::string scope_question(const std::string &text) {
       R"(\b(?:and|then|also|must|should)\s+(?:then\s+)?(?:upload|send|email|post|transmit|truncate|append|rename|delete|erase)\b)",
       std::regex::icase);
   static const std::regex crossed_paths(
-      R"(\b(?:input|source)\s+(?:(?:file|path|argument)\s+)?second\b|\b(?:report|output|destination)\s+(?:(?:file|path|argument)\s+)?first\b)",
+      R"(\b(?:input|source)\s+(?:(?:file|path|argument)\s+)?(?:is\s+the\s+)?second\b|\b(?:report|output|destination|result)\s+(?:(?:file|path|argument)\s+)?(?:is\s+the\s+)?first\b|\bfirst\s+(?:file|path|argument)\s+is\s+the\s+(?:report|output|destination|result)\b|\bsecond\s+(?:file|path|argument)\s+is\s+the\s+(?:source|input)\b)",
       std::regex::icase);
   static const std::regex surrogate_input(R"(\b(?:allow|accept)\s+(?:any\s+)?surrogates?\b)", std::regex::icase);
   static const std::regex array_report(

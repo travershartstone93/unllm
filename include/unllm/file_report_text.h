@@ -31,22 +31,40 @@ inline constexpr std::array checksum_standards{
 
 struct IntegerOperation {
   std::string_view name;
-  std::string_view alias;
+  std::string_view spelling;
 };
 
 // These are intent names. A provider must independently prove its meaning
 // and the operand and result contract against the pinned catalog.
 inline constexpr std::array integer_operations{
     IntegerOperation{"gcd", "greatestcommondivisor"},
+    IntegerOperation{"gcd", "gcd"},
     IntegerOperation{"lcm", "leastcommonmultiple"},
+    IntegerOperation{"lcm", "lcm"},
     IntegerOperation{"add", "sum"},
-    IntegerOperation{"mul", "product"}};
+    IntegerOperation{"add", "addition"},
+    IntegerOperation{"mul", "product"},
+    IntegerOperation{"mul", "multiplication"},
+    IntegerOperation{"sub", "difference"},
+    IntegerOperation{"sub", "subtraction"},
+    IntegerOperation{"and", "bitwiseand"},
+    IntegerOperation{"and", "bitwiseconjunction"},
+    IntegerOperation{"ior", "bitwiseor"},
+    IntegerOperation{"ior", "bitwiseinclusiveor"},
+    IntegerOperation{"xor", "bitwisexor"},
+    IntegerOperation{"xor", "bitwiseexclusiveor"},
+    IntegerOperation{"xor", "xor"}};
 
 inline std::string_view integer_operation(std::string_view name) {
   const auto key = folded_name(name);
   for (const auto &operation : integer_operations)
-    if (key == operation.name || key == operation.alias) return operation.name;
+    if (key == operation.spelling) return operation.name;
   return {};
+}
+
+inline bool integer_meaning(std::string_view meaning) {
+  return !meaning.empty() && meaning.size() <= 64 && meaning.front() >= 'a' && meaning.front() <= 'z' &&
+      meaning.find_first_not_of("abcdefghijklmnopqrstuvwxyz0123456789_") == meaning.npos;
 }
 
 struct Word {
@@ -81,19 +99,13 @@ inline bool request_hint(std::string_view request) {
   if (!has("json") || !(has("file") || has("files") || has("path") || has("paths") ||
                         (has("input") && (has("source") || has("report") || has("output") || has("destination")))))
     return false;
-  if (!(has("report") || has("output") || has("write") || has("save") || has("emit") || has("return")))
+  if (!(has("report") || has("output") || has("result") || has("write") || has("save") || has("emit") || has("return")))
     return false;
   if (has("checksum") || has("checksums") ||
       (has("unicode") && (has("property") || has("properties") || has("scalar"))))
     return true;
-  if ((has("array") || has("integers") || has("numbers")) &&
-      std::ranges::any_of(integer_operations, [&](const auto &operation) {
-        if (has(operation.name) || has(operation.alias)) return true;
-        for (std::size_t i = 2; i < tokens.size(); ++i)
-          if (folded_name(request.substr(tokens[i - 2].begin, tokens[i].end - tokens[i - 2].begin)) ==
-              operation.alias) return true;
-        return false;
-      }))
+  if (has("array") && (has("integers") || has("integer") || has("numbers")) &&
+      (has("object") || has("dictionary") || has("map")))
     return true;
   return std::ranges::any_of(checksum_standards, [&](const auto &standard) {
     return has(standard.name) || has(standard.qualification_profile);
