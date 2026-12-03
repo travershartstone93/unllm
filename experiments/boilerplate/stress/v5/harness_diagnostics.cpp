@@ -71,6 +71,18 @@ Json check_semantic_refusal(const Json &task, const std::string &catalog,
               (aligned || considered.size() == 0) && eligible.size() == 0 && unrecognized.size() == 0,
           "Missing provider lacks a complete scoped lookup");
     stage = "qualified_provider_lookup";
+    const auto reader = decision["relation_reader_lookup"];
+    if (reader.is_object()) {
+      check(canonical(reader) == canonical(diagnosis["relation_reader_lookup"]),
+            "Relational gap differs from the reader lookup");
+      const auto typed = reader["qualified_typed_reader"];
+      if (typed.is_object()) {
+        check(typed["matches"].is_array() && !typed["matches"].size() && typed["selected"].null() &&
+                  canonical(typed["required_scope"]) == canonical(task["input"][relation_scope]),
+              "Typed relational gap changed the confirmed scope or selected a reader");
+        stage = "qualified_typed_reader_lookup";
+      }
+    }
     if (aligned) {
       const auto source = decision["aligned_values_lookup"], records = decision["record_side_selection"];
       check(source["status"].text() == "no_qualified_provider" && source["connectors"].is_array() &&

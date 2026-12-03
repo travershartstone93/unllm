@@ -29,6 +29,72 @@ inline Json typed_projection_trial_scope() {
   })");
 }
 
+inline void verify_typed_projection_material(PreparedTypedProjection &result,
+                                             const std::string &candidate_pin,
+                                             const std::string &qualified_gap,
+                                             const fs::path &archived_directory = {}) {
+  using namespace binding_admission;
+  check(result.candidate_manifest.is_absolute() &&
+            fs::canonical(result.candidate_manifest) == result.candidate_manifest &&
+            result.candidate_manifest.filename() == "manifest.json",
+        "Expected a pinned prepared candidate manifest");
+  result.manifest = pinned_json(result.candidate_manifest, candidate_pin);
+  const auto files = result.manifest["files"], row = result.binding;
+  check(result.manifest["schema"].text() == "brick-miner.prepared-sqlite-projection/1" &&
+            result.manifest["build_scope"].text() == "compile-link-only" &&
+            result.manifest["gap_id"].text() == qualified_gap &&
+            result.manifest["reader_invocations"].is_integer() &&
+            result.manifest["reader_invocations"].integer() == 0 && files.is_object() &&
+            row["candidate_sha256"].text() == candidate_pin &&
+            row["callable"].text() == "unllm_row_trial_v1::read_projection",
+        "Prepared declaration differs from the candidate or trial ABI");
+  const auto directory = result.candidate_manifest.parent_path();
+  const auto lib = required_text(row, "library");
+  check(fs::path(lib).filename() == lib && lib.starts_with("lib") && lib.ends_with(".so") &&
+            lib.find_first_not_of("abcdefghijklmnopqrstuvwxyzABCDEFGHIJKLMNOPQRSTUVWXYZ0123456789_.-") == lib.npos &&
+            required_text(row, "library_sha256") == required_text(files, lib) &&
+            required_text(row, "header_sha256") == required_text(files, prepared_row_header) &&
+            required_text(row, "sqlite_runtime_sha256") == required_text(files, "runtime/lib/libsqlite3.so.0"),
+        "Prepared ABI or runtime pin differs from the candidate manifest");
+  for (const auto &[member, pin] : files.members()) {
+    const fs::path relative(member);
+    const auto path = directory / relative;
+    check(!relative.empty() && !relative.is_absolute() && relative == relative.lexically_normal() &&
+              *relative.begin() != ".." && fs::canonical(path) == path && fs::is_regular_file(path) &&
+              file_pin(path) == pin.text(),
+          "Prepared candidate member differs: " + member);
+  }
+  const auto evidence = pinned_json(directory / "build-inputs.json", required_text(files, "build-inputs.json"));
+  result.compiler = "/usr/bin/g++-15";
+  (void)required_text(evidence["tools"], result.compiler.string());
+  for (const auto *group : {"tools", "native_dependencies", "compiler_headers", "link_files"}) {
+    const auto pins = evidence[group];
+    check(pins.is_object() && pins.size() > 0, "Missing prepared build pin set");
+    for (const auto &[member, pin] : pins.members()) {
+      const fs::path path(member);
+      check(path.is_absolute(), "Expected an absolute candidate build pin");
+      if (!archived_directory.empty() && !path.string().starts_with("/usr/")) {
+        const auto relative = path.lexically_relative(archived_directory);
+        check(!relative.empty() && relative != "." && *relative.begin() != ".." &&
+                  required_text(files, relative.generic_string()) == pin.text(),
+              "Qualified build input did not move with the candidate: " + member);
+        continue;
+      }
+      const auto canonical = fs::canonical(path);
+      check((canonical.string().starts_with("/usr/") ||
+                canonical.string().starts_with(directory.string() + "/")) &&
+                fs::is_regular_file(canonical) && file_pin(canonical) == pin.text(),
+            "Prepared candidate build input differs: " + member);
+    }
+  }
+  result.decision.set("selected_declaration", row);
+  result.decision.set("toolchain", object({
+      {"compiler", Json::string(result.compiler.string())},
+      {"compiler_sha256", evidence["tools"][result.compiler.string()]},
+      {"build_inputs_sha256", files["build-inputs.json"]},
+      {"native_dependencies", evidence["native_dependencies"]}}));
+}
+
 inline PreparedTypedProjection plan_prepared_projection(const Json &task, const Json &identity,
                                                         const Json &lookup, const Json &profile,
                                                         const std::string &profile_pin) {
@@ -74,63 +140,13 @@ inline PreparedTypedProjection plan_prepared_projection(const Json &task, const 
 
   result.candidate_manifest = required_text(candidate, "path");
   const auto candidate_pin = required_text(candidate, "sha256");
-  check(result.candidate_manifest.is_absolute() &&
-            fs::canonical(result.candidate_manifest) == result.candidate_manifest &&
-            result.candidate_manifest.filename() == "manifest.json",
-        "Expected a pinned prepared candidate manifest");
-  result.manifest = pinned_json(result.candidate_manifest, candidate_pin);
-  const auto files = result.manifest["files"], row = result.binding;
-  check(result.manifest["schema"].text() == "brick-miner.prepared-sqlite-projection/1" &&
-            result.manifest["build_scope"].text() == "compile-link-only" &&
-            result.manifest["gap_id"].text() == profile["gap_id"].text() &&
-            result.manifest["reader_invocations"].is_integer() &&
-            result.manifest["reader_invocations"].integer() == 0 && files.is_object() &&
-            row["candidate_sha256"].text() == candidate_pin &&
-            row["callable"].text() == "unllm_row_trial_v1::read_projection",
-        "Prepared declaration differs from the candidate or trial ABI");
-  const auto directory = result.candidate_manifest.parent_path();
-  const auto lib = required_text(row, "library");
-  check(fs::path(lib).filename() == lib && lib.starts_with("lib") && lib.ends_with(".so") &&
-            lib.find_first_not_of("abcdefghijklmnopqrstuvwxyzABCDEFGHIJKLMNOPQRSTUVWXYZ0123456789_.-") == lib.npos &&
-            required_text(row, "library_sha256") == required_text(files, lib) &&
-            required_text(row, "header_sha256") == required_text(files, prepared_row_header) &&
-            required_text(row, "sqlite_runtime_sha256") == required_text(files, "runtime/lib/libsqlite3.so.0"),
-        "Prepared ABI or runtime pin differs from the candidate manifest");
-  for (const auto &[member, pin] : files.members()) {
-    const fs::path relative(member);
-    const auto path = directory / relative;
-    check(!relative.empty() && !relative.is_absolute() && relative == relative.lexically_normal() &&
-              *relative.begin() != ".." && fs::canonical(path) == path && fs::is_regular_file(path) &&
-              file_pin(path) == pin.text(),
-          "Prepared candidate member differs: " + member);
-  }
-  const auto evidence = pinned_json(directory / "build-inputs.json", required_text(files, "build-inputs.json"));
-  result.compiler = "/usr/bin/g++-15";
-  (void)required_text(evidence["tools"], result.compiler.string());
-  for (const auto *group : {"tools", "native_dependencies", "compiler_headers", "link_files"}) {
-    const auto pins = evidence[group];
-    check(pins.is_object() && pins.size() > 0, "Missing prepared build pin set");
-    for (const auto &[member, pin] : pins.members()) {
-      const fs::path path(member);
-      const auto canonical = fs::canonical(path);
-      check(path.is_absolute() && (canonical.string().starts_with("/usr/") ||
-                canonical.string().starts_with(directory.string() + "/")) &&
-                fs::is_regular_file(canonical) && file_pin(canonical) == pin.text(),
-            "Prepared candidate build input differs: " + member);
-    }
-  }
+  verify_typed_projection_material(result, candidate_pin, required_text(profile, "gap_id"));
   result.decision.set("status", Json::string("selected_for_compile_only"));
-  result.decision.set("selected_declaration", row);
-  result.decision.set("toolchain", object({
-      {"compiler", Json::string(result.compiler.string())},
-      {"compiler_sha256", evidence["tools"][result.compiler.string()]},
-      {"build_inputs_sha256", files["build-inputs.json"]},
-      {"native_dependencies", evidence["native_dependencies"]}}));
   return result;
 }
 
 inline Json emit_prepared_projection(const Json &task, const PreparedTypedProjection &reader,
-                                     const fs::path &dir) {
+                                     const fs::path &dir, bool qualified = false) {
   using namespace binding_admission;
   const auto lowered = row_pipeline::lower(task);
   const auto &binding = reader.binding;
@@ -140,6 +156,7 @@ inline Json emit_prepared_projection(const Json &task, const PreparedTypedProjec
   auto steps = Json::array(), headers = Json::array(), plans = Json::array();
   steps.push(object({{"from", binding["from"]}, {"to", binding["to"]},
                      {"prepared_declaration", binding}}));
+  if (qualified) steps.at(0).set("qualified_binding", reader.decision["qualified_record"]);
   for (const auto &stage : lowered.stages.items())
     steps.push(object({{"from", Json::string("rows")}, {"to", Json::string("rows")},
                        {"implementation", Json::string("native_row_stage")}, {"stage", stage}}));
@@ -150,7 +167,7 @@ inline Json emit_prepared_projection(const Json &task, const PreparedTypedProjec
   const auto plan = object({
       {"status", Json::string("complete")}, {"source", Json::string(source)},
       {"bricks", Json::array()}, {"headers", headers}, {"uncovered", Json::array()},
-      {"plan", object({{"kind", Json::string("prepared_typed_projection")},
+      {"plan", object({{"kind", Json::string(qualified ? "qualified_typed_projection" : "prepared_typed_projection")},
                        {"status", Json::string("complete")}, {"steps", steps},
                        {"projection", task["operation"]["source"]}})}});
   plans.push(plan);

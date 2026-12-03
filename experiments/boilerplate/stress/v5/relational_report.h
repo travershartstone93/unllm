@@ -10,6 +10,7 @@ namespace v5 {
 inline constexpr char relational_report[] = "relational_report";
 inline constexpr char relational_update[] = "relational_update";
 inline constexpr char sqlite_relation_media[] = "application/vnd.sqlite3";
+inline constexpr char relation_scope[] = "relation_scope";
 
 inline bool relational_report_task(const unllm::native::Json &task) {
   return task["operation"]["kind"].text() == relational_report;
@@ -226,7 +227,14 @@ inline Lowering lower(const Json &task) {
   std::string prefix_name;
   bool all_rows = true, complete_net = false;
   if (sqlite) {
-    fields_only(input, {"port", "role", "cardinality", "access"});
+    fields_only(input, {"port", "role", "cardinality", "access", relation_scope});
+    if (input.contains(relation_scope)) {
+      const auto scope = input[relation_scope];
+      require(scope.is_object() && scope.size(), "Expected a cited SQLite relation scope");
+      fields_only(scope, {"access", "file_type", "file_format", "sidecars", "concurrent_writers",
+                          "schema", "relation", "columns", "storage_classes", "ordering"});
+      if (scope.contains("columns")) fields_only(scope["columns"], {"min", "max", "names"});
+    }
     fields_only(source, {"table", "columns", "association", "duplicates"});
     (void)identifier(source["table"]);
     require(input["port"].text() == "rows" && source["association"].text() == "preserve" &&

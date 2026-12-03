@@ -1,5 +1,6 @@
 #pragma once
 #include "qualified_binding_view.h"
+#include "qualified_typed_reader.h"
 #include "relational_report.h"
 
 namespace v5 {
@@ -35,6 +36,16 @@ inline Json lookup_relational_reader(const binding_admission::Package &package,
       {"compatibility_matches", raw_matches}, {"qualified_matches", hits},
       {"downstream_status", Json::string("not_reached")}
   });
+  const auto typed = lookup_qualified_typed_reader(package, task);
+  if (!typed.null()) lookup.set("qualified_typed_reader", typed);
+  if (typed["selected"].is_object()) {
+    lookup.set("downstream_status", Json::string("native_row_pipeline"));
+    decision.set("relation_reader_lookup", lookup);
+    decision["eligible"].push(typed["selected"]["record"]["binding"]);
+    decision.set("search_complete", Json::boolean(true));
+    decision.set("status", Json::string("selected"));
+    return decision;
+  }
   decision.set("relation_reader_lookup", lookup);
   if (hits.size() > 64) {
     decision.set("status", Json::string("candidate_budget"));

@@ -927,12 +927,16 @@ int main(int argc, char **argv) try {
   verify_bundle(pkg, argv[3]);
   auto chosen = answer["eligible"];
   const auto *added_provider = conditional.selected.null() ? nullptr : &conditional.provider;
+  const auto qualified_selection = answer["relation_reader_lookup"]["qualified_typed_reader"]["selected"];
+  const auto projection = qualified_selection.is_object()
+      ? prepare_qualified_typed_reader({pkg, pinned_json(pkg / "manifest.json", argv[3])}, qualified_selection)
+      : preparation;
   Json plan;
   try {
     const auto record_guard = task["input"]["record_guard"];
     const auto builder = fs::canonical("/proc/self/exe").parent_path();
-    if (preparation.selected()) {
-      plan = emit_prepared_projection(task, preparation, dir);
+    if (projection.selected()) {
+      plan = emit_prepared_projection(task, projection, dir, qualified_selection.is_object());
     } else if (answer.contains("native_row_pipeline")) {
       check(endpoint_build, "Row pipeline needs the reviewed LF reader");
       plan = emit_lf_row_pipeline(task, answer, dir);
@@ -1081,7 +1085,7 @@ int main(int argc, char **argv) try {
     throw;
   }
   try {
-    const auto driver = preparation.selected() || endpoint_build ||
+    const auto driver = projection.selected() || endpoint_build ||
                         answer[output_write_failure.key].text() == preserve_on_write_failure
                             ? transactional_file_driver : default_file_driver;
     const BuildPackageExclusion exclusion{task[excluded_build_package.key].text(),
@@ -1097,10 +1101,10 @@ int main(int argc, char **argv) try {
       compile_options.push_back("-DUNLLM_UTF8_ARCHIVE_PATHNAMES");
     if (aligned)
       compile_options.push_back("-DUNLLM_ALIGNED_VALUES");
-    if (preparation.selected())
-      compile_options = stage_prepared_projection(preparation, dir);
-    compile(pkg / "bundle", dir, plan, driver, preparation.selected() ? Args{"Qt6Core"} : transfer_packages,
-            compile_options, Deadline::max(), exclusion, added_provider, preparation.compiler.string());
+    if (projection.selected())
+      compile_options = stage_prepared_projection(projection, dir);
+    compile(pkg / "bundle", dir, plan, driver, projection.selected() ? Args{"Qt6Core"} : transfer_packages,
+            compile_options, Deadline::max(), exclusion, added_provider, projection.compiler.string());
     if (preparation.selected()) {
       const auto file_hash = [](const fs::path &path) { return Json::string(binding_admission::file_pin(path)); };
       auto files = Json::object();

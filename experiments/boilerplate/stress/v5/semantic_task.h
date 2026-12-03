@@ -52,6 +52,7 @@ inline constexpr std::array confirmed_input_fields{
     ConfirmedField{"record_framing", R"(["input","record_framing"])", "input_record_framing_obligations"},
     ConfirmedField{"separator_policy", R"(["input","separator_policy"])", "input_separator_policy_obligations"},
     ConfirmedField{"access", R"(["input","access"])", "input_access_obligations"},
+    ConfirmedField{relation_scope, R"(["input","relation_scope"])", "input_relation_scope_obligations"},
     ConfirmedField{"blank_records", R"(["input","blank_records"])", "input_blank_records_obligations"},
     ConfirmedField{"unterminated_record", R"(["input","unterminated_record"])", "input_unterminated_record_obligations"},
     ConfirmedField{"trailing_separator", R"(["input","trailing_separator"])", "input_trailing_separator_obligations"},
@@ -602,7 +603,7 @@ inline Json admitted_identity(const Json &task) {
   const auto admission = task["admission"];
   fields_only(admission, {"kind", "goal_id", "obligation_ids", "input_domain_obligations",
                           "input_record_framing_obligations", "input_separator_policy_obligations",
-                          "input_access_obligations", "input_blank_records_obligations",
+                          "input_access_obligations", "input_relation_scope_obligations", "input_blank_records_obligations",
                           "input_unterminated_record_obligations", "input_trailing_separator_obligations",
                           "input_empty_input_obligations", output_order.obligations,
                           "input_record_guard_obligations",
