@@ -240,6 +240,8 @@ inline int review_installed_file(const std::string &request, bool archive, bool 
       intake = ground_record_intake(request, answer, {catalog.package,
           pinned_json(catalog.package / "manifest.json", catalog.manifest_sha256)});
     }
+    if (has_unmapped_guided_source(intake))
+      intake = ground_editable_file(request, intake.review["guided_actions"], Json::array());
   } catch (const std::exception &error) {
     intake.task = {};
     intake.review.set("catalog_diagnostic", Json::string(error.what()));
@@ -271,6 +273,9 @@ inline int review_installed_file(const std::string &request, bool archive, bool 
       }
       std::cout << "  " << review["summary"].text() << '\n';
     }
+    for (const auto &edit : reply["source_edits"].items())
+      std::cout << "  " << edit["fragment"].text() << "  " << edit["kind"].text() << ": "
+                << edit["original"]["quote"].text() << " => " << edit["value"].text() << '\n';
     for (const auto &item : intake.questions.items()) {
       std::cout << item["question"].text() << '\n';
       if (reply.contains("review_mode") && item["evidence"]["quote"].is_string())
@@ -290,7 +295,9 @@ inline int reopen_installed_file_review(const fs::path &path, bool json, const f
   check(saved["schema"].text() == "unllm.installed-file-review/1" && saved["status"].text() == "clarify",
         "Expected a saved clarification review");
   const auto request = required_text(saved, "request");
-  const bool guided = saved["review_mode"].text() == "guided-file-report/1";
+  const auto mode = saved["review_mode"].text();
+  const bool editable = mode == "guided-file-report/2";
+  const bool guided = mode == "guided-file-report/1" || editable;
   check(request.find('\0') == request.npos && sha256(request) == saved["request_sha256"].text() &&
         (guided || scalar_file_request(request)), "Saved request identity or review kind differs");
   if (guided) {
@@ -298,12 +305,24 @@ inline int reopen_installed_file_review(const fs::path &path, bool json, const f
     check(saved["catalog_sha256"].text() == catalog.manifest_sha256,
           "Saved Guided review belongs to a different catalog generation");
     auto actions = saved["guided_actions"].clone();
-    auto verified = ground_guided_file(request, actions);
+    auto editor = editable ? saved["editor_actions"].clone() : Json::array();
+    auto verified = editable ? ground_editable_file(request, actions, editor) : ground_guided_file(request, actions);
     for (const auto &[key, value] : verified.review.members())
       check(canonical(saved[key]) == canonical(value), "Saved Guided interpretation differs from the original evidence");
     check(verified.task.null() && canonical(saved["questions"]) == canonical(verified.questions),
           "Saved Guided questions differ from the original evidence");
-    if (!answer.empty()) {
+    if (editable || has_unmapped_guided_source(verified)) {
+      if (guided_editor_action(answer)) {
+        editor.push(Json::string(answer));
+        // An edit can shift field ordinals and changes the interpretation
+        // being reviewed, so previous confirmations must be renewed.
+        actions = Json::array();
+      } else if (!answer.empty()) {
+        actions.push(Json::string(answer));
+      }
+      verified = ground_editable_file(request, actions, editor);
+    } else if (!answer.empty()) {
+      check(!guided_editor_action(answer), "Open a source edit on an unresolved fragment first");
       actions.push(Json::string(answer));
       verified = ground_guided_file(request, actions);
     }

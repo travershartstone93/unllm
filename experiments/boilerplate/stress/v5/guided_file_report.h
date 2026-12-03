@@ -1,6 +1,7 @@
 #pragma once
 
 #include "reviewed_ascii_file_intake.h"
+#include <functional>
 #include <limits>
 
 namespace v5 {
@@ -336,15 +337,27 @@ inline bool introduction(const std::string &text) {
   return std::regex_match(text, neutral) && !std::regex_search(text, unsafe);
 }
 
-inline Draft extract(const std::string &request) {
+inline Draft copy_draft(const Draft &draft) {
+  auto copy = draft;
+  copy.facts = draft.facts.clone();
+  copy.summaries = draft.summaries.clone();
+  return copy;
+}
+
+inline bool interpret_fragment(Draft &draft, const RecordSourceClause &fragment) {
+  return paths(draft, fragment) || domain(draft, fragment) || output_fields(draft, fragment) ||
+         output_shape(draft, fragment) || policy(draft, fragment);
+}
+
+using UnmappedSource = std::function<void(Draft &, const RecordSourceClause &)>;
+
+inline Draft extract(const std::string &request, const UnmappedSource &unmapped = {}) {
   Draft draft;
   for (const auto &clause : record_source_clauses(request, true)) {
     draft.clauses.set(clause.id, clause.citation);
     // Treat semicolon-separated instructions as independent. Commit a clause
     // only after every fragment is accounted for, for useful partial review.
-    auto next = draft;
-    next.facts = draft.facts.clone();
-    next.summaries = draft.summaries.clone();
+    auto next = copy_draft(draft);
     auto raw = clause.statement;
     std::size_t offset = 0;
     bool covered = true, context_only = false;
@@ -354,8 +367,7 @@ inline Draft extract(const std::string &request) {
       const auto begin = offset + raw.find(text);
       const RecordSourceClause fragment{clause.id, text, cite(clause, {begin, begin + text.size()})};
       context_only = semicolon == raw.npos && text == clause.statement && introduction(text);
-      if (!paths(next, fragment) && !domain(next, fragment) && !output_fields(next, fragment) &&
-          !output_shape(next, fragment) && !policy(next, fragment) && !context_only) {
+      if (!interpret_fragment(next, fragment) && !context_only) {
         covered = false;
         break;
       }
@@ -366,6 +378,8 @@ inline Draft extract(const std::string &request) {
     if (covered) {
       if (!context_only) next.mapped.insert(clause.id);
       draft = std::move(next);
+    } else if (unmapped) {
+      unmapped(draft, clause);
     } else {
       issue(draft, "source." + clause.id,
             "This source has an unsupported or conflicting detail. Inspect its original wording before approval.",
@@ -404,11 +418,10 @@ inline void validate_profile(Draft &draft) {
 
 } // namespace guided_report
 
-inline RecordIntake ground_guided_file(const std::string &request, const Json &actions) {
+inline RecordIntake render_guided_file(const std::string &request, const Json &actions, guided_report::Draft draft) {
   using namespace guided_report;
   check(request.size() <= 8192 && request.find('\0') == request.npos &&
         actions.is_array() && actions.size() <= 64, "Invalid bounded Guided file review");
-  auto draft = extract(request);
   validate_profile(draft);
   std::set<std::string> confirmations;
   bool approved = false;
@@ -509,6 +522,10 @@ inline RecordIntake ground_guided_file(const std::string &request, const Json &a
       {"admission", object({{"kind", Json::string("guided_file_report")}, {"request", Json::string(request)},
           {"actions", actions}, {"source_clauses", draft.clauses}, {"fields", draft.facts}, {"field_citations", field_citations}})}});
   return result;
+}
+
+inline RecordIntake ground_guided_file(const std::string &request, const Json &actions) {
+  return render_guided_file(request, actions, guided_report::extract(request));
 }
 
 } // namespace v5

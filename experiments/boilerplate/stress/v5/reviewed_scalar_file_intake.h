@@ -3,6 +3,7 @@
 #include "reviewed_ascii_file_intake.h"
 #include "reviewed_report_facts.h"
 #include "guided_file_report.h"
+#include "editable_guided_file.h"
 
 namespace v5 {
 
@@ -774,6 +775,13 @@ inline bool replay_report_without_argument_citations(const Json &task, const Jso
 inline void validate_scalar_file(const Json &task) {
   fields_only(task, {"version", "input_type", "input", "output_type", "output", "file_report", "admission"});
   const auto admission = task["admission"];
+  if (admission["kind"].text() == "editable_guided_file_report") {
+    const auto replay = ground_editable_file(required_text(admission, "request"), admission["actions"],
+                                             admission["editor_actions"]);
+    check(!replay.task.null() && canonical(task) == canonical(replay.task),
+          "Edited interpretation, source evidence or approval differs from the saved report");
+    return;
+  }
   if (admission["kind"].text() == "guided_file_report") {
     const auto replay = ground_guided_file(required_text(admission, "request"), admission["actions"]);
     check(!replay.task.null() && canonical(task) == canonical(replay.task),
