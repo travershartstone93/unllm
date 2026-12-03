@@ -39,9 +39,29 @@ inline Json cite(const RecordSourceClause &clause, Range range) {
       {"quote", Json::string(clause.statement.substr(range.begin, range.end - range.begin))}});
 }
 
+enum class Kind { checksum, unicode, integer };
+
+inline const char *kind_name(Kind kind) {
+  switch (kind) {
+    case Kind::checksum: return "checksum";
+    case Kind::unicode: return "unicode_binary_property";
+    case Kind::integer: return "integer_operation";
+  }
+  throw std::logic_error("Unknown file report operation kind");
+}
+
+inline const char *result_type(Kind kind) {
+  switch (kind) {
+    case Kind::checksum: return "uint32";
+    case Kind::unicode: return "boolean";
+    case Kind::integer: return "integer";
+  }
+  throw std::logic_error("Unknown file report result type");
+}
+
 struct Operation {
   Range range;
-  bool checksum;
+  Kind kind;
   std::string meaning;
   Json citation;
 };
@@ -59,7 +79,7 @@ struct Label {
   bool before;
 };
 
-inline std::vector<Label> labels(const std::string &text) {
+inline std::vector<Label> labels(const std::string &text, bool integer = false) {
   static const std::string key = R"key(("[^"\\]*(?:\\.[^"\\]*)*"|`[^`]+`|[a-z0-9_][a-z0-9_.-]{0,63}))key";
   static const std::regex after_name(key +
       R"(\s+(?:field|key|entry)\s+(?:(?:should|must)\s+)?(?:is|be|holds?|contains?|gets?|stores?|reports?|means|=)\s*)",
@@ -80,6 +100,8 @@ inline std::vector<Label> labels(const std::string &text) {
   static const std::regex addressed_key(
       R"(\bfor\s+("[^"\\]*(?:\\.[^"\\]*)*"|`[^`]+`)\s*[, :]?\s*(?:use|compute|store|report|put|write)\b\s*)",
       std::regex::icase);
+  static const std::regex bare_projection(
+      R"(\b(?:in|into|under|as)\s+)" + key + R"(\s*(?=$|[,;]|\band\b))", std::regex::icase);
 
   std::vector<Label> result;
   auto collect = [&](const std::regex &rule, bool before, bool after_delimiter = false) {
@@ -107,10 +129,15 @@ inline std::vector<Label> labels(const std::string &text) {
   collect(projection, false);
   collect(projection_before_marker, false);
   collect(named_projection, false);
+  if (integer) {
+    collect(bare_projection, false);
+    std::ranges::sort(result, {}, [](const Label &label) { return label.range.begin; });
+  }
   return result;
 }
 
-inline std::vector<Operation> operations(const RecordSourceClause &clause, const std::vector<Label> &fields) {
+inline std::vector<Operation> operations(const RecordSourceClause &clause, const std::vector<Label> &fields,
+                                         bool integer_input) {
   const auto &text = clause.statement;
   auto words = unllm::file_report::words(text);
   std::vector<Operation> result;
@@ -118,41 +145,50 @@ inline std::vector<Operation> operations(const RecordSourceClause &clause, const
     return std::ranges::any_of(fields, [&](const Label &field) { return field.range.contains(range); }) ||
         std::ranges::any_of(result, [&](const Operation &operation) { return operation.range.contains(range); });
   };
-  auto candidate = [&](std::size_t begin, std::size_t end, bool checksum) {
+  auto candidate = [&](std::size_t begin, std::size_t end, Kind kind) {
     if (begin >= end || end > words.size()) return false;
     const Range range{words[begin].begin, words[end - 1].end};
     const auto name = text.substr(range.begin, range.end - range.begin);
     if (covered(range) || name.find_first_of(",;:.+=\n") != name.npos) return false;
-    const auto meaning = scalar_operation_name(checksum, name);
+    const auto meaning = kind == Kind::integer
+        ? std::string(unllm::file_report::integer_operation(name))
+        : scalar_operation_name(kind == Kind::checksum, name);
     if (meaning.empty()) return false;
-    result.push_back({range, checksum, meaning, cite(clause, range)});
+    result.push_back({range, kind, meaning, cite(clause, range)});
     return true;
   };
   for (std::size_t i = 0; i < words.size(); ++i) {
     for (auto length = std::min<std::size_t>(4, words.size() - i); length > 0; --length)
-      if (candidate(i, i + length, true)) break;
+      if (candidate(i, i + length, Kind::checksum)) break;
+    if (integer_input) {
+      for (auto length = std::min<std::size_t>(3, words.size() - i); length > 0; --length)
+        if (candidate(i, i + length, Kind::integer)) break;
+    }
     if (words[i].key != "property" && words[i].key != "properties") continue;
     for (auto length = std::min<std::size_t>(5, i); length > 0; --length)
-      if (candidate(i - length, i, false)) break;
+      if (candidate(i - length, i, Kind::unicode)) break;
     for (auto length = std::min<std::size_t>(5, words.size() - i - 1); length > 0; --length)
-      if (candidate(i + 1, i + 1 + length, false)) break;
+      if (candidate(i + 1, i + 1 + length, Kind::unicode)) break;
   }
   static const std::regex property_test(
       R"(\b(?:true|false|boolean|tests?|checks?)\b)", std::regex::icase);
   if (std::regex_search(text, property_test)) {
     for (std::size_t i = 0; i < words.size(); ++i) {
       const auto spelling = std::string_view(text).substr(words[i].begin, words[i].end - words[i].begin);
-      if (spelling.find('_') != spelling.npos) candidate(i, i + 1, false);
+      if (spelling.find('_') != spelling.npos) candidate(i, i + 1, Kind::unicode);
     }
   }
   return result;
 }
 
 inline std::vector<FieldLink> associations(const RecordSourceClause &clause, const std::vector<Label> &fields,
-                                           const std::vector<Operation> &operations) {
+                                           const std::vector<Operation> &operations,
+                                           const std::set<std::string> &operands) {
   static const std::regex glue(
       R"(^[\s:"'`-]*(?:(?:the|its|a|an|standard|value|of|checksum|result|for|called|named|has|unicode|property|goes|belongs|should|be|placed|written)[\s:"'`-]+)*$)",
       std::regex::icase);
+  static const std::regex operand_phrase(
+      R"(^\s+of\s+(?:(?:the|both|these|those)\s+)*(?:two\s+)?([a-z][a-z-]*)\s+$)", std::regex::icase);
   std::vector<FieldLink> result;
   for (const auto &field : fields) {
     const Operation *selected = nullptr;
@@ -161,7 +197,12 @@ inline std::vector<FieldLink> associations(const RecordSourceClause &clause, con
           (!field.before && field.range.begin < op.range.end)) continue;
       const auto start = field.before ? field.range.end : op.range.end;
       const auto end = field.before ? op.range.begin : field.range.begin;
-      if (!std::regex_match(clause.statement.substr(start, end - start), glue)) continue;
+      const auto between = clause.statement.substr(start, end - start);
+      std::smatch operands_named;
+      if (!std::regex_match(between, glue) &&
+          (op.kind != Kind::integer || field.before ||
+           !std::regex_match(between, operands_named, operand_phrase) ||
+           !operands.contains(folded_name(operands_named[1].str())))) continue;
       if (selected) { selected = nullptr; break; }
       selected = &op;
     }
@@ -178,8 +219,8 @@ inline std::vector<FieldLink> associations(const RecordSourceClause &clause, con
 
 enum Fact {
   SourcePath, ReportPath, CompleteBytes, ScalarValue, CodePoint, DecimalJson, JsonWhitespace, JsonEncoding,
-  UnsignedInteger, BoolValue, TrueValue, FalseValue, ObjectValue, ReadOnly, Replacement, Failure, InputRejection, Preserve,
-  Distinct, Context
+  UnsignedInteger, BoolValue, TrueValue, FalseValue, ObjectValue, ReadOnly, Replacement, Failure, InputRejection,
+  Preserve, Distinct, IntegerValues, Context
 };
 
 struct Rule {
@@ -204,11 +245,12 @@ inline const std::vector<Rule> &fact_rules() {
       {TrueValue, "output.true", R"(\b(?:put|write|return|emit|output|report|save|produce)\s+(?:json\s+)?true\b|\btrue\s+if\b)"},
       {FalseValue, "output.false", R"(\b(?:put|write|return|emit|output|report|save|produce)\s+(?:json\s+)?false\b|\botherwise\s+(?:(?:put|write|return|emit|output|report)\s+)?false\b|\bfalse\s+otherwise\b)"},
       {ObjectValue, "output.object", R"(\bjson\s+(?:object|dictionary|map)\b)"},
+      {IntegerValues, "output.integer", R"(\binteger\s+(?:fields?|values?|results?)\b|\bfields?\s+(?:with|as|of|holding|containing)\s+(?:json\s+)?integers?\b|\bjson\s+integers?\b)"},
       {ReadOnly, "input.read_only", R"(\b(?:leav(?:e|ing)|keep(?:ing)?|preserv(?:e|ing))\s+(?:the\s+)?(?:original\s+)?(?:input|source)(?:\s+file)?\s+(?:alone|intact|unchanged|untouched)\b|\b(?:never|do not)\s+(?:modify|alter|change|overwrite|write to)\s+(?:the\s+)?(?:input|source)\b)"},
-      {Replacement, "output.replacement", R"(\b(?:create\s+or\s+replace|replace\s+or\s+create)\s+(?:(?:the|a|existing|json)\s+)*(?:report|output|destination|result)\b|\b(?:success|successful)\b[^.;]{0,75}\b(?:replace[s]?|overwrite[s]?)\s+(?:(?:the|existing|any|json)\s+)*(?:report|output|destination|result)\b|\b(?:replace[s]?|overwrite[s]?)\s+(?:(?:the|existing|any|json)\s+)*(?:report|output|destination|result)\s+on\s+success\b)"},
+      {Replacement, "output.replacement", R"(\b(?:create[s]?\s+or\s+replace[s]?|replace[s]?\s+or\s+create[s]?)\s+(?:(?:the|a|existing|json)\s+)*(?:report|output|destination|result)\b|\b(?:success|successful)\b[^.;]{0,75}\b(?:replace[s]?|overwrite[s]?)\s+(?:(?:the|existing|any|json)\s+)*(?:report|output|destination|result)\b|\b(?:replace[s]?|overwrite[s]?)\s+(?:(?:the|existing|any|json)\s+)*(?:report|output|destination|result)\s+on\s+success\b)"},
       {Failure, "failure.status", R"(\b(?:exit|return|status)\b[^.;]{0,26}\b(?:nonzero|non-zero|failure)\b|\b(?:nonzero|non-zero|non zero|failure)\s+(?:exit\s+)?(?:status|code)\b|\b(?:must fail|fail with|fail for|fail without|fails without)\b)"},
       {InputRejection, "failure.input", R"(\b(?:reject|refuse)\b[^.;]{0,84}\b(?:malformed|invalid|surrogate|missing|oversized|unreadable|out-of-range)\b)"},
-      {Preserve, "failure.preserve", R"(\b(?:preserve|keep)\s+(?:(?:any|the|an?|prior|existing|previous|old)\s+)*(?:report|output|destination|result)\b|\bleave\s+(?:(?:any|the|an?|prior|existing|previous|old)\s+)*(?:report|output|destination|result)\s+(?:alone|unchanged|intact|untouched|as it was)\b|\bwithout\s+(?:creating\s+or\s+overwriting|overwriting\s+or\s+creating|changing|touching)\s+(?:the\s+)?(?:report|output|destination|result)\b)"},
+      {Preserve, "failure.preserve", R"(\b(?:preserve|keep)\s+(?:(?:any|the|an?|prior|existing|previous|old)\s+)*(?:report|output|destination|result)\b|\bleave\s+(?:(?:any|the|an?|prior|existing|previous|old)\s+)*(?:report|output|destination|result)\s+(?:alone|unchanged|intact|untouched|as it was)\b|\bwithout\s+(?:creating\s+or\s+(?:overwriting|changing)|(?:overwriting|changing)\s+or\s+creating|changing|touching)\s+(?:the\s+)?(?:report|output|destination|result)\b)"},
       {Distinct, "output.distinct", R"(\bdifferent\s+checksum\s+standards\b|\bdistinct\s+checksum\s+standards\b)"},
       {Context, "context", R"(^\s*(?:i|we|our|my)\b|\b(?:make|build|create|generate)\s+(?:a|an|the)\s+(?:small\s+)?(?:command.line\s+|cli\s+)?(?:utility|tool|program|checker)\b)"}};
     std::vector<Rule> rules;

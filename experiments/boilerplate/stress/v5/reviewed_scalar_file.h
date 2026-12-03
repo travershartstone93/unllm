@@ -46,24 +46,98 @@ inline std::string scalar_observed_meaning(const Json &profile, const Json &dire
   throw Unsupported("No independent checksum-standard discriminator");
 }
 
-inline void verify_scalar_observations(const Json &direct, const Json &integration, bool checksum) {
+inline bool canonical_decimal_result(std::string_view value) {
+  if (value.empty() || value.size() > 127) return false;
+  if (value.front() == '-') {
+    value.remove_prefix(1);
+    if (value.empty() || value.front() == '0') return false;
+  }
+  return (value.size() == 1 || value.front() != '0') &&
+      value.find_first_not_of("0123456789") == value.npos;
+}
+
+inline void verify_scalar_observations(const Json &direct, const Json &integration,
+                                       report_intake::Kind kind) {
   const auto tests = direct["cases"], observations = integration["observations"];
   check(tests.is_array() && observations.is_array() && tests.size() >= 5 && tests.size() == observations.size(),
         "Incomplete scalar standalone and ordinary coverage");
   bool passed = false, refused = false;
+  const auto standalone = direct["observations"];
+  check(kind != report_intake::Kind::integer ||
+            (standalone.is_array() && standalone.size() == tests.size()),
+        "Incomplete standalone integer observations");
   for (std::size_t i = 0; i < tests.size(); ++i) {
     const auto test = tests.at(i), row = observations.at(i), wanted = test["expected"];
     const bool reject = test["refuse"].flag();
-    const bool typed = checksum ? wanted.is_integer() && wanted.integer() >= 0 &&
-                                      wanted.integer() <= 4294967295LL : wanted.is_boolean();
-    check(row["input_sha256"].text() == sha256(scalar_witness_input(test)) &&
-              (reject ? row["exit"].integer(-1) == 1 && row["destination_preserved"].flag()
-                      : row["exit"].integer(-1) == 0 && typed && canonical(wanted) == canonical(row["value"])),
+    const bool typed = kind == report_intake::Kind::checksum ? wanted.is_integer() && wanted.integer() >= 0 &&
+          wanted.integer() <= 4294967295LL : kind == report_intake::Kind::unicode ? wanted.is_boolean() :
+          wanted.is_array() && wanted.size() == 1 && wanted.at(0).is_string() &&
+          canonical_decimal_result(wanted.at(0).text());
+    const auto input = sha256(scalar_witness_input(test));
+    const auto agrees = [&](const Json &observation) {
+      return observation["input_sha256"].text() == input &&
+          (reject ? observation["exit"].integer(-1) == 1 && observation["destination_preserved"].flag()
+                  : observation["exit"].integer(-1) == 0 && typed && canonical(wanted) == canonical(observation["value"]));
+    };
+    check(agrees(row) && (kind != report_intake::Kind::integer || agrees(standalone.at(i))),
           "Ordinary scalar result differs from its standalone observation");
     passed |= !reject;
     refused |= reject;
   }
   check(passed && refused, "Scalar qualification must cover success and failure");
+}
+
+inline Json reviewed_report_cohort(const binding_admission::Package &catalog, const Json &view,
+                                   const std::string &path) {
+  constexpr auto schema = "unllm.bulk-qualification-catalog/1";
+  check(catalog.manifest["status"].text() == "local additive staged review" &&
+        (view.null() || (view["version"].text() == schema && view["record"].text() == path)),
+        "Unsupported file-report qualification catalog interface");
+  const auto cohort = catalog.json(path);
+  check(cohort["schema"].text() == schema && cohort["production_activation"].is_boolean() &&
+        !cohort["production_activation"].flag() &&
+        cohort["members"].is_array() && cohort["members"].size() > 0 &&
+        (view.null() || (cohort["parent"]["sha256"].text() == required_text(view, "parent_sha256") &&
+                        cohort["batch"].text() == required_text(view, "batch_sha256"))),
+        "File-report qualification cohort differs from its catalog");
+  return cohort;
+}
+
+inline std::string verify_integer_projection(const Json &scope, const Json &contract, const Json &direct) {
+  const auto candidate = scope["candidate"];
+  const auto declaration = candidate["declaration"], profile = declaration["profile"];
+  const auto operation = required_text(candidate["profile"], "meaning");
+  const auto face = contract["interface"], claims = contract["claims"];
+  const auto canonical_is = [](const Json &value, const char *expected) {
+    return canonical(value) == canonical(Json::parse(expected));
+  };
+  check(operation == unllm::file_report::integer_operation(operation) &&
+        profile["operation"].text() == operation && profile["behavior_id"].text() == operation &&
+        profile["eligibility_guard"].text() == "input domains" && profile["rounding"].text().empty() &&
+        !profile["initialized_mutable_seed"].flag(true) &&
+        !profile["separate_initialized_outputs"].flag(true) &&
+        !profile["comparison_or_boolean_is_normalized"].flag(true) &&
+        profile["initialized_result_cells"].dump() == "1" &&
+        canonical_is(profile["input_roles"], R"(["left","right"])") &&
+        canonical_is(profile["input_domains"], R"(["mpz_signed64","mpz_signed64"])") &&
+        canonical_is(profile["result_roles"], R"(["mpz_integer"])") &&
+        face["semantic_input"].text() == "bounded signed-64 decimal-string operands as JSON array" &&
+        face["semantic_output"].text() == "ordered decimal-string results as JSON array" &&
+        claims["preconditions"]["status"].text() == "declared" &&
+        canonical_is(claims["preconditions"]["evidence"], R"(["scope.json"])") &&
+        claims["preconditions"]["detail"].text() ==
+            "JSON array of canonical decimal strings, at most 128 bytes. Ordered input roles are left, right. "
+            "Input domains are mpz_signed64, mpz_signed64. The callable guard is input domains." &&
+        claims["refinements"]["detail"].text() ==
+            "Ordered JSON array of canonical decimal strings. The result roles are mpz_integer." &&
+        claims["ownership"]["status"].text() == "declared" &&
+        canonical_is(claims["ownership"]["evidence"], R"(["scope.json"])") &&
+        declaration["symbol"].text() == claims["upstream_usage"]["detail"].text() &&
+        declaration["archive_sha256"].text() == contract["source"]["archive_sha256"].text() &&
+        candidate["adapter_sha256"].text() == contract["source"]["implementation_sha256"].text() &&
+        canonical(candidate["cases"]) == canonical(direct["cases"]),
+        "Integer projection contract does not prove ordered signed-64 operands and one exact decimal result");
+  return operation;
 }
 
 inline Json resolve_scalar_file(const fs::path &pkg, const std::string &pin, const Json &task) {
@@ -80,25 +154,28 @@ inline Json resolve_scalar_file(const fs::path &pkg, const std::string &pin, con
       {"package", Json::string(pin)}, {"task_sha256", Json::string(digest(task))},
       {"input", task["input"]}, {"output", task["output"]}, {"file_report", task["file_report"]}});
   auto status = std::string("no_qualified_provider");
+  const bool integer = task["input"]["domain"].text() == "json_integer_array";
   const auto view = manifest["interfaces"]["bulk_qualification"];
-  if (!view.null() || !manifest["interfaces"]["bulk_frame_union"].null()) try {
+  const auto successor = manifest["interfaces"]["bulk_qualification_successor"];
+  if (!view.null() || !manifest["interfaces"]["bulk_frame_union"].null() || !successor.null()) try {
     constexpr auto path = "evidence/bulk-qualification/return.json";
-    constexpr auto schema = "unllm.bulk-qualification-catalog/1";
-    check((view.null() || (view["version"].text() == schema && view["record"].text() == path)) &&
-          manifest["status"].text() == "local additive staged review",
-          "Unsupported scalar qualification catalog interface");
-    const auto cohort = catalog.json(path);
-    const auto union_review = reviewed_bulk_frame_union(catalog);
-    check(cohort["schema"].text() == schema &&
-          cohort["production_activation"].is_boolean() && !cohort["production_activation"].flag() &&
-          cohort["members"].is_array(), "Invalid scalar qualification cohort");
-    check(view.null() ? !union_review.null() &&
-                            canonical(cohort["parent"]) == canonical(union_review["live_ancestor"]) &&
-                            canonical(cohort["members"]) == canonical(union_review["members"])
-                       : cohort["parent"]["sha256"].text() == required_text(view, "parent_sha256") &&
-                            cohort["batch"].text() == required_text(view, "batch_sha256"),
-          "Scalar qualification cohort differs from its catalog");
-    result.set("qualification_sha256", Json::string(catalog.pin(path)));
+    std::string cohort_path = path;
+    Json addition;
+    if (!successor.null()) {
+      const auto batch = required_text(successor, "batch_sha256");
+      check(batch.size() == 64 && batch.find_first_not_of("0123456789abcdef") == batch.npos,
+            "Invalid successor qualification identity");
+      cohort_path = "evidence/bulk-qualification/" + batch + "/return.json";
+      addition = reviewed_report_cohort(catalog, successor, cohort_path);
+    }
+    const auto union_review = reviewed_bulk_frame_union(catalog, addition["members"].size());
+    const bool use_successor = integer && !addition.null();
+    const auto cohort = use_successor ? addition : reviewed_report_cohort(catalog, view, path);
+    if (!use_successor && view.null())
+      check(!union_review.null() && canonical(cohort["parent"]) == canonical(union_review["live_ancestor"]) &&
+            canonical(cohort["members"]) == canonical(union_review["members"]),
+            "Inherited report qualification differs from its archived catalog review");
+    result.set("qualification_sha256", Json::string(catalog.pin(use_successor ? cohort_path : path)));
     const auto input_type = required_text(task, "input_type");
     const auto from = "in:" + input_type;
     verify_bundle(pkg, pin);
@@ -111,6 +188,13 @@ inline Json resolve_scalar_file(const fs::path &pkg, const std::string &pin, con
       const auto binding = member["binding"], key = binding["key"];
       if (key["from"].text() != from || key["to"].text() != "out:application/json") continue;
       const auto id = required_text(key, "binding_id");
+      const auto dir = "evidence/retained-bindings/" + required_text(binding, "logical_id") + "/";
+      const auto scope = catalog.json(dir + "scope.json");
+      const auto profile = scope["candidate"]["profile"];
+      if (integer && (profile["id"].text() != "gmp-integer" ||
+          !std::ranges::any_of(fields, [&](const Json &field) {
+            return field["meaning"].text() == profile["meaning"].text();
+          }))) continue;
       const auto hit = qualified.select(db.get(), rows, id, from, "out:application/json",
                                        {"postconditions", "refinements", "effects"});
       check(!hit.null() && canonical(binding) == canonical(hit["record"]) &&
@@ -118,12 +202,9 @@ inline Json resolve_scalar_file(const fs::path &pkg, const std::string &pin, con
             std::ranges::any_of(exact.items(), [&](const Json &entry) {
               return canonical(entry) == canonical(member);
             }), "Scalar cohort member has no exact qualified binding: " + id);
-      const auto dir = "evidence/retained-bindings/" + required_text(binding, "logical_id") + "/";
       const auto contract = catalog.json(dir + "contract.json");
-      const auto scope = catalog.json(dir + "scope.json");
       const auto direct = catalog.json(dir + "standalone.json");
       const auto integration = catalog.json(dir + "integration.json");
-      const auto profile = scope["candidate"]["profile"];
       const auto family = required_text(scope["candidate"], "family");
       const auto admitted_authority = required_text(scope, "authority");
       check(admitted_authority.size() == 64 && admitted_authority.find_first_not_of("0123456789abcdef") == admitted_authority.npos &&
@@ -141,11 +222,15 @@ inline Json resolve_scalar_file(const fs::path &pkg, const std::string &pin, con
             integration["ordinary_complete"].integer(-1) == 1 &&
             integration["exact_removal_complete"].integer(-1) == 0,
             "Scalar behavior evidence crossed its approved binding or batch: " + id);
-      const auto observed = scalar_observed_meaning(profile, direct);
       const bool candidate_checksum = profile["id"].text() == "checksum";
-      const std::string observed_type = candidate_checksum ? "uint32" : "boolean";
-      verify_scalar_observations(direct, integration, candidate_checksum);
-      auto entry = object({{"binding", binding}, {"domain", Json::string(candidate_checksum ? "raw_bytes" : "json_unicode_scalar")},
+      const auto kind = integer ? report_intake::Kind::integer :
+          candidate_checksum ? report_intake::Kind::checksum : report_intake::Kind::unicode;
+      check(!integer || profile["id"].text() == "gmp-integer", "Missing reviewed integer operation profile");
+      const auto observed = integer ? verify_integer_projection(scope, contract, direct) :
+                                      scalar_observed_meaning(profile, direct);
+      const std::string observed_type = report_intake::result_type(kind);
+      verify_scalar_observations(direct, integration, kind);
+      auto entry = object({{"binding", binding}, {"domain", task["input"]["domain"]},
           {"meaning", Json::string(observed)}, {"json_type", Json::string(observed_type)},
           {"standalone_sha256", Json::string(catalog.pin(dir + "standalone.json"))},
           {"integration_sha256", Json::string(catalog.pin(dir + "integration.json"))},
@@ -160,9 +245,25 @@ inline Json resolve_scalar_file(const fs::path &pkg, const std::string &pin, con
       const auto environment = catalog.json(dir + "environment.json");
       const auto runtime = environment["runtime"][family];
       const fs::path runtime_path = required_text(runtime, "path");
-      check(runtime_path.parent_path() == "/usr/lib" && runtime_path == profile["library"].text() &&
+      check(runtime_path.parent_path() == "/usr/lib" && (integer || runtime_path == profile["library"].text()) &&
             file_pin(runtime_path) == required_text(runtime, "sha256"),
             "Scalar runtime differs from the reviewed file-report binding");
+      if (integer) {
+        const auto declaration = scope["candidate"]["declaration"];
+        const auto header = environment["runtime"]["GMP header"];
+        const fs::path header_path = required_text(header, "path");
+        check(header_path.parent_path() == "/usr/include" &&
+              header["sha256"].text() == required_text(declaration["header"], "sha256") &&
+              file_pin(header_path) == header["sha256"].text(),
+              "Integer development header differs from the reviewed runtime");
+        entry.set("operand_projection", Json::string("ordered_signed64_decimal_strings"));
+        entry.set("provider_input_max_bytes", Json::number(128));
+        // Two quoted signed-64 spellings of up to 20 bytes, brackets and comma.
+        entry.set("projected_input_max_bytes", Json::number(47));
+        entry.set("result_projection", Json::string("single_decimal_string"));
+        entry.set("runtime_symbol", declaration["symbol"]);
+        entry.set("development_header", header);
+      }
       auto selected = hit;
       selected.set("evidence", entry);
       selected.set("runtime", runtime);
@@ -207,6 +308,10 @@ inline constexpr char scalar_file_driver[] = R"cpp(#include "component.hpp"
 #include <QFile>
 #include <QSaveFile>
 #include <QTemporaryDir>
+#ifdef UNLLM_INTEGER_FILE_REPORT
+#include <QJsonArray>
+#include <QJsonDocument>
+#endif
 #include <charconv>
 #include <csignal>
 #include <cstdint>
@@ -216,6 +321,72 @@ inline constexpr char scalar_file_driver[] = R"cpp(#include "component.hpp"
 #include <unistd.h>
 
 namespace {
+#ifdef UNLLM_INTEGER_FILE_REPORT
+QByteArray decimal_operands(std::string_view input) {
+    constexpr std::string_view whitespace = " \t\r\n";
+    const auto skip = [&] {
+        const auto first = input.find_first_not_of(whitespace);
+        input.remove_prefix(first == input.npos ? input.size() : first);
+    };
+    const auto require = [&](char token) {
+        skip();
+        if (input.empty() || input.front() != token) throw std::runtime_error("Invalid JSON integer array");
+        input.remove_prefix(1);
+    };
+    QJsonArray operands;
+    require('[');
+    for (int i = 0; i != UNLLM_INTEGER_COUNT; ++i) {
+        if (i != 0) require(',');
+        skip();
+        if (input.empty()) throw std::runtime_error("Missing JSON integer");
+        const std::size_t sign = input.front() == '-' ? 1 : 0;
+        const auto end = input.find_first_not_of("0123456789", sign);
+        const auto token = input.substr(0, end);
+        if (token.size() <= sign || (token[sign] == '0' && token.size() != sign + 1))
+            throw std::runtime_error("Invalid JSON integer spelling");
+        std::int64_t value{};
+        const auto last = token.data() + token.size();
+        const auto parsed = std::from_chars(token.data(), last, value);
+        if (parsed.ec != std::errc{} || parsed.ptr != last || value < UNLLM_INTEGER_MIN ||
+            value > UNLLM_INTEGER_MAX)
+            throw std::runtime_error("JSON integer is outside the admitted range");
+        operands.append(QString::number(static_cast<qlonglong>(value)));
+        input.remove_prefix(token.size());
+    }
+    require(']');
+    skip();
+    if (!input.empty()) throw std::runtime_error("Unexpected trailing JSON input");
+    auto encoded = QJsonDocument(operands).toJson(QJsonDocument::Compact);
+    if (encoded.size() > 128) throw std::runtime_error("Decimal projection exceeds qualified scope");
+    return encoded;
+}
+
+QByteArray checked_integer_result(const QString &path) {
+    QFile result(path);
+    if (!result.open(QIODevice::ReadOnly)) throw std::runtime_error("Missing decimal projection");
+    const auto bytes = result.read(257);
+    if (bytes.size() > 256 || result.error() != QFile::NoError || !result.atEnd())
+        throw std::runtime_error("Invalid decimal projection size");
+    QJsonParseError error;
+    const auto parsed = QJsonDocument::fromJson(bytes, &error);
+    if (error.error != QJsonParseError::NoError || !parsed.isArray())
+        throw std::runtime_error("Expected a JSON decimal array");
+    const auto fields = parsed.array();
+    if (fields.size() != 1 || !fields.at(0).isString())
+        throw std::runtime_error("Expected exactly one decimal-string result");
+    const auto encoded = fields.at(0).toString().toUtf8();
+    std::string_view value(encoded.constData(), encoded.size());
+    if (value.empty() || value.size() > 127) throw std::runtime_error("Missing bounded decimal");
+    if (value.front() == '-') {
+        value.remove_prefix(1);
+        if (value.empty() || value.front() == '0') throw std::runtime_error("Invalid negative decimal");
+    }
+    if ((value.size() != 1 && value.front() == '0') ||
+        value.find_first_not_of("0123456789") != value.npos)
+        throw std::runtime_error("Non-canonical decimal result");
+    return encoded;
+}
+#else
 QByteArray checked_value(const QString &path, bool boolean) {
     QFile result(path);
     if (!result.open(QIODevice::ReadOnly)) throw std::runtime_error("Missing report result");
@@ -237,6 +408,7 @@ QByteArray checked_value(const QString &path, bool boolean) {
     }
     return encoded;
 }
+#endif
 }
 
 int main(int argc, char **argv) {
@@ -253,11 +425,16 @@ int main(int argc, char **argv) {
         if (!input.open(QIODevice::ReadOnly)) return 1;
         const auto bytes = input.read(UNLLM_SCALAR_MAX_BYTES + 1);
         if (bytes.size() > UNLLM_SCALAR_MAX_BYTES || input.error() != QFile::NoError || !input.atEnd()) return 1;
+#ifdef UNLLM_INTEGER_FILE_REPORT
+        const auto operands = decimal_operands(std::string_view(bytes.constData(), bytes.size()));
+#else
+        const auto &operands = bytes;
+#endif
 
         QTemporaryDir work;
         if (!work.isValid()) return 1;
         QFile snapshot(work.filePath("input"));
-        if (!snapshot.open(QIODevice::WriteOnly) || snapshot.write(bytes) != bytes.size() ||
+        if (!snapshot.open(QIODevice::WriteOnly) || snapshot.write(operands) != operands.size() ||
             !snapshot.flush()) return 1;
         snapshot.close();
         const auto in = QFile::encodeName(snapshot.fileName());
@@ -270,7 +447,11 @@ int main(int argc, char **argv) {
             const auto path = work.filePath(QString::number(index));
             const auto out = QFile::encodeName(path);
             field.read(in.constData(), out.constData());
+#ifdef UNLLM_INTEGER_FILE_REPORT
+            const auto value = checked_integer_result(path);
+#else
             const auto value = checked_value(path, field.boolean).trimmed();
+#endif
             if (index++) encoded += ',';
             encoded += field.json_name;
             encoded += ':';
@@ -326,6 +507,18 @@ inline void build_named_file_report(const fs::path &bundle, const fs::path &bin,
   header << "struct ReportField { const char *json_name; bool boolean; "
          << "void (*read)(const char *, const char *); };\n";
   options.push_back("-DUNLLM_NAMED_FILE_REPORT");
+  const bool integer = task["input"]["domain"].text() == "json_integer_array";
+  if (integer) {
+    const auto operands = task["input"]["operands"];
+    auto constant = [&](const char *name) {
+      const auto value = operands[name].integer();
+      return value == INT64_MIN ? std::string("(-9223372036854775807LL-1)") : std::to_string(value) + "LL";
+    };
+    options.insert(options.end(), {"-DUNLLM_INTEGER_FILE_REPORT",
+        "-DUNLLM_INTEGER_COUNT=" + operands["count"].dump(),
+        "-DUNLLM_INTEGER_MIN=" + constant("minimum"),
+        "-DUNLLM_INTEGER_MAX=" + constant("maximum")});
+  }
   const auto selected = decision["eligible"];
   for (std::size_t i = 0; i < selected.size(); ++i) {
     const auto slot = selected.at(i), field = task["file_report"]["fields"].at(i);
@@ -357,7 +550,8 @@ inline void build_named_file_report(const fs::path &bundle, const fs::path &bin,
   save(dir / "projection.json", canonical(object({
       {"schema", Json::string("unllm.named-file-report-projection/1")},
       {"package", decision["package"]}, {"task_sha256", decision["task_sha256"]},
-      {"input", Json::string("shared_complete_byte_snapshot")}, {"fields", fields}})));
+      {"input", Json::string(integer ? "shared_checked_decimal_operand_snapshot" : "shared_complete_byte_snapshot")},
+      {"fields", fields}})));
   compile(bundle, dir, object({{"source", Json::string(header.str())}, {"bricks", bricks}}),
           scalar_file_driver, {"Qt6Core"}, options);
 }

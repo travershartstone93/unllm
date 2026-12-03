@@ -4,7 +4,7 @@
 
 namespace v5 {
 
-inline Json reviewed_bulk_frame_union(const binding_admission::Package &catalog) {
+inline Json reviewed_bulk_frame_union(const binding_admission::Package &catalog, std::size_t later_members = 0) {
   const auto interface = catalog.manifest["interfaces"]["bulk_frame_union"];
   if (interface.null()) return {};
   constexpr auto schema = "unllm.bulk-frame-union/1";
@@ -19,7 +19,8 @@ inline Json reviewed_bulk_frame_union(const binding_admission::Package &catalog)
             review["proposal"]["sha256"].text() == required_text(interface, "proposal_sha256") &&
             review["base"]["sha256"].text() == required_text(interface, "base_sha256") &&
             review["members"].is_array() && review["members"].size() > 0 &&
-            review["exact_count"].integer(-1) ==
+            review["exact_count"].integer(-1) >= 0 && review["exact_count"].integer(-1) +
+                static_cast<std::int64_t>(later_members) ==
                 static_cast<std::int64_t>(catalog.json("qualified-bindings.json")["records"].size()),
         "Reviewed bulk-frame union differs from its manifest or exact binding view");
   return review;
