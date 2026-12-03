@@ -1,5 +1,6 @@
 // Only trusted bundle metadata supplies C++ types, functions, and headers.
 #include "../stress/v5/aligned_group_contract.h"
+#include "../stress/v5/ascii_text_runtime.h"
 #include "../stress/v5/group_reduce_runtime.h"
 #include "group_report.h"
 #include "report_goal.h"
@@ -692,6 +693,39 @@ Json plan_aligned_group(const Json &schema, const std::set<std::string> &availab
   emitted.set("plan", plan);
   return emitted;
 }
+Json plan_native_lf_text(const Json &schema, const std::set<std::string> &available,
+                         const std::set<std::string> &preferred, const Json &requirements,
+                         const Json &role, const std::string &mime, std::size_t slot,
+                         NativeEngine &engine) {
+  fields_only(requirements, {"outcome", "parameters", "uncovered", "native_lf_output", "runtime"});
+  if (role["output_type"].text() != "text/plain" ||
+      requirements["native_lf_output"].text() != "printable_ascii_lf")
+    throw Unsupported("Native LF output requires a printable ASCII sequence and text destination");
+  auto prefix = requirements.clone();
+  prefix.erase("native_lf_output");
+  auto result = plan_role(schema, available, preferred, prefix, role, mime, slot, engine, {}, false, "strings");
+  if (result["status"].text() != "complete") return result;
+  const auto function = required_text(result, "function");
+  std::ostringstream source;
+  source << required_text(result, "source") << v5::ascii_text_runtime
+         << "inline void " << function << "(const char* input_path, const char* output_path) {\n"
+         << "    const auto records = " << function << "(input_path);\n"
+         << R"cpp(    native_ascii_text::write_file(output_path, [&](std::ostream &sink) {
+        for (const auto &record : records) {
+            native_ascii_text::field(sink, record);
+            sink.put('\n');
+        }
+    });
+}
+)cpp";
+  auto plan = result["plan"];
+  auto steps = plan["steps"];
+  steps.push(Json::parse(R"({"implementation":"native_ascii_lf","from":"strings","to":"out:text/plain"})"));
+  plan.set("kind", Json::string("native_lf_text"));
+  plan.set("steps", steps);
+  result.set("source", Json::string(source.str()));
+  return result;
+}
 } // namespace
 int main(int argc, char **argv) try {
   const bool integration_ir = argc > 1 &&
@@ -761,10 +795,12 @@ int main(int argc, char **argv) try {
       requirement.set("uncovered", residual);
       if (requirement.contains("record_guard") && requirement["record_guard"].null())
         throw Unsupported("Expected an explicit runtime record guard");
-      if (integration_ir && requirement.contains("record_guard"))
-        throw Unsupported("The integration IR does not carry a runtime record guard");
+      if (integration_ir && (requirement.contains("record_guard") || requirement.contains("native_lf_output")))
+        throw Unsupported("The integration IR does not carry a runtime record guard or native LF writer");
       const auto mime = required_text(spec, "input_type");
-      auto provider = requirement.contains(v5::group_reduce)
+      auto provider = requirement.contains("native_lf_output")
+          ? plan_native_lf_text(schema, available, preferred, requirement, role, mime, i, engine)
+          : requirement.contains(v5::group_reduce)
           ? plan_aligned_group(schema, available, preferred, requirement, role, mime, i, engine)
           : requirement.contains("ordered_results") || requirement.contains("per_record_result")
           ? plan_record_results(schema, available, preferred, requirement, role, mime, i, engine)

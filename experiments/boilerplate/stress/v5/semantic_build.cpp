@@ -13,8 +13,8 @@
 #include "reviewed_archive_records.h"
 #include "reviewed_conditional_records.h"
 #include "reviewed_file_endpoints.h"
+#include "reviewed_run_relation.h"
 #include "run_synthesis.h"
-#include "sequence_order.h"
 #include "transactional_file_driver.h"
 #include "transfer_support.h"
 #include <iostream>
@@ -88,7 +88,7 @@ void compare_port(const Json &want, const Json &actual, const std::string &dir,
 
 std::string lookup_run_representatives(
     const binding_admission::Package &package, sqlite3 *db, const Json &task,
-    const Json &available, const Json &endpoint_profile,
+    const Json &available, const Json &endpoint_profile, const Json &families,
     const std::map<std::string, Json> &records, const std::map<std::string, Json> &bindings,
     const std::map<std::string, Json> &contracts, Json &decision) {
   using binding_admission::object;
@@ -102,8 +102,8 @@ std::string lookup_run_representatives(
   if (transform_hits.size() > 64 || reader_hits.size() > 64 || writer_hits.size() > 64)
     return "candidate_budget";
 
-  // These earlier rules are useful leads only while the exact identity and
-  // admission still match. A documented behavior does not create an index row.
+  // The historical table is diagnostic only. New reviewed bindings can be
+  // selected by their exact contract and observations without that table.
   const fs::path rules = fs::path(UNLLM_SOURCE_DIR) / "experiments/boilerplate/stress/v5";
   const auto key_review = pinned_json(rules / "sequence_distinct_review.json",
       "057361e30566d4f4154f827326415beba018a9c9903ce43037fc814fd264ee07");
@@ -113,28 +113,42 @@ std::string lookup_run_representatives(
   for (const auto &[id, semantics] : records) {
     const auto raw = bindings.at(id);
     const auto name = required_text(raw, "id");
-    if (key_review["effects"][name].text() != "stable-runs") continue;
+    const auto member = families[name];
+    const bool historical = key_review["effects"][name].text() == "stable-runs";
+    if (!historical && member["facts"]["operator"].text() != stable_run_representatives &&
+        std::ranges::none_of(transform_hits.items(), [&](const Json &hit) {
+          return hit["binding_id"].text() == name && hit["component_id"].text() == id;
+        })) continue;
     check(semantics.contains("input") && semantics.contains("output"), "Incomplete sequence port projection");
     const auto record = binding_admission::binding_record(package, raw, contracts.at(id));
-    const auto rule = order_review[name];
-    const auto law = reviewed_order_law(rule, raw, record["contract_sha256"].text(),
-                                        record["header_sha256"].text());
     auto wrong = Json::array(), unknown = Json::array();
     compare_port(task["input"], semantics["input"], "input", wrong, unknown);
     compare_port(task["output"], semantics["output"], "output", wrong, unknown);
     const auto qualified = exact.select(db, available, name, port, port, {"postconditions", "invariants"});
     if (qualified.null()) unknown.push(Json::string("exact_binding"));
-    if (law != OrderLaw::subsequence ||
-        (!qualified.null() && qualified["record"]["contract_sha256"].text() != rule["contract_sha256"].text()))
-      unknown.push(Json::string("run_relation_review"));
+    Json review;
+    std::string diagnostic;
+    if (!qualified.null() && !wrong.size() && !unknown.size()) {
+      try {
+        review = reviewed_run_relation(package, task, qualified, semantics, member);
+      } catch (const std::exception &error) {
+        diagnostic = error.what();
+      }
+    }
+    if (review.null()) unknown.push(Json::string("run_relation_review"));
     auto lead = object({
         {"provider", raw["brick"]}, {"binding", raw["id"]}, {"identity", record},
-        {"historical_order_review", rule},
+        {"historical_order_review", order_review[name]},
         {"input", semantics["input"]}, {"output", semantics["output"]},
         {"mismatches", wrong}, {"unknown", unknown}, {"qualified", qualified}});
-    leads.push(lead);
+    if (!diagnostic.empty()) lead.set("review_diagnostic", Json::string(diagnostic));
+    if (historical) leads.push(lead);
     decision["considered"].push(lead);
-    if (!wrong.size() && !unknown.size()) eligible.push(qualified);
+    if (!review.null()) {
+      auto selected = qualified.clone();
+      selected.set("review", review);
+      eligible.push(selected);
+    }
   }
 
   auto readback = object({{"required_operation", task["operation"]},
@@ -151,6 +165,23 @@ std::string lookup_run_representatives(
   readback.set("writer_requirement", task["output"][output_record_termination.key]);
   readback.set("writer_status", Json::string(writer_hits.size()
       ? "record_termination_unverified" : "no_qualified_writer"));
+  const bool native_lf = task["input"]["domain"].text() == ascii_identifier_records;
+  if (readback.contains("reader_proof") && eligible.size() == 1 && native_lf) {
+    const auto selected = eligible.at(0);
+    const auto writer = object({
+        {"implementation", Json::string("native_ascii_lf")},
+        {"domain", task["input"]["domain"]},
+        {"termination", task["output"][output_record_termination.key]},
+        {"empty_result", Json::string("zero_bytes")},
+        {"obligations", task["admission"][output_record_termination.obligations]}});
+    readback.set("writer_status", Json::string("native_ascii_lf"));
+    readback.set("writer", writer);
+    decision.set("sequence_file_lookup", readback);
+    decision.set("input_record_claim_evidence", readback["reader_proof"]);
+    decision["eligible"].push(selected["raw"]);
+    decision.set("search_complete", Json::boolean(true));
+    return "selected";
+  }
   const auto stage = !readback.contains("reader_proof") ? "reviewed_lf_reader"
       : eligible.size() != 1 ? "qualified_run_transform_lookup" : "qualified_lf_writer";
   readback.set("first_failed_stage", Json::string(stage));
@@ -321,6 +352,14 @@ Json resolve(const fs::path &pkg, const std::string &pin, const Json &task,
   check(manifest["schema"].text() == "unllm.staged-acquisition/1" &&
             manifest["contract_version"].text() == "unllm.brick-contract/1",
         "Unsupported package");
+  if (manifest.contains("sequence_development_fixture")) {
+    const auto *authorized = std::getenv("UNLLM_SEQUENCE_DEVELOPMENT_FIXTURE_SHA256");
+    check(manifest["sequence_development_fixture"].text() == "unllm.sequence-emission-fixture/1" &&
+              authorized && pin == authorized && stable_run_representatives_task(task),
+          "Development sequence fixture requires explicit local test opt-in");
+    decision.set("authority", Json::string("development_fixture"));
+    decision.set("application_credit", Json::boolean(false));
+  }
   check(claim_review || manifest["status"].text() != input_claim_trial_status,
         "Disposable input claim package requires resolve-only review");
   if (!semantic_ports_resolved(task))
@@ -368,10 +407,10 @@ Json resolve(const fs::path &pkg, const std::string &pin, const Json &task,
   }
   const auto facts = from_package(pkg, files, "semantic-ports.json");
   Json families;
-  if (position_search) {
+  if (position_search || stable_run_representatives_task(task)) {
     const auto family = manifest["interfaces"]["family_semantic_observations"];
     if (!family.is_object()) {
-      if (!archive_source) unrecognized.push(Json::string("operation.observation"));
+      if (position_search && !archive_source) unrecognized.push(Json::string("operation.observation"));
     } else {
       check(family["version"].text() == "unllm.family-semantic-observations/1" &&
                 family["ports"].text() == view["contracts"].text(),
@@ -533,7 +572,7 @@ Json resolve(const fs::path &pkg, const std::string &pin, const Json &task,
   check(expected == records.size(), "Incomplete structural projection");
   if (stable_run_representatives_task(task)) {
     if (unrecognized.size()) return finish("unsupported_semantics");
-    return finish(lookup_run_representatives(package, db.get(), task, available, endpoint_profile,
+    return finish(lookup_run_representatives(package, db.get(), task, available, endpoint_profile, families,
                                             records, bindings, contracts, decision));
   }
   bool insufficient = false;
@@ -891,6 +930,15 @@ int main(int argc, char **argv) try {
       const auto manifest = pinned_json(pkg / "manifest.json", argv[3]);
       const auto rows = from_package(pkg, manifest["files"], "bundle/providers/contracts.json")["providers"];
       plan = emit_synthesized_run(rows, task, answer, dir);
+    } else if (stable_run_representatives_task(task)) {
+      const auto writer = answer["sequence_file_lookup"]["writer"];
+      check(endpoint_build && writer["implementation"].text() == "native_ascii_lf" && chosen.size() == 1,
+            "Run representative build needs a reviewed selection and native LF output");
+      const auto requirement = binding_admission::object({
+          {"outcome", chosen.at(0)["effect"]}, {"parameters", task["parameters"]},
+          {"uncovered", Json::array()}, {"native_lf_output", Json::string("printable_ascii_lf")}});
+      plan = emit_requirements(pkg / "bundle", builder, dir, required_text(task, "input_type"),
+                               required_text(task, "output_type"), requirement, chosen)["providers"].at(0);
     } else if (ordered_positions_task(task) || preprocessed_measurement_task(task) || aligned_group_task(task)) {
       check(endpoint_build, "File composition requires reviewed endpoints");
       auto branches = Json::array(), candidates = Json::array();
@@ -962,10 +1010,14 @@ int main(int argc, char **argv) try {
           ? required_text(answer["archive_reader_review"]["selected"]["raw"], "id")
           : required_text(answer["input_record_claim_evidence"], "connector");
       const std::size_t first_result = added_provider ? 2 : 1;
+      const bool native_lf = stable_run_representatives_task(task);
+      const auto sink = steps.at(steps.size() - 1);
       check(steps.size() == chosen.size() + first_result + 1 + (aligned ? 2 : 0) &&
                 steps.at(0)["provider"].text() == reader &&
-                steps.at(steps.size() - 1)["provider"].text() ==
-                    required_text(answer["output_endpoint_evidence"], "connector"),
+                (native_lf ? (sink["implementation"].text() == "native_ascii_lf" &&
+                              sink["provider"].null() && sink["from"].text() == "strings" &&
+                              sink["to"].text() == "out:text/plain")
+                           : sink["provider"].text() == required_text(answer["output_endpoint_evidence"], "connector")),
             "File plan differs from the verified endpoints or result count");
       for (std::size_t i = 0; i < chosen.size(); ++i)
         check(steps.at(i + first_result)["provider"].text() == required_text(chosen.at(i), "id"),
@@ -1029,7 +1081,7 @@ int main(int argc, char **argv) try {
       compile_options.push_back("-pipe");
       compile_options.push_back("-Os");
     }
-    if (added_provider || answer.contains("native_row_pipeline"))
+    if (added_provider || answer.contains("native_row_pipeline") || stable_run_representatives_task(task))
       compile_options.push_back("-DUNLLM_REQUIRE_DISTINCT_IO");
     if (added_provider && reported_zip_records(task))
       compile_options.push_back("-DUNLLM_UTF8_ARCHIVE_PATHNAMES");

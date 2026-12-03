@@ -1,6 +1,7 @@
 #pragma once
 
 #include "group_reduce_runtime.h"
+#include "ascii_text_runtime.h"
 
 namespace v5 {
 // Runtime primitives for lowered row plans. Column indices, operation order,
@@ -172,11 +173,7 @@ static void render_ascii_tsv(std::ostream &sink, const Rows &rows,
       first = false;
       const auto &value = row.at(field);
       if (const auto *text = std::get_if<std::string>(&value)) {
-        if (std::any_of(text->begin(), text->end(), [](unsigned char c) {
-              return c < 32 || c > 126;
-            }))
-          throw std::runtime_error("Text cannot be rendered as an ASCII TSV field");
-        sink.write(text->data(), text->size());
+        native_ascii_text::field(sink, *text);
       } else {
         const auto rendered = std::to_string(std::get<Integer>(value));
         sink.write(rendered.data(), rendered.size());
@@ -188,11 +185,7 @@ static void render_ascii_tsv(std::ostream &sink, const Rows &rows,
 
 static void write_ascii_tsv(const char *path, const Rows &rows,
                             const std::vector<std::size_t> &fields) {
-  std::ofstream sink;
-  sink.exceptions(std::ios::badbit | std::ios::failbit);
-  sink.open(path, std::ios::binary | std::ios::trunc);
-  render_ascii_tsv(sink, rows, fields);
-  sink.close();
+  native_ascii_text::write_file(path, [&](std::ostream &sink) { render_ascii_tsv(sink, rows, fields); });
 }
 } // namespace row_report
 )cpp";
