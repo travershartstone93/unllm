@@ -19,7 +19,7 @@ namespace {
 using Json = std::unique_ptr<json_object, decltype(&json_object_put)>;
 void ensure(bool yes) { if (!yes) throw std::runtime_error("Cannot satisfy frame inventory contract"); }
 
-Json checked_result(const QString &path, const FrameField &field) {
+Json checked_result(const QString &path, const FrameField &field, std::uint64_t input_bytes) {
   QFile file(path);
   ensure(file.open(QIODevice::ReadOnly));
   const auto bytes = file.read(1025);
@@ -34,14 +34,20 @@ Json checked_result(const QString &path, const FrameField &field) {
   ensure(state == "known" || state == "invalid" || (field.unknown_allowed && state == "unknown"));
   const bool has_count = json_object_object_get_ex(result.get(), "bytes", &count);
   ensure((state == "known") == has_count && json_object_object_length(result.get()) == (has_count ? 3 : 2));
+  std::uint64_t n = 0;
   if (has_count) {
     ensure(json_object_is_type(count, json_type_int));
     const std::string_view value(json_object_get_string(count));
-    std::uint64_t n = 0;
     const auto [end, error] = std::from_chars(value.data(), value.data() + value.size(), n);
     ensure(error == std::errc{} && end == value.data() + value.size());
   }
-  return result;
+  if (field.projection == Projection::tagged) return result;
+  if (!has_count) return Json(json_object_new_string(std::string(state).c_str()), json_object_put);
+  if (field.projection == Projection::remaining_input_bytes) {
+    ensure(n <= input_bytes);
+    n = input_bytes - n;
+  }
+  return Json(json_object_new_uint64(n), json_object_put);
 }
 }
 
@@ -72,8 +78,8 @@ int main(int argc, char **argv) {
       const auto temporary = scratch.filePath(QString::fromUtf8(field.name));
       const auto output_path = QFile::encodeName(temporary);
       field.read(input_path.constData(), output_path.constData());
-      auto item = checked_result(temporary, field);
-      ensure(json_object_object_add(report.get(), field.name, item.release()) == 0);
+      auto item = checked_result(temporary, field, static_cast<std::uint64_t>(bytes.size()));
+      ensure(item && json_object_object_add(report.get(), field.output_name, item.release()) == 0);
     }
     const std::string text = std::string(json_object_to_json_string_ext(report.get(), JSON_C_TO_STRING_PLAIN)) + "\n";
     QSaveFile output(QString::fromUtf8(argv[2]));

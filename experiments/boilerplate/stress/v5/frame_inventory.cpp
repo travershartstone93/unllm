@@ -21,15 +21,26 @@ void validate(const Json &task) {
             task["max_input_bytes"].integer() <= 4096, "Unsupported standard-frame file task");
   const auto fields = task["fields"];
   check(fields.is_array() && fields.size() > 0 && fields.size() <= 8, "Expected a bounded set of frame fields");
-  std::set<std::string> names;
+  std::set<std::string> names, outputs;
   for (const auto &field : fields.items()) {
-    fields_only(field, {"field", "unit", "tags"});
+    fields_only(field, {"field", "unit", "tags", "output_name", "projection"});
     const auto name = required_text(field, "field"), unit = required_text(field, "unit");
     for (const auto &identifier : {name, unit})
       check(identifier.size() <= 48 && identifier.find_first_not_of("abcdefghijklmnopqrstuvwxyz_") == identifier.npos,
             "Invalid frame field or unit");
     check(names.insert(name).second && (canonical(field["tags"]) == R"(["known","invalid"])" ||
             canonical(field["tags"]) == R"(["known","unknown","invalid"])"), "Duplicate frame field or unsupported tags");
+    const bool projected = field.contains("projection") || field.contains("output_name");
+    const auto output = projected ? required_text(field, "output_name") : name;
+    check(outputs.insert(output).second && output.size() <= 48 &&
+              output.find_first_not_of("abcdefghijklmnopqrstuvwxyzABCDEFGHIJKLMNOPQRSTUVWXYZ0123456789_") == output.npos,
+          "Invalid or repeated report output name");
+    if (projected) {
+      const auto projection = required_text(field, "projection");
+      check(projection == "byte_count" ||
+                (projection == "remaining_input_bytes" && unit == "compressed_first_frame_bytes"),
+            "The report projection requires a compatible byte-count unit");
+    }
   }
 }
 
@@ -123,7 +134,9 @@ void build(const binding_admission::Package &package, const fs::path &dir,
   Args options{"-std=c++20", "-Wl,-rpath,$ORIGIN/runtime"};
   std::ostringstream declarations, fields;
   declarations << "#include <string_view>\n"
-      << "struct FrameField { const char *name; std::string_view unit; bool unknown_allowed; "
+      << "enum class Projection { tagged, byte_count, remaining_input_bytes };\n"
+      << "struct FrameField { const char *name; const char *output_name; std::string_view unit; "
+         "Projection projection; bool unknown_allowed; "
          "void (*read)(const char *, const char *); };\n"
       << "inline constexpr int max_input_bytes = " << task["max_input_bytes"].integer() << ";\n";
   for (std::size_t i = 0; i < selected.size(); ++i) {
@@ -153,8 +166,12 @@ void build(const binding_admission::Package &package, const fs::path &dir,
     options.push_back(file);
     bricks.push(raw["brick"]);
     declarations << "void " << entry << "(const char *, const char *);\n";
-    fields << "  {" << field.requested["field"].dump() << ", " << field.requested["unit"].dump()
-           << ", " << (field.requested["tags"].size() == 3 ? "true" : "false") << ", &" << entry << "},\n";
+    const auto projected = field.requested.contains("projection");
+    const auto output_name = projected ? field.requested["output_name"] : field.requested["field"];
+    const auto projection = projected ? field.requested["projection"].text() : "tagged";
+    fields << "  {" << field.requested["field"].dump() << ", " << output_name.dump()
+           << ", " << field.requested["unit"].dump() << ", Projection::" << projection << ", "
+           << (field.requested["tags"].size() == 3 ? "true" : "false") << ", &" << entry << "},\n";
   }
   declarations << "inline constexpr FrameField frame_fields[] = {\n" << fields.str() << "};\n";
   options.push_back((dir / "runtime/libzstd.so.1").string());
