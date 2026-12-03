@@ -129,13 +129,43 @@ inline Json reviewed_file_writer(const binding_admission::Package &current, cons
       {"runtime", runtime}});
 }
 
+inline bool reviewed_endpoint_generation(const binding_admission::Package &current) {
+  const auto layout = current.manifest["status"].text();
+  if (layout == "local additive staged review") return true;
+  const auto view = current.manifest["interfaces"]["regular_release_candidate"];
+  if (layout != "local staged review" ||
+      view["version"].text() != "unllm.regular-release-origin/1" ||
+      view["origin"].text() != "evidence/regular-release/origin.json" ||
+      view["decision"].text() != "evidence/regular-release/decision.json") return false;
+
+  const auto origin = current.json(view["origin"].text());
+  const auto decision_pin = current.pin(view["decision"].text());
+  const auto decision = current.json(view["decision"].text());
+  const auto source_pin = current.pin("evidence/regular-release/source-manifest.json");
+  const auto source = current.json("evidence/regular-release/source-manifest.json");
+  if (origin["schema"].text() != view["version"].text() ||
+      origin["decision_sha256"].text() != decision_pin ||
+      view["decision_sha256"].text() != decision_pin ||
+      decision["schema"].text() != "unllm.evaluator-regular-release-candidate-decision/1" ||
+      decision["decision"].text() != "approved" || canonical(decision["production_activation"]) != "false" ||
+      canonical(origin["production_activation"]) != "false" ||
+      canonical(decision["scope_extensions"]) != "[]" || canonical(origin["scope_extensions"]) != "[]" ||
+      canonical(decision["source_catalog"]) != canonical(origin["source"]) ||
+      origin["source"]["sha256"].text() != source_pin || source["status"].text() != "local additive staged review" ||
+      canonical(source["baseline_sha256"]) != canonical(current.manifest["baseline_sha256"]) ||
+      canonical(source["bundle_sha256"]) != canonical(current.manifest["bundle_sha256"])) return false;
+  for (const auto &[file, pin] : source["files"].members())
+    if (current.pin(file) != pin.text()) return false;
+  return true;
+}
+
 inline Json reviewed_lf_file_reader(const binding_admission::Package &current,
                                     const Json &rows, const Json &task, const Json &profile) {
   const auto reader_review = endpoint_review(profile);
-  check(current.manifest["status"].text() == "local additive staged review" &&
+  check(reviewed_endpoint_generation(current) &&
             (task["input"]["access"].text() == "read_only" ||
              (!task["input"].contains("access") && !lf_record_size_guard(task["input"]).null())),
-        "Reviewed endpoint transfer requires an isolated stage and read-only input");
+        "Reviewed endpoint transfer requires an authenticated stage and read-only input");
   const auto proof_package = endpoint_package(profile["reader_package"]);
   check(reader_review.build_catalog_pin == required_text(profile["reader_package"], "sha256"),
         "Reader endpoint package does not match its archived authority");
