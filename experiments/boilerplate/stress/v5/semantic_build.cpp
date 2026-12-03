@@ -351,7 +351,8 @@ int main(int argc, char **argv) try {
     return installed_file_build(argv[2], argv[3]);
   if (argc == 7 && std::string_view(argv[1]) == "--review-request")
     return review_installed_file(argv[2], std::string_view(argv[3]) == "archive",
-                                 std::string_view(argv[4]) == "json", argv[5], argv[6]);
+                                 std::string_view(argv[4]) == "json", argv[5], argv[6], {}, {},
+                                 std::string_view(argv[3]) == "guided");
   if (argc == 6 && std::string_view(argv[1]) == "--reopen-review")
     return reopen_installed_file_review(argv[2], std::string_view(argv[3]) == "json", argv[4], argv[5]);
   check(argc == 5 || argc == 6 || argc == 9, "Usage: v5-semantic-build resolve PACKAGE PIN "

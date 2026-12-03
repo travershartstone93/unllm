@@ -98,6 +98,19 @@ inline bool ascii_count_report(const std::vector<Word> &tokens) {
   return has("ascii") && has("count") && (has("bytes") || has("byte")) && has("object");
 }
 
+inline bool guided_report_hint(std::string_view request) {
+  if (request.size() > 8192) return false;
+  const auto tokens = words(request);
+  const auto has = [&](std::string_view word) {
+    return std::ranges::any_of(tokens, [&](const auto &token) { return token.key == word; });
+  };
+  return has("json") && has("object") && !has("stdout") &&
+      (has("file") || has("files") || has("filename") || has("filenames") || has("path") || has("paths")) &&
+      (has("report") || has("destination") || has("result") || has("output")) &&
+      ((has("bytes") && (has("ascii") || has("count") || has("counts"))) ||
+       (has("array") && (has("integers") || has("integer") || has("operands"))));
+}
+
 inline bool request_hint(std::string_view request) {
   const auto tokens = words(request);
   auto has = [&](std::string_view name) {

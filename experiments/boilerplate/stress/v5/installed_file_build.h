@@ -193,7 +193,8 @@ inline bool offered_classifier_answer(const RecordIntake &intake, const std::str
 inline int review_installed_file(const std::string &request, bool archive, bool json,
                                  const fs::path &resources, const std::string &answer,
                                  std::optional<RecordIntake> prepared = {},
-                                 std::optional<unllm::native::ReviewedCatalogSnapshot> captured = {}) {
+                                 std::optional<unllm::native::ReviewedCatalogSnapshot> captured = {},
+                                 bool guided = false) {
   RecordIntake intake;
   unllm::native::ReviewedCatalogSnapshot catalog;
   bool registered = false;
@@ -203,6 +204,9 @@ inline int review_installed_file(const std::string &request, bool archive, bool 
     registered = fs::is_regular_file(fs::symlink_status(installed_file_profile(catalog)));
     if (prepared) {
       intake = std::move(*prepared);
+    } else if (guided) {
+      check(answer.empty(), "Open the Guided review before applying an answer");
+      intake = ground_guided_file(request, Json::array());
     } else if (archive) {
       intake = ground_archive_record_intake(request, answer);
     } else if (frame_inventory_request(request)) {
@@ -220,6 +224,18 @@ inline int review_installed_file(const std::string &request, bool archive, bool 
           attach_ascii_review_choices(intake, classifiers);
         }
       }
+      if (answer.empty() && intake.task.null() && guided_file_candidate(request)) {
+        auto review = ground_guided_file(request, Json::array());
+        const auto offered = [](const Json &question) { return question["choices"].size() != 0; };
+        const auto quick_answer = [&](const Json &question) {
+          return offered(question) || question["question"].text().find("--file-answer") != std::string::npos;
+        };
+        if (std::ranges::any_of(review.questions.items(), offered) ||
+            !std::ranges::any_of(intake.questions.items(), quick_answer))
+          intake = std::move(review);
+      }
+    } else if (guided_file_candidate(request) && answer.empty()) {
+      intake = ground_guided_file(request, Json::array());
     } else {
       intake = ground_record_intake(request, answer, {catalog.package,
           pinned_json(catalog.package / "manifest.json", catalog.manifest_sha256)});
@@ -245,8 +261,20 @@ inline int review_installed_file(const std::string &request, bool archive, bool 
     reply.set("catalog_diagnostic", Json::string("The active generation has no installed file-build profile."));
   if (json) std::cout << canonical(reply) << '\n';
   else {
+    std::set<std::string> shown;
+    for (const auto &review : reply["source_reviews"].items()) {
+      const auto id = review["source_id"].text();
+      if (shown.insert(id).second) {
+        std::cout << id << "  " << reply["source_clauses"][id]["quote"].text() << '\n';
+        if (review.contains("confirm"))
+          std::cout << "  To confirm this source: --file-answer '" << review["confirm"].text() << "'\n";
+      }
+      std::cout << "  " << review["summary"].text() << '\n';
+    }
     for (const auto &item : intake.questions.items()) {
       std::cout << item["question"].text() << '\n';
+      if (reply.contains("review_mode") && item["evidence"]["quote"].is_string())
+        std::cout << "  " << item["evidence"]["quote"].text() << '\n';
       for (const auto &choice : item["choices"].items())
         std::cout << "  " << choice["label"].text() << " — " << choice["description"].text()
                   << " (--file-answer '" << choice["answer"].text() << "')\n";
@@ -262,8 +290,25 @@ inline int reopen_installed_file_review(const fs::path &path, bool json, const f
   check(saved["schema"].text() == "unllm.installed-file-review/1" && saved["status"].text() == "clarify",
         "Expected a saved clarification review");
   const auto request = required_text(saved, "request");
+  const bool guided = saved["review_mode"].text() == "guided-file-report/1";
   check(request.find('\0') == request.npos && sha256(request) == saved["request_sha256"].text() &&
-        scalar_file_request(request), "Saved request identity or review kind differs");
+        (guided || scalar_file_request(request)), "Saved request identity or review kind differs");
+  if (guided) {
+    auto catalog = capture_reviewed_catalog(installed_catalog_directory() / "active", ReviewedCatalogUse::file_construction);
+    check(saved["catalog_sha256"].text() == catalog.manifest_sha256,
+          "Saved Guided review belongs to a different catalog generation");
+    auto actions = saved["guided_actions"].clone();
+    auto verified = ground_guided_file(request, actions);
+    for (const auto &[key, value] : verified.review.members())
+      check(canonical(saved[key]) == canonical(value), "Saved Guided interpretation differs from the original evidence");
+    check(verified.task.null() && canonical(saved["questions"]) == canonical(verified.questions),
+          "Saved Guided questions differ from the original evidence");
+    if (!answer.empty()) {
+      actions.push(Json::string(answer));
+      verified = ground_guided_file(request, actions);
+    }
+    return review_installed_file(request, false, json, resources, {}, std::move(verified), std::move(catalog));
+  }
   auto answers = saved_report_answers(saved);
   auto verified = ground_scalar_file_answers(request, answers);
   std::optional<unllm::native::ReviewedCatalogSnapshot> captured;

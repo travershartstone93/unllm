@@ -727,7 +727,7 @@ int main(int argc, char** argv) {
     std::string question, script, spec_path, file_answer, file_review;
     int64_t fixed_now = 0;
     bool show_branch = false, show_brief = false, serve_mode = false;
-    bool show_json = false, has_spec = false;
+    bool show_json = false, has_spec = false, file_guided = false;
     int show_top = 0;
     for (int i = 1; i < argc; ++i) {
         std::string a = argv[i];
@@ -754,6 +754,7 @@ int main(int argc, char** argv) {
         }
         if (a == "--facts" && i+1<argc) {setenv("UNLLM_FACT_DB",argv[++i],1);continue;}
         if (a == "--code" && i+1<argc) {setenv("UNLLM_CODE_LANGUAGE",argv[++i],1);continue;}
+        if (a == "--file-guided") { file_guided = true; continue; }
         if (a == "--file-review") {
             if (!file_review.empty() || i + 1 == argc || argv[i + 1][0] == '\0' ||
                 std::string_view(argv[i + 1]).starts_with("--")) {
@@ -872,6 +873,7 @@ int main(int argc, char** argv) {
                       "  unllm --algorithm --help  construct and check bounded algorithms from examples\n"
                       "  unllm --file-answer FIELD=VALUE  answer an open field on a reviewed C++ file request\n"
                       "  unllm --file-review FILE [--file-answer FIELD=VALUE]  reopen a saved file review\n"
+                      "  unllm --file-guided -- REQUEST  open an editable C++ file report review\n"
 #endif
                       "  unllm --facts FILE        use a separate structured-fact SQLite store\n"
                       "  unllm --json              structured result, sources and checked derivations\n"
@@ -900,11 +902,11 @@ int main(int argc, char** argv) {
     }
 #ifndef UNLLM_SYMBOLIC_READY
     if((selected_engine && std::string(selected_engine)!="legacy") || getenv("UNLLM_CODE_LANGUAGE") ||
-        has_spec || !file_review.empty()) {
+        has_spec || !file_review.empty() || file_guided) {
         std::fprintf(stderr,"Symbolic support was disabled at build time; rebuild with UNLLM_SYMBOLIC=ON\n");return 2;
     }
 #else
-    if((getenv("UNLLM_CODE_LANGUAGE") || has_spec || !file_review.empty()) &&
+    if((getenv("UNLLM_CODE_LANGUAGE") || has_spec || !file_review.empty() || file_guided) &&
        selected_engine && std::string(selected_engine)!="symbolic") {
         std::fprintf(stderr,"Program construction requires --engine symbolic\n");return 2;
     }
@@ -912,7 +914,7 @@ int main(int argc, char** argv) {
 #if defined(UNLLM_DEFAULT_NATIVE_RUNTIME) && defined(UNLLM_SYMBOLIC_READY)
     if (!file_review.empty()) {
         const char* language = getenv("UNLLM_CODE_LANGUAGE");
-        if (has_spec || serve_mode || !script.empty() || !question.empty() ||
+        if (has_spec || file_guided || serve_mode || !script.empty() || !question.empty() ||
             (language && std::string_view(language) != "cpp")) {
             std::fputs("Use --file-review with one saved C++ review and no new request or specification.\n", stderr);
             return 2;
@@ -925,8 +927,8 @@ int main(int argc, char** argv) {
         return 1;
     }
     if (has_spec) {
-        if (!file_answer.empty()) {
-            std::fputs("--file-answer takes the original English request.\n", stderr);
+        if (!file_answer.empty() || file_guided) {
+            std::fputs("File guidance takes an English request or a saved review.\n", stderr);
             return 2;
         }
         bool reviewed_file_spec = false;
@@ -952,8 +954,8 @@ int main(int argc, char** argv) {
         }
     }
     const char* code_language = getenv("UNLLM_CODE_LANGUAGE");
-    if (!has_spec && !serve_mode && script.empty() && code_language &&
-        std::string_view(code_language) == "cpp" && question.size() <= 64 * 1024) {
+    if (!has_spec && !serve_mode && script.empty() && !question.empty() && question.size() <= 64 * 1024 &&
+        (code_language ? std::string_view(code_language) == "cpp" : file_guided)) {
         const auto tokens = tokenize(question);
         const auto has_word = [&](std::string_view word) {
             return std::any_of(tokens.begin(), tokens.end(), [word](const Token& token) {
@@ -961,24 +963,25 @@ int main(int argc, char** argv) {
             });
         };
         const bool file_report = unllm::file_report::request_hint(question);
+        const bool guided_report = unllm::file_report::guided_report_hint(question);
         const bool archive = question.find(".zip") != std::string::npos &&
                              question.find(".json") != std::string::npos &&
                              (!file_report || has_word("member") || has_word("entry") || has_word("entries"));
         const bool file_input = has_word("read") || (has_word("input") && has_word("contains"));
         const bool file_json = file_input && has_word("file") && has_word("json") &&
                                (has_word("write") || has_word("output"));
-        if (archive || ((file_report || file_json) && !has_word("stdout"))) {
+        if (file_guided || archive || ((file_report || file_json || guided_report) && !has_word("stdout"))) {
             const auto layout = unllm::NativeLayout::locate(exe_dir(), UNLLM_UPGRADE_ROOT);
             const auto worker = layout.bin / "v5-semantic-build";
             execl(worker.c_str(), worker.c_str(), "--review-request", question.c_str(),
-                  archive ? "archive" : "records", show_json ? "json" : "text",
+                  file_guided ? "guided" : archive ? "archive" : "records", show_json ? "json" : "text",
                   layout.resources.c_str(), file_answer.c_str(), static_cast<char*>(nullptr));
             std::perror("unllm reviewed file intake");
             return 1;
         }
     }
 #endif
-    if (!file_answer.empty() || !file_review.empty()) {
+    if (!file_answer.empty() || !file_review.empty() || file_guided) {
         std::fputs("File review requires the native reviewed C++ file request route.\n", stderr);
         return 2;
     }
