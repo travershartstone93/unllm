@@ -366,18 +366,20 @@ int main(int argc, char **argv) try {
     const auto profile = pinned_json(path, argv[8]);
     check(profile["schema"].text() == "unllm.file-build-profile/1" &&
               profile["catalog_sha256"].text() == argv[3], "Frame file-build profile crossed the catalog");
+    const auto load_return = [&](const Json &review) {
+      fields_only(review, {"path", "sha256"});
+      const fs::path name = required_text(review, "path");
+      const auto file = path.parent_path() / name;
+      check(name == name.filename() && name != "." && name != ".." && fs::canonical(file) == file,
+            "Expected a local pinned return beside the file profile");
+      return pinned_json(file, required_text(review, "sha256"));
+    };
     const auto review = profile["frame_review"];
-    fields_only(review, {"path", "sha256"});
-    const fs::path return_name = required_text(review, "path");
-    check(return_name == return_name.filename() && return_name != "." && return_name != "..",
-          "Expected a package-local frame return");
-    const auto return_path = path.parent_path() / return_name;
     const auto material = path.parent_path() / "frame-material";
-    check(fs::canonical(return_path) == return_path && fs::canonical(material) == material,
-          "Frame profile materials cross a symlink");
-    const auto authority_pin = required_text(review, "sha256");
-    return build_frame_inventory(pkg, argv[3], task, fs::absolute(argv[5]),
-                                 pinned_json(return_path, authority_pin), authority_pin, material);
+    check(fs::canonical(material) == material, "Frame profile materials cross a symlink");
+    const auto union_return = profile.contains("frame_union") ? load_return(profile["frame_union"]) : Json{};
+    return build_frame_inventory(pkg, argv[3], task, fs::absolute(argv[5]), load_return(review),
+                                 required_text(review, "sha256"), material, union_return);
   }
   if (task.contains("file_report")) {
     const auto decision = resolve_scalar_file(pkg, argv[3], task);
@@ -422,7 +424,7 @@ int main(int argc, char **argv) try {
       const auto profile = pinned_json(path, argv[8]);
       fields_only(profile, {"schema", "catalog_sha256", "compiler", "qualification_parent_sha256",
                             "reader_stage", "reader_claim", "writer_stage", "writer_replay", "writer_runtime",
-                            "frame_review"});
+                            "frame_review", "frame_union"});
       const binding_admission::Package package{pkg, pinned_json(pkg / "manifest.json", argv[3])};
       const auto status = package.manifest["status"].text();
       check(profile["schema"].text() == "unllm.file-build-profile/1" &&

@@ -1,6 +1,7 @@
 #pragma once
 
 #include "qualified_binding_view.h"
+#include "reviewed_bulk_frame_union.h"
 #include "reviewed_scalar_file_intake.h"
 
 namespace v5 {
@@ -35,8 +36,10 @@ inline std::string scalar_observed_meaning(const Json &profile, const Json &dire
   for (const auto &test : direct["cases"].items()) {
     if (scalar_witness_input(test) != "123456789" || !test["expected"].is_integer()) continue;
     const auto algorithm = profile["meaning"].text();
-    if (algorithm == "crc32" && test["expected"].integer() == 3421780262) return "crc32isohdlc";
-    if (algorithm == "adler32" && test["expected"].integer() == 152961502) return "adler32";
+    const auto standard = std::ranges::find_if(reviewed_checksum_standards, [&](const auto &value) {
+      return value.qualification_profile == algorithm && value.check == test["expected"].integer();
+    });
+    if (standard != reviewed_checksum_standards.end()) return std::string(standard->name);
   }
   throw Unsupported("No independent checksum-standard discriminator");
 }
@@ -72,17 +75,22 @@ inline Json resolve_scalar_file(const fs::path &pkg, const std::string &pin, con
       {"input", task["input"]}, {"output", task["output"]}, {"file_report", task["file_report"]}});
   auto status = std::string("no_qualified_provider");
   const auto view = manifest["interfaces"]["bulk_qualification"];
-  if (!view.null()) try {
+  if (!view.null() || !manifest["interfaces"]["bulk_frame_union"].null()) try {
     constexpr auto path = "evidence/bulk-qualification/return.json";
     constexpr auto schema = "unllm.bulk-qualification-catalog/1";
-    check(view["version"].text() == schema && view["record"].text() == path &&
+    check((view.null() || (view["version"].text() == schema && view["record"].text() == path)) &&
           manifest["status"].text() == "local additive staged review",
           "Unsupported scalar qualification catalog interface");
     const auto cohort = catalog.json(path);
+    const auto union_review = reviewed_bulk_frame_union(catalog);
     check(cohort["schema"].text() == schema &&
           cohort["production_activation"].is_boolean() && !cohort["production_activation"].flag() &&
-          cohort["parent"]["sha256"].text() == required_text(view, "parent_sha256") &&
-          cohort["batch"].text() == required_text(view, "batch_sha256") && cohort["members"].is_array(),
+          cohort["members"].is_array(), "Invalid scalar qualification cohort");
+    check(view.null() ? !union_review.null() &&
+                            canonical(cohort["parent"]) == canonical(union_review["live_ancestor"]) &&
+                            canonical(cohort["members"]) == canonical(union_review["members"])
+                       : cohort["parent"]["sha256"].text() == required_text(view, "parent_sha256") &&
+                            cohort["batch"].text() == required_text(view, "batch_sha256"),
           "Scalar qualification cohort differs from its catalog");
     result.set("qualification_sha256", Json::string(catalog.pin(path)));
     const auto input_type = required_text(task, "input_type");
@@ -163,6 +171,8 @@ inline Json resolve_scalar_file(const fs::path &pkg, const std::string &pin, con
   }
   if (status == "no_qualified_provider")
     result.set("diagnostic", Json::string("No reviewed binding matches this input domain, operation and JSON result type."));
+  if (status == "ambiguous")
+    result.set("diagnostic", Json::string("More than one reviewed binding matches this operation and typed domain."));
   result.set("status", Json::string(status));
   result.set("considered", considered);
   result.set("eligible", eligible);

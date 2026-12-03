@@ -1,17 +1,10 @@
 #pragma once
 
 #include "reviewed_record_intake.h"
+#include "reviewed_scalar_names.h"
 
 namespace v5 {
 
-inline std::string scalar_meaning(std::string_view name) {
-  std::string key;
-  for (char c : name) {
-    if (c >= 'A' && c <= 'Z') key += static_cast<char>(c + ('a' - 'A'));
-    else if ((c >= 'a' && c <= 'z') || (c >= '0' && c <= '9')) key += c;
-  }
-  return key;
-}
 
 inline bool scalar_file_request(const std::string &request) {
   static const std::regex concept_words(R"(\b(?:checksum|unicode scalar value)\b)", std::regex::icase);
@@ -102,14 +95,14 @@ inline RecordIntake ground_scalar_file(const std::string &request, const std::st
     if (source_fields.contains(field)) ask(field, "This rule conflicts with the selected file input domain.");
   }
   const auto limit = record_limit(captures[domain].text());
-  const auto meaning = scalar_meaning(captures[checksum ? "checksum" : "property"].text());
+  const auto meaning = scalar_operation_name(checksum, captures[checksum ? "checksum" : "property"].text());
   if (source_fields.contains(domain) && !captures.contains(domain))
     ask("input.max_bytes", "Specify the inclusive input byte limit.");
   else if (source_fields.contains(domain) && (!limit || *limit > (checksum ? 4096 : 64)))
     ask("input.max_bytes", "Choose a byte bound within the reviewed file-report limit.");
-  if (checksum && meaning != "crc32isohdlc" && meaning != "adler32")
-    ask("file_report.meaning", "Specify an exact supported checksum standard, such as CRC-32/ISO-HDLC.");
-  if (meaning.empty() || meaning.size() > 80) ask("file_report.meaning", "Name the exact file-report operation.");
+  if (meaning.empty()) ask("file_report.meaning", checksum
+      ? "Specify one exact reviewed checksum standard."
+      : "Specify one standard Unicode binary property name or alias.");
   if (result.questions.size()) return result;
 
   const auto string = [](const std::string &s) { return Json::string(s); };
@@ -151,8 +144,7 @@ inline void validate_scalar_file(const Json &task) {
   const auto limit = input["max_bytes"].integer(-1);
   check(task["version"].text() == "unllm.semantic-task/1" &&
         (checksum || report["kind"].text() == "unicode_binary_property") &&
-        meaning == scalar_meaning(meaning) && meaning.size() <= 80 &&
-        (!checksum || meaning == "crc32isohdlc" || meaning == "adler32") &&
+        meaning == scalar_operation_name(checksum, meaning) &&
         task["input_type"].text() == (checksum ? "application/octet-stream" : "application/json") &&
         input["domain"].text() == (checksum ? "raw_bytes" : "json_unicode_scalar") &&
         input["access"].text() == "read_only" && input["max_bytes"].is_integer() &&

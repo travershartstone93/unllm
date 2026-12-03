@@ -1,6 +1,7 @@
 #include "frame_inventory_driver.h"
 #include "frame_inventory_support.h"
 #include "reviewed_frame_intake.h"
+#include "reviewed_bulk_frame_union.h"
 #include "qualified_binding_view.h"
 
 #include <set>
@@ -195,15 +196,20 @@ void validate_frame_inventory(const Json &task) {
 
 int build_frame_inventory(const fs::path &pkg, const std::string &pin,
                           const Json &task, const fs::path &dir, const Json &authority,
-                          const std::string &authority_pin, const fs::path &material) {
+                          const std::string &authority_pin, const fs::path &material, const Json &union_return) {
   validate_frame_inventory(task);
   const auto target = authority["catalog"], parent = authority["parent"];
-  const auto selected_catalog = pin == target["sha256"].text() ? target : parent;
   check(authority["schema"].text() == "unllm.frame-metadata-return/1" &&
-            authority["status"].text() == "verified" && canonical(authority["production_activation"]) == "false" &&
-            selected_catalog["sha256"].text() == pin && selected_catalog["path"].text() == pkg.string(),
-        "Catalog is outside the isolated frame return");
+            authority["status"].text() == "verified" && canonical(authority["production_activation"]) == "false",
+        "Expected a verified local frame return");
   const binding_admission::Package package{pkg, pinned_json(pkg / "manifest.json", pin)};
+  if (union_return.null()) {
+    const auto selected_catalog = pin == target["sha256"].text() ? target : parent;
+    check(selected_catalog["sha256"].text() == pin && selected_catalog["path"].text() == pkg.string(),
+          "Catalog is outside the isolated frame return");
+  } else {
+    verify_frame_union_return(package, pin, authority, union_return);
+  }
   const auto view = package.manifest["interfaces"]["frame_metadata"];
   check(fs::create_directory(dir), "Use a fresh frame build directory");
   const auto selected = view.null() ? std::vector<SelectedField>{} : select_fields(package, view, authority, task);
