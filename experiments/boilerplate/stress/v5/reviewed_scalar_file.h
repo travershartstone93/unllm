@@ -28,9 +28,9 @@ inline std::string scalar_witness_input(const Json &test) {
 
 inline std::string scalar_observed_meaning(const Json &profile, const Json &direct) {
   if (profile["id"].text() == "unicode-binary") {
-    const auto property = scalar_meaning(required_text(direct, "canonical_property"));
+    const auto property = folded_name(required_text(direct, "canonical_property"));
     check(!property.empty() && direct["scalars"].integer() == 1112064 &&
-              property == scalar_meaning(required_text(profile, "meaning")),
+              property == folded_name(required_text(profile, "meaning")),
           "Unicode property evidence differs from the reviewed scalar domain");
     return property;
   }
@@ -38,10 +38,10 @@ inline std::string scalar_observed_meaning(const Json &profile, const Json &dire
   for (const auto &test : direct["cases"].items()) {
     if (scalar_witness_input(test) != "123456789" || !test["expected"].is_integer()) continue;
     const auto algorithm = profile["meaning"].text();
-    const auto standard = std::ranges::find_if(reviewed_checksum_standards, [&](const auto &value) {
+    const auto standard = std::ranges::find_if(checksum_standards, [&](const auto &value) {
       return value.qualification_profile == algorithm && value.check == test["expected"].integer();
     });
-    if (standard != reviewed_checksum_standards.end()) return std::string(standard->name);
+    if (standard != checksum_standards.end()) return std::string(standard->name);
   }
   throw Unsupported("No independent checksum-standard discriminator");
 }

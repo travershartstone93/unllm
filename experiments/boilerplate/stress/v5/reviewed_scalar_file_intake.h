@@ -1,130 +1,249 @@
 #pragma once
 
-#include "reviewed_record_intake.h"
-#include "reviewed_named_file_intake.h"
-#include "reviewed_scalar_names.h"
+#include "reviewed_report_facts.h"
 
 namespace v5 {
 
-
 inline bool scalar_file_request(const std::string &request) {
-  static const std::regex concept_words(
-      R"(\b(?:checksum|unicode scalar value|unicode [a-z][a-z0-9_ -]{0,79} property)\b)", std::regex::icase);
-  static const std::regex field_assignment(R"(\bfield is\b)", std::regex::icase);
-  return std::regex_search(request, concept_words) ||
-      (named_file_report_request(request) && std::regex_search(request, field_assignment));
+  return unllm::file_report::request_hint(request);
 }
 
 inline RecordIntake ground_scalar_file(const std::string &request, const std::string &answer) {
+  using namespace report_intake;
   RecordIntake result;
-  auto ask = [&](const std::string &field, const std::string &question) {
-    result.questions.push(binding_admission::object({
-        {"field", Json::string(field)}, {"question", Json::string(question)}}));
+  auto ask = [&](const std::string &field, const std::string &question, Json evidence = {}) {
+    auto item = object({{"field", Json::string(field)}, {"question", Json::string(question)}});
+    if (!evidence.null()) item.set("source", evidence);
+    result.questions.push(item);
   };
   if (request.size() > 8192) {
-    ask("request", "Provide at most 8192 bytes of file requirements.");
+    ask("request", "Provide at most 8192 bytes of file-report requirements.");
     return result;
   }
 
-  if (named_file_report_request(request)) return ground_named_file_report(request, answer);
+  static const std::regex bound(
+      R"(\b(?:at most|up to(?: and including)?|no more than|as large as|through|within|maximum(?: of|:)?|limit(?: of|:| to)?|cap(?: of|:| at)?)\s+([0-9][0-9,]*)\s+(?:input\s+)?bytes?\b|\b([0-9][0-9,]*)(?:-|\s+)bytes?\s+(?:maximum|limit|cap)\b)",
+      std::regex::icase);
+  static const std::regex count(
+      R"(\b(one|two|three|four|five|six|seven|eight|[0-9]+)\s+(?:(?:named|unsigned|decimal|json)\s+)*(?:integers?|fields?|keys?|entries|booleans?)\b)",
+      std::regex::icase);
+  static constexpr std::string_view number_words[] = {"", "one", "two", "three", "four", "five", "six", "seven", "eight"};
+  static const std::regex input_context(
+      R"(\b(?:input|source|holds?|contains?|takes?|parse|read[s]?|accepts?)\b)", std::regex::icase);
+  static const std::regex material(
+      R"(\b(?:must|should|require(?:d|s)?|return|exit|accept|reject|read|write|output|report|input|property|checksum|adler|crc|preserve|leave|replace|field|key)\b)",
+      std::regex::icase);
+  static const std::regex directive(
+      R"(^\s*(?:please\s+)?(?:use|compute|emit|check|require|set|strip|remove|discard|convert|change|send|upload)\b|\b(?:must|shall|must not|should not|never)\b)",
+      std::regex::icase);
+  static const std::regex json_destination(
+      R"(\b(?:report|save|put|write|output|destination|return|emit|fields?|keys?)\b)", std::regex::icase);
+  static const std::regex name_choice(
+      R"(\bunicode\b[^.;]{0,64}\bor\b[^.;]{0,58}\bpropert(?:y|ies)\b|\bpropert(?:y|ies)\b\s+[a-z0-9_-]+\s+or\s+[a-z0-9_-]+)",
+      std::regex::icase);
+  static const std::regex wrong_exit(
+      R"(\bsuccess(?:ful)?\b[^.;]{0,80}\b(?:exit[s]?|return[s]?)\s+[1-9][0-9]*\b|\b(?:on failure|on error)\b[^.;]{0,80}\b(?:exit[s]?|return[s]?)\s+(?:0|zero)\b|\b(?:do not|never)\s+(?:replace|create|write)\s+(?:the\s+)?(?:report|output|destination)\b)",
+      std::regex::icase);
+  static const std::regex unknown_standard(
+      R"(\b(?:crc(?:-?[0-9]+)?(?:/[a-z0-9-]+)?|[a-z]+-?(?:16|32|64))\b)",
+      std::regex::icase);
+  static const std::regex surrogate(R"(\bsurrogates?\b)", std::regex::icase);
+  static const std::regex scalar_range(R"(\b(?:out.of.range|outside (?:the )?(?:scalar|unicode) range|beyond (?:the )?unicode range)\b)",
+                                       std::regex::icase);
 
-  using Pattern = std::pair<const char *, std::regex>;
-  // A whole clause has to match. A recognized fragment cannot hide an
-  // unsupported qualifier or a competing operation in the same clause.
-  static const auto rules = [] {
-    const std::pair<const char *, const char *> shapes[] = {
-        {"purpose", R"(build a command-line utility for (?:the|a|an) [a-z]+(?: [a-z]+){0,7})"},
-        {"paths", R"(it takes an input file and an output json file)"},
-        {"raw", R"(read the input as raw bytes(?:, (?:up to and including|at most) ([0-9]+) bytes)?)"},
-        {"scalar", R"(its input file contains one decimal json integer representing a unicode scalar value, surrounded only by optional json whitespace(?:, and is at most ([0-9]+) bytes)?)"},
-        {"checksum", R"(write (?:its|the) standard ([a-z0-9-]+(?:/[a-z0-9-]+)?) checksum as an unsigned decimal json integer)"},
-        {"property", R"(write a json boolean indicating whether that scalar has the unicode ([a-z][a-z0-9_ -]*) property)"},
-        {"all_bytes", R"(include every byte in the checksum)"},
-        {"raw_failure", R"(if the input is missing, unreadable or too long, exit with failure and preserve any existing output)"},
-        {"scalar_rejections", R"(reject malformed input, surrogate code points, out-of-range values, missing files and longer inputs)"},
-        {"failure", R"(on failure return nonzero and preserve any previous output)"},
-        {"publication", R"(on success create or replace the output and (?:exit|return) zero)"},
-        {"read_only", R"(leave the input unchanged)"}};
-    std::vector<Pattern> patterns;
-    for (const auto &[field, shape] : shapes) patterns.emplace_back(field, std::regex(shape, std::regex::icase));
-    return patterns;
-  }();
-
-  auto citations = Json::object(), source_fields = Json::object(), captures = Json::object();
-  for (const auto &[id, clause, citation] : record_source_clauses(request)) {
-    citations.set(id, citation);
-    std::smatch match;
-    const auto pattern = std::ranges::find_if(rules, [&](const Pattern &rule) {
-      return std::regex_match(clause, match, rule.second);
+  auto clauses = Json::object(), grounded = Json::object(), links_json = Json::array();
+  auto observations = Json::array();
+  std::array<bool, Context + 1> facts{};
+  std::vector<Operation> mentions;
+  std::vector<FieldLink> links;
+  std::optional<std::int64_t> maximum, declared_count;
+  std::size_t declared_labels = 0;
+  bool limit_conflict = false, count_conflict = false, missing_assignment = false;
+  bool explicit_property = false, unknown_operation = false, prior_obligation = false;
+  bool rejects_surrogate = false, rejects_range = false;
+  bool operation_choice = false;
+  for (const auto &clause : record_source_clauses(request, true)) {
+    clauses.set(clause.id, clause.citation);
+    const auto names = labels(clause.statement);
+    auto text = clause.statement;
+    for (const auto &name : names)
+      text.replace(name.name_range.begin, name.name_range.end - name.name_range.begin,
+                   name.name_range.end - name.name_range.begin, ' ');
+    const auto found = operations(clause, names);
+    const auto bound_fields = associations(clause, names, found);
+    mentions.insert(mentions.end(), found.begin(), found.end());
+    links.insert(links.end(), bound_fields.begin(), bound_fields.end());
+    declared_labels += names.size();
+    missing_assignment |= names.size() != bound_fields.size();
+    explicit_property |= std::ranges::any_of(unllm::file_report::words(text), [](const auto &word) {
+      return word.key == "property" || word.key == "properties";
     });
-    if (pattern == rules.end()) {
-      ask(id + ".source", "This clause needs clarification: " + clause);
-      continue;
+    bool covered = !found.empty() || !names.empty(), context = false;
+    const bool input_clause = std::regex_search(text, input_context);
+    std::smatch part;
+    bool object_clause = false;
+    for (const auto &rule : fact_rules()) {
+      if (!std::regex_search(text, part, rule.phrase)) continue;
+      if (rule.fact == Context) {
+        context = true;
+        continue;
+      }
+      if ((rule.fact == DecimalJson || rule.fact == ScalarValue || rule.fact == CodePoint) && !input_clause) continue;
+      if (rule.fact == JsonEncoding && !std::regex_search(text, json_destination)) continue;
+      facts[rule.fact] = covered = true;
+      grounded.set(rule.name, cite(clause, span(part)));
+      object_clause |= rule.fact == ObjectValue;
+      if (rule.fact == Failure || rule.fact == InputRejection) {
+        if (std::regex_search(text, part, surrogate)) {
+          rejects_surrogate = true;
+          grounded.set("input.reject_surrogate", cite(clause, span(part)));
+        }
+        if (std::regex_search(text, part, scalar_range)) {
+          rejects_range = true;
+          grounded.set("input.reject_out_of_range", cite(clause, span(part)));
+        }
+      }
     }
-    const std::string field = pattern->first;
-    if (source_fields.contains(field)) {
-      ask(id + ".source", "Review the repeated requirement: " + clause);
-      continue;
+    for (std::sregex_iterator it(text.begin(), text.end(), bound), end; it != end; ++it) {
+      const auto &limit = *it;
+      const auto value = record_limit(limit[1].matched ? limit[1].str() : limit[2].str());
+      limit_conflict |= !value || (maximum && *maximum != *value);
+      if (value) maximum = value;
+      grounded.set("input.max_bytes", cite(clause, span(limit)));
+      covered = true;
     }
-    source_fields.set(field, Json::string(id));
-    if (match.size() > 1 && match[1].matched) captures.set(field, Json::string(match[1].str()));
-  }
-  result.review.set("source_clauses", citations);
-  result.review.set("grounded_fields", source_fields);
-  if (!answer.empty())
-    ask("answer", "This file-report review requires an explicit source clause for each rule.");
+    if (object_clause && std::regex_search(text, part, count)) {
+      const auto word = folded_name(part[1].str());
+      const auto known = std::ranges::find(number_words, word);
+      const auto value = known == std::end(number_words) ? record_limit(word)
+          : std::optional<std::int64_t>(known - std::begin(number_words));
+      count_conflict |= !value || (declared_count && *declared_count != *value);
+      if (value) declared_count = value;
+      grounded.set("output.field_count", cite(clause, span(part)));
+    }
 
-  const bool checksum = source_fields.contains("checksum");
-  const bool property = source_fields.contains("property");
-  if (checksum == property) {
-    ask("file_report.meaning", "Name one checksum standard or one Unicode binary property.");
-    return result;
+    const auto scope = scope_question(text);
+    if (!scope.empty()) ask(clause.id + ".scope", scope, clause.citation);
+    if (std::regex_search(text, wrong_exit))
+      ask(clause.id + ".status", "Resolve the exit or publication policy in this clause.", clause.citation);
+    if (std::regex_search(text, name_choice)) {
+      operation_choice = true;
+      ask(clause.id + ".operation", "Choose one Unicode binary property for this result.", clause.citation);
+    }
+
+    if (!found.empty() || !names.empty()) {
+      for (std::sregex_iterator it(text.begin(), text.end(), unknown_standard), end; it != end; ++it) {
+        auto range = span(*it);
+        const bool bound_name = std::ranges::any_of(names, [&](const auto &name) { return name.range.contains(range); });
+        const bool known = std::ranges::any_of(found, [&](const auto &operation) { return operation.range.contains(range); });
+        if (!bound_name && !known) {
+          unknown_operation = true;
+          ask(clause.id + ".operation", "Specify the full reviewed standard for this operation.", cite(clause, range));
+        }
+      }
+    }
+    if (!covered) {
+      if ((context || (!prior_obligation && !std::regex_search(text, material))) &&
+            !std::regex_search(text, directive)) {
+        observations.push(cite(clause, {0, text.size()}));
+      } else {
+        ask(clause.id + ".source", "Review this requirement before building the report.", clause.citation);
+      }
+    }
+    prior_obligation |= covered;
   }
-  const std::string domain = checksum ? "raw" : "scalar";
-  const auto require = [&](const char *field, const char *question) {
-    if (!source_fields.contains(field)) ask(field, question);
+
+  auto operations_json = Json::array();
+  for (const auto &op : mentions) {
+    auto evidence = op.citation.clone();
+    evidence.set("meaning", Json::string(op.meaning));
+    operations_json.push(evidence);
+  }
+  for (const auto &field : links) links_json.push(field.citation);
+  result.review.set("source_clauses", clauses);
+  result.review.set("grounded_fields", grounded);
+  result.review.set("operation_mentions", operations_json);
+  result.review.set("field_citations", links_json);
+  result.review.set("context", observations);
+  if (!answer.empty()) ask("answer", "State changes in the cited file or report requirements.");
+  facts[ScalarValue] |= facts[CodePoint] && rejects_surrogate && rejects_range;
+
+  std::map<std::pair<bool, std::string>, Json> distinct;
+  for (const auto &op : mentions) distinct[{op.checksum, op.meaning}] = op.citation;
+  const bool named = facts[ObjectValue] || !links.empty();
+  const bool checksum = !distinct.empty() ? distinct.begin()->first.first : !explicit_property && !facts[ScalarValue];
+  const bool mixed = std::ranges::any_of(distinct, [&](const auto &entry) { return entry.first.first != checksum; });
+  if (mixed)
+    ask("file_report.domain", "Checksum and Unicode property operations require different input domains.");
+  if (distinct.empty() && !unknown_operation)
+    ask("file_report.meaning", checksum ? "Specify an exact reviewed checksum standard."
+                                       : "Specify one standard Unicode binary property name or alias.");
+  if (!named && distinct.size() > 1 && !mixed && !operation_choice)
+    ask("file_report.meaning", "Choose one operation for the scalar output or map each operation to a named JSON field.");
+
+  auto fields = Json::array();
+  std::set<std::string> used_names, assigned;
+  if (named) {
+    for (const auto &link : links) {
+      assigned.insert(link.operation.meaning);
+      if (!valid_report_field(link.name) || !used_names.insert(link.name).second) {
+        ask("output.fields", "Assign exactly one operation to each valid JSON field name.", link.citation);
+        continue;
+      }
+      fields.push(object({{"name", Json::string(link.name)},
+          {"kind", Json::string(link.operation.checksum ? "checksum" : "unicode_binary_property")},
+          {"meaning", Json::string(link.operation.meaning)},
+          {"json_type", Json::string(link.operation.checksum ? "uint32" : "boolean")}}));
+    }
+    if (!unknown_operation && (missing_assignment || links.empty() || assigned.size() != distinct.size()))
+      ask("output.association", "State which operation belongs to each named JSON field.");
+    if (count_conflict || (declared_count && declared_labels &&
+          *declared_count != static_cast<std::int64_t>(declared_labels)))
+      ask("output.field_count", "Reconcile the declared field count with the explicit field assignments.");
+    if (facts[Distinct] && used_names.size() == links.size() && links.size() != assigned.size())
+      ask("output.standards", "The different-standard requirement needs distinct checksum standards.");
+  }
+  auto require = [&](Fact fact, const char *name, const char *message) {
+    if (!facts[fact]) ask(name, message);
   };
-  require("read_only", "Confirm that the input file must remain unchanged.");
-  require("publication", "Confirm the successful output and exit behavior.");
+  require(SourcePath, "input.path", "Specify the source input file.");
+  if (!facts[ReportPath] && !facts[Replacement])
+    ask("output.path", "Specify the report file or destination path.");
+  require(JsonEncoding, "output.json", "Specify the JSON report encoding.");
+  require(ReadOnly, "input.read_only", "Specify whether to leave the source unchanged.");
+  require(Replacement, "output.replacement", "Specify whether to create or replace the report on success.");
+  if (!facts[Failure] || !facts[Preserve])
+    ask("failure.policy", "Specify the failure exit and what happens to any existing or absent report.");
+  if (!maximum || limit_conflict || *maximum > (checksum ? 4096 : 64))
+    ask("input.max_bytes", "Specify one inclusive byte limit within the reviewed input domain.");
+  facts[BoolValue] |= facts[TrueValue] && facts[FalseValue];
   if (checksum) {
-    require("paths", "Specify the input file and output JSON file.");
-    require("raw", "Specify raw byte input and its inclusive byte limit.");
-    require("all_bytes", "Specify whether the checksum covers every input byte.");
-    require("raw_failure", "Specify failure and preservation for missing, unreadable and oversized inputs.");
+    require(CompleteBytes, "input.complete_bytes", "Specify whether the checksum covers every input byte.");
+    if (facts[ScalarValue] || facts[BoolValue])
+      ask("file_report.domain", "The stated scalar domain or boolean result conflicts with the checksum report.");
+    if (!named) require(UnsignedInteger, "output.uint32", "Specify an unsigned JSON integer result.");
   } else {
-    require("scalar", "Specify the JSON scalar input grammar and inclusive byte limit.");
-    require("scalar_rejections", "Specify the invalid inputs to reject.");
-    require("failure", "Specify the failure status and output preservation.");
+    if (!facts[ScalarValue] || !facts[DecimalJson])
+      ask("input.unicode_scalar", "Specify one Unicode scalar represented by a decimal JSON integer.");
+    if (facts[CompleteBytes] || facts[UnsignedInteger])
+      ask("file_report.domain", "The raw-byte input or unsigned result conflicts with the Unicode property report.");
+    if (!named) require(BoolValue, "output.boolean", "Specify a JSON boolean result.");
   }
-  for (const auto *field : checksum ? std::initializer_list<const char *>{"scalar", "scalar_rejections", "failure"}
-                                    : std::initializer_list<const char *>{"raw", "all_bytes", "raw_failure"}) {
-    if (source_fields.contains(field)) ask(field, "This rule conflicts with the selected file input domain.");
-  }
-  const auto limit = record_limit(captures[domain].text());
-  const auto meaning = scalar_operation_name(checksum, captures[checksum ? "checksum" : "property"].text());
-  if (source_fields.contains(domain) && !captures.contains(domain))
-    ask("input.max_bytes", "Specify the inclusive input byte limit.");
-  else if (source_fields.contains(domain) && (!limit || *limit > (checksum ? 4096 : 64)))
-    ask("input.max_bytes", "Choose a byte bound within the reviewed file-report limit.");
-  if (meaning.empty()) ask("file_report.meaning", checksum
-      ? "Specify one exact reviewed checksum standard."
-      : "Specify one standard Unicode binary property name or alias.");
   if (result.questions.size()) return result;
 
-  const auto string = [](const std::string &s) { return Json::string(s); };
-  using binding_admission::object;
+  const auto kind = Json::string(checksum ? "checksum" : "unicode_binary_property");
   result.task = object({
-      {"version", string("unllm.semantic-task/1")},
-      {"input_type", string(checksum ? "application/octet-stream" : "application/json")},
-      {"input", object({{"domain", string(checksum ? "raw_bytes" : "json_unicode_scalar")},
-          {"max_bytes", Json::number(*limit)}, {"access", string("read_only")}})},
-      {"output_type", string("application/json")},
-      {"output", object({{"json_type", string(checksum ? "uint32" : "boolean")},
-          {"publication", string("replace_on_success_preserve_on_failure")}})},
-      {"file_report", object({{"kind", string(checksum ? "checksum" : "unicode_binary_property")},
-          {"meaning", string(meaning)}})},
-      {"admission", object({{"kind", string("cited_file_report")},
-          {"request", string(request)}, {"source_clauses", citations}, {"fields", source_fields}})}});
+      {"version", Json::string("unllm.semantic-task/1")},
+      {"input_type", Json::string(checksum ? "application/octet-stream" : "application/json")},
+      {"input", object({{"domain", Json::string(checksum ? "raw_bytes" : "json_unicode_scalar")},
+                        {"max_bytes", Json::number(*maximum)}, {"access", Json::string("read_only")}})},
+      {"output_type", Json::string("application/json")},
+      {"output", object({{"json_type", Json::string(named ? "object" : checksum ? "uint32" : "boolean")},
+                         {"publication", Json::string("replace_on_success_preserve_on_failure")}})},
+      {"file_report", named ? object({{"fields", fields}})
+                            : object({{"kind", kind}, {"meaning", Json::string(distinct.begin()->first.second)}})},
+      {"admission", object({{"kind", Json::string("cited_file_report")}, {"request", Json::string(request)},
+          {"source_clauses", clauses}, {"fields", grounded}, {"field_citations", links_json}})}});
   return result;
 }
 

@@ -46,6 +46,7 @@ extern char** environ;
 #include "unllm/unllm.h"
 #include "unllm/symbolic.h"
 #include "unllm/native_layout.h"
+#include "unllm/file_report_text.h"
 #ifdef UNLLM_SYMBOLIC_READY
 #include "unllm/json.h"
 #endif
@@ -933,12 +934,14 @@ int main(int argc, char** argv) {
                 return token.lower == word;
             });
         };
+        const bool file_report = unllm::file_report::request_hint(question);
         const bool archive = question.find(".zip") != std::string::npos &&
-                             question.find(".json") != std::string::npos;
+                             question.find(".json") != std::string::npos &&
+                             (!file_report || has_word("member") || has_word("entry") || has_word("entries"));
         const bool file_input = has_word("read") || (has_word("input") && has_word("contains"));
         const bool file_json = file_input && has_word("file") && has_word("json") &&
                                (has_word("write") || has_word("output"));
-        if (archive || (file_json && !has_word("stdout"))) {
+        if (archive || ((file_report || file_json) && !has_word("stdout"))) {
             const auto layout = unllm::NativeLayout::locate(exe_dir(), UNLLM_UPGRADE_ROOT);
             const auto worker = layout.bin / "v5-semantic-build";
             execl(worker.c_str(), worker.c_str(), "--review-request", question.c_str(),
