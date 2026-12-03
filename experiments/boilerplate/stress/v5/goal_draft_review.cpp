@@ -1,5 +1,6 @@
 #include "algorithm_goal.h"
 #include "file_format_proposals.h"
+#include "file_position_intent.h"
 #include "file_run_review.h"
 #include "goal_citation_validation.h"
 #include "goal_draft_review.h"
@@ -423,6 +424,7 @@ Json unllm::native::experiment::review_draft(const Json &draft) {
   if (draft["native_goal"]["version"].text() == v5::semantic_task_schema)
     source_clauses = check_file_clause_coverage(input["request"].text(), citations["locations"], blockers);
   inspect_decisions(draft, citations, source_clauses, blockers);
+  check_file_position_review(draft, blockers);
   try {
     admit(draft["native_goal"], intent);
     const auto native = draft["native_goal"];

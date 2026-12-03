@@ -65,28 +65,6 @@ void verify_fact(const Json &fact, const Json &vocabulary,
     evidence.check_reference(ref.text());
 }
 
-// Translate the earlier single-position goal onto the same evidence dimensions
-// as an entry in an ordered result list.
-Json position_requirements(const Json &task) {
-  const auto operation = task["operation"];
-  if (ordered_positions_task(task)) return operation["results"];
-  if (!adjacent_pair_task(task)) return {};
-  const auto first = operation["position"].text() == "first";
-  auto requirement = Json::object();
-  requirement.set("role", Json::string(first ? "first_adjacent_equal_pair_position"
-                                             : "second_in_first_adjacent_equal_pair_position"));
-  requirement.set("comparison", Json::string(operation["relation"].text() == "byte_equal"
-                    ? "adjacent_stored_byte_equality" : "adjacent_stored_byte_inequality"));
-  requirement.set("multiple_matches", Json::string("first"));
-  requirement.set("position_origin", Json::number(operation["index_base"].text() == "zero" ? 0 : 1));
-  requirement.set("nonempty_no_match", Json::string(operation["no_match"].text() == "input_length"
-                    ? "input_record_count" : "minus_one"));
-  requirement.set("empty_result", Json::number(operation["empty"].text() == "zero" ? 0 : -1));
-  auto results = Json::array();
-  results.push(requirement);
-  return results;
-}
-
 Json position_observation(const Json &families, const Json &raw,
                           const Json &input, const Json &output) {
   const auto member = families[raw["id"].text()];

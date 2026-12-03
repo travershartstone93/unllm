@@ -738,6 +738,50 @@ void record_file_admission(Json draft, const Json &decisions, const std::string 
 }
 } // namespace
 
+Json apply_file_position_reading(const Json &draft, const Json &reading) {
+  auto revised = draft.clone(), goal = reading["goal"].clone();
+  revised.set("native_goal", goal);
+  auto decisions = Json::array();
+  std::map<std::string, std::set<std::string>> cited;
+  for (const auto &fact : reading["facts"].items()) {
+    const auto path = fact["path"];
+    const auto mapped = path.size() > 2 ? R"(["operation","results"])" : canonical(path);
+    for (const auto &source : fact["source_ids"].items())
+      cited[source.text()].insert(mapped);
+  }
+  for (const auto &entry : revised["decisions"].items()) {
+    const auto id = required_text(entry, "id");
+    const auto unresolved = reading["unresolved"][id];
+    auto decision = entry.clone(), bindings = Json::array();
+    for (const auto &name : cited[id]) {
+      const auto path = Json::parse(name);
+      const auto value = field_parent(goal, path)[path.at(path.size() - 1).text()];
+      bindings.push(binding_for(path, value).at(0));
+    }
+    if (!unresolved.null()) {
+      decision.set("reason", unresolved);
+    } else if (bindings.size()) {
+      decision.erase("reason");
+      decision.set("status", Json::string("mapped"));
+      decision.set("bindings", bindings);
+    }
+    decisions.push(decision);
+  }
+  for (const auto &answer : reading["answers"].items()) {
+    auto descriptor = answer.clone();
+    descriptor.erase("value");
+    const auto entry = new_file_obligation(revised, descriptor, required_text(answer, "source_id"));
+    decisions.push(mapped_decision(entry, descriptor, goal["operation"]["results"]));
+  }
+  revised.set("decisions", decisions);
+  if (!reading["questions"].size() &&
+      std::ranges::all_of(decisions.items(), [](const auto &decision) {
+        return decision["status"].text() == "mapped";
+      }))
+    record_file_admission(revised, decisions, "guided." + digest(revised["goal"]));
+  return revised;
+}
+
 Json confirm_file_source(const Json &draft, const std::string &source_id,
                          const Json &field_paths, const Json &amendment) {
   const auto review = review_draft(draft);

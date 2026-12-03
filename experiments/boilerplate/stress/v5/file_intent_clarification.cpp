@@ -1,6 +1,7 @@
 #include "file_intent_clarification.h"
 
 #include "file_format_proposals.h"
+#include "file_position_intent.h"
 #include "goal_citation_validation.h"
 #include "goal_guidance.h"
 
@@ -18,7 +19,8 @@ struct Turn {
 };
 
 Turn next_turn(const Json &registry, const Json &draft, const std::string &request_pin,
-               const std::string &registry_pin, std::size_t index, bool propose_formats) {
+               const std::string &registry_pin, std::size_t index, bool propose_formats,
+               const Json &position_reading) {
   const auto guidance = guide_draft(registry, draft);
   const auto review = guidance["review"];
   auto ticket = Json::object();
@@ -27,6 +29,19 @@ Turn next_turn(const Json &registry, const Json &draft, const std::string &reque
   ticket.set("registry_sha256", Json::string(registry_pin));
   ticket.set("review_sha256", guidance["review_sha256"]);
   ticket.set("turn", Json::number(index));
+  if (!position_reading.null()) {
+    const auto pending = position_reading["questions"];
+    ticket.set("cited_clauses", draft["goal"]["requirements"]);
+    ticket.set("grounded_fields", position_reading["facts"]);
+    if (pending.size()) {
+      ticket.set("kind", Json::string("question"));
+      ticket.set("question", pending.at(0));
+    } else {
+      ticket.set("kind", Json::string("review"));
+    }
+    ticket.set("approve_available", Json::boolean(!pending.size() && !review["blockers"].size()));
+    return {review, ticket};
+  }
   if (guidance["status"].text() == "question") {
     ticket.set("kind", Json::string("question"));
     ticket.set("question", guidance["question"]);
@@ -75,7 +90,11 @@ Json clarify_file_request(const std::filesystem::path &registry_path,
   const auto registry_bytes = read_file(registry_path, question_registry_file_limit);
   const auto registry = Json::parse(registry_bytes);
   const auto request_pin = sha256(request), registry_pin = sha256(registry_bytes);
-  auto draft = select_file_goal(registry, draft_from_request(request));
+  const auto initial = select_file_goal(registry, draft_from_request(request));
+  const auto clauses = initial["goal"]["requirements"];
+  auto positional_answers = Json::object();
+  auto position_reading = read_file_positions(clauses);
+  auto draft = position_reading.null() ? initial : apply_file_position_reading(initial, position_reading);
   const auto submissions = submissions_path.empty() ? Json::array()
       : Json::parse(read_file(submissions_path, submission_byte_limit));
   require(submissions.is_array() && submissions.size() <= submission_limit,
@@ -85,11 +104,26 @@ Json clarify_file_request(const std::filesystem::path &registry_path,
   std::size_t index = 0;
   for (const auto &submission : submissions.items()) {
     require(decision.null(), "Clarification is already closed");
-    const auto turn = next_turn(registry, draft, request_pin, registry_pin, index++, propose_formats);
+    const auto turn = next_turn(registry, draft, request_pin, registry_pin, index++,
+                                propose_formats, position_reading);
     const auto ticket = turn.ticket;
     require(required_text(submission, "ticket_sha256") == digest(ticket),
             "Submission belongs to a different clarification turn");
     const auto action = required_text(submission, "action");
+    if (!position_reading.null() && action != "approve") {
+      require(ticket["kind"].text() == "question",
+              "Review the cited position requirements. Change the request to change a stated rule.");
+      fields_only(submission, {"ticket_sha256", "action", "value"});
+      require(action == "answer" || (action == "skip" && !submission.contains("value")),
+              "Answer or skip the missing positional choice");
+      if (action == "answer") {
+        require(submission.contains("value"), "Choose a displayed answer");
+        positional_answers.set(required_text(ticket["question"], "id"), submission["value"]);
+        position_reading = read_file_positions(clauses, positional_answers);
+        draft = apply_file_position_reading(initial, position_reading);
+      }
+      continue;
+    }
     if (ticket["kind"].text() == "question") {
       draft = answer_question(registry, draft, ticket, submission, action);
     } else if (action == "review_formats" && propose_formats) {
@@ -123,7 +157,8 @@ Json clarify_file_request(const std::filesystem::path &registry_path,
   out.set("registry_sha256", Json::string(registry_pin));
   out.set("accepted_submissions", Json::number(index));
   if (decision.null()) {
-    const auto turn = next_turn(registry, draft, request_pin, registry_pin, index, propose_formats);
+    const auto turn = next_turn(registry, draft, request_pin, registry_pin, index,
+                                propose_formats, position_reading);
     out.set("status", Json::string("clarify"));
     out.set("review", turn.review);
     out.set("ticket", turn.ticket);
