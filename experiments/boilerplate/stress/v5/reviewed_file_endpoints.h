@@ -68,7 +68,7 @@ inline Json reviewed_file_writer(const binding_admission::Package &current, cons
       {"runtime", runtime}});
 }
 
-inline Json reviewed_file_endpoints(const binding_admission::Package &current,
+inline Json reviewed_lf_file_reader(const binding_admission::Package &current,
                                     const Json &rows, const Json &task, const Json &profile) {
   const auto reader_review = endpoint_review(profile);
   check(current.manifest["status"].text() == "local additive staged review" &&
@@ -91,7 +91,14 @@ inline Json reviewed_file_endpoints(const binding_admission::Package &current,
       path, pinned_json(path / "manifest.json", required_text(reader, "qualification_manifest_sha256"))};
   reader.set("implementation_members", verify_endpoint_members(current, detached_reader));
   reader.set("origin_catalog_sha256", profile["reader_package"]["sha256"]);
-  const auto writer = reviewed_file_writer(current, rows, task, profile, reader_review.qualification_parent_pin);
+  return reader;
+}
+
+inline Json reviewed_file_endpoints(const binding_admission::Package &current,
+                                    const Json &rows, const Json &task, const Json &profile) {
+  const auto reader = reviewed_lf_file_reader(current, rows, task, profile);
+  const auto authority = endpoint_review(profile);
+  const auto writer = reviewed_file_writer(current, rows, task, profile, authority.qualification_parent_pin);
   return binding_admission::object({{"reader", reader}, {"writer", writer}});
 }
 } // namespace v5

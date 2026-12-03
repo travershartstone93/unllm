@@ -8,6 +8,7 @@
 #include "qualified_binding_view.h"
 #include "record_domain_review.h"
 #include "relational_reader_lookup.h"
+#include "relational_emission.h"
 #include "reviewed_archive_records.h"
 #include "reviewed_conditional_records.h"
 #include "reviewed_file_endpoints.h"
@@ -211,8 +212,11 @@ Json resolve(const fs::path &pkg, const std::string &pin, const Json &task,
         "Disposable input claim package requires resolve-only review");
   if (!semantic_ports_resolved(task))
     return finish("clarify");
-  if (relational_report_task(task))
-    return lookup_relational_reader({pkg, manifest}, task, decision);
+  if (relational_report_task(task)) {
+    if (task["input_type"].text() == sqlite_relation_media)
+      return lookup_relational_reader({pkg, manifest}, task, decision);
+    return lookup_lf_row_pipeline({pkg, manifest}, task, endpoint_profile, decision);
+  }
   if (in.contains("record_guard")) {
     decision.set("record_guard_requirement", in["record_guard"]);
     if (!endpoint_profile.is_object()) {
@@ -696,7 +700,10 @@ int main(int argc, char **argv) try {
   try {
     const auto record_guard = task["input"]["record_guard"];
     const auto builder = fs::canonical("/proc/self/exe").parent_path();
-    if (answer.contains("native_synthesis")) {
+    if (answer.contains("native_row_pipeline")) {
+      check(endpoint_build, "Row pipeline needs the reviewed LF reader");
+      plan = emit_lf_row_pipeline(task, answer, dir);
+    } else if (answer.contains("native_synthesis")) {
       const auto manifest = pinned_json(pkg / "manifest.json", argv[3]);
       const auto rows = from_package(pkg, manifest["files"], "bundle/providers/contracts.json")["providers"];
       plan = emit_synthesized_run(rows, task, answer, dir);
@@ -761,7 +768,7 @@ int main(int argc, char **argv) try {
                 plan["plan"]["steps"].at(0)["provider"].text() ==
                     required_text(answer["input_record_claim_evidence"], "connector"),
             "File plan did not use the verified framing reader");
-    if (endpoint_build) {
+    if (endpoint_build && !answer.contains("native_row_pipeline")) {
       const auto steps = plan["plan"]["steps"];
       const auto reader = zip_record_source(task)
           ? required_text(answer["archive_reader_review"]["selected"]["raw"], "id")
@@ -804,10 +811,14 @@ int main(int argc, char **argv) try {
     const BuildPackageExclusion exclusion{task[excluded_build_package.key].text(),
         task["admission"][excluded_build_package.obligations]};
     Args compile_options;
-    if (added_provider) {
-      compile_options.push_back("-DUNLLM_REQUIRE_DISTINCT_IO");
-      if (reported_zip_records(task)) compile_options.push_back("-DUNLLM_UTF8_ARCHIVE_PATHNAMES");
+    if (answer.contains("native_row_pipeline")) {
+      compile_options.push_back("-pipe");
+      compile_options.push_back("-Os");
     }
+    if (added_provider || answer.contains("native_row_pipeline"))
+      compile_options.push_back("-DUNLLM_REQUIRE_DISTINCT_IO");
+    if (added_provider && reported_zip_records(task))
+      compile_options.push_back("-DUNLLM_UTF8_ARCHIVE_PATHNAMES");
     compile(pkg / "bundle", dir, plan, driver, transfer_packages, compile_options, Deadline::max(), exclusion,
             added_provider);
     if (review_domains) {
