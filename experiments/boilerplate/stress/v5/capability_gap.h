@@ -79,6 +79,11 @@ inline Json capability_gap(const Json &identity, const Json &decision, const std
     diagnosis.set("aligned_values_lookup", decision["aligned_values_lookup"]);
     diagnosis.set("record_side_selection", decision["record_side_selection"]);
   }
+  if (decision.contains("group_reduction"))
+    for (const auto *field : {"group_reduction", "conditional_interface_present",
+                             "conditional_record_review", "input_record_claim_evidence",
+                             "output_endpoint_evidence", "input_record_diagnostic"})
+      if (decision.contains(field)) diagnosis.set(field, decision[field]);
   if (destination_gap)
     for (const auto *field : {"destination_update_lookup", "input_record_claim_evidence", "native_row_prefix"})
       diagnosis.set(field, decision[field]);

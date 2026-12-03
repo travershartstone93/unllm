@@ -337,6 +337,16 @@ inline Json verified_conditional_flow(const ConditionalRecords &conditional, con
     proof.set("measurement_evidence", order);
     proof.set("writer_argument", Json::string("result_0"));
   }
+  if (aligned_group_task(task)) {
+    const auto companion = decision["aligned_values_lookup"]["binding"];
+    const auto values_at = source.find("const auto values = " + required_text(companion, "call") +
+                                       "(values_path);");
+    const auto reduction_at = source.find("return sum_aligned_int64(transformed, values);");
+    check(results.size() == 0 && values_at != source.npos && reduction_at != source.npos &&
+              transformed_at < values_at && values_at < reduction_at,
+          "Group reduction does not receive the transformed keys and verified aligned values");
+    proof.set("following_native_reduction", plan["aligned_values"]["projection"]);
+  }
   return proof;
 }
 } // namespace v5

@@ -1,5 +1,6 @@
 #pragma once
 
+#include "aligned_group_contract.h"
 #include "pkg_config_module.h"
 #include "relational_report.h"
 #include "unllm/symbolic/common.h"
@@ -126,8 +127,13 @@ inline bool ordered_positions_task(const Json &task) {
   return task["operation"]["kind"].text() == ordered_record_positions;
 }
 
+inline bool aligned_group_task(const Json &task) {
+  return task["operation"]["kind"].text() == aligned_group_sum;
+}
+
 inline bool aligned_values_task(const Json &task) {
-  return ordered_positions_task(task) && task["operation"].contains(aligned_values);
+  return (ordered_positions_task(task) || aligned_group_task(task)) &&
+         task["operation"].contains(aligned_values);
 }
 
 inline bool preprocessed_measurement_task(const Json &task) {
@@ -250,6 +256,35 @@ inline void validate_position_results(const Json &results) {
   }
 }
 
+inline void validate_aligned_record_inputs(const Json &task, const char *output_role) {
+  const auto op = task["operation"], in = task["input"], out = task["output"];
+  const auto values = op[aligned_values], input = values["input"];
+  fields_only(input, {"port", "cardinality", "domain", "access"});
+  validate_record_preprocess(task);
+  validate_result_stream(task);
+  if (!lf_record_source(task) || !in.contains("record_guard") ||
+      in["access"].text() != "read_only" || task["output_type"].text() != "application/json" ||
+      out["port"].text() != "integers" || out["cardinality"].text() != "sequence" ||
+      op[result_record_stream.key].text() != transformed_records ||
+      out["role"].text() != output_role || out.contains("unit") ||
+      out["unit_status"].text() != "not-applicable" ||
+      out[output_write_failure.key].text() != preserve_on_write_failure ||
+      out[output_replacement.key].text() != "replace_file" ||
+      values["input_type"].text() != "application/json" || input["port"].text() != "integers" ||
+      input["cardinality"].text() != "sequence" || input["domain"].text() != strict_int64_array_domain ||
+      input["access"].text() != "read_only" || values["alignment"].text() != "equal_length_input_order" ||
+      values["invocation"].text() != "two_inputs_and_output")
+    throw Unsupported("Aligned values need read-only guarded LF records, a strict integer array, equal lengths and protected JSON output");
+}
+
+inline void validate_aligned_group(const Json &task) {
+  const auto operation = task["operation"];
+  fields_only(operation, {"kind", record_preprocess.key, result_record_stream.key, aligned_values, group_reduce});
+  fields_only(operation[aligned_values], {"input_type", "input", "alignment", "invocation"});
+  validate_aligned_record_inputs(task, aligned_group_totals);
+  validate_aligned_group_reduction(operation[group_reduce]);
+}
+
 inline void validate_ordered_positions(const Json &task) {
   const auto op = task[file_operation.key], in = task["input"], out = task["output"];
   fields_only(op, {"kind", "results", record_preprocess.key, result_record_stream.key, aligned_values});
@@ -267,21 +302,11 @@ inline void validate_ordered_positions(const Json &task) {
       throw Unsupported("Ordered positions need a JSON sequence of record indices");
     return;
   }
-  const auto values = op[aligned_values], input = values["input"];
+  const auto values = op[aligned_values];
   fields_only(values, {"input_type", "input", "alignment", "projection", "no_match", "invocation"});
-  fields_only(input, {"port", "cardinality", "domain", "access"});
-  if (!lf_record_source(task) || !in.contains("record_guard") ||
-      op[result_record_stream.key].text() != transformed_records ||
-      out["role"].text() != aligned_pair_values || out.contains("unit") ||
-      out["unit_status"].text() != "not-applicable" ||
-      out[output_write_failure.key].text() != preserve_on_write_failure ||
-      out[output_replacement.key].text() != "replace_file" ||
-      values["input_type"].text() != "application/json" || input["port"].text() != "integers" ||
-      input["cardinality"].text() != "sequence" || input["domain"].text() != strict_int64_array_domain ||
-      input["access"].text() != "read_only" || values["alignment"].text() != "equal_length_input_order" ||
-      values["projection"].text() != "start_and_next" || values["no_match"].text() != "empty_sequence" ||
-      values["invocation"].text() != "two_inputs_and_output")
-    throw Unsupported("Aligned values need read-only guarded LF records, a strict integer array, equal lengths and protected JSON output");
+  validate_aligned_record_inputs(task, aligned_pair_values);
+  if (values["projection"].text() != "start_and_next" || values["no_match"].text() != "empty_sequence")
+    throw Unsupported("Aligned pair values need the start and next values or an empty sequence");
   const auto positions = op["results"];
   const auto position = positions.at(0);
   if (positions.size() != 1 || position["role"].text() != "first_adjacent_equal_pair_position" ||
@@ -366,6 +391,7 @@ inline Json required_file_operation(const Json &task) {
   if (!task.contains(file_operation.key)) return {};
   if (adjacent_pair_task(task)) validate_adjacent_operation(task);
   else if (ordered_positions_task(task)) validate_ordered_positions(task);
+  else if (aligned_group_task(task)) validate_aligned_group(task);
   else if (preprocessed_measurement_task(task)) validate_preprocessed_measurement(task);
   else if (relational_row_task(task)) validate_relational_report(task);
   else validate_run_operation(task);
@@ -408,7 +434,8 @@ inline void validate_semantic_envelope(const Json &task) {
     throw Unsupported("Consecutive run lengths require a typed operation");
   else if (task["output"]["role"].text() == first_adjacent_pair_index ||
            task["output"]["role"].text() == ordered_record_positions ||
-           task["output"]["role"].text() == aligned_pair_values)
+           task["output"]["role"].text() == aligned_pair_values ||
+           task["output"]["role"].text() == aligned_group_totals)
     throw Unsupported("Record indices require a typed operation");
   if (task.contains(excluded_build_package.key)) {
     const auto name = required_text(task, excluded_build_package.key);

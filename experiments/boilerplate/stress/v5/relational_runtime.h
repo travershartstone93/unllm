@@ -1,5 +1,7 @@
 #pragma once
 
+#include "group_reduce_runtime.h"
+
 namespace v5 {
 // Runtime primitives for lowered row plans. Column indices, operation order,
 // range bounds, reduction and projection are supplied by the typed planner.
@@ -120,10 +122,11 @@ static void filter_integer(Rows &rows, std::size_t field, Integer low, Integer h
 
 template<class State, class Update, class Finish>
 static void reduce(Rows &rows, std::size_t key, std::size_t value, Update update, Finish finish) {
-  std::map<Cell, State> groups;
-  for (const auto &row : rows) update(groups[row.at(key)], row.at(value));
+  typed_groups::Groups<Cell, State> groups;
+  for (const auto &row : rows) update(groups.for_key(row.at(key)), row.at(value));
   rows.clear();
-  for (const auto &[group, state] : groups) rows.push_back({group, finish(state)});
+  for (const auto &[group, index] : groups.indices)
+    rows.push_back({group, finish(groups.states[index])});
 }
 
 static void reduce_min(Rows &rows, std::size_t key, std::size_t value) {
@@ -139,13 +142,11 @@ static void reduce_count_distinct(Rows &rows, std::size_t key, std::size_t value
 }
 
 static void reduce_sum_int32(Rows &rows, std::size_t key, std::size_t value) {
-  reduce<Integer>(rows, key, value, [](Integer &current, const Cell &next) {
-    const auto delta = std::get<Integer>(next);
-    if ((delta > 0 && current > std::numeric_limits<Integer>::max() - delta) ||
-        (delta < 0 && current < std::numeric_limits<Integer>::min() - delta))
-      throw std::runtime_error("Integer reduction overflow");
-    current += delta;
-  }, [](Integer current) {
+  reduce<typed_groups::ExactSignedSum>(rows, key, value, [](auto &sum, const Cell &next) {
+    sum.add(std::get<Integer>(next));
+    (void)sum.int64_value(); // Preserve the legacy int64 intermediate bound.
+  }, [](const auto &sum) {
+    const auto current = sum.int64_value();
     if (current < std::numeric_limits<std::int32_t>::min() ||
         current > std::numeric_limits<std::int32_t>::max())
       throw std::runtime_error("Net delta outside signed int32");

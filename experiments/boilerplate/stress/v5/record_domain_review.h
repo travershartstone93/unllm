@@ -18,7 +18,8 @@ inline bool single_member(const std::string &name) {
 inline Json verified_guard(const Json &task, const Json &answer, const Json &emitted) {
   const auto requested = task["input"]["record_guard"], plan = emitted["plan"];
   const auto kind = plan["kind"].text();
-  const auto shared = kind == "ordered_results" || kind == "per_record_result";
+  const auto shared = kind == "ordered_results" || kind == "per_record_result" ||
+                      kind == aligned_group_sum;
   const auto expected = unllm::native::record_guard_flow(requested, plan["steps"],
                                                         shared && !plan.contains("preprocess"),
                                                         shared ? "input" : "value_1");

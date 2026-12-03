@@ -1,4 +1,6 @@
 // Only trusted bundle metadata supplies C++ types, functions, and headers.
+#include "../stress/v5/aligned_group_contract.h"
+#include "../stress/v5/group_reduce_runtime.h"
 #include "group_report.h"
 #include "report_goal.h"
 #include "source_words.h"
@@ -113,11 +115,40 @@ std::string provider_call(const Json &descriptor, const std::string &input,
   return call;
 }
 
+Json direct_file_connector(const Json &schema, const std::set<std::string> &available,
+                           const std::string &from, const std::string &to) {
+  Json selected;
+  for (const auto &row : schema["providers"].items()) {
+    if (!row["effect"].null() || row["from"].text() != from || row["to"].text() != to ||
+        !available.contains(required_text(row, "brick")))
+      continue;
+    if (!selected.null()) throw Unsupported("Ambiguous file connector for " + from + " to " + to);
+    selected = row;
+  }
+  if (selected.null() || selected["args"].size() || selected["when"].size())
+    throw Unsupported("Expected a direct file connector for " + from + " to " + to);
+  return selected;
+}
+
+void emit_guarded_transform(std::ostream &src, const Json &preprocess, const std::string &call) {
+  src << "    if (input.size() > std::numeric_limits<std::int64_t>::max())\n"
+      << "      throw std::length_error(\"Record positions exceed int64\");\n"
+      << "    for (const auto& record : input)\n"
+      << "      if (record.size() >= std::numeric_limits<std::ptrdiff_t>::max())\n"
+      << "        throw std::length_error(\"Record exceeds signed byte-operation size\");\n"
+      << "    using record_transform = std::vector<std::string> (*)(const std::vector<std::string>&);\n"
+      << "    static_assert(std::is_same_v<decltype(&" << required_text(preprocess, "call")
+      << "), record_transform>, \"Reviewed transform ABI differs\");\n"
+      << "    const auto transformed = " << call << ");\n"
+      << "    if (transformed.size() != input.size())\n"
+      << "      throw std::runtime_error(\"Expected one transformed record per input record\");\n";
+}
+
 Json plan_role(const Json &schema, const std::set<std::string> &available,
                const std::set<std::string> &preferred, const Json &requirements,
                const Json &role, const std::string &mime, std::size_t slot,
                NativeEngine &engine, const std::string &request,
-               bool integration_ir) {
+               bool integration_ir, const std::string &internal_output = {}) {
   auto residual = requirements["uncovered"].clone();
   if (!residual.is_array())
     throw Unsupported("Expected uncovered requirements");
@@ -155,8 +186,9 @@ Json plan_role(const Json &schema, const std::set<std::string> &available,
   }
   if (!sequence.is_array() || !sequence.size() || sequence.size() > 32)
     throw Unsupported("Expected between one and 32 ordered outcomes");
-  auto input = "in:" + mime,
-       output = "out:" + required_text(role, "output_type");
+  const auto input = "in:" + mime;
+  const bool file_sink = internal_output.empty();
+  const auto output = file_sink ? "out:" + required_text(role, "output_type") : internal_output;
   struct Binding {
     Json descriptor;
     std::map<std::string, std::string> arguments;
@@ -237,7 +269,7 @@ Json plan_role(const Json &schema, const std::set<std::string> &available,
   int index = 0;
   for (auto step : plan["steps"].items()) {
     auto from = step["from"].text(), to = step["to"].text();
-    bool sink = to == output;
+    bool sink = file_sink && to == output;
     std::string call;
     if (step.contains("provider")) {
       const auto &binding = descriptors.at(step["provider"].text());
@@ -301,9 +333,13 @@ Json plan_role(const Json &schema, const std::set<std::string> &available,
   }
   if (holes.size())
     src << "#include \"gaps.hpp\"\n";
-  src << "inline void " << fn
-      << "(const char* input_path, const char* output_path) {\n"
-      << body.str() << "}\n";
+  if (file_sink)
+    src << "inline void " << fn << "(const char* input_path, const char* output_path) {\n";
+  else
+    src << "inline " << value_type(schema, output) << " " << fn << "(const char* input_path) {\n";
+  src << body.str();
+  if (!file_sink) src << "    return " << variable << ";\n";
+  src << "}\n";
   for (const auto &id : bricks)
     ids.push(Json::string(id));
   auto result = Json::object();
@@ -422,16 +458,7 @@ Json plan_record_results(const Json &schema, const std::set<std::string> &availa
         aligned["no_match"].text() != "empty_sequence" ||
         aligned["invocation"].text() != "two_inputs_and_output")
       throw Unsupported("Expected one guarded start index and an aligned integer input");
-    for (const auto &row : schema["providers"].items()) {
-      if (!row["effect"].null() || row["from"].text() != from || row["to"].text() != to ||
-          !available.contains(required_text(row, "brick")))
-        continue;
-      if (!aligned_reader.null())
-        throw Unsupported("Ambiguous aligned input connector");
-      aligned_reader = row;
-    }
-    if (aligned_reader.null() || aligned_reader["args"].size() || aligned_reader["when"].size())
-      throw Unsupported("Expected a direct aligned input connector");
+    aligned_reader = direct_file_connector(schema, available, from, to);
     headers.insert(required_text(aligned_reader, "header"));
     bricks.insert(required_text(aligned_reader, "brick"));
   }
@@ -463,17 +490,7 @@ Json plan_record_results(const Json &schema, const std::set<std::string> &availa
   auto steps = Json::array();
   steps.push(reader_step);
   if (shared_preprocess) {
-    src << "    if (input.size() > std::numeric_limits<std::int64_t>::max())\n"
-        << "      throw std::length_error(\"Record positions exceed int64\");\n"
-        << "    for (const auto& record : input)\n"
-        << "      if (record.size() >= std::numeric_limits<std::ptrdiff_t>::max())\n"
-        << "        throw std::length_error(\"Record exceeds signed byte-operation size\");\n"
-        << "    using record_transform = std::vector<std::string> (*)(const std::vector<std::string>&);\n"
-        << "    static_assert(std::is_same_v<decltype(&" << required_text(preprocess, "call")
-        << "), record_transform>, \"Reviewed transform ABI differs\");\n"
-        << "    const auto transformed = " << call(preprocess, "input") << ");\n"
-        << "    if (transformed.size() != input.size())\n"
-        << "      throw std::runtime_error(\"Expected one transformed record per input record\");\n";
+    emit_guarded_transform(src, preprocess, call(preprocess, "input"));
     steps.push(preprocess_step);
   }
   if (measure) {
@@ -560,6 +577,121 @@ Json plan_record_results(const Json &schema, const std::set<std::string> &availa
   result.set("plan", plan);
   return result;
 }
+
+Json plan_aligned_group(const Json &schema, const std::set<std::string> &available,
+                        const std::set<std::string> &preferred, const Json &requirement,
+                        const Json &role, const std::string &mime, std::size_t slot,
+                        NativeEngine &engine) {
+  fields_only(requirement, {"group_reduce", "aligned_values", "preprocess", "record_guard",
+                            "runtime", "uncovered"});
+  const auto reduction = requirement[v5::group_reduce], aligned = requirement["aligned_values"];
+  v5::validate_aligned_group_reduction(reduction);
+  if (aligned["alignment"].text() != "equal_length_input_order" ||
+      aligned["invocation"].text() != "two_inputs_and_output" ||
+      !record_guard_facts(requirement["record_guard"]).seven_bit)
+    throw Unsupported("Grouping needs two length-aligned inputs and a guarded key stream");
+
+  auto prefix_request = Json::object(), operations = Json::array();
+  operations.push(requirement["preprocess"]);
+  prefix_request.set("operations", operations);
+  prefix_request.set("uncovered", requirement["uncovered"]);
+  const auto prefix = plan_role(schema, available, preferred, prefix_request, role, mime, slot,
+                                engine, {}, true, "strings");
+  const auto bound = prefix["integration_ir"]["steps"];
+  if (prefix["status"].text() != "complete" || bound.size() != 2 ||
+      bound.at(0)["to"].text() != "strings" || bound.at(1)["from"].text() != "strings" ||
+      bound.at(1)["to"].text() != "strings" || bound.at(1)["arguments_cpp"].size())
+    throw Unsupported("Grouping needs a complete file-to-normalized-keys prefix");
+  const auto reader = bound.at(0), preprocess = bound.at(1);
+  const auto integer_source = "in:" + required_text(aligned, "input_type");
+  const auto values = direct_file_connector(schema, available, integer_source, "integers");
+  const auto writer = direct_file_connector(schema, available, "integers",
+                                             "out:" + required_text(role, "output_type"));
+  auto connector_step = [](const Json &binding) {
+    auto step = Json::object();
+    step.set("provider", binding["id"]);
+    step.set("from", binding["from"]);
+    step.set("to", binding["to"]);
+    return step;
+  };
+  auto steps = Json::array(), companion = connector_step(values);
+  companion.set("binding", values);
+  companion.set("path_argument", Json::number(2));
+  auto group = Json::object();
+  group.set("implementation", Json::string("native_group_reduce"));
+  group.set("from", Json::string("aligned_rows"));
+  group.set("to", Json::string("integers"));
+  group.set("contract", reduction);
+  group.set("key_value", Json::string("transformed"));
+  group.set("integer_values", Json::string("values"));
+  group.set("alignment", aligned["alignment"]);
+  steps.push(connector_step(reader));
+  steps.push(connector_step(preprocess));
+  steps.push(companion);
+  steps.push(group);
+  steps.push(connector_step(writer));
+
+  auto headers = Json::array(), bricks = Json::array();
+  std::set<std::string> header_names, component_names;
+  for (const auto &binding : {reader, preprocess, values, writer}) {
+    header_names.insert(required_text(binding, "header"));
+    component_names.insert(required_text(binding, "brick"));
+  }
+  std::ostringstream src;
+  src << "#pragma once\n#include \"provider_types.hpp\"\n#include <type_traits>\n"
+      << record_guard_source << v5::group_reduce_runtime;
+  for (const auto &header : header_names) {
+    src << "#include \"" << header << "\"\n";
+    headers.push(Json::string(header));
+  }
+  for (const auto &component : component_names) bricks.push(Json::string(component));
+  const auto function = "component_" + std::to_string(slot);
+  const auto integers = value_type(schema, "integers");
+  const auto strings = value_type(schema, "strings");
+  src << "inline " << integers << " sum_aligned_int64(const " << strings << "& keys, const "
+      << integers << "& values) {\n"
+      << R"cpp(    if (keys.size() != values.size())
+      throw std::runtime_error("Aligned inputs have different lengths");
+    typed_groups::Groups<std::string, typed_groups::ExactSignedSum> groups;
+    for (std::size_t index = 0; index < keys.size(); ++index)
+      groups.for_key(keys[index]).add(values[index]);
+)cpp"
+      << "    " << integers << " result;\n"
+      << R"cpp(    result.reserve(groups.states.size());
+    for (const auto &sum : groups.states) result.push_back(sum.int64_value());
+    return result;
+}
+)cpp"
+      << "inline " << integers << " " << function << "(const char* input_path, const char* values_path) {\n"
+      << "    const auto input = " << provider_call(reader, "input_path", false, {}) << ");\n"
+      << record_guard_call("input");
+  emit_guarded_transform(src, preprocess, provider_call(preprocess, "input", false, {}));
+  src << "    const auto values = " << provider_call(values, "values_path", false, {}) << ");\n"
+      << "    return sum_aligned_int64(transformed, values);\n}\n"
+      << "inline void write_" << function << "(const char* output_path, const " << integers << "& result) {\n"
+      << "    " << provider_call(writer, "result", true, {}) << ");\n}\n";
+
+  auto flow = Json::object(), plan = Json::object(), emitted = Json::object();
+  flow.set("required", aligned);
+  flow.set("reader", companion);
+  flow.set("projection", group);
+  plan.set("kind", Json::string(v5::aligned_group_sum));
+  plan.set("prefix", prefix["plan"]);
+  plan.set("steps", steps);
+  plan.set("preprocess", steps.at(1));
+  plan.set("aligned_values", flow);
+  plan.set("record_guard", record_guard_flow(requirement["record_guard"], steps, false, "input"));
+  emitted.set("function", Json::string(function));
+  emitted.set("slot", Json::number(slot));
+  emitted.set("source", Json::string(src.str()));
+  emitted.set("bricks", bricks);
+  emitted.set("headers", headers);
+  emitted.set("typed_gaps", Json::array());
+  emitted.set("uncovered", Json::array());
+  emitted.set("status", Json::string("complete"));
+  emitted.set("plan", plan);
+  return emitted;
+}
 } // namespace
 int main(int argc, char **argv) try {
   const bool integration_ir = argc > 1 &&
@@ -632,7 +764,9 @@ int main(int argc, char **argv) try {
       if (integration_ir && requirement.contains("record_guard"))
         throw Unsupported("The integration IR does not carry a runtime record guard");
       const auto mime = required_text(spec, "input_type");
-      auto provider = requirement.contains("ordered_results") || requirement.contains("per_record_result")
+      auto provider = requirement.contains(v5::group_reduce)
+          ? plan_aligned_group(schema, available, preferred, requirement, role, mime, i, engine)
+          : requirement.contains("ordered_results") || requirement.contains("per_record_result")
           ? plan_record_results(schema, available, preferred, requirement, role, mime, i, engine)
           : plan_role(schema, available, preferred, requirement, role, mime, i, engine, request,
                       integration_ir);

@@ -40,6 +40,7 @@ Json check_semantic_refusal(const Json &task, const std::string &catalog,
   auto result = Json::object();
   std::string stage, observed;
   const auto aligned = aligned_values_task(task);
+  const auto grouped = aligned_group_task(task);
   if (aligned) {
     const auto source = decision["aligned_values_lookup"];
     check(source["search_complete"].flag() &&
@@ -47,6 +48,15 @@ Json check_semantic_refusal(const Json &task, const std::string &catalog,
               canonical(source) == canonical(diagnosis["aligned_values_lookup"]) &&
               canonical(decision["record_side_selection"]) == canonical(diagnosis["record_side_selection"]),
           "Aligned input gap differs from the requested source and verified lookup");
+  }
+  if (grouped) {
+    check(canonical(decision["group_reduction"]) == canonical(task["operation"][group_reduce]),
+          "Group lookup changed the requested reduction");
+    for (const auto *field : {"group_reduction", "conditional_interface_present",
+                             "conditional_record_review", "input_record_claim_evidence",
+                             "output_endpoint_evidence", "input_record_diagnostic"})
+      check(canonical(decision[field]) == canonical(diagnosis[field]),
+            std::string("Group gap differs from the lookup field: ") + field);
   }
   if (route == "intake" && (kind == "unsupported_semantics" || kind == "clarify")) {
     check(exit_code == 2 && choice == kind && emission.null(), "Intake refusal crossed planning");
@@ -65,8 +75,13 @@ Json check_semantic_refusal(const Json &task, const std::string &catalog,
       const auto source = decision["aligned_values_lookup"], records = decision["record_side_selection"];
       check(source["status"].text() == "no_qualified_provider" && source["connectors"].is_array() &&
                 !source["connectors"].size() && records["status"].text() == "selected" &&
-                records["search_complete"].flag() && records["eligible"].size() == 1,
+                records["search_complete"].flag() && records["eligible"].size() == (grouped ? 0 : 1),
             "Missing aligned reader lacks a selected record result and empty exact reader search");
+      if (grouped)
+        check(decision["conditional_record_review"]["status"].text() == "requires_emitted_argument_proof" &&
+                  decision["input_record_claim_evidence"].is_object() &&
+                  decision["output_endpoint_evidence"].is_object(),
+              "Missing group input has no verified record prefix and output endpoint");
       stage = "qualified_aligned_input_lookup";
     }
     if (relational_update_task(task)) {
@@ -82,6 +97,19 @@ Json check_semantic_refusal(const Json &task, const std::string &catalog,
             "Destination miss lost the state contract or reviewed input prefix");
       stage = "qualified_destination_lookup";
     }
+    observed = "construction_failure";
+  } else if (grouped && route == "qualification" && kind == "missing_evidence") {
+    const auto source = decision["aligned_values_lookup"];
+    check(exit_code == 2 && choice == kind && emission.null() && decision["search_complete"].flag() &&
+              !eligible.size() && !unrecognized.size(),
+          "Missing group evidence does not match a scoped refusal");
+    const auto conditional = decision["conditional_record_review"];
+    check(conditional.is_object() && conditional["status"].text() != "requires_emitted_argument_proof" &&
+              decision["input_record_claim_evidence"].is_object() &&
+              decision["output_endpoint_evidence"].is_object() &&
+              source["status"].text() == "verified_available" && source["proof"].is_object(),
+          "Missing conditional transform is not isolated from the verified endpoints");
+    stage = "qualified_conditional_transform_lookup";
     observed = "construction_failure";
   } else if (route == "catalog_review" && kind == "missing_operation") {
     const auto required = required_file_operation(task);

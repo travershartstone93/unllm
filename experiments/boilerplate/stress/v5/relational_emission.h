@@ -119,7 +119,7 @@ inline Json emit_lf_row_pipeline(const Json &task, const Json &decision, const f
   headers.push(reader["header"]);
   bricks.push(reader["brick"]);
   std::ostringstream source;
-  source << "#pragma once\n#include \"" << header << "\"\n" << relational_runtime
+  source << "#pragma once\n#include \"" << header << "\"\n" << group_reduce_runtime << relational_runtime
          << (prefix ? "\ninline void component_0(const char* input_path) {\n" :
                       "\ninline void component_0(const char* input_path, const char* output_path) {\n")
          << "  using namespace row_report;\n  const auto lines = " << call << "(input_path);\n"

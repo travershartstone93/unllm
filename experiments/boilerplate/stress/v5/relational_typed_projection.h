@@ -74,7 +74,7 @@ inline std::string emit_typed_row_report(const Json &task) {
   }
   std::ostringstream out;
   out << "#pragma once\n#include \"typed_row_trial_v1.hpp\"\n#include <type_traits>\n"
-      << relational_runtime << typed_projection_runtime
+      << group_reduce_runtime << relational_runtime << typed_projection_runtime
       << "\ninline row_report::Rows collect_component_0(unllm_row_trial_v1::Reader reader, const char* input_path) {\n"
       << "  using namespace row_report;\n"
       << "  if (!reader) throw std::runtime_error(\"Missing typed projection reader\");\n"

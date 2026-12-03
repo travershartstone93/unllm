@@ -338,6 +338,22 @@ Json resolve(const fs::path &pkg, const std::string &pin, const Json &task,
   };
   PinnedDatabase db(pkg / "contracts.sqlite",
                     required_text(files, "contracts.sqlite"));
+  if (aligned_group_task(task)) {
+    decision.set("group_reduction", task["operation"][group_reduce]);
+    decision.set("search_complete", Json::boolean(true));
+    if (unrecognized.size()) return finish("unsupported_semantics");
+    try {
+      const auto endpoints = reviewed_file_endpoints(package, available, task, endpoint_profile);
+      decision.set("input_record_claim_evidence", endpoints["reader"]);
+      decision.set("output_endpoint_evidence", endpoints["writer"]);
+    } catch (const std::exception &error) {
+      decision.set("input_record_diagnostic", Json::string(error.what()));
+      return finish("missing_evidence");
+    }
+    decision.set("conditional_interface_present",
+                 Json::boolean(manifest["interfaces"]["conditional_bindings"].is_object()));
+    return finish_record_selection();
+  }
   Json archive_review;
   if (archive_source) {
     archive_review = reviewed_zip_records(package, db.get(), available, task);
@@ -795,8 +811,8 @@ int main(int argc, char **argv) try {
       const auto manifest = pinned_json(pkg / "manifest.json", argv[3]);
       const auto rows = from_package(pkg, manifest["files"], "bundle/providers/contracts.json")["providers"];
       plan = emit_synthesized_run(rows, task, answer, dir);
-    } else if (ordered_positions_task(task) || preprocessed_measurement_task(task)) {
-      check(endpoint_build, "Ordered file results require reviewed endpoints");
+    } else if (ordered_positions_task(task) || preprocessed_measurement_task(task) || aligned_group_task(task)) {
+      check(endpoint_build, "File composition requires reviewed endpoints");
       auto branches = Json::array(), candidates = Json::array();
       std::set<std::string> seen;
       for (const auto &binding : chosen.items()) {
@@ -807,7 +823,10 @@ int main(int argc, char **argv) try {
         if (seen.insert(required_text(binding, "id")).second) candidates.push(binding);
       }
       auto requirement = Json::object();
-      if (preprocessed_measurement_task(task)) {
+      if (aligned_group_task(task)) {
+        check(added_provider && branches.size() == 0, "Grouping requires a reviewed transform and native reduction");
+        requirement.set(group_reduce, task["operation"][group_reduce]);
+      } else if (preprocessed_measurement_task(task)) {
         check(added_provider && branches.size() == 1, "Measurement needs a trusted record transform and one measured vector");
         requirement.set("per_record_result", branches.at(0));
       } else {
@@ -884,6 +903,16 @@ int main(int argc, char **argv) try {
                   canonical(steps.at(steps.size() - 3)) == canonical(flow["reader"]) &&
                   canonical(steps.at(steps.size() - 2)) == canonical(flow["projection"]),
               "File plan did not use the verified aligned reader and projection");
+        if (aligned_group_task(task)) {
+          const auto reduction = flow["projection"];
+          check(plan["plan"]["kind"].text() == aligned_group_sum &&
+                    reduction["implementation"].text() == "native_group_reduce" &&
+                    canonical(reduction["contract"]) == canonical(task["operation"][group_reduce]) &&
+                    canonical(reduction["alignment"]) == canonical(flow["required"]["alignment"]) &&
+                    reduction["key_value"].text() == "transformed" &&
+                    reduction["integer_values"].text() == "values",
+                "Emitted group reduction differs from the admitted aligned-input contract");
+        }
         save(dir / "aligned-values-proof.json", canonical(binding_admission::object({
             {"catalog_sha256", answer["package"]}, {"task_sha256", answer["task_sha256"]},
             {"lookup", companion}, {"flow", flow},
