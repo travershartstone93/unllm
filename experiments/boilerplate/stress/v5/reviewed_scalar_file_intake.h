@@ -260,12 +260,51 @@ inline Json requested_file_fields(const Json &task) {
   return fields;
 }
 
+inline bool replay_legacy_report_citations(const Json &task, const Json &replayed) {
+  // Earlier approvals stored a clause ID for each fact. Re-ground their
+  // source and compare the entire typed goal before accepting that format.
+  const auto old = task["admission"], current = replayed["admission"];
+  const auto source_clauses = current["source_clauses"];
+  const auto fields = old["fields"];
+  if (!fields.is_object() || !fields.size() ||
+      canonical(old["source_clauses"]) != canonical(source_clauses)) return false;
+  for (const auto &[name, ref] : fields.members())
+    if (name.empty() || !ref.is_string() || !source_clauses.contains(ref.text())) return false;
+  fields_only(old, {"kind", "request", "source_clauses", "fields", "field_citations"});
+  const auto citations = old["field_citations"];
+  const auto requested = requested_file_fields(task);
+  if (named_file_report(task)) {
+    if (!citations.is_array() || citations.size() != requested.size()) return false;
+    const auto request = required_text(old, "request");
+    for (std::size_t i = 0; i < requested.size(); ++i) {
+      const auto span = citations.at(i), field = requested.at(i);
+      const auto clause = source_clauses[span["clause"].text()];
+      const auto begin = span["begin"].integer(-1), end = span["end"].integer(-1);
+      const bool checksum = field["kind"].text() == "checksum";
+      if (clause.null() || !span["begin"].is_integer() || !span["end"].is_integer() ||
+          begin < clause["begin"].integer() || end > clause["end"].integer() || end <= begin ||
+          end > static_cast<std::int64_t>(request.size()) ||
+          span["quote"].text() != request.substr(begin, end - begin) ||
+          span["name"].text() != field["name"].text() ||
+          scalar_operation_name(checksum, span["standard"].text()) != field["meaning"].text())
+        return false;
+    }
+  } else if (old.contains("field_citations")) {
+    return false;
+  }
+  auto typed = task.clone(), grounded = replayed.clone();
+  typed.erase("admission");
+  grounded.erase("admission");
+  return canonical(typed) == canonical(grounded);
+}
+
 inline void validate_scalar_file(const Json &task) {
   fields_only(task, {"version", "input_type", "input", "output_type", "output", "file_report", "admission"});
   const auto admission = task["admission"];
   if (admission["kind"].text() == "cited_file_report") {
     const auto replay = ground_scalar_file(required_text(admission, "request"), {});
-    check(!replay.task.null() && canonical(task) == canonical(replay.task),
+    check(!replay.task.null() && (canonical(task) == canonical(replay.task) ||
+          replay_legacy_report_citations(task, replay.task)),
           "Cited requirements differ from the confirmed file report");
   } else {
     fields_only(admission, {"kind"});
