@@ -25,6 +25,49 @@ Json from_package(const fs::path &pkg, const Json &files,
                   const std::string &name) {
   return pinned_json(pkg / name, required_text(files, name));
 }
+
+void resolve_aligned_values(const fs::path &pkg, const std::string &pin, const Json &task,
+                            const Json &endpoint_profile, Json &decision) {
+  using binding_admission::object;
+  const auto requirement = task["operation"][aligned_values];
+  const auto source = object({{"input_type", requirement["input_type"]}, {"input", requirement["input"]}});
+  const auto from = "in:" + required_text(source, "input_type");
+  const auto to = required_text(source["input"], "port");
+  const auto manifest = pinned_json(pkg / "manifest.json", pin);
+  const auto rows = from_package(pkg, manifest["files"], "bundle/providers/contracts.json")["providers"];
+  auto lookup = object({{"required", requirement}, {"from", Json::string(from)}, {"to", Json::string(to)},
+                        {"search_complete", Json::boolean(true)}});
+  auto candidates = Json::array();
+  for (const auto &row : rows.items())
+    if (row["effect"].null() && row["from"].text() == from && row["to"].text() == to)
+      candidates.push(row);
+  lookup.set("connectors", candidates);
+  std::string status = "no_qualified_provider";
+  if (candidates.size()) {
+    try {
+      const auto approval = endpoint_review(endpoint_profile);
+      const auto evidence = verify_strict_int64_reader(pkg, manifest, source, &approval.registry);
+      const auto reader = input_connector(rows, source);
+      lookup.set("binding", reader);
+      lookup.set("binding_sha256", Json::string(digest(reader)));
+      lookup.set("proof", evidence.proof);
+      status = "verified_available";
+    } catch (const std::exception &error) {
+      lookup.set("diagnostic", Json::string(error.what()));
+      status = "missing_evidence";
+    }
+  }
+  lookup.set("status", Json::string(status));
+  decision.set("record_side_selection", object({
+      {"status", decision["status"]}, {"eligible", decision["eligible"]},
+      {"search_complete", decision["search_complete"]}}));
+  decision.set("aligned_values_lookup", lookup);
+  if (decision["status"].text() == "selected" && status != "verified_available") {
+    decision.set("eligible", Json::array());
+    decision.set("status", Json::string(status));
+  }
+}
+
 void compare_port(const Json &want, const Json &actual, const std::string &dir,
                   Json &mismatches, Json &unknown) {
   for (std::string field : {"role", "unit", "cardinality"}) {
@@ -411,6 +454,7 @@ Json resolve(const fs::path &pkg, const std::string &pin, const Json &task,
       // Each branch contributes one evidenced position to the result list.
       required_output.erase("role");
       required_output.erase("unit");
+      if (aligned_values_task(task)) required_output.erase("unit_status");
       required_output.set("cardinality", Json::string("singleton"));
     }
     compare_port(required_output, record["output"], "output", wrong, unknown);
@@ -624,7 +668,7 @@ int main(int argc, char **argv) try {
   const bool endpoint_build = mode == "build" && endpoint_profile_arg;
   const bool review_domains = endpoint_build && (argc == 12 || argc == 15) &&
                              std::string_view(argv[9]) == "--review-record-domains";
-  const bool review_conditional = endpoint_build && argc == 12 &&
+  const bool review_conditional = (endpoint_build || (check_gap && endpoint_profile_arg)) && argc == 12 &&
                                  std::string_view(argv[9]) == "--reviewed-conditional";
   const bool compare_record_review = review_domains && argc == 15 &&
                                      std::string_view(argv[12]) == "--expect-record-review";
@@ -633,7 +677,8 @@ int main(int argc, char **argv) try {
             (endpoint_profile_arg && argc == 9) || (review_domains && argc == 12) || compare_record_review ||
             review_conditional || prepared_build,
         "Usage: v5-semantic-build resolve PACKAGE PIN TASK | build PACKAGE PIN TASK NEW_DIRECTORY | "
-        "check-gap PACKAGE PIN TASK REFUSED_DIRECTORY [--reviewed-endpoints PROFILE PIN] | "
+        "check-gap PACKAGE PIN TASK REFUSED_DIRECTORY [--reviewed-endpoints PROFILE PIN "
+        "[--reviewed-conditional HANDOFF PIN]] | "
         "build-row-prefix PACKAGE PIN TASK NEW_DIRECTORY --reviewed-endpoints PROFILE PIN | "
         "review-input-claims PACKAGE PIN TASK AUTHORITY PIN | "
         "build-reviewed-file PACKAGE PIN TASK NEW_DIRECTORY AUTHORITY PIN | "
@@ -663,6 +708,8 @@ int main(int argc, char **argv) try {
   ConditionalRecords conditional;
   auto answer = resolve(pkg, argv[3], task, review || reviewed_build ? &authority : nullptr,
                         endpoint_profile, conditional_authority, conditional);
+  const bool aligned = aligned_values_task(task);
+  if (aligned) resolve_aligned_values(pkg, argv[3], task, endpoint_profile, answer);
   answer.set("task_sha256", Json::string(digest(normalized)));
   if (mode == "resolve" || review) {
     std::cout << canonical(answer) << '\n';
@@ -766,6 +813,7 @@ int main(int argc, char **argv) try {
       } else {
         requirement.set("ordered_results", branches);
       }
+      if (aligned) requirement.set(aligned_values, task["operation"][aligned_values]);
       requirement.set("uncovered", Json::array());
       if (zip_record_source(task)) {
         const auto reader = answer["archive_reader_review"]["selected"]["raw"];
@@ -815,7 +863,7 @@ int main(int argc, char **argv) try {
           ? required_text(answer["archive_reader_review"]["selected"]["raw"], "id")
           : required_text(answer["input_record_claim_evidence"], "connector");
       const std::size_t first_result = added_provider ? 2 : 1;
-      check(steps.size() == chosen.size() + first_result + 1 &&
+      check(steps.size() == chosen.size() + first_result + 1 + (aligned ? 2 : 0) &&
                 steps.at(0)["provider"].text() == reader &&
                 steps.at(steps.size() - 1)["provider"].text() ==
                     required_text(answer["output_endpoint_evidence"], "connector"),
@@ -827,6 +875,21 @@ int main(int argc, char **argv) try {
         check(plan["plan"]["kind"].text() == "ordered_results", "Missing ordered result collection");
       if (preprocessed_measurement_task(task))
         check(plan["plan"]["kind"].text() == "per_record_result", "Missing ordered measurement vector");
+      if (aligned) {
+        const auto companion = answer["aligned_values_lookup"], flow = plan["plan"][aligned_values];
+        check(companion["status"].text() == "verified_available" &&
+                  flow["reader"]["provider"].text() == companion["proof"]["connector"].text() &&
+                  canonical(flow["reader"]["binding"]) == canonical(companion["binding"]) &&
+                  canonical(flow["required"]) == canonical(task["operation"][aligned_values]) &&
+                  canonical(steps.at(steps.size() - 3)) == canonical(flow["reader"]) &&
+                  canonical(steps.at(steps.size() - 2)) == canonical(flow["projection"]),
+              "File plan did not use the verified aligned reader and projection");
+        save(dir / "aligned-values-proof.json", canonical(binding_admission::object({
+            {"catalog_sha256", answer["package"]}, {"task_sha256", answer["task_sha256"]},
+            {"lookup", companion}, {"flow", flow},
+            {"source_sha256", Json::string(sha256(required_text(plan, "source")))},
+            {"plan_sha256", Json::string(digest(plan["plan"]))}})));
+      }
     }
     const auto guard = record_review::verified_guard(task, answer, plan);
     if (added_provider) {
@@ -861,6 +924,8 @@ int main(int argc, char **argv) try {
       compile_options.push_back("-DUNLLM_REQUIRE_DISTINCT_IO");
     if (added_provider && reported_zip_records(task))
       compile_options.push_back("-DUNLLM_UTF8_ARCHIVE_PATHNAMES");
+    if (aligned)
+      compile_options.push_back("-DUNLLM_ALIGNED_VALUES");
     if (preparation.selected())
       compile_options = stage_prepared_projection(preparation, dir);
     compile(pkg / "bundle", dir, plan, driver, preparation.selected() ? Args{"Qt6Core"} : transfer_packages,

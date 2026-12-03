@@ -27,6 +27,8 @@ inline constexpr char file_revision_edit_schema[] = "unllm.file-goal-revision-ed
 inline constexpr char consecutive_run_lengths[] = "consecutive_run_lengths";
 inline constexpr char first_adjacent_pair_index[] = "first_adjacent_pair_index";
 inline constexpr char ordered_record_positions[] = "ordered_record_positions";
+inline constexpr char aligned_values[] = "aligned_values";
+inline constexpr char aligned_pair_values[] = "aligned_pair_values";
 inline constexpr char read_records[] = "read_records";
 inline constexpr char transformed_records[] = "transformed_records";
 inline constexpr std::size_t position_result_limit = 8;
@@ -112,6 +114,10 @@ inline bool adjacent_pair_task(const Json &task) {
 
 inline bool ordered_positions_task(const Json &task) {
   return task["operation"]["kind"].text() == ordered_record_positions;
+}
+
+inline bool aligned_values_task(const Json &task) {
+  return ordered_positions_task(task) && task["operation"].contains(aligned_values);
 }
 
 inline bool preprocessed_measurement_task(const Json &task) {
@@ -236,7 +242,7 @@ inline void validate_position_results(const Json &results) {
 
 inline void validate_ordered_positions(const Json &task) {
   const auto op = task[file_operation.key], in = task["input"], out = task["output"];
-  fields_only(op, {"kind", "results", record_preprocess.key, result_record_stream.key});
+  fields_only(op, {"kind", "results", record_preprocess.key, result_record_stream.key, aligned_values});
   validate_position_results(op["results"]);
   if (zip_record_source(task)) validate_zip_record_source(task);
   if (op.contains(record_preprocess.key)) validate_record_preprocess(task);
@@ -244,10 +250,34 @@ inline void validate_ordered_positions(const Json &task) {
   if ((!lf_record_source(task) && !zip_record_source(task)) || task["output_type"].text() != "application/json" ||
       in["port"].text() != "strings" || in["cardinality"].text() != "sequence" ||
       in["access"].text() != "read_only" ||
-      out["port"].text() != "integers" || out["cardinality"].text() != "sequence" ||
-      out["role"].text() != ordered_record_positions ||
-      out["unit"].text() != "record_index")
+      out["port"].text() != "integers" || out["cardinality"].text() != "sequence")
     throw Unsupported("Ordered positions need read-only ordered file records and a JSON sequence of positions");
+  if (!aligned_values_task(task)) {
+    if (out["role"].text() != ordered_record_positions || out["unit"].text() != "record_index")
+      throw Unsupported("Ordered positions need a JSON sequence of record indices");
+    return;
+  }
+  const auto values = op[aligned_values], input = values["input"];
+  fields_only(values, {"input_type", "input", "alignment", "projection", "no_match", "invocation"});
+  fields_only(input, {"port", "cardinality", "domain", "access"});
+  if (!lf_record_source(task) || !in.contains("record_guard") ||
+      op[result_record_stream.key].text() != transformed_records ||
+      out["role"].text() != aligned_pair_values || out.contains("unit") ||
+      out["unit_status"].text() != "not-applicable" ||
+      out[output_write_failure.key].text() != preserve_on_write_failure ||
+      out[output_replacement.key].text() != "replace_file" ||
+      values["input_type"].text() != "application/json" || input["port"].text() != "integers" ||
+      input["cardinality"].text() != "sequence" || input["domain"].text() != strict_int64_array_domain ||
+      input["access"].text() != "read_only" || values["alignment"].text() != "equal_length_input_order" ||
+      values["projection"].text() != "start_and_next" || values["no_match"].text() != "empty_sequence" ||
+      values["invocation"].text() != "two_inputs_and_output")
+    throw Unsupported("Aligned values need read-only guarded LF records, a strict integer array, equal lengths and protected JSON output");
+  const auto positions = op["results"];
+  const auto position = positions.at(0);
+  if (positions.size() != 1 || position["role"].text() != "first_adjacent_equal_pair_position" ||
+      position["position_origin"].integer() != 0 || position["empty_result"].integer() != 0 ||
+      position["nonempty_no_match"].text() != "input_record_count")
+    throw Unsupported("Aligned pair values need a zero-based first-pair start and a count sentinel");
 }
 
 inline void validate_adjacent_operation(const Json &task) {
@@ -367,7 +397,8 @@ inline void validate_semantic_envelope(const Json &task) {
   else if (task["output"]["role"].text() == consecutive_run_lengths)
     throw Unsupported("Consecutive run lengths require a typed operation");
   else if (task["output"]["role"].text() == first_adjacent_pair_index ||
-           task["output"]["role"].text() == ordered_record_positions)
+           task["output"]["role"].text() == ordered_record_positions ||
+           task["output"]["role"].text() == aligned_pair_values)
     throw Unsupported("Record indices require a typed operation");
   if (task.contains(excluded_build_package.key)) {
     const auto name = required_text(task, excluded_build_package.key);

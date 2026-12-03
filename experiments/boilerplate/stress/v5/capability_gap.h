@@ -75,6 +75,10 @@ inline Json capability_gap(const Json &identity, const Json &decision, const std
   }
   if (decision.contains("relation_reader_lookup"))
     diagnosis.set("relation_reader_lookup", decision["relation_reader_lookup"]);
+  if (decision.contains("aligned_values_lookup")) {
+    diagnosis.set("aligned_values_lookup", decision["aligned_values_lookup"]);
+    diagnosis.set("record_side_selection", decision["record_side_selection"]);
+  }
   if (destination_gap)
     for (const auto *field : {"destination_update_lookup", "input_record_claim_evidence", "native_row_prefix"})
       diagnosis.set(field, decision[field]);

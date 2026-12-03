@@ -342,8 +342,9 @@ Json plan_record_results(const Json &schema, const std::set<std::string> &availa
                          const Json &role, const std::string &mime, std::size_t slot,
                          NativeEngine &engine) {
   fields_only(requirement, {"ordered_results", "runtime", "uncovered", "record_guard",
-                            "input_source", "preprocess", "per_record_result"});
+                            "input_source", "preprocess", "per_record_result", "aligned_values"});
   const bool measure = requirement.contains("per_record_result");
+  const auto aligned = requirement["aligned_values"];
   auto outcomes = requirement["ordered_results"];
   if (measure) {
     if (requirement.contains("ordered_results") || !requirement.contains("preprocess"))
@@ -409,6 +410,31 @@ Json plan_record_results(const Json &schema, const std::set<std::string> &availa
     for (const auto &header : branch["headers"].items()) headers.insert(header.text());
     for (const auto &brick : branch["bricks"].items()) bricks.insert(brick.text());
   }
+
+  Json aligned_reader;
+  if (!aligned.null()) {
+    const auto port = aligned["input"];
+    const auto from = "in:" + required_text(aligned, "input_type");
+    const auto to = required_text(port, "port");
+    if (measure || !shared_preprocess || transforms.size() != 1 || to != "integers" ||
+        aligned["alignment"].text() != "equal_length_input_order" ||
+        aligned["projection"].text() != "start_and_next" ||
+        aligned["no_match"].text() != "empty_sequence" ||
+        aligned["invocation"].text() != "two_inputs_and_output")
+      throw Unsupported("Expected one guarded start index and an aligned integer input");
+    for (const auto &row : schema["providers"].items()) {
+      if (!row["effect"].null() || row["from"].text() != from || row["to"].text() != to ||
+          !available.contains(required_text(row, "brick")))
+        continue;
+      if (!aligned_reader.null())
+        throw Unsupported("Ambiguous aligned input connector");
+      aligned_reader = row;
+    }
+    if (aligned_reader.null() || aligned_reader["args"].size() || aligned_reader["when"].size())
+      throw Unsupported("Expected a direct aligned input connector");
+    headers.insert(required_text(aligned_reader, "header"));
+    bricks.insert(required_text(aligned_reader, "brick"));
+  }
   auto call = [](const Json &step, const std::string &input, bool sink = false) {
     std::vector<std::string> args;
     for (const auto &arg : step["arguments_cpp"].items()) args.push_back(arg.text());
@@ -426,7 +452,12 @@ Json plan_record_results(const Json &schema, const std::set<std::string> &availa
     includes.push(Json::string(header));
   }
   for (const auto &brick : bricks) ids.push(Json::string(brick));
-  src << "inline void " << function << "(const char* input_path, const char* output_path) {\n"
+  if (aligned.null())
+    src << "inline void " << function << "(const char* input_path, const char* output_path) {\n";
+  else
+    src << "inline " << value_type(schema, "integers") << " " << function
+        << "(const char* input_path, const char* values_path) {\n";
+  src
       << "    const auto input = " << call(reader, "input_path") << ");\n";
   if (enforce) src << record_guard_call("input");
   auto steps = Json::array();
@@ -449,7 +480,7 @@ Json plan_record_results(const Json &schema, const std::set<std::string> &availa
     src << "    for (const auto& record : transformed)\n"
         << "      if (record.size() > std::numeric_limits<std::int64_t>::max())\n"
         << "        throw std::length_error(\"Measurement input exceeds signed int64 byte size\");\n";
-  } else {
+  } else if (aligned.null()) {
     src << "    " << value_type(schema, "integers") << " results;\n"
         << "    results.reserve(" << transforms.size() << ");\n";
   }
@@ -462,14 +493,52 @@ Json plan_record_results(const Json &schema, const std::set<std::string> &availa
           << "      throw std::runtime_error(\"Expected one measurement per transformed record\");\n";
     } else {
       src << "    if (" << result << ".size() != 1)\n"
-          << "      throw std::runtime_error(\"Expected one value from an ordered result branch\");\n"
-          << "    results.push_back(" << result << ".front());\n";
+          << "      throw std::runtime_error(\"Expected one value from an ordered result branch\");\n";
+      if (aligned.null()) src << "    results.push_back(" << result << ".front());\n";
     }
     auto step = branches.at(i)["steps"].at(result_step).clone();
     step.set("provider", transforms.at(i)["id"]);
     steps.push(step);
   }
-  src << "    " << call(writer, measure ? "result_0" : "results", true) << ");\n}\n";
+  Json aligned_flow;
+  if (aligned.null()) {
+    src << "    " << call(writer, measure ? "result_0" : "results", true) << ");\n}\n";
+  } else {
+    src << "    const auto values = " << call(aligned_reader, "values_path") << ");\n"
+        << "    if (values.size() != input.size())\n"
+        << "      throw std::runtime_error(\"Aligned inputs have different lengths\");\n"
+        << "    const auto start = result_0.front();\n"
+        << "    if (start < 0 || static_cast<std::uint64_t>(start) > values.size())\n"
+        << "      throw std::runtime_error(\"Start index is outside the aligned inputs\");\n"
+        << "    const auto index = static_cast<std::size_t>(start);\n"
+        << "    if (index == values.size()) return {};\n"
+        << "    if (values.size() - index < 2)\n"
+        << "      throw std::runtime_error(\"Start index does not identify a complete pair\");\n"
+        << "    return {values[index], values[index + 1]};\n}\n"
+        << "inline void write_" << function << "(const char* output_path, const "
+        << value_type(schema, "integers") << "& result) {\n"
+        << "    " << call(writer, "result", true) << ");\n}\n";
+    auto companion = Json::object(), projection = Json::object();
+    companion.set("provider", aligned_reader["id"]);
+    companion.set("from", aligned_reader["from"]);
+    companion.set("to", aligned_reader["to"]);
+    companion.set("binding", aligned_reader);
+    companion.set("path_argument", Json::number(2));
+    projection.set("implementation", Json::string("native_aligned_pair_projection"));
+    projection.set("from", Json::string("integers"));
+    projection.set("to", Json::string("integers"));
+    projection.set("alignment", aligned["alignment"]);
+    projection.set("projection", aligned["projection"]);
+    projection.set("no_match", aligned["no_match"]);
+    projection.set("index_value", Json::string("result_0"));
+    projection.set("integer_values", Json::string("values"));
+    steps.push(companion);
+    steps.push(projection);
+    aligned_flow = Json::object();
+    aligned_flow.set("required", aligned);
+    aligned_flow.set("reader", companion);
+    aligned_flow.set("projection", projection);
+  }
   steps.push(writer_step);
 
   auto plan = Json::object(), result = Json::object();
@@ -477,6 +546,7 @@ Json plan_record_results(const Json &schema, const std::set<std::string> &availa
   plan.set("branches", branches);
   plan.set("steps", steps);
   if (shared_preprocess) plan.set("preprocess", preprocess_step);
+  if (!aligned_flow.null()) plan.set("aligned_values", aligned_flow);
   const auto guard = record_guard_flow(requirement["record_guard"], steps, !shared_preprocess, "input");
   if (!guard.null()) plan.set("record_guard", guard);
   result.set("function", Json::string(function));

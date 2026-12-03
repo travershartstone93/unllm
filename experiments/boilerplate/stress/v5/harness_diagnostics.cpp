@@ -39,6 +39,15 @@ Json check_semantic_refusal(const Json &task, const std::string &catalog,
              choice = required_text(decision, "status");
   auto result = Json::object();
   std::string stage, observed;
+  const auto aligned = aligned_values_task(task);
+  if (aligned) {
+    const auto source = decision["aligned_values_lookup"];
+    check(source["search_complete"].flag() &&
+              canonical(task["operation"][aligned_values]) == canonical(source["required"]) &&
+              canonical(source) == canonical(diagnosis["aligned_values_lookup"]) &&
+              canonical(decision["record_side_selection"]) == canonical(diagnosis["record_side_selection"]),
+          "Aligned input gap differs from the requested source and verified lookup");
+  }
   if (route == "intake" && (kind == "unsupported_semantics" || kind == "clarify")) {
     check(exit_code == 2 && choice == kind && emission.null(), "Intake refusal crossed planning");
     if (kind == "unsupported_semantics")
@@ -49,9 +58,17 @@ Json check_semantic_refusal(const Json &task, const std::string &catalog,
     observed = kind == "clarify" ? "clarification_required" : "unsupported";
   } else if (route == "catalog_review" && kind == "no_qualified_provider") {
     check(exit_code == 2 && choice == kind && emission.null() && decision["search_complete"].flag() &&
-              considered.size() == 0 && eligible.size() == 0 && unrecognized.size() == 0,
+              (aligned || considered.size() == 0) && eligible.size() == 0 && unrecognized.size() == 0,
           "Missing provider lacks a complete scoped lookup");
     stage = "qualified_provider_lookup";
+    if (aligned) {
+      const auto source = decision["aligned_values_lookup"], records = decision["record_side_selection"];
+      check(source["status"].text() == "no_qualified_provider" && source["connectors"].is_array() &&
+                !source["connectors"].size() && records["status"].text() == "selected" &&
+                records["search_complete"].flag() && records["eligible"].size() == 1,
+            "Missing aligned reader lacks a selected record result and empty exact reader search");
+      stage = "qualified_aligned_input_lookup";
+    }
     if (relational_update_task(task)) {
       const auto target = decision["destination_update_lookup"];
       const auto reader = decision["input_record_claim_evidence"];
