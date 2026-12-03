@@ -99,7 +99,7 @@ inline std::vector<Label> labels(const std::string &text, bool integer = false) 
       std::regex::icase);
   static const std::regex before_name(
       R"(\b(?:field|key|entry)\s+(?:(?:named|called)\s+)?)" + key +
-      R"(\s*(?:is\b|holds?\b|contains?\b|gets?\b|stores?\b|:|=))", std::regex::icase);
+      R"(\s*(?:is\b|holds?\b|contains?\b|gets?\b|stores?\b|gives?\b|:|=|(?=counts?\b)))", std::regex::icase);
   static const std::regex assignment(
       R"((?:^|[,;]|\band\b|\bwith\b)\s*)" + key + R"(\s*[:=]\s*)", std::regex::icase);
   static const std::regex projection(
@@ -179,7 +179,7 @@ inline std::vector<Operation> operations(const RecordSourceClause &clause, const
     static const auto vocabulary = [] {
       const std::pair<const char *, const char *> phrases[] = {
         {"bit_width", R"(\b(?:bit width|(?:minimum|fewest) (?:number of )?(?:binary digits|bits) (?:needed|required) to (?:store|represent) (?:(?:the|this) )?(?:value|number|word|integer))\b)"},
-        {"bit_count_zeros", R"(\b(?:number|count) of (?:zero|clear) bits\b)"},
+        {"bit_count_zeros", R"(\b(?:(?:number|count) of (?:zero|clear) bits|counts? (?:the )?(?:zero bits|zeros)(?=\s+(?:across|among|in)\b))\b)"},
         {"bit_leading_zeros", R"(\b(?:(?:count|number) of leading (?:zero bits|zeros?)|leading zero count)\b)"},
         {"bit_leading_ones", R"(\b(?:(?:count|number) of leading (?:one bits|ones?)|leading one count)\b)"},
         {"bit_trailing_zeros", R"(\b(?:(?:count|number) of trailing (?:zero bits|zeros?)|trailing zero count)\b)"},
@@ -257,9 +257,9 @@ inline std::vector<FieldLink> associations(const RecordSourceClause &clause, con
       R"(^\s*(?:,\s*)?(?:and\s+)?(?:then\s+)?(?:put|write|store|save|report)\s+(?:the\s+)?(?:result|value)\s+$)",
       std::regex::icase);
   static const std::regex next_field(R"((?:[,;]|\band\b)\s*$)", std::regex::icase);
-  static const std::regex whole_word(R"(^\s*(?:(?:among|across|in) all 64 bits|in the (?:value|word|number))\s*$)",
+  static const std::regex whole_word(R"(^\s*(?:(?:among|across|in) all 64 bits|(?:across|among|in) the full 64-bit word|in the (?:value|word|number))\s*$)",
                                      std::regex::icase);
-  static const std::regex zero_width(R"(^\s*,?\s*with zero requiring (?:zero|0) (?:digits|bits)\s*$)",
+  static const std::regex zero_width(R"(^\s*(?:,?\s*with zero requiring (?:zero|0) (?:digits|bits)|\((?:zero|0) for (?:zero|0)\))\s*$)",
                                      std::regex::icase);
   const auto word_tail = [](const Operation &operation, const std::string &tail) {
     return std::regex_match(tail, whole_word) ||
@@ -334,7 +334,7 @@ inline const std::vector<Rule> &fact_rules() {
       {ScalarValue, "input.unicode_scalar", R"(\b(?:a|one|single)\s+unicode scalar(?: value)?\b|\bunicode scalar\s+(?:value|number)\b)"},
       {CodePoint, "input.unicode_code_point", R"(\b(?:a|one|single)\s+unicode code[ -]?point\b)"},
       {DecimalJson, "input.decimal_json", R"(\b(?:decimal\s+json|json\s+decimal)\s+integer\b|\bjson\s+integer(?:\s+in\s+decimal)?\b|\bjson[ -]+(?:encoded|formatted)\s+decimal\s+integer\b)"},
-      {JsonWhitespace, "input.json_whitespace", R"(\bjson whitespace\b)"},
+      {JsonWhitespace, "input.json_whitespace", R"(\bjson whitespace\b|\bwhitespace around json tokens\b)"},
       {JsonEncoding, "output.json", R"(\bjson\b)"},
       {UnsignedInteger, "output.unsigned_integer", R"(\bunsigned\s+(?:(?:decimal|json)\s+)*integers?\b|\bnon.negative\s+(?:(?:decimal|json)\s+)*integers?\b)"},
       {BoolValue, "output.boolean", R"(\b(?:boolean|booleans)\b|\btrue\b[^.;]{0,160}\bfalse\b|\bfalse\b[^.;]{0,160}\btrue\b)"},
@@ -368,7 +368,7 @@ inline std::string scope_question(const std::string &text) {
       R"(\b(?:and|then|also|must|should)\s+(?:then\s+)?(?:upload|send|email|post|transmit|truncate|append|rename|delete|erase)\b)",
       std::regex::icase);
   static const std::regex crossed_paths(
-      R"(\b(?:input|source)\s+(?:(?:file|path|argument)\s+)?(?:is\s+the\s+)?second\b|\b(?:report|output|destination|result)\s+(?:(?:file|path|argument)\s+)?(?:is\s+the\s+)?first\b|\bfirst\s+(?:file|path|argument)\s+is\s+the\s+(?:report|output|destination|result)\b|\bsecond\s+(?:file|path|argument)\s+is\s+the\s+(?:source|input)\b)",
+      R"(\b(?:input|source)\s+(?:(?:file|path|argument)\s+)?(?:is\s+the\s+)?second\b|\b(?:report|output|destination|result)\s+(?:(?:file|path|argument)\s+)?(?:is\s+the\s+)?first\b|\bfirst\s+(?:(?:file|path|argument)\s+is\s+|is\s+)?the\s+(?:report|output|destination|result)\b|\bsecond\s+(?:(?:file|path|argument)\s+is\s+|is\s+)?the\s+(?:source|input)\b)",
       std::regex::icase);
   static const std::regex surrogate_input(R"(\b(?:allow|accept)\s+(?:any\s+)?surrogates?\b)", std::regex::icase);
   static const std::regex array_report(

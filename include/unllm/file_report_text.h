@@ -96,7 +96,8 @@ inline bool request_hint(std::string_view request) {
   auto has = [&](std::string_view name) {
     return std::ranges::any_of(tokens, [&](const auto &word) { return word.key == name; });
   };
-  if (!has("json") || !(has("file") || has("files") || has("path") || has("paths") ||
+  if (!has("json") || !(has("file") || has("files") || has("path") || has("paths") || has("filename") ||
+                        has("filenames") ||
                         (has("input") && (has("source") || has("report") || has("output") || has("destination")))))
     return false;
   if (!(has("report") || has("output") || has("result") || has("write") || has("save") || has("emit") || has("return")))

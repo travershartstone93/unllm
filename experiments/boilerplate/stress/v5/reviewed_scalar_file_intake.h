@@ -15,7 +15,27 @@ inline std::optional<std::int64_t> report_integer(std::string_view text) {
   return value;
 }
 
-inline RecordIntake ground_scalar_file(const std::string &request, const std::string &answer) {
+inline Json saved_report_answers(const Json &state) {
+  if (state.contains("answers")) {
+    const auto answers = state["answers"];
+    check(answers.is_array() && !state.contains("answer") && answers.size() > 1 && answers.size() <= 8,
+          "Invalid saved report answers");
+    for (const auto &answer : answers.items())
+      check(answer.is_string() && !answer.text().empty() && answer.text().size() <= 256,
+            "Invalid saved report answer");
+    return answers.clone();
+  }
+  auto answers = Json::array();
+  if (state.contains("answer")) answers.push(Json::string(required_text(state, "answer")));
+  return answers;
+}
+
+inline void record_report_answers(Json &state, const Json &answers) {
+  if (answers.size() == 1) state.set("answer", answers.at(0));
+  if (answers.size() > 1) state.set("answers", answers);
+}
+
+inline RecordIntake ground_scalar_file_answers(const std::string &request, const Json &answers) {
   using namespace report_intake;
   RecordIntake result;
   auto ask = [&](const std::string &field, const std::string &question, Json evidence = {}) {
@@ -29,7 +49,7 @@ inline RecordIntake ground_scalar_file(const std::string &request, const std::st
   }
 
   static const std::regex bound(
-      R"(\b(?:at most|up to(?: and including)?|no more than|as large as|through|within|maximum(?: of|:)?|limit(?: of|:| to)?|limited to|cap(?: of|:| at)?)\s+([0-9][0-9,]*)\s+(?:input\s+)?bytes?\b|\b([0-9][0-9,]*)(?:-|\s+)bytes?\s+(?:maximum|limit|cap)\b|\b(?:limit|cap)\s+(?:the\s+)?(?:input|source)(?:\s+file)?\s+to\s+([0-9][0-9,]*)\s+bytes?\b|\b(?:reject|refuse)\s+(?:an? |the )?(?:input |source )?file\s+(?:larger|longer)\s+than\s+([0-9][0-9,]*)\s+bytes?\b)",
+      R"(\b(?:at most|up to(?: and including)?|no more than|as large as|through|within|maximum(?: of|:)?|limit(?: of|:| to)?|limited to|cap(?: of|:| at)?)\s+([0-9][0-9,]*)\s+(?:input\s+)?bytes?\b|\b([0-9][0-9,]*)(?:-|\s+)bytes?\s+(?:maximum|limit|cap)\b|\b(?:limit|cap)\s+(?:the\s+)?(?:input|source)(?:\s+file)?\s+to\s+([0-9][0-9,]*)\s+bytes?\b|\b(?:reject|refuse)\s+(?:an?\s+|the\s+)?(?:(?:input|source)(?:\s+file)?|file)\s+(?:larger|longer)\s+than\s+([0-9][0-9,]*)\s+bytes?\b)",
       std::regex::icase);
   static const std::regex count(
       R"(\b(one|two|three|four|five|six|seven|eight|[0-9]+)\s+(?:(?:named|signed|unsigned|decimal|json|integer)\s+)*(?:integers?|fields?|keys?|entries|booleans?)\b)",
@@ -42,16 +62,22 @@ inline RecordIntake ground_scalar_file(const std::string &request, const std::st
     return known - std::begin(number_words);
   };
   static const std::regex integer_array(
-      R"(\bjson\s+array\s+(?:containing|holding|of|with)\s+(?:exactly\s+)?(one|two|three|four|five|six|seven|eight|[0-9]+)\s+(?:whole\s+numbers?|(?:(?:json|signed|unsigned)\s+)*integers?)\b)",
+      R"(\b(?:json\s+)?array\s+(?:containing|holding|of|with)\s+(?:exactly\s+)?(one|two|three|four|five|six|seven|eight|[0-9]+)\s+(?:whole\s+numbers?|(?:(?:json|signed|unsigned)\s+)*integers?)\b)",
       std::regex::icase);
   static const std::regex integer_input_shape(
       R"(\bjson\s+array\b|\b(?:input|source|operands?)\b[^.;]{0,50}\b(?:integer|number)s?\b)",
       std::regex::icase);
-  static const std::regex word_width(R"(\b(unsigned|signed)\s+([0-9]+)(?:-|\s+)bit\s+(?:integer|word)\b)",
-                                     std::regex::icase);
-  static const std::regex word_arity(
-      R"(\b(one|two|three|four|five|six|seven|eight|[0-9]+)\s+(?:unsigned|signed)\s+[0-9]+(?:-|\s+)bit\s+(?:integer|word)s?\b)",
+  static const std::regex word_width(
+      R"(\b(?:(?:integer|word)\s+is\s+(unsigned|signed)\s+([0-9]+)(?:-|\s+)bit|(?:(unsigned|signed)\s+([0-9]+)(?:-|\s+)bit|([0-9]+)(?:-|\s+)bit\s+(unsigned|signed))\s+(?:integer|word))\b)",
       std::regex::icase);
+  static const std::regex word_arity(
+      R"(\b(one|two|three|four|five|six|seven|eight|[0-9]+)\s+(?:(?:unsigned|signed)\s+[0-9]+(?:-|\s+)bit|[0-9]+(?:-|\s+)bit\s+(?:unsigned|signed))\s+(?:integer|word)s?\b)",
+      std::regex::icase);
+  static const std::regex singleton_array(R"(\bsingle(?:-|\s+)element\s+array\b)", std::regex::icase);
+  static const std::regex word_reference(R"(\barray\s+(?:containing|holding|with)\s+(?:that|this)\s+(?:integer|word|value)\b)",
+                                        std::regex::icase);
+  static const std::regex word_subject(R"(\b(?:stores?|represents?|holds?)\b[^.;]{0,65}\bas\s+an?\s)",
+                                      std::regex::icase);
   static const std::regex immutable_input(R"(^\s*preserve\s+(?:the\s+)?(?:input|source)(?:\s+file)?\s*$)",
                                           std::regex::icase);
   static const std::regex word_position_contract(
@@ -72,16 +98,20 @@ inline RecordIntake ground_scalar_file(const std::string &request, const std::st
   static const std::regex described_operands(
       R"(\b(?:tool|utility|program)\s+to\s+(?:compare|combine|process|evaluate)\s+(?:the\s+)?two\s+(?:[a-z-]+\s+){0,3}([a-z-]+)$)",
       std::regex::icase);
-  static const std::regex array_anchor(R"(\bjson\s+array\b)", std::regex::icase);
+  static const std::regex array_anchor(R"(\bjson\s+array\b|\b(?:source|input)\s+json\b[^.;]{0,64}\barray\b)",
+                                       std::regex::icase);
   static const std::regex object_anchor(R"(\b(?:json\s+(?:object|dictionary|map)|object\s+in\s+json)\b)",
                                         std::regex::icase);
   static const std::regex array_reference(R"(^\s*(?:it|the\s+array|the\s+input)\s+(?:contains?|holds?|has)\b)",
                                            std::regex::icase);
   static const std::regex numeric_reference(
-      R"(\b(?:both|each|every|all)\s+(?:(?:of\s+the)\s+)?(?:integers?|operands?|values?|numbers?)\b|^\s*each\s+(?:must|can|is|may)\b)",
+      R"(\b(?:both|each|every|all|(?:the\s+)?two)\s+(?:(?:of\s+the)\s+)?(?:integers?|operands?|values?|numbers?)\b|^\s*each\s+(?:must|can|is|may)\b)",
       std::regex::icase);
   static const std::regex declared_only_field(R"(\b(?:its|the)\s+only\s+field\s+is\s+(?:an?\s+)?integer\b)",
                                               std::regex::icase);
+  static const std::regex unnamed_result(
+      R"(^\s*(?:its|the|an?)\s+(?:integer|boolean)\s+(?:field|result)\s+(?:gives?|holds?|contains?|reports?)\s+)",
+      std::regex::icase);
   static const std::regex named_field(
       R"field(\b(?:field|key|entry)\s+(?:named|called)\s+"([^"\\]+)")field", std::regex::icase);
   static const std::regex reject_outside(
@@ -94,11 +124,14 @@ inline RecordIntake ground_scalar_file(const std::string &request, const std::st
       R"(\b(?:destination|result|output|report)\s+is\s+the\s+second\s+(?:argument|path|file)\b|\bsecond\s+(?:argument|path|file)\s+is\s+the\s+(?:destination|result|output|report)\b|\bresult\s+path\b)",
       std::regex::icase);
   static const std::regex source_order(
-      R"(\b(?:first\s+(?:argument|path|file)\s+is\s+the\s+(?:source|input)(?:\s+(?:file|path))?|(?:source|input)\s+(?:file|path)\s+first|(?:source|input)\s+is\s+the\s+first\s+(?:argument|path|file))\b)",
+      R"(\b(?:first\s+(?:argument|path|file)\s+is\s+the\s+(?:source|input)(?:\s+(?:file|path))?|first\s+(?:is\s+)?the\s+(?:source|input)|(?:source|input)\s+(?:file|path)\s+first|(?:source|input)\s+is\s+the\s+first\s+(?:argument|path|file))\b)",
       std::regex::icase);
   static const std::regex destination_order(
-      R"(\b(?:second\s+(?:argument|path|file)\s+is\s+the\s+(?:destination|result|output|report)(?:\s+(?:file|path))?|(?:destination|result|output|report)\s+(?:file|path)\s+second|(?:destination|result|output|report)\s+is\s+the\s+second\s+(?:argument|path|file))\b)",
+      R"(\b(?:second\s+(?:argument|path|file)\s+is\s+the\s+(?:destination|result|output|report)(?:\s+(?:file|path))?|second\s+(?:is\s+)?the\s+(?:destination|result|output|report)|(?:destination|result|output|report)\s+(?:file|path)\s+second|(?:destination|result|output|report)\s+is\s+the\s+second\s+(?:argument|path|file))\b)",
       std::regex::icase);
+  static const std::regex following_destination(R"(\bthen\s+the\s+(?:destination|result|output|report)\b)",
+                                                 std::regex::icase);
+  static const std::regex file_pair(R"(\btwo\s+(?:filenames|paths|arguments)\b)", std::regex::icase);
   static const std::regex exact_result(
       R"(\b(?:values?|results?|answers?)\s+(?:(?:must|should)\s+)?(?:be|are)\s+exact\b|\bexact\s+(?:integer|json\s+integer)\s+(?:results?|values?|arithmetic)\b)",
       std::regex::icase);
@@ -133,6 +166,7 @@ inline RecordIntake ground_scalar_file(const std::string &request, const std::st
   std::array<bool, Context + 1> facts{};
   std::vector<Operation> mentions;
   std::vector<FieldLink> links;
+  std::vector<FieldLink> unnamed;
   std::optional<std::int64_t> maximum, declared_count;
   std::optional<std::int64_t> operand_count;
   std::optional<std::pair<std::int64_t, std::int64_t>> range;
@@ -149,9 +183,15 @@ inline RecordIntake ground_scalar_file(const std::string &request, const std::st
   bool explicit_property = false, unknown_operation = false, prior_obligation = false;
   bool rejects_surrogate = false, rejects_range = false;
   bool operation_choice = false;
-  const bool integer_input = std::regex_search(request, integer_input_shape);
-  const bool word_input = integer_input && std::regex_search(request, word_width);
   const auto source = record_source_clauses(request, true);
+  const bool has_array = std::ranges::any_of(source, [&](const auto &clause) {
+    return std::regex_search(clause.statement, array_anchor) && !std::regex_search(clause.statement, object_anchor);
+  });
+  const bool linked_word = has_array && std::ranges::any_of(source, [&](const auto &clause) {
+    return std::regex_search(clause.statement, array_anchor) && std::regex_search(clause.statement, word_reference);
+  });
+  const bool integer_input = has_array || std::regex_search(request, integer_input_shape);
+  const bool word_input = integer_input && std::regex_search(request, word_width);
   for (const auto &clause : source) {
     std::smatch alias;
     if (integer_input && (std::regex_match(clause.statement, alias, operand_unit) ||
@@ -196,6 +236,11 @@ inline RecordIntake ground_scalar_file(const std::string &request, const std::st
       text.replace(name.name_range.begin, name.name_range.end - name.name_range.begin,
                    name.name_range.end - name.name_range.begin, ' ');
     const auto bound_fields = associations(clause, names, found, operands);
+    if (integer_clause && names.empty() && found.size() == 1 && std::regex_search(text, policy, unnamed_result)) {
+      const auto form = span(policy);
+      const auto proposed = associations(clause, {{form, form, {}, true}}, found, operands);
+      if (proposed.size() == 1) unnamed.push_back(proposed.front());
+    }
     mentions.insert(mentions.end(), found.begin(), found.end());
     links.insert(links.end(), bound_fields.begin(), bound_fields.end());
     declared_labels += names.size();
@@ -268,16 +313,20 @@ inline RecordIntake ground_scalar_file(const std::string &request, const std::st
         grounded.set("input.reject_outside_domain", cite(clause, span(part)));
         covered = true;
       }
-      if (word_input && input_array_section &&
-          (input_clause || std::regex_search(text, array_anchor) || std::regex_search(text, array_reference))) {
-        if (std::regex_search(text, part, word_width)) {
-          const bool stated_unsigned = folded_name(part[1].str()) == "unsigned";
-          const auto stated_width = record_limit(part[2].str());
+      if (word_input && has_array && !std::regex_search(text, object_anchor) && !integer_clause &&
+          (input_clause || std::regex_search(text, array_anchor) || (input_array_section &&
+           std::regex_search(text, array_reference)) || (linked_word && std::regex_search(text, word_subject)))) {
+        for (std::sregex_iterator it(text.begin(), text.end(), word_width), end; it != end; ++it) {
+          const auto &match = *it;
+          const auto sign = match[1].matched ? match[1] : match[3].matched ? match[3] : match[6];
+          const auto bits = match[2].matched ? match[2] : match[4].matched ? match[4] : match[5];
+          const bool stated_unsigned = folded_name(sign.str()) == "unsigned";
+          const auto stated_width = record_limit(bits.str());
           conflicting_word |= !stated_width || (width &&
               (*width != *stated_width || unsigned_word != stated_unsigned));
           width = stated_width;
           unsigned_word = stated_unsigned;
-          grounded.set("input.word_width", cite(clause, span(part)));
+          if (!conflicting_word) grounded.set("input.word_width", cite(clause, span(match)));
           covered = true;
         }
         if (std::regex_search(text, part, word_arity)) {
@@ -287,22 +336,30 @@ inline RecordIntake ground_scalar_file(const std::string &request, const std::st
           grounded.set("input.word_array", cite(clause, span(part)));
           covered = true;
         }
+        if (std::regex_search(text, array_anchor) && std::regex_search(text, part, singleton_array)) {
+          conflicting_word |= word_count && *word_count != 1;
+          word_count = 1;
+          grounded.set("input.word_array", cite(clause, span(part)));
+          covered = true;
+        }
       }
-      if (word_input && std::regex_match(text, part, immutable_input)) {
+      if (std::regex_match(text, part, immutable_input)) {
         facts[ReadOnly] = covered = true;
         grounded.set("input.read_only", cite(clause, span(part)));
       }
-      if (word_input && std::regex_search(text, part, source_order)) {
+      const bool first_source = std::regex_search(text, part, source_order);
+      if (first_source) {
         covered = facts[SourcePath] = true;
         const auto evidence = cite(clause, span(part));
         grounded.set("input.argument_order", evidence);
-        grounded.set("input.path", evidence);
+        if (word_input || !grounded.contains("input.path")) grounded.set("input.path", evidence);
       }
-      if (word_input && std::regex_search(text, part, destination_order)) {
+      if (std::regex_search(text, part, destination_order) ||
+          (first_source && std::regex_search(text, part, following_destination))) {
         covered = facts[ReportPath] = true;
         const auto evidence = cite(clause, span(part));
         grounded.set("output.argument_order", evidence);
-        grounded.set("output.path", evidence);
+        if (word_input || !grounded.contains("output.path")) grounded.set("output.path", evidence);
       }
       if (output_object_section && std::regex_search(text, part, declared_only_field)) {
         count_conflict |= declared_count && *declared_count != 1;
@@ -328,7 +385,8 @@ inline RecordIntake ground_scalar_file(const std::string &request, const std::st
       if (value) declared_count = value;
       grounded.set("output.field_count", cite(clause, span(part)));
     }
-    const bool direct_arity = integer_input && std::regex_search(text, part, integer_array);
+    const bool direct_arity = integer_input && std::regex_search(text, array_anchor) &&
+        std::regex_search(text, part, integer_array);
     const bool linked_arity = integer_input && input_array_section && std::regex_search(text, array_reference) &&
         std::regex_search(text, part, count) && !std::regex_search(text, json_destination);
     if (direct_arity || linked_arity) {
@@ -338,7 +396,7 @@ inline RecordIntake ground_scalar_file(const std::string &request, const std::st
       grounded.set("input.integer_array", cite(clause, span(part)));
       covered = true;
     }
-    if (integer_input && input_array_section &&
+    if (integer_input && has_array && !integer_clause && !std::regex_search(text, object_anchor) &&
         (input_clause || direct_arity || std::regex_search(text, numeric_reference))) {
       bool stated = false;
       for (std::sregex_iterator it(text.begin(), text.end(), operand_range), end; it != end; ++it) {
@@ -403,11 +461,9 @@ inline RecordIntake ground_scalar_file(const std::string &request, const std::st
     evidence.set("meaning", Json::string(op.meaning));
     operations_json.push(evidence);
   }
-  for (const auto &field : links) links_json.push(field.citation);
   result.review.set("source_clauses", clauses);
   result.review.set("grounded_fields", grounded);
   result.review.set("operation_mentions", operations_json);
-  result.review.set("field_citations", links_json);
   result.review.set("context", observations);
   facts[ScalarValue] |= facts[CodePoint] && rejects_surrogate && rejects_range;
 
@@ -417,10 +473,20 @@ inline RecordIntake ground_scalar_file(const std::string &request, const std::st
   const auto kind = !distinct.empty() ? distinct.begin()->first.first : word_input ? Kind::word :
       operand_count ? Kind::integer : !explicit_property && !facts[ScalarValue] ? Kind::checksum : Kind::unicode;
   const bool checksum = kind == Kind::checksum, integer = kind == Kind::integer, word = kind == Kind::word;
-  if (!answer.empty()) {
+  const bool can_answer_destination = (word || integer) && !facts[ReportPath] &&
+      grounded.contains("input.argument_order") && std::regex_search(request, file_pair);
+  std::erase_if(unnamed, [&](const FieldLink &slot) {
+    return std::ranges::count_if(mentions, [&](const Operation &op) { return op.meaning == slot.operation.meaning; }) != 1 ||
+        std::ranges::any_of(links, [&](const FieldLink &link) { return link.operation.meaning == slot.operation.meaning; });
+  });
+  auto accepted_answers = Json::array();
+  bool answered_destination = false;
+  for (const auto &answer : answers.items()) {
     constexpr std::string_view range_field = "input.integer_range=", bytes_field = "input.max_bytes=";
+    constexpr std::string_view named_prefix = "output.field.";
     bool accepted = false;
-    const std::string_view reply = answer;
+    const auto text = answer.text();
+    const std::string_view reply = text;
     if (integer && !range && !numeric_conflict && reply.starts_with(range_field)) {
       const auto value = reply.substr(range_field.size());
       const auto separator = value.find("..");
@@ -428,13 +494,39 @@ inline RecordIntake ground_scalar_file(const std::string &request, const std::st
         const auto low = report_integer(value.substr(0, separator)), high = report_integer(value.substr(separator + 2));
         if (low && high && *low <= *high) { range = {*low, *high}; accepted = true; }
       }
-    } else if (integer && !maximum && !limit_conflict && reply.starts_with(bytes_field)) {
+    } else if ((integer || word) && !maximum && !limit_conflict && reply.starts_with(bytes_field)) {
       const auto value = report_integer(reply.substr(bytes_field.size()));
       if (value && *value >= 0 && *value <= 128) { maximum = value; accepted = true; }
+    } else if (can_answer_destination && !answered_destination && reply == "output.path=second") {
+      facts[ReportPath] = answered_destination = accepted = true;
+    } else if ((integer || word) && !missing_assignment && reply.starts_with(named_prefix)) {
+      const auto delimiter = reply.find('=');
+      if (delimiter != reply.npos && delimiter > named_prefix.size()) {
+        const auto meaning = reply.substr(named_prefix.size(), delimiter - named_prefix.size());
+        const auto name = std::string(reply.substr(delimiter + 1));
+        auto slot = std::ranges::find_if(unnamed, [&](const FieldLink &item) {
+          return item.operation.meaning == meaning;
+        });
+        if (slot != unnamed.end() && valid_report_field(name) && !declared_names.contains(name) &&
+            std::ranges::none_of(links, [&](const FieldLink &link) { return link.name == name; })) {
+          slot->name = name;
+          slot->citation.set("name", Json::string(name));
+          slot->citation.set("name_source", Json::string("review_answer"));
+          links.push_back(*slot);
+          unnamed.erase(slot);
+          ++declared_labels;
+          accepted = true;
+        }
+      }
     }
-    if (accepted) result.review.set("answer", Json::string(answer));
-    else ask("answer", "Answer an open integer limit without changing a cited or conflicting requirement.");
+    if (accepted) accepted_answers.push(answer);
+    else ask("answer", "Answer an open typed field using the offered choice. Cited requirements cannot be overwritten.");
   }
+  record_report_answers(result.review, accepted_answers);
+  if ((integer || word) && accepted_answers.size())
+    std::ranges::stable_sort(links, {}, [](const FieldLink &link) { return link.citation["begin"].integer(); });
+  for (const auto &field : links) links_json.push(field.citation);
+  result.review.set("field_citations", links_json);
   const bool mixed = std::ranges::any_of(distinct, [&](const auto &entry) { return entry.first.first != kind; });
   if (mixed)
     ask("file_report.domain", "The cited operations require different input domains.");
@@ -486,7 +578,11 @@ inline RecordIntake ground_scalar_file(const std::string &request, const std::st
       }
       fields.push(field);
     }
-    if (!unknown_operation && (missing_assignment || links.empty() || assigned.size() != distinct.size()))
+    for (const auto &slot : unnamed) {
+      const auto key = "output.field." + slot.operation.meaning;
+      ask(key, "Name this result with --file-answer " + key + "=NAME.", slot.citation);
+    }
+    if (!unknown_operation && (missing_assignment || assigned.size() + unnamed.size() != distinct.size()))
       ask("output.association", "State which operation belongs to each named JSON field.");
     if (count_conflict || (declared_count && declared_labels &&
           *declared_count != static_cast<std::int64_t>(declared_labels)))
@@ -502,15 +598,17 @@ inline RecordIntake ground_scalar_file(const std::string &request, const std::st
     if (!facts[fact]) ask(name, message);
   };
   require(SourcePath, "input.path", "Specify the source input file.");
-  if (!facts[ReportPath] && !facts[Replacement])
-    ask("output.path", "Specify the report file or destination path.");
+  if (!facts[ReportPath] && ((integer || word) || !facts[Replacement]))
+    ask("output.path", can_answer_destination
+        ? "Confirm the second filename is the report with --file-answer output.path=second."
+        : "Specify the report file or destination path.");
   require(JsonEncoding, "output.json", "Specify the JSON report encoding.");
   require(ReadOnly, "input.read_only", "Specify whether to leave the source unchanged.");
   require(Replacement, "output.replacement", "Specify whether to create or replace the report on success.");
   if (!facts[Failure] || !facts[Preserve])
     ask("failure.policy", "Specify the failure exit and what happens to any existing or absent report.");
   if (!maximum || limit_conflict || *maximum > (checksum ? 4096 : (integer || word) ? 128 : 64))
-    ask("input.max_bytes", integer && !maximum && !limit_conflict
+    ask("input.max_bytes", (integer || word) && !maximum && !limit_conflict
          ? "Specify the input byte cap with --file-answer input.max_bytes=BYTES."
          : "Specify one inclusive byte limit within the reviewed input domain.");
   facts[BoolValue] |= facts[TrueValue] && facts[FalseValue];
@@ -581,7 +679,7 @@ inline RecordIntake ground_scalar_file(const std::string &request, const std::st
   if (word) input.set("operands", object({{"count", Json::number(*word_count)}, {"width", Json::number(*width)}}));
   auto admission = object({{"kind", Json::string("cited_file_report")}, {"request", Json::string(request)},
       {"source_clauses", clauses}, {"fields", grounded}, {"field_citations", links_json}});
-  if (!answer.empty()) admission.set("answer", Json::string(answer));
+  record_report_answers(admission, accepted_answers);
   result.task = object({
       {"version", Json::string("unllm.semantic-task/1")},
       {"input_type", Json::string(checksum ? "application/octet-stream" : "application/json")},
@@ -593,6 +691,12 @@ inline RecordIntake ground_scalar_file(const std::string &request, const std::st
                             : object({{"kind", Json::string(kind_name(kind))}, {"meaning", Json::string(distinct.begin()->first.second)}})},
       {"admission", admission}});
   return result;
+}
+
+inline RecordIntake ground_scalar_file(const std::string &request, const std::string &answer) {
+  auto answers = Json::array();
+  if (!answer.empty()) answers.push(Json::string(answer));
+  return ground_scalar_file_answers(request, answers);
 }
 
 inline bool named_file_report(const Json &task) {
@@ -646,12 +750,31 @@ inline bool replay_legacy_report_citations(const Json &task, const Json &replaye
   return canonical(typed) == canonical(grounded);
 }
 
+inline bool replay_report_without_argument_citations(const Json &task, const Json &replayed) {
+  // Older integer reports cited each path without separately citing its ordinal.
+  // Compare every other byte of the freshly grounded goal and its evidence.
+  const auto old_fields = task["admission"]["fields"];
+  auto compatible = replayed.clone();
+  auto admission = compatible["admission"];
+  auto fields = admission["fields"];
+  if (compatible["input"]["domain"].text() != "json_integer_array" ||
+      !fields.contains("input.argument_order") || !fields.contains("output.argument_order") ||
+      old_fields.contains("input.argument_order") || old_fields.contains("output.argument_order"))
+    return false;
+  fields.erase("input.argument_order");
+  fields.erase("output.argument_order");
+  admission.set("fields", fields);
+  compatible.set("admission", admission);
+  return canonical(task) == canonical(compatible);
+}
+
 inline void validate_scalar_file(const Json &task) {
   fields_only(task, {"version", "input_type", "input", "output_type", "output", "file_report", "admission"});
   const auto admission = task["admission"];
   if (admission["kind"].text() == "cited_file_report") {
-    const auto replay = ground_scalar_file(required_text(admission, "request"), admission["answer"].text());
+    const auto replay = ground_scalar_file_answers(required_text(admission, "request"), saved_report_answers(admission));
     check(!replay.task.null() && (canonical(task) == canonical(replay.task) ||
+          replay_report_without_argument_citations(task, replay.task) ||
           replay_legacy_report_citations(task, replay.task)),
           "Cited requirements differ from the confirmed file report");
   } else {

@@ -10,6 +10,7 @@
 #include "reviewed_frame_intake.h"
 #include <cstdlib>
 #include <iostream>
+#include <optional>
 
 namespace v5 {
 inline fs::path installed_catalog_directory() {
@@ -133,7 +134,8 @@ inline int installed_file_build(const fs::path &specification, const fs::path &r
 }
 
 inline int review_installed_file(const std::string &request, bool archive, bool json,
-                                 const fs::path &resources, const std::string &answer) {
+                                 const fs::path &resources, const std::string &answer,
+                                 std::optional<RecordIntake> prepared = {}) {
   RecordIntake intake;
   unllm::native::ReviewedCatalogSnapshot catalog;
   bool registered = false;
@@ -141,7 +143,9 @@ inline int review_installed_file(const std::string &request, bool archive, bool 
     catalog = capture_reviewed_catalog(installed_catalog_directory() / "active",
                                         ReviewedCatalogUse::file_construction);
     registered = fs::is_regular_file(fs::symlink_status(installed_file_profile(catalog)));
-    if (archive) {
+    if (prepared) {
+      intake = std::move(*prepared);
+    } else if (archive) {
       intake = ground_archive_record_intake(request, answer);
     } else if (frame_inventory_request(request)) {
       intake = ground_frame_inventory(request, answer);
@@ -173,6 +177,40 @@ inline int review_installed_file(const std::string &request, bool archive, bool 
   else {
     for (const auto &item : intake.questions.items()) std::cout << item["question"].text() << '\n';
     if (reply.contains("catalog_diagnostic")) std::cout << reply["catalog_diagnostic"].text() << '\n';
+  }
+  return 2;
+}
+
+inline int reopen_installed_file_review(const fs::path &path, bool json, const fs::path &resources,
+                                       const std::string &answer) try {
+  const auto saved = Json::parse(read_file(path, 128 * 1024));
+  check(saved["schema"].text() == "unllm.installed-file-review/1" && saved["status"].text() == "clarify",
+        "Expected a saved clarification review");
+  const auto request = required_text(saved, "request");
+  check(request.find('\0') == request.npos && sha256(request) == saved["request_sha256"].text() &&
+        scalar_file_request(request), "Saved request identity or review kind differs");
+  auto answers = saved_report_answers(saved);
+  auto verified = ground_scalar_file_answers(request, answers);
+  for (auto key : {"source_clauses", "grounded_fields", "operation_mentions", "field_citations", "context",
+                   "answer", "answers"})
+    check(canonical(verified.review[key]) == canonical(saved[key]), "Saved report facts or answers differ");
+  check(verified.task.null() && canonical(verified.questions) == canonical(saved["questions"]),
+        "Saved report questions differ");
+  if (!answer.empty()) {
+    check(answers.size() < 8 && answer.size() <= 256, "Too many report answers or answer too long");
+    answers.push(Json::string(answer));
+    verified = ground_scalar_file_answers(request, answers);
+    check(canonical(saved_report_answers(verified.review)) == canonical(answers),
+          "Answer does not resolve an open typed field. Reopen the prior review and try again.");
+  }
+  return review_installed_file(request, false, json, resources, {}, std::move(verified));
+} catch (const std::exception &error) {
+  if (json) {
+    std::cout << canonical(binding_admission::object({
+        {"schema", Json::string("unllm.installed-file-review/1")}, {"status", Json::string("review_refused")},
+        {"diagnostic", Json::string(error.what())}})) << '\n';
+  } else {
+    std::cerr << error.what() << '\n';
   }
   return 2;
 }
