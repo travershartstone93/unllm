@@ -4,6 +4,7 @@
 #include <algorithm>
 #include <array>
 #include <regex>
+#include <set>
 #include <string_view>
 
 namespace unllm::native::experiment {
@@ -18,7 +19,7 @@ void record_file_fact(FileFact &fact, const Json &value, const std::string &sour
 }
 
 namespace {
-const std::string line = R"((?:lines?|records?|rows?|labels?|codes?|scans?|entries|entry|items?|identifiers?|ids?|tokens?|names?))";
+const std::string line = R"((?:lines?|records?|rows?|labels?|codes?|scans?|entries|entry|items?|identifiers?|ids?|tokens?|pathnames?|names?))";
 const std::string declared_line = R"((?:[a-z]+[- ]){0,2})" + line;
 const std::string count = R"((one|two|three|four|five|six|seven|eight|[1-8]))";
 const std::string positions = R"((?:line numbers?|record positions?|positions?|indices|indexes|integers?))";
@@ -97,10 +98,55 @@ struct Syntax {
   const std::regex empty_entity{R"((?:a |an |the )?(?:zero-byte|empty) )" + file};
   const std::regex empty_count{R"((?:contains|has) (?:zero|0|no) )" + line};
 };
+
+struct RecordSyntax {
+  const std::regex width_title{R"((?:build|make|create) an? (?:width|length) report for (?:the )?(?:display )?)"
+      + line + R"((?: in (?:an? |the )?(?:[a-z-]+ )?archive)?)"};
+  const std::regex index_title{R"((?:build|make|create) an? (?:[a-z]+(?:-[a-z]+)? ){0,2}index from (?:the )?input)"};
+  const std::regex zip_records{R"((?:open|read) (?:the )?input as (?:a )?zip and (?:take|read|use) (?:the )?full (?:pathnames|paths)(?: that)? the archive reader reports for regular files,? in archive(?: entry)? order)"};
+  const std::regex zip_retention{R"((?:keep|preserve|include) duplicates?(?: entries)? and (?:zero-length|empty) files)"};
+  const std::regex zip_exclusions{R"((?:ignore|exclude|skip) directories and (?:symbolic links|symlinks))"};
+  const std::regex lf_records{R"((?:read|load) (?:the )?)" + line +
+      R"( in (?:file|input) order,? one per lf)"};
+  const std::regex lf_boundaries{R"((?:keep|include) (?:blank|empty) )" + line +
+      R"( and (?:count|include) (?:an? |the )?unterminated (?:last|final) )" + line};
+  const std::regex case_transform{R"((?:for every|for each) )" + line +
+      R"(,? (?:change|convert|map) ascii a (?:through|to) z to (lowercase|uppercase))"};
+  const std::regex uppercase_range{R"(\bA (?:through|to) Z\b)"};
+  const std::regex lowercase_range{R"(\ba (?:through|to) z\b)"};
+  const std::regex trim_collapse{R"((?:clean|normalize) each (?:reported )?)" + line +
+      R"( separately(?: for display)?\s*:\s*(?:remove|trim) leading and trailing ascii whitespace and replace each internal run of ascii whitespace with (?:a single|one)(?: ordinary)? space)"};
+  const std::regex whitespace_definition{R"(ascii whitespace (?:means|is|consists of) (.+))"};
+  const std::regex keep_bytes{R"((?:keep|leave|preserve) (?:all |every )?other bytes?(?: unchanged)?)"};
+  const std::regex transformed_comparison{R"((?:compare|order) (?:the )?(?:resulting|transformed|cleaned) )" + line +
+      R"( in unsigned (?:bytewise lexicographic|lexicographic byte) order)"};
+  const std::regex cleaned_length{R"((?:return|report|give|write) the byte (?:length|size) of (?:each|every) (?:cleaned|transformed) )" +
+      line + R"( in (?:the same|input|original) order(?:,? including zero for (?:a )?)" +
+      line + R"( cleaned to empty)?)"};
+  const std::regex zip_empty{R"((?:an?|the) (?:zip|archive) with no regular files (?:gives|returns|produces|yields) an? empty (?:list|array))"};
+  const std::string byte_condition = "(?:reported regular-file pathname|" + line +
+      ") contains a byte (?:above|greater than) 127";
+  const std::regex reject_high_byte{"(?:reject (?:the )?(?:whole )?(?:file|input) with a nonzero exit if any " +
+      byte_condition + "|if any " + byte_condition +
+      ",? reject (?:the )?(?:whole )?(?:file|input) with a nonzero exit)"};
+  const std::regex guarded_output{R"((?:in that case )?(?:leave|keep) (?:an |any )?existing (?:destination|output) intact and (?:leave |keep )?an absent (?:destination|output) absent(?: on rejection)?)"};
+  const std::regex success_output{R"((?:on success )?(?:(?:write|save) the json array of (integers) to the distinct output path,? (?:creating or replacing it|and create or replace it)|create or replace the distinct output path with a json array containing (just the integer|the integers)),? and exit zero)"};
+};
+
+bool six_ascii_spaces(std::string terms) {
+  const std::regex separator(R"(,? and |, *)");
+  const std::set<std::string> expected{"space", "tab", "line feed", "vertical tab", "form feed", "carriage return"};
+  std::set<std::string> stated;
+  for (std::sregex_token_iterator item(terms.begin(), terms.end(), separator, -1), end; item != end; ++item)
+    if (!stated.insert(item->str()).second) return false;
+  return stated == expected;
+}
 } // namespace
 
-bool FileRequestFacts::read(const std::string &text, const std::string &source, FileIssues &issues) {
+bool FileRequestFacts::read(const std::string &text, const std::string &quote,
+                            const std::string &source, FileIssues &issues) {
   static const Syntax s;
+  static const RecordSyntax records;
   Clause words(text);
 
   const auto fact = [&](const char *path, const char *value) {
@@ -137,6 +183,73 @@ bool FileRequestFacts::read(const std::string &text, const std::string &source, 
       issues[source] = "Unresolved part of the clause: " + words.remainder();
     return true;
   };
+
+  std::smatch value;
+  const auto matches = [&](const std::regex &pattern) {
+    return std::regex_match(text, value, pattern);
+  };
+  const auto read_record_clause = [&] {
+    if (matches(records.width_title)) {
+      measurement_title.push_back(source);
+    } else if (matches(records.index_title)) {
+      position_title.push_back(source);
+    } else if (matches(records.zip_records)) {
+      fact(R"(["input_type"])", "application/zip");
+      fact(R"(["input","port"])", "strings");
+      fact(R"(["input","cardinality"])", "sequence");
+      ordered_records();
+      fact(R"(["input","member_selection","pathname_bytes"])", "reported");
+      fact(R"(["input","member_selection","filter"])", "regular_files");
+      fact(R"(["input","member_selection","order"])", "archive_entry_order");
+    } else if (matches(records.zip_retention)) {
+      fact(R"(["input","member_selection","duplicates"])", "preserve");
+      fact(R"(["input","member_selection","zero_length"])", "include");
+    } else if (matches(records.zip_exclusions)) {
+      zip_exclusions.push_back(source);
+    } else if (matches(records.lf_records)) {
+      input();
+      lf();
+      trailing();
+    } else if (matches(records.lf_boundaries)) {
+      fact(R"(["input","blank_records"])", "include");
+      tail();
+    } else if (matches(records.case_transform)) {
+      const bool lower = value[1].str() == "lowercase";
+      if (!std::regex_search(quote, lower ? records.uppercase_range : records.lowercase_range))
+        issues[source] = "The cited range does not specify the input letters for this conversion.";
+      else
+        record_file_fact(transform, Json::string(lower ? "ascii_lowercased_record_sequence"
+                                                        : "ascii_uppercased_record_sequence"), source, issues);
+    } else if (matches(records.trim_collapse)) {
+      record_file_fact(transform, Json::string("ascii_whitespace_collapsed_record_sequence"), source, issues);
+    } else if (matches(records.whitespace_definition)) {
+      if (six_ascii_spaces(value[1].str())) whitespace_scope.push_back(source);
+      else issues[source] = "Review the full ASCII whitespace definition. It differs from the six-byte rule.";
+    } else if (matches(records.keep_bytes)) {
+      transform_scope.push_back(source);
+    } else if (matches(records.transformed_comparison)) {
+      record_file_fact(lexical_comparison, Json::string("lexicographic_stored_bytes"), source, issues);
+    } else if (matches(records.cleaned_length)) {
+      measurement.push_back(source);
+      fact(R"(["output","cardinality"])", "per_input_item");
+      fact(R"(["output","unit"])", "byte");
+      fact(R"(["output","order"])", "input");
+      transform_scope.push_back(source);
+    } else if (matches(records.zip_empty)) {
+      cleaned_empty_output.push_back(source);
+    } else if (matches(records.reject_high_byte)) {
+      fact(R"(["input","record_guard"])", unllm::native::ascii_byte_records);
+    } else if (matches(records.guarded_output)) {
+      guarded_destination.push_back(source);
+    } else if (matches(records.success_output)) {
+      output();
+      fact(R"(["output","replacement_policy"])", "replace_file");
+      if (value[2].str() == "just the integer")
+        record_file_fact(result_count, Json::number(1), source, issues);
+    } else return false;
+    return true;
+  };
+  if (read_record_clause()) return true;
 
   if (words.take(s.each)) {
     if (!words.take(s.file_ref)) {

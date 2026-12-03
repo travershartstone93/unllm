@@ -8,6 +8,7 @@
 #include <optional>
 #include <regex>
 #include <sstream>
+#include <tuple>
 
 namespace unllm::native::experiment {
 namespace {
@@ -20,6 +21,7 @@ struct Result {
   std::map<std::string, Fact> fields;
   std::size_t ordinal = 0;
   std::string source;
+  bool transformed = false;
 };
 
 std::string normalized_clause(std::string text) {
@@ -36,7 +38,8 @@ std::string normalized_clause(std::string text) {
 }
 
 enum class Clause {
-  maximum, ordinal_pair, pair, tie, pair_coordinate, no_pair, origin, empty_output
+  maximum, transformed_maximum, ordinal_pair, pair, tie, pair_coordinate, no_pair, origin,
+  empty_output, empty_position
 };
 
 struct Rule {
@@ -54,13 +57,16 @@ const auto &grammar() {
   const std::string fallback = "((?:the )?(?:number|count) of " + record + "|-1|minus one|negative one)";
   static const std::vector<Rule> rules{
       {Clause::maximum, std::regex("(?:" + output_ordinal + R"(|(?:report|return|write) the (?:position|index) of )the (?:greatest|largest|maximum) )" + record + R"( (?:in|using) (?:case-sensitive,? )?lexicographic (?:ascii )?byte order)")},
+      {Clause::transformed_maximum, std::regex(R"((?:report|return|write) the (zero|one)-based (?:position|index) in (?:the )?(?:original|source) input of the (?:greatest|largest|maximum) (?:resulting|cleaned|transformed) )" + record)},
       {Clause::ordinal_pair, std::regex(output_ordinal + pair)},
       {Clause::pair, std::regex(R"((?:find|locate) the (first|last) time two (?:consecutive|adjacent) )" + record + R"( have (?:exactly )?the same )" + record + R"(,? and (?:report|return|write) the (?:position|index|line number) of the (first|earlier|second|later) )" + record + R"( in (?:that|the) pair)")},
       {Clause::tie, std::regex(R"((?:use|choose|report) (?:its|the) (earliest|first|latest|last) occurrence if it appears more than once)")},
+      {Clause::tie, std::regex(R"(on a tie,? (?:use|choose|report) (?:its|the) (earliest|first|latest|last) (?:position|occurrence))")},
       {Clause::pair_coordinate, std::regex(R"((?:use|choose|report) the (first|earlier|second|later) )" + record + R"( (?:of|in) (?:the|that) pair)")},
       {Clause::no_pair, std::regex(R"(if (?:there is no (?:such )?pair|no (?:such )?pair exists|no pair is found),? (?:use|report|return|write) )" + fallback + R"((?: for (?:that|the) )" + ordinal + R"( (?:number|position|value|index))?)")},
       {Clause::origin, std::regex(R"((?:number (?:the )?(?:lines|records|rows|items|positions) starting at |(?:positions|indices|indexes|line numbers|record positions) (?:start|begin) at )(zero|one|0|1))")},
       {Clause::empty_output, std::regex(R"((?:an|the) empty (?:input(?: file)?|file|manifest|log|sequence|list|[a-z]+ log) (?:gives|returns|produces|yields) )" + count + R"( (?:zero|zeros|zeroes))")},
+      {Clause::empty_position, std::regex(R"(for no )" + record + R"( (?:report|return|write) (?:zero|0))")},
   };
   return rules;
 }
@@ -115,11 +121,13 @@ struct Reading {
   }
 
   void add_result(bool pair, std::size_t ordinal, const std::string &id,
-                  std::string_view occurrence = {}, std::string_view coordinate = {}) {
-    Result result{{}, ordinal, id};
+                  std::string_view occurrence = {}, std::string_view coordinate = {},
+                  bool transformed = false) {
+    Result result{{}, ordinal, id, transformed};
     auto &facts = result.fields;
-    record(facts["comparison"], Json::string(pair ? "adjacent_stored_byte_equality" :
-                                                  "lexicographic_stored_bytes"), id);
+    if (!transformed)
+      record(facts["comparison"], Json::string(pair ? "adjacent_stored_byte_equality" :
+                                                    "lexicographic_stored_bytes"), id);
     if (pair && !occurrence.empty())
       record(facts["multiple_matches"], Json::string(std::string(occurrence)), id);
     if (!pair || !coordinate.empty())
@@ -130,7 +138,7 @@ struct Reading {
     current = results.size() - 1;
   }
 
-  void parse(const std::string &text, const std::string &id) {
+  void parse(const std::string &text, const std::string &quote, const std::string &id) {
     if (text.size() > 1024) {
       unresolved[id] = "This clause exceeds the positional grammar's per-clause limit.";
       return;
@@ -141,6 +149,10 @@ struct Reading {
       switch (rule.kind) {
       case Clause::maximum:
         add_result(false, number(match[1].str()), id);
+        break;
+      case Clause::transformed_maximum:
+        add_result(false, 0, id, {}, {}, true);
+        record(origin, Json::number(number(match[1].str())), id);
         break;
       case Clause::ordinal_pair:
         add_result(true, number(match[1].str()), id, match[2].str());
@@ -177,10 +189,13 @@ struct Reading {
       case Clause::empty_output:
         record(empty_result, Json::number(number(match[1].str())), id);
         break;
+      case Clause::empty_position:
+        record(empty_result, Json::number(1), id);
+        break;
       }
       return;
     }
-    if (!file.read(text, id, unresolved))
+    if (!file.read(text, quote, id, unresolved))
       unresolved[id] = "The file request left this clause unresolved.";
   }
 };
@@ -198,7 +213,7 @@ Json options(std::initializer_list<std::pair<Json, const char *>> choices) {
 
 void ask(Fact &fact, const Json &answers, Json pending, Json answered,
          const std::string &id, const std::string &source, const std::string &path,
-         const std::string &prompt, const Json &choices) {
+         const std::string &prompt, const Json &choices, const Json &linked_paths = {}) {
   if (!fact.value.null()) return;
   auto question = Json::object();
   question.set("id", Json::string(id));
@@ -208,6 +223,7 @@ void ask(Fact &fact, const Json &answers, Json pending, Json answered,
   question.set("source_id", Json::string(source));
   question.set("prompt", Json::string(prompt));
   question.set("options", choices);
+  if (!linked_paths.null()) question.set("linked_paths", linked_paths);
   if (!answers.contains(id)) {
     pending.push(question);
     return;
@@ -253,10 +269,17 @@ Json materialize(Reading &reading, const Json &answers) {
 
   auto order_sources = reading.file.output_sources;
   for (const auto &result : reading.results) order_sources.push_back(result.source);
+  if (size)
+    order_sources.insert(order_sources.end(), reading.file.position_title.begin(),
+                         reading.file.position_title.end());
   auto bind = [&](const std::string &path, const Json &value, const std::vector<std::string> &sources) {
     const auto parsed = Json::parse(path);
     auto parent = goal;
-    for (std::size_t i = 0; i + 1 < parsed.size(); ++i) parent = parent[parsed.at(i).text()];
+    for (std::size_t i = 0; i + 1 < parsed.size(); ++i) {
+      const auto key = parsed.at(i).text();
+      if (!parent.contains(key)) parent.set(key, Json::object());
+      parent = parent[key];
+    }
     parent.set(parsed.at(parsed.size() - 1).text(), value);
     if (!sources.empty()) grounds.push(link(path, value, sources));
   };
@@ -270,8 +293,51 @@ Json materialize(Reading &reading, const Json &answers) {
     else
       reading.unresolved[id] = "Identify the JSON output this formatting clause refers to.";
   }
+  auto &input_fields = reading.file.fields;
+  auto &guard = input_fields[R"(["input","record_guard"])"];
+  auto &transform = reading.file.transform;
+  constexpr auto zip_domain_path = R"(["input","member_selection","entry_name_domain"])";
+  const bool zip = input_fields[R"(["input_type"])"].value.text() == "application/zip";
+  if (!transform.value.null()) {
+    const auto anchor = transform.sources.front();
+    ask(guard, answers, questions, answered, "records.ascii_guard", anchor,
+        R"(["input","record_guard"])", "Should a byte above 127 reject the whole input before the transform?",
+        options({{Json::string(ascii_byte_records), "Reject the whole input"}}),
+        zip ? Json::parse(R"([["input","member_selection","entry_name_domain"]])") : Json{});
+    auto sources = transform.sources;
+    sources.insert(sources.end(), reading.file.transform_scope.begin(), reading.file.transform_scope.end());
+    if (transform.value.text() == "ascii_whitespace_collapsed_record_sequence")
+      sources.insert(sources.end(), reading.file.whitespace_scope.begin(), reading.file.whitespace_scope.end());
+    else
+      for (const auto &id : reading.file.whitespace_scope)
+        reading.unresolved[id] = "The whitespace definition needs a matching whitespace transform.";
+    bind(R"(["operation","preprocess","role"])", transform.value, sources);
+    text(R"(["operation","preprocess","cardinality"])", "per_input_item", transform.sources);
+    text(R"(["operation","preprocess","order"])", "input", transform.sources);
+  } else {
+    for (const auto &id : reading.file.transform_scope)
+      reading.unresolved[id] = "Which per-record transform does this clause qualify?";
+  }
+  if (!guard.value.null()) {
+    if (zip) bind(zip_domain_path, Json::string("ascii"), guard.sources);
+    text(R"(["output","write_failure_policy"])", v5::preserve_on_write_failure,
+         reading.file.guarded_destination);
+  } else {
+    for (const auto &id : reading.file.guarded_destination)
+      reading.unresolved[id] = "Identify the failure that must preserve the destination.";
+  }
+  auto &filter = input_fields[R"(["input","member_selection","filter"])"];
+  for (const auto &id : reading.file.zip_exclusions) {
+    if (filter.value.text() == "regular_files") reading.record(filter, filter.value, id);
+    else reading.unresolved[id] = "Specify which archive entries provide the records.";
+  }
+  auto &measure_cardinality = input_fields[R"(["output","cardinality"])"];
+  for (const auto &id : reading.file.cleaned_empty_output) {
+    if (filter.value.text() == "regular_files" && measure_cardinality.value.text() == "per_input_item")
+      reading.record(measure_cardinality, measure_cardinality.value, id);
+    else reading.unresolved[id] = "Identify the per-member result that yields the empty list.";
+  }
   if (size) {
-    goal.set("operation", Json::object());
     text(R"(["output","cardinality"])", "sequence", reading.file.output_sources);
     text(R"(["output","role"])", v5::ordered_record_positions, order_sources);
     text(R"(["operation","kind"])", v5::ordered_record_positions, order_sources);
@@ -289,9 +355,13 @@ Json materialize(Reading &reading, const Json &answers) {
         R"(["output","order"])", "In what order should the record lengths appear?",
         options({{Json::string("input"), "Input record order"},
                  {Json::string("ascending"), "Shortest to longest"}}));
-    if (!unit.value.null())
+    if (!unit.value.null()) {
+      auto measured_sources = sources;
+      measured_sources.insert(measured_sources.end(), reading.file.measurement_title.begin(),
+                              reading.file.measurement_title.end());
       text(R"(["output","role"])", unit.value.text() == "byte" ? v5::record_byte_length
-                                                               : "record_code_point_length", sources);
+                                                               : "record_code_point_length", measured_sources);
+    }
     if (size)
       reading.unresolved[anchor] = "A measurement cannot share this positional result list.";
   }
@@ -308,14 +378,14 @@ Json materialize(Reading &reading, const Json &answers) {
 
   auto results = Json::array();
   const auto pairs = std::ranges::count_if(reading.results, [](const auto &result) {
-    return result.fields.at("comparison").value.text() == "adjacent_stored_byte_equality";
+    const auto compare = result.fields.find("comparison");
+    return compare != result.fields.end() && compare->second.value.text() == "adjacent_stored_byte_equality";
   });
   bool fallback_linked = false;
   for (std::size_t i = 0; i < size; ++i) {
     auto &result = reading.results[i];
     auto &fields = result.fields;
-    const auto comparison = fields.at("comparison").value.text();
-    const bool pair = comparison == "adjacent_stored_byte_equality";
+    const bool pair = fields["comparison"].value.text() == "adjacent_stored_byte_equality";
     const auto index = std::to_string(i);
     const auto prefix = "positions." + std::to_string(i + 1);
     const auto base = std::string(R"(["operation","results",)") + index;
@@ -323,6 +393,13 @@ Json materialize(Reading &reading, const Json &answers) {
       ask(fields[name], answers, questions, answered, prefix + "." + name, result.source,
           base + ",\"" + name + "\"]", message, choices);
     };
+    if (result.transformed) {
+      if (transform.value.null())
+        reading.unresolved[result.source] = "Specify the transform that produces the records to compare.";
+      fields["comparison"] = reading.file.lexical_comparison;
+      prompt("comparison", "How should the transformed records be compared?",
+             options({{Json::string("lexicographic_stored_bytes"), "Unsigned lexicographic byte order"}}));
+    }
     if (pair) {
       if (!reading.fallback.value.null() &&
           (reading.fallback_ordinal ? reading.fallback_ordinal == result.ordinal : pairs == 1)) {
@@ -381,17 +458,18 @@ Json materialize(Reading &reading, const Json &answers) {
 } // namespace
 
 Json read_file_request(const Json &clauses, const Json &answers) {
-  std::vector<std::pair<std::string, std::string>> sentences;
+  std::vector<std::tuple<std::string, std::string, std::string>> sentences;
   bool json_output = false, position_signal = false;
   for (const auto &clause : clauses.items()) {
-    const auto text = normalized_clause(required_text(clause, "quote"));
+    const auto quote = required_text(clause, "quote");
+    const auto text = normalized_clause(quote);
     json_output |= text.find("json array") != std::string::npos;
     position_signal |= positional_clause(text);
-    sentences.emplace_back(text, required_text(clause, "id"));
+    sentences.emplace_back(text, quote, required_text(clause, "id"));
   }
   if (!json_output) return {};
   Reading reading;
-  for (const auto &[text, id] : sentences) reading.parse(text, id);
+  for (const auto &[text, quote, id] : sentences) reading.parse(text, quote, id);
   if (!position_signal && reading.file.measurement.empty()) return {};
   return materialize(reading, answers);
 }
@@ -443,7 +521,8 @@ void check_grounded_file_review(const Json &draft, Json blockers) {
                  "unanswered_file_question");
   for (const auto &fact : reading["facts"].items()) {
     const auto path = fact["path"];
-    if (path.size() == 3) continue; // The slot anchor is represented by its constituent facts.
+    if (path.size() == 3 && path.at(0).text() == "operation" && path.at(1).text() == "results")
+      continue; // The result anchor is represented by its constituent facts.
     if (v5::adjacent_pair_task(goal) && path.size() == 2 &&
         ((path.at(0).text() == "output" &&
           (path.at(1).text() == "role" || path.at(1).text() == "cardinality")) ||

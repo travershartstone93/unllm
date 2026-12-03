@@ -725,6 +725,8 @@ void record_file_admission(Json draft, const Json &decisions, const std::string 
   if (package_ids.size()) admission.set(v5::excluded_build_package.obligations, package_ids);
   const auto operation_ids = v5::confirmed_field_obligations(decisions, v5::file_operation);
   if (operation_ids.size()) admission.set(v5::file_operation.obligations, operation_ids);
+  const auto preprocess_ids = v5::confirmed_field_obligations(decisions, v5::record_preprocess);
+  if (preprocess_ids.size()) admission.set(v5::record_preprocess.obligations, preprocess_ids);
   draft["native_goal"].set("admission", admission);
   auto assumptions = Json::array();
   for (const auto &fact : draft["assumptions"].items())
@@ -747,7 +749,9 @@ Json apply_file_grounding(const Json &draft, const Json &reading) {
   std::map<std::string, std::set<std::string>> cited;
   for (const auto &fact : reading["facts"].items()) {
     const auto path = fact["path"];
-    const auto mapped = path.size() > 2 ? R"(["operation","results"])" : canonical(path);
+    const auto mapped = path.size() > 2 && path.at(0).text() == "operation" &&
+                        path.at(1).text() == "results"
+                        ? R"(["operation","results"])" : canonical(path);
     for (const auto &source : fact["source_ids"].items())
       cited[source.text()].insert(mapped);
   }
@@ -775,7 +779,12 @@ Json apply_file_grounding(const Json &draft, const Json &reading) {
     const auto entry = new_file_obligation(revised, descriptor, required_text(answer, "source_id"));
     const auto path = descriptor["path"];
     const auto value = field_parent(goal, path)[path.at(path.size() - 1).text()];
-    decisions.push(mapped_decision(entry, descriptor, value));
+    auto decision = mapped_decision(entry, descriptor, value);
+    for (const auto &related : descriptor["linked_paths"].items()) {
+      const auto derived = field_parent(goal, related)[related.at(related.size() - 1).text()];
+      decision["bindings"].push(binding_for(related, derived).at(0));
+    }
+    decisions.push(decision);
   }
   revised.set("decisions", decisions);
   if (!reading["questions"].size() &&

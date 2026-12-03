@@ -20,8 +20,12 @@ void record_file_fact(FileFact &fact, const Json &value, const std::string &sour
 struct FileRequestFacts {
   std::map<std::string, FileFact> fields;
   FileFact result_count, empty_record_count;
+  FileFact transform, lexical_comparison;
   std::vector<std::string> measurement, output_sources, json_layout;
+  std::vector<std::string> measurement_title, position_title, transform_scope, whitespace_scope,
+      guarded_destination, zip_exclusions, cleaned_empty_output;
 
-  bool read(const std::string &clause, const std::string &source, FileIssues &issues);
+  bool read(const std::string &clause, const std::string &quote,
+            const std::string &source, FileIssues &issues);
 };
 } // namespace unllm::native::experiment

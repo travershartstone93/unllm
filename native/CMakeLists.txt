@@ -610,6 +610,11 @@ add_executable(v5-intent-clarification EXCLUDE_FROM_ALL
   "${V5_DIR}/file_intent_clarification.cpp")
 target_include_directories(v5-intent-clarification PRIVATE "${UNLLM_ROOT}/src/symbolic")
 target_link_libraries(v5-intent-clarification PRIVATE unllm_native_core v5-goal-draft-support)
+add_executable(v5-file-request EXCLUDE_FROM_ALL
+  "${V5_DIR}/file_request_session.cpp" "${V5_DIR}/file_intent_clarification.cpp")
+target_compile_definitions(v5-file-request PRIVATE QT_NO_KEYWORDS)
+target_link_libraries(v5-file-request PRIVATE v5-goal-draft-support v5-transfer-support ${SQLITE_TARGET} Qt6::Core)
+add_dependencies(v5-file-request v5-semantic-build)
 add_library(v5-goal-draft-support STATIC
   "${V5_DIR}/goal_draft_review.cpp" "${V5_DIR}/goal_guidance.cpp" "${V5_DIR}/goal_discovery.cpp"
   "${V5_DIR}/file_format_proposals.cpp" "${V5_DIR}/file_format_roles.cpp"

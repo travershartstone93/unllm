@@ -90,6 +90,11 @@ inline bool adjacent_operation_field(const Json &path) {
 }
 
 inline bool file_operation_field(const Json &path) {
+  if (path.size() == 3 && path.at(0).text() == file_operation.key &&
+      path.at(1).text() == record_preprocess.key) {
+    const auto leaf = path.at(2).text();
+    return leaf == "role" || leaf == "cardinality" || leaf == "order";
+  }
   return run_operation_field(path) || adjacent_operation_field(path) ||
          unllm::native::canonical(path) == R"(["operation","results"])" ||
          unllm::native::canonical(path) == record_preprocess.path;
@@ -314,6 +319,13 @@ inline Json confirmed_field_obligations(const Json &decisions, const ConfirmedFi
     const auto bindings = entry["bindings"].items();
     const bool matches = std::ranges::any_of(bindings, [&](const Json &link) {
       const auto path = link["path"];
+      if (path.size() == 3 &&
+          ((field.key == std::string_view(archive_member_selection) &&
+            path.at(0).text() == "input" && path.at(1).text() == field.key) ||
+           (field.key == std::string_view(record_preprocess.key) &&
+            path.at(0).text() == file_operation.key && path.at(1).text() == field.key &&
+            file_operation_field(path))))
+        return true;
       return unllm::native::canonical(path) == field.path ||
              (std::string_view(field.key) == file_operation.key && file_operation_field(path));
     });
