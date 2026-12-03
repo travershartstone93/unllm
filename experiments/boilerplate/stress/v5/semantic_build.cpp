@@ -126,6 +126,57 @@ Json reviewed_record_order(const Json &contract, const Json &binding,
   proof.set("evidence", witnesses);
   return proof;
 }
+
+Json reviewed_measurement_binding(const binding_admission::Package &package,
+                                  const Json &contract, const Json &binding) {
+  // The inherited measure qualification predates the detached exact-row view.
+  // Join its ordinary row, retained source members and two archived executions.
+  const auto id = required_text(binding, "id");
+  const auto source = package.json("evidence/measure-source.json");
+  const auto origin = contract["source"], qualification = contract["qualification"];
+  if (canonical(source["operations"][id]["binding"]) != canonical(binding) ||
+      source["source_id"].text() != required_text(origin, "id") ||
+      source["archive_sha256"].text() != required_text(origin, "archive_sha256") ||
+      source["revision"].text() != required_text(origin, "revision") ||
+      qualification["independent"].text() != "evidence/standalone.json#" + id ||
+      qualification["integration"].text() != "evidence/integration.json#" + id)
+    return {};
+  auto record = binding_admission::binding_record(package, binding, contract);
+  const auto closure = source["unchanged_members"];
+  check(closure.is_object() && closure.contains(required_text(origin, "header")),
+        "Missing measurement implementation closure");
+  auto members = Json::object();
+  for (const auto &[path, member] : closure.members()) {
+    const auto file = fs::path(path);
+    const auto dir = file.parent_path(), name = file.filename();
+    check((dir == "headers" || dir == "providers") && name != "." && name != ".." &&
+              member.is_array() && member.size() == 2 && member.at(1).is_string(),
+          "Invalid retained measurement source member");
+    const auto pin = member.at(1).text();
+    const auto compiled = "bundle/" + path;
+    check(package.pin(compiled) == pin &&
+              binding_admission::file_pin(package.root / compiled) == pin &&
+              (dir == "providers" || !fs::exists(package.root / "bundle/providers" / name)),
+          "Measurement implementation closure differs: " + path);
+    members.set(compiled, member.at(1));
+  }
+  const auto direct = package.json("evidence/standalone.json")[id]["observations"];
+  const auto staged = package.json("evidence/integration.json")[id]["staged"];
+  const auto probes = staged["probes"];
+  check(staged["result"].text() == "passed" && direct.is_array() && direct.size() &&
+            probes.is_array() && probes.size() >= direct.size() &&
+            std::ranges::any_of(staged["bricks"].items(), [&](const Json &used) {
+              return used.text() == binding["brick"].text();
+            }), "Missing exact ordinary measurement observations");
+  for (std::size_t i = 0; i < direct.size(); ++i)
+    check(direct.at(i).is_array() && probes.at(i).text() == digest(direct.at(i)),
+          "Direct and ordinary measurement observations differ");
+  record.set("implementation_members", members);
+  record.set("source_evidence_sha256", Json::string(package.pin("evidence/measure-source.json")));
+  record.set("matching_observations", Json::number(direct.size()));
+  return record;
+}
+
 Json resolve(const fs::path &pkg, const std::string &pin, const Json &task,
              const InputClaimReview *claim_review, const Json &endpoint_profile,
              const Json &conditional_authority, ConditionalRecords &conditional) {
@@ -134,6 +185,8 @@ Json resolve(const fs::path &pkg, const std::string &pin, const Json &task,
   const auto operation = required_file_operation(task);
   const auto positions = position_requirements(task);
   const bool position_search = positions.size() != 0;
+  const bool measure = preprocessed_measurement_task(task);
+  const bool preprocess = task["operation"].contains(record_preprocess.key);
   const bool archive_source = zip_record_source(task);
   auto decision = Json::object(), eligible = Json::array(),
        considered = Json::array();
@@ -160,7 +213,7 @@ Json resolve(const fs::path &pkg, const std::string &pin, const Json &task,
     decision.set("record_guard_requirement", in["record_guard"]);
     if (!endpoint_profile.is_object()) {
       decision.set("input_record_diagnostic",
-                   Json::string("A runtime record guard needs the reviewed LF endpoint profile"));
+                   Json::string("A runtime record guard needs the reviewed record endpoints"));
       return finish("missing_evidence");
     }
   }
@@ -187,7 +240,7 @@ Json resolve(const fs::path &pkg, const std::string &pin, const Json &task,
           "Missing semantic vocabulary dimension");
     for (std::string direction : {"input", "output"}) {
       // The typed operation supplies its output meaning and length unit.
-      if (!operation.null() && direction == "output" &&
+      if (!operation.null() && !measure && direction == "output" &&
           (field == "role" || field == "unit"))
         continue;
       if (task[direction].contains(field) &&
@@ -224,11 +277,26 @@ Json resolve(const fs::path &pkg, const std::string &pin, const Json &task,
           "Duplicate qualified row contract");
   const auto available =
       from_package(pkg, files, "bundle/providers/contracts.json")["providers"];
+  const binding_admission::Package package{pkg, manifest};
+  auto finish_record_selection = [&]() {
+    if (!preprocess) return finish("selected");
+    try {
+      const auto review = review_conditional_records(package, pin, task, conditional_authority,
+                                                     available, conditional);
+      decision.set("conditional_record_review", review);
+      if (conditional.selected.null())
+        return finish(review["status"].text() == "ambiguous" ? "ambiguous" : "missing_evidence");
+      return finish("selected");
+    } catch (const std::exception &error) {
+      decision.set("conditional_record_review", binding_admission::object({
+          {"status", Json::string("unverified")}, {"diagnostic", Json::string(error.what())}}));
+      return finish("missing_evidence");
+    }
+  };
   PinnedDatabase db(pkg / "contracts.sqlite",
                     required_text(files, "contracts.sqlite"));
   Json archive_review;
   if (archive_source) {
-    const binding_admission::Package package{pkg, manifest};
     archive_review = reviewed_zip_records(package, db.get(), available, task);
     decision.set("archive_reader_review", archive_review);
     if (endpoint_profile.is_object()) {
@@ -367,10 +435,15 @@ Json resolve(const fs::path &pkg, const std::string &pin, const Json &task,
     compare_port(required_output, record["output"], "output", wrong, unknown);
     if (out.contains(output_order.key) && !wrong.size() && !unknown.size()) {
       auto proof = reviewed_record_order(contracts.at(id), bindings.at(id), evidence);
+      if (measure && !proof.null()) {
+        const auto binding = reviewed_measurement_binding(package, contracts.at(id), bindings.at(id));
+        if (binding.null()) proof = {};
+        else proof.set("binding_record", binding);
+      }
       if (proof.null()) unknown.push(Json::string("output.order"));
       else order_evidence = proof;
     }
-    if (!operation.null() && !wrong.size()) {
+    if (!operation.null() && !measure && !wrong.size()) {
       const auto fact = ports.at({id, record["binding"].text(), "output"});
       // A named result role alone does not establish comparison, indexing
       // origin or the empty/no-match policies.
@@ -454,7 +527,7 @@ Json resolve(const fs::path &pkg, const std::string &pin, const Json &task,
         decision.set("output_endpoint_diagnostic", Json::string("ZIP positional output requires the reviewed writer"));
         return finish("missing_evidence");
       }
-      return finish("selected");
+      return finish_record_selection();
     }
     if (unrecognized.size()) return finish("unsupported_semantics");
     if (missing) return finish(insufficient ? "missing_evidence" : "missing_operation");
@@ -462,7 +535,7 @@ Json resolve(const fs::path &pkg, const std::string &pin, const Json &task,
     if (adjacent_pair_task(task))
       decision.set("operation_observation", position_matches.front().front()["observation"]);
   }
-  if (!operation.null() && !position_search) {
+  if (!operation.null() && !position_search && !measure) {
     auto reader = Json::object();
     try {
       const auto evidence = verify_strict_int64_reader(
@@ -492,6 +565,17 @@ Json resolve(const fs::path &pkg, const std::string &pin, const Json &task,
       decision.set("output_endpoint_diagnostic", Json::string("Replacement requires reviewed file endpoints"));
       return finish("missing_evidence");
     }
+    if (archive_source) {
+      if (archive_review["status"].text() != "verified") {
+        decision.set("input_record_diagnostic", archive_review["status"]);
+        return finish("missing_evidence");
+      }
+      if (!decision.contains("output_endpoint_evidence")) {
+        decision.set("output_endpoint_diagnostic", Json::string("ZIP measurement requires the reviewed writer"));
+        return finish("missing_evidence");
+      }
+      return finish_record_selection();
+    }
     if (in.contains("record_framing")) {
       auto requirements = Json::object();
       requirements.set("record_framing", in["record_framing"]);
@@ -502,19 +586,11 @@ Json resolve(const fs::path &pkg, const std::string &pin, const Json &task,
         requirements.set("connector", connector["id"]);
         requirements.set("provider", connector["brick"]);
         if (endpoint_profile.is_object()) {
-          const binding_admission::Package package{pkg, manifest};
           const auto endpoints =
               reviewed_file_endpoints(package, available, task, endpoint_profile);
           decision.set("input_record_claim_evidence", endpoints["reader"]);
           decision.set("output_endpoint_evidence", endpoints["writer"]);
-          if (task["operation"].contains(record_preprocess.key)) {
-            const auto review = review_conditional_records(package, pin, task, conditional_authority,
-                                                           available, conditional);
-            decision.set("conditional_record_review", review);
-            if (conditional.selected.null())
-              return finish(review["status"].text() == "ambiguous" ? "ambiguous" : "missing_evidence");
-          }
-          return finish("selected");
+          return finish_record_selection();
         }
         if (claim_review) {
           decision.set("input_record_claim_evidence",
@@ -525,13 +601,7 @@ Json resolve(const fs::path &pkg, const std::string &pin, const Json &task,
         // This catalog interface cannot attest to record framing or separator policy.
         decision.set("input_record_diagnostic", Json::string("Missing reviewed record framing and separator evidence"));
       } catch (const std::exception &error) {
-        if (task["operation"].contains(record_preprocess.key) &&
-            decision.contains("input_record_claim_evidence")) {
-          decision.set("conditional_record_review", binding_admission::object({
-              {"status", Json::string("unverified")}, {"diagnostic", Json::string(error.what())}}));
-        } else {
-          decision.set("input_record_diagnostic", Json::string(error.what()));
-        }
+        decision.set("input_record_diagnostic", Json::string(error.what()));
       }
       return finish("missing_evidence");
     }
@@ -625,7 +695,7 @@ int main(int argc, char **argv) try {
       const auto manifest = pinned_json(pkg / "manifest.json", argv[3]);
       const auto rows = from_package(pkg, manifest["files"], "bundle/providers/contracts.json")["providers"];
       plan = emit_synthesized_run(rows, task, answer, dir);
-    } else if (ordered_positions_task(task)) {
+    } else if (ordered_positions_task(task) || preprocessed_measurement_task(task)) {
       check(endpoint_build, "Ordered file results require reviewed endpoints");
       auto branches = Json::array(), candidates = Json::array();
       std::set<std::string> seen;
@@ -637,7 +707,12 @@ int main(int argc, char **argv) try {
         if (seen.insert(required_text(binding, "id")).second) candidates.push(binding);
       }
       auto requirement = Json::object();
-      requirement.set("ordered_results", branches);
+      if (preprocessed_measurement_task(task)) {
+        check(added_provider && branches.size() == 1, "Measurement needs a trusted record transform and one measured vector");
+        requirement.set("per_record_result", branches.at(0));
+      } else {
+        requirement.set("ordered_results", branches);
+      }
       requirement.set("uncovered", Json::array());
       if (zip_record_source(task)) {
         const auto reader = answer["archive_reader_review"]["selected"]["raw"];
@@ -697,6 +772,8 @@ int main(int argc, char **argv) try {
               "File plan differs from the selected result order");
       if (ordered_positions_task(task))
         check(plan["plan"]["kind"].text() == "ordered_results", "Missing ordered result collection");
+      if (preprocessed_measurement_task(task))
+        check(plan["plan"]["kind"].text() == "per_record_result", "Missing ordered measurement vector");
     }
     const auto guard = record_review::verified_guard(task, answer, plan);
     if (added_provider) {
@@ -721,7 +798,11 @@ int main(int argc, char **argv) try {
                             ? transactional_file_driver : default_file_driver;
     const BuildPackageExclusion exclusion{task[excluded_build_package.key].text(),
         task["admission"][excluded_build_package.obligations]};
-    const Args compile_options = added_provider ? Args{"-DUNLLM_REQUIRE_DISTINCT_IO"} : Args{};
+    Args compile_options;
+    if (added_provider) {
+      compile_options.push_back("-DUNLLM_REQUIRE_DISTINCT_IO");
+      if (reported_zip_records(task)) compile_options.push_back("-DUNLLM_UTF8_ARCHIVE_PATHNAMES");
+    }
     compile(pkg / "bundle", dir, plan, driver, transfer_packages, compile_options, Deadline::max(), exclusion,
             added_provider);
     if (review_domains) {

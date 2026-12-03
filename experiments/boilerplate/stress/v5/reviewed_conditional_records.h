@@ -295,22 +295,42 @@ inline Json verified_conditional_flow(const ConditionalRecords &conditional, con
                                   required_text(result, "call") + "(transformed);");
     check(call != source.npos && transformed_at < call &&
               steps.at(slot + 2)["from"].text() == binding["to"].text(),
-          "The position call does not receive the transform result");
+          "The result call does not receive the transform result");
     following.push(binding_admission::object({
         {"binding", result["id"]}, {"call", result["call"]}, {"argument_index", Json::number(0)},
         {"value", Json::string("transformed")}}));
   }
-  return binding_admission::object({
+  const auto writer = decision["output_endpoint_evidence"];
+  const auto reader = reported_zip_records(task) ? decision["archive_reader_review"]
+                                                 : decision["input_record_claim_evidence"];
+  auto proof = binding_admission::object({
       {"schema", Json::string("unllm.conditional-file-argument-proof/1")},
       {"catalog_sha256", decision["package"]}, {"task_sha256", decision["task_sha256"]},
       {"review", decision["conditional_record_review"]},
       {"guard_obligations", task["admission"]["input_record_guard_obligations"]},
-      {"reader_endpoint", decision["input_record_claim_evidence"]},
-      {"writer_endpoint", decision["output_endpoint_evidence"]},
+      {"reader_endpoint", reader}, {"writer_endpoint", writer},
       {"binding", binding}, {"abi", conditional.selected["abi"]},
       {"implementation", conditional.selected["implementation"]},
       {"required_argument", predicate}, {"guard", guard}, {"actual_argument", edge},
       {"following_calls", following}, {"scope", Json::string("emitted_runtime_check")},
       {"component_sha256", Json::string(sha256(source))}, {"emission_plan_sha256", Json::string(digest(plan))}});
+  if (reported_zip_records(task)) {
+    const auto capture_at = source.find("const auto " + checked_value + " = " +
+        required_text(reader["selected"]["raw"], "call") + "(input_path);");
+    check(capture_at != source.npos && capture_at < checked_at,
+          "The checked ZIP names do not come from the selected reader call");
+    proof.set("pathname_locale", Json::string("C.UTF-8"));
+  }
+  if (preprocessed_measurement_task(task)) {
+    const auto order = decision["output_order_evidence"];
+    check(results.size() == 1 && order["binding"].text() == required_text(results.at(0), "id") &&
+              order["order"].text() == "input" &&
+              source.find(required_text(writer["binding"], "call") +
+                          "(output_path, result_0);") != source.npos,
+          "The writer does not receive the full reviewed measurement vector");
+    proof.set("measurement_evidence", order);
+    proof.set("writer_argument", Json::string("result_0"));
+  }
+  return proof;
 }
 } // namespace v5

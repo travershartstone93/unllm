@@ -6,12 +6,19 @@ inline constexpr char transactional_file_driver[] = R"cpp(// The application own
 #include "component.hpp"
 
 #include <QTemporaryFile>
+#ifdef UNLLM_UTF8_ARCHIVE_PATHNAMES
+#include <clocale>
+#endif
 #include <filesystem>
 #include <unistd.h>
 
 int main(int count, char **arguments) {
   if (count != 3) return 2;
   try {
+#ifdef UNLLM_UTF8_ARCHIVE_PATHNAMES
+    // libarchive reports ZIP pathnames in the current locale encoding.
+    if (!std::setlocale(LC_CTYPE, "C.UTF-8")) return 1;
+#endif
     namespace fs = std::filesystem;
     const fs::path destination(arguments[2]);
     const auto previous = fs::symlink_status(destination);

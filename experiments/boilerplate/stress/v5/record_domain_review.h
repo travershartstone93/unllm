@@ -17,7 +17,8 @@ inline bool single_member(const std::string &name) {
 
 inline Json verified_guard(const Json &task, const Json &answer, const Json &emitted) {
   const auto requested = task["input"]["record_guard"], plan = emitted["plan"];
-  const auto shared = plan["kind"].text() == "ordered_results";
+  const auto kind = plan["kind"].text();
+  const auto shared = kind == "ordered_results" || kind == "per_record_result";
   const auto expected = unllm::native::record_guard_flow(requested, plan["steps"],
                                                         shared && !plan.contains("preprocess"),
                                                         shared ? "input" : "value_1");
@@ -25,12 +26,25 @@ inline Json verified_guard(const Json &task, const Json &answer, const Json &emi
         "The emitted guard differs from the requested record flow");
   if (expected.null()) return {};
 
-  const auto reader = answer["input_record_claim_evidence"];
-  const auto connector = required_text(reader, "connector");
-  check(expected["reader"]["provider"].text() == connector &&
-            required_text(reader["record_framing"], "value") == lf_delimited_bytes &&
-            required_text(reader["separator_policy"], "value") == exclude_record_separator,
-        "The guard must check the output of the reviewed LF reader");
+  if (reported_zip_records(task)) {
+    const auto review = answer["archive_reader_review"], reader = review["selected"]["raw"];
+    const auto id = required_text(reader, "id");
+    const auto witness = binding_admission::exact_row(review["considered"], "binding", id);
+    check(review["status"].text() == "verified" &&
+              witness["status"].text() == "verified" &&
+              witness["pathname_representation"].text() == "reported" &&
+              canonical(witness["qualified_binding"]) == canonical(review["selected"]["record"]) &&
+              canonical(review["member_selection"]) == canonical(task["input"][archive_member_selection]) &&
+              expected["reader"]["provider"].text() == id &&
+              expected["reader"]["from"].text() == required_text(reader, "from"),
+          "The guard must check the output of the reviewed regular-file ZIP reader");
+  } else {
+    const auto reader = answer["input_record_claim_evidence"];
+    check(expected["reader"]["provider"].text() == required_text(reader, "connector") &&
+              required_text(reader["record_framing"], "value") == lf_delimited_bytes &&
+              required_text(reader["separator_policy"], "value") == exclude_record_separator,
+          "The guard must check the output of the reviewed LF reader");
+  }
   const auto source = required_text(emitted, "source");
   const auto value = required_text(expected, "checked_value");
   const auto guard_at = source.find(unllm::native::record_guard_call(value));

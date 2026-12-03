@@ -335,15 +335,22 @@ Json plan_role(const Json &schema, const std::set<std::string> &available,
   return result;
 }
 
-// Plan each independent outcome using the ordinary port solver. The collector
-// is structural: it shares one reader and writer and takes one value per branch.
-Json plan_ordered_results(const Json &schema, const std::set<std::string> &available,
-                          const std::set<std::string> &preferred, const Json &requirement,
-                          const Json &role, const std::string &mime, std::size_t slot,
-                          NativeEngine &engine) {
+// Use the ordinary port solver for each result. Positional branches share a
+// reader and writer, while a per-record result keeps the full measured vector.
+Json plan_record_results(const Json &schema, const std::set<std::string> &available,
+                         const std::set<std::string> &preferred, const Json &requirement,
+                         const Json &role, const std::string &mime, std::size_t slot,
+                         NativeEngine &engine) {
   fields_only(requirement, {"ordered_results", "runtime", "uncovered", "record_guard",
-                            "input_source", "preprocess"});
-  const auto outcomes = requirement["ordered_results"];
+                            "input_source", "preprocess", "per_record_result"});
+  const bool measure = requirement.contains("per_record_result");
+  auto outcomes = requirement["ordered_results"];
+  if (measure) {
+    if (requirement.contains("ordered_results") || !requirement.contains("preprocess"))
+      throw Unsupported("A preprocessed record measurement needs one measured result");
+    outcomes = Json::array();
+    outcomes.push(requirement["per_record_result"]);
+  }
   if (!outcomes.is_array() || !outcomes.size() || outcomes.size() > 8)
     throw Unsupported("Expected one to eight ordered result branches");
 
@@ -357,8 +364,8 @@ Json plan_ordered_results(const Json &schema, const std::set<std::string> &avail
   const auto enforce = record_guard_facts(requirement["record_guard"]).seven_bit;
   if (shared_preprocess) {
     fields_only(preprocess_request, {"outcome", "parameters"});
-    if (!enforce || !input_source.null())
-      throw Unsupported("Shared record preprocessing needs a guarded text reader");
+    if (!enforce)
+      throw Unsupported("Shared record preprocessing needs a guard on the reader's output");
   }
   const std::size_t result_step = shared_preprocess ? 2 : 1;
   const auto sink_step = result_step + 1;
@@ -438,24 +445,35 @@ Json plan_ordered_results(const Json &schema, const std::set<std::string> &avail
         << "      throw std::runtime_error(\"Expected one transformed record per input record\");\n";
     steps.push(preprocess_step);
   }
-  src << "    " << value_type(schema, "integers") << " results;\n"
-      << "    results.reserve(" << transforms.size() << ");\n";
+  if (measure) {
+    src << "    for (const auto& record : transformed)\n"
+        << "      if (record.size() > std::numeric_limits<std::int64_t>::max())\n"
+        << "        throw std::length_error(\"Measurement input exceeds signed int64 byte size\");\n";
+  } else {
+    src << "    " << value_type(schema, "integers") << " results;\n"
+        << "    results.reserve(" << transforms.size() << ");\n";
+  }
   const auto branch_value = shared_preprocess ? "transformed" : "input";
   for (std::size_t i = 0; i < transforms.size(); ++i) {
     const auto result = "result_" + std::to_string(i);
-    src << "    const auto " << result << " = " << call(transforms.at(i), branch_value) << ");\n"
-        << "    if (" << result << ".size() != 1)\n"
-        << "      throw std::runtime_error(\"Expected one value from an ordered result branch\");\n"
-        << "    results.push_back(" << result << ".front());\n";
+    src << "    const auto " << result << " = " << call(transforms.at(i), branch_value) << ");\n";
+    if (measure) {
+      src << "    if (" << result << ".size() != transformed.size())\n"
+          << "      throw std::runtime_error(\"Expected one measurement per transformed record\");\n";
+    } else {
+      src << "    if (" << result << ".size() != 1)\n"
+          << "      throw std::runtime_error(\"Expected one value from an ordered result branch\");\n"
+          << "    results.push_back(" << result << ".front());\n";
+    }
     auto step = branches.at(i)["steps"].at(result_step).clone();
     step.set("provider", transforms.at(i)["id"]);
     steps.push(step);
   }
-  src << "    " << call(writer, "results", true) << ");\n}\n";
+  src << "    " << call(writer, measure ? "result_0" : "results", true) << ");\n}\n";
   steps.push(writer_step);
 
   auto plan = Json::object(), result = Json::object();
-  plan.set("kind", Json::string("ordered_results"));
+  plan.set("kind", Json::string(measure ? "per_record_result" : "ordered_results"));
   plan.set("branches", branches);
   plan.set("steps", steps);
   if (shared_preprocess) plan.set("preprocess", preprocess_step);
@@ -544,8 +562,8 @@ int main(int argc, char **argv) try {
       if (integration_ir && requirement.contains("record_guard"))
         throw Unsupported("The integration IR does not carry a runtime record guard");
       const auto mime = required_text(spec, "input_type");
-      auto provider = requirement.contains("ordered_results")
-          ? plan_ordered_results(schema, available, preferred, requirement, role, mime, i, engine)
+      auto provider = requirement.contains("ordered_results") || requirement.contains("per_record_result")
+          ? plan_record_results(schema, available, preferred, requirement, role, mime, i, engine)
           : plan_role(schema, available, preferred, requirement, role, mime, i, engine, request,
                       integration_ir);
       provider.set("runtime", recognized);

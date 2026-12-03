@@ -103,20 +103,38 @@ inline bool ordered_positions_task(const Json &task) {
   return task["operation"]["kind"].text() == ordered_record_positions;
 }
 
+inline bool preprocessed_measurement_task(const Json &task) {
+  const auto operation = task["operation"];
+  return operation.contains(record_preprocess.key) && !operation.contains("kind");
+}
+
 inline bool zip_record_source(const Json &task) {
   return task["input_type"].text() == "application/zip" &&
          task["input"].contains(archive_member_selection);
+}
+
+inline bool reported_zip_records(const Json &task) {
+  return zip_record_source(task) &&
+         task["input"][archive_member_selection]["pathname_bytes"].text() == "reported";
+}
+
+inline bool lf_record_source(const Json &task) {
+  return task["input_type"].text() == "text/plain" &&
+         task["input"]["record_framing"].text() == lf_delimited_bytes &&
+         task["input"]["separator_policy"].text() == exclude_record_separator;
 }
 
 inline void validate_zip_record_source(const Json &task) {
   const auto in = task["input"], members = in[archive_member_selection];
   fields_only(members, {"filter", "order", "duplicates", "zero_length", "pathname_bytes", "entry_name_domain"});
   const auto representation = required_text(members, "pathname_bytes");
-  if (!zip_record_source(task) || !ordered_positions_task(task) ||
+  if (!zip_record_source(task) || (!ordered_positions_task(task) && !preprocessed_measurement_task(task)) ||
       in["port"].text() != "strings" || in["cardinality"].text() != "sequence" ||
       in["role"].text() != "ordered_text_records" || in["access"].text() != "read_only" ||
       in.contains("record_framing") || in.contains("separator_policy") ||
-      in.contains("domain") || in.contains("record_guard") ||
+      in.contains("domain") ||
+      (in.contains("record_guard") &&
+       (!reported_zip_records(task) || !task["operation"].contains(record_preprocess.key))) ||
       members["filter"].text() != "regular_files" ||
       members["order"].text() != "archive_entry_order" ||
       members["duplicates"].text() != "preserve" ||
@@ -124,6 +142,32 @@ inline void validate_zip_record_source(const Json &task) {
       members["entry_name_domain"].text() != "ascii" ||
       (representation != "stored" && representation != "reported"))
     throw Unsupported("Unsupported ZIP record source or member selection");
+}
+
+inline void validate_record_preprocess(const Json &task) {
+  const auto preprocess = task[file_operation.key][record_preprocess.key];
+  fields_only(preprocess, {"role", "cardinality", "order"});
+  const auto role = required_text(preprocess, "role");
+  const auto input = task["input"];
+  if ((!lf_record_source(task) && !reported_zip_records(task)) ||
+      role.size() > 64 || role.find_first_not_of("abcdefghijklmnopqrstuvwxyz0123456789_") != role.npos ||
+      preprocess["cardinality"].text() != "per_input_item" ||
+      preprocess["order"].text() != "input" || input["role"].text() != "ordered_text_records" ||
+      input["port"].text() != "strings" || input["cardinality"].text() != "sequence" ||
+      input["access"].text() != "read_only")
+    throw Unsupported("Preprocessing needs one text record per input record in input order");
+}
+
+inline void validate_preprocessed_measurement(const Json &task) {
+  fields_only(task[file_operation.key], {record_preprocess.key});
+  validate_record_preprocess(task);
+  const auto output = task["output"];
+  if (task["output_type"].text() != "application/json" ||
+      output["port"].text() != "integers" || output["cardinality"].text() != "per_input_item" ||
+      output[output_order.key].text() != "input")
+    throw Unsupported("Record measurement needs one ordered JSON integer per input record");
+  required_text(output, "role");
+  required_text(output, "unit");
 }
 
 // Translate the earlier single-position goal onto the same evidence dimensions
@@ -169,21 +213,9 @@ inline void validate_ordered_positions(const Json &task) {
   const auto op = task[file_operation.key], in = task["input"], out = task["output"];
   fields_only(op, {"kind", "results", record_preprocess.key});
   validate_position_results(op["results"]);
-  const bool lf =
-      task["input_type"].text() == "text/plain" && in["record_framing"].text() == lf_delimited_bytes &&
-      in["separator_policy"].text() == exclude_record_separator;
   if (zip_record_source(task)) validate_zip_record_source(task);
-  if (op.contains(record_preprocess.key)) {
-    const auto preprocess = op[record_preprocess.key];
-    fields_only(preprocess, {"role", "cardinality", "order"});
-    const auto role = required_text(preprocess, "role");
-    if (!lf || role.size() > 64 ||
-        role.find_first_not_of("abcdefghijklmnopqrstuvwxyz0123456789_") != role.npos ||
-        preprocess["cardinality"].text() != "per_input_item" ||
-        preprocess["order"].text() != "input" || in["role"].text() != "ordered_text_records")
-      throw Unsupported("Preprocessing positions requires one ordered text result per input record");
-  }
-  if ((!lf && !zip_record_source(task)) || task["output_type"].text() != "application/json" ||
+  if (op.contains(record_preprocess.key)) validate_record_preprocess(task);
+  if ((!lf_record_source(task) && !zip_record_source(task)) || task["output_type"].text() != "application/json" ||
       in["port"].text() != "strings" || in["cardinality"].text() != "sequence" ||
       in["access"].text() != "read_only" ||
       out["port"].text() != "integers" || out["cardinality"].text() != "sequence" ||
@@ -268,6 +300,7 @@ inline Json required_file_operation(const Json &task) {
   if (!task.contains(file_operation.key)) return {};
   if (adjacent_pair_task(task)) validate_adjacent_operation(task);
   else if (ordered_positions_task(task)) validate_ordered_positions(task);
+  else if (preprocessed_measurement_task(task)) validate_preprocessed_measurement(task);
   else validate_run_operation(task);
   auto requirement = Json::object();
   requirement.set("operation", task[file_operation.key]);
@@ -378,9 +411,9 @@ inline bool semantic_ports_resolved(const Json &task) {
     }
     if (port.contains("record_guard")) {
       if (std::string_view(direction) != "input" ||
-          port["record_framing"].text() != lf_delimited_bytes ||
+          (!lf_record_source(task) && !reported_zip_records(task)) ||
           port["access"].text() != "read_only")
-        throw Unsupported("A record guard requires read-only LF input");
+        throw Unsupported("A record guard needs a read-only LF or reported ZIP record source");
       if (!unllm::native::record_guard_facts(port["record_guard"]).seven_bit)
         throw Unsupported("Expected an explicit record guard");
     }

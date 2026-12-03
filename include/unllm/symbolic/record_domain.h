@@ -38,9 +38,10 @@ inline Json record_guard_flow(const Json &guard, const Json &steps,
   if (!steps.is_array() || steps.size() < (shared_reader ? 3 : 2))
     throw Unsupported("A record guard needs a reader and a consumer");
   const auto reader = steps.at(0);
-  if (required_text(reader, "from") != "in:text/plain" ||
+  const auto from = required_text(reader, "from");
+  if ((from != "in:text/plain" && from != "in:application/zip") ||
       required_text(reader, "to") != "strings")
-    throw Unsupported("A record guard needs the plain text record reader");
+    throw Unsupported("A record guard needs a file reader that supplies string records");
   (void)required_text(reader, "provider");
   auto consumers = Json::array();
   const auto end = shared_reader ? steps.size() - 1 : 2;
