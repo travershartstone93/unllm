@@ -792,6 +792,7 @@ Json resolve(const fs::path &pkg, const std::string &pin, const Json &task,
 int main(int argc, char **argv) try {
   check(argc >= 2, "Expected a semantic builder command");
   std::string mode = argv[1];
+  const bool run_evidence = mode == "verify-run-evidence";
   const bool check_gap = mode == "check-gap";
   const bool build_prefix = mode == "build-row-prefix";
   const bool review = mode == "review-input-claims";
@@ -807,11 +808,13 @@ int main(int argc, char **argv) try {
                                  std::string_view(argv[9]) == "--reviewed-conditional";
   const bool compare_record_review = review_domains && argc == 15 &&
                                      std::string_view(argv[12]) == "--expect-record-review";
-  check((mode == "resolve" && argc == 5) || ((mode == "build" || check_gap) && argc == 6) ||
+  check((mode == "resolve" && argc == 5) || (run_evidence && argc == 7) ||
+            ((mode == "build" || check_gap) && argc == 6) ||
             (review && argc == 7) || (reviewed_build && argc == 8) ||
             (endpoint_profile_arg && argc == 9) || (review_domains && argc == 12) || compare_record_review ||
             review_conditional || prepared_build,
         "Usage: v5-semantic-build resolve PACKAGE PIN TASK | build PACKAGE PIN TASK NEW_DIRECTORY | "
+        "verify-run-evidence PACKAGE PIN TASK REVIEW REVIEW_PIN | "
         "check-gap PACKAGE PIN TASK REFUSED_DIRECTORY [--reviewed-endpoints PROFILE PIN "
         "[--reviewed-conditional HANDOFF PIN]] | "
         "build-row-prefix PACKAGE PIN TASK NEW_DIRECTORY --reviewed-endpoints PROFILE PIN | "
@@ -824,6 +827,13 @@ int main(int argc, char **argv) try {
   const auto pkg = fs::canonical(argv[2]);
   const auto task_bytes = read_file(argv[4], 64 * 1024);
   const auto task = Json::parse(task_bytes);
+  if (run_evidence) {
+    const binding_admission::Package package{pkg, pinned_json(pkg / "manifest.json", argv[3])};
+    auto proof = verify_pending_run_review(package, argv[3], task, sha256(task_bytes), pinned_json(argv[5], argv[6]));
+    proof.set("review_sha256", Json::string(argv[6]));
+    std::cout << canonical(proof) << '\n';
+    return 0;
+  }
   const auto identity = admitted_identity(task);
   const auto normalized = identity.null() ? task : replay_admission(identity);
   // Validate the original envelope before any normalization can remove fields.

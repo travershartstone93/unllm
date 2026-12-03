@@ -557,7 +557,9 @@ target_link_libraries(v5-fifo-transfer PRIVATE v5-transfer-support)
 add_executable(v5-class-lookup EXCLUDE_FROM_ALL "${V5_DIR}/class_lookup.cpp")
 target_link_libraries(v5-class-lookup PRIVATE unllm_native_core ${SQLITE_TARGET} Qt6::Core)
 add_dependencies(v5-fifo-transfer brick-header-emit v5-class-lookup)
-add_executable(v5-semantic-build EXCLUDE_FROM_ALL "${V5_DIR}/semantic_build.cpp")
+add_executable(v5-semantic-build EXCLUDE_FROM_ALL
+  "${V5_DIR}/semantic_build.cpp"
+  "${V5_DIR}/reviewed_run_relation.cpp")
 target_include_directories(v5-semantic-build PRIVATE "${ALGORITHM_DIR}")
 target_compile_definitions(v5-semantic-build PRIVATE QT_NO_KEYWORDS)
 target_link_libraries(v5-semantic-build PRIVATE v5-harness-diagnostics Qt6::Core)
