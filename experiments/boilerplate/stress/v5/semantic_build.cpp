@@ -2,14 +2,13 @@
 // provider.
 #include "capability_gap.h"
 #include "file_gap_referral.h"
+#include "file_lookup.h"
 #include "harness_diagnostics.h"
 #include "lf_input_record_claims.h"
 #include "package_record.h"
 #include "pinned_database.h"
 #include "qualified_binding_view.h"
 #include "record_domain_review.h"
-#include "relational_reader_lookup.h"
-#include "relational_emission.h"
 #include "reviewed_archive_records.h"
 #include "reviewed_conditional_records.h"
 #include "reviewed_file_endpoints.h"
@@ -192,15 +191,9 @@ Json resolve(const fs::path &pkg, const std::string &pin, const Json &task,
   const bool measure = preprocessed_measurement_task(task);
   const bool preprocess = task["operation"].contains(record_preprocess.key);
   const bool archive_source = zip_record_source(task);
-  auto decision = Json::object(), eligible = Json::array(),
-       considered = Json::array();
-  decision.set("eligible", eligible);
-  decision.set("considered", considered);
-  auto unrecognized = Json::array();
-  decision.set("unrecognized", unrecognized);
-  decision.set("search_complete", Json::boolean(false));
-  decision.set("package", Json::string(pin));
-  if (!operation.null()) decision.set("required_operation", operation);
+  auto decision = file_lookup_decision(pin, operation);
+  auto eligible = decision["eligible"], considered = decision["considered"],
+       unrecognized = decision["unrecognized"];
   auto finish = [&](const std::string &status) {
     decision.set("status", Json::string(status));
     return decision;
@@ -213,11 +206,8 @@ Json resolve(const fs::path &pkg, const std::string &pin, const Json &task,
         "Disposable input claim package requires resolve-only review");
   if (!semantic_ports_resolved(task))
     return finish("clarify");
-  if (relational_row_task(task)) {
-    if (task["input_type"].text() == sqlite_relation_media)
-      return lookup_relational_reader({pkg, manifest}, task, decision);
-    return lookup_lf_row_pipeline({pkg, manifest}, task, endpoint_profile, decision);
-  }
+  if (relational_row_task(task))
+    return lookup_relational_file({pkg, manifest}, task, endpoint_profile, decision);
   if (in.contains("record_guard")) {
     decision.set("record_guard_requirement", in["record_guard"]);
     if (!endpoint_profile.is_object()) {
@@ -683,7 +673,9 @@ int main(int argc, char **argv) try {
     for (const auto &entry : fs::directory_iterator(job)) {
       const auto name = entry.path().filename();
       if (name == verified_file_batch) {
-        verify_file_gap(job, pkg, argv[3], task_bytes, checked, endpoint_path, endpoint_pin);
+        check(file_gap_export_requested(), "Set UNLLM_BEHAVIOUR_DISCOVERY_MODULE for file gap readback");
+        verify_file_gap(file_gap_experiments(), job, pkg, argv[3], std::getenv("UNLLM_BEHAVIOUR_DISCOVERY_MODULE"),
+                        task_bytes, checked, endpoint_path, endpoint_pin);
         exported = true;
       } else
         check(name == "decision.json" || name == "gap.json", "Unexpected artifact in refused build");
@@ -721,7 +713,8 @@ int main(int argc, char **argv) try {
       try {
         const auto job = fs::canonical(dir);
         const auto checked = checked_file_refusal(job, argv[3], task, identity, answer);
-        const auto files = file_gap_manifest(job, pkg, argv[3], std::getenv("UNLLM_BEHAVIOUR_DISCOVERY_MODULE"),
+        const auto files = file_gap_manifest(file_gap_experiments(), job, pkg, argv[3],
+                                             std::getenv("UNLLM_BEHAVIOUR_DISCOVERY_MODULE"),
                                              task_bytes, checked, endpoint_path, endpoint_pin);
         publish_file_gap(job, task_bytes, files);
       } catch (const std::exception &error) {

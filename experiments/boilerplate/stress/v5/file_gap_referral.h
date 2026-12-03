@@ -58,7 +58,8 @@ struct FileGapExport {
   std::string checked, batch, referral, endpoint_profile;
 };
 
-inline FileGapExport file_gap_manifest(const fs::path &job, const fs::path &catalog, const std::string &pin,
+inline FileGapExport file_gap_manifest(const fs::path &root, const fs::path &job,
+                                       const fs::path &catalog, const std::string &pin,
                                        const std::string &module, const std::string &task_bytes,
                                        const Json &checked, const fs::path &endpoint_profile,
                                        const std::string &endpoint_pin) {
@@ -66,7 +67,6 @@ inline FileGapExport file_gap_manifest(const fs::path &job, const fs::path &cata
   check(!module.empty() && module.size() <= 64 &&
             module.find_first_not_of("ABCDEFGHIJKLMNOPQRSTUVWXYZabcdefghijklmnopqrstuvwxyz0123456789-_.") == module.npos,
         "Invalid configured gap discovery module");
-  const auto root = file_gap_experiments();
   const auto destination = job / verified_file_batch;
   const auto manifest_file = catalog / "manifest.json";
   const auto manifest_bytes = file_gap_read(manifest_file);
@@ -134,15 +134,15 @@ inline void publish_file_gap(const fs::path &job, const std::string &task_bytes,
   }
 }
 
-inline void verify_file_gap(const fs::path &job, const fs::path &catalog, const std::string &pin,
+inline void verify_file_gap(const fs::path &root, const fs::path &job, const fs::path &catalog,
+                            const std::string &pin, const std::string &module,
                             const std::string &task_bytes, const Json &checked,
                             const fs::path &endpoint_profile, const std::string &endpoint_pin) {
   const auto directory = job / verified_file_batch;
   check(fs::is_directory(fs::symlink_status(directory)) &&
             fs::canonical(directory) == directory, "Redirected file gap batch directory");
-  check(file_gap_export_requested(), "Set UNLLM_BEHAVIOUR_DISCOVERY_MODULE for file gap readback");
   const auto batch = file_gap_read(directory / "batch.json");
-  const auto expected = file_gap_manifest(job, catalog, pin, std::getenv("UNLLM_BEHAVIOUR_DISCOVERY_MODULE"),
+  const auto expected = file_gap_manifest(root, job, catalog, pin, module,
                                           task_bytes, checked, endpoint_profile, endpoint_pin);
   check(batch == expected.batch && file_gap_read(directory / "checked.json") == expected.checked &&
             file_gap_read(directory / "referral.json") == expected.referral &&

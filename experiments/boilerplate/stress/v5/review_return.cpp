@@ -2,6 +2,7 @@
 // build and behavioral check; the review itself cannot close a gap.
 #include "capability_gap.h"
 #include "package_record.h"
+#include "relational_review_return.h"
 #include <iostream>
 using namespace v5;
 namespace {
@@ -14,6 +15,18 @@ std::set<std::string> ids(const Json &values, const char *field = nullptr) {
           "Invalid or repeated inventory identity");
   }
   return names;
+}
+
+int record_return(Json result, const Json &receipt, const std::string &pin,
+                  const std::string &receipt_pin) {
+  result.set("status", Json::string(receipt["proposed_providers"].size()
+                                     ? "ready_for_independent_verification" : "recorded_open"));
+  result.set("gap_id", receipt["gap_id"]);
+  result.set("receipt_sha256", Json::string(receipt_pin));
+  result.set("disposition", receipt["disposition"]);
+  result.set("reviewed_catalog", Json::string(pin));
+  std::cout << canonical(result) << '\n';
+  return 0;
 }
 } // namespace
 int main(int argc, char **argv) try {
@@ -47,6 +60,13 @@ int main(int argc, char **argv) try {
             receipt["scheduled_jobs"].is_array() &&
             !receipt["scheduled_jobs"].size(),
         "Unexpected acquisition authority");
+  if (relational_row_task(task) && gap["diagnosis"]["route"].text() == "catalog_review") {
+    check(argc == 6, "Open relational review accepts no selected decision");
+    const auto gap_path = fs::absolute(argv[1]).lexically_normal();
+    auto checked = checked_relational_return(gap_path, {fs::canonical(pkg), manifest}, pin,
+                                              task, gap, receipt);
+    return record_return(checked, receipt, pin, argv[3]);
+  }
   auto rows = pinned_json(
       pkg / "bundle/providers/contracts.json",
       required_text(files, "bundle/providers/contracts.json"))["providers"];
@@ -134,16 +154,7 @@ int main(int argc, char **argv) try {
                                 : "returned_to_" + route),
             "Unexpected failure routing");
   }
-  auto result = Json::object();
-  result.set("status",
-             Json::string(proposed.size() ? "ready_for_independent_verification"
-                                          : "recorded_open"));
-  result.set("gap_id", gap["gap_id"]);
-  result.set("receipt_sha256", Json::string(argv[3]));
-  result.set("disposition", receipt["disposition"]);
-  result.set("reviewed_catalog", Json::string(pin));
-  std::cout << canonical(result) << '\n';
-  return 0;
+  return record_return(Json::object(), receipt, pin, argv[3]);
 } catch (const std::exception &e) {
   std::cerr << e.what() << '\n';
   return 1;
