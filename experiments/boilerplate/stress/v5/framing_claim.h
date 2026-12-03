@@ -27,6 +27,7 @@ struct FramingWitnesses {
   bool separator = false;
   bool retains_cr = false;
   bool nonempty_tail = false;
+  bool terminating_separator = false;
   bool empty_record = false;
   bool empty_input = false;
 };
@@ -52,6 +53,8 @@ inline FramingWitnesses verify_witnesses(const Json &cases, const Json &spec,
 
     auto records = Json::array();
     witnesses.empty_input |= bytes.empty();
+    witnesses.terminating_separator |= bytes.size() > 1 && bytes.back() == '\n' &&
+                                      bytes[bytes.size() - 2] != '\n';
     std::size_t start = 0;
     for (auto end = bytes.find('\n'); end != bytes.npos; end = bytes.find('\n', start)) {
       records.push(Json::string(hex.substr(2 * start, 2 * (end - start))));
@@ -149,9 +152,20 @@ inline Json verify_fixture(const Json &task, const Package &stage,
   std::set<std::string> distinct;
   for (const auto &claim : {framing, separator})
     for (const auto &name : claim["cases"].items()) distinct.insert(name.text());
-  return object({{"status", Json::string("fixture_verified")}, {"binding", binding},
+  auto verified = object({{"status", Json::string("fixture_verified")}, {"binding", binding},
                  {"record_framing", framing}, {"separator_policy", separator},
                  {"evidence", evidence}, {"distinct_witnesses", Json::number(distinct.size())},
                  {"witness_observations", Json::number(distinct.size() * 3)}});
+  auto boundary_requirements = Json::object();
+  for (const auto *field : {"blank_records", "unterminated_record", "trailing_separator", "empty_input"})
+    if (input.contains(field)) {
+      check(required_text(input, field) == lf_boundary_field(field),
+            "Framing boundary differs from the reviewed LF semantics");
+      if (std::string_view(field) == "trailing_separator")
+        check(exclusion.terminating_separator, "No qualified final LF exclusion witness");
+      boundary_requirements.set(field, input[field]);
+    }
+  if (boundary_requirements.size()) verified.set("boundary_requirements", boundary_requirements);
+  return verified;
 }
 } // namespace v5::input_record_claim

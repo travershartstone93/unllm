@@ -15,6 +15,8 @@ inline Json replay_admission(const Json &identity) {
     a.set(output_write_failure.obligations, identity[output_write_failure.obligations]);
   if (identity.contains(output_replacement.obligations))
     a.set(output_replacement.obligations, identity[output_replacement.obligations]);
+  if (identity.contains(output_order.obligations))
+    a.set(output_order.obligations, identity[output_order.obligations]);
   if (identity.contains(excluded_build_package.obligations))
     a.set(excluded_build_package.obligations, identity[excluded_build_package.obligations]);
   if (identity.contains(file_operation.obligations))

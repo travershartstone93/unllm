@@ -719,6 +719,8 @@ void record_file_admission(Json draft, const Json &decisions, const std::string 
   if (write_ids.size()) admission.set(v5::output_write_failure.obligations, write_ids);
   const auto replacement_ids = v5::confirmed_field_obligations(decisions, v5::output_replacement);
   if (replacement_ids.size()) admission.set(v5::output_replacement.obligations, replacement_ids);
+  const auto order_ids = v5::confirmed_field_obligations(decisions, v5::output_order);
+  if (order_ids.size()) admission.set(v5::output_order.obligations, order_ids);
   const auto package_ids = v5::confirmed_field_obligations(decisions, v5::excluded_build_package);
   if (package_ids.size()) admission.set(v5::excluded_build_package.obligations, package_ids);
   const auto operation_ids = v5::confirmed_field_obligations(decisions, v5::file_operation);
@@ -738,7 +740,7 @@ void record_file_admission(Json draft, const Json &decisions, const std::string 
 }
 } // namespace
 
-Json apply_file_position_reading(const Json &draft, const Json &reading) {
+Json apply_file_grounding(const Json &draft, const Json &reading) {
   auto revised = draft.clone(), goal = reading["goal"].clone();
   revised.set("native_goal", goal);
   auto decisions = Json::array();
@@ -771,7 +773,9 @@ Json apply_file_position_reading(const Json &draft, const Json &reading) {
     auto descriptor = answer.clone();
     descriptor.erase("value");
     const auto entry = new_file_obligation(revised, descriptor, required_text(answer, "source_id"));
-    decisions.push(mapped_decision(entry, descriptor, goal["operation"]["results"]));
+    const auto path = descriptor["path"];
+    const auto value = field_parent(goal, path)[path.at(path.size() - 1).text()];
+    decisions.push(mapped_decision(entry, descriptor, value));
   }
   revised.set("decisions", decisions);
   if (!reading["questions"].size() &&

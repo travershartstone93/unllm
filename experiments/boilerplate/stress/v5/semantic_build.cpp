@@ -99,6 +99,30 @@ bool matches_position(const Json &facts, const Json &requested) {
   }
   return true;
 }
+
+Json reviewed_record_order(const Json &contract, const Json &binding,
+                           PinnedEvidence &evidence) {
+  const auto postcondition = contract["claims"]["postconditions"];
+  // The inherited measure view expresses this scoped guarantee as a textual
+  // postcondition. Require the complete reviewed assertion and its witnesses.
+  if (postcondition["status"].text() != "observed" ||
+      postcondition["detail"].text() !=
+          "Returned the stored byte count for each string, in order, on the specified probes.")
+    return {};
+  auto witnesses = Json::object();
+  for (const auto &source : postcondition["evidence"].items()) {
+    const auto ref = source.text();
+    if (!ref.ends_with("#" + required_text(binding, "effect"))) return {};
+    witnesses.set(ref, Json::string(evidence.check_reference(ref)));
+  }
+  if (witnesses.size() < 2) return {};
+  auto proof = Json::object();
+  proof.set("binding", binding["id"]);
+  proof.set("contract_sha256", Json::string(record_hash(contract)));
+  proof.set("order", Json::string("input"));
+  proof.set("evidence", witnesses);
+  return proof;
+}
 Json resolve(const fs::path &pkg, const std::string &pin, const Json &task,
              const InputClaimReview *claim_review, const Json &endpoint_profile) {
   validate_semantic_envelope(task);
@@ -300,6 +324,7 @@ Json resolve(const fs::path &pkg, const std::string &pin, const Json &task,
   }
   check(expected == records.size(), "Incomplete structural projection");
   bool insufficient = false;
+  Json order_evidence;
   std::vector<std::vector<Json>> position_matches(positions.size());
   for (auto &[id, record] : records) {
     check(record.contains("input") && record.contains("output"),
@@ -314,6 +339,11 @@ Json resolve(const fs::path &pkg, const std::string &pin, const Json &task,
       required_output.set("cardinality", Json::string("singleton"));
     }
     compare_port(required_output, record["output"], "output", wrong, unknown);
+    if (out.contains(output_order.key) && !wrong.size() && !unknown.size()) {
+      auto proof = reviewed_record_order(contracts.at(id), bindings.at(id), evidence);
+      if (proof.null()) unknown.push(Json::string("output.order"));
+      else order_evidence = proof;
+    }
     if (!operation.null() && !wrong.size()) {
       const auto fact = ports.at({id, record["binding"].text(), "output"});
       // A named result role alone does not establish comparison, indexing
@@ -408,6 +438,11 @@ Json resolve(const fs::path &pkg, const std::string &pin, const Json &task,
     return finish("missing_operation");
   }
   if (eligible.size() == 1 || position_search) {
+    if (!order_evidence.null()) decision.set("output_order_evidence", order_evidence);
+    if (out.contains(output_replacement.key) && !endpoint_profile.is_object()) {
+      decision.set("output_endpoint_diagnostic", Json::string("Replacement requires reviewed file endpoints"));
+      return finish("missing_evidence");
+    }
     if (in.contains("record_framing")) {
       auto requirements = Json::object();
       requirements.set("record_framing", in["record_framing"]);

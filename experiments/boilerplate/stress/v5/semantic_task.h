@@ -27,6 +27,8 @@ inline constexpr char first_adjacent_pair_index[] = "first_adjacent_pair_index";
 inline constexpr char ordered_record_positions[] = "ordered_record_positions";
 inline constexpr std::size_t position_result_limit = 8;
 inline constexpr char ascii_alphanumeric_records[] = "ascii_alphanumeric_records";
+inline constexpr char ascii_text_domain[] = "ascii_text";
+inline constexpr char record_byte_length[] = "record_byte_length";
 
 struct ConfirmedField {
   const char *key;
@@ -38,15 +40,29 @@ inline constexpr std::array confirmed_input_fields{
     ConfirmedField{"record_framing", R"(["input","record_framing"])", "input_record_framing_obligations"},
     ConfirmedField{"separator_policy", R"(["input","separator_policy"])", "input_separator_policy_obligations"},
     ConfirmedField{"access", R"(["input","access"])", "input_access_obligations"},
+    ConfirmedField{"blank_records", R"(["input","blank_records"])", "input_blank_records_obligations"},
+    ConfirmedField{"unterminated_record", R"(["input","unterminated_record"])", "input_unterminated_record_obligations"},
+    ConfirmedField{"trailing_separator", R"(["input","trailing_separator"])", "input_trailing_separator_obligations"},
+    ConfirmedField{"empty_input", R"(["input","empty_input"])", "input_empty_input_obligations"},
 };
 inline constexpr ConfirmedField output_write_failure{
     "write_failure_policy", R"(["output","write_failure_policy"])", "output_write_failure_policy_obligations"};
 inline constexpr ConfirmedField output_replacement{
     "replacement_policy", R"(["output","replacement_policy"])", "output_replacement_policy_obligations"};
+inline constexpr ConfirmedField output_order{
+    "order", R"(["output","order"])", "output_order_obligations"};
 inline constexpr ConfirmedField excluded_build_package{
     "excluded_build_package", R"(["excluded_build_package"])", "excluded_build_package_obligations"};
 inline constexpr ConfirmedField file_operation{
     "operation", R"(["operation"])", "operation_obligations"};
+
+inline const char *lf_boundary_field(std::string_view field) {
+  if (field == "blank_records") return "include";
+  if (field == "unterminated_record") return "include_nonempty";
+  if (field == "trailing_separator") return "terminates_record";
+  if (field == "empty_input") return "zero_records";
+  return nullptr;
+}
 
 inline bool run_operation_field(const Json &path) {
   if (path.size() < 2 || path.at(0).text() != file_operation.key) return false;
@@ -261,16 +277,31 @@ inline bool semantic_ports_resolved(const Json &task) {
     const auto port = task[direction];
     fields_only(port, {"port", "role", "unit", "unit_status", "cardinality", "domain", "access",
                        "record_framing", "separator_policy", output_write_failure.key,
-                       output_replacement.key});
+                       output_replacement.key, output_order.key, "blank_records",
+                       "unterminated_record", "trailing_separator", "empty_input"});
     required_text(port, "port");
     if (port.contains(output_write_failure.key) &&
         (std::string_view(direction) != "output" ||
          required_text(port, output_write_failure.key) != preserve_on_write_failure))
       throw Unsupported("Unsupported output write-failure policy");
     if (port.contains(output_replacement.key) &&
-        (std::string_view(direction) != "output" || !ordered_positions_task(task) ||
+        (std::string_view(direction) != "output" ||
+         task["input"]["record_framing"].text() != lf_delimited_bytes ||
+         task["input"]["access"].text() != "read_only" ||
+         task["output_type"].text() != "application/json" || port["port"].text() != "integers" ||
          required_text(port, output_replacement.key) != "replace_file"))
       throw Unsupported("Unsupported output replacement policy");
+    if (port.contains(output_order.key) &&
+        (std::string_view(direction) != "output" ||
+         port["cardinality"].text() != "per_input_item" ||
+         required_text(port, output_order.key) != "input"))
+      throw Unsupported("Reviewed record measurements only deliver in input order");
+    for (const auto *field : {"blank_records", "unterminated_record", "trailing_separator", "empty_input"})
+      if (port.contains(field) &&
+          (std::string_view(direction) != "input" ||
+           port["record_framing"].text() != lf_delimited_bytes ||
+           required_text(port, field) != lf_boundary_field(field)))
+        throw Unsupported("Unsupported LF record boundary policy: " + std::string(field));
     if (port.contains("domain")) {
       const auto domain = required_text(port, "domain");
       if (std::string_view(direction) != "input")
@@ -278,7 +309,8 @@ inline bool semantic_ports_resolved(const Json &task) {
       if (domain == strict_int64_array_domain) {
         if (task["input_type"].text() != "application/json" || port["port"].text() != "integers")
           throw Unsupported("Strict JSON int64 input domain requires a JSON integer input");
-      } else if (domain == valid_utf8_domain || domain == ascii_alphanumeric_records) {
+      } else if (domain == valid_utf8_domain || domain == ascii_alphanumeric_records ||
+                 domain == ascii_text_domain) {
         if (task["input_type"].text() != "text/plain" || port["port"].text() != "strings")
           throw Unsupported("A text domain requires a plain text string input");
       } else {
@@ -325,6 +357,8 @@ inline Json admitted_identity(const Json &task) {
       throw Unsupported("Output write-failure policy requires confirmed obligations");
     if (output.contains(output_replacement.key))
       throw Unsupported("Output replacement requires confirmed obligations");
+    if (output.contains(output_order.key))
+      throw Unsupported("Output order requires confirmed obligations");
     if (task.contains(excluded_build_package.key))
       throw Unsupported("Excluded build package requires confirmed obligations");
     if (task.contains(file_operation.key))
@@ -334,7 +368,9 @@ inline Json admitted_identity(const Json &task) {
   const auto admission = task["admission"];
   fields_only(admission, {"kind", "goal_id", "obligation_ids", "input_domain_obligations",
                           "input_record_framing_obligations", "input_separator_policy_obligations",
-                          "input_access_obligations",
+                          "input_access_obligations", "input_blank_records_obligations",
+                          "input_unterminated_record_obligations", "input_trailing_separator_obligations",
+                          "input_empty_input_obligations", output_order.obligations,
                           output_write_failure.obligations, output_replacement.obligations,
                           excluded_build_package.obligations,
                           file_operation.obligations});
@@ -384,6 +420,7 @@ inline Json admitted_identity(const Json &task) {
   for (const auto &field : confirmed_input_fields) bind(input, field, "input");
   bind(output, output_write_failure, "output");
   bind(output, output_replacement, "output");
+  bind(output, output_order, "output");
   bind(task, excluded_build_package, "project");
   bind(task, file_operation, "file goal");
   identity.set("typed_task", typed);
