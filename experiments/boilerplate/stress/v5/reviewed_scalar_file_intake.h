@@ -29,7 +29,7 @@ inline RecordIntake ground_scalar_file(const std::string &request, const std::st
   }
 
   static const std::regex bound(
-      R"(\b(?:at most|up to(?: and including)?|no more than|as large as|through|within|maximum(?: of|:)?|limit(?: of|:| to)?|limited to|cap(?: of|:| at)?)\s+([0-9][0-9,]*)\s+(?:input\s+)?bytes?\b|\b([0-9][0-9,]*)(?:-|\s+)bytes?\s+(?:maximum|limit|cap)\b|\b(?:limit|cap)\s+(?:the\s+)?(?:input|source)(?:\s+file)?\s+to\s+([0-9][0-9,]*)\s+bytes?\b)",
+      R"(\b(?:at most|up to(?: and including)?|no more than|as large as|through|within|maximum(?: of|:)?|limit(?: of|:| to)?|limited to|cap(?: of|:| at)?)\s+([0-9][0-9,]*)\s+(?:input\s+)?bytes?\b|\b([0-9][0-9,]*)(?:-|\s+)bytes?\s+(?:maximum|limit|cap)\b|\b(?:limit|cap)\s+(?:the\s+)?(?:input|source)(?:\s+file)?\s+to\s+([0-9][0-9,]*)\s+bytes?\b|\b(?:reject|refuse)\s+(?:an? |the )?(?:input |source )?file\s+(?:larger|longer)\s+than\s+([0-9][0-9,]*)\s+bytes?\b)",
       std::regex::icase);
   static const std::regex count(
       R"(\b(one|two|three|four|five|six|seven|eight|[0-9]+)\s+(?:(?:named|signed|unsigned|decimal|json|integer)\s+)*(?:integers?|fields?|keys?|entries|booleans?)\b)",
@@ -46,6 +46,19 @@ inline RecordIntake ground_scalar_file(const std::string &request, const std::st
       std::regex::icase);
   static const std::regex integer_input_shape(
       R"(\bjson\s+array\b|\b(?:input|source|operands?)\b[^.;]{0,50}\b(?:integer|number)s?\b)",
+      std::regex::icase);
+  static const std::regex word_width(R"(\b(unsigned|signed)\s+([0-9]+)(?:-|\s+)bit\s+(?:integer|word)\b)",
+                                     std::regex::icase);
+  static const std::regex word_arity(
+      R"(\b(one|two|three|four|five|six|seven|eight|[0-9]+)\s+(?:unsigned|signed)\s+[0-9]+(?:-|\s+)bit\s+(?:integer|word)s?\b)",
+      std::regex::icase);
+  static const std::regex immutable_input(R"(^\s*preserve\s+(?:the\s+)?(?:input|source)(?:\s+file)?\s*$)",
+                                          std::regex::icase);
+  static const std::regex word_position_contract(
+      R"(^positions?\s+(?:start|begin)\s+at\s+(?:one|1)\s+from\s+the\s+searched\s+end\s*,?\s*and\s+(?:use|return)\s+(?:zero|0)\s+(?:when|if)\s+no\s+bit\s+matches$)",
+      std::regex::icase);
+  static const std::regex word_overflow_contract(
+      R"policy(^(?:use|return|write)\s+(?:zero|0)\s+for\s+"([^"\\]+)"\s+(?:when|if)\s+the\s+next\s+power\s+of\s+two\s+does\s+not\s+fit\s+in\s+64\s+bits$)policy",
       std::regex::icase);
   static const std::regex operand_range(
       R"(\b(?:from\s+(-?[0-9]+)\s+(?:through\s+(-?[0-9]+)\b(?![.,][0-9])|to\s+(-?[0-9]+)\s+inclusive\b)|between\s+(-?[0-9]+)\s+and\s+(-?[0-9]+)\s+inclusive\b))",
@@ -84,7 +97,7 @@ inline RecordIntake ground_scalar_file(const std::string &request, const std::st
       R"(\b(?:values?|results?|answers?)\s+(?:(?:must|should)\s+)?(?:be|are)\s+exact\b|\bexact\s+(?:integer|json\s+integer)\s+(?:results?|values?|arithmetic)\b)",
       std::regex::icase);
   static const std::regex numeric_qualifier(
-      R"(\b(?:round|rounded|rounding|approximate|truncate|fractional|floating.point)\b|\b(?:do not|don't|never|not)\b[^.;]{0,35}\b(?:calculate|compute|put|write|read|accept|include|greatest common divisor|least common multiple|gcd|lcm|product|sum|bitwise)\b|\b(?:one of|only the first|only the second|at least|at most|up to)\b[^.;]{0,22}\b(?:number|integer|operand|value)s?\b)",
+      R"(\b(?:round|rounded|rounding|approximate|truncate|fractional|floating.point)\b|\b(?:do not|don't|never|not)\b[^.;]{0,35}\b(?:calculate|compute|put|write|read|accept|include|use|set|assign|report|store|emit|greatest common divisor|least common multiple|gcd|lcm|product|sum|bitwise)\b|\b(?:one of|only the first|only the second|at least|at most|up to)\b[^.;]{0,22}\b(?:number|integer|operand|value)s?\b)",
       std::regex::icase);
   static const std::regex input_context(
       R"(\b(?:input|source|holds?|contains?|takes?|parse|read[s]?|accepts?)\b)", std::regex::icase);
@@ -119,6 +132,10 @@ inline RecordIntake ground_scalar_file(const std::string &request, const std::st
   std::optional<std::pair<std::int64_t, std::int64_t>> range;
   std::set<std::string> operands{"numbers", "integers", "values", "operands", "inputs"};
   std::set<std::string> declared_names;
+  std::map<std::string, Json> overflow_fields;
+  Json word_positions;
+  std::optional<std::int64_t> width, word_count;
+  bool unsigned_word = false, conflicting_word = false;
   bool numeric_conflict = false;
   bool input_array_section = false, output_object_section = false;
   std::size_t declared_labels = 0;
@@ -127,6 +144,7 @@ inline RecordIntake ground_scalar_file(const std::string &request, const std::st
   bool rejects_surrogate = false, rejects_range = false;
   bool operation_choice = false;
   const bool integer_input = std::regex_search(request, integer_input_shape);
+  const bool word_input = integer_input && std::regex_search(request, word_width);
   const auto source = record_source_clauses(request, true);
   for (const auto &clause : source) {
     std::smatch alias;
@@ -136,6 +154,15 @@ inline RecordIntake ground_scalar_file(const std::string &request, const std::st
   }
   for (const auto &clause : source) {
     clauses.set(clause.id, clause.citation);
+    std::smatch policy;
+    if (word_input && std::regex_match(clause.statement, policy, word_position_contract)) {
+      word_positions = cite(clause, span(policy));
+      continue;
+    }
+    if (word_input && std::regex_match(clause.statement, policy, word_overflow_contract)) {
+      overflow_fields[policy[1].str()] = cite(clause, span(policy));
+      continue;
+    }
     const auto found_labels = [&](bool bare) {
       auto parsed = labels(clause.statement, bare);
       if (integer_input) {
@@ -150,11 +177,13 @@ inline RecordIntake ground_scalar_file(const std::string &request, const std::st
       return parsed;
     };
     auto names = found_labels(false);
-    auto found = operations(clause, names, integer_input);
-    const bool integer_clause = std::ranges::any_of(found, [](const auto &op) { return op.kind == Kind::integer; });
+    auto found = operations(clause, names, integer_input, word_input);
+    const bool integer_clause = std::ranges::any_of(found, [](const auto &op) {
+      return op.kind == Kind::integer || op.kind == Kind::word;
+    });
     if (integer_clause) {
       names = found_labels(true);
-      found = operations(clause, names, integer_input);
+      found = operations(clause, names, integer_input, word_input);
     }
     auto text = clause.statement;
     for (const auto &name : names)
@@ -231,6 +260,30 @@ inline RecordIntake ground_scalar_file(const std::string &request, const std::st
         grounded.set("input.reject_outside_domain", cite(clause, span(part)));
         covered = true;
       }
+      if (word_input && input_array_section &&
+          (input_clause || std::regex_search(text, array_anchor) || std::regex_search(text, array_reference))) {
+        if (std::regex_search(text, part, word_width)) {
+          const bool stated_unsigned = folded_name(part[1].str()) == "unsigned";
+          const auto stated_width = record_limit(part[2].str());
+          conflicting_word |= !stated_width || (width &&
+              (*width != *stated_width || unsigned_word != stated_unsigned));
+          width = stated_width;
+          unsigned_word = stated_unsigned;
+          grounded.set("input.word_width", cite(clause, span(part)));
+          covered = true;
+        }
+        if (std::regex_search(text, part, word_arity)) {
+          const auto stated_count = quantity(part[1].str());
+          conflicting_word |= !stated_count || (word_count && word_count != stated_count);
+          word_count = stated_count;
+          grounded.set("input.word_array", cite(clause, span(part)));
+          covered = true;
+        }
+      }
+      if (word_input && std::regex_match(text, part, immutable_input)) {
+        facts[ReadOnly] = covered = true;
+        grounded.set("input.read_only", cite(clause, span(part)));
+      }
       if (output_object_section && std::regex_search(text, part, declared_only_field)) {
         count_conflict |= declared_count && *declared_count != 1;
         declared_count = 1;
@@ -241,8 +294,8 @@ inline RecordIntake ground_scalar_file(const std::string &request, const std::st
     }
     for (std::sregex_iterator it(text.begin(), text.end(), bound), end; it != end; ++it) {
       const auto &limit = *it;
-      const auto value = record_limit(limit[1].matched ? limit[1].str() :
-                                      limit[2].matched ? limit[2].str() : limit[3].str());
+      const auto value = record_limit(limit[1].matched ? limit[1].str() : limit[2].matched ? limit[2].str() :
+                                      limit[3].matched ? limit[3].str() : limit[4].str());
       limit_conflict |= !value || (maximum && *maximum != *value);
       if (value) maximum = value;
       grounded.set("input.max_bytes", cite(clause, span(limit)));
@@ -341,9 +394,9 @@ inline RecordIntake ground_scalar_file(const std::string &request, const std::st
   std::map<std::pair<Kind, std::string>, Json> distinct;
   for (const auto &op : mentions) distinct[{op.kind, op.meaning}] = op.citation;
   const bool named = facts[ObjectValue] || !links.empty();
-  const auto kind = !distinct.empty() ? distinct.begin()->first.first :
+  const auto kind = !distinct.empty() ? distinct.begin()->first.first : word_input ? Kind::word :
       operand_count ? Kind::integer : !explicit_property && !facts[ScalarValue] ? Kind::checksum : Kind::unicode;
-  const bool checksum = kind == Kind::checksum, integer = kind == Kind::integer;
+  const bool checksum = kind == Kind::checksum, integer = kind == Kind::integer, word = kind == Kind::word;
   if (!answer.empty()) {
     constexpr std::string_view range_field = "input.integer_range=", bytes_field = "input.max_bytes=";
     bool accepted = false;
@@ -366,7 +419,8 @@ inline RecordIntake ground_scalar_file(const std::string &request, const std::st
   if (mixed)
     ask("file_report.domain", "The cited operations require different input domains.");
   if (distinct.empty() && !unknown_operation)
-    ask("file_report.meaning", integer ? "Specify the integer operation for each result."
+    ask("file_report.meaning", word ? "Specify the word operation for each result."
+                                       : integer ? "Specify the integer operation for each result."
                                        : checksum ? "Specify an exact reviewed checksum standard."
                                        : "Specify one standard Unicode binary property name or alias.");
   if (!named && distinct.size() > 1 && !mixed && !operation_choice)
@@ -374,6 +428,7 @@ inline RecordIntake ground_scalar_file(const std::string &request, const std::st
 
   auto fields = Json::array();
   std::set<std::string> used_names, assigned;
+  bool uses_positions = false;
   if (named) {
     for (const auto &link : links) {
       assigned.insert(link.operation.meaning);
@@ -384,12 +439,30 @@ inline RecordIntake ground_scalar_file(const std::string &request, const std::st
       auto field = object({{"name", Json::string(link.name)},
           {"kind", Json::string(kind_name(link.operation.kind))},
           {"meaning", Json::string(link.operation.meaning)},
-          {"json_type", Json::string(result_type(link.operation.kind))}});
+          {"json_type", Json::string(link.operation.kind == Kind::word
+              ? word_result_type(link.operation.meaning) : result_type(link.operation.kind))}});
       if (link.operation.kind == Kind::integer && link.operation.meaning == "sub") {
         if (!link.operation.reverse_operands)
           ask("output.operand_order", "Specify which input is subtracted from which for this field.", link.citation);
         else if (*link.operation.reverse_operands)
           field.set("operand_order", Json::parse("[1,0]"));
+      }
+      if (link.operation.kind == Kind::word) {
+        const auto condition = word_policy(link.operation.meaning);
+        if (!condition.empty()) {
+          const bool overflow = condition == "zero_on_overflow";
+          const auto source = overflow ? overflow_fields.find(link.name) : overflow_fields.end();
+          if ((overflow && source == overflow_fields.end()) || (!overflow && word_positions.null())) {
+            ask("output.word_policy", overflow
+                ? "Specify the field result when the computed power does not fit in the word."
+                : "Specify the searched end, position numbering and the result when no bit matches.", link.citation);
+          } else {
+            grounded.set("output.policy." + link.name, overflow ? source->second : word_positions);
+            field.set("word_policy", Json::string(std::string(condition)));
+            if (overflow) overflow_fields.erase(source);
+            else uses_positions = true;
+          }
+        }
       }
       fields.push(field);
     }
@@ -400,6 +473,8 @@ inline RecordIntake ground_scalar_file(const std::string &request, const std::st
       ask("output.field_count", "Reconcile the declared field count with the explicit field assignments.");
     if (!std::ranges::all_of(declared_names, [&](const auto &name) { return used_names.contains(name); }))
       ask("output.fields", "Resolve the declared field names and their operation assignments.");
+    if (!overflow_fields.empty() || (!word_positions.null() && !uses_positions))
+      ask("output.word_policy", "Identify the fields to which the cited word-result policy applies.");
     if (facts[Distinct] && used_names.size() == links.size() && links.size() != assigned.size())
       ask("output.standards", "The different-standard requirement needs distinct checksum standards.");
   }
@@ -414,17 +489,18 @@ inline RecordIntake ground_scalar_file(const std::string &request, const std::st
   require(Replacement, "output.replacement", "Specify whether to create or replace the report on success.");
   if (!facts[Failure] || !facts[Preserve])
     ask("failure.policy", "Specify the failure exit and what happens to any existing or absent report.");
-  if (!maximum || limit_conflict || *maximum > (checksum ? 4096 : integer ? 128 : 64))
+  if (!maximum || limit_conflict || *maximum > (checksum ? 4096 : (integer || word) ? 128 : 64))
     ask("input.max_bytes", integer && !maximum && !limit_conflict
          ? "Specify the input byte cap with --file-answer input.max_bytes=BYTES."
          : "Specify one inclusive byte limit within the reviewed input domain.");
   facts[BoolValue] |= facts[TrueValue] && facts[FalseValue];
-  if (integer) {
+  if (integer || word) {
     static const std::regex alternative(R"(\bor\b)", std::regex::icase);
     static const std::regex conditional(R"(\b(?:if|when|whenever|unless|except|only if)\b)", std::regex::icase);
     for (const auto &clause : source) {
       const auto clause_links = std::ranges::count_if(mentions, [&](const auto &operation) {
-        return operation.kind == Kind::integer && operation.citation["clause"].text() == clause.id;
+        return (operation.kind == Kind::integer || operation.kind == Kind::word) &&
+            operation.citation["clause"].text() == clause.id;
       });
       auto text = clause.statement;
       for (const auto &op : mentions)
@@ -438,6 +514,21 @@ inline RecordIntake ground_scalar_file(const std::string &request, const std::st
           (clause_links > 1 && std::regex_search(text, alternative)))
         ask(clause.id + ".integer_scope", "Review the integer operands, exactness or operation scope.", clause.citation);
     }
+  }
+  if (word) {
+    if (!width || *width != 64 || !unsigned_word || conflicting_word)
+      ask("input.word_width", "Specify an unsigned 64-bit input word.");
+    if (range || numeric_conflict)
+      ask("input.word_range", "Resolve the additional range separately from the unsigned word domain.");
+    if (!word_count || *word_count != 1)
+      ask("input.word_array", "Specify exactly one word in the input JSON array.");
+    const auto result_matches = [&](const Json &field) {
+      return field["json_type"].text() == "boolean" ? facts[BoolValue] : facts[IntegerValues] || facts[UnsignedInteger];
+    };
+    if (!facts[ObjectValue] || fields.size() == 0 || facts[CompleteBytes] ||
+        !std::ranges::all_of(fields.items(), result_matches))
+      ask("output.word_type", "Specify the JSON object and the integer or boolean type of its named results.");
+  } else if (integer) {
     if (!operand_count || *operand_count != 2)
       ask("input.integer_array", "Specify exactly two JSON integer operands.");
     if (!range || numeric_conflict || range->first > range->second)
@@ -462,10 +553,12 @@ inline RecordIntake ground_scalar_file(const std::string &request, const std::st
   if (result.questions.size()) return result;
 
   auto input = object({{"domain", Json::string(checksum ? "raw_bytes" :
-                                              integer ? "json_integer_array" : "json_unicode_scalar")},
+                                              integer ? "json_integer_array" :
+                                              word ? "json_unsigned_word_array" : "json_unicode_scalar")},
                        {"max_bytes", Json::number(*maximum)}, {"access", Json::string("read_only")}});
   if (integer) input.set("operands", object({{"count", Json::number(*operand_count)},
       {"minimum", Json::number(range->first)}, {"maximum", Json::number(range->second)}}));
+  if (word) input.set("operands", object({{"count", Json::number(*word_count)}, {"width", Json::number(*width)}}));
   auto admission = object({{"kind", Json::string("cited_file_report")}, {"request", Json::string(request)},
       {"source_clauses", clauses}, {"fields", grounded}, {"field_citations", links_json}});
   if (!answer.empty()) admission.set("answer", Json::string(answer));
@@ -551,6 +644,7 @@ inline void validate_scalar_file(const Json &task) {
   if (named) fields_only(report, {"fields"});
   else fields_only(report, {"kind", "meaning"});
   const bool integer = input["domain"].text() == "json_integer_array";
+  const bool word = input["domain"].text() == "json_unsigned_word_array";
   if (integer) {
     fields_only(input, {"domain", "max_bytes", "access", "operands"});
     const auto operands = input["operands"];
@@ -560,19 +654,26 @@ inline void validate_scalar_file(const Json &task) {
           low.is_integer() && low.dump() == std::to_string(low.integer()) &&
           high.is_integer() && high.dump() == std::to_string(high.integer()) &&
           low.integer() <= high.integer(), "Invalid file report operand count or inclusive integer range");
+  } else if (word) {
+    fields_only(input, {"domain", "max_bytes", "access", "operands"});
+    const auto operands = input["operands"];
+    fields_only(operands, {"count", "width"});
+    check(named && operands["count"].dump() == "1" && operands["width"].dump() == "64",
+          "Expected a single unsigned 64-bit JSON word");
   } else {
     fields_only(input, {"domain", "max_bytes", "access"});
   }
   fields_only(output, {"json_type", "publication"});
   const bool raw = task["input_type"].text() == "application/octet-stream";
-  const auto kind = integer ? report_intake::Kind::integer :
+  const auto kind = word ? report_intake::Kind::word : integer ? report_intake::Kind::integer :
                     raw ? report_intake::Kind::checksum : report_intake::Kind::unicode;
   const auto limit = input["max_bytes"].integer(-1);
   check(task["version"].text() == "unllm.semantic-task/1" &&
         (raw || task["input_type"].text() == "application/json") &&
-        (integer ? !raw : input["domain"].text() == (raw ? "raw_bytes" : "json_unicode_scalar")) &&
+        ((integer || word) ? !raw : input["domain"].text() == (raw ? "raw_bytes" : "json_unicode_scalar")) &&
         input["access"].text() == "read_only" && input["max_bytes"].is_integer() &&
-        input["max_bytes"].dump() == std::to_string(limit) && limit >= 0 && limit <= (raw ? 4096 : integer ? 128 : 64) &&
+        input["max_bytes"].dump() == std::to_string(limit) && limit >= 0 &&
+        limit <= (raw ? 4096 : (integer || word) ? 128 : 64) &&
         task["output_type"].text() == "application/json" &&
         output["json_type"].text() == (named ? "object" : raw ? "uint32" : "boolean") &&
         output["publication"].text() == "replace_on_success_preserve_on_failure",
@@ -587,16 +688,21 @@ inline void validate_scalar_file(const Json &task) {
         fields_only(field, {"name", "kind", "meaning", "json_type", "operand_order"});
         check(!field.contains("operand_order") || field["operand_order"].dump() == "[1,0]" ||
               field["operand_order"].dump() == "[0,1]", "Invalid ordered operand projection");
-      } else fields_only(field, {"name", "kind", "meaning", "json_type"});
+      } else if (word) fields_only(field, {"name", "kind", "meaning", "json_type", "word_policy"});
+      else fields_only(field, {"name", "kind", "meaning", "json_type"});
       const auto name = required_text(field, "name");
       check(valid_report_field(name) && names.insert(name).second,
             "Invalid or duplicate JSON report field: " + name);
     }
     const auto meaning = required_text(field, "meaning");
+    const auto type = field["json_type"].text();
+    const auto policy = report_intake::word_policy(meaning);
     check(field["kind"].text() == report_intake::kind_name(kind) &&
-          field["json_type"].text() == report_intake::result_type(kind) &&
-          (integer ? unllm::file_report::integer_meaning(meaning)
-                   : meaning == scalar_operation_name(raw, meaning)),
+          (word ? (type == "uint64" || type == "boolean") &&
+                  (policy.empty() ? !field.contains("word_policy") : field["word_policy"].text() == policy)
+                : type == report_intake::result_type(kind)) &&
+          ((integer || word) ? unllm::file_report::integer_meaning(meaning)
+                             : meaning == scalar_operation_name(raw, meaning)),
           "Report operation crosses the input domain, JSON type or reviewed standard");
   }
 }

@@ -39,13 +39,14 @@ inline Json cite(const RecordSourceClause &clause, Range range) {
       {"quote", Json::string(clause.statement.substr(range.begin, range.end - range.begin))}});
 }
 
-enum class Kind { checksum, unicode, integer };
+enum class Kind { checksum, unicode, integer, word };
 
 inline const char *kind_name(Kind kind) {
   switch (kind) {
     case Kind::checksum: return "checksum";
     case Kind::unicode: return "unicode_binary_property";
     case Kind::integer: return "integer_operation";
+    case Kind::word: return "native_word_operation";
   }
   throw std::logic_error("Unknown file report operation kind");
 }
@@ -55,8 +56,19 @@ inline const char *result_type(Kind kind) {
     case Kind::checksum: return "uint32";
     case Kind::unicode: return "boolean";
     case Kind::integer: return "integer";
+    case Kind::word: return "uint64";
   }
   throw std::logic_error("Unknown file report result type");
+}
+
+inline const char *word_result_type(std::string_view meaning) {
+  return meaning == "bit_has_single_bit" ? "boolean" : "uint64";
+}
+
+inline std::string_view word_policy(std::string_view meaning) {
+  if (meaning == "bit_ceil") return "zero_on_overflow";
+  if (meaning.starts_with("bit_first_")) return "one_based_from_searched_end_zero_when_absent";
+  return {};
 }
 
 struct Operation {
@@ -101,6 +113,9 @@ inline std::vector<Label> labels(const std::string &text, bool integer = false) 
   static const std::regex addressed_key(
       R"(\bfor\s+("[^"\\]*(?:\\.[^"\\]*)*"|`[^`]+`)\s*[, :]?\s*(?:use|compute|store|report|put|write)\b\s*)",
       std::regex::icase);
+  static const std::regex specified_key(
+      R"(\b(?:use|set|assign)\s+("[^"\\]*(?:\\.[^"\\]*)*")\s+(?:for|as|to)\s*)",
+      std::regex::icase);
   static const std::regex bare_projection(
       R"(\b(?:in|into|under|as)\s+)" + key + R"(\s*(?=$|[,;]|\band\b))", std::regex::icase);
 
@@ -127,6 +142,7 @@ inline std::vector<Label> labels(const std::string &text, bool integer = false) 
   collect(before_name, true);
   collect(assignment, true, true);
   collect(addressed_key, true);
+  collect(specified_key, true);
   collect(projection, false);
   collect(projection_before_marker, false);
   collect(named_projection, false);
@@ -138,7 +154,7 @@ inline std::vector<Label> labels(const std::string &text, bool integer = false) 
 }
 
 inline std::vector<Operation> operations(const RecordSourceClause &clause, const std::vector<Label> &fields,
-                                         bool integer_input) {
+                                         bool integer_input, bool word_input = false) {
   const auto &text = clause.statement;
   auto words = unllm::file_report::words(text);
   std::vector<Operation> result;
@@ -158,6 +174,34 @@ inline std::vector<Operation> operations(const RecordSourceClause &clause, const
     result.push_back({range, kind, meaning, cite(clause, range), {}});
     return true;
   };
+  if (word_input) {
+    // File-independent semantic terms, with no provider identities.
+    static const auto vocabulary = [] {
+      const std::pair<const char *, const char *> phrases[] = {
+        {"bit_width", R"(\b(?:bit width|(?:minimum|fewest) (?:number of )?(?:binary digits|bits) (?:needed|required) to (?:store|represent) (?:(?:the|this) )?(?:value|number|word|integer))\b)"},
+        {"bit_count_zeros", R"(\b(?:number|count) of (?:zero|clear) bits\b)"},
+        {"bit_leading_zeros", R"(\b(?:(?:count|number) of leading (?:zero bits|zeros?)|leading zero count)\b)"},
+        {"bit_leading_ones", R"(\b(?:(?:count|number) of leading (?:one bits|ones?)|leading one count)\b)"},
+        {"bit_trailing_zeros", R"(\b(?:(?:count|number) of trailing (?:zero bits|zeros?)|trailing zero count)\b)"},
+        {"bit_trailing_ones", R"(\b(?:(?:count|number) of trailing (?:one bits|ones?)|trailing one count)\b)"},
+        {"bit_first_leading_zero", R"(\b(?:first leading zero position|position of the most significant zero bit)\b)"},
+        {"bit_first_leading_one", R"(\b(?:first leading one position|position of the most significant one bit)\b)"},
+        {"bit_first_trailing_zero", R"(\b(?:first trailing zero position|position of the least significant zero bit)\b)"},
+        {"bit_first_trailing_one", R"(\b(?:first trailing one position|position of the least significant one bit)\b)"},
+        {"bit_floor", R"(\b(?:bit floor|largest (?:integer )?power of two (?:no greater than|less than or equal to) the (?:value|number|word))\b)"},
+        {"bit_ceil", R"(\b(?:bit ceiling|smallest (?:integer )?power of two (?:no smaller than|greater than or equal to) the (?:value|number|word))\b)"},
+        {"bit_has_single_bit", R"(\b(?:whether exactly one bit is set|has exactly one set bit)\b)"},
+      };
+      std::vector<std::pair<const char *, std::regex>> rules;
+      for (const auto &[meaning, phrase] : phrases) rules.emplace_back(meaning, std::regex(phrase, std::regex::icase));
+      return rules;
+    }();
+    for (const auto &[meaning, phrase] : vocabulary)
+      for (std::sregex_iterator it(text.begin(), text.end(), phrase), end; it != end; ++it) {
+        const auto range = span(*it);
+        if (!covered(range)) result.push_back({range, Kind::word, meaning, cite(clause, range), {}});
+      }
+  }
   if (integer_input) {
     static const std::string position = R"((?:the\s+)?(first|second)(?:\s+(?:integer|operand|number|value))?)";
     static const std::regex difference(R"(\b)" + position + R"(\s+minus\s+)" + position + R"(\b)",
@@ -213,6 +257,14 @@ inline std::vector<FieldLink> associations(const RecordSourceClause &clause, con
       R"(^\s*(?:,\s*)?(?:and\s+)?(?:then\s+)?(?:put|write|store|save|report)\s+(?:the\s+)?(?:result|value)\s+$)",
       std::regex::icase);
   static const std::regex next_field(R"((?:[,;]|\band\b)\s*$)", std::regex::icase);
+  static const std::regex whole_word(R"(^\s*(?:(?:among|across|in) all 64 bits|in the (?:value|word|number))\s*$)",
+                                     std::regex::icase);
+  static const std::regex zero_width(R"(^\s*,?\s*with zero requiring (?:zero|0) (?:digits|bits)\s*$)",
+                                     std::regex::icase);
+  const auto word_tail = [](const Operation &operation, const std::string &tail) {
+    return std::regex_match(tail, whole_word) ||
+        (operation.meaning == "bit_width" && std::regex_match(tail, zero_width));
+  };
   std::vector<FieldLink> result;
   for (const auto &field : fields) {
     const Operation *selected = nullptr;
@@ -224,21 +276,22 @@ inline std::vector<FieldLink> associations(const RecordSourceClause &clause, con
       const auto end = field.before ? op.range.begin : field.range.begin;
       const auto between = clause.statement.substr(start, end - start);
       std::smatch operands_named;
-      if (!std::regex_match(between, glue) &&
+      if (!std::regex_match(between, glue) && !(op.kind == Kind::word && !field.before && word_tail(op, between)) &&
           (op.kind != Kind::integer || field.before ||
            !(std::regex_match(between, result_link) ||
              (std::regex_match(between, operands_named, operand_phrase) &&
               operands.contains(folded_name(operands_named[1].str())))))) continue;
       auto operand_end = op.range.end;
-      if (field.before && op.kind == Kind::integer) {
+      if (field.before && (op.kind == Kind::integer || op.kind == Kind::word)) {
         auto limit = clause.statement.size();
         for (const auto &following : fields)
           if (following.range.begin >= op.range.end) limit = std::min(limit, following.range.begin);
         auto tail = clause.statement.substr(op.range.end, limit - op.range.end);
         if (limit != clause.statement.size()) tail = std::regex_replace(tail, next_field, "");
         if (tail.find_first_not_of(" \t\r\n") != tail.npos) {
-          if (!std::regex_match(tail, operands_named, operand_phrase) ||
-              !operands.contains(folded_name(operands_named[1].str()))) continue;
+          const bool named_operand = std::regex_match(tail, operands_named, operand_phrase) &&
+              operands.contains(folded_name(operands_named[1].str()));
+          if (!named_operand && !(op.kind == Kind::word && word_tail(op, tail))) continue;
           operand_end += tail.size();
         }
       }
@@ -295,7 +348,7 @@ inline const std::vector<Rule> &fact_rules() {
       {InputRejection, "failure.input", R"(\b(?:reject|refuse)\b[^.;]{0,84}\b(?:malformed|invalid|surrogate|missing|oversized|unreadable|out-of-range)\b)"},
       {Preserve, "failure.preserve", R"(\b(?:preserve|keep)\s+(?:(?:any|the|an?|prior|existing|previous|old)\s+)*(?:report|output|destination|result)\b|\bleave\s+(?:(?:any|the|an?|prior|existing|previous|old)\s+)*(?:report|output|destination|result)\s+(?:alone|unchanged|intact|untouched|as it was)(?:, including when absent)?\b|\bwithout\s+(?:creating\s+or\s+(?:overwriting|changing)|(?:overwriting|changing)\s+or\s+creating|changing|touching)\s+(?:the\s+)?(?:report|output|destination|result)\b)"},
       {Distinct, "output.distinct", R"(\bdifferent\s+checksum\s+standards\b|\bdistinct\s+checksum\s+standards\b)"},
-      {Context, "context", R"(^\s*(?:i|we|our|my)\b|\b(?:make|build|create|generate)\s+(?:a|an|the)\s+(?:small\s+)?(?:command.line\s+|cli\s+)?(?:report\s+)?(?:utility|tool|program|checker)\b)"}};
+      {Context, "context", R"(^\s*(?:i|we|our|my)\b|\b(?:make|build|create|generate)\s+(?:a|an|the)\s+(?:small\s+)?(?:command.line\s+|cli\s+)?(?:report\s+)?(?:utility|tool|program|checker)\b|^\s*(?:make|build|create|generate)\s+(?:a|the)\s+(?:command.line|cli)\s+report$)"}};
     std::vector<Rule> rules;
     for (const auto &[fact, name, phrase] : fragments)
       rules.push_back({fact, name, std::regex(phrase, std::regex::icase)});
