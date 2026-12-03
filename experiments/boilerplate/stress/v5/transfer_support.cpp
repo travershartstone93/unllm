@@ -153,7 +153,7 @@ void check_package_exclusion(const fs::path &dir, const BuildPackageExclusion &e
 void compile(const fs::path &bundle, const fs::path &dir, const Json &plan,
              const std::string &driver, const Args &project_packages,
              const Args &compile_options, Deadline deadline, const BuildPackageExclusion &exclusion,
-             const VerifiedFileProvider *added_provider) {
+             const VerifiedFileProvider *added_provider, const std::string &explicit_compiler) {
   auto invoke = [&](const Args &command) {
     const auto result =
         Process(command, dir).finish(std::min(deadline, after_ms(60000)));
@@ -201,7 +201,7 @@ void compile(const fs::path &bundle, const fs::path &dir, const Json &plan,
     check(read_file(dir / required_text(added_provider->binding, "header")) ==
               added_provider->implementation,
           "Conditional implementation changed after planning");
-  Args compile = {added_provider ? "/usr/bin/c++" : "c++",
+  Args compile = {explicit_compiler.empty() ? (added_provider ? "/usr/bin/c++" : "c++") : explicit_compiler,
                   "-std=c++17",
                   "-fPIC",
                   "-I" + (bundle / "providers").string(),
@@ -213,6 +213,11 @@ void compile(const fs::path &bundle, const fs::path &dir, const Json &plan,
   std::istringstream parts(flags);
   for (std::string s; parts >> s;)
     compile.push_back(s);
+  if (!explicit_compiler.empty()) {
+    auto argv = Json::array();
+    for (const auto &arg : compile) argv.push(Json::string(arg));
+    save(dir / "compiler-argv.json", canonical(argv));
+  }
   invoke(compile);
 }
 std::string execute(const fs::path &program, const fs::path &dir,

@@ -7,6 +7,7 @@
 #include "lf_input_record_claims.h"
 #include "package_record.h"
 #include "pinned_database.h"
+#include "prepared_typed_projection.h"
 #include "qualified_binding_view.h"
 #include "record_domain_review.h"
 #include "reviewed_archive_records.h"
@@ -616,6 +617,8 @@ int main(int argc, char **argv) try {
   const bool build_prefix = mode == "build-row-prefix";
   const bool review = mode == "review-input-claims";
   const bool reviewed_build = mode == "build-reviewed-file";
+  const bool prepared_build = mode == "build" && argc == 9 &&
+                              std::string_view(argv[6]) == "--prepare-typed-projection";
   const bool endpoint_profile_arg = (mode == "build" || check_gap || build_prefix) && argc >= 9 &&
                                     std::string_view(argv[6]) == "--reviewed-endpoints";
   const bool endpoint_build = mode == "build" && endpoint_profile_arg;
@@ -628,7 +631,7 @@ int main(int argc, char **argv) try {
   check((mode == "resolve" && argc == 5) || ((mode == "build" || check_gap) && argc == 6) ||
             (review && argc == 7) || (reviewed_build && argc == 8) ||
             (endpoint_profile_arg && argc == 9) || (review_domains && argc == 12) || compare_record_review ||
-            review_conditional,
+            review_conditional || prepared_build,
         "Usage: v5-semantic-build resolve PACKAGE PIN TASK | build PACKAGE PIN TASK NEW_DIRECTORY | "
         "check-gap PACKAGE PIN TASK REFUSED_DIRECTORY [--reviewed-endpoints PROFILE PIN] | "
         "build-row-prefix PACKAGE PIN TASK NEW_DIRECTORY --reviewed-endpoints PROFILE PIN | "
@@ -636,7 +639,8 @@ int main(int argc, char **argv) try {
         "build-reviewed-file PACKAGE PIN TASK NEW_DIRECTORY AUTHORITY PIN | "
         "build PACKAGE PIN TASK NEW_DIRECTORY --reviewed-endpoints PROFILE PIN "
         "[--review-record-domains RECEIPT PIN [--expect-record-review PROOF PIN] | "
-        "--reviewed-conditional HANDOFF PIN]");
+        "--reviewed-conditional HANDOFF PIN] | "
+        "build PACKAGE PIN TASK NEW_DIRECTORY --prepare-typed-projection PROFILE PIN");
   const auto pkg = fs::canonical(argv[2]);
   const auto task_bytes = read_file(argv[4], 64 * 1024);
   const auto task = Json::parse(task_bytes);
@@ -704,12 +708,17 @@ int main(int argc, char **argv) try {
     save(dir / "prefix.json", canonical(receipt));
     return 0;
   }
-  check(fs::create_directory(dir), "Use a fresh build directory");
   classify_file_build_decision(task, answer);
+  const auto preparation = prepared_build
+      ? plan_prepared_projection(task, identity, answer, pinned_json(argv[7], argv[8]), argv[8])
+      : PreparedTypedProjection{};
+  if (prepared_build)
+    answer.set("qualification_preparation", preparation.decision);
+  check(fs::create_directory(dir), "Use a fresh build directory");
   save(dir / "decision.json", canonical(answer));
-  if (answer["status"].text() != "selected") {
+  if (answer["status"].text() != "selected" && !preparation.selected()) {
     write_gap(dir, identity, answer, answer["status"].text());
-    if (mode == "build" && !identity.null() && file_gap_export_requested()) {
+    if (mode == "build" && !prepared_build && !identity.null() && file_gap_export_requested()) {
       try {
         const auto job = fs::canonical(dir);
         const auto checked = checked_file_refusal(job, argv[3], task, identity, answer);
@@ -730,7 +739,9 @@ int main(int argc, char **argv) try {
   try {
     const auto record_guard = task["input"]["record_guard"];
     const auto builder = fs::canonical("/proc/self/exe").parent_path();
-    if (answer.contains("native_row_pipeline")) {
+    if (preparation.selected()) {
+      plan = emit_prepared_projection(task, preparation, dir);
+    } else if (answer.contains("native_row_pipeline")) {
       check(endpoint_build, "Row pipeline needs the reviewed LF reader");
       plan = emit_lf_row_pipeline(task, answer, dir);
     } else if (answer.contains("native_synthesis")) {
@@ -836,7 +847,8 @@ int main(int argc, char **argv) try {
     throw;
   }
   try {
-    const auto driver = endpoint_build || answer[output_write_failure.key].text() == preserve_on_write_failure
+    const auto driver = preparation.selected() || endpoint_build ||
+                        answer[output_write_failure.key].text() == preserve_on_write_failure
                             ? transactional_file_driver : default_file_driver;
     const BuildPackageExclusion exclusion{task[excluded_build_package.key].text(),
         task["admission"][excluded_build_package.obligations]};
@@ -849,8 +861,28 @@ int main(int argc, char **argv) try {
       compile_options.push_back("-DUNLLM_REQUIRE_DISTINCT_IO");
     if (added_provider && reported_zip_records(task))
       compile_options.push_back("-DUNLLM_UTF8_ARCHIVE_PATHNAMES");
-    compile(pkg / "bundle", dir, plan, driver, transfer_packages, compile_options, Deadline::max(), exclusion,
-            added_provider);
+    if (preparation.selected())
+      compile_options = stage_prepared_projection(preparation, dir);
+    compile(pkg / "bundle", dir, plan, driver, preparation.selected() ? Args{"Qt6Core"} : transfer_packages,
+            compile_options, Deadline::max(), exclusion, added_provider, preparation.compiler.string());
+    if (preparation.selected()) {
+      const auto file_hash = [](const fs::path &path) { return Json::string(binding_admission::file_pin(path)); };
+      auto files = Json::object();
+      for (const auto &name : {"decision.json", "emission.json", "compiler-argv.json", "link-packages.json",
+                               "component.hpp", "main.cpp", "program", prepared_row_header})
+        files.set(name, file_hash(dir / name));
+      const std::string library = "prepared-reader/" + required_text(preparation.binding, "library");
+      files.set(library, file_hash(dir / library));
+      const std::string runtime = "prepared-reader/runtime/lib/libsqlite3.so.0";
+      files.set(runtime, file_hash(dir / runtime));
+      const auto evidence = binding_admission::object({
+          {"schema", Json::string("unllm.typed-projection-compile/1")},
+          {"status", Json::string("compiled_unexecuted")}, {"preparation", preparation.decision},
+          {"catalog_sha256", answer["package"]}, {"task_sha256", answer["task_sha256"]},
+          {"gap_id", Json::string(digest(identity))}, {"builder_sha256", file_hash(fs::canonical("/proc/self/exe"))},
+          {"reader_invocations", Json::number(0)}, {"files", files}});
+      save(dir / "qualification-preparation.json", canonical(evidence));
+    }
     if (review_domains) {
       const auto evidence = binding_admission::object({
           {"program_sha256", Json::string(binding_admission::file_pin(dir / "program"))},

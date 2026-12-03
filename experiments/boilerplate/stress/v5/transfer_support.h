@@ -41,7 +41,8 @@ void compile(
     const Args &project_packages = transfer_packages,
     const Args &compile_options = {}, Deadline deadline = Deadline::max(),
     const BuildPackageExclusion &exclusion = {},
-    const VerifiedFileProvider *added_provider = nullptr);
+    const VerifiedFileProvider *added_provider = nullptr,
+    const std::string &explicit_compiler = {});
 std::string execute(const fs::path &program, const fs::path &case_dir,
                     const std::string &data);
 std::string execute(const fs::path &program, const fs::path &case_dir,
