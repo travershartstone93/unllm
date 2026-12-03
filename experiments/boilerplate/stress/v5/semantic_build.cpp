@@ -360,6 +360,25 @@ int main(int argc, char **argv) try {
         "Invalid command or argument count");
   const auto pkg = fs::canonical(argv[2]);
   const auto task = Json::parse(read_file(argv[4], 64 * 1024));
+  if (frame_inventory_task(task)) {
+    check(with_endpoints, "Frame inventory requires a reviewed file-build profile");
+    const auto path = fs::canonical(argv[7]);
+    const auto profile = pinned_json(path, argv[8]);
+    check(profile["schema"].text() == "unllm.file-build-profile/1" &&
+              profile["catalog_sha256"].text() == argv[3], "Frame file-build profile crossed the catalog");
+    const auto review = profile["frame_review"];
+    fields_only(review, {"path", "sha256"});
+    const fs::path return_name = required_text(review, "path");
+    check(return_name == return_name.filename() && return_name != "." && return_name != "..",
+          "Expected a package-local frame return");
+    const auto return_path = path.parent_path() / return_name;
+    const auto material = path.parent_path() / "frame-material";
+    check(fs::canonical(return_path) == return_path && fs::canonical(material) == material,
+          "Frame profile materials cross a symlink");
+    const auto authority_pin = required_text(review, "sha256");
+    return build_frame_inventory(pkg, argv[3], task, fs::absolute(argv[5]),
+                                 pinned_json(return_path, authority_pin), authority_pin, material);
+  }
   if (task.contains("file_report")) {
     const auto decision = resolve_scalar_file(pkg, argv[3], task);
     if (mode == "resolve") {
@@ -402,7 +421,8 @@ int main(int argc, char **argv) try {
       const auto path = fs::canonical(argv[7]);
       const auto profile = pinned_json(path, argv[8]);
       fields_only(profile, {"schema", "catalog_sha256", "compiler", "qualification_parent_sha256",
-                            "reader_stage", "reader_claim", "writer_stage", "writer_replay", "writer_runtime"});
+                            "reader_stage", "reader_claim", "writer_stage", "writer_replay", "writer_runtime",
+                            "frame_review"});
       const binding_admission::Package package{pkg, pinned_json(pkg / "manifest.json", argv[3])};
       const auto status = package.manifest["status"].text();
       check(profile["schema"].text() == "unllm.file-build-profile/1" &&

@@ -904,7 +904,9 @@ int main(int argc, char** argv) {
         }
         bool reviewed_file_spec = false;
         try {
-            reviewed_file_spec = unllm::json::Value::parse(question)["version"].text() == "unllm.semantic-task/1";
+            const auto spec = unllm::json::Value::parse(question);
+            reviewed_file_spec = spec["version"].text() == "unllm.semantic-task/1" ||
+                                 spec["schema"].text() == "unllm.frame-inventory-task/1";
         } catch (const std::exception&) {
             // The existing symbolic route reports invalid specifications.
         }

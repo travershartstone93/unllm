@@ -6,6 +6,8 @@
 #include "reviewed_archive_intake.h"
 #include "reviewed_record_intake.h"
 #include "reviewed_scalar_file_intake.h"
+#include "frame_inventory_support.h"
+#include "reviewed_frame_intake.h"
 #include <cstdlib>
 #include <iostream>
 
@@ -24,8 +26,10 @@ inline int build_installed_file(const std::string &task_bytes, const fs::path &r
                                const unllm::native::ReviewedCatalogSnapshot &catalog,
                                const Json &intake = {}) {
   const auto task = Json::parse(task_bytes);
-  check(task["version"].text() == "unllm.semantic-task/1", "Unsupported reviewed file specification");
-  if (task.contains("file_report")) validate_scalar_file(task);
+  check(frame_inventory_task(task) || task["version"].text() == "unllm.semantic-task/1",
+        "Unsupported reviewed file specification");
+  if (frame_inventory_task(task)) validate_frame_inventory(task);
+  else if (task.contains("file_report")) validate_scalar_file(task);
   else (void)validate_bounded_file_task(task);
 
   const auto profile_path = installed_file_profile(catalog);
@@ -100,11 +104,17 @@ inline int build_installed_file(const std::string &task_bytes, const fs::path &r
   const auto decision = job / "decision.json";
   if (fs::is_regular_file(decision)) report.set("decision", Json::string(decision.string()));
   const auto program = job / "program";
+  const auto frame_runtime = job / "runtime/libzstd.so.1";
   if (execution.exit_code == 0) {
     check(fs::is_regular_file(program), "File builder returned no executable");
     report.set("program", Json::string(program.string()));
     report.set("program_sha256", Json::string(sha256(read_file(program))));
     report.set("arguments", Json::parse(R"(["INPUT","OUTPUT"])"));
+    if (frame_inventory_task(task)) {
+      check(fs::is_regular_file(frame_runtime), "Frame build returned no pinned runtime");
+      report.set("runtime", binding_admission::object({{"path", Json::string(frame_runtime.string())},
+          {"sha256", Json::string(binding_admission::file_pin(frame_runtime))}}));
+    }
   } else {
     const auto gap = job / "gap.json";
     if (fs::is_regular_file(gap)) report.set("gap", Json::string(gap.string()));
@@ -133,6 +143,8 @@ inline int review_installed_file(const std::string &request, bool archive, bool 
     registered = fs::is_regular_file(fs::symlink_status(installed_file_profile(catalog)));
     if (archive) {
       intake = ground_archive_record_intake(request, answer);
+    } else if (frame_inventory_request(request)) {
+      intake = ground_frame_inventory(request, answer);
     } else if (scalar_file_request(request)) {
       intake = ground_scalar_file(request, answer);
     } else {
