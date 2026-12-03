@@ -3,6 +3,7 @@
 #include "catalog_snapshot.h"
 #include "record_file_goal.h"
 #include "package_record.h"
+#include "reviewed_record_intake.h"
 #include <cstdlib>
 #include <iostream>
 
@@ -13,73 +14,18 @@ inline fs::path installed_catalog_directory() {
   return root / "boilerplate";
 }
 
-inline int clarify_installed_file(const std::string &request, bool archive, bool json) {
-  const auto selected = installed_catalog_directory();
-  auto reply = Json::object();
-  reply.set("schema", Json::string("unllm.installed-file-review/1"));
-  reply.set("status", Json::string("clarify"));
-  reply.set("request", Json::string(request));
-  auto required = Json::array();
-  auto ask = [&](const char *field, const char *question) {
-    auto item = Json::object();
-    item.set("field", Json::string(field));
-    item.set("question", Json::string(question));
-    required.push(item);
-  };
-  if (archive) {
-    ask("input_source", "Confirm the archive member selection and name representation. The installed bounded file route handles LF byte records.");
-  } else {
-    ask("input", "Confirm the input media type, record separator, whether it belongs to the record, and maximum bytes per record.");
-    ask("output", "Confirm the result represented by each JSON element, its type, and its order.");
-  }
-  try {
-    const auto catalog = capture_reviewed_catalog(selected / "active", ReviewedCatalogUse::file_construction);
-    reply.set("catalog_sha256", Json::string(catalog.manifest_sha256));
-    const auto manifest = pinned_json(catalog.package / "manifest.json", catalog.manifest_sha256);
-    const auto profile = selected / "file-build" / catalog.manifest_sha256 / "profile.json";
-    const bool registered = fs::is_regular_file(fs::symlink_status(profile));
-    reply.set("profile_available", Json::boolean(registered));
-    if (registered && !archive) {
-      const auto vocabulary = pinned_json(catalog.package / "semantic-vocabulary.json",
-                                        required_text(manifest["files"], "semantic-vocabulary.json"));
-      const auto ports = pinned_json(catalog.package / "semantic-ports.json",
-                                      required_text(manifest["files"], "semantic-ports.json"));
-      auto options = Json::object();
-      for (const auto &port : ports.items()) {
-        const auto role = port["role"].text();
-        if (port["direction"].text() == "output" && port["role_status"].text() == "observed" &&
-            vocabulary["roles"].contains(role) && port["cardinality"].text() == "per_input_item")
-          options.set(role, vocabulary["roles"][role]);
-      }
-      reply.set("catalog_result_roles", options);
-    }
-  } catch (const std::exception &error) {
-    reply.set("catalog_diagnostic", Json::string(error.what()));
-  }
-  reply.set("questions", required);
-  if (!archive)
-    reply.set("next", Json::string("Save the confirmed file goal as unllm.semantic-task/1 JSON and run unllm --code cpp --spec FILE. See docs/UPGRADE.md."));
-  if (json) std::cout << canonical(reply) << '\n';
-  else {
-    for (const auto &item : required.items()) std::cout << item["question"].text() << '\n';
-    if (reply.contains("catalog_diagnostic"))
-      std::cout << reply["catalog_diagnostic"].text() << '\n';
-    else if (!reply["profile_available"].flag())
-      std::cout << "The active generation has no installed file-build profile.\n";
-    if (reply.contains("next")) std::cout << reply["next"].text() << '\n';
-  }
-  return 2;
+inline fs::path installed_file_profile(const unllm::native::ReviewedCatalogSnapshot &catalog) {
+  return installed_catalog_directory() / "file-build" / catalog.manifest_sha256 / "profile.json";
 }
 
-inline int installed_file_build(const fs::path &specification, const fs::path &resources) {
-  const auto task_bytes = read_file(specification, 64 * 1024);
+inline int build_installed_file(const std::string &task_bytes, const fs::path &resources,
+                               const unllm::native::ReviewedCatalogSnapshot &catalog,
+                               const Json &intake = {}) {
   const auto task = Json::parse(task_bytes);
   check(task["version"].text() == "unllm.semantic-task/1", "Unsupported reviewed file specification");
   (void)validate_bounded_file_task(task);
 
-  const auto selected = installed_catalog_directory();
-  const auto catalog = capture_reviewed_catalog(selected / "active", ReviewedCatalogUse::file_construction);
-  const auto profile_path = selected / "file-build" / catalog.manifest_sha256 / "profile.json";
+  const auto profile_path = installed_file_profile(catalog);
   check(fs::is_regular_file(fs::symlink_status(profile_path)),
         "Reviewed file construction is unavailable for active catalog " + catalog.manifest_sha256);
   const auto profile = fs::canonical(profile_path);
@@ -132,6 +78,12 @@ inline int installed_file_build(const fs::path &specification, const fs::path &r
   report.set("catalog_sha256", Json::string(catalog.manifest_sha256));
   report.set("profile_sha256", Json::string(sha256(profile_bytes)));
   report.set("specification_sha256", Json::string(sha256(task_bytes)));
+  if (!intake.null()) {
+    const auto review_path = work / "request-review.json";
+    save(review_path, canonical(intake));
+    report.set("intake", Json::string(review_path.string()));
+    report.set("intake_sha256", Json::string(sha256(canonical(intake))));
+  }
   report.set("job", Json::string(job.string()));
   ProcessResult execution{1, {}, {}};
   try {
@@ -158,5 +110,56 @@ inline int installed_file_build(const fs::path &specification, const fs::path &r
   save(work / "report.json", canonical(report));
   std::cout << canonical(report) << '\n';
   return execution.exit_code;
+}
+
+inline int installed_file_build(const fs::path &specification, const fs::path &resources) {
+  const auto task_bytes = read_file(specification, 64 * 1024);
+  const auto catalog = capture_reviewed_catalog(installed_catalog_directory() / "active",
+                                                ReviewedCatalogUse::file_construction);
+  return build_installed_file(task_bytes, resources, catalog);
+}
+
+inline int review_installed_file(const std::string &request, bool archive, bool json,
+                                 const fs::path &resources, const std::string &answer) {
+  RecordIntake intake;
+  unllm::native::ReviewedCatalogSnapshot catalog;
+  bool registered = false;
+  try {
+    catalog = capture_reviewed_catalog(installed_catalog_directory() / "active",
+                                        ReviewedCatalogUse::file_construction);
+    registered = fs::is_regular_file(fs::symlink_status(installed_file_profile(catalog)));
+    if (archive) {
+      intake.questions.push(binding_admission::object({
+          {"field", Json::string("input_source")},
+          {"question", Json::string("The installed record-digest route accepts LF byte records. "
+                                     "Archive member selection and name composition remain unresolved.")}}));
+    } else {
+      intake = ground_record_intake(request, answer, {catalog.package,
+          pinned_json(catalog.package / "manifest.json", catalog.manifest_sha256)});
+    }
+  } catch (const std::exception &error) {
+    intake.review.set("catalog_diagnostic", Json::string(error.what()));
+  }
+  auto &reply = intake.review;
+  reply.set("schema", Json::string("unllm.installed-file-review/1"));
+  reply.set("request", Json::string(request));
+  reply.set("request_sha256", Json::string(sha256(request)));
+  if (!catalog.manifest_sha256.empty())
+    reply.set("catalog_sha256", Json::string(catalog.manifest_sha256));
+  reply.set("profile_available", Json::boolean(registered));
+  reply.set("questions", intake.questions);
+  if (!intake.task.null() && registered) {
+    reply.set("status", Json::string("grounded"));
+    return build_installed_file(canonical(intake.task), resources, catalog, reply);
+  }
+  reply.set("status", Json::string("clarify"));
+  if (!registered && !reply.contains("catalog_diagnostic"))
+    reply.set("catalog_diagnostic", Json::string("The active generation has no installed file-build profile."));
+  if (json) std::cout << canonical(reply) << '\n';
+  else {
+    for (const auto &item : intake.questions.items()) std::cout << item["question"].text() << '\n';
+    if (reply.contains("catalog_diagnostic")) std::cout << reply["catalog_diagnostic"].text() << '\n';
+  }
+  return 2;
 }
 } // namespace v5

@@ -102,7 +102,15 @@ For a reviewed file-to-file program, confirm the input record rules and result m
 
 This scoped route supports LF-delimited byte records with LF excluded, a confirmed maximum byte count per record, and a reviewed JSON sequence result. For example, use an input `strings` port with role `ordered_text_records`, cardinality `sequence`, framing `lf_delimited_bytes`, separator policy `exclude_from_record`, and domain `lf_records_max_4096_bytes`. An integer result that measures stored bytes identifies `record_byte_length`, cardinality `per_input_item`, unit `byte` and order `input` on its output port. Set `input_type` to `text/plain`, `output_type` to `application/json` and `parameters` to an empty object. The admission names the confirmed requirements by ID and supplies each applicable field's obligation list. The exact fields are `input_domain_obligations`, `input_record_framing_obligations`, `input_separator_policy_obligations` and `output_order_obligations`.
 
-The installed file builder takes one snapshot from `CORPUS_ROOT/boilerplate/active` and uses the matching generation's file-build profile. It reports the exact catalog, decision, gap or executable. A successful program takes `INPUT OUTPUT`, validates all record bounds before calling the selected operation and publishes the output after a successful write. English requests for a JSON file can reach a separate review prompt for the source and result fields. Provide the confirmed structured goal to build. [Catalog and profile setup](local-setup.md#reviewed-file-build-profiles)
+The installed file builder takes one snapshot from `CORPUS_ROOT/boilerplate/active` and uses the matching generation's file-build profile. It reports the exact catalog, decision, gap or executable. A successful program takes `INPUT OUTPUT`, validates all record bounds before calling the selected operation and publishes the output after a successful write. [Catalog and profile setup](local-setup.md#reviewed-file-build-profiles)
+
+The same CLI can ground an English request for a reviewed per-record digest. State the LF record framing, a maximum number of bytes per record, the digest algorithm, LF exclusion, and a lowercase hexadecimal JSON array in input order.
+
+```sh
+unllm --json --code cpp -- 'Read a file containing LF-delimited byte records, with no record exceeding 4,096 bytes. Hash each record'\''s exact bytes using SHA-256 without including its LF separator. Write one lowercase hexadecimal digest per input record in the same order as a JSON array of strings.'
+```
+
+The build report links to a review with the cited request clauses. If the byte bound is missing or conflicting, resubmit the same request with `--file-answer max-bytes=4096` before `--` to confirm it. The response names other unresolved fields and reports the explicit answer separately from the source text.
 
 In an interactive conversation, these commands regenerate and revalidate the last program:
 

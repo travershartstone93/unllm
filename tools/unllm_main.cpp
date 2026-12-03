@@ -723,7 +723,7 @@ int main(int argc, char** argv) {
         return 1;
     }
 #endif
-    std::string question, script, spec_path;
+    std::string question, script, spec_path, file_answer;
     int64_t fixed_now = 0;
     bool show_branch = false, show_brief = false, serve_mode = false;
     bool show_json = false, has_spec = false;
@@ -753,6 +753,15 @@ int main(int argc, char** argv) {
         }
         if (a == "--facts" && i+1<argc) {setenv("UNLLM_FACT_DB",argv[++i],1);continue;}
         if (a == "--code" && i+1<argc) {setenv("UNLLM_CODE_LANGUAGE",argv[++i],1);continue;}
+        if (a == "--file-answer") {
+            if (!file_answer.empty() || i + 1 == argc || argv[i + 1][0] == '\0' ||
+                std::string_view(argv[i + 1]).starts_with("--")) {
+                std::fputs("--file-answer requires one FIELD=VALUE argument.\n", stderr);
+                return 2;
+            }
+            file_answer = argv[++i];
+            continue;
+        }
         if (a == "--spec" && i+1<argc) {
             spec_path = argv[++i];
             std::ifstream input(spec_path);
@@ -851,6 +860,7 @@ int main(int argc, char** argv) {
                       "  unllm --engine MODE       symbolic (default), legacy, or shadow comparison\n"
 #ifdef UNLLM_DEFAULT_NATIVE_RUNTIME
                       "  unllm --algorithm --help  construct and check bounded algorithms from examples\n"
+                      "  unllm --file-answer FIELD=VALUE  answer an open field on a reviewed C++ file request\n"
 #endif
                       "  unllm --facts FILE        use a separate structured-fact SQLite store\n"
                       "  unllm --json              structured result, sources and checked derivations\n"
@@ -888,6 +898,10 @@ int main(int argc, char** argv) {
 #endif
 #if defined(UNLLM_DEFAULT_NATIVE_RUNTIME) && defined(UNLLM_SYMBOLIC_READY)
     if (has_spec) {
+        if (!file_answer.empty()) {
+            std::fputs("--file-answer takes the original English request.\n", stderr);
+            return 2;
+        }
         bool reviewed_file_spec = false;
         try {
             reviewed_file_spec = unllm::json::Value::parse(question)["version"].text() == "unllm.semantic-task/1";
@@ -919,17 +933,23 @@ int main(int argc, char** argv) {
         };
         const bool archive = question.find(".zip") != std::string::npos &&
                              question.find(".json") != std::string::npos;
-        const bool file_json = has_word("read") && has_word("file") && has_word("write") && has_word("json");
+        const bool file_json = has_word("read") && has_word("file") && has_word("json") &&
+                               (has_word("write") || has_word("output"));
         if (archive || (file_json && !has_word("stdout"))) {
             const auto layout = unllm::NativeLayout::locate(exe_dir(), UNLLM_UPGRADE_ROOT);
             const auto worker = layout.bin / "v5-semantic-build";
             execl(worker.c_str(), worker.c_str(), "--review-request", question.c_str(),
-                  archive ? "archive" : "records", show_json ? "json" : "text", static_cast<char*>(nullptr));
+                  archive ? "archive" : "records", show_json ? "json" : "text",
+                  layout.resources.c_str(), file_answer.c_str(), static_cast<char*>(nullptr));
             std::perror("unllm reviewed file intake");
             return 1;
         }
     }
 #endif
+    if (!file_answer.empty()) {
+        std::fputs("--file-answer requires a reviewed C++ file request.\n", stderr);
+        return 2;
+    }
     auto now = [&] { return fixed_now ? fixed_now : int64_t(time(nullptr)); };
     if (serve_mode) {
         const char* idle = getenv("UNLLM_IDLE");

@@ -292,9 +292,9 @@ Json resolve(const fs::path &pkg, const std::string &pin, const Json &task, cons
 int main(int argc, char **argv) try {
   if (argc == 4 && std::string_view(argv[1]) == "--installed")
     return installed_file_build(argv[2], argv[3]);
-  if (argc == 5 && std::string_view(argv[1]) == "--review-request")
-    return clarify_installed_file(argv[2], std::string_view(argv[3]) == "archive",
-                                  std::string_view(argv[4]) == "json");
+  if (argc == 7 && std::string_view(argv[1]) == "--review-request")
+    return review_installed_file(argv[2], std::string_view(argv[3]) == "archive",
+                                 std::string_view(argv[4]) == "json", argv[5], argv[6]);
   check(argc == 5 || argc == 6 || argc == 9, "Usage: v5-semantic-build resolve PACKAGE PIN "
                                 "TASK | build PACKAGE PIN TASK NEW_DIRECTORY [--reviewed-endpoints PROFILE PIN]");
   std::string mode = argv[1];
