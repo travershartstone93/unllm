@@ -314,6 +314,12 @@ inline Json verified_conditional_flow(const ConditionalRecords &conditional, con
       {"required_argument", predicate}, {"guard", guard}, {"actual_argument", edge},
       {"following_calls", following}, {"scope", Json::string("emitted_runtime_check")},
       {"component_sha256", Json::string(sha256(source))}, {"emission_plan_sha256", Json::string(digest(plan))}});
+  if (task["operation"].contains(result_record_stream.key)) {
+    const auto stream = task["operation"][result_record_stream.key];
+    check(stream.text() == transformed_records, "Conditional result must receive the reviewed transformed stream");
+    proof.set("result_stream", stream);
+    proof.set("result_stream_obligations", task["admission"][result_record_stream.obligations]);
+  }
   if (reported_zip_records(task)) {
     const auto capture_at = source.find("const auto " + checked_value + " = " +
         required_text(reader["selected"]["raw"], "call") + "(input_path);");

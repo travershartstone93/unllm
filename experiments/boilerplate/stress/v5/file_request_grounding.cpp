@@ -1,5 +1,6 @@
 #include "file_request_grounding.h"
 
+#include "file_clause.h"
 #include "file_request_facts.h"
 #include "goal_draft_review.h"
 #include "semantic_task.h"
@@ -21,7 +22,8 @@ struct Result {
   std::map<std::string, Fact> fields;
   std::size_t ordinal = 0;
   std::string source;
-  bool transformed = false;
+  bool transformed_maximum = false;
+  Fact stream;
 };
 
 std::string normalized_clause(std::string text) {
@@ -38,7 +40,7 @@ std::string normalized_clause(std::string text) {
 }
 
 enum class Clause {
-  maximum, transformed_maximum, ordinal_pair, pair, tie, pair_coordinate, no_pair, origin,
+  maximum, transformed_maximum, ordinal_pair, pair, tie, pair_coordinate, origin,
   empty_output, empty_position
 };
 
@@ -54,7 +56,6 @@ const auto &grammar() {
   const std::string output_ordinal =
       "the " + ordinal + R"( (?:output )?(?:number|value|position|index) (?:locates|locates the position of|gives the position of|reports the position of|is the position of|is the index of) )";
   const std::string pair = R"(the (first|last) pair of (?:consecutive|adjacent) (?:identical|equal) )" + record;
-  const std::string fallback = "((?:the )?(?:number|count) of " + record + "|-1|minus one|negative one)";
   static const std::vector<Rule> rules{
       {Clause::maximum, std::regex("(?:" + output_ordinal + R"(|(?:report|return|write) the (?:position|index) of )the (?:greatest|largest|maximum) )" + record + R"( (?:in|using) (?:case-sensitive,? )?lexicographic (?:ascii )?byte order)")},
       {Clause::transformed_maximum, std::regex(R"((?:report|return|write) the (zero|one)-based (?:position|index) in (?:the )?(?:original|source) input of the (?:greatest|largest|maximum) (?:resulting|cleaned|transformed) )" + record)},
@@ -63,7 +64,6 @@ const auto &grammar() {
       {Clause::tie, std::regex(R"((?:use|choose|report) (?:its|the) (earliest|first|latest|last) occurrence if it appears more than once)")},
       {Clause::tie, std::regex(R"(on a tie,? (?:use|choose|report) (?:its|the) (earliest|first|latest|last) (?:position|occurrence))")},
       {Clause::pair_coordinate, std::regex(R"((?:use|choose|report) the (first|earlier|second|later) )" + record + R"( (?:of|in) (?:the|that) pair)")},
-      {Clause::no_pair, std::regex(R"(if (?:there is no (?:such )?pair|no (?:such )?pair exists|no pair is found),? (?:use|report|return|write) )" + fallback + R"((?: for (?:that|the) )" + ordinal + R"( (?:number|position|value|index))?)")},
       {Clause::origin, std::regex(R"((?:number (?:the )?(?:lines|records|rows|items|positions) starting at |(?:positions|indices|indexes|line numbers|record positions) (?:start|begin) at )(zero|one|0|1))")},
       {Clause::empty_output, std::regex(R"((?:an|the) empty (?:input(?: file)?|file|manifest|log|sequence|list|[a-z]+ log) (?:gives|returns|produces|yields) )" + count + R"( (?:zero|zeros|zeroes))")},
       {Clause::empty_position, std::regex(R"(for no )" + record + R"( (?:report|return|write) (?:zero|0))")},
@@ -88,9 +88,45 @@ bool positional_clause(const std::string &text) {
   const auto says = [&](std::string_view term) { return text.find(term) != text.npos; };
   return ((says("consecutive") || says("adjacent")) &&
           (says("position") || says("pair") || says("index")) &&
-          (says("same") || says("identical") || says("equal"))) ||
+          (says("same") || says("identical") || says("equal") || says("match"))) ||
          ((says("greatest") || says("maximum") || says("largest")) &&
           (says("position") || says("number") || says("index")));
+}
+
+struct PairProjection {
+  std::string origin, member;
+};
+
+struct PairAtoms {
+  const std::string records = R"((?:records?|lines?|rows?|labels?|codes?|entries|entry|items?|names?|scans?|identifiers?|tokens?))";
+  const std::regex search{R"((?:find|locate|identify|select)(?: the)?)"};
+  const std::regex occurrence{R"((first|last))"};
+  const std::regex adjacent{R"((?:(?:adjacent|consecutive|neighboring) pair|pair of (?:adjacent|consecutive|neighboring) records))"};
+  const std::regex members{R"((?:whose|where(?: the)?) (?:(cleaned|transformed|normalized|resulting|original|raw|unmodified|input) )?)" +
+      records};
+  const std::regex equality{R"((?:match byte for byte|are byte-for-byte equal|are byte-for-byte identical|have identical bytes))"};
+  const std::regex project{R"((?:write|report|return|use|give)(?: the)?)"};
+  const std::regex origin{R"((?:(zero|one|0|1)-based))"};
+  const std::regex position{R"((?:position|index|line number) of(?: the)?)"};
+  const std::regex member{R"((first|earlier|second|later))"};
+  const std::regex record{records};
+  const std::regex in_pair{R"((?:in|of) (?:the|that) pair)"};
+  const std::regex no_pair{R"((?:if (?:there is no (?:such )?pair|no (?:such )?pair exists|no pair is found)),?)"};
+  const std::regex fallback{R"((?:(?:the )?(?:number|count) of )" + records +
+      R"(|-1|minus one|negative one)" + ")"};
+  const std::regex output_slot{R"(for (?:that |the )?(first|second|third|fourth|fifth|sixth|seventh|eighth) (?:number|position|value|index))"};
+  const std::regex zero_empty{R"((?:, )?including (?:zero|0) for an? empty (?:input(?: file)?|file))"};
+};
+
+std::optional<PairProjection> pair_projection(FileClause &clause, const PairAtoms &atoms) {
+  if (!clause.take(atoms.project) || !clause.take(atoms.origin)) return {};
+  const auto origin = clause.group(1);
+  if (!clause.take(atoms.position) || !clause.take(atoms.member)) return {};
+  const auto member = clause.group(1);
+  if (!clause.take(atoms.record)) return {};
+  clause.take(atoms.in_pair);
+  if (!clause.empty()) return {};
+  return PairProjection{origin, member};
 }
 
 Json field(const Json &goal, const Json &path) {
@@ -113,7 +149,7 @@ struct Reading {
   FileRequestFacts file;
   std::vector<Result> results;
   FileIssues unresolved;
-  Fact empty_result, origin, fallback;
+  Fact empty_result, origin, fallback, fallback_empty, projected_member;
   std::size_t fallback_ordinal = 0;
   std::optional<std::size_t> current;
   void record(Fact &fact, const Json &value, const std::string &id) {
@@ -123,7 +159,7 @@ struct Reading {
   void add_result(bool pair, std::size_t ordinal, const std::string &id,
                   std::string_view occurrence = {}, std::string_view coordinate = {},
                   bool transformed = false) {
-    Result result{{}, ordinal, id, transformed};
+    Result result{{}, ordinal, id, transformed, {}};
     auto &facts = result.fields;
     if (!transformed)
       record(facts["comparison"], Json::string(pair ? "adjacent_stored_byte_equality" :
@@ -134,8 +170,66 @@ struct Reading {
       record(facts["role"], Json::string(!pair ? maximum_role :
                                        later(coordinate) ? later_pair_role : pair_role), id);
     if (!pair) record(facts["nonempty_no_match"], Json::string("not-applicable"), id);
+    if (transformed)
+      record(result.stream, Json::string(v5::transformed_records), id);
     results.push_back(result);
     current = results.size() - 1;
+  }
+
+  bool read_pair_atoms(const std::string &text, const std::string &id) {
+    static const PairAtoms atoms;
+    FileClause search(text);
+    if (search.take(atoms.search) && search.take(atoms.occurrence)) {
+      const auto occurrence = search.group(1);
+      if (search.take(atoms.adjacent) && search.take(atoms.members)) {
+        const auto stream = search.group(1);
+        if (!search.take(atoms.equality)) {
+          unresolved[id] = "Specify how the adjacent records must match: " + search.remainder();
+          return true;
+        }
+        add_result(true, 0, id, occurrence);
+        if (!stream.empty()) {
+          const bool original = stream == "original" || stream == "raw" ||
+                                stream == "unmodified" || stream == "input";
+          record(results.back().stream, Json::string(original ? v5::read_records : v5::transformed_records), id);
+        }
+        if (search.empty()) return true;
+        if (search.join()) {
+          if (const auto projection = pair_projection(search, atoms)) {
+            auto &result = results.back().fields;
+            record(result["role"], Json::string(later(projection->member) ? later_pair_role : pair_role), id);
+            record(origin, Json::number(number(projection->origin)), id);
+            return true;
+          }
+        }
+        unresolved[id] = "Review the rest of the adjacent-pair clause: " + search.remainder();
+        return true;
+      }
+    }
+    FileClause coordinate(text);
+    if (const auto projection = pair_projection(coordinate, atoms)) {
+      record(projected_member, Json::string(later(projection->member) ? later_pair_role : pair_role), id);
+      record(origin, Json::number(number(projection->origin)), id);
+      return true;
+    }
+    FileClause no_match(text);
+    if (!no_match.take(atoms.no_pair) || !no_match.take(atoms.project) ||
+        !no_match.take(atoms.fallback)) return false;
+    const auto value = no_match.group(0);
+    const bool minus_one = value == "-1" || value == "minus one" || value == "negative one";
+    std::size_t ordinal = 0;
+    if (no_match.take(atoms.output_slot)) ordinal = number(no_match.group(1));
+    const bool zero = no_match.take(atoms.zero_empty);
+    if (!no_match.empty()) {
+      unresolved[id] = "Review the rest of the no-match fallback: " + no_match.remainder();
+      return true;
+    }
+    if (fallback_ordinal && ordinal && fallback_ordinal != ordinal)
+      unresolved[id] = "The no-pair clause names a different result position.";
+    else if (ordinal) fallback_ordinal = ordinal;
+    record(fallback, Json::string(minus_one ? "minus_one" : "input_record_count"), id);
+    if (zero) record(fallback_empty, Json::number(0), id);
+    return true;
   }
 
   void parse(const std::string &text, const std::string &quote, const std::string &id) {
@@ -143,6 +237,7 @@ struct Reading {
       unresolved[id] = "This clause exceeds the positional grammar's per-clause limit.";
       return;
     }
+    if (read_pair_atoms(text, id)) return;
     std::smatch match;
     for (const auto &rule : grammar()) {
       if (!std::regex_match(text, match, rule.pattern)) continue;
@@ -173,16 +268,6 @@ struct Reading {
         else
           unresolved[id] = "The cited line needs an unambiguous pair result.";
         break;
-      case Clause::no_pair: {
-        const auto response = match[1].str();
-        const bool minus_one = response == "-1" || response == "minus one" || response == "negative one";
-        const auto ordinal = number(match[2].str());
-        if (fallback_ordinal && ordinal && fallback_ordinal != ordinal)
-          unresolved[id] = "The no-pair clause names a different result position.";
-        else if (ordinal) fallback_ordinal = ordinal;
-        record(fallback, Json::string(minus_one ? "minus_one" : "input_record_count"), id);
-        break;
-      }
       case Clause::origin:
         record(origin, Json::number(number(match[1].str())), id);
         break;
@@ -296,6 +381,18 @@ Json materialize(Reading &reading, const Json &answers) {
   auto &input_fields = reading.file.fields;
   auto &guard = input_fields[R"(["input","record_guard"])"];
   auto &transform = reading.file.transform;
+  const auto &trim = reading.file.trim_ends, &collapse = reading.file.collapse_runs;
+  if (!trim.value.null() && !collapse.value.null()) {
+    for (const auto &id : trim.sources)
+      reading.record(transform, Json::string("ascii_whitespace_collapsed_record_sequence"), id);
+    for (const auto &id : collapse.sources)
+      reading.record(transform, Json::string("ascii_whitespace_collapsed_record_sequence"), id);
+  } else {
+    for (const auto &id : trim.sources)
+      reading.unresolved[id] = "Specify how to handle whitespace runs inside each trimmed record.";
+    for (const auto &id : collapse.sources)
+      reading.unresolved[id] = "Identify the whitespace and the treatment of the record ends.";
+  }
   constexpr auto zip_domain_path = R"(["input","member_selection","entry_name_domain"])";
   const bool zip = input_fields[R"(["input_type"])"].value.text() == "application/zip";
   if (!transform.value.null()) {
@@ -319,10 +416,13 @@ Json materialize(Reading &reading, const Json &answers) {
       reading.unresolved[id] = "Which per-record transform does this clause qualify?";
   }
   if (!guard.value.null()) {
+    for (const auto &id : reading.file.guard_timing) reading.record(guard, guard.value, id);
     if (zip) bind(zip_domain_path, Json::string("ascii"), guard.sources);
     text(R"(["output","write_failure_policy"])", v5::preserve_on_write_failure,
          reading.file.guarded_destination);
   } else {
+    for (const auto &id : reading.file.guard_timing)
+      reading.unresolved[id] = "Specify the byte check that must finish before reporting.";
     for (const auto &id : reading.file.guarded_destination)
       reading.unresolved[id] = "Identify the failure that must preserve the destination.";
   }
@@ -376,6 +476,25 @@ Json materialize(Reading &reading, const Json &answers) {
     text(R"(["output","unit"])", "record_index", order_sources);
   }
 
+  // Resolve result references after reading the clauses. A transform in the
+  // task does not by itself select the stream a later result consumes.
+  auto stream = reading.file.measurement_stream;
+  for (auto &result : reading.results) {
+    if (!transform.value.null() && result.stream.value.null()) {
+      if (size == 1)
+        ask(result.stream, answers, questions, answered, "records.result_stream", result.source,
+            v5::result_record_stream.path, "Should this result use the original records or the transformed records?",
+            options({{Json::string(v5::read_records), "Original records"},
+                     {Json::string(v5::transformed_records), "Transformed records"}}));
+      else reading.unresolved[result.source] = "Specify which record stream this result consumes.";
+    }
+    if (result.stream.value.null()) continue;
+    if (result.stream.sources.empty()) stream.value = result.stream.value;
+    for (const auto &id : result.stream.sources)
+      reading.record(stream, result.stream.value, id);
+  }
+  if (!stream.value.null()) bind(v5::result_record_stream.path, stream.value, stream.sources);
+
   auto results = Json::array();
   const auto pairs = std::ranges::count_if(reading.results, [](const auto &result) {
     const auto compare = result.fields.find("comparison");
@@ -393,7 +512,7 @@ Json materialize(Reading &reading, const Json &answers) {
       ask(fields[name], answers, questions, answered, prefix + "." + name, result.source,
           base + ",\"" + name + "\"]", message, choices);
     };
-    if (result.transformed) {
+    if (result.transformed_maximum) {
       if (transform.value.null())
         reading.unresolved[result.source] = "Specify the transform that produces the records to compare.";
       fields["comparison"] = reading.file.lexical_comparison;
@@ -401,9 +520,13 @@ Json materialize(Reading &reading, const Json &answers) {
              options({{Json::string("lexicographic_stored_bytes"), "Unsigned lexicographic byte order"}}));
     }
     if (pair) {
+      if (!reading.projected_member.value.null() && pairs == 1)
+        for (const auto &id : reading.projected_member.sources)
+          reading.record(fields["role"], reading.projected_member.value, id);
       if (!reading.fallback.value.null() &&
           (reading.fallback_ordinal ? reading.fallback_ordinal == result.ordinal : pairs == 1)) {
         fields["nonempty_no_match"] = reading.fallback;
+        if (!reading.fallback_empty.value.null()) fields["empty_result"] = reading.fallback_empty;
         fallback_linked = true;
       }
       prompt("role", "Which record in the matching pair should supply the position?",
@@ -420,7 +543,8 @@ Json materialize(Reading &reading, const Json &answers) {
     fields["position_origin"] = reading.origin;
     if (!reading.empty_result.value.null()) {
       fields["empty_result"] = {Json::number(0), reading.empty_result.sources};
-    } else if (pair && fields["nonempty_no_match"].value.text() == "input_record_count" &&
+    } else if (fields["empty_result"].value.null() && pair &&
+               fields["nonempty_no_match"].value.text() == "input_record_count" &&
                !reading.file.empty_record_count.value.null()) {
       auto sources = reading.file.empty_record_count.sources;
       const auto fallback = fields["nonempty_no_match"].sources;
@@ -443,6 +567,9 @@ Json materialize(Reading &reading, const Json &answers) {
   if (!fallback_linked)
     for (const auto &id : reading.fallback.sources)
       reading.unresolved[id] = "This fallback does not identify one adjacent-pair result.";
+  if (pairs != 1)
+    for (const auto &id : reading.projected_member.sources)
+      reading.unresolved[id] = "This position does not identify one adjacent-pair result.";
   if (size) goal["operation"].set("results", results);
   auto unresolved = Json::object();
   for (const auto &[id, reason] : reading.unresolved) unresolved.set(id, Json::string(reason));
@@ -470,7 +597,9 @@ Json read_file_request(const Json &clauses, const Json &answers) {
   if (!json_output) return {};
   Reading reading;
   for (const auto &[text, quote, id] : sentences) reading.parse(text, quote, id);
-  if (!position_signal && reading.file.measurement.empty()) return {};
+  if (!position_signal && reading.results.empty() && reading.file.measurement.empty() &&
+      reading.file.transform.value.null() && reading.file.trim_ends.value.null() &&
+      reading.file.collapse_runs.value.null()) return {};
   return materialize(reading, answers);
 }
 
@@ -528,7 +657,10 @@ void check_grounded_file_review(const Json &draft, Json blockers) {
           (path.at(1).text() == "role" || path.at(1).text() == "cardinality")) ||
          path.at(0).text() == "operation"))
       continue;
-    const auto value = field(comparable, path);
+    auto value = field(comparable, path);
+    if (value.null() && canonical(path) == v5::result_record_stream.path)
+      value = Json::string(goal["operation"].contains(v5::record_preprocess.key)
+                              ? v5::transformed_records : v5::read_records);
     // A previously saved positional goal already carried these endpoint
     // semantics through its pinned LF framing claim.
     if (value.null() && actual.size() && path.at(0).text() == "input" &&

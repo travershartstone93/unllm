@@ -23,6 +23,8 @@ inline Json replay_admission(const Json &identity) {
     a.set(file_operation.obligations, identity[file_operation.obligations]);
   if (identity.contains(record_preprocess.obligations))
     a.set(record_preprocess.obligations, identity[record_preprocess.obligations]);
+  if (identity.contains(result_record_stream.obligations))
+    a.set(result_record_stream.obligations, identity[result_record_stream.obligations]);
   t.set("admission", a);
   return t;
 }

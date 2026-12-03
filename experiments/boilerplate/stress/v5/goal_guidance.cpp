@@ -727,6 +727,8 @@ void record_file_admission(Json draft, const Json &decisions, const std::string 
   if (operation_ids.size()) admission.set(v5::file_operation.obligations, operation_ids);
   const auto preprocess_ids = v5::confirmed_field_obligations(decisions, v5::record_preprocess);
   if (preprocess_ids.size()) admission.set(v5::record_preprocess.obligations, preprocess_ids);
+  const auto stream_ids = v5::confirmed_field_obligations(decisions, v5::result_record_stream);
+  if (stream_ids.size()) admission.set(v5::result_record_stream.obligations, stream_ids);
   draft["native_goal"].set("admission", admission);
   auto assumptions = Json::array();
   for (const auto &fact : draft["assumptions"].items())

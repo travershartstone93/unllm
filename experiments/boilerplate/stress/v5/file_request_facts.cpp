@@ -1,5 +1,6 @@
 #include "file_request_facts.h"
 
+#include "file_clause.h"
 #include "semantic_task.h"
 #include <algorithm>
 #include <array>
@@ -25,31 +26,7 @@ const std::string count = R"((one|two|three|four|five|six|seven|eight|[1-8]))";
 const std::string positions = R"((?:line numbers?|record positions?|positions?|indices|indexes|integers?))";
 const std::string file = R"((?:input(?: (?:file|text))?|file|manifest|log|sequence|list|[a-z]+ log))";
 
-class Clause {
-  std::string_view rest_;
-  std::match_results<std::string_view::const_iterator> pieces_;
-
-public:
-  explicit Clause(std::string_view text) : rest_(text) {}
-
-  bool take(const std::regex &pattern) {
-    if (!std::regex_search(rest_.begin(), rest_.end(), pieces_, pattern,
-                           std::regex_constants::match_continuous)) return false;
-    const auto length = static_cast<std::size_t>(pieces_.length());
-    if (length < rest_.size() && rest_[length] != ' ' && rest_[length] != ',' &&
-        rest_[length] != ';') return false;
-    rest_.remove_prefix(length);
-    if (const auto next = rest_.find_first_not_of(' '); next != rest_.npos)
-      rest_.remove_prefix(next);
-    else
-      rest_ = {};
-    return true;
-  }
-
-  std::string group(std::size_t index) const { return pieces_[index].str(); }
-  bool empty() const { return rest_.empty(); }
-  std::string remainder() const { return std::string(rest_); }
-};
+using Clause = FileClause;
 
 std::size_t integer_word(std::string_view word) {
   constexpr std::array words{"zero", "one", "two", "three", "four", "five", "six", "seven", "eight"};
@@ -90,11 +67,15 @@ struct Syntax {
   const std::regex optional_tail{R"((?:the )?(?:last|final) )" + declared_line + R"( may end with or without lf)"};
   const std::regex tail_entity{R"((?:a |the )?(?:final|last) nonempty unterminated )" + line};
   const std::regex tail_action{R"((?:counts as|is) one (?:line|record))"};
-  const std::regex blank{R"((?:lines|records) (?:can|may) be (?:blank|empty)|(?:keep|include) (?:blank|empty) (?:lines|records))"};
-  const std::regex drop_blank{R"((?:skip|discard|ignore|drop) (?:blank|empty) (?:lines|records))"};
+  const std::regex blank{"(?:" + line + R"( (?:can|may) be (?:blank|empty)|(?:keep|include|retain) (?:blank|empty) )" +
+      line + R"((?: in their (?:original|input) positions)?)" + ")"};
+  const std::regex drop_blank{R"((?:skip|discard|ignore|drop) (?:blank|empty) )" + line};
+  const std::regex include_tail{R"((?:count|include|keep|retain) (?:an? |the )?(?:final|last) )" + line +
+      R"( without (?:an? |the )?(?:newline|final lf|terminator))"};
   const std::regex trailing_entity{R"((?:a |the )?(?:trailing|final) lf)"};
   const std::regex trailing_end{R"((?:terminates|ends) (?:the )?(?:current|last) (?:line|record))"};
-  const std::regex no_extra{R"((?:and )?(?:does not add another|does not create an extra (?:line|record)))"};
+  const std::regex no_extra{R"((?:and )?(?:does not add another|(?:adds no extra|does not (?:add|create) an extra) )" +
+      line + ")"};
   const std::regex empty_entity{R"((?:a |an |the )?(?:zero-byte|empty) )" + file};
   const std::regex empty_count{R"((?:contains|has) (?:zero|0|no) )" + line};
 };
@@ -114,10 +95,13 @@ struct RecordSyntax {
       R"(,? (?:change|convert|map) ascii a (?:through|to) z to (lowercase|uppercase))"};
   const std::regex uppercase_range{R"(\bA (?:through|to) Z\b)"};
   const std::regex lowercase_range{R"(\ba (?:through|to) z\b)"};
-  const std::regex trim_collapse{R"((?:clean|normalize) each (?:reported )?)" + line +
-      R"( separately(?: for display)?\s*:\s*(?:remove|trim) leading and trailing ascii whitespace and replace each internal run of ascii whitespace with (?:a single|one)(?: ordinary)? space)"};
-  const std::regex whitespace_definition{R"(ascii whitespace (?:means|is|consists of) (.+))"};
-  const std::regex keep_bytes{R"((?:keep|leave|preserve) (?:all |every )?other bytes?(?: unchanged)?)"};
+  const std::regex record_scope{R"((?:for each|for every) )" + line + R"(,?)"};
+  const std::regex clean_scope{R"((?:clean|normalize) each (?:reported )?)" + line +
+      R"( separately(?: for display)?\s*:)"};
+  const std::regex trim_ends{R"((?:remove|trim|strip) (?:leading and trailing ascii whitespace|ascii whitespace (?:at|from) both ends))"};
+  const std::regex collapse_runs{R"((?:replace|collapse) (?:each|every) internal run of (ascii whitespace|whitespace|it) (?:with|to) (?:a single|one)(?: ordinary)? space)"};
+  const std::regex whitespace_definition{R"((?:here )?(?:ascii )?whitespace (?:means|is|consists of) (.+))"};
+  const std::regex keep_bytes{R"((?:keep|leave|preserve|copy) (?:all |every )?other bytes?(?: unchanged| as (?:it was|they were))?)"};
   const std::regex transformed_comparison{R"((?:compare|order) (?:the )?(?:resulting|transformed|cleaned) )" + line +
       R"( in unsigned (?:bytewise lexicographic|lexicographic byte) order)"};
   const std::regex cleaned_length{R"((?:return|report|give|write) the byte (?:length|size) of (?:each|every) (?:cleaned|transformed) )" +
@@ -130,7 +114,26 @@ struct RecordSyntax {
       byte_condition + "|if any " + byte_condition +
       ",? reject (?:the )?(?:whole )?(?:file|input) with a nonzero exit)"};
   const std::regex guarded_output{R"((?:in that case )?(?:leave|keep) (?:an |any )?existing (?:destination|output) intact and (?:leave |keep )?an absent (?:destination|output) absent(?: on rejection)?)"};
-  const std::regex success_output{R"((?:on success )?(?:(?:write|save) the json array of (integers) to the distinct output path,? (?:creating or replacing it|and create or replace it)|create or replace the distinct output path with a json array containing (just the integer|the integers)),? and exit zero)"};
+  const std::regex guard_timing{R"((?:check|validate) (?:every|each) )" + line +
+      R"( before (?:producing|writing|generating) (?:the )?(?:report|output))"};
+  const std::regex byte_guard_condition{R"(if any byte (?:is )?(?:above|greater than) 127)"};
+  const std::regex reject_command{R"((?:reject (?:the )?(?:whole )?(?:input|file)|exit with (?:an error|a nonzero (?:status|exit))))"};
+  const std::regex preserved{R"((?:an?|the) existing (?:destination|output) must (?:stay|remain) (?:untouched|intact|unchanged))"};
+  const std::regex stays_absent{R"((?:an?|the) (?:missing|absent) (?:destination|output) must (?:stay|remain) (?:missing|absent))"};
+  const std::regex source_report{R"((?:(?:our|the|a) [a-z-]+(?: [a-z-]+){0,3} )?(?:puts|writes|stores|provides))"};
+  const std::regex one_record{"one " + line};
+  const std::regex on_line{R"((?:on|in) (?:each|every) line|per line)"};
+  const std::regex of_input{R"((?:of|in) (?:the )?input(?: file)?)"};
+  const std::regex never_change{R"((?:never|do not) (?:change|modify|alter|overwrite) (?:the )?input(?: file)?)"};
+  const std::regex success_intro{R"(on success,?)"};
+  const std::regex distinct_create{R"((?:create or replace|replace or create) the distinct output (?:path|file))"};
+  const std::regex with_json{R"(with a json array)"};
+  const std::regex json_single{R"(containing (?:just|only) the (?:integer|position|index))"};
+  const std::regex json_multiple{R"(containing the integers)"};
+  const std::regex write_array{R"((?:write|save) the json array of integers)"};
+  const std::regex to_distinct{R"(to the distinct output (?:path|file),?)"};
+  const std::regex publication{R"(creating or replacing it|and create or replace it)"};
+  const std::regex exit_zero{R"((?:, )?and exit (?:zero|0))"};
 };
 
 bool six_ascii_spaces(std::string terms) {
@@ -220,8 +223,6 @@ bool FileRequestFacts::read(const std::string &text, const std::string &quote,
       else
         record_file_fact(transform, Json::string(lower ? "ascii_lowercased_record_sequence"
                                                         : "ascii_uppercased_record_sequence"), source, issues);
-    } else if (matches(records.trim_collapse)) {
-      record_file_fact(transform, Json::string("ascii_whitespace_collapsed_record_sequence"), source, issues);
     } else if (matches(records.whitespace_definition)) {
       if (six_ascii_spaces(value[1].str())) whitespace_scope.push_back(source);
       else issues[source] = "Review the full ASCII whitespace definition. It differs from the six-byte rule.";
@@ -231,6 +232,7 @@ bool FileRequestFacts::read(const std::string &text, const std::string &quote,
       record_file_fact(lexical_comparison, Json::string("lexicographic_stored_bytes"), source, issues);
     } else if (matches(records.cleaned_length)) {
       measurement.push_back(source);
+      record_file_fact(measurement_stream, Json::string(v5::transformed_records), source, issues);
       fact(R"(["output","cardinality"])", "per_input_item");
       fact(R"(["output","unit"])", "byte");
       fact(R"(["output","order"])", "input");
@@ -239,17 +241,86 @@ bool FileRequestFacts::read(const std::string &text, const std::string &quote,
       cleaned_empty_output.push_back(source);
     } else if (matches(records.reject_high_byte)) {
       fact(R"(["input","record_guard"])", unllm::native::ascii_byte_records);
+    } else if (matches(records.guard_timing)) {
+      guard_timing.push_back(source);
     } else if (matches(records.guarded_output)) {
       guarded_destination.push_back(source);
-    } else if (matches(records.success_output)) {
-      output();
-      fact(R"(["output","replacement_policy"])", "replace_file");
-      if (value[2].str() == "just the integer")
-        record_file_fact(result_count, Json::number(1), source, issues);
     } else return false;
     return true;
   };
   if (read_record_clause()) return true;
+
+  // Reader declarations and guard/publication statements use the same
+  // clause cursor as the transport facts below.
+  if (words.take(records.source_report)) {
+    if (words.take(records.one_record) && words.take(records.on_line) && words.take(records.of_input)) {
+      input();
+      ordered_records();
+    } else issues[source] = "Identify the input and its record boundary.";
+    return finish();
+  }
+  if (words.take(records.byte_guard_condition)) {
+    words.take(s.comma);
+    if (words.take(records.reject_command))
+      fact(R"(["input","record_guard"])", unllm::native::ascii_byte_records);
+    else issues[source] = "Specify a rejection action for the byte limit.";
+    return finish();
+  }
+  if (words.take(records.preserved)) {
+    if (words.join() && words.take(records.stays_absent)) guarded_destination.push_back(source);
+    else issues[source] = "Specify what happens when the destination does not exist.";
+    return finish();
+  }
+  {
+    Clause publication(text);
+    const bool success = publication.take(records.success_intro);
+    const bool creates = publication.take(records.distinct_create);
+    const bool writes = !creates && publication.take(records.write_array);
+    if (creates || writes || success) {
+      const bool destination = creates ? publication.take(records.with_json)
+                                      : writes && publication.take(records.to_distinct) &&
+                                            publication.take(records.publication);
+      const bool singleton = creates && destination && publication.take(records.json_single);
+      const bool transport = destination && (!creates || singleton || publication.take(records.json_multiple));
+      if (transport && publication.take(records.exit_zero) && publication.empty()) {
+        output();
+        fact(R"(["output","replacement_policy"])", "replace_file");
+        if (singleton) record_file_fact(result_count, Json::number(1), source, issues);
+      } else {
+        issues[source] = "Review the exact output and success action: " + publication.remainder();
+      }
+      return true;
+    }
+  }
+  {
+    Clause transform_clause(text);
+    const bool scoped = transform_clause.take(records.clean_scope) ||
+                        transform_clause.take(records.record_scope);
+    const auto read_transform_atom = [&] {
+      if (transform_clause.take(records.trim_ends))
+        record_file_fact(trim_ends, Json::string("ascii_whitespace"), source, issues);
+      else if (transform_clause.take(records.collapse_runs))
+        record_file_fact(collapse_runs, Json::string(transform_clause.group(1) == "ascii whitespace"
+            ? "ascii_whitespace" : "same_whitespace"), source, issues);
+      else return false;
+      return true;
+    };
+    if (read_transform_atom()) {
+      while (!transform_clause.empty() && transform_clause.join()) {
+        if (!read_transform_atom()) {
+          issues[source] = "Specify the next per-record action: " + transform_clause.remainder();
+          break;
+        }
+      }
+      if (!transform_clause.empty() && !issues.contains(source))
+        issues[source] = "Unresolved part of the per-record action: " + transform_clause.remainder();
+      return true;
+    }
+    if (scoped && transform_clause.empty()) {
+      issues[source] = "Specify the per-record action.";
+      return true;
+    }
+  }
 
   if (words.take(s.each)) {
     if (!words.take(s.file_ref)) {
@@ -317,29 +388,37 @@ bool FileRequestFacts::read(const std::string &text, const std::string &quote,
     ordered_records();
     return finish();
   }
-  const bool blank = words.take(s.blank);
-  if (blank || words.take(s.drop_blank)) {
-    fact(R"(["input","blank_records"])", blank ? "include" : "discard");
-    return finish();
-  }
-  if (words.take(s.tail_entity)) {
-    if (words.take(s.tail_action)) tail();
-    return finish();
-  }
-  if (words.take(s.trailing_entity)) {
-    if (words.take(s.trailing_end)) {
-      trailing();
-      words.take(s.no_extra);
-    }
-    return finish();
-  }
-  if (words.take(s.empty_entity)) {
-    if (words.take(s.empty_count)) {
+  const auto read_boundary = [&] {
+    const bool blank = words.take(s.blank);
+    if (blank || words.take(s.drop_blank)) {
+      fact(R"(["input","blank_records"])", blank ? "include" : "discard");
+    } else if (words.take(s.include_tail)) {
+      tail();
+    } else if (words.take(s.tail_entity)) {
+      if (words.take(s.tail_action)) tail();
+      else issues[source] = "Specify how to count an unterminated final record.";
+    } else if (words.take(s.trailing_entity)) {
+      if (words.take(s.trailing_end)) {
+        trailing();
+        words.take(s.no_extra);
+      } else if (words.take(s.no_extra)) {
+        trailing();
+      } else issues[source] = "Specify whether the final LF adds a record.";
+    } else if (words.take(s.empty_entity)) {
+      if (!words.take(s.empty_count)) return false;
       record_file_fact(empty_record_count, Json::number(0), source, issues);
       fact(R"(["input","empty_input"])", "zero_records");
-      return finish();
+    } else return false;
+    return true;
+  };
+  if (read_boundary()) {
+    while (!words.empty() && words.join()) {
+      if (!read_boundary()) {
+        issues[source] = "Specify the next record boundary: " + words.remainder();
+        break;
+      }
     }
-    return false;
+    return finish();
   }
   if (words.take(s.replace)) {
     fact(R"(["output","replacement_policy"])", "replace_file");
@@ -351,7 +430,7 @@ bool FileRequestFacts::read(const std::string &text, const std::string &quote,
     if (words.take(s.join) && words.take(s.read_only)) access();
     return finish();
   }
-  if (words.take(s.read_only) || words.take(s.input_paths)) {
+  if (words.take(s.read_only) || words.take(records.never_change) || words.take(s.input_paths)) {
     access();
     return finish();
   }

@@ -26,6 +26,8 @@ inline constexpr char file_revision_edit_schema[] = "unllm.file-goal-revision-ed
 inline constexpr char consecutive_run_lengths[] = "consecutive_run_lengths";
 inline constexpr char first_adjacent_pair_index[] = "first_adjacent_pair_index";
 inline constexpr char ordered_record_positions[] = "ordered_record_positions";
+inline constexpr char read_records[] = "read_records";
+inline constexpr char transformed_records[] = "transformed_records";
 inline constexpr std::size_t position_result_limit = 8;
 inline constexpr char ascii_alphanumeric_records[] = "ascii_alphanumeric_records";
 inline constexpr char ascii_text_domain[] = "ascii_text";
@@ -61,6 +63,8 @@ inline constexpr ConfirmedField file_operation{
     "operation", R"(["operation"])", "operation_obligations"};
 inline constexpr ConfirmedField record_preprocess{
     "preprocess", R"(["operation","preprocess"])", "operation_preprocess_obligations"};
+inline constexpr ConfirmedField result_record_stream{
+    "result_stream", R"(["operation","result_stream"])", "operation_result_stream_obligations"};
 
 inline const char *lf_boundary_field(std::string_view field) {
   if (field == "blank_records") return "include";
@@ -97,7 +101,8 @@ inline bool file_operation_field(const Json &path) {
   }
   return run_operation_field(path) || adjacent_operation_field(path) ||
          unllm::native::canonical(path) == R"(["operation","results"])" ||
-         unllm::native::canonical(path) == record_preprocess.path;
+         unllm::native::canonical(path) == record_preprocess.path ||
+         unllm::native::canonical(path) == result_record_stream.path;
 }
 
 inline bool adjacent_pair_task(const Json &task) {
@@ -163,9 +168,23 @@ inline void validate_record_preprocess(const Json &task) {
     throw Unsupported("Preprocessing needs one text record per input record in input order");
 }
 
+inline void validate_result_stream(const Json &task) {
+  const auto operation = task[file_operation.key];
+  if (!operation.contains(result_record_stream.key)) return;
+  const auto stream = required_text(operation, result_record_stream.key);
+  const bool preprocess = operation.contains(record_preprocess.key);
+  if (stream == read_records && preprocess)
+    throw Unsupported("The result uses original records and the goal also requires a transform. The shared builder cannot deliver that two-stream goal.");
+  if (stream == transformed_records && !preprocess)
+    throw Unsupported("Identify the transform that produces the records consumed by the result");
+  if (stream != read_records && stream != transformed_records)
+    throw Unsupported("Choose a supported record stream for the result");
+}
+
 inline void validate_preprocessed_measurement(const Json &task) {
-  fields_only(task[file_operation.key], {record_preprocess.key});
+  fields_only(task[file_operation.key], {record_preprocess.key, result_record_stream.key});
   validate_record_preprocess(task);
+  validate_result_stream(task);
   const auto output = task["output"];
   if (task["output_type"].text() != "application/json" ||
       output["port"].text() != "integers" || output["cardinality"].text() != "per_input_item" ||
@@ -216,10 +235,11 @@ inline void validate_position_results(const Json &results) {
 
 inline void validate_ordered_positions(const Json &task) {
   const auto op = task[file_operation.key], in = task["input"], out = task["output"];
-  fields_only(op, {"kind", "results", record_preprocess.key});
+  fields_only(op, {"kind", "results", record_preprocess.key, result_record_stream.key});
   validate_position_results(op["results"]);
   if (zip_record_source(task)) validate_zip_record_source(task);
   if (op.contains(record_preprocess.key)) validate_record_preprocess(task);
+  validate_result_stream(task);
   if ((!lf_record_source(task) && !zip_record_source(task)) || task["output_type"].text() != "application/json" ||
       in["port"].text() != "strings" || in["cardinality"].text() != "sequence" ||
       in["access"].text() != "read_only" ||
@@ -475,7 +495,7 @@ inline Json admitted_identity(const Json &task) {
                           "input_member_selection_obligations",
                           output_write_failure.obligations, output_replacement.obligations,
                           excluded_build_package.obligations,
-                          file_operation.obligations, record_preprocess.obligations});
+                          file_operation.obligations, record_preprocess.obligations, result_record_stream.obligations});
   if (required_text(admission, "kind") != "confirmed-typed-input")
     throw Unsupported("Only explicit typed obligations can be exported");
   auto id = [](const Json &value) {
@@ -526,6 +546,7 @@ inline Json admitted_identity(const Json &task) {
   bind(task, excluded_build_package, "project");
   bind(task, file_operation, "file goal");
   bind(task[file_operation.key], record_preprocess, "file goal");
+  bind(task[file_operation.key], result_record_stream, "file goal");
   identity.set("typed_task", typed);
   return identity;
 }
