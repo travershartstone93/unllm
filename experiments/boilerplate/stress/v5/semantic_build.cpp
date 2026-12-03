@@ -1,6 +1,7 @@
 // H1 consumer of reviewed per-port claims. Selection never receives an expected
 // provider.
 #include "capability_gap.h"
+#include "file_gap_referral.h"
 #include "harness_diagnostics.h"
 #include "lf_input_record_claims.h"
 #include "package_record.h"
@@ -647,7 +648,8 @@ int main(int argc, char **argv) try {
         "[--review-record-domains RECEIPT PIN [--expect-record-review PROOF PIN] | "
         "--reviewed-conditional HANDOFF PIN]");
   const auto pkg = fs::canonical(argv[2]);
-  const auto task = Json::parse(read_file(argv[4], 64 * 1024));
+  const auto task_bytes = read_file(argv[4], 64 * 1024);
+  const auto task = Json::parse(task_bytes);
   const auto identity = admitted_identity(task);
   const auto normalized = identity.null() ? task : replay_admission(identity);
   // Validate the original envelope before any normalization can remove fields.
@@ -656,7 +658,9 @@ int main(int argc, char **argv) try {
   if (reviewed_build)
     check(task["input"].contains("record_framing") && authority.build_catalog_pin == argv[3],
           "Reviewed file build requires the authorized LF trial catalog");
-  const auto endpoint_profile = endpoint_profile_arg ? pinned_json(argv[7], argv[8]) : Json{};
+  const auto endpoint_path = endpoint_profile_arg ? fs::canonical(argv[7]) : fs::path{};
+  const std::string endpoint_pin = endpoint_profile_arg ? argv[8] : "";
+  const auto endpoint_profile = endpoint_profile_arg ? pinned_json(endpoint_path, endpoint_pin) : Json{};
   const auto conditional_authority = review_conditional
       ? conditional_return_authority(argv[10], argv[11]) : Json{};
   if (endpoint_profile_arg)
@@ -672,20 +676,19 @@ int main(int argc, char **argv) try {
   }
   const auto dir = fs::absolute(argv[5]);
   if (check_gap) {
-    check(relational_row_task(task) && answer["status"].text() == "no_qualified_provider",
-          "Expected a complete relational lookup miss");
-    auto artifacts = Json::object();
-    const auto saved_decision = Json::parse(diagnostic_artifact(dir, "decision.json", artifacts));
-    const auto gap = Json::parse(diagnostic_artifact(dir, "gap.json", artifacts));
-    check(canonical(answer) == canonical(saved_decision) &&
-              canonical(gap) == canonical(capability_gap(identity, answer, "no_qualified_provider")),
-          "Saved relational gap differs from pinned lookup replay");
-    for (const auto &entry : fs::directory_iterator(dir)) {
+    const auto job = fs::canonical(dir);
+    classify_file_build_decision(task, answer);
+    const auto checked = checked_file_refusal(job, argv[3], task, identity, answer);
+    bool exported = false;
+    for (const auto &entry : fs::directory_iterator(job)) {
       const auto name = entry.path().filename();
-      check(name == "decision.json" || name == "gap.json", "Unexpected artifact in refused build");
+      if (name == verified_file_batch) {
+        verify_file_gap(job, pkg, argv[3], task_bytes, checked, endpoint_path, endpoint_pin);
+        exported = true;
+      } else
+        check(name == "decision.json" || name == "gap.json", "Unexpected artifact in refused build");
     }
-    auto checked = check_semantic_refusal(task, argv[3], 2, saved_decision, gap, {});
-    checked.set("artifacts", artifacts);
+    check(exported || !file_gap_export_requested(), "Missing configured file gap referral");
     std::cout << canonical(checked) << '\n';
     return 0;
   }
@@ -714,6 +717,17 @@ int main(int argc, char **argv) try {
   save(dir / "decision.json", canonical(answer));
   if (answer["status"].text() != "selected") {
     write_gap(dir, identity, answer, answer["status"].text());
+    if (mode == "build" && !identity.null() && file_gap_export_requested()) {
+      try {
+        const auto job = fs::canonical(dir);
+        const auto checked = checked_file_refusal(job, argv[3], task, identity, answer);
+        const auto files = file_gap_manifest(job, pkg, argv[3], std::getenv("UNLLM_BEHAVIOUR_DISCOVERY_MODULE"),
+                                             task_bytes, checked, endpoint_path, endpoint_pin);
+        publish_file_gap(job, task_bytes, files);
+      } catch (const std::exception &error) {
+        std::cerr << "File gap referral: " << error.what() << '\n';
+      }
+    }
     return 2;
   }
   verify_bundle(pkg, argv[3]);
