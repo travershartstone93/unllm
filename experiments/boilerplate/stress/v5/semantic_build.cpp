@@ -212,7 +212,7 @@ Json resolve(const fs::path &pkg, const std::string &pin, const Json &task,
         "Disposable input claim package requires resolve-only review");
   if (!semantic_ports_resolved(task))
     return finish("clarify");
-  if (relational_report_task(task)) {
+  if (relational_row_task(task)) {
     if (task["input_type"].text() == sqlite_relation_media)
       return lookup_relational_reader({pkg, manifest}, task, decision);
     return lookup_lf_row_pipeline({pkg, manifest}, task, endpoint_profile, decision);
@@ -622,10 +622,12 @@ int main(int argc, char **argv) try {
   check(argc >= 2, "Expected a semantic builder command");
   std::string mode = argv[1];
   const bool check_gap = mode == "check-gap";
+  const bool build_prefix = mode == "build-row-prefix";
   const bool review = mode == "review-input-claims";
   const bool reviewed_build = mode == "build-reviewed-file";
-  const bool endpoint_build = mode == "build" && argc >= 9 &&
-                              std::string_view(argv[6]) == "--reviewed-endpoints";
+  const bool endpoint_profile_arg = (mode == "build" || check_gap || build_prefix) && argc >= 9 &&
+                                    std::string_view(argv[6]) == "--reviewed-endpoints";
+  const bool endpoint_build = mode == "build" && endpoint_profile_arg;
   const bool review_domains = endpoint_build && (argc == 12 || argc == 15) &&
                              std::string_view(argv[9]) == "--review-record-domains";
   const bool review_conditional = endpoint_build && argc == 12 &&
@@ -634,10 +636,11 @@ int main(int argc, char **argv) try {
                                      std::string_view(argv[12]) == "--expect-record-review";
   check((mode == "resolve" && argc == 5) || ((mode == "build" || check_gap) && argc == 6) ||
             (review && argc == 7) || (reviewed_build && argc == 8) ||
-            (endpoint_build && argc == 9) || (review_domains && argc == 12) || compare_record_review ||
+            (endpoint_profile_arg && argc == 9) || (review_domains && argc == 12) || compare_record_review ||
             review_conditional,
         "Usage: v5-semantic-build resolve PACKAGE PIN TASK | build PACKAGE PIN TASK NEW_DIRECTORY | "
-        "check-gap PACKAGE PIN TASK REFUSED_DIRECTORY | "
+        "check-gap PACKAGE PIN TASK REFUSED_DIRECTORY [--reviewed-endpoints PROFILE PIN] | "
+        "build-row-prefix PACKAGE PIN TASK NEW_DIRECTORY --reviewed-endpoints PROFILE PIN | "
         "review-input-claims PACKAGE PIN TASK AUTHORITY PIN | "
         "build-reviewed-file PACKAGE PIN TASK NEW_DIRECTORY AUTHORITY PIN | "
         "build PACKAGE PIN TASK NEW_DIRECTORY --reviewed-endpoints PROFILE PIN "
@@ -653,10 +656,10 @@ int main(int argc, char **argv) try {
   if (reviewed_build)
     check(task["input"].contains("record_framing") && authority.build_catalog_pin == argv[3],
           "Reviewed file build requires the authorized LF trial catalog");
-  const auto endpoint_profile = endpoint_build ? pinned_json(argv[7], argv[8]) : Json{};
+  const auto endpoint_profile = endpoint_profile_arg ? pinned_json(argv[7], argv[8]) : Json{};
   const auto conditional_authority = review_conditional
       ? conditional_return_authority(argv[10], argv[11]) : Json{};
-  if (endpoint_build)
+  if (endpoint_profile_arg)
     check((task["input"].contains("record_framing") || zip_record_source(task)) && endpoint_profile.is_object(),
           "Endpoint proof requires a confirmed record source");
   ConditionalRecords conditional;
@@ -669,8 +672,8 @@ int main(int argc, char **argv) try {
   }
   const auto dir = fs::absolute(argv[5]);
   if (check_gap) {
-    check(relational_report_task(task) && answer["status"].text() == "no_qualified_provider",
-          "Expected a complete relational reader miss");
+    check(relational_row_task(task) && answer["status"].text() == "no_qualified_provider",
+          "Expected a complete relational lookup miss");
     auto artifacts = Json::object();
     const auto saved_decision = Json::parse(diagnostic_artifact(dir, "decision.json", artifacts));
     const auto gap = Json::parse(diagnostic_artifact(dir, "gap.json", artifacts));
@@ -684,6 +687,26 @@ int main(int argc, char **argv) try {
     auto checked = check_semantic_refusal(task, argv[3], 2, saved_decision, gap, {});
     checked.set("artifacts", artifacts);
     std::cout << canonical(checked) << '\n';
+    return 0;
+  }
+  if (build_prefix) {
+    check(relational_update_task(task) && answer["native_row_prefix"].is_object() &&
+              answer["status"].text() == "no_qualified_provider",
+          "A row prefix needs a verified reader and a checked destination miss");
+    check(fs::create_directory(dir), "Use a fresh prefix directory");
+    verify_bundle(pkg, argv[3]);
+    save(dir / "decision.json", canonical(answer));
+    const auto plan = emit_lf_row_pipeline(task, answer, dir);
+    const BuildPackageExclusion exclusion{task[excluded_build_package.key].text(),
+        task["admission"][excluded_build_package.obligations]};
+    compile(pkg / "bundle", dir, plan, row_prefix_driver, transfer_packages, {"-pipe", "-Os"}, Deadline::max(), exclusion);
+    const auto receipt = binding_admission::object({
+        {"schema", Json::string("unllm.row-prefix/1")}, {"catalog_sha256", answer["package"]},
+        {"task_sha256", answer["task_sha256"]},
+        {"program_sha256", Json::string(binding_admission::file_pin(dir / "program"))},
+        {"destination_gap_id", Json::string(digest(identity))},
+        {"application_delivered", Json::boolean(false)}});
+    save(dir / "prefix.json", canonical(receipt));
     return 0;
   }
   check(fs::create_directory(dir), "Use a fresh build directory");

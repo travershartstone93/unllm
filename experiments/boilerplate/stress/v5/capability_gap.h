@@ -58,10 +58,10 @@ inline Json capability_gap(const Json &identity, const Json &decision, const std
   receipt.set("schema", Json::string("unllm.capability-gap/1"));
   receipt.set("gap_id", Json::string(digest(identity)));
   receipt.set("catalog_sha256", decision["package"]);
-  receipt.set(
-      "environment",
-      Json::parse(
-          R"({"artifact":"file-to-file-cli","language":"C++17","os":"linux"})"));
+  const bool destination_gap = decision.contains("destination_update_lookup");
+  receipt.set("environment", Json::parse(destination_gap ?
+      R"({"artifact":"existing-database-update-cli","language":"C++17","os":"linux"})" :
+      R"({"artifact":"file-to-file-cli","language":"C++17","os":"linux"})"));
   auto diagnosis = Json::object();
   diagnosis.set("kind", Json::string(status));
   diagnosis.set("route", Json::string(route));
@@ -75,6 +75,9 @@ inline Json capability_gap(const Json &identity, const Json &decision, const std
   }
   if (decision.contains("relation_reader_lookup"))
     diagnosis.set("relation_reader_lookup", decision["relation_reader_lookup"]);
+  if (destination_gap)
+    for (const auto *field : {"destination_update_lookup", "input_record_claim_evidence", "native_row_prefix"})
+      diagnosis.set(field, decision[field]);
   receipt.set("diagnosis", diagnosis);
   receipt.set("mining_authorized", Json::boolean(false));
   return receipt;

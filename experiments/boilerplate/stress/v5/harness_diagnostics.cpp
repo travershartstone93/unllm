@@ -52,6 +52,19 @@ Json check_semantic_refusal(const Json &task, const std::string &catalog,
               considered.size() == 0 && eligible.size() == 0 && unrecognized.size() == 0,
           "Missing provider lacks a complete scoped lookup");
     stage = "qualified_provider_lookup";
+    if (relational_update_task(task)) {
+      const auto target = decision["destination_update_lookup"];
+      const auto reader = decision["input_record_claim_evidence"];
+      const auto prefix = decision["native_row_prefix"];
+      check(target.is_object() && target["native_update_available"].is_boolean() &&
+                !target["native_update_available"].flag() && reader.is_object() && prefix.is_object() &&
+                canonical(target["contract"]) == canonical(task["operation"]["destination"]) &&
+                canonical(target) == canonical(diagnosis["destination_update_lookup"]) &&
+                canonical(reader) == canonical(diagnosis["input_record_claim_evidence"]) &&
+                canonical(prefix) == canonical(diagnosis["native_row_prefix"]),
+            "Destination miss lost the state contract or reviewed input prefix");
+      stage = "qualified_destination_lookup";
+    }
     observed = "construction_failure";
   } else if (route == "catalog_review" && kind == "missing_operation") {
     const auto required = required_file_operation(task);

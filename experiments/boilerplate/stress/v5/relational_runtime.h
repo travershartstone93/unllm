@@ -6,8 +6,10 @@ namespace v5 {
 inline constexpr char relational_runtime[] = R"cpp(
 #include <QDate>
 #include <algorithm>
+#include <charconv>
 #include <cstdint>
 #include <fstream>
+#include <limits>
 #include <map>
 #include <set>
 #include <stdexcept>
@@ -22,7 +24,7 @@ using Row = std::vector<Cell>;
 using Rows = std::vector<Row>;
 
 struct Decoder {
-  enum Kind { ascii_identifier, gregorian_date };
+  enum Kind { ascii_identifier, gregorian_date, signed_decimal_int32 };
   Kind kind;
   std::string extra;
   int first_year;
@@ -31,6 +33,14 @@ struct Decoder {
 };
 
 static Cell decode(const std::string &text, const Decoder &decoder) {
+  if (decoder.kind == Decoder::signed_decimal_int32) {
+    std::int32_t value = 0;
+    const auto end = text.data() + text.size();
+    const auto parsed = std::from_chars(text.data(), end, value);
+    if (parsed.ec != std::errc{} || parsed.ptr != end)
+      throw std::runtime_error("Invalid signed decimal int32");
+    return Integer(value);
+  }
   if (decoder.kind == Decoder::ascii_identifier) {
     const auto allowed = [&](unsigned char c) {
       return (c >= 'A' && c <= 'Z') || (c >= 'a' && c <= 'z') ||
@@ -128,6 +138,21 @@ static void reduce_count_distinct(Rows &rows, std::size_t key, std::size_t value
   }, [](const std::set<Cell> &current) { return Integer(current.size()); });
 }
 
+static void reduce_sum_int32(Rows &rows, std::size_t key, std::size_t value) {
+  reduce<Integer>(rows, key, value, [](Integer &current, const Cell &next) {
+    const auto delta = std::get<Integer>(next);
+    if ((delta > 0 && current > std::numeric_limits<Integer>::max() - delta) ||
+        (delta < 0 && current < std::numeric_limits<Integer>::min() - delta))
+      throw std::runtime_error("Integer reduction overflow");
+    current += delta;
+  }, [](Integer current) {
+    if (current < std::numeric_limits<std::int32_t>::min() ||
+        current > std::numeric_limits<std::int32_t>::max())
+      throw std::runtime_error("Net delta outside signed int32");
+    return current;
+  });
+}
+
 static void sort_rows(Rows &rows, const std::vector<std::size_t> &fields) {
   std::stable_sort(rows.begin(), rows.end(), [&](const Row &left, const Row &right) {
     for (const auto field : fields) {
@@ -137,11 +162,8 @@ static void sort_rows(Rows &rows, const std::vector<std::size_t> &fields) {
   });
 }
 
-static void write_ascii_tsv(const char *path, const Rows &rows,
-                            const std::vector<std::size_t> &fields) {
-  std::ofstream sink;
-  sink.exceptions(std::ios::badbit | std::ios::failbit);
-  sink.open(path, std::ios::binary | std::ios::trunc);
+static void render_ascii_tsv(std::ostream &sink, const Rows &rows,
+                             const std::vector<std::size_t> &fields) {
   for (const auto &row : rows) {
     bool first = true;
     for (const auto field : fields) {
@@ -161,6 +183,14 @@ static void write_ascii_tsv(const char *path, const Rows &rows,
     }
     sink.put('\n');
   }
+}
+
+static void write_ascii_tsv(const char *path, const Rows &rows,
+                            const std::vector<std::size_t> &fields) {
+  std::ofstream sink;
+  sink.exceptions(std::ios::badbit | std::ios::failbit);
+  sink.open(path, std::ios::binary | std::ios::trunc);
+  render_ascii_tsv(sink, rows, fields);
   sink.close();
 }
 } // namespace row_report

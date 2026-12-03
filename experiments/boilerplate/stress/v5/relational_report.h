@@ -2,15 +2,25 @@
 #include "unllm/symbolic/common.h"
 
 #include <limits>
+#include <set>
 #include <sstream>
 #include <string_view>
 
 namespace v5 {
 inline constexpr char relational_report[] = "relational_report";
+inline constexpr char relational_update[] = "relational_update";
 inline constexpr char sqlite_relation_media[] = "application/vnd.sqlite3";
 
 inline bool relational_report_task(const unllm::native::Json &task) {
   return task["operation"]["kind"].text() == relational_report;
+}
+
+inline bool relational_update_task(const unllm::native::Json &task) {
+  return task["operation"]["kind"].text() == relational_update;
+}
+
+inline bool relational_row_task(const unllm::native::Json &task) {
+  return relational_report_task(task) || relational_update_task(task);
 }
 
 namespace row_pipeline {
@@ -71,6 +81,7 @@ struct Field {
   std::string name;
   Type type;
   bool nullable = false;
+  int signed_bits = 0;
 };
 using Fields = std::vector<Field>;
 
@@ -114,6 +125,10 @@ inline std::string decoder(const Json &column, bool prefix) {
     return "{Decoder::ascii_identifier," + Json::string(extra_ascii(column["extra_ascii_bytes"], false)).dump() +
            ",0,0,false}";
   }
+  if (type == "signed_decimal_int32" && !prefix) {
+    fields_only(column, {"name", "type"});
+    return "{Decoder::signed_decimal_int32,{},0,0,false}";
+  }
   require(type == "gregorian_date", "Unsupported LF field decoder");
   fields_only(column, {"name", "type", "first_year", "last_year", "impossible"});
   const auto first = integer(column["first_year"]), last = integer(column["last_year"]);
@@ -132,6 +147,46 @@ struct Lowering {
   std::string output;
 };
 
+inline Json update_projection(const Json &target, const Fields &fields, bool complete_net) {
+  fields_only(target, {"resource", "table", "key", "quantity", "using", "change", "transaction"});
+  (void)identifier(target["table"]);
+  const auto key = target["key"], quantity = target["quantity"], use = target["using"],
+             change = target["change"], tx = target["transaction"];
+  fields_only(key, {"column", "type", "primary_key", "matching"});
+  fields_only(quantity, {"column", "type", "nullable", "domain"});
+  fields_only(use, {"key", "delta"});
+  fields_only(change, {"kind", "arithmetic", "unknown_key", "minimum_final", "empty_batch"});
+  fields_only(tx, {"scope", "on_accept", "on_reject", "preserve", "invocation", "accepted_exit", "rejected_exit"});
+  require(target["resource"].text() == "existing_database" &&
+              identifier(key["column"]) != identifier(quantity["column"]) &&
+              key["type"].text() == "text" && key["primary_key"].is_boolean() && key["primary_key"].flag() &&
+              key["matching"].text() == "case_sensitive_exact" &&
+              quantity["type"].text() == "signed_int32" && quantity["nullable"].is_boolean() &&
+              !quantity["nullable"].flag() && quantity["domain"].text() == "nonnegative",
+          "Update needs typed key and quantity columns of an existing database");
+  require(change["kind"].text() == "add_net_once" && change["arithmetic"].text() == "signed_int32" &&
+              change["unknown_key"].text() == "reject_batch" && integer(change["minimum_final"]) == 0 &&
+              change["empty_batch"].text() == "accept" && tx["scope"].text() == "batch" &&
+              tx["on_accept"].text() == "commit" && tx["on_reject"].text() == "rollback" &&
+              tx["invocation"].text() == "input_output_paths" &&
+              integer(tx["accepted_exit"]) == 0 && integer(tx["rejected_exit"]) == 2,
+          "Update needs explicit whole-batch validation, commit and rollback");
+  const auto preserve = tx["preserve"];
+  std::set<std::string> properties;
+  for (const auto &property : preserve.items()) properties.insert(property.text());
+  require(preserve.is_array() && preserve.size() == 4 &&
+              properties == std::set<std::string>{"row_keys", "schema", "unrelated_contents", "untouched_rows"},
+          "Update must preserve database identity and untouched contents");
+  const auto key_index = find(fields, use["key"]), delta_index = find(fields, use["delta"]);
+  require(complete_net && key_index == 0 && delta_index == 1 && fields.size() == 2 &&
+              fields[key_index].type == Type::text && fields[delta_index].signed_bits == 32,
+          "Update needs one exact key and a signed int32 net for every submitted key");
+  auto columns = Json::array();
+  columns.push(use["key"]);
+  columns.push(use["delta"]);
+  return columns;
+}
+
 inline std::string indices(const Json &names, const Fields &fields) {
   require(names.is_array() && names.size() > 0, "Expected a nonempty field projection");
   std::string list = "{";
@@ -149,18 +204,27 @@ inline Lowering lower(const Json &task) {
   const auto input = task["input"], output = task["output"], op = task["operation"];
   const auto source = op["source"], columns = source["columns"], format = op["format"];
   const bool sqlite = task["input_type"].text() == sqlite_relation_media;
+  const bool update = relational_update_task(task);
   require(input["role"].text() == "relation_rows" && input["cardinality"].text() == "sequence" &&
-              input["access"].text() == "read_only" &&
-              task["output_type"].text() == "text/tab-separated-values" &&
-              output["port"].text() == "rows" && output["role"].text() == relational_report &&
-              output["cardinality"].text() == "sequence" && output["replacement_policy"].text() == "replace_file",
-          "Relational report needs a read-only source and a replacement TSV output");
-  fields_only(output, {"port", "role", "cardinality", "replacement_policy"});
+              input["access"].text() == "read_only", "Row operations need a read-only source");
+  if (update) {
+    fields_only(output, {"port", "role"});
+    require(!sqlite && task["output_type"].text() == sqlite_relation_media &&
+                output["port"].text() == "database" && output["role"].text() == relational_update,
+            "An atomic row update needs an existing SQLite destination");
+  } else {
+    fields_only(output, {"port", "role", "cardinality", "replacement_policy"});
+    require(task["output_type"].text() == "text/tab-separated-values" &&
+                output["port"].text() == "rows" && output["role"].text() == relational_report &&
+                output["cardinality"].text() == "sequence" && output["replacement_policy"].text() == "replace_file",
+            "Relational report needs a replacement TSV output");
+  }
   require(columns.is_array() && columns.size() != 0 && columns.size() <= 16,
           "Expected 1 to 16 projected source columns");
   Lowering plan;
   Fields fields;
   std::string prefix_name;
+  bool all_rows = true, complete_net = false;
   if (sqlite) {
     fields_only(input, {"port", "role", "cardinality", "access"});
     fields_only(source, {"table", "columns", "association", "duplicates"});
@@ -185,7 +249,14 @@ inline Lowering lower(const Json &task) {
     }
   } else {
     fields_only(input, {"port", "role", "cardinality", "access", "domain", "record_framing", "separator_policy"});
-    fields_only(source, {"prefix", "columns", "separator"});
+    if (update) {
+      fields_only(source, {"columns", "separator", "header", "record_termination", "empty"});
+      require(source["header"].text() == "absent" &&
+                  source["record_termination"].text() == "lf_each_row" && source["empty"].text() == "zero_rows",
+              "Update needs a headerless LF batch with an explicit empty input rule");
+    } else {
+      fields_only(source, {"prefix", "columns", "separator"});
+    }
     require(task["input_type"].text() == "text/plain" && input["port"].text() == "strings" &&
                 input["domain"].text() == "ascii_text" && input["record_framing"].text() == "lf_delimited_bytes" &&
                 input["separator_policy"].text() == "exclude_from_record" && source["separator"].text() == "tab",
@@ -201,7 +272,11 @@ inline Lowering lower(const Json &task) {
     }
     std::string decoders;
     for (const auto &column : columns.items()) {
-      append(fields, {identifier(column["name"]), column["type"].text() == "gregorian_date" ? Type::day : Type::text});
+      const auto name = identifier(column["name"]), type = required_text(column, "type");
+      const auto integer_column = type == "signed_decimal_int32";
+      all_rows &= column["impossible"].text() != "discard_row";
+      append(fields, {name, integer_column ? Type::integer : type == "gregorian_date" ? Type::day : Type::text,
+                      false, integer_column ? 32 : 0});
       if (!decoders.empty()) decoders += ",";
       decoders += decoder(column, false);
     }
@@ -209,7 +284,7 @@ inline Lowering lower(const Json &task) {
   }
 
   if (op.contains("stages")) {
-    fields_only(op, {"kind", "source", "stages", "format"});
+    fields_only(op, {"kind", "source", "stages", update ? "destination" : "format"});
     plan.stages = op["stages"];
   } else {
     require(sqlite, "Expected typed row stages");
@@ -233,6 +308,7 @@ inline Lowering lower(const Json &task) {
       require(fields[field].type == Type::text, "ASCII normalization needs a text field");
       append(fields, {identifier(stage["as"]), Type::text});
       code << "  normalize_ascii_key(rows, " << field << ");\n";
+      all_rows = complete_net = false;
     } else if (kind == "filter_integer") {
       fields_only(stage, {"op", "field", "low", "high"});
       const auto field = find(fields, stage["field"]);
@@ -241,24 +317,35 @@ inline Lowering lower(const Json &task) {
       require(fields[field].type == Type::integer && !fields[field].nullable && low <= high &&
                   (stage.contains("low") || stage.contains("high")), "Invalid integer range");
       code << "  filter_integer(rows, " << field << ", " << literal(low) << ", " << literal(high) << ");\n";
+      all_rows = complete_net = false;
     } else if (kind == "group_reduce") {
       fields_only(stage, {"op", "key", "value", "reduce", "as"});
       const auto key = find(fields, stage["key"]), value = find(fields, stage["value"]);
       const auto reduction = required_text(stage, "reduce");
+      const bool signed_sum = reduction == "sum" && fields[value].signed_bits == 32;
       require(!fields[key].nullable && fields[key].type != Type::day &&
                   !fields[value].nullable && fields[value].type != Type::day &&
-                  (reduction == "count_distinct" || (reduction == "min" && fields[value].type == Type::integer)),
+                  (signed_sum || reduction == "count_distinct" ||
+                   (reduction == "min" && fields[value].type == Type::integer)),
               "Unsupported typed group reduction");
+      complete_net = all_rows && signed_sum;
+      all_rows = false;
       const auto key_field = fields[key];
       fields = {key_field};
-      append(fields, {identifier(stage["as"]), Type::integer});
-      code << "  reduce_" << reduction << "(rows, " << key << ", " << value << ");\n";
+      append(fields, {identifier(stage["as"]), Type::integer, false, signed_sum ? 32 : 0});
+      code << "  reduce_" << (signed_sum ? "sum_int32" : reduction) << "(rows, " << key << ", " << value << ");\n";
     } else if (kind == "sort_ascending") {
       fields_only(stage, {"op", "fields"});
       code << "  sort_rows(rows, " << indices(stage["fields"], fields) << ");\n";
     } else {
       throw Unsupported("Unknown typed row operation: " + kind);
     }
+  }
+  plan.rows = code.str();
+  if (update) {
+    const auto projection = update_projection(op["destination"], fields, complete_net);
+    plan.output = "  render_ascii_tsv(std::cout, rows, " + indices(projection, fields) + ");\n";
+    return plan;
   }
   fields_only(format, {"columns", "encoding", "header", "separator", "row_terminator",
                        "integer", "empty", "invocation", "success_exit"});
@@ -267,7 +354,6 @@ inline Lowering lower(const Json &task) {
               format["integer"].text() == "unpadded_decimal" && format["empty"].text() == "zero_bytes" &&
               format["invocation"].text() == "input_output_paths" && integer(format["success_exit"]) == 0,
           "Unsupported relational report serialization");
-  plan.rows = code.str();
   plan.output = "  write_ascii_tsv(output_path, rows, " + indices(format["columns"], fields) + ");\n";
   return plan;
 }

@@ -327,7 +327,7 @@ inline Json required_file_operation(const Json &task) {
   if (adjacent_pair_task(task)) validate_adjacent_operation(task);
   else if (ordered_positions_task(task)) validate_ordered_positions(task);
   else if (preprocessed_measurement_task(task)) validate_preprocessed_measurement(task);
-  else if (relational_report_task(task)) validate_relational_report(task);
+  else if (relational_row_task(task)) validate_relational_report(task);
   else validate_run_operation(task);
   auto requirement = Json::object();
   requirement.set("operation", task[file_operation.key]);
@@ -380,7 +380,7 @@ inline void validate_semantic_envelope(const Json &task) {
 
 // Validate both ports even if one contains an explicitly unresolved unit.
 inline bool semantic_ports_resolved(const Json &task) {
-  if (relational_report_task(task)) {
+  if (relational_row_task(task)) {
     validate_relational_report(task);
     return true;
   }
