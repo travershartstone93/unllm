@@ -33,6 +33,8 @@ Turn next_turn(const Json &registry, const Json &draft, const std::string &reque
     const auto pending = file_reading["questions"];
     ticket.set("cited_clauses", draft["goal"]["requirements"]);
     ticket.set("grounded_fields", file_reading["facts"]);
+    if (file_reading.contains("file_roles"))
+      ticket.set("file_roles", file_reading["file_roles"]);
     if (pending.size()) {
       ticket.set("kind", Json::string("question"));
       ticket.set("question", pending.at(0));

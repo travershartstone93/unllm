@@ -97,6 +97,16 @@ inline bool adjacent_operation_field(const Json &path) {
 }
 
 inline bool file_operation_field(const Json &path) {
+  if (path.size() >= 3 && path.at(0).text() == file_operation.key &&
+      path.at(1).text() == aligned_values) {
+    if (path.size() == 4 && path.at(2).text() == "input") {
+      const auto key = path.at(3).text();
+      return key == "port" || key == "domain" || key == "access" || key == "cardinality";
+    }
+    const auto key = path.at(2).text();
+    return path.size() == 3 && (key == "input_type" || key == "invocation" || key == "alignment" ||
+                                key == "projection" || key == "no_match");
+  }
   if (path.size() == 3 && path.at(0).text() == file_operation.key &&
       path.at(1).text() == record_preprocess.key) {
     const auto leaf = path.at(2).text();

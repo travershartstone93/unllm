@@ -28,6 +28,45 @@ const std::string file = R"((?:input(?: (?:file|text))?|file|manifest|log|sequen
 
 using Clause = FileClause;
 
+const std::string role_name = R"(([a-z][a-z0-9_-]{0,47}))";
+
+const std::regex &aligned_invocation() {
+  static const std::regex pattern(
+      R"((?:run|invoke|call) (?:it|the (?:command|tool|program|utility)) as [a-z][a-z0-9_./-]* )" +
+      role_name + " " + role_name + " " + role_name);
+  return pattern;
+}
+
+bool names_role(const std::string &reference, const std::string &argument) {
+  return !reference.empty() && !argument.empty() &&
+         (reference == argument || reference + "s" == argument || argument + "s" == reference);
+}
+
+struct AlignedSyntax {
+  const std::regex purpose{R"((?:build|create|make) (?:a|an) (?:command-line|cli) (?:utility|tool|program)(?: for (?:a|an|the) (?:[a-z-]+ ){1,3}(?:analyzing|checking|comparing|inspecting|investigating|reviewing) [a-z-]+(?: [a-z-]+){0,4})?)"};
+  const std::regex correspondence{"each " + role_name + " (?:contributes|has|provides) one " + role_name +
+      R"( (?:to|in) the (first|second) file and one )" + role_name +
+      R"(,? at the same (?:position|index),? (?:to|in) the (first|second) file)"};
+  const std::regex record_input{role_name + R"( (?:contains?|holds?) (?:one (?:sequence|list) of )?lf-delimited records)"};
+  const std::regex integer_input{role_name + R"( (?:contains?|holds?) (?:one|a) json array of signed 64-bit integers)"};
+  const std::regex ascii{R"((?:every|each) )" + role_name + R"( byte must be ascii)"};
+  const std::regex invalid_format{R"((?:reject|refuse) malformed or non-integer )" + role_name};
+  const std::regex invalid_range{R"(, (?:and )?out-of-range (?:values|integers))"};
+  const std::regex invalid_count{R"((?:,? and )?any difference between (?:the )?(?:number|count) of )" +
+      role_name + R"( and (?:the )?(?:(?:number|count) of )?)" + role_name};
+  const std::regex validation{R"((?:validate|check) both complete inputs before (?:writing|publishing)(?: the (?:report|output))?)"};
+  const std::regex compare{R"((?:find|locate|identify|select) the first (?:two|2) (?:consecutive|adjacent) )" +
+      role_name + R"( whose (normalized|transformed|cleaned|original|raw) )" + role_name +
+      R"( (?:match|are equal|have identical bytes))"};
+  const std::regex project{R"((?:write|return|output) (?:their|the matched pair's) (?:two|2) (?:original|unchanged) )" +
+      role_name + R"(,? in )" + role_name + R"( order,? as (?:a|one) json array)"};
+  const std::regex no_match{R"(if (?:there is no match|no pair matches),? (?:write|return|output) an empty json array)"};
+  const std::regex success{R"(exit (?:zero|0) on success)"};
+  const std::regex preserve_output{R"(on invalid input,? exit nonzero and (?:leave|keep) (?:an|the) existing (?:report|output)(?: file)? (?:unchanged|intact),? or leave it absent if it did not exist)"};
+  const std::regex preserve_inputs{R"((?:preserve|keep|leave) both input files(?: unchanged| intact)?)"};
+  const std::regex preserve_case{R"((?:keep|preserve) (?:letter )?case)"};
+};
+
 std::size_t integer_word(std::string_view word) {
   constexpr std::array words{"zero", "one", "two", "three", "four", "five", "six", "seven", "eight"};
   if (word.size() == 1 && word.front() >= '0' && word.front() <= '8') return word.front() - '0';
@@ -71,8 +110,10 @@ struct Syntax {
       line + R"((?: in their (?:original|input) positions)?)" + ")"};
   const std::regex drop_blank{R"((?:skip|discard|ignore|drop) (?:blank|empty) )" + line};
   const std::regex include_tail{R"((?:count|include|keep|retain) (?:an? |the )?(?:final|last) )" + line +
-      R"( without (?:an? |the )?(?:newline|final lf|terminator))"};
-  const std::regex trailing_entity{R"((?:a |the )?(?:trailing|final) lf)"};
+      R"( without (?:an? |the )?(?:newline|final lf|terminator|lf))"};
+  const std::regex retained_tail{R"((?:an? |the )?(?:final|last) )" + line +
+      R"( without (?:an? |the )?(?:newline|final lf|terminator|lf))"};
+  const std::regex trailing_entity{R"((?:a |the )?(?:trailing|final|closing) lf)"};
   const std::regex trailing_end{R"((?:terminates|ends) (?:the )?(?:current|last) (?:line|record))"};
   const std::regex no_extra{R"((?:and )?(?:does not add another|(?:adds no extra|does not (?:add|create) an extra) )" +
       line + ")"};
@@ -98,7 +139,8 @@ struct RecordSyntax {
   const std::regex record_scope{R"((?:for each|for every) )" + line + R"(,?)"};
   const std::regex clean_scope{R"((?:clean|normalize) each (?:reported )?)" + line +
       R"( separately(?: for display)?\s*:)"};
-  const std::regex trim_ends{R"((?:remove|trim|strip) (?:leading and trailing ascii whitespace|ascii whitespace (?:at|from) both ends))"};
+  const std::regex comparison_scope{R"(for comparison only,?)"};
+  const std::regex trim_ends{R"((?:remove|trim|strip) (?:leading and trailing ascii whitespace|ascii whitespace (?:at|from) (?:both ends|each end)))"};
   const std::regex collapse_runs{R"((?:replace|collapse) (?:each|every) internal run of (ascii whitespace|whitespace|it) (?:with|to) (?:a single|one)(?: ordinary)? space)"};
   const std::regex whitespace_definition{R"((?:here )?(?:ascii )?whitespace (?:means|is|consists of) (.+))"};
   const std::regex keep_bytes{R"((?:keep|leave|preserve|copy) (?:all |every )?other bytes?(?: unchanged| as (?:it was|they were))?)"};
@@ -145,6 +187,166 @@ bool six_ascii_spaces(std::string terms) {
   return stated == expected;
 }
 } // namespace
+
+void AlignedFileFacts::declare(const std::string &text, const std::string &source, FileIssues &issues) {
+  std::smatch match;
+  if (!std::regex_match(text, match, aligned_invocation())) return;
+  const std::array roles{match[1].str(), match[2].str(), match[3].str()};
+  if (names_role(roles[0], roles[1]) || names_role(roles[0], roles[2]) || names_role(roles[1], roles[2])) {
+    issues[source] = "Name three distinct file arguments in invocation order.";
+    return;
+  }
+  if (active() && arguments != roles) {
+    issues[source] = "This invocation changes the declared input or output role.";
+    return;
+  }
+  arguments = roles;
+  invocation_sources.push_back(source);
+}
+
+bool AlignedFileFacts::read(const std::string &text, const std::string &source,
+                           FileRequestFacts &facts, FileIssues &issues) {
+  if (!active()) return false;
+  static const AlignedSyntax syntax;
+  std::smatch match;
+  const auto matches = [&](const std::regex &pattern) { return std::regex_match(text, match, pattern); };
+  const auto record = [&](FileFact &field, const std::string &value) {
+    record_file_fact(field, Json::string(value), source, issues);
+  };
+  const auto field = [&](const char *path, const char *value) { record(facts.fields[path], value); };
+  if (matches(aligned_invocation())) {
+    if (!issues.contains(source))
+      field(R"(["operation","aligned_values","invocation"])", "two_inputs_and_output");
+  } else if (matches(syntax.purpose)) {
+    purpose.push_back(source);
+  } else if (matches(syntax.correspondence)) {
+    if (!names_role(match[2].str(), arguments[0]) || match[3].str() != "first" ||
+        !names_role(match[4].str(), arguments[1]) || match[5].str() != "second")
+      issues[source] = "The correspondence crosses the declared first and second inputs.";
+    else
+      record(item, match[1].str());
+  } else if (matches(syntax.record_input)) {
+    if (match[1].str() != arguments[0])
+      issues[source] = "The LF record declaration must identify the first input.";
+    else {
+      field(R"(["input_type"])", "text/plain");
+      field(R"(["input","port"])", "strings");
+      field(R"(["input","role"])", "ordered_text_records");
+      field(R"(["input","cardinality"])", "sequence");
+      field(R"(["input","record_framing"])", v5::lf_delimited_bytes);
+      field(R"(["input","separator_policy"])", v5::exclude_record_separator);
+    }
+  } else if (matches(syntax.integer_input)) {
+    if (match[1].str() != arguments[1])
+      issues[source] = "The signed integer array declaration must identify the second input.";
+    else {
+      field(R"(["operation","aligned_values","input_type"])", "application/json");
+      field(R"(["operation","aligned_values","input","port"])", "integers");
+      field(R"(["operation","aligned_values","input","cardinality"])", "sequence");
+      field(R"(["operation","aligned_values","input","domain"])", v5::strict_int64_array_domain);
+    }
+  } else if (matches(syntax.ascii)) {
+    if (names_role(match[1].str(), arguments[0]))
+      field(R"(["input","record_guard"])", ascii_byte_records);
+    else
+      issues[source] = "The byte guard does not name the record input.";
+  } else if (matches(syntax.validation)) {
+    validate_inputs.push_back(source);
+  } else if (matches(syntax.compare)) {
+    if (item.value.null() || !names_role(match[1].str(), item.value.text()) ||
+        !names_role(match[3].str(), arguments[0]))
+      issues[source] = "Name the first input's records as the source that determines the match.";
+    else {
+      const auto stream = match[2].str();
+      record(match_stream, stream == "raw" || stream == "original" ? v5::read_records : v5::transformed_records);
+    }
+  } else if (matches(syntax.project)) {
+    const auto order = match[2].str();
+    if (!names_role(match[1].str(), arguments[1]))
+      issues[source] = "Name the second input as the source of the original values to return.";
+    else if (order != "input" && order != "source" && !names_role(order, item.value.text()))
+      issues[source] = "The returned values must keep the order of the aligned input items.";
+    else {
+      field(R"(["operation","aligned_values","projection"])", "start_and_next");
+      field(R"(["output_type"])", "application/json");
+      field(R"(["output","port"])", "integers");
+      field(R"(["output","role"])", v5::aligned_pair_values);
+      field(R"(["output","cardinality"])", "sequence");
+      field(R"(["output","unit_status"])", "not-applicable");
+      facts.output_sources.push_back(source);
+    }
+  } else if (matches(syntax.no_match)) {
+    field(R"(["operation","aligned_values","no_match"])", "empty_sequence");
+  } else if (matches(syntax.success)) {
+    success.push_back(source);
+  } else if (matches(syntax.preserve_output)) {
+    field(R"(["output","write_failure_policy"])", v5::preserve_on_write_failure);
+  } else if (matches(syntax.preserve_inputs)) {
+    field(R"(["input","access"])", "read_only");
+    field(R"(["operation","aligned_values","input","access"])", "read_only");
+  } else if (matches(syntax.preserve_case)) {
+    preserve_case.push_back(source);
+  } else {
+    Clause invalid(text);
+    if (!invalid.take(syntax.invalid_format)) return false;
+    const auto source_name = invalid.group(1);
+    if (!invalid.take(syntax.invalid_range) || !invalid.take(syntax.invalid_count) || !invalid.empty())
+      issues[source] = "Specify the complete invalid-value and unequal-length rejection rules.";
+    else if (!names_role(source_name, arguments[1]) || !names_role(invalid.group(1), arguments[0]) ||
+             !names_role(invalid.group(2), arguments[1]))
+      issues[source] = "The invalid-value rule or length comparison names a different input.";
+    else {
+      field(R"(["operation","aligned_values","input","domain"])", v5::strict_int64_array_domain);
+      record(reject_unequal_lengths, "equal_length_input_order");
+    }
+  }
+  return true;
+}
+
+void AlignedFileFacts::complete(FileRequestFacts &facts, FileIssues &issues) const {
+  if (!active()) return;
+  const auto &anchor = invocation_sources.front();
+  const auto add_sources = [&](const char *path, const char *value, const auto &sources) {
+    for (const auto &source : sources)
+      record_file_fact(facts.fields[path], Json::string(value), source, issues);
+  };
+  if (!item.value.null() && !reject_unequal_lengths.value.null()) {
+    constexpr auto path = R"(["operation","aligned_values","alignment"])";
+    add_sources(path, "equal_length_input_order", item.sources);
+    add_sources(path, "equal_length_input_order", reject_unequal_lengths.sources);
+    add_sources(path, "equal_length_input_order", validate_inputs);
+  } else {
+    issues.try_emplace(anchor, "Specify same-position correspondence and rejection of unequal input lengths.");
+  }
+  if (match_stream.value.null())
+    issues.try_emplace(anchor, "Specify the first input's record stream that determines the match.");
+  const auto projection = facts.fields.find(R"(["operation","aligned_values","projection"])");
+  if (projection == facts.fields.end())
+    issues.try_emplace(anchor, "Specify which input supplies the original values in the result.");
+  const auto preservation = facts.fields.find(R"(["output","write_failure_policy"])");
+  if (projection != facts.fields.end() && preservation != facts.fields.end() && !success.empty()) {
+    constexpr auto path = R"(["output","replacement_policy"])";
+    add_sources(path, "replace_file", projection->second.sources);
+    add_sources(path, "replace_file", preservation->second.sources);
+    add_sources(path, "replace_file", success);
+  }
+  add_sources(R"(["operation","aligned_values","invocation"])", "two_inputs_and_output", purpose);
+}
+
+Json AlignedFileFacts::roles() const {
+  auto result = Json::array();
+  if (!active()) return result;
+  const std::array usage{"record_comparison", "original_values", "report"};
+  for (std::size_t i = 0; i < arguments.size(); ++i) {
+    auto role = Json::object();
+    role.set("name", Json::string(arguments[i]));
+    role.set("argument", Json::number(i + 1));
+    role.set("role", Json::string(usage[i]));
+    role.set("source_id", Json::string(invocation_sources.front()));
+    result.push(role);
+  }
+  return result;
+}
 
 bool FileRequestFacts::read(const std::string &text, const std::string &quote,
                             const std::string &source, FileIssues &issues) {
@@ -295,7 +497,8 @@ bool FileRequestFacts::read(const std::string &text, const std::string &quote,
   {
     Clause transform_clause(text);
     const bool scoped = transform_clause.take(records.clean_scope) ||
-                        transform_clause.take(records.record_scope);
+                        transform_clause.take(records.record_scope) ||
+                        transform_clause.take(records.comparison_scope);
     const auto read_transform_atom = [&] {
       if (transform_clause.take(records.trim_ends))
         record_file_fact(trim_ends, Json::string("ascii_whitespace"), source, issues);
@@ -388,11 +591,17 @@ bool FileRequestFacts::read(const std::string &text, const std::string &quote,
     ordered_records();
     return finish();
   }
+  bool continues_retention = false;
   const auto read_boundary = [&] {
+    const auto rest = words.remainder();
+    const bool inherited_retention = continues_retention;
+    continues_retention = false;
     const bool blank = words.take(s.blank);
     if (blank || words.take(s.drop_blank)) {
       fact(R"(["input","blank_records"])", blank ? "include" : "discard");
-    } else if (words.take(s.include_tail)) {
+      continues_retention = blank && (rest.starts_with("keep ") || rest.starts_with("include ") ||
+                                     rest.starts_with("retain "));
+    } else if (words.take(s.include_tail) || (inherited_retention && words.take(s.retained_tail))) {
       tail();
     } else if (words.take(s.tail_entity)) {
       if (words.take(s.tail_action)) tail();

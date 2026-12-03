@@ -237,6 +237,7 @@ struct Reading {
       unresolved[id] = "This clause exceeds the positional grammar's per-clause limit.";
       return;
     }
+    if (file.aligned.read(text, id, file, unresolved)) return;
     if (read_pair_atoms(text, id)) return;
     std::smatch match;
     for (const auto &rule : grammar()) {
@@ -282,6 +283,29 @@ struct Reading {
     }
     if (!file.read(text, quote, id, unresolved))
       unresolved[id] = "The file request left this clause unresolved.";
+  }
+
+  void finish() {
+    file.aligned.complete(file, unresolved);
+    const auto &match = file.aligned.match_stream;
+    if (match.value.null()) return;
+    if (!results.empty()) {
+      for (const auto &id : match.sources)
+        unresolved[id] = "An aligned pair must have one record-side match and one value projection.";
+      return;
+    }
+    // The user requests a pair of values. Its zero-based start and count
+    // sentinel are internal to the established position-to-values lowering.
+    const auto &source = match.sources.front();
+    add_result(true, 1, source, "first", "earlier");
+    results.back().stream = match;
+    record(origin, Json::number(0), source);
+    const auto no_match = file.fields.find(R"(["operation","aligned_values","no_match"])");
+    if (no_match != file.fields.end())
+      for (const auto &id : no_match->second.sources) {
+        record(fallback, Json::string("input_record_count"), id);
+        record(fallback_empty, Json::number(0), id);
+      }
   }
 };
 
@@ -336,6 +360,7 @@ void report_issue(Json blockers, const std::string &id, const std::string &detai
 Json materialize(Reading &reading, const Json &answers) {
   auto goal = Json::parse(R"({"version":"unllm.semantic-task/1","input":{},"output":{},"parameters":{}})");
   auto grounds = Json::array(), questions = Json::array(), answered = Json::array();
+  const bool aligned = reading.file.aligned.active();
   const auto size = reading.results.size();
   const auto count = static_cast<std::int64_t>(size);
   if (size == 1 && reading.results[0].ordinal == 0) reading.results[0].ordinal = 1;
@@ -403,17 +428,24 @@ Json materialize(Reading &reading, const Json &answers) {
         zip ? Json::parse(R"([["input","member_selection","entry_name_domain"]])") : Json{});
     auto sources = transform.sources;
     sources.insert(sources.end(), reading.file.transform_scope.begin(), reading.file.transform_scope.end());
-    if (transform.value.text() == "ascii_whitespace_collapsed_record_sequence")
+    if (transform.value.text() == "ascii_whitespace_collapsed_record_sequence") {
       sources.insert(sources.end(), reading.file.whitespace_scope.begin(), reading.file.whitespace_scope.end());
-    else
+      sources.insert(sources.end(), reading.file.aligned.preserve_case.begin(),
+                     reading.file.aligned.preserve_case.end());
+    } else {
       for (const auto &id : reading.file.whitespace_scope)
         reading.unresolved[id] = "The whitespace definition needs a matching whitespace transform.";
+      for (const auto &id : reading.file.aligned.preserve_case)
+        reading.unresolved[id] = "The selected transform does not establish case preservation.";
+    }
     bind(R"(["operation","preprocess","role"])", transform.value, sources);
     text(R"(["operation","preprocess","cardinality"])", "per_input_item", transform.sources);
     text(R"(["operation","preprocess","order"])", "input", transform.sources);
   } else {
     for (const auto &id : reading.file.transform_scope)
       reading.unresolved[id] = "Which per-record transform does this clause qualify?";
+    for (const auto &id : reading.file.aligned.preserve_case)
+      reading.unresolved[id] = "Specify the case-preserving transform used for comparison.";
   }
   if (!guard.value.null()) {
     for (const auto &id : reading.file.guard_timing) reading.record(guard, guard.value, id);
@@ -439,7 +471,7 @@ Json materialize(Reading &reading, const Json &answers) {
   }
   if (size) {
     text(R"(["output","cardinality"])", "sequence", reading.file.output_sources);
-    text(R"(["output","role"])", v5::ordered_record_positions, order_sources);
+    if (!aligned) text(R"(["output","role"])", v5::ordered_record_positions, order_sources);
     text(R"(["operation","kind"])", v5::ordered_record_positions, order_sources);
   }
   if (!reading.file.measurement.empty()) {
@@ -468,7 +500,7 @@ Json materialize(Reading &reading, const Json &answers) {
   for (const auto &[path, fact] : reading.file.fields)
     if (!fact.value.null()) bind(path, fact.value, fact.sources);
 
-  if (size) {
+  if (size && !aligned) {
     const auto anchor = reading.results.front().source;
     ask(reading.origin, answers, questions, answered, "positions.origin", anchor,
         R"(["operation","results",0,"position_origin"])", "Should the first input record be numbered 0 or 1?",
@@ -480,7 +512,7 @@ Json materialize(Reading &reading, const Json &answers) {
   // task does not by itself select the stream a later result consumes.
   auto stream = reading.file.measurement_stream;
   for (auto &result : reading.results) {
-    if (!transform.value.null() && result.stream.value.null()) {
+    if (!aligned && !transform.value.null() && result.stream.value.null()) {
       if (size == 1)
         ask(result.stream, answers, questions, answered, "records.result_stream", result.source,
             v5::result_record_stream.path, "Should this result use the original records or the transformed records?",
@@ -529,12 +561,14 @@ Json materialize(Reading &reading, const Json &answers) {
         if (!reading.fallback_empty.value.null()) fields["empty_result"] = reading.fallback_empty;
         fallback_linked = true;
       }
-      prompt("role", "Which record in the matching pair should supply the position?",
-             options({{Json::string(pair_role), "The earlier record"},
-                      {Json::string(later_pair_role), "The later record"}}));
-      prompt("nonempty_no_match", "What should this result contain if no adjacent pair matches?",
-             options({{Json::string("input_record_count"), "The number of input records"},
-                      {Json::string("minus_one"), "Minus one"}}));
+      if (!aligned) {
+        prompt("role", "Which record in the matching pair should supply the position?",
+               options({{Json::string(pair_role), "The earlier record"},
+                        {Json::string(later_pair_role), "The later record"}}));
+        prompt("nonempty_no_match", "What should this result contain if no adjacent pair matches?",
+               options({{Json::string("input_record_count"), "The number of input records"},
+                        {Json::string("minus_one"), "Minus one"}}));
+      }
     } else {
       prompt("multiple_matches", "If several records share the maximum, which occurrence should supply the position?",
              options({{Json::string("first"), "The earliest occurrence"},
@@ -551,8 +585,9 @@ Json materialize(Reading &reading, const Json &answers) {
       sources.insert(sources.end(), fallback.begin(), fallback.end());
       fields["empty_result"] = {Json::number(0), std::move(sources)};
     }
-    prompt("empty_result", "What should this result contain for an empty input file?",
-           options({{Json::number(0), "Zero"}, {Json::number(-1), "Minus one"}}));
+    if (!aligned)
+      prompt("empty_result", "What should this result contain for an empty input file?",
+             options({{Json::number(0), "Zero"}, {Json::number(-1), "Minus one"}}));
     auto row = Json::object();
     for (const auto &[name, fact] : fields) {
       if (fact.value.null()) continue;
@@ -579,6 +614,7 @@ Json materialize(Reading &reading, const Json &answers) {
   out.set("questions", questions);
   out.set("answers", answered);
   out.set("unresolved", unresolved);
+  if (aligned) out.set("file_roles", reading.file.aligned.roles());
   return out;
 }
 
@@ -596,10 +632,13 @@ Json read_file_request(const Json &clauses, const Json &answers) {
   }
   if (!json_output) return {};
   Reading reading;
+  for (const auto &[text, quote, id] : sentences)
+    if (text.size() <= 1024) reading.file.aligned.declare(text, id, reading.unresolved);
   for (const auto &[text, quote, id] : sentences) reading.parse(text, quote, id);
+  reading.finish();
   if (!position_signal && reading.results.empty() && reading.file.measurement.empty() &&
       reading.file.transform.value.null() && reading.file.trim_ends.value.null() &&
-      reading.file.collapse_runs.value.null()) return {};
+      reading.file.collapse_runs.value.null() && !reading.file.aligned.active()) return {};
   return materialize(reading, answers);
 }
 
@@ -658,7 +697,7 @@ void check_grounded_file_review(const Json &draft, Json blockers) {
          path.at(0).text() == "operation"))
       continue;
     auto value = field(comparable, path);
-    if (value.null() && canonical(path) == v5::result_record_stream.path)
+    if (value.null() && !reading.contains("file_roles") && canonical(path) == v5::result_record_stream.path)
       value = Json::string(goal["operation"].contains(v5::record_preprocess.key)
                               ? v5::transformed_records : v5::read_records);
     // A previously saved positional goal already carried these endpoint
@@ -668,7 +707,8 @@ void check_grounded_file_review(const Json &draft, Json blockers) {
         goal["input"]["record_framing"].text() == v5::lf_delimited_bytes) continue;
     if (canonical(value) != canonical(fact["value"]))
       report_issue(blockers, fact["source_ids"].at(0).text(),
-                   path.size() == 4 ? "Result " + std::to_string(path.at(2).integer() + 1) +
+                   path.size() == 4 && path.at(1).text() == "results"
+                                    ? "Result " + std::to_string(path.at(2).integer() + 1) +
                                           " contradicts the cited " + path.at(3).text() + "."
                                     : "The file goal differs from the cited " + canonical(path) + ".");
   }
