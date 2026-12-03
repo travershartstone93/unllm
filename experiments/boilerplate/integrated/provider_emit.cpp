@@ -341,7 +341,7 @@ Json plan_ordered_results(const Json &schema, const std::set<std::string> &avail
                           const std::set<std::string> &preferred, const Json &requirement,
                           const Json &role, const std::string &mime, std::size_t slot,
                           NativeEngine &engine) {
-  fields_only(requirement, {"ordered_results", "runtime", "uncovered", "record_guard"});
+  fields_only(requirement, {"ordered_results", "runtime", "uncovered", "record_guard", "input_source"});
   const auto outcomes = requirement["ordered_results"];
   if (!outcomes.is_array() || !outcomes.size() || outcomes.size() > 8)
     throw Unsupported("Expected one to eight ordered result branches");
@@ -349,9 +349,14 @@ Json plan_ordered_results(const Json &schema, const std::set<std::string> &avail
   auto branches = Json::array(), transforms = Json::array();
   Json reader, writer, reader_step, writer_step;
   std::set<std::string> headers, bricks;
+  const auto input_source = requirement["input_source"];
+  if (!input_source.null()) fields_only(input_source, {"outcome", "parameters"});
   for (const auto &outcome : outcomes.items()) {
     fields_only(outcome, {"outcome", "parameters"});
-    auto branch_request = outcome.clone();
+    auto branch_request = Json::object(), operations = Json::array();
+    if (!input_source.null()) operations.push(input_source);
+    operations.push(outcome);
+    branch_request.set("operations", operations);
     branch_request.set("uncovered", requirement["uncovered"]);
     auto branch = plan_role(schema, available, preferred, branch_request, role,
                             mime, slot, engine, {}, true);
@@ -363,8 +368,10 @@ Json plan_ordered_results(const Json &schema, const std::set<std::string> &avail
     if (reader.null()) {
       reader = bound.at(0);
       writer = bound.at(2);
-      reader_step = plan["steps"].at(0);
-      writer_step = plan["steps"].at(2);
+      reader_step = plan["steps"].at(0).clone();
+      reader_step.set("provider", reader["id"]);
+      writer_step = plan["steps"].at(2).clone();
+      writer_step.set("provider", writer["id"]);
     } else if (reader.dump() != bound.at(0).dump() || writer.dump() != bound.at(2).dump()) {
       throw Unsupported("Ordered result branches disagree on the reader or writer");
     }
@@ -402,7 +409,9 @@ Json plan_ordered_results(const Json &schema, const std::set<std::string> &avail
         << "    if (" << result << ".size() != 1)\n"
         << "      throw std::runtime_error(\"Expected one value from an ordered result branch\");\n"
         << "    results.push_back(" << result << ".front());\n";
-    steps.push(branches.at(i)["steps"].at(1));
+    auto step = branches.at(i)["steps"].at(1).clone();
+    step.set("provider", transforms.at(i)["id"]);
+    steps.push(step);
   }
   src << "    " << call(writer, "results", true) << ");\n}\n";
   steps.push(writer_step);

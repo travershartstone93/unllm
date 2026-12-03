@@ -6,6 +6,7 @@
 #include "pinned_database.h"
 #include "qualified_binding_view.h"
 #include "record_domain_review.h"
+#include "reviewed_archive_records.h"
 #include "reviewed_file_endpoints.h"
 #include "run_synthesis.h"
 #include "transactional_file_driver.h"
@@ -131,6 +132,7 @@ Json resolve(const fs::path &pkg, const std::string &pin, const Json &task,
   const auto operation = required_file_operation(task);
   const auto positions = position_requirements(task);
   const bool position_search = positions.size() != 0;
+  const bool archive_source = zip_record_source(task);
   auto decision = Json::object(), eligible = Json::array(),
        considered = Json::array();
   decision.set("eligible", eligible);
@@ -196,7 +198,7 @@ Json resolve(const fs::path &pkg, const std::string &pin, const Json &task,
   if (position_search) {
     const auto family = manifest["interfaces"]["family_semantic_observations"];
     if (!family.is_object()) {
-      unrecognized.push(Json::string("operation.observation"));
+      if (!archive_source) unrecognized.push(Json::string("operation.observation"));
     } else {
       check(family["version"].text() == "unllm.family-semantic-observations/1" &&
                 family["ports"].text() == view["contracts"].text(),
@@ -222,6 +224,18 @@ Json resolve(const fs::path &pkg, const std::string &pin, const Json &task,
       from_package(pkg, files, "bundle/providers/contracts.json")["providers"];
   PinnedDatabase db(pkg / "contracts.sqlite",
                     required_text(files, "contracts.sqlite"));
+  Json archive_review;
+  if (archive_source) {
+    const binding_admission::Package package{pkg, manifest};
+    archive_review = reviewed_zip_records(package, db.get(), available, task);
+    decision.set("archive_reader_review", archive_review);
+    if (endpoint_profile.is_object()) {
+      const auto authority = endpoint_review(endpoint_profile);
+      decision.set("output_endpoint_evidence",
+                   reviewed_file_writer(package, available, task, endpoint_profile,
+                                        authority.qualification_parent_pin));
+    }
+  }
   if (position_search) {
     auto exact = prepare(db.get(), R"SQL(
       SELECT logical_id,component_id,binding_id FROM binding
@@ -334,6 +348,7 @@ Json resolve(const fs::path &pkg, const std::string &pin, const Json &task,
   check(expected == records.size(), "Incomplete structural projection");
   bool insufficient = false;
   Json order_evidence;
+  const auto requested_positions = positions.items();
   std::vector<std::vector<Json>> position_matches(positions.size());
   for (auto &[id, record] : records) {
     check(record.contains("input") && record.contains("output"),
@@ -357,7 +372,13 @@ Json resolve(const fs::path &pkg, const std::string &pin, const Json &task,
       const auto fact = ports.at({id, record["binding"].text(), "output"});
       // A named result role alone does not establish comparison, indexing
       // origin or the empty/no-match policies.
-      if (!position_search || families.null())
+      const bool different_archive_role = archive_source && fact["role_status"].text() == "observed" &&
+          std::ranges::none_of(requested_positions, [&](const Json &position) {
+            return position["role"].text() == fact["role"].text();
+          });
+      if (different_archive_role)
+        wrong.push(Json::string("output.role"));
+      else if (!position_search || families.null())
         unknown.push(Json::string("operation"));
       else {
         const auto raw = bindings.at(id);
@@ -416,6 +437,23 @@ Json resolve(const fs::path &pkg, const std::string &pin, const Json &task,
       if (matches.size() == 1) eligible.push(matches.front()["binding"]);
     }
     decision.set("position_results", results);
+    if (archive_source) {
+      std::string positional_status = "selected";
+      if (unrecognized.size()) positional_status = "unsupported_semantics";
+      else if (missing) positional_status = insufficient ? "missing_evidence" : "missing_operation";
+      else if (ambiguous) positional_status = "ambiguous";
+      decision.set("positional_lookup_status", Json::string(positional_status));
+      if (archive_review["status"].text() != "verified") {
+        decision.set("input_record_diagnostic", archive_review["status"]);
+        return finish("missing_evidence");
+      }
+      if (positional_status != "selected") return finish(positional_status);
+      if (!decision.contains("output_endpoint_evidence")) {
+        decision.set("output_endpoint_diagnostic", Json::string("ZIP positional output requires the reviewed writer"));
+        return finish("missing_evidence");
+      }
+      return finish("selected");
+    }
     if (unrecognized.size()) return finish("unsupported_semantics");
     if (missing) return finish(insufficient ? "missing_evidence" : "missing_operation");
     if (ambiguous) return finish("ambiguous");
@@ -536,8 +574,8 @@ int main(int argc, char **argv) try {
           "Reviewed file build requires the authorized LF trial catalog");
   const auto endpoint_profile = endpoint_build ? pinned_json(argv[7], argv[8]) : Json{};
   if (endpoint_build)
-    check(task["input"].contains("record_framing") && endpoint_profile.is_object(),
-          "Endpoint proof requires an explicitly confirmed framing requirement");
+    check((task["input"].contains("record_framing") || zip_record_source(task)) && endpoint_profile.is_object(),
+          "Endpoint proof requires a confirmed record source");
   auto answer = resolve(pkg, argv[3], task, review || reviewed_build ? &authority : nullptr,
                         endpoint_profile);
   answer.set("task_sha256", Json::string(digest(normalized)));
@@ -577,6 +615,13 @@ int main(int argc, char **argv) try {
       auto requirement = Json::object();
       requirement.set("ordered_results", branches);
       requirement.set("uncovered", Json::array());
+      if (zip_record_source(task)) {
+        const auto reader = answer["archive_reader_review"]["selected"]["raw"];
+        requirement.set("input_source", binding_admission::object({
+            {"outcome", Json::string(required_text(reader, "effect"))},
+            {"parameters", Json::object()}}));
+        candidates.push(reader);
+      }
       if (!record_guard.null()) requirement.set("record_guard", record_guard);
       plan = emit_requirements(pkg / "bundle", builder,
                                dir, required_text(task, "input_type"),
@@ -611,9 +656,11 @@ int main(int argc, char **argv) try {
             "File plan did not use the verified framing reader");
     if (endpoint_build) {
       const auto steps = plan["plan"]["steps"];
+      const auto reader = zip_record_source(task)
+          ? required_text(answer["archive_reader_review"]["selected"]["raw"], "id")
+          : required_text(answer["input_record_claim_evidence"], "connector");
       check(steps.size() == chosen.size() + 2 &&
-                steps.at(0)["provider"].text() ==
-                    required_text(answer["input_record_claim_evidence"], "connector") &&
+                steps.at(0)["provider"].text() == reader &&
                 steps.at(steps.size() - 1)["provider"].text() ==
                     required_text(answer["output_endpoint_evidence"], "connector"),
             "File plan differs from the verified endpoints or result count");

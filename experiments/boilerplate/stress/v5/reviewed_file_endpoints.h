@@ -29,18 +29,52 @@ inline Json verify_endpoint_members(const binding_admission::Package &current,
   return matched;
 }
 
+inline InputClaimReview endpoint_review(const Json &profile) {
+  fields_only(profile, {"schema", "reader_package", "reader_authority", "writer_stage", "writer_runtime"});
+  check(profile["schema"].text() == "unllm.reviewed-file-endpoints/1", "Unsupported endpoint profile");
+  const auto authority = profile["reader_authority"];
+  fields_only(authority, {"path", "sha256"});
+  return input_claim_review(required_text(authority, "path"), required_text(authority, "sha256"));
+}
+
+inline Json reviewed_file_writer(const binding_admission::Package &current, const Json &rows,
+                                 const Json &task, const Json &profile,
+                                 const std::string &qualification_parent) {
+  Json writer_row;
+  const auto from = required_text(task["output"], "port");
+  const auto to = "out:" + required_text(task, "output_type");
+  for (const auto &row : rows.items()) {
+    if (!row["effect"].null() || row["from"].text() != from || row["to"].text() != to)
+      continue;
+    check(writer_row.null(), "Ambiguous reviewed output endpoint");
+    writer_row = row;
+  }
+  check(writer_row["destination_first"].flag(), "Expected a destination-first output endpoint");
+  const auto writer_stage = endpoint_package(profile["writer_stage"]);
+  // Both archived endpoints came from the same reviewed scoped qualification
+  // parent, as established by the existing line-reader authority.
+  const auto record = binding_admission::qualified_binding(
+      current, writer_stage, writer_row, qualification_parent,
+      required_text(current.manifest, "baseline_sha256"));
+  const auto runtime = profile["writer_runtime"];
+  fields_only(runtime, {"path", "sha256"});
+  check(binding_admission::file_pin(required_text(runtime, "path")) ==
+            required_text(runtime, "sha256"),
+        "Reviewed writer runtime differs");
+  return binding_admission::object({
+      {"connector", writer_row["id"]}, {"binding", record},
+      {"qualification_manifest_sha256", profile["writer_stage"]["sha256"]},
+      {"implementation_members", verify_endpoint_members(current, writer_stage)},
+      {"runtime", runtime}});
+}
+
 inline Json reviewed_file_endpoints(const binding_admission::Package &current,
                                     const Json &rows, const Json &task, const Json &profile) {
-  fields_only(profile, {"schema", "reader_package", "reader_authority", "writer_stage", "writer_runtime"});
-  check(profile["schema"].text() == "unllm.reviewed-file-endpoints/1" &&
-            current.manifest["status"].text() == "local additive staged review" &&
+  const auto reader_review = endpoint_review(profile);
+  check(current.manifest["status"].text() == "local additive staged review" &&
             task["input"]["access"].text() == "read_only",
         "Reviewed endpoint transfer requires an isolated stage and read-only input");
   const auto proof_package = endpoint_package(profile["reader_package"]);
-  const auto authority = profile["reader_authority"];
-  fields_only(authority, {"path", "sha256"});
-  const auto reader_review = input_claim_review(required_text(authority, "path"),
-                                                required_text(authority, "sha256"));
   check(reader_review.build_catalog_pin == required_text(profile["reader_package"], "sha256"),
         "Reader endpoint package does not match its archived authority");
 
@@ -57,33 +91,7 @@ inline Json reviewed_file_endpoints(const binding_admission::Package &current,
       path, pinned_json(path / "manifest.json", required_text(reader, "qualification_manifest_sha256"))};
   reader.set("implementation_members", verify_endpoint_members(current, detached_reader));
   reader.set("origin_catalog_sha256", profile["reader_package"]["sha256"]);
-
-  Json writer_row;
-  const auto from = required_text(task["output"], "port");
-  const auto to = "out:" + required_text(task, "output_type");
-  for (const auto &row : rows.items()) {
-    if (!row["effect"].null() || row["from"].text() != from || row["to"].text() != to)
-      continue;
-    check(writer_row.null(), "Ambiguous reviewed output endpoint");
-    writer_row = row;
-  }
-  check(writer_row["destination_first"].flag(), "Expected a destination-first output endpoint");
-  const auto writer_stage = endpoint_package(profile["writer_stage"]);
-  // Both archived endpoints came from the same reviewed scoped qualification
-  // parent, as established by the existing line-reader authority.
-  const auto record = binding_admission::qualified_binding(
-      current, writer_stage, writer_row, reader_review.qualification_parent_pin,
-      required_text(current.manifest, "baseline_sha256"));
-  const auto runtime = profile["writer_runtime"];
-  fields_only(runtime, {"path", "sha256"});
-  check(binding_admission::file_pin(required_text(runtime, "path")) ==
-            required_text(runtime, "sha256"),
-        "Reviewed writer runtime differs");
-  auto writer = binding_admission::object({
-      {"connector", writer_row["id"]}, {"binding", record},
-      {"qualification_manifest_sha256", profile["writer_stage"]["sha256"]},
-      {"implementation_members", verify_endpoint_members(current, writer_stage)},
-      {"runtime", runtime}});
+  const auto writer = reviewed_file_writer(current, rows, task, profile, reader_review.qualification_parent_pin);
   return binding_admission::object({{"reader", reader}, {"writer", writer}});
 }
 } // namespace v5

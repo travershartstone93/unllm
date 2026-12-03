@@ -30,6 +30,7 @@ inline constexpr std::size_t position_result_limit = 8;
 inline constexpr char ascii_alphanumeric_records[] = "ascii_alphanumeric_records";
 inline constexpr char ascii_text_domain[] = "ascii_text";
 inline constexpr char record_byte_length[] = "record_byte_length";
+inline constexpr char archive_member_selection[] = "member_selection";
 
 struct ConfirmedField {
   const char *key;
@@ -46,6 +47,7 @@ inline constexpr std::array confirmed_input_fields{
     ConfirmedField{"trailing_separator", R"(["input","trailing_separator"])", "input_trailing_separator_obligations"},
     ConfirmedField{"empty_input", R"(["input","empty_input"])", "input_empty_input_obligations"},
     ConfirmedField{"record_guard", R"(["input","record_guard"])", "input_record_guard_obligations"},
+    ConfirmedField{archive_member_selection, R"(["input","member_selection"])", "input_member_selection_obligations"},
 };
 inline constexpr ConfirmedField output_write_failure{
     "write_failure_policy", R"(["output","write_failure_policy"])", "output_write_failure_policy_obligations"};
@@ -98,6 +100,29 @@ inline bool ordered_positions_task(const Json &task) {
   return task["operation"]["kind"].text() == ordered_record_positions;
 }
 
+inline bool zip_record_source(const Json &task) {
+  return task["input_type"].text() == "application/zip" &&
+         task["input"].contains(archive_member_selection);
+}
+
+inline void validate_zip_record_source(const Json &task) {
+  const auto in = task["input"], members = in[archive_member_selection];
+  fields_only(members, {"filter", "order", "duplicates", "zero_length", "pathname_bytes", "entry_name_domain"});
+  const auto representation = required_text(members, "pathname_bytes");
+  if (!zip_record_source(task) || !ordered_positions_task(task) ||
+      in["port"].text() != "strings" || in["cardinality"].text() != "sequence" ||
+      in["role"].text() != "ordered_text_records" || in["access"].text() != "read_only" ||
+      in.contains("record_framing") || in.contains("separator_policy") ||
+      in.contains("domain") || in.contains("record_guard") ||
+      members["filter"].text() != "regular_files" ||
+      members["order"].text() != "archive_entry_order" ||
+      members["duplicates"].text() != "preserve" ||
+      members["zero_length"].text() != "include" ||
+      members["entry_name_domain"].text() != "ascii" ||
+      (representation != "stored" && representation != "reported"))
+    throw Unsupported("Unsupported ZIP record source or member selection");
+}
+
 // Translate the earlier single-position goal onto the same evidence dimensions
 // as an entry in an ordered result list.
 inline Json position_requirements(const Json &task) {
@@ -141,16 +166,17 @@ inline void validate_ordered_positions(const Json &task) {
   const auto op = task[file_operation.key], in = task["input"], out = task["output"];
   fields_only(op, {"kind", "results"});
   validate_position_results(op["results"]);
-  if (task["input_type"].text() != "text/plain" ||
-      task["output_type"].text() != "application/json" ||
+  const bool lf =
+      task["input_type"].text() == "text/plain" && in["record_framing"].text() == lf_delimited_bytes &&
+      in["separator_policy"].text() == exclude_record_separator;
+  if (zip_record_source(task)) validate_zip_record_source(task);
+  if ((!lf && !zip_record_source(task)) || task["output_type"].text() != "application/json" ||
       in["port"].text() != "strings" || in["cardinality"].text() != "sequence" ||
-      in["record_framing"].text() != lf_delimited_bytes ||
-      in["separator_policy"].text() != exclude_record_separator ||
       in["access"].text() != "read_only" ||
       out["port"].text() != "integers" || out["cardinality"].text() != "sequence" ||
       out["role"].text() != ordered_record_positions ||
       out["unit"].text() != "record_index")
-    throw Unsupported("Ordered positions need read-only LF records and a JSON sequence of record positions");
+    throw Unsupported("Ordered positions need read-only ordered file records and a JSON sequence of positions");
 }
 
 inline void validate_adjacent_operation(const Json &task) {
@@ -280,7 +306,8 @@ inline bool semantic_ports_resolved(const Json &task) {
     fields_only(port, {"port", "role", "unit", "unit_status", "cardinality", "domain", "access",
                        "record_framing", "separator_policy", output_write_failure.key,
                        output_replacement.key, output_order.key, "blank_records",
-                       "unterminated_record", "trailing_separator", "empty_input", "record_guard"});
+                       "unterminated_record", "trailing_separator", "empty_input", "record_guard",
+                       archive_member_selection});
     required_text(port, "port");
     if (port.contains(output_write_failure.key) &&
         (std::string_view(direction) != "output" ||
@@ -288,11 +315,16 @@ inline bool semantic_ports_resolved(const Json &task) {
       throw Unsupported("Unsupported output write-failure policy");
     if (port.contains(output_replacement.key) &&
         (std::string_view(direction) != "output" ||
-         task["input"]["record_framing"].text() != lf_delimited_bytes ||
+         (task["input"]["record_framing"].text() != lf_delimited_bytes && !zip_record_source(task)) ||
          task["input"]["access"].text() != "read_only" ||
          task["output_type"].text() != "application/json" || port["port"].text() != "integers" ||
          required_text(port, output_replacement.key) != "replace_file"))
       throw Unsupported("Unsupported output replacement policy");
+    if (port.contains(archive_member_selection)) {
+      if (std::string_view(direction) != "input")
+        throw Unsupported("Archive member selection belongs to the input");
+      validate_zip_record_source(task);
+    }
     if (port.contains(output_order.key) &&
         (std::string_view(direction) != "output" ||
          port["cardinality"].text() != "per_input_item" ||
@@ -382,6 +414,7 @@ inline Json admitted_identity(const Json &task) {
                           "input_unterminated_record_obligations", "input_trailing_separator_obligations",
                           "input_empty_input_obligations", output_order.obligations,
                           "input_record_guard_obligations",
+                          "input_member_selection_obligations",
                           output_write_failure.obligations, output_replacement.obligations,
                           excluded_build_package.obligations,
                           file_operation.obligations});
