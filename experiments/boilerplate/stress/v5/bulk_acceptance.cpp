@@ -1,4 +1,5 @@
 #include "bulk_acceptance.h"
+#include "boxed_formula_build.h"
 #include <algorithm>
 #include <cctype>
 #include <chrono>
@@ -173,8 +174,10 @@ Json observations(const fs::path &program, const fs::path &root, const Json &cas
     const auto output = fs::is_regular_file(path) ? read_file(path) : std::string{};
     const auto observed = !refusal && exit["exit"].integer() == 0 ? Json::parse(output) : Json{};
     const auto want = test["expected"];
+    const bool same_result = test["format"].text() == "boxed_json" ? boxed_formula_equal(observed, want)
+                                                                  : equal(observed, want);
     const bool matched = refusal ? (exit["exit"].integer() == 1 && output == "retained output\n")
-                                 : (exit["exit"].integer() == 0 && equal(observed, want));
+                                 : (exit["exit"].integer() == 0 && same_result);
     auto row = object({{"input_sha256", s(sha256(data))}, {"output_sha256", s(sha256(output))},
                        {"actual", observed}, {"matched", b(matched)}, {"witnesses", test["witnesses"]},
                        {"refusal_control", b(refusal)}, {"exit", exit["exit"]}});
@@ -300,7 +303,7 @@ void verify_detached(const Package &proof, const Json &raw, const Json &member,
 
 Json check_member(const Catalog &parent, const Catalog &stage, const Json &entry,
                   const Json &receipt, const Json &policy, const Json &frozen,
-                  const Json &stdlib, const Entries &measured, const Args &tools,
+                  const Json &stdlib, const Json &boxed_discovery, const Entries &measured, const Args &tools,
                   const Discovery &discovery, const std::set<std::string> &logic,
                   const PriorCoverage &prior, const fs::path &root) {
   const auto member = entry["binding"], key = member["key"];
@@ -318,6 +321,12 @@ Json check_member(const Catalog &parent, const Catalog &stage, const Json &entry
     result.set("family", candidate["family"]);
     result.set("profile", candidate["profile"]["id"]);
     result.set("group", candidate["profile"]["meaning"]);
+    const auto boxed = candidate["profile"]["id"].text() == boxed_profile;
+    if (boxed) {
+      result.set("boxed_shape", s("logical_or_other"));
+      result.set("group", s("openformula." + required_text(candidate["boxed"], "operation")));
+      result.set("boxed_shape", s(boxed_formula_shape(candidate["boxed"]["signature"])));
+    }
     const auto terminal = measured.find(effect);
     check(terminal != measured.end() && equal(terminal->second["result"]["candidate"], candidate) &&
               terminal->second["result"]["disposition"].text() == "ordinary-qualified" &&
@@ -358,12 +367,21 @@ Json check_member(const Catalog &parent, const Catalog &stage, const Json &entry
     result.set("semantic_search", hits);
     check(hits["exact_rank"].integer() > 0, "Semantic description did not retrieve the exact lexical binding");
     result.set("stage", s("independent_reference"));
-    const auto program_source = candidate["profile"]["method"].text() == "program_source";
-    check(program_source || candidate["profile"]["id"].text() == "stdlib-conformance-batch",
+    const auto program_source = !boxed && candidate["profile"]["method"].text() == "program_source";
+    check(program_source || boxed || candidate["profile"]["id"].text() == "stdlib-conformance-batch",
           "No independent replay adapter for " + candidate["profile"]["id"].text("the unregistered execution profile"));
-    const auto reference = program_source ? source_reference(candidate, document(policy["corpus_plan"])) :
-                                           stdlib_reference(candidate, stdlib, policy);
+    const auto reference = boxed ? boxed_reference(candidate, boxed_discovery, policy["boxed_source_discovery"]) :
+        program_source ? source_reference(candidate, document(policy["corpus_plan"])) : stdlib_reference(candidate, stdlib, policy);
     result.set("reference", reference.identity);
+    if (boxed) {
+      const auto goal = reference.identity["goal"];
+      const auto staged = resolve_boxed_formula(stage.package.root, stage.reference["sha256"].text(), goal);
+      const auto previous = resolve_boxed_formula(parent.package.root, parent.reference["sha256"].text(), goal);
+      result.set("boxed_selection", object({{"staged", staged}, {"parent", previous}}));
+      check(staged["status"].text() == "selected" && equal(staged["selected"]["qualified"], member) &&
+                previous["status"].text() == "no_qualified_provider", "Boxed operation does not select a unique new exact binding");
+      result.set("boxed_workflow", reference.identity["workflow"]);
+    }
     result.set("route", s(reference.route));
     const auto symbol = required_text(candidate["declaration"], "symbol");
     const bool name_overlap = prior.names.contains(normalized(reference.group)) || prior.names.contains(normalized(effect)) ||
@@ -403,7 +421,11 @@ Json check_member(const Catalog &parent, const Catalog &stage, const Json &entry
     const auto direct_source = "#include \"" + header + "\"\nint main(int n,char**v){if(n!=3)return 2;"
                                "try{" + callable + "(v[1],v[2]);}catch(...){return 1;}}\n";
     compile(bundle, standalone_dir, object({{"source", s("// standalone\n")}, {"bricks", chosen["bricks"]}}), direct_source, {});
-    compile(bundle, program_dir, chosen);
+    if (boxed)
+      compile(bundle, program_dir, chosen, boxed_formula_driver(reference.identity["goal"]["signature"]),
+              {"Qt6Core"}, {"-DUNLLM_REQUIRE_DISTINCT_IO"});
+    else
+      compile(bundle, program_dir, chosen);
     const auto direct = standalone_dir / "program", generated = program_dir / "program";
     result.set("programs", object({{"standalone_sha256", s(binding_admission::file_pin(direct))},
       {"emitted_sha256", s(binding_admission::file_pin(generated))}, {"goal_sha256", s(proof.pin("goal.json"))}, {"spec_sha256", s(proof.pin("spec.json"))},
@@ -421,8 +443,8 @@ Json check_member(const Catalog &parent, const Catalog &stage, const Json &entry
     result.set("successful_behavior", observed);
     const bool behavioral_overlap = comparison["observational_aliases"].size() > 0;
     result.set("stage", s("complete"));
-    if (program_source) {
-      const auto domain = reference.identity["input_domain"];
+    if (program_source || boxed) {
+      const auto domain = boxed ? reference.identity["goal"]["signature"] : reference.identity["input_domain"];
       if (domain.null()) {
         result.set("disposition", s("verified_grid_only"));
       } else if (name_overlap || behavioral_overlap) {
@@ -457,6 +479,27 @@ int main(int argc, char **argv) {
   fs::path work;
   bool owns_work = false;
   try {
+    check(::setenv("PATH", "/usr/bin", 1) == 0 && ::setenv("UNLLM_MODEL", "off", 1) == 0 &&
+              ::setenv("UNLLM_NO_SERVER", "1", 1) == 0 && ::unsetenv("UNLLM_FILE_BUILD_RESOURCES") == 0,
+          "Could not establish the offline acceptance environment");
+    if (argc == 5 && std::string_view(argv[1]) == "boxed-app") {
+      const auto job = pinned_json(argv[2], argv[3]);
+      check(job["schema"].text() == "unllm.boxed-formula-workflow/1" && job["development"].is_boolean(),
+            "Unsupported boxed formula workflow");
+      const auto builder = absolute_file(job["builder"]);
+      const auto goal = document(job["goal"]);
+      const auto scenario = object({{"input", document(job["input"])}, {"output", document(job["expected"])}});
+      const auto dir = fs::absolute(argv[4]);
+      check(fs::create_directory(dir), "Boxed formula workflow requires a fresh directory");
+      const bool development = job["development"].flag();
+      const auto parent = run_boxed_workflow(goal, scenario, job["parent"], builder, dir / "parent", development);
+      const auto stage = run_boxed_workflow(goal, scenario, job["catalog"], builder, dir / "stage", development);
+      const auto passed = parent["status"].text() == "no_qualified_provider" && stage["status"].text() == "delivered";
+      store_json(dir / "coverage.json", object({{"schema", s("unllm.boxed-formula-workflow-score/1")},
+          {"input_sha256", s(argv[3])}, {"parent", parent}, {"stage", stage}, {"improved", b(passed)},
+          {"development_only", b(development)}, {"fresh_credit", n(0)}}));
+      return passed ? 0 : 3;
+    }
     check(argc == 6, "Usage: v5-bulk-acceptance POLICY POLICY_SHA RETURN RETURN_SHA NEW_WORKDIR");
     const auto policy = pinned_json(argv[1], argv[2]);
     const auto receipt = pinned_json(argv[3], argv[4]);
@@ -467,9 +510,6 @@ int main(int argc, char **argv) {
     const bool fresh = mode == "fresh";
     check(policy["schema"].text() == "unllm.bulk-downstream-policy/1" && (fresh || mode == "historical"),
           "Unsupported acceptance policy");
-    check(::setenv("PATH", "/usr/bin", 1) == 0 && ::setenv("UNLLM_MODEL", "off", 1) == 0 &&
-              ::setenv("UNLLM_NO_SERVER", "1", 1) == 0 && ::unsetenv("UNLLM_FILE_BUILD_RESOURCES") == 0,
-          "Could not establish the offline acceptance environment");
     report.set("mode", s(mode));
     report.set("policy_sha256", s(argv[2]));
     report.set("return_sha256", s(argv[4]));
@@ -518,6 +558,7 @@ int main(int argc, char **argv) {
         if (!profiles.contains(key)) profiles.set(key, profile);
       }
     const auto stdlib = object({{"profiles", profiles}});
+    const auto boxed_discovery = policy["boxed_source_discovery"].null() ? Json{} : document(policy["boxed_source_discovery"]);
     const auto category = absolute_file(policy["tools"]["category"]);
     const auto souffle = absolute_file(policy["tools"]["souffle"]);
     const auto planner = absolute_file(policy["tools"]["planner"]);
@@ -555,7 +596,7 @@ int main(int argc, char **argv) {
     for (const auto &entry : receipt["members"].items()) {
       const auto logical = required_text(entry["binding"], "logical_id");
       check(is_pin(logical), "Invalid logical binding identity");
-      auto result = check_member(parent, stage, entry, receipt, policy, frozen, stdlib, measured, tools,
+      auto result = check_member(parent, stage, entry, receipt, policy, frozen, stdlib, boxed_discovery, measured, tools,
                                  discovery, logic, prior, work / logical);
       if (result["group"].is_string() && !groups.insert(normalized(result["group"].text())).second) {
         result.set("disposition", s("held"));

@@ -1,4 +1,5 @@
 #include "bulk_acceptance.h"
+#include "boxed_formula_build.h"
 #include <algorithm>
 
 namespace v5::bulk_acceptance {
@@ -56,6 +57,8 @@ Json application_case(const Json &test, const fs::path &program, const fs::path 
       matched = binding_admission::file_pin(destination) == test["expected"]["sha256"].text();
     else if (test["format"].text() == "json")
       matched = equal(Json::parse(read_file(destination)), Json::parse(read_file(expected)));
+    else if (test["format"].text() == "boxed_json")
+      matched = boxed_formula_equal(Json::parse(read_file(destination)), Json::parse(read_file(expected)));
   }
   result.set("matched", b(matched));
   result.set("input", test["input"]);
@@ -132,6 +135,73 @@ Json application_arm(const Json &workflow, const Json &catalog, const fs::path &
 }
 } // namespace
 
+Json run_boxed_workflow(const Json &goal, const Json &scenario, const Json &catalog,
+                        const fs::path &builder, const fs::path &work, bool development) {
+  const auto goal_path = work / "goal.json", build = work / "build";
+  fs::create_directories(work);
+  store_json(goal_path, goal);
+  const auto pin = required_text(catalog, "sha256");
+  auto result = object({{"route", s("structured_boxed_file")}, {"catalog_sha256", catalog["sha256"]},
+                         {"goal_sha256", s(binding_admission::file_pin(goal_path))}, {"cases", n(0)},
+                         {"passed", n(0)}, {"status", s("held")}});
+  fs::path consumed;
+  try {
+    const auto command = development ? "build-boxed-development" : "build";
+    const auto run = regular({builder, command, required_text(catalog, "path"), pin, goal_path, build}, work, 120);
+    result.set("build", run);
+    if (fs::is_regular_file(build / "decision.json")) {
+      const auto decision = Json::parse(read_file(build / "decision.json"));
+      check(decision["catalog_sha256"].text() == pin && decision["goal_sha256"].text() == digest(goal),
+            "Boxed file workflow crosses its build decision");
+      result.set("selected", decision["selected"]);
+      result.set("decision_sha256", s(binding_admission::file_pin(build / "decision.json")));
+      result.set("status", decision["status"]);
+    }
+    if (run["exit"].integer() == 0) {
+      const auto fixture = work / "input.json", expected = work / "expected.json";
+      const auto program = build / "program";
+      check(fs::is_regular_file(program), "Boxed file builder returned no runnable program");
+      result.set("program_sha256", s(binding_admission::file_pin(program)));
+      result.set("arguments", Json::parse(R"(["INPUT","OUTPUT"])"));
+      store_json(fixture, scenario["input"]);
+      store_json(expected, scenario["output"]);
+      auto ref = [](const fs::path &path) {
+        return object({{"path", s(path.string())}, {"sha256", s(binding_admission::file_pin(path))}});
+      };
+      const auto score = application_case(object({{"input", ref(fixture)}, {"expected", ref(expected)},
+                                                    {"format", s("boxed_json")}, {"exit", n(0)}}), program, work / "score");
+      const auto wants = scenario["output"]["rows"];
+      auto rows = Json::array(), observed = Json::array();
+      const auto output = work / "score/output";
+      if (score["exit"].integer(-1) == 0 && fs::is_regular_file(output))
+        observed = Json::parse(read_file(output))["rows"];
+      std::size_t matched = 0;
+      for (std::size_t i = 0; i < wants.size(); ++i) {
+        const auto want = wants.at(i), actual = i < observed.size() ? observed.at(i) : Json{};
+        const bool ok = boxed_formula_equal(want, actual);
+        matched += ok;
+        rows.push(object({{"expected", want}, {"observed", actual}, {"matched", b(ok)}}));
+      }
+      const bool passed = wants.size() > 0 && score["matched"].flag();
+      result.set("scenario", score);
+      result.set("rows", rows);
+      result.set("cases", n(wants.size()));
+      result.set("passed", n(matched));
+      result.set("status", s(passed ? "delivered" : "score_failed"));
+      if (passed) consumed = program;
+    } else if (result["status"].text() == "selected") {
+      result.set("status", s("build_failed"));
+      result.set("diagnostic", s(read_file(work / "stderr")));
+    }
+  } catch (const std::exception &error) {
+    result.set("status", s("held"));
+    result.set("diagnostic", s(error.what()));
+  }
+  store_json(work / "observation.json", result);
+  if (!consumed.empty()) fs::remove(consumed);
+  return result;
+}
+
 Json run_application_policy(const Json &policy, const Json &parent, const Json &stage,
                             const std::vector<Json> &members, const fs::path &work) {
   const auto scope = document(policy["applications"]);
@@ -147,11 +217,18 @@ Json run_application_policy(const Json &policy, const Json &parent, const Json &
   using Sample = std::pair<std::string, Json>;
   std::map<std::pair<std::string, std::string>, std::vector<Sample>> buckets;
   std::set<std::string> seen;
+  const std::map<std::string, std::string> strata{{"number", "0"}, {"text", "1"},
+                                                  {"range", "2"}, {"logical_or_other", "3"}};
   for (const auto &member : members) {
     const auto group = member["group"].text(member["binding"]["logical_id"].text());
-    if (seen.insert(group).second)
-      buckets[{member["family"].text(), member["profile"].text()}].emplace_back(
+    if (seen.insert(group).second) {
+      const auto shape = strata.find(member["boxed_shape"].text());
+      const auto bucket = shape == strata.end()
+          ? std::pair{"4/" + member["family"].text(), member["profile"].text()}
+          : std::pair{shape->second, std::string{}};
+      buckets[bucket].emplace_back(
           sha256("unllm-autonomous-200/applications/1\n" + group), member);
+    }
   }
   for (auto &[_, bucket] : buckets)
     std::ranges::sort(bucket, {}, &Sample::first);
@@ -170,12 +247,30 @@ Json run_application_policy(const Json &policy, const Json &parent, const Json &
       if (round >= rows.size() || sample.size() == 24) continue;
       const auto &[hash, member] = rows[round];
       const auto group = member["group"].text(member["binding"]["logical_id"].text());
-      auto row = object({{"group", s(group)}, {"ordering_sha256", s(hash)}, {"family", s(bucket.first)},
-                         {"profile", s(bucket.second)}, {"binding", member["binding"]["logical_id"]},
+      auto row = object({{"group", s(group)}, {"ordering_sha256", s(hash)}, {"family", member["family"]},
+                         {"profile", member["profile"]}, {"binding", member["binding"]["logical_id"]},
                          {"member_disposition", member["disposition"]}, {"status", s("no_frozen_application")}});
       auto routes = Json::array();
       std::set<std::string> kinds;
       bool improved = false;
+      if (member["boxed_shape"].is_string()) {
+        row.set("boxed_shape", member["boxed_shape"]);
+        if (member["disposition"].text() != "verified_source_domain") {
+          row.set("status", s("held_member"));
+          row.set("reason", member["reason"]);
+        } else if (!member["boxed_workflow"].is_object()) {
+          row.set("status", s("no_frozen_application"));
+        } else {
+          const auto label = "sample-" + std::to_string(sample.size()) + "-boxed";
+          const auto builder = absolute_file(policy["tools"]["boxed_builder"]);
+          const auto goal = member["reference"]["goal"], scenario = member["boxed_workflow"];
+          const auto a = run_boxed_workflow(goal, scenario, parent, builder, work / "parent" / label);
+          const auto z = run_boxed_workflow(goal, scenario, stage, builder, work / "stage" / label);
+          improved = a["status"].text() == "no_qualified_provider" && z["status"].text() == "delivered" &&
+                     equal(z["selected"]["qualified"]["logical_id"], member["binding"]["logical_id"]);
+          routes.push(object({{"route", s("structured_boxed_file")}, {"parent", a}, {"stage", z}}));
+        }
+      }
       for (const auto &candidate : scope["workflows"].items()) {
         if (candidate["group"].text() != group) continue;
         const auto route = required_text(candidate, "route");

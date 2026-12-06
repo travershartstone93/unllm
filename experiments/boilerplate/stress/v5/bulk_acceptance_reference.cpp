@@ -1,4 +1,6 @@
 #include "bulk_acceptance.h"
+#include "boxed_formula_build.h"
+#include "boxed_formula_transport.h"
 #include <algorithm>
 #include <archive.h>
 #include <archive_entry.h>
@@ -221,5 +223,77 @@ Reference source_reference(const Json &candidate, const Json &plan) {
   }
   return {cases, object({{"discovery", source["discovery"]}, {"oracle", rule["source"]},
                          {"input_domain", domain}, {"operation", s(group)}}), group, "source_module"};
+}
+} // namespace v5::bulk_acceptance
+
+
+namespace v5::bulk_acceptance {
+Reference boxed_reference(const Json &candidate, const Json &discovery, const Json &reference_pin) {
+  const auto &box = candidate["boxed"];
+  const auto operation = required_text(box, "operation");
+  const auto descriptor = binding_admission::exact_row(discovery["declarations"], "candidate_id",
+                                                       required_text(box, "discovery_candidate_id"));
+  const auto standard = descriptor["standard"];
+  check(discovery["schema"].text() == "unllm.program-openformula-discovery/1" &&
+            discovery["counts"]["target_executions"].integer(-1) == 0 &&
+            descriptor["callback_mode"].text() == "boxed_values" && descriptor["signed_descriptor_exported"].flag() &&
+            descriptor["definition"].is_object() && descriptor["registration"].is_object() &&
+            descriptor["abi_header"].is_object() && descriptor["cases"].is_array() &&
+            descriptor["disposition"].text() == "independent_reference_prepared_runtime_and_semantic_review_pending" &&
+            equal(standard["operation"], box["operation"]) && equal(standard["section"], box["standard_anchor"]) &&
+            equal(standard["sha256"], box["standard_sha256"]) &&
+            equal(discovery["standard"]["sha256"], box["standard_sha256"]) &&
+            equal(candidate["declaration"]["symbol"], descriptor["callback"]),
+        "Boxed formula scope disagrees with the pinned independent declaration");
+  auto goal = object({{"version", s(boxed_goal_version)}, {"operation", box["operation"]},
+                      {"signature", box["signature"]}, {"standard_sha256", box["standard_sha256"]}});
+  validate_boxed_goal(goal);
+  using namespace unllm::boxed_formula;
+  const auto signature = parse_signature(QJsonDocument::fromJson(QByteArray::fromStdString(box["signature"].dump())).object());
+  auto inputs = Json::array(), outputs = Json::array(), app_inputs = Json::array(), app_outputs = Json::array();
+  std::set<std::string> seen, arguments, values;
+  std::size_t outside = 0;
+  for (const auto &entry : descriptor["cases"].items()) {
+    const auto id = required_text(entry, "id");
+    check(is_pin(id) && seen.insert(id).second && entry["arguments"].is_array() && entry.contains("expected"),
+          "Malformed or duplicate independent formula case");
+    const auto args = QJsonDocument::fromJson(QByteArray::fromStdString(entry["arguments"].dump())).array();
+    if (args.size() < signature.required || args.size() > signature.parameters.size()) { ++outside; continue; }
+    try {
+      qsizetype cells = 0;
+      for (qsizetype i = 0; i < args.size(); ++i) validate_cells(args.at(i), signature.parameters.at(i), cells);
+    } catch (const std::runtime_error &) {
+      ++outside;
+      continue;
+    }
+    const auto expected = entry["expected"];
+    const auto projected = QJsonDocument::fromJson(QByteArray::fromStdString("[" + expected.dump() + "]")).array();
+    check(projected.size() == 1, "Independent formula output is not representable");
+    require_result(projected.at(0), signature.result);
+    const auto input = object({{"id", entry["id"]}, {"arguments", entry["arguments"]}});
+    const auto output = object({{"id", entry["id"]}, {"value", expected}});
+    inputs.push(input);
+    outputs.push(output);
+    if (app_inputs.size() < 4) {
+      app_inputs.push(input);
+      app_outputs.push(output);
+    }
+    arguments.insert(canonical(entry["arguments"]));
+    if (!expected.is_object()) values.insert(canonical(expected));
+  }
+  check(arguments.size() >= 2 && values.size() >= 2 && inputs.size() <= 64,
+        "Boxed formula lacks bounded distinguishing independent cases within its exact signature");
+  const auto input = object({{"schema", s(input_schema)}, {"rows", inputs}});
+  const auto output = object({{"schema", s(output_schema)}, {"rows", outputs}});
+  auto cases = Json::array();
+  cases.push(object({{"input_bytes", s(canonical(input))}, {"expected", output}, {"witnesses", n(inputs.size())},
+                     {"format", s("boxed_json")}}));
+  const auto malformed = object({{"schema", s(input_schema)}, {"rows", array({object({{"id", s("bad")}, {"arguments", Json{}}})})}});
+  cases.push(object({{"input_bytes", s(canonical(malformed))}, {"refuse", b(true)}, {"witnesses", n(0)}}));
+  const auto workflow = object({{"input", object({{"schema", s(input_schema)}, {"rows", app_inputs}})},
+                                {"output", object({{"schema", s(output_schema)}, {"rows", app_outputs}})}});
+  return {cases, object({{"discovery", reference_pin}, {"candidate_id", box["discovery_candidate_id"]},
+                         {"kept_cases", n(inputs.size())}, {"out_of_signature", n(outside)}, {"goal", goal},
+                         {"workflow", workflow}}), "openformula." + operation, "public_api"};
 }
 } // namespace v5::bulk_acceptance

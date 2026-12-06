@@ -1,6 +1,7 @@
 // H1 consumer of reviewed per-port claims. Selection never receives an expected
 // provider.
 #include "capability_gap.h"
+#include "boxed_formula_build.h"
 #include "installed_file_build.h"
 #include "package_record.h"
 #include "pinned_database.h"
@@ -352,13 +353,28 @@ int main(int argc, char **argv) try {
     return review_installed_file(argv[2], std::string_view(argv[3]) == "archive",
                                  std::string_view(argv[4]) == "json", argv[5], argv[6]);
   check(argc == 5 || argc == 6 || argc == 9, "Usage: v5-semantic-build resolve PACKAGE PIN "
-                                "TASK | build PACKAGE PIN TASK NEW_DIRECTORY [--reviewed-endpoints PROFILE PIN]");
+                                "TASK | build PACKAGE PIN TASK NEW_DIRECTORY [--reviewed-endpoints PROFILE PIN] | "
+                                "build-boxed-development PACKAGE PIN TASK NEW_DIRECTORY");
   std::string mode = argv[1];
   const bool with_endpoints = argc == 9 && std::string_view(argv[6]) == "--reviewed-endpoints";
-  check((mode == "resolve" && argc == 5) || (mode == "build" && (argc == 6 || with_endpoints)),
+  const bool boxed_development = mode == "build-boxed-development" && argc == 6;
+  check((mode == "resolve" && argc == 5) || (mode == "build" && (argc == 6 || with_endpoints)) || boxed_development,
         "Invalid command or argument count");
   const auto pkg = fs::canonical(argv[2]);
   const auto task = Json::parse(read_file(argv[4], 64 * 1024));
+  if (task["version"].text() == boxed_goal_version || boxed_development) {
+    if (mode == "resolve") {
+      std::cout << canonical(resolve_boxed_formula(pkg, argv[3], task)) << '\n';
+      return 0;
+    }
+    if (with_endpoints) {
+      const auto profile = pinned_json(argv[7], argv[8]);
+      check(profile["schema"].text() == "unllm.file-build-profile/1" &&
+                profile["catalog_sha256"].text() == argv[3], "Boxed file profile crosses the catalog generation");
+    }
+    return build_boxed_formula(pkg, argv[3], task, fs::absolute(argv[5]),
+                               fs::canonical("/proc/self/exe").parent_path(), boxed_development);
+  }
   const auto identity = admitted_identity(task);
   const auto normalized = identity.null() ? task : replay_admission(identity);
   const auto guard = bounded_file_task(task) ? validate_bounded_file_task(task) : Json{};
