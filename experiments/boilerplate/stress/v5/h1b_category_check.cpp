@@ -1,5 +1,7 @@
 #include "package_record.h"
 #include "pinned_database.h"
+#include "contract_compatibility_lookup.h"
+#include "qualified_binding_view.h"
 #include "transfer_support.h"
 #ifdef UNLLM_V5_CATEGORY_SEARCH_SHA256
 #include "category_discovery_readback.h"
@@ -9,6 +11,7 @@
 #include <iostream>
 #include <iterator>
 #include <map>
+#include <optional>
 #include <set>
 
 namespace {
@@ -137,13 +140,8 @@ std::string compatibility_binding(const std::map<std::string, Json> &raw, const 
   return binding;
 }
 
-bool lookup(const fs::path &exe, const Candidate &candidate, const std::string &pin,
-            const Json &raw, bool exact, Comparison &comparison) {
-  Args args{exe, candidate.root, pin, required_text(raw, "from"), required_text(raw, "to")};
-  if (exact) args.push_back("--qualified");
+bool record_lookup(const Json &raw, const Json &hits, Comparison &comparison) {
   const auto id = required_text(raw, "id");
-  args.insert(args.end(), {"--binding", id});
-  const auto hits = Json::parse(run(args));
   check(hits.is_array() && hits.size() <= 1, "Ambiguous category lookup: " + id);
   if (hits.size() == 1) {
     check(canonical(hits.at(0)) == canonical(raw), "Lookup changed the raw binding: " + id);
@@ -184,15 +182,20 @@ int main(int argc, char **argv) try {
           binding_categories, binding_facets, legacy_bindings, opt_in_bindings;
   std::map<std::string, std::string> capability_families;
   std::map<std::string, size_t> capability_copies, family_binding_counts;
+  std::map<std::string, std::string> counted_contracts;
   std::map<std::string, Json> exact_keys;
-  auto classify = [&](const Json &contract) {
+  auto classify = [&](const std::string &binding, const Json &contract, const std::string &pin) {
     const auto id = required_text(contract, "capability_id");
     const auto family = required_text(contract, "primary_family");
     const auto [entry, added] = capability_families.emplace(id, family);
     check(added || entry->second == family, "Conflicting primary families: " + id);
     families.insert({family, id});
-    ++capability_copies[id];
-    ++family_binding_counts[family];
+    const auto [seen, first_view] = counted_contracts.emplace(binding, pin);
+    check(first_view || seen->second == pin, "Binding contract differs between category views: " + binding);
+    if (first_view) {
+      ++capability_copies[id];
+      ++family_binding_counts[family];
+    }
   };
   auto add_binding = [&](const std::string &view, const Json &row, const Json &contract,
                          const std::string &contract_pin) {
@@ -211,11 +214,12 @@ int main(int argc, char **argv) try {
     check(contract["qualification"]["level"].text() == "ordinary-emission-tested", "Invalid compatibility level");
     const auto id = compatibility_binding(raw, contract);
     check(legacy_bindings.insert({id}).second, "Duplicate compatibility binding: " + id);
-    classify(contract);
+    const auto pin = has_exact ? record_hash(contract) : std::string{};
+    classify(id, contract, pin);
     const auto provider = required_text(contract, "provider_id");
     compat_categories.insert({provider, required_text(contract, "capability_id"), required_text(contract, "primary_family")});
     add_facets(compat_facets, {provider}, contract);
-    if (has_exact) add_binding("compatibility", raw.at(id), contract, record_hash(contract));
+    if (has_exact) add_binding("compatibility", raw.at(id), contract, pin);
   }
   legacy_families = families;
   for (const auto &entry : rows.items()) {
@@ -234,7 +238,7 @@ int main(int argc, char **argv) try {
               contract["qualification"]["level"].text() == "ordinary-emission-tested" &&
               opt_in_bindings.insert({id}).second && exact_keys.emplace(logical, key).second,
           "Invalid or duplicate exact category binding: " + id);
-    classify(contract);
+    classify(id, contract, package.pin(contract_path));
     add_binding("opt-in", row, contract, package.pin(contract_path));
   }
   const auto library = package.manifest["interfaces"]["library_class"];
@@ -298,13 +302,22 @@ int main(int argc, char **argv) try {
   Comparison sql_bindings(exact_ids), legacy_lookup(legacy_bindings), exact_lookup(opt_in_bindings);
   if (has_exact)
     read_projection(db.get(), "SELECT logical_id,component_id,binding_id,inport,outport FROM binding", sql_bindings);
-  const auto exe = fs::canonical("/proc/self/exe").parent_path() / "v5-contract-lookup";
+  const binding_admission::Package catalog{root, package.manifest};
+  std::optional<binding_admission::QualifiedBindingView> qualified;
+  if (has_exact) qualified.emplace(catalog);
   size_t excluded = 0, leaks = 0;
   for (const auto &[id, row] : raw) {
     const bool legacy = legacy_bindings.contains({id}), exact = opt_in_bindings.contains({id});
     if (!legacy && !exact) ++excluded;
-    const bool legacy_hit = lookup(exe, package, pin, row, false, legacy_lookup);
-    const bool exact_hit = has_exact && lookup(exe, package, pin, row, true, exact_lookup);
+    const auto input = required_text(row, "from"), output = required_text(row, "to");
+    const bool legacy_hit = record_lookup(row, compatibility_lookup(db.get(), raw_rows, input, output, {}, id),
+                                          legacy_lookup);
+    auto hits = Json::array();
+    if (qualified) {
+      const auto selected = qualified->select(db.get(), raw_rows, id, input, output, {});
+      if (!selected.null()) hits.push(selected["raw"]);
+    }
+    const bool exact_hit = record_lookup(row, hits, exact_lookup);
     if (!legacy && !exact && (legacy_hit || exact_hit)) ++leaks;
   }
   auto comparisons = Json::object();
