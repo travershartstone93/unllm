@@ -68,6 +68,7 @@ Json application_arm(const Json &workflow, const Json &catalog, const fs::path &
   auto result = object({{"catalog_sha256", catalog["sha256"]}, {"cases", Json::array()}, {"passed", n(0)},
                          {"status", s("unrun")}, {"request", workflow["request"]}});
   fs::create_directory(dir);
+  fs::path consumed_program;
   try {
     const auto source = absolute_file(workflow["request"]);
     const auto route = required_text(workflow, "route");
@@ -119,13 +120,14 @@ Json application_arm(const Json &workflow, const Json &catalog, const fs::path &
       result.set("passed", n(passed));
       const bool verified = workflow["cases"].size() > 0 && passed == workflow["cases"].size();
       result.set("status", s(verified ? "delivered" : "score_failed"));
-      if (verified) fs::remove(program);
+      if (verified) consumed_program = program;
     }
   } catch (const std::exception &error) {
     result.set("status", s("held"));
     result.set("diagnostic", s(error.what()));
   }
   store_json(dir / "observation.json", result);
+  if (!consumed_program.empty()) fs::remove(consumed_program);
   return result;
 }
 } // namespace

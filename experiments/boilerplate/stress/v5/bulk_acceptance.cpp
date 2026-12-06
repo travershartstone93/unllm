@@ -359,6 +359,8 @@ Json check_member(const Catalog &parent, const Catalog &stage, const Json &entry
     check(hits["exact_rank"].integer() > 0, "Semantic description did not retrieve the exact lexical binding");
     result.set("stage", s("independent_reference"));
     const auto program_source = candidate["profile"]["method"].text() == "program_source";
+    check(program_source || candidate["profile"]["id"].text() == "stdlib-conformance-batch",
+          "No independent replay adapter for " + candidate["profile"]["id"].text("the unregistered execution profile"));
     const auto reference = program_source ? source_reference(candidate, document(policy["corpus_plan"])) :
                                            stdlib_reference(candidate, stdlib, policy);
     result.set("reference", reference.identity);
@@ -432,14 +434,16 @@ Json check_member(const Catalog &parent, const Catalog &stage, const Json &entry
     } else {
       result.set("disposition", s("historical_pass"));
     }
-    fs::remove(direct);
-    fs::remove(generated);
   } catch (const std::exception &error) {
     result.set("reason", s(error.what()));
   }
   result.set("elapsed_ms", n(std::chrono::duration_cast<std::chrono::milliseconds>(
       std::chrono::steady_clock::now() - started).count()));
   store_json(root / "receipt.json", result);
+  if (result["stage"].text() == "complete" && !result.contains("reason")) {
+    fs::remove(root / "standalone/program");
+    fs::remove(root / "stage/program");
+  }
   return result;
 }
 } // namespace
