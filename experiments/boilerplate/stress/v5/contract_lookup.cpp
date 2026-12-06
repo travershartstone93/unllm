@@ -1,4 +1,5 @@
 // Consumer-side typed lookup experiment for the miner's existing staged format.
+#include "contract_compatibility_lookup.h"
 #include "pinned_database.h"
 #include "qualified_binding_view.h"
 #include "unllm/symbolic/common.h"
@@ -20,76 +21,6 @@ std::string contents(const fs::path &path, const std::string &expected) {
   require(sha256(bytes) == expected,
           "Digest mismatch for " + path.filename().string());
   return bytes;
-}
-using Stmt = std::unique_ptr<sqlite3_stmt, decltype(&sqlite3_finalize)>;
-Json select(sqlite3 *db, const Json &bindings, const std::string &input,
-            const std::string &output,
-            const std::set<std::string> &properties, const std::string &binding) {
-  const auto rows = bindings["providers"];
-  Json exact;
-  if (!binding.empty()) {
-    for (const auto &row : rows.items()) {
-      if (row["id"].text() != binding) continue;
-      require(exact.null(), "Duplicate raw binding identity: " + binding);
-      exact = row;
-    }
-    if (exact.null() || exact["from"].text() != input || exact["to"].text() != output ||
-        !exact["effect"].is_string())
-      return Json::array();
-  }
-  // Each requested property needs an observation for this exact provider.
-  std::string sql =
-      "SELECT p.capability,p.provider FROM provider p JOIN port s "
-      "USING(provider) "
-      "WHERE p.level='ordinary-emission-tested' AND s.input=? AND s.output=?";
-  if (!exact.null())
-    sql += " AND p.provider=? AND p.capability=?";
-  for (size_t i = 0; i < properties.size(); ++i)
-    sql += " AND EXISTS(SELECT 1 FROM property x WHERE x.provider=p.provider "
-           "AND x.name=? AND x.status='observed')";
-  sql += " ORDER BY p.provider LIMIT 9";
-  sqlite3_stmt *raw = nullptr;
-  int rc = sqlite3_prepare_v2(db, sql.c_str(), -1, &raw, nullptr);
-  Stmt query(raw, sqlite3_finalize);
-  require(rc == SQLITE_OK, sqlite3_errmsg(db));
-  int param = 1;
-  auto bind = [&](const std::string &value) {
-    require(sqlite3_bind_text(raw, param++, value.c_str(), -1,
-                              SQLITE_TRANSIENT) == SQLITE_OK,
-            sqlite3_errmsg(db));
-  };
-  bind(input);
-  bind(output);
-  if (!exact.null()) {
-    bind(required_text(exact, "brick"));
-    bind(required_text(exact, "effect"));
-  }
-  for (const auto &p : properties)
-    bind(p);
-  auto result = Json::array();
-  while ((rc = sqlite3_step(raw)) == SQLITE_ROW) {
-    require(sqlite3_column_type(raw, 0) == SQLITE_TEXT &&
-                sqlite3_column_type(raw, 1) == SQLITE_TEXT,
-            "Missing capability or provider identity");
-    auto cap = std::string(
-        reinterpret_cast<const char *>(sqlite3_column_text(raw, 0)));
-    auto brick = std::string(
-        reinterpret_cast<const char *>(sqlite3_column_text(raw, 1)));
-    unsigned matches = 0;
-    for (const auto &row : rows.items()) {
-      if (row["brick"].text() == brick && row["effect"].text() == cap &&
-          row["from"].text() == input && row["to"].text() == output) {
-        ++matches;
-        if (binding.empty() || row["id"].text() == binding)
-          result.push(row);
-      }
-    }
-    require(matches == 1,
-            "Staged capability has no unique implementation mapping: " + cap);
-  }
-  require(rc == SQLITE_DONE, sqlite3_errmsg(db));
-  require(result.size() <= 8, "Candidate budget exceeded");
-  return result;
 }
 } // namespace
 int main(int argc, char **argv) try {
@@ -131,7 +62,7 @@ int main(int argc, char **argv) try {
     if (!selection.null()) hits.push(selection["raw"]);
     std::cout << hits.dump() << '\n';
   } else {
-    std::cout << select(db.get(), legacy, argv[3], argv[4], needed, binding).dump() << '\n';
+    std::cout << v5::compatibility_lookup(db.get(), legacy["providers"], argv[3], argv[4], needed, binding).dump() << '\n';
   }
   return 0;
 } catch (const std::exception &e) {

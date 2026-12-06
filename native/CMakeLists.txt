@@ -527,6 +527,28 @@ add_library(v5-transfer-support STATIC EXCLUDE_FROM_ALL "${V5_DIR}/transfer_supp
 target_compile_definitions(v5-transfer-support PUBLIC UNLLM_SOURCE_DIR="${UNLLM_ROOT}")
 target_link_libraries(v5-transfer-support PUBLIC unllm_native_core)
 
+add_library(v5-standard-program-evidence STATIC EXCLUDE_FROM_ALL "${V5_DIR}/standard_program_evidence.cpp")
+target_link_libraries(v5-standard-program-evidence PUBLIC v5-transfer-support Qt6::Core LibArchive::LibArchive)
+pkg_check_modules(V5_MINER_REFERENCE_ENCODER QUIET IMPORTED_TARGET jsoncpp)
+if(V5_MINER_REFERENCE_ENCODER_FOUND)
+  target_compile_definitions(v5-standard-program-evidence PRIVATE V5_HAVE_MINER_REFERENCE_ENCODER)
+  target_link_libraries(v5-standard-program-evidence PRIVATE PkgConfig::V5_MINER_REFERENCE_ENCODER)
+endif()
+add_executable(v5-semantic-novelty EXCLUDE_FROM_ALL "${V5_DIR}/semantic_novelty.cpp"
+  "${V5_DIR}/semantic_novelty_inputs.cpp")
+target_compile_definitions(v5-semantic-novelty PRIVATE QT_NO_KEYWORDS)
+target_link_libraries(v5-semantic-novelty PRIVATE v5-standard-program-evidence ${SQLITE_TARGET} Qt6::Core)
+pkg_check_modules(V5_LIBPQ QUIET IMPORTED_TARGET libpq)
+if(TARGET PkgConfig::V5_LIBPQ)
+  add_executable(v5-relational-reference EXCLUDE_FROM_ALL "${V5_DIR}/relational_reference_cli.cpp"
+    "${V5_DIR}/relational_reference.cpp" "${V5_DIR}/postgres_reference.cpp"
+    "${V5_DIR}/pg_cohort.cpp" "${V5_DIR}/pg_cohort_codec.cpp" "${V5_DIR}/pg_cohort_ledger.cpp"
+    "${V5_DIR}/pg_cohort_duckdb.cpp")
+  target_compile_definitions(v5-relational-reference PRIVATE QT_NO_KEYWORDS)
+  target_link_libraries(v5-relational-reference PRIVATE v5-transfer-support LibArchive::LibArchive
+    PkgConfig::V5_LIBPQ ${SQLITE_TARGET} Qt6::Core)
+endif()
+
 add_executable(v5-contract-lookup EXCLUDE_FROM_ALL "${V5_DIR}/contract_lookup.cpp")
 target_compile_definitions(v5-contract-lookup PRIVATE QT_NO_KEYWORDS)
 target_link_libraries(v5-contract-lookup PRIVATE v5-transfer-support ${SQLITE_TARGET} Qt6::Core)
@@ -576,10 +598,25 @@ target_link_libraries(v5-fifo-transfer PRIVATE v5-transfer-support)
 add_executable(v5-class-lookup EXCLUDE_FROM_ALL "${V5_DIR}/class_lookup.cpp")
 target_link_libraries(v5-class-lookup PRIVATE unllm_native_core ${SQLITE_TARGET} Qt6::Core)
 add_dependencies(v5-fifo-transfer brick-header-emit v5-class-lookup)
+add_library(v5-boxed-formula-support STATIC EXCLUDE_FROM_ALL "${V5_DIR}/boxed_formula_build.cpp")
+set_property(DIRECTORY APPEND PROPERTY CMAKE_CONFIGURE_DEPENDS "${V5_DIR}/boxed_formula_transport.h")
+file(SHA256 "${V5_DIR}/boxed_formula_transport.h" V5_BOXED_FORMULA_TRANSPORT_SHA256)
+target_compile_definitions(v5-boxed-formula-support PRIVATE QT_NO_KEYWORDS
+  V5_BOXED_FORMULA_TRANSPORT_SHA256="${V5_BOXED_FORMULA_TRANSPORT_SHA256}")
+target_link_libraries(v5-boxed-formula-support PUBLIC v5-transfer-support ${SQLITE_TARGET} Qt6::Core)
+add_library(v5-standard-program-support STATIC EXCLUDE_FROM_ALL "${V5_DIR}/standard_program_build.cpp")
+set_property(DIRECTORY APPEND PROPERTY CMAKE_CONFIGURE_DEPENDS
+  "${V5_DIR}/standard_program_service.h" "${V5_DIR}/standard_program_transport.h")
+file(SHA256 "${V5_DIR}/standard_program_service.h" V5_STANDARD_SERVICE_SHA256)
+file(SHA256 "${V5_DIR}/standard_program_transport.h" V5_STANDARD_TRANSPORT_SHA256)
+target_compile_definitions(v5-standard-program-support PRIVATE QT_NO_KEYWORDS
+  V5_STANDARD_SERVICE_SHA256="${V5_STANDARD_SERVICE_SHA256}"
+  V5_STANDARD_TRANSPORT_SHA256="${V5_STANDARD_TRANSPORT_SHA256}")
+target_link_libraries(v5-standard-program-support PUBLIC v5-transfer-support ${SQLITE_TARGET} Qt6::Core)
 add_executable(v5-semantic-build EXCLUDE_FROM_ALL "${V5_DIR}/semantic_build.cpp")
 target_compile_definitions(v5-semantic-build PRIVATE QT_NO_KEYWORDS)
 target_include_directories(v5-semantic-build PRIVATE "${UNLLM_ROOT}/src/symbolic")
-target_link_libraries(v5-semantic-build PRIVATE v5-transfer-support Qt6::Core)
+target_link_libraries(v5-semantic-build PRIVATE v5-boxed-formula-support v5-standard-program-support)
 add_dependencies(v5-semantic-build brick-provider-plan unllm_logic_worker)
 if(UNLLM_PACKAGE_NATIVE)
   set_target_properties(v5-semantic-build brick-provider-plan PROPERTIES INSTALL_RPATH "$ORIGIN/../lib")
@@ -713,6 +750,13 @@ if(EXISTS "${UNLLM_TANTIVY_REFERENCE_DIR}/libunllm_search.a")
   target_sources(v5-h1b-category-check PRIVATE "${V5_DIR}/category_discovery_readback.cpp" "${V5_DIR}/category_replay_check.cpp")
   target_compile_definitions(v5-h1b-category-check PRIVATE UNLLM_V5_CATEGORY_SEARCH_SHA256="${V5_RECOVERY_SEARCH_SHA256}")
   target_link_libraries(v5-h1b-category-check PRIVATE "${V5_RECOVERY_SEARCH}" ${CMAKE_DL_LIBS} Threads::Threads m)
+  add_executable(v5-bulk-acceptance EXCLUDE_FROM_ALL "${V5_DIR}/bulk_acceptance.cpp"
+    "${V5_DIR}/bulk_acceptance_reference.cpp" "${V5_DIR}/bulk_acceptance_application.cpp")
+  target_compile_definitions(v5-bulk-acceptance PRIVATE QT_NO_KEYWORDS)
+  target_link_libraries(v5-bulk-acceptance PRIVATE v5-boxed-formula-support v5-standard-program-evidence
+    v5-standard-program-support "${V5_RECOVERY_SEARCH}"
+    ${SQLITE_TARGET} Qt6::Core LibArchive::LibArchive ${CMAKE_DL_LIBS} Threads::Threads m)
+  add_dependencies(v5-bulk-acceptance v5-semantic-build v5-h1b-category-check)
   add_executable(v5-miner-recovery-check EXCLUDE_FROM_ALL "${V5_DIR}/miner_recovery_check.cpp")
   target_compile_definitions(v5-miner-recovery-check PRIVATE UNLLM_V5_RECOVERY_SEARCH_SHA256="${V5_RECOVERY_SEARCH_SHA256}")
   target_link_libraries(v5-miner-recovery-check PRIVATE v5-transfer-support "${V5_RECOVERY_SEARCH}"

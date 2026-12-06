@@ -1,6 +1,7 @@
 #pragma once
 
 #include "catalog_snapshot.h"
+#include "boxed_formula_build.h"
 #include "record_file_goal.h"
 #include "package_record.h"
 #include "reviewed_archive_intake.h"
@@ -23,8 +24,11 @@ inline int build_installed_file(const std::string &task_bytes, const fs::path &r
                                const unllm::native::ReviewedCatalogSnapshot &catalog,
                                const Json &intake = {}) {
   const auto task = Json::parse(task_bytes);
-  check(task["version"].text() == "unllm.semantic-task/1", "Unsupported reviewed file specification");
-  (void)validate_bounded_file_task(task);
+  if (task["version"].text() == boxed_goal_version) validate_boxed_goal(task);
+  else {
+    check(task["version"].text() == "unllm.semantic-task/1", "Unsupported reviewed file specification");
+    (void)validate_bounded_file_task(task);
+  }
 
   const auto profile_path = installed_file_profile(catalog);
   check(fs::is_regular_file(fs::symlink_status(profile_path)),
