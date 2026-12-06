@@ -2,6 +2,7 @@
 #include "qualified_binding_view.h"
 #include "standard_program_transport.h"
 #include "transactional_file_driver.h"
+#include <map>
 #include <regex>
 #include <sstream>
 
@@ -49,12 +50,29 @@ std::string artifact_name(const std::string &name) {
   return name;
 }
 
-fs::path artifact_directory(const Json &runtime) {
-  fields(runtime, {"entry", "files"});
+std::map<std::string, fs::path> artifact_paths(const Json &runtime) {
+  if (runtime.contains("shared_files")) fields(runtime, {"entry", "files", "shared_files"});
+  else fields(runtime, {"entry", "files"});
   const auto name = artifact_name(required_text(runtime, "entry"));
   const auto pin = required_text(runtime["files"], name);
   check(sha(pin) && runtime["files"].is_object() && runtime["files"].size() <= 64, "Invalid standard runtime inventory");
-  return fs::path("bundle/runtime/standard-programs") / pin;
+  std::set<std::string> shared;
+  if (runtime.contains("shared_files")) {
+    check(runtime["shared_files"].is_array(), "Invalid shared standard library inventory");
+    for (const auto &file : runtime["shared_files"].items()) {
+      const auto library = artifact_name(file.text());
+      check(library != name && runtime["files"].contains(library) && shared.insert(library).second,
+            "Shared standard library crosses the exact runtime closure");
+    }
+  }
+  std::map<std::string, fs::path> result;
+  for (const auto &[file, hash] : runtime["files"].members()) {
+    check(sha(hash.text()), "Invalid standard runtime artifact pin");
+    const auto base = shared.contains(file) ? fs::path("bundle/runtime/standard-libraries") / hash.text() :
+        fs::path("bundle/runtime/standard-programs") / pin;
+    result.emplace(file, base / artifact_name(file));
+  }
+  return result;
 }
 
 fs::path verify_member(const Package &pkg, const std::string &relative, const std::string &pin) {
@@ -112,9 +130,21 @@ Json checked_selection(const Package &pkg, const Json &record, bool development)
     verify_member(pkg, std::string("bundle/headers/") + file, pin);
   }
   const auto runtime = record["runtime"];
-  const auto directory = artifact_directory(runtime);
-  for (const auto &[name, pin] : runtime["files"].members())
-    (void)verify_member(pkg, (directory / artifact_name(name)).generic_string(), pin.text());
+  const auto artifacts = artifact_paths(runtime);
+  for (const auto &[name, path] : artifacts)
+    (void)verify_member(pkg, path.generic_string(), runtime["files"][name].text());
+  if (runtime["shared_files"].size() > 0) {
+    const auto dynamic = run({"/usr/bin/readelf", "-dW", pkg.root / artifacts.at(runtime["entry"].text())});
+    check(dynamic.find("Library runpath: [$ORIGIN]") != dynamic.npos ||
+              dynamic.find("Library rpath: [$ORIGIN]") != dynamic.npos, "Shared standard service lost its private library search");
+    for (const auto &file : runtime["shared_files"].items()) {
+      const auto name = file.text();
+      const auto library = run({"/usr/bin/readelf", "-dW", pkg.root / artifacts.at(name)});
+      check(dynamic.find("Shared library: [" + name + "]") != dynamic.npos &&
+                library.find("Library soname: [" + name + "]") != library.npos,
+            "Shared standard library does not supply the selected ELF dependency");
+    }
+  }
   report.set("raw", raw);
   return report;
 }
@@ -225,11 +255,11 @@ int build_standard_program(const fs::path &root, const std::string &pin, const J
   if (decision["status"].text() != "selected") return 2;
   verify_bundle(root, pin);
   const auto raw = decision["selected"]["raw"], runtime = decision["selected"]["descriptor"]["runtime"];
-  const auto staged = directory / "runtime", artifacts = root / artifact_directory(runtime);
+  const auto staged = directory / "runtime";
   fs::create_directory(staged);
-  for (const auto &[name, digest] : runtime["files"].members()) {
-    fs::copy_file(artifacts / name, staged / name);
-    check(binding_admission::file_pin(staged / name) == digest.text(), "Copied standard artifact changed");
+  for (const auto &[name, path] : artifact_paths(runtime)) {
+    fs::copy_file(root / path, staged / name);
+    check(binding_admission::file_pin(staged / name) == runtime["files"][name].text(), "Copied standard artifact changed");
   }
   const auto entry = staged / required_text(runtime, "entry");
   std::istringstream symbols(run({"/usr/bin/nm", "-D", "--defined-only", "--format=posix", "--", entry}));
