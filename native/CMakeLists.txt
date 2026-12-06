@@ -558,6 +558,8 @@ add_dependencies(v5-contract-transfer v5-contract-lookup brick-provider-plan unl
 add_executable(v5-binding-admission-trial EXCLUDE_FROM_ALL "${V5_DIR}/binding_admission_trial.cpp")
 target_compile_definitions(v5-binding-admission-trial PRIVATE QT_NO_KEYWORDS)
 target_link_libraries(v5-binding-admission-trial PRIVATE v5-transfer-support ${SQLITE_TARGET} Qt6::Core)
+add_executable(v5-bulk-consumer-sample EXCLUDE_FROM_ALL "${V5_DIR}/bulk_consumer_sample.cpp")
+target_link_libraries(v5-bulk-consumer-sample PRIVATE v5-transfer-support ${SQLITE_TARGET} Qt6::Core)
 add_dependencies(v5-binding-admission-trial brick-provider-plan unllm_logic_worker)
 add_executable(v5-conversion-admission-trial EXCLUDE_FROM_ALL "${V5_DIR}/conversion_admission_trial.cpp")
 target_compile_definitions(v5-conversion-admission-trial PRIVATE QT_NO_KEYWORDS)
