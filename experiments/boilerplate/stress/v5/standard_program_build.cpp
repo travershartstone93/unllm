@@ -122,6 +122,7 @@ std::string driver(const Json &signature, const Json &runtime) {
   auto source = replace(transactional_file_driver, "#include \"component.hpp\"", R"cpp(#include "component.hpp"
 #include "standard_program_transport.h"
 #include <QCryptographicHash>
+#include <cstdio>
 #include <dlfcn.h>
 #include <filesystem>
 #include <memory>
@@ -164,7 +165,9 @@ extern "C" int unllm_standard_file_1(const char *input, const char *output) {
     component_0(input_path.constData(), temporary.c_str());
     require(fs::is_regular_file(fs::symlink_status(temporary)), "Native service replaced the staged output type");
     validate_file(read_bytes(temporary.c_str(), max_output_bytes), sig, &ids);)cpp");
-  return replace(std::move(source), "@signature@", canonical(signature));
+  source = replace(std::move(source), "@signature@", canonical(signature));
+  return replace(std::move(source), "  } catch (...) {", R"cpp(  } catch (const std::exception &error) {
+    std::fprintf(stderr, "Standard file: %s\n", error.what());)cpp");
 }
 } // namespace
 
