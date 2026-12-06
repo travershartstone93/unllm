@@ -9,6 +9,7 @@
 #include "reviewed_file_endpoints.h"
 #include "reviewed_record_composition.h"
 #include "reviewed_record_map.h"
+#include "reviewed_scalar_file.h"
 #include "transactional_file_driver.h"
 #include "transfer_support.h"
 #include "../../integrated/record_guard_emit.h"
@@ -352,7 +353,10 @@ int main(int argc, char **argv) try {
     return installed_file_build(argv[2], argv[3]);
   if (argc == 7 && std::string_view(argv[1]) == "--review-request")
     return review_installed_file(argv[2], std::string_view(argv[3]) == "archive",
-                                 std::string_view(argv[4]) == "json", argv[5], argv[6]);
+                                 std::string_view(argv[4]) == "json", argv[5], argv[6], {}, {},
+                                 std::string_view(argv[3]) == "guided");
+  if (argc == 6 && std::string_view(argv[1]) == "--reopen-review")
+    return reopen_installed_file_review(argv[2], std::string_view(argv[3]) == "json", argv[4], argv[5]);
   check(argc == 5 || argc == 6 || argc == 9, "Usage: v5-semantic-build resolve PACKAGE PIN "
                                 "TASK | build PACKAGE PIN TASK NEW_DIRECTORY [--reviewed-endpoints PROFILE PIN] | "
                                 "build-boxed-development|build-standard-development PACKAGE PIN TASK NEW_DIRECTORY");
@@ -387,6 +391,40 @@ int main(int argc, char **argv) try {
     return build_boxed_formula(pkg, argv[3], task, fs::absolute(argv[5]),
                                fs::canonical("/proc/self/exe").parent_path(), boxed_development);
   }
+  if (frame_inventory_task(task)) {
+    check(with_endpoints, "Frame inventory requires a reviewed file-build profile");
+    const auto path = fs::canonical(argv[7]);
+    const auto profile = pinned_json(path, argv[8]);
+    check(profile["schema"].text() == "unllm.file-build-profile/1" &&
+              profile["catalog_sha256"].text() == argv[3], "Frame file-build profile crossed the catalog");
+    const auto load_return = [&](const Json &review) {
+      fields_only(review, {"path", "sha256"});
+      const fs::path name = required_text(review, "path");
+      const auto file = path.parent_path() / name;
+      check(name == name.filename() && name != "." && name != ".." && fs::canonical(file) == file,
+            "Expected a local pinned return beside the file profile");
+      return pinned_json(file, required_text(review, "sha256"));
+    };
+    const auto review = profile["frame_review"];
+    const auto material = path.parent_path() / "frame-material";
+    check(fs::canonical(material) == material, "Frame profile materials cross a symlink");
+    const auto union_return = profile.contains("frame_union") ? load_return(profile["frame_union"]) : Json{};
+    return build_frame_inventory(pkg, argv[3], task, fs::absolute(argv[5]), load_return(review),
+                                 required_text(review, "sha256"), material, union_return);
+  }
+  if (task.contains("file_report")) {
+    const auto decision = resolve_scalar_file(pkg, argv[3], task);
+    if (mode == "resolve") {
+      std::cout << canonical(decision) << "\n";
+      return 0;
+    }
+    const auto dir = fs::absolute(argv[5]);
+    check(fs::create_directory(dir), "Use a fresh build directory");
+    save(dir / "decision.json", canonical(decision));
+    if (decision["status"].text() != "selected") return 2;
+    build_scalar_file(pkg, dir, task, decision);
+    return 0;
+  }
   const auto identity = admitted_identity(task);
   const auto normalized = identity.null() ? task : replay_admission(identity);
   const auto guard = bounded_file_task(task) ? validate_bounded_file_task(task) : Json{};
@@ -416,7 +454,8 @@ int main(int argc, char **argv) try {
       const auto path = fs::canonical(argv[7]);
       const auto profile = pinned_json(path, argv[8]);
       fields_only(profile, {"schema", "catalog_sha256", "compiler", "qualification_parent_sha256",
-                            "reader_stage", "reader_claim", "writer_stage", "writer_replay", "writer_runtime"});
+                            "reader_stage", "reader_claim", "writer_stage", "writer_replay", "writer_runtime",
+                            "frame_review", "frame_union"});
       const binding_admission::Package package{pkg, pinned_json(pkg / "manifest.json", argv[3])};
       const auto status = package.manifest["status"].text();
       check(profile["schema"].text() == "unllm.file-build-profile/1" &&

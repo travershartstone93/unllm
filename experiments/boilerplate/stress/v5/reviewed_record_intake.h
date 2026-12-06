@@ -19,13 +19,27 @@ struct RecordSourceClause {
   Json citation;
 };
 
-inline std::vector<RecordSourceClause> record_source_clauses(const std::string &request) {
+inline std::size_t clause_period(const std::string &request, std::size_t position,
+                                 bool keep_quoted_names) {
+  bool quoted = false;
+  for (auto i = position; i < request.size(); ++i) {
+    const auto c = request[i];
+    if (keep_quoted_names && quoted && c == '\\' && i + 1 < request.size()) {
+      ++i;
+      continue;
+    }
+    if (keep_quoted_names && c == '"') quoted = !quoted;
+    if (!quoted && c == '.' && (i + 1 == request.size() ||
+        std::isspace(static_cast<unsigned char>(request[i + 1])))) return i;
+  }
+  return request.npos;
+}
+
+inline std::vector<RecordSourceClause> record_source_clauses(const std::string &request,
+                                                            bool keep_quoted_names = false) {
   std::vector<RecordSourceClause> clauses;
   for (std::size_t position = 0; position < request.size();) {
-    auto end = request.find('.', position);
-    while (end != request.npos && end + 1 < request.size() &&
-           !std::isspace(static_cast<unsigned char>(request[end + 1])))
-      end = request.find('.', end + 1);
+    const auto end = clause_period(request, position, keep_quoted_names);
     const auto next = end == request.npos ? request.size() : end + 1;
     const auto begin = request.find_first_not_of(" \t\r\n", position);
     if (begin == request.npos) break;
