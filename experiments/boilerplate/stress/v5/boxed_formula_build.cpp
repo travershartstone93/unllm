@@ -104,20 +104,63 @@ std::string boxed_formula_shape(const Json &signature) {
   return has("text") ? "text" : has("number") ? "number" : "logical_or_other";
 }
 
-bool boxed_formula_equal(const Json &left, const Json &right) {
-  if (left.is_number() && right.is_number()) return left.real() == right.real();
+bool boxed_formula_equal(const Json &left, const Json &right, double relative_tolerance) {
+  if (left.is_number() && right.is_number()) {
+    const auto a = left.real(), z = right.real();
+    return std::isfinite(a) && std::isfinite(z) &&
+           std::abs(static_cast<long double>(a) - z) <= relative_tolerance * std::max({1.0, std::abs(a), std::abs(z)});
+  }
   if (left.type() != right.type() || left.size() != right.size()) return false;
   if (left.is_array()) {
     for (std::size_t i = 0; i < left.size(); ++i)
-      if (!boxed_formula_equal(left.at(i), right.at(i))) return false;
+      if (!boxed_formula_equal(left.at(i), right.at(i), relative_tolerance)) return false;
     return true;
   }
   if (left.is_object()) {
     for (const auto &[name, item] : left.members())
-      if (!right.contains(name) || !boxed_formula_equal(item, right[name])) return false;
+      if (!right.contains(name) || !boxed_formula_equal(item, right[name], relative_tolerance)) return false;
     return true;
   }
   return same(left, right);
+}
+
+double boxed_formula_tolerance(const Json &integration) {
+  if (integration.null()) return 0;
+  const auto compare = integration["numeric_comparator"];
+  check(integration["schema"].text() == "unllm.boxed-miner-consumer-integration/1" &&
+            integration["transport_sha256"].text() == V5_BOXED_FORMULA_TRANSPORT_SHA256 &&
+            compare["version"].text() == "relative_binary64/1" &&
+            compare["scale"].text() == "max(1,abs(actual),abs(expected))" &&
+            compare["threshold"].is_number() && compare["threshold"].real() == 1e-12,
+        "Unsupported or crossed boxed runtime comparison profile");
+  return compare["threshold"].real();
+}
+
+Args boxed_formula_runtime(const fs::path &root, const std::string &pin, const Json &integration) {
+  if (integration.null()) return {};
+  (void)boxed_formula_tolerance(integration);
+  constexpr auto relative = "bundle/runtime/boxed-formulas";
+  check(integration["runtime_relative_dir"].text() == relative &&
+            integration["runtime_mount"].text() == "/opt/brick-boxed" &&
+            integration["runtime_environment"].size() == 1 &&
+            integration["runtime_environment"]["GSETTINGS_BACKEND"].text() == "memory", "Unsupported boxed runtime mount");
+  const Package package{root, pinned_json(root / "manifest.json", pin)};
+  const auto runtime = root / relative;
+  check(fs::is_directory(runtime) && fs::canonical(runtime) == runtime, "Missing exact boxed runtime directory");
+  std::set<std::string> members;
+  for (const auto &path : fs::recursive_directory_iterator(runtime)) {
+    const auto status = path.symlink_status();
+    if (fs::is_directory(status)) continue;
+    const auto member = path.path().lexically_relative(root).generic_string();
+    check(fs::is_regular_file(status) && members.insert(member).second &&
+              binding_admission::file_pin(path.path()) == package.pin(member),
+          "Missing or crossed boxed runtime member: " + member);
+  }
+  for (const auto &[member, _] : package.manifest["files"].members())
+    if (member.starts_with(std::string(relative) + "/"))
+      check(members.contains(member), "Pinned boxed runtime member is absent: " + member);
+  check(!members.empty(), "Boxed runtime closure is empty");
+  return {"--ro-bind", runtime.string(), "/opt/brick-boxed", "--setenv", "GSETTINGS_BACKEND", "memory"};
 }
 
 Json resolve_boxed_formula(const fs::path &root, const std::string &pin, const Json &goal, bool development) {

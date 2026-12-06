@@ -181,10 +181,14 @@ struct Reference {
 };
 
 Reference source_reference(const Json &candidate, const Json &policy);
+inline constexpr auto json_part_profile = "jq-json-program-file/1";
+Reference json_part_reference(const Json &candidate, const Json &plan);
+Args json_part_runtime(const Package &package, const Json &candidate);
 Reference stdlib_reference(const Json &candidate, const Json &tests, const Json &policy);
 Reference boxed_reference(const Json &candidate, const Json &discovery, const Json &reference_pin);
 Json run_boxed_workflow(const Json &goal, const Json &scenario, const Json &catalog,
-                        const fs::path &builder, const fs::path &work, bool development = false);
+                        const fs::path &builder, const fs::path &work, bool development = false,
+                        const Json &integration = {});
 Json run_application_policy(const Json &policy, const Json &parent, const Json &stage,
                             const std::vector<Json> &members, const fs::path &work);
 } // namespace v5::bulk_acceptance

@@ -33,7 +33,8 @@ fs::path profile_root(const Json &policy, const Json &catalog, const fs::path &w
   return corpus;
 }
 
-Json application_case(const Json &test, const fs::path &program, const fs::path &dir) {
+Json application_case(const Json &test, const fs::path &program, const fs::path &dir,
+                      const Args &runtime = {}, double tolerance = 0) {
   fs::create_directory(dir);
   const auto expected = absolute_file(test["expected"]);
   const bool alias = test["output_alias"].flag();
@@ -41,12 +42,14 @@ Json application_case(const Json &test, const fs::path &program, const fs::path 
   if (!input.empty()) fs::copy_file(input, dir / "input");
   const auto before = test["initial_output"];
   if (!before.null()) fs::copy_file(absolute_file(before), dir / "output");
-  const Args command{"/usr/bin/bwrap", "--unshare-all", "--new-session", "--die-with-parent", "--clearenv",
+  Args command{"/usr/bin/bwrap", "--unshare-all", "--new-session", "--die-with-parent", "--clearenv"};
+  command.insert(command.end(), runtime.begin(), runtime.end());
+  command.insert(command.end(), {
     "--ro-bind", "/usr", "/usr", "--symlink", "usr/lib", "/lib", "--symlink", "usr/lib", "/lib64",
     "--dev", "/dev", "--proc", "/proc", "--tmpfs", "/tmp", "--ro-bind", program, "/program",
     "--bind", dir, "/work", "--chdir", "/work",
     "--", "/usr/bin/prlimit", "--core=0", "--fsize=1048576:1048576", "--", "/program", "/work/input",
-    alias ? "/work/input" : "/work/output"};
+    alias ? "/work/input" : "/work/output"});
   auto result = regular(command, dir, 10);
   bool matched = false;
   const auto destination = dir / (alias ? "input" : "output");
@@ -58,7 +61,7 @@ Json application_case(const Json &test, const fs::path &program, const fs::path 
     else if (test["format"].text() == "json")
       matched = equal(Json::parse(read_file(destination)), Json::parse(read_file(expected)));
     else if (test["format"].text() == "boxed_json")
-      matched = boxed_formula_equal(Json::parse(read_file(destination)), Json::parse(read_file(expected)));
+      matched = boxed_formula_equal(Json::parse(read_file(destination)), Json::parse(read_file(expected)), tolerance);
   }
   result.set("matched", b(matched));
   result.set("input", test["input"]);
@@ -136,7 +139,8 @@ Json application_arm(const Json &workflow, const Json &catalog, const fs::path &
 } // namespace
 
 Json run_boxed_workflow(const Json &goal, const Json &scenario, const Json &catalog,
-                        const fs::path &builder, const fs::path &work, bool development) {
+                        const fs::path &builder, const fs::path &work, bool development,
+                        const Json &integration) {
   const auto goal_path = work / "goal.json", build = work / "build";
   fs::create_directories(work);
   store_json(goal_path, goal);
@@ -168,8 +172,10 @@ Json run_boxed_workflow(const Json &goal, const Json &scenario, const Json &cata
       auto ref = [](const fs::path &path) {
         return object({{"path", s(path.string())}, {"sha256", s(binding_admission::file_pin(path))}});
       };
+      const auto runtime = boxed_formula_runtime(required_text(catalog, "path"), pin, integration);
+      const auto tolerance = boxed_formula_tolerance(integration);
       const auto score = application_case(object({{"input", ref(fixture)}, {"expected", ref(expected)},
-                                                    {"format", s("boxed_json")}, {"exit", n(0)}}), program, work / "score");
+          {"format", s("boxed_json")}, {"exit", n(0)}}), program, work / "score", runtime, tolerance);
       const auto wants = scenario["output"]["rows"];
       auto rows = Json::array(), observed = Json::array();
       const auto output = work / "score/output";
@@ -178,9 +184,10 @@ Json run_boxed_workflow(const Json &goal, const Json &scenario, const Json &cata
       std::size_t matched = 0;
       for (std::size_t i = 0; i < wants.size(); ++i) {
         const auto want = wants.at(i), actual = i < observed.size() ? observed.at(i) : Json{};
-        const bool ok = boxed_formula_equal(want, actual);
+        const bool strict = boxed_formula_equal(want, actual);
+        const bool ok = boxed_formula_equal(want, actual, tolerance);
         matched += ok;
-        rows.push(object({{"expected", want}, {"observed", actual}, {"matched", b(ok)}}));
+        rows.push(object({{"expected", want}, {"observed", actual}, {"matched", b(ok)}, {"strict_match", b(strict)}}));
       }
       const bool passed = wants.size() > 0 && score["matched"].flag();
       result.set("scenario", score);
@@ -264,8 +271,9 @@ Json run_application_policy(const Json &policy, const Json &parent, const Json &
           const auto label = "sample-" + std::to_string(sample.size()) + "-boxed";
           const auto builder = absolute_file(policy["tools"]["boxed_builder"]);
           const auto goal = member["reference"]["goal"], scenario = member["boxed_workflow"];
-          const auto a = run_boxed_workflow(goal, scenario, parent, builder, work / "parent" / label);
-          const auto z = run_boxed_workflow(goal, scenario, stage, builder, work / "stage" / label);
+          const auto integration = document(policy["boxed_integration"]);
+          const auto a = run_boxed_workflow(goal, scenario, parent, builder, work / "parent" / label, false, integration);
+          const auto z = run_boxed_workflow(goal, scenario, stage, builder, work / "stage" / label, false, integration);
           improved = a["status"].text() == "no_qualified_provider" && z["status"].text() == "delivered" &&
                      equal(z["selected"]["qualified"]["logical_id"], member["binding"]["logical_id"]);
           routes.push(object({{"route", s("structured_boxed_file")}, {"parent", a}, {"stage", z}}));

@@ -12,5 +12,7 @@ int build_boxed_formula(const fs::path &root, const std::string &pin, const Json
                         const fs::path &work, const fs::path &tools, bool development = false);
 std::string boxed_formula_driver(const Json &signature);
 std::string boxed_formula_shape(const Json &signature);
-bool boxed_formula_equal(const Json &left, const Json &right);
+bool boxed_formula_equal(const Json &left, const Json &right, double relative_tolerance = 0);
+double boxed_formula_tolerance(const Json &integration);
+Args boxed_formula_runtime(const fs::path &root, const std::string &pin, const Json &integration);
 } // namespace v5

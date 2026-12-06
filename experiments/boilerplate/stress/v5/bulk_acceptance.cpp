@@ -155,7 +155,8 @@ Json plan(const Catalog &catalog, const Args &tools, const fs::path &job,
   return complete;
 }
 
-Json observations(const fs::path &program, const fs::path &root, const Json &cases) {
+Json observations(const fs::path &program, const fs::path &root, const Json &cases,
+                  const Args &runtime = {}, double tolerance = 0) {
   auto receipt = Json::array();
   for (const auto &test : cases.items()) {
     const auto job = root / ("case-" + std::to_string(receipt.size()));
@@ -165,22 +166,27 @@ Json observations(const fs::path &program, const fs::path &root, const Json &cas
     save(job / "input", data);
     fs::create_directory(job / "output");
     if (refusal) save(job / "output/actual", "retained output\n");
-    const auto exit = regular({"/usr/bin/bwrap", "--unshare-all", "--die-with-parent", "--clearenv",
+    Args command{"/usr/bin/bwrap", "--unshare-all", "--die-with-parent", "--clearenv"};
+    command.insert(command.end(), runtime.begin(), runtime.end());
+    command.insert(command.end(), {
         "--ro-bind", "/usr", "/usr", "--symlink", "usr/lib", "/lib", "--symlink", "usr/lib", "/lib64",
         "--dev", "/dev", "--proc", "/proc", "--tmpfs", "/tmp", "--ro-bind", program, "/program",
         "--ro-bind", job / "input", "/input", "--bind", job / "output", "/out", "--chdir", "/out",
-        "--", "/usr/bin/prlimit", "--core=0", "--fsize=1048576:1048576", "--", "/program", "/input", "/out/actual"}, job, 5);
+        "--", "/usr/bin/prlimit", "--core=0", "--fsize=1048576:1048576", "--", "/program", "/input", "/out/actual"});
+    const auto exit = regular(command, job, runtime.empty() ? 5 : 10);
     const auto path = job / "output/actual";
     const auto output = fs::is_regular_file(path) ? read_file(path) : std::string{};
     const auto observed = !refusal && exit["exit"].integer() == 0 ? Json::parse(output) : Json{};
     const auto want = test["expected"];
-    const bool same_result = test["format"].text() == "boxed_json" ? boxed_formula_equal(observed, want)
-                                                                  : equal(observed, want);
+    const bool boxed = test["format"].text() == "boxed_json";
+    const bool same_result = boxed ? boxed_formula_equal(observed, want, tolerance) :
+        test["format"].text() == "json_program" ? boxed_formula_equal(observed, want) : equal(observed, want);
     const bool matched = refusal ? (exit["exit"].integer() == 1 && output == "retained output\n")
                                  : (exit["exit"].integer() == 0 && same_result);
     auto row = object({{"input_sha256", s(sha256(data))}, {"output_sha256", s(sha256(output))},
                        {"actual", observed}, {"matched", b(matched)}, {"witnesses", test["witnesses"]},
                        {"refusal_control", b(refusal)}, {"exit", exit["exit"]}});
+    if (boxed) row.set("strict_match", b(boxed_formula_equal(observed, want) && exit["exit"].integer() == 0));
     receipt.push(row);
   }
   return receipt;
@@ -303,7 +309,8 @@ void verify_detached(const Package &proof, const Json &raw, const Json &member,
 
 Json check_member(const Catalog &parent, const Catalog &stage, const Json &entry,
                   const Json &receipt, const Json &policy, const Json &frozen,
-                  const Json &stdlib, const Json &boxed_discovery, const Entries &measured, const Args &tools,
+                  const Json &stdlib, const Json &boxed_discovery, const Json &novelty,
+                  const Entries &measured, const Args &tools,
                   const Discovery &discovery, const std::set<std::string> &logic,
                   const PriorCoverage &prior, const fs::path &root) {
   const auto member = entry["binding"], key = member["key"];
@@ -322,6 +329,7 @@ Json check_member(const Catalog &parent, const Catalog &stage, const Json &entry
     result.set("profile", candidate["profile"]["id"]);
     result.set("group", candidate["profile"]["meaning"]);
     const auto boxed = candidate["profile"]["id"].text() == boxed_profile;
+    const auto json_part = candidate["profile"]["id"].text() == json_part_profile;
     if (boxed) {
       result.set("boxed_shape", s("logical_or_other"));
       result.set("group", s("openformula." + required_text(candidate["boxed"], "operation")));
@@ -371,8 +379,30 @@ Json check_member(const Catalog &parent, const Catalog &stage, const Json &entry
     check(program_source || boxed || candidate["profile"]["id"].text() == "stdlib-conformance-batch",
           "No independent replay adapter for " + candidate["profile"]["id"].text("the unregistered execution profile"));
     const auto reference = boxed ? boxed_reference(candidate, boxed_discovery, policy["boxed_source_discovery"]) :
+        json_part ? json_part_reference(candidate, document(policy["corpus_plan"])) :
         program_source ? source_reference(candidate, document(policy["corpus_plan"])) : stdlib_reference(candidate, stdlib, policy);
     result.set("reference", reference.identity);
+    if (json_part) result.set("group", s(reference.group));
+    bool novelty_held = false;
+    if ((boxed || json_part) && !frozen.null()) {
+      const auto operation = boxed ? candidate["boxed"]["operation"] : reference.identity["operation"];
+      const auto audit_key = boxed ? "openformula/" + required_text(candidate["boxed"], "discovery_candidate_id") :
+                                     "jq/" + operation.text();
+      const auto reviewed = binding_admission::exact_row(novelty["incoming"], "record_id", audit_key);
+      const auto evidence = reviewed["provenance"];
+      const auto joined = boxed ? equal(evidence["reference"], policy["boxed_source_discovery"]) :
+          equal(evidence["reference"]["sha256"], reference.identity["oracle"]["sha256"]) &&
+          equal(evidence["source_member_sha256"], reference.identity["source_member_sha256"]) &&
+          reviewed["canonical_anchor"].text() == "jq/" + required_text(reference.identity, "source_member_sha256") +
+                                              "/" + required_text(reference.identity, "callback");
+      check(equal(reviewed["operation"], operation) && joined &&
+                reviewed["origin"].text() == (boxed ? "incoming_openformula" : "incoming_json_parts"),
+            "Semantic novelty audit disagrees with the exact source declaration");
+      result.set("reference_novelty", object({{"record_id", reviewed["record_id"]},
+          {"disposition", reviewed["disposition"]}, {"audit", policy["novelty_audit"]}}));
+      const auto disposition = reviewed["disposition"].text();
+      novelty_held = disposition != "discriminated_for_reported_peers" && disposition != "no_supported_overlap_evidenced";
+    }
     if (boxed) {
       const auto goal = reference.identity["goal"];
       const auto staged = resolve_boxed_formula(stage.package.root, stage.reference["sha256"].text(), goal);
@@ -409,7 +439,7 @@ Json check_member(const Catalog &parent, const Catalog &stage, const Json &entry
     check(std::regex_match(callable, std::regex("([A-Za-z_][A-Za-z0-9_]*::)*[A-Za-z_][A-Za-z0-9_]*")) &&
               std::regex_match(header, std::regex("[A-Za-z0-9_.-]+[.]h(pp)?")), "Unsupported standalone adapter declaration");
     const auto bundle = stage.package.root / "bundle";
-    if (program_source) {
+    if (program_source && !json_part) {
       const auto source_path = package_file(stage.package, "bundle/" + required_text(contract["source"], "header"));
       const auto bytes = read_file(source_path);
       check(bytes.find(required_text(candidate["materialized"], "text")) != bytes.npos &&
@@ -432,8 +462,12 @@ Json check_member(const Catalog &parent, const Catalog &stage, const Json &entry
       {"emission_sha256", s(binding_admission::file_pin(program_dir / "emission.json"))}}));
     store_json(root / "reference-cases.json", reference.cases);
     result.set("stage", s("behavior"));
-    const auto direct_results = observations(direct, standalone_dir, reference.cases);
-    const auto generated_results = observations(generated, program_dir, reference.cases);
+    const auto integration = boxed ? document(policy["boxed_integration"]) : Json{};
+    const auto runtime = json_part ? json_part_runtime(stage.package, candidate) :
+        boxed_formula_runtime(stage.package.root, stage.reference["sha256"].text(), integration);
+    const auto tolerance = boxed_formula_tolerance(integration);
+    const auto direct_results = observations(direct, standalone_dir, reference.cases, runtime, tolerance);
+    const auto generated_results = observations(generated, program_dir, reference.cases, runtime, tolerance);
     result.set("standalone", direct_results);
     result.set("emitted", generated_results);
     check(all_match(direct_results) && all_match(generated_results), "Independent behavior differs");
@@ -445,7 +479,9 @@ Json check_member(const Catalog &parent, const Catalog &stage, const Json &entry
     result.set("stage", s("complete"));
     if (program_source || boxed) {
       const auto domain = boxed ? reference.identity["goal"]["signature"] : reference.identity["input_domain"];
-      if (domain.null()) {
+      if (novelty_held) {
+        result.set("disposition", s("held_semantic_overlap"));
+      } else if (domain.null()) {
         result.set("disposition", s("verified_grid_only"));
       } else if (name_overlap || behavioral_overlap) {
         result.set("disposition", s("excluded_existing_or_prepared"));
@@ -482,6 +518,40 @@ int main(int argc, char **argv) {
     check(::setenv("PATH", "/usr/bin", 1) == 0 && ::setenv("UNLLM_MODEL", "off", 1) == 0 &&
               ::setenv("UNLLM_NO_SERVER", "1", 1) == 0 && ::unsetenv("UNLLM_FILE_BUILD_RESOURCES") == 0,
           "Could not establish the offline acceptance environment");
+    if (argc == 5 && std::string_view(argv[1]) == "program-references") {
+      const auto policy = pinned_json(argv[2], argv[3]);
+      const fs::path output = argv[4];
+      check(!fs::exists(output) && policy["mode"].text() == "fresh" &&
+                policy["schema"].text() == "unllm.bulk-downstream-policy/1", "Expected a fresh reference report and policy");
+      const auto plan = document(policy["corpus_plan"]), preflight = document(policy["preflight"]);
+      const auto boxed = document(policy["boxed_source_discovery"]);
+      check(equal(preflight["parent"], policy["parent"]) &&
+                equal(preflight["numeric_scope"]["program_sources"]["plan"], policy["corpus_plan"]),
+            "Reference census crosses the frozen producer plan");
+      auto rows = Json::array();
+      for (const auto &[job, candidate] : preflight["candidates"].members()) {
+        const auto profile = candidate["profile"]["id"].text();
+        if (profile != boxed_profile && profile != json_part_profile) continue;
+        auto row = object({{"job", s(job)}, {"family", candidate["family"]}, {"profile", s(profile)},
+                           {"operation", candidate["operation"]}});
+        try {
+          const auto reference = profile == boxed_profile ? boxed_reference(candidate, boxed, policy["boxed_source_discovery"]) :
+                                                           json_part_reference(candidate, plan);
+          std::size_t probes = 0;
+          for (const auto &test : reference.cases.items()) probes += test["witnesses"].integer();
+          row.set("reference", reference.identity);
+          row.set("probes", n(probes));
+          row.set("status", s("reference_verified"));
+        } catch (const std::exception &error) {
+          row.set("status", s("reference_unresolved"));
+          row.set("diagnostic", s(error.what()));
+        }
+        rows.push(row);
+      }
+      store_json(output, object({{"schema", s("unllm.program-reference-readback/1")}, {"policy_sha256", s(argv[3])},
+          {"rows", rows}, {"target_executions", n(0)}, {"qualification_credit", n(0)}}));
+      return 0;
+    }
     if (argc == 5 && std::string_view(argv[1]) == "boxed-app") {
       const auto job = pinned_json(argv[2], argv[3]);
       check(job["schema"].text() == "unllm.boxed-formula-workflow/1" && job["development"].is_boolean(),
@@ -489,11 +559,12 @@ int main(int argc, char **argv) {
       const auto builder = absolute_file(job["builder"]);
       const auto goal = document(job["goal"]);
       const auto scenario = object({{"input", document(job["input"])}, {"output", document(job["expected"])}});
+      const auto integration = job["integration"].null() ? Json{} : document(job["integration"]);
       const auto dir = fs::absolute(argv[4]);
       check(fs::create_directory(dir), "Boxed formula workflow requires a fresh directory");
       const bool development = job["development"].flag();
-      const auto parent = run_boxed_workflow(goal, scenario, job["parent"], builder, dir / "parent", development);
-      const auto stage = run_boxed_workflow(goal, scenario, job["catalog"], builder, dir / "stage", development);
+      const auto parent = run_boxed_workflow(goal, scenario, job["parent"], builder, dir / "parent", development, integration);
+      const auto stage = run_boxed_workflow(goal, scenario, job["catalog"], builder, dir / "stage", development, integration);
       const auto passed = parent["status"].text() == "no_qualified_provider" && stage["status"].text() == "delivered";
       store_json(dir / "coverage.json", object({{"schema", s("unllm.boxed-formula-workflow-score/1")},
           {"input_sha256", s(argv[3])}, {"parent", parent}, {"stage", stage}, {"improved", b(passed)},
@@ -559,6 +630,16 @@ int main(int argc, char **argv) {
       }
     const auto stdlib = object({{"profiles", profiles}});
     const auto boxed_discovery = policy["boxed_source_discovery"].null() ? Json{} : document(policy["boxed_source_discovery"]);
+    const auto novelty = policy["novelty_audit"].null() ? Json{} : document(policy["novelty_audit"]);
+    if ((!boxed_discovery.null() || !novelty.null()) && fresh) {
+      check(novelty["schema"].text() == "unllm.semantic-novelty-audit/1" &&
+                novelty["rule"].text() == "typed-common-probes/1" &&
+                equal(novelty["baseline"], parent.reference) && equal(novelty["reserved"], policy["reserved_evidence"]) &&
+                equal(novelty["catalog_comparators"], policy["comparison_catalogs"]) &&
+                equal(novelty["target_executions"], n(0)),
+            "Program qualification needs the independent audit for this prior and reserved catalog scope");
+      report.set("reference_novelty_audit", policy["novelty_audit"]);
+    }
     const auto category = absolute_file(policy["tools"]["category"]);
     const auto souffle = absolute_file(policy["tools"]["souffle"]);
     const auto planner = absolute_file(policy["tools"]["planner"]);
@@ -596,7 +677,7 @@ int main(int argc, char **argv) {
     for (const auto &entry : receipt["members"].items()) {
       const auto logical = required_text(entry["binding"], "logical_id");
       check(is_pin(logical), "Invalid logical binding identity");
-      auto result = check_member(parent, stage, entry, receipt, policy, frozen, stdlib, boxed_discovery, measured, tools,
+      auto result = check_member(parent, stage, entry, receipt, policy, frozen, stdlib, boxed_discovery, novelty, measured, tools,
                                  discovery, logic, prior, work / logical);
       if (result["group"].is_string() && !groups.insert(normalized(result["group"].text())).second) {
         result.set("disposition", s("held"));

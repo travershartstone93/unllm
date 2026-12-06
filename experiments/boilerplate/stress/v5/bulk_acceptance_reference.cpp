@@ -143,6 +143,74 @@ Reference stdlib_reference(const Json &candidate, const Json &tests, const Json 
   return {cases, policy["stdlib_reference"], group, "public_api"};
 }
 
+Reference json_part_reference(const Json &candidate, const Json &plan) {
+  const auto source = binding_admission::exact_row(plan["sources"], "package", "jq");
+  const auto primary = document(source["discovery"]), repeat = document(source["repeat"]);
+  const auto meaning = required_text(candidate["semantics"], "operation");
+  const auto row = binding_admission::exact_row(primary["declarations"], "name", meaning);
+  const auto repeated = binding_admission::exact_row(repeat["declarations"], "name", meaning);
+  const auto declaration = candidate["declaration"], material = candidate["materialization"];
+  check(primary["schema"].text() == "unllm.jq-program-native-parts/1" &&
+            equal(primary["schema"], repeat["schema"]) && equal(primary["native_target_calls"], n(0)) &&
+            equal(repeat["native_target_calls"], n(0)) &&
+            row["disposition"].text() == "prepared_reference_and_native_closure" &&
+            equal(row["disposition"], repeated["disposition"]) && equal(row["callback"], repeated["callback"]) &&
+            equal(row["materialization"], material) && equal(row["callback"], declaration["symbol"]) &&
+            equal(row["manual"], declaration["manual"]) && equal(row["definition_line"], declaration["line"]) &&
+            equal(row["reference"], declaration["independent_reference"]) &&
+            equal(primary["manual_member"], declaration["manual_member"]) &&
+            equal(primary["manual_sha256"], declaration["manual_sha256"]) &&
+            equal(primary["source_member"], declaration["member"]) &&
+            equal(primary["source_member_sha256"], declaration["source_sha256"]) &&
+            equal(primary["input"]["source"], candidate["source"]["archive"]) &&
+            equal(candidate["source"]["signed_binary"], source["signed_jq"]) &&
+            equal(primary["input"]["independent_reference"]["sha256"], repeat["input"]["independent_reference"]["sha256"]),
+        "JSON program crosses the pinned declaration, oracle or source runtime");
+  for (const auto *part : {"file_service", "runtime", "source", "shared_object"})
+    check(equal(material[part]["sha256"], repeated["materialization"][part]["sha256"]) &&
+              is_pin(material[part]["sha256"].text()), "Repeated JSON materialization differs");
+  const auto independent = document(row["reference"]);
+  check(independent.is_array() && independent.size() >= 2 && independent.size() <= 512 &&
+            equal(n(independent.size()), row["observations"]) &&
+            equal(row["reference"]["sha256"], repeated["reference"]["sha256"]),
+        "JSON witnesses cross the pinned independent reference");
+  auto cases = Json::array();
+  std::set<std::string> inputs, outputs;
+  for (const auto &item : independent.items()) {
+    const auto invocation = item["case"];
+    const auto input = canonical(invocation);
+    check(input.size() <= 4096 && invocation.is_object() && invocation.contains("input") &&
+              invocation["arguments"].is_array() && equal(n(invocation["arguments"].size()), row["arguments"]) &&
+              item.contains("result") && inputs.insert(input).second, "Malformed or duplicate JSON witness");
+    outputs.insert(canonical(item["result"]));
+    cases.push(object({{"input_bytes", s(input)}, {"expected", item["result"]}, {"format", s("json_program")},
+                       {"witnesses", n(1)}}));
+  }
+  check(outputs.size() >= 2, "JSON witnesses lack distinct results");
+  cases.push(object({{"input_bytes", s("[]")}, {"refuse", b(true)}, {"witnesses", n(0)}}));
+  return {cases, object({{"discovery", source["discovery"]}, {"oracle", row["reference"]}, {"operation", s(meaning)},
+      {"callback", row["callback"]}, {"source_member_sha256", primary["source_member_sha256"]},
+      {"input_domain", object({{"protocol", s("bounded-json-value-and-ordered-arguments/1")},
+          {"arguments_after_input", row["arguments"]}, {"maximum_bytes", n(4096)}})}}),
+      "jq." + meaning, "structured_json_program"};
+}
+
+Args json_part_runtime(const Package &package, const Json &candidate) {
+  const auto material = candidate["materialization"];
+  const auto service = required_text(material["file_service"], "sha256");
+  check(is_pin(service), "Invalid JSON runtime directory identity");
+  const auto prefix = "bundle/runtime/json-parts/" + service + "/";
+  const auto file = package_file(package, prefix + "file-part.so");
+  const auto runtime = package_file(package, prefix + "libjq.so.1");
+  check(package.pin(prefix + "file-part.so") == service && binding_admission::file_pin(file) == service &&
+            package.pin(prefix + "libjq.so.1") == material["runtime"]["sha256"].text() &&
+            binding_admission::file_pin(runtime) == material["runtime"]["sha256"].text(),
+        "Packaged JSON program crosses the pinned native runtime");
+  return {"--dir", "/opt/brick-json", "--dir", "/opt/brick-json/" + service,
+          "--ro-bind", file.string(), "/opt/brick-json/" + service + "/file-part.so",
+          "--ro-bind", runtime.string(), "/opt/brick-json/" + service + "/libjq.so.1"};
+}
+
 Reference source_reference(const Json &candidate, const Json &plan) {
   const auto source = binding_admission::exact_row(plan["sources"], "package", required_text(candidate, "family"));
   check(equal(candidate["source"], source), "Selected program source differs from frozen plan");
