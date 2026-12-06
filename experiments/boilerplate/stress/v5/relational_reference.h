@@ -16,7 +16,8 @@ Json cases_for(const Operations &operations, const Json &fresh);
 Json normalize_value(const Json &value, const std::string &type, const std::string &comparison);
 Json alias_review(const Json &reference);
 Json wire_observations(const Json &reference, const std::string &pin, const Json &evidence);
-Json postgres(const Json &policy, const Operations &operations, const Json &cases, const fs::path &root);
+Json postgres(const Json &policy, const Operations &operations, const Json &cases, const fs::path &root,
+              std::uint64_t seed = 0);
 Json postgres_inside(const Json &work);
 Json migration(const Json &reference, const std::string &pin);
 Json compare(const Json &reference, const std::string &pin, const Json &observed);

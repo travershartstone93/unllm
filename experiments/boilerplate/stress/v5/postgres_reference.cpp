@@ -1,4 +1,5 @@
 #include "relational_reference.h"
+#include "original_pg_cohort.h"
 #include <archive.h>
 #include <archive_entry.h>
 #include <libpq-fe.h>
@@ -185,7 +186,7 @@ Json observe(PGconn *db, const Json &op, const Json &arguments) {
 }
 } // namespace
 
-Json postgres(const Json &policy, const Operations &operations, const Json &cases, const fs::path &root) {
+Json postgres(const Json &policy, const Operations &operations, const Json &cases, const fs::path &root, std::uint64_t seed) {
   const auto registry = document(policy["registry"]);
   Json source;
   for (const auto &project : registry["projects"].items())
@@ -230,7 +231,41 @@ Json postgres(const Json &policy, const Operations &operations, const Json &case
             runtime_files.contains("bin/postgres") && runtime_files.contains("share/postgresql/postgres.bki"),
         "PostgreSQL executable or recipe crossed its signed package");
 
-  const auto signed_scope = projection(source, operations, archive);
+  const bool broad = policy["schema"].text() == "unllm.original-pg-policy/1";
+  Json signed_scope, inputs = cases, peers, literals;
+  if (broad) {
+    const auto inventory = document(policy["inventory"]);
+    const auto prefix = required_text(source, "archive_root") + "/";
+    std::set<std::string> wanted_src{prefix + "src/include/catalog/pg_proc.dat", prefix + "src/include/catalog/pg_proc.h",
+        prefix + "src/include/catalog/pg_operator.dat", prefix + "src/include/catalog/pg_type.dat"};
+    if (cases.null() && !policy["pg_literal_witnesses"].null())
+      for (const auto &row : document(policy["pg_literal_witnesses"])["witnesses"].items())
+        wanted_src.insert(prefix + required_text(row["origin"], "member"));
+    std::set<std::string> wanted_bin;
+    for (const auto &row : inventory["declarations"].items()) {
+      if (row["disposition"].text() != "extracted_native_closure") continue;
+      wanted_src.insert(prefix + required_text(row["materialization"], "source_member"));
+      wanted_bin.insert(required_text(row["materialization"], "module"));
+    }
+    check(wanted_src.size() <= 96 && wanted_bin.size() <= 96, "PostgreSQL closure inventory exceeds the source archive bound");
+    pg_cohort::ArchiveContents src, bin;
+    archive_members(archive, [&](const auto &name) { return wanted_src.contains(name); },
+        [&](const auto &name, const auto &bytes) { src.emplace(name, bytes); });
+    archive_members(signed_package, [&](const auto &name) { return wanted_bin.contains(name); },
+        [&](const auto &name, const auto &bytes) { bin.emplace(name, bytes); });
+    signed_scope = pg_cohort::projection(policy, source, src, bin);
+    inputs = pg_cohort::cases(signed_scope, cases, seed);
+    if (cases.null() && !policy["duckdb_handoff"].null()) {
+      peers = pg_cohort::duckdb_witnesses(policy["duckdb_handoff"], signed_scope);
+      for (const auto &row : peers["cases"].items()) inputs.push(row);
+      peers.erase("cases");
+    }
+    if (cases.null() && !policy["pg_literal_witnesses"].null()) {
+      literals = pg_cohort::literal_witnesses(policy["pg_literal_witnesses"], signed_scope, source, src);
+      for (const auto &row : literals["cases"].items()) inputs.push(row);
+      literals.erase("cases");
+    }
+  } else signed_scope = projection(source, operations, archive);
   auto host = Json::object();
   std::map<std::string, fs::path> private_libs;
   for (const auto &path : {runtime / "bin/postgres", runtime / "bin/initdb", fs::canonical("/proc/self/exe")}) {
@@ -256,7 +291,9 @@ Json postgres(const Json &policy, const Operations &operations, const Json &case
   store_json(root / "runtime-evidence.json", object({{"files", runtime_files}, {"host_dependencies", host}, {"binary", source["binary"]["artifact"]},
       {"signature", source["signature"]}, {"recipe", source["recipe"]["artifact"]}, {"source", source["archive"]["artifact"]}}));
   save(root / "passwd", "oracle:x:" + std::to_string(getuid()) + ":" + std::to_string(getgid()) + "::/tmp:/bin/sh\n");
-  store_json(root / "worker-input.json", object({{"cases", cases}, {"operations", signed_scope["operations"]}}));
+  auto job = object({{"cases", inputs}, {"operations", signed_scope["operations"]}});
+  if (broad) job.set("original_cohort", b(true));
+  store_json(root / "worker-input.json", job);
   Args box{"/usr/bin/bwrap", "--unshare-all", "--die-with-parent", "--new-session", "--clearenv", "--ro-bind", "/usr", "/usr",
       "--symlink", "usr/bin", "/bin", "--symlink", "usr/lib", "/lib", "--symlink", "usr/lib", "/lib64",
       "--proc", "/proc", "--dev", "/dev", "--tmpfs", "/tmp", "--ro-bind", root / "passwd", "/etc/passwd",
@@ -273,6 +310,17 @@ Json postgres(const Json &policy, const Operations &operations, const Json &case
   save(root / "worker.stderr", process.err);
   check(process.exit_code == 0, "Isolated PostgreSQL reference refused: " + process.err);
   const auto measured = Json::parse(process.out);
+  if (broad) {
+    const auto rows = Json::parse(read_file(work / "original-rows.json", 32 * 1024 * 1024));
+    check(rows.is_array() && rows.size() == inputs.size() && equal(measured["rows"], n(rows.size())),
+          "Original PostgreSQL response does not cover its requested row set");
+    return object({{"schema", s("unllm.original-pg-reference/1")}, {"registry", policy["registry"]},
+        {"inventory", policy["inventory"]}, {"source", source["archive"]["artifact"]}, {"postgresql", source["binary"]["artifact"]},
+        {"datum_header", policy["datum_header"]}, {"runtime_files", runtime_files}, {"host_dependencies", host},
+        {"scope", signed_scope}, {"rows", rows}, {"session", measured["session"]}, {"seed", s(std::to_string(seed))},
+        {"duckdb_independent_witnesses", peers}, {"signed_pg_literal_witnesses", literals},
+        {"provenance", s("original_signed_engine_fidelity")}, {"candidate_executions", n(0)}, {"qualification_credit", n(0)}});
+  }
   return object({{"schema", s("unllm.postgresql-reference/1")}, {"registry", policy["registry"]},
       {"source", source["archive"]["artifact"]}, {"postgresql", source["binary"]["artifact"]},
       {"runtime_files", runtime_files}, {"host_dependencies", host}, {"catalog_declarations", signed_scope["catalog_declarations"]},
@@ -324,10 +372,21 @@ Json postgres_inside(const Json &input) {
     check(PQresultStatus(locale.get()) == PGRES_TUPLES_OK && PQntuples(locale.get()) == 1 &&
               cell(locale.get(), 0) == "C" && cell(locale.get(), 1) == "C", "PostgreSQL collation differs");
     const auto operations = index(input["operations"], "id");
+    const bool broad = input["original_cohort"].flag();
+    if (broad) {
+      const auto round = sql(db.get(), "SELECT pg_catalog.round(2.5::pg_catalog.float8), pg_catalog.round(-2.5::pg_catalog.float8)");
+      check(PQresultStatus(round.get()) == PGRES_TUPLES_OK && PQntuples(round.get()) == 1 &&
+                cell(round.get(), 0) == "2" && cell(round.get(), 1) == "-2", "Original PostgreSQL floating rounding differs");
+    }
+    std::set<std::string> exercised;
+    if (broad)
+      for (const auto &row : input["cases"].items()) exercised.insert(required_text(row, "operation"));
     for (const auto &[id, op] : operations) {
-      if (op["status"].text() != "documented_native_overload") continue;
+      if (broad ? !exercised.contains(id) : op["status"].text() != "documented_native_overload") continue;
+      check(!broad || op["status"].text() == "source_joined_original_engine", "Original PostgreSQL worker received an unadmitted OID");
       const auto oid = required_text(op["catalog"], "oid");
-      const auto row = sql(db.get(), "SELECT p.proname,p.prosrc, p.prorettype::regtype::text, p.proargtypes::text "
+      const auto row = sql(db.get(), "SELECT p.proname,p.prosrc, " +
+          std::string(broad ? "p.prorettype::text, " : "p.prorettype::regtype::text, ") + "p.proargtypes::text "
           "FROM pg_catalog.pg_proc p JOIN pg_catalog.pg_namespace ns ON p.pronamespace=ns.oid "
           "JOIN pg_catalog.pg_language l ON p.prolang=l.oid "
           "WHERE p.oid=$1::oid AND ns.nspname='pg_catalog' AND l.lanname='internal' AND p.provolatile='i' "
@@ -336,28 +395,37 @@ Json postgres_inside(const Json &input) {
       const std::map<std::string, std::pair<std::string, std::string>> types{{"bool",{"boolean","16"}},
         {"int4",{"integer","23"}},{"int8",{"bigint","20"}},{"text",{"text","25"}},{"numeric",{"numeric","1700"}}};
       std::string signature;
-      for (const auto &arg : op["arguments"].items()) signature +=
-        (signature.empty() ? "" : " ") + types.at(arg["type"].text()).second;
+      if (broad) {
+        for (const auto &oid : op["catalog"]["parameter_oids"].items())
+          signature += (signature.empty() ? "" : " ") + std::to_string(oid.integer());
+      } else {
+        for (const auto &arg : op["arguments"].items())
+          signature += (signature.empty() ? "" : " ") + types.at(arg["type"].text()).second;
+      }
+      const auto result_type = broad ? std::to_string(op["catalog"]["result_oid"].integer()) : types.at(op["result"].text()).first;
       check(PQresultStatus(row.get()) == PGRES_TUPLES_OK && PQntuples(row.get()) == 1 &&
                 cell(row.get(), 0) == op["function"].text() && cell(row.get(), 1) == op["catalog"]["native_symbol"].text() &&
-                cell(row.get(), 2) == types.at(op["result"].text()).first && cell(row.get(), 3) == signature,
+                cell(row.get(), 2) == result_type && cell(row.get(), 3) == signature,
           "Running PostgreSQL overload crosses the signed declaration " + id);
     }
     auto rows = Json::array();
     for (auto row : input["cases"].items()) {
       const auto &op = operations.at(required_text(row, "operation"));
-      auto outcome = op["status"].text() == "documented_native_overload" ? observe(db.get(), op, row["arguments"]) :
+      auto outcome = broad ? pg_cohort::observe(db.get(), op, row["arguments"]) :
+        op["status"].text() == "documented_native_overload" ? observe(db.get(), op, row["arguments"]) :
         object({{"status", s("unsupported")}, {"reason", op["reason"]}});
       row.set("outcome", outcome);
       rows.push(row);
     }
     const auto session = object({{"version_num", s(cell(settings.get(), 5))}, {"role", s(cell(settings.get(), 6))},
       {"encoding", s("UTF8")}, {"collation", s("C")}, {"timezone", s("UTC")}, {"lc_numeric", s("C")},
-      {"network", s("disabled")}, {"rounding", s("PostgreSQL exact numeric, no floating-point operations")},
+      {"network", s("disabled")}, {"rounding", s(broad ? "binary protocol with ties-to-even float8 round control" :
+        "PostgreSQL exact numeric, no floating-point operations")},
       {"read_only", b(true)}, {"write_control_sqlstate", s(write_state)}});
     db.reset();
     check(stop().exit_code == 0, "Signed PostgreSQL shutdown failed");
-    return object({{"rows", rows}, {"session", session}});
+    if (broad) store_json("/work/original-rows.json", rows);
+    return object({{"rows", broad ? n(rows.size()) : rows}, {"session", session}});
   } catch (...) {
     (void)stop();
     throw;

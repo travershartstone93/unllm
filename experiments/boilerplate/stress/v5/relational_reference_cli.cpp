@@ -1,4 +1,6 @@
 #include "relational_reference.h"
+#include "original_pg_cohort.h"
+#include <charconv>
 #include <iostream>
 #include <sqlite3.h>
 
@@ -87,6 +89,23 @@ int main(int argc, char **argv) {
       store_json(root / "reference.json", report);
       return 0;
     }
+    if (mode == "original-pg" && (argc == 6 || argc == 8)) {
+      const auto policy = pinned_json(argv[2], argv[3]);
+      check(policy["schema"].text() == "unllm.original-pg-policy/1", "Unsupported original PostgreSQL policy");
+      const std::string_view text = argv[5];
+      std::uint64_t seed = 0;
+      const auto [end, error] = std::from_chars(text.data(), text.data() + text.size(), seed);
+      check(error == std::errc{} && end == text.data() + text.size(), "Expected an unsigned cohort seed");
+      const auto fresh = argc == 8 ? pinned_json(argv[6], argv[7]) : Json{};
+      const auto root = fs::absolute(argv[4]);
+      check(fs::create_directory(root), "Original PostgreSQL output requires a fresh directory");
+      auto report = postgres(policy, {}, fresh, root, seed);
+      report.set("policy_sha256", s(argv[3]));
+      if (argc == 8) report.set("fresh_cases_sha256", s(argv[7]));
+      store_json(root / "reference.json", report);
+      pg_cohort::write_ledger(report, policy, root);
+      return 0;
+    }
     if (mode == "migration" && argc == 5) {
       check(!fs::exists(argv[4]), "Migration output must be new");
       store_json(argv[4], migration(pinned_json(argv[2], argv[3]), argv[3]));
@@ -103,6 +122,7 @@ int main(int argc, char **argv) {
       return 0;
     }
     throw std::runtime_error("Usage: v5-relational-reference reference POLICY SHA NEW_DIR [CASES SHA] | "
+        "original-pg POLICY SHA NEW_DIR SEED [CASES SHA] | "
         "migration REFERENCE SHA NEW_REPORT | compare REFERENCE SHA OBSERVATIONS SHA NEW_REPORT | "
         "wire-observations REFERENCE SHA FILE_EVIDENCE SHA NEW_REPORT");
   } catch (const std::exception &error) {
