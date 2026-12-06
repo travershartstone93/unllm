@@ -23,7 +23,7 @@ stage_header() {
     done < <(jq -r '[.providers[].headers[]]|unique[]' components/emission.json)
 } | sort -u > components/header-roots.txt
 while IFS= read -r path; do
-    [[ $path =~ ^(headers|providers)/[a-zA-Z0-9_-]+\.hpp$ && -f $bundle/$path ]] || exit 2
+    [[ $path =~ ^(headers|providers)/[a-zA-Z0-9_-]+\.(h|hpp)$ && -f $bundle/$path ]] || exit 2
     printf '#include "%s"\n' "$path"
 done < components/header-roots.txt > components/header-roots.cpp
 # Match conditional includes controlled by the selected packages' compiler flags.

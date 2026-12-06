@@ -91,7 +91,7 @@ jq '.r.operations[1].outcome="absent"' goal > bad-goal
 # Exercise the same public metadata through vocabulary generation and native planning.
 mkdir -p bundle/{providers,headers} components bricks
 jq '.providers[1] += {effect:"select_group_row",call:"brick_miner::records::select_group_row",
-                       args:["which","order_by","result_order"],header:"select.hpp"} |
+                       args:["which","order_by","result_order"],header:"select.h"} |
     .outcomes={select_group_row:{meaning:"Choose one member",parameters:{which:"text",order_by:"text",result_order:"text"}}} |
     .base_outcomes=[] | .entry_outcomes={"text/plain":[]} | .format_terms={"fixture":"text/plain"}' catalog > bundle/providers/contracts.json
 echo fixture > request.txt
@@ -116,13 +116,13 @@ jq '.r.parameters.which="max"' goal > invalid
 echo '[]' > components/helpers.json
 cp provider_types.hpp bundle/providers/
 cp demo.hpp bundle/providers/
-printf '#define DETAIL "shared.hpp"\n#include DETAIL\n' > bundle/headers/select.hpp
+printf '#define DETAIL "shared.hpp"\n#include DETAIL\n' > bundle/headers/select.h
 mkdir -p bundle/providers/detail
 echo '#include "detail/leaf.h"' > bundle/headers/shared.hpp
 echo 'struct Dependency {};' > bundle/providers/detail/leaf.h
 echo '#error unrelated header' > bundle/headers/unrelated.hpp
 "$here/stage-headers.sh" "$work/bundle"
-echo '#include "select.hpp"' | c++ -std=c++17 -Ibricks -x c++ -fsyntax-only -
+echo '#include "select.h"' | c++ -std=c++17 -Ibricks -x c++ -fsyntax-only -
 [[ ! -e bricks/unrelated.hpp ]]
 
 # The interpreter supplies only result fields. Exercise the normal native entry
