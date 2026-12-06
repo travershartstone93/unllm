@@ -1,4 +1,5 @@
 #include "semantic_novelty.h"
+#include "standard_program_evidence.h"
 #include <algorithm>
 #include <charconv>
 #include <cmath>
@@ -70,6 +71,48 @@ void add_probe(Record &record, const Json &args, const Json &value, const Json &
   record.probes.push_back({args, value, evidence, protocol, outcome, radius});
 }
 
+void standard_probe(Record &row, const Json &args, const Json &values, const Json &evidence) {
+  check(args.is_array() && values.is_array(), "Standard probes require ordered arguments and return values");
+  const auto output = values.size() == 1 ? values.at(0) : object({{"ordered_standard_values", values}});
+  add_probe(row, args, output, evidence, scalar_tuple(args) ? "positional-scalars/1" : "standard-tagged-values/1");
+}
+
+// These adapters only expose the typed subset of actual retained outputs.
+// Opaque or contextual input still has an exact-wire observation.
+bool measured_program(Record &row, const Json &candidate, const Json &spec, const Json &actual, const Json &evidence) {
+  const auto profile = candidate["profile"]["id"].text();
+  if (profile == "jq-json-program-file/1") {
+    const auto request = Json::parse(spec["bytes"].text());
+    if (!request.contains("input") || !request["arguments"].is_array()) return false;
+    auto args = array({request["input"]});
+    for (const auto &arg : request["arguments"].items()) args.push(arg);
+    add_probe(row, args, actual, evidence, scalar_tuple(args) ? "positional-scalars/1" : "jq-json-input/1");
+    return true;
+  }
+  const auto standard = profile == "standard-program-file/1";
+  const auto boxed = candidate["boxed"].is_object();
+  if (!standard && !boxed) return false;
+  const auto input = Json::parse(spec["bytes"].text());
+  if (input["schema"].text() != (standard ? "unllm.standard-arguments/1" : "unllm.boxed-formula-input/1") ||
+      actual["schema"].text() != (standard ? "unllm.standard-results/1" : "unllm.boxed-formula-output/1") ||
+      !input["rows"].is_array() || !actual["rows"].is_array() || input["rows"].size() != actual["rows"].size())
+    return false;
+  const auto declaration = candidate["declaration"]["independent_reference"];
+  if (boxed && declaration["standard"]["syntax"].text().empty()) return false;
+  auto staged = row;
+  for (std::size_t i = 0; i < input["rows"].size(); ++i) {
+    const auto given = input["rows"].at(i), returned = actual["rows"].at(i);
+    if (!given["id"].is_string() || !equal(given["id"], returned["id"]) || !given["arguments"].is_array() ||
+        (standard ? !returned["values"].is_array() : !returned.contains("value"))) return false;
+    auto case_evidence = evidence.clone();
+    case_evidence.set("row_id", given["id"]);
+    if (standard) standard_probe(staged, given["arguments"], returned["values"], case_evidence);
+    else add_probe(staged, given["arguments"], returned["value"], case_evidence, formula_protocol(declaration, given["arguments"]));
+  }
+  row.probes = std::move(staged.probes);
+  return true;
+}
+
 std::optional<int64_t> decimal(const Json &input) {
   const auto text = input.text();
   int64_t integer = 0;
@@ -139,7 +182,7 @@ bool measured_numeric(Record &r, const Json &candidate, const Json &spec, const 
 }
 
 void load_catalog(std::vector<Record> &records, std::map<std::string, std::size_t> &qualified,
-                  const Json &ref, const std::string &role, Json &sources) {
+                  const Json &ref, const std::string &role, Json &sources, bool extended = false) {
   const auto pkg = open_catalog(ref);
   const auto manifest = required_text(ref, "sha256");
   const auto rows = bulk_acceptance::index(pinned_member(pkg, "bundle/providers/contracts.json")["providers"], "id");
@@ -178,6 +221,12 @@ void load_catalog(std::vector<Record> &records, std::map<std::string, std::size_
     add_alias(row, binding["call"]);
     add_alias(row, candidate["declaration"]["symbol"]);
     add_alias(row, profile["meaning"]);
+    if (extended && candidate["standard_program"].is_object()) {
+      const auto scope = candidate["standard_program"];
+      add_alias(row, scope["operation"]);
+      add_alias(row, scope["standard_anchor"]);
+      row.domain.set("standard_program", scope["signature"]);
+    }
     const auto fp = contract["fingerprint"];
     if (is_pin(fp["suite_sha256"].text()) && is_pin(fp["observations_sha256"].text()))
       row.fingerprint = digest(array({fp["suite_sha256"], fp["observations_sha256"]}));
@@ -199,7 +248,8 @@ void load_catalog(std::vector<Record> &records, std::map<std::string, std::size_
           const auto code = seen["exit"].integer(-1);
           const auto value = seen["value"];
           if (code == 0 && matching != by_input.end() &&
-              measured_numeric(row, candidate, matching->second, value, evidence)) continue;
+              (measured_numeric(row, candidate, matching->second, value, evidence) ||
+               (extended && measured_program(row, candidate, matching->second, value, evidence)))) continue;
           add_probe(row, array({s(hash)}),
                     code == 0 ? value : object({{"exit", seen["exit"]}, {"diagnostic", seen["diagnostic"]}}), evidence,
                     "exact-file-bytes/1:" + interface["structural_input"].text() + ":" + interface["structural_output"].text(),
@@ -400,6 +450,57 @@ void load_development(std::vector<Record> &records, const Json &source, Json &so
   }
   sources.push(object({{"role", s("development_controls")}, {"input", source}, {"records", n(doc["records"].size())}}));
 }
+
+void load_standard(std::vector<Record> &records, const Json &source, bool development, Json &sources) {
+  const auto evidence = read_standard_program_evidence(source, development);
+  std::size_t selected = 0, probes = 0, linked = 0;
+  std::set<std::string> inspected;
+  auto dispositions = Json::object(), details = Json::array();
+  for (const auto &declaration : evidence.census["declarations"].items()) {
+    const auto status = required_text(declaration, "disposition");
+    const auto name = required_text(declaration, "name");
+    check(inspected.insert(name).second, "Repeated standard source name");
+    dispositions.set(status, n(dispositions[status].integer() + 1));
+    if (status != "prepared_independent_reference") continue;
+    const auto registration = declaration["registration"];
+    const auto group = required_text(declaration, "operation_group"), symbol = required_text(registration, "symbol");
+    const auto part = verify_standard_program_part(evidence, declaration);
+    linked += !part.null();
+    auto row = make_record("standard/" + group + "/" + symbol, "incoming_standard_program", group, "standard-program-file/1",
+        development ? "development_reference_only" : part.null() ? "standard_reference_without_native_link" :
+                      "independent_standard_reference_and_signed_native_link",
+        declaration["domain"], object({{"reference", source["reference"]}, {"registration", registration},
+          {"meaning", declaration["meaning"]}, {"effects", declaration["effects"]}, {"native_part", part},
+          {"declaration_sha256", s(digest(declaration))}, {"development_only", b(development)}}));
+    add_alias(row, declaration["name"]);
+    add_alias(row, declaration["meaning"]["standard_name"]);
+    add_alias(row, registration["symbol"]);
+    const auto anchor = declaration["meaning"]["standard_name"].text();
+    if (!development && !anchor.empty()) row.anchor = "common-lisp-standard/" + anchor;
+    std::set<std::string> ids;
+    const auto cases = declaration["cases"];
+    check(cases.is_array() && cases.size() <= 256, "Standard reference cases exceed the audit bound");
+    for (const auto &trial : cases.items()) {
+      const auto id = required_text(trial, "id");
+      check(ids.insert(id).second && trial["arguments"].is_array() && trial["values"].is_array(),
+            "Repeated or malformed typed standard reference case");
+      const auto origin = trial["origin"].text();
+      check(development || (trial["source"].is_object() &&
+          (origin == "ansi_literal_checked_in_sbcl" || origin == "ansi_projection_checked_in_sbcl" || origin == "sbcl_variation")),
+          "Standard reference case has no independent source");
+      auto authority = locator(source["reference"], name, id);
+      authority.set("upstream", trial["source"]);
+      authority.set("origin", trial["origin"]);
+      standard_probe(row, trial["arguments"], trial["values"], authority);
+      ++probes;
+    }
+    details.push(object({{"declaration", s(name)}, {"linked", b(!part.null())}, {"witnesses", n(cases.size())}}));
+    records.push_back(std::move(row));
+    ++selected;
+  }
+  sources.push(object({{"role", s("incoming_standard_program")}, {"input", source}, {"selected", n(selected)},
+      {"probes", n(probes)}, {"native_links", n(linked)}, {"dispositions", dispositions}, {"rows", details}}));
+}
 } // namespace
 
 std::vector<Record> load_records(const Json &policy, Json &sources) {
@@ -416,12 +517,18 @@ std::vector<Record> load_records(const Json &policy, Json &sources) {
             equal(plan["reserved_evidence"], policy["reserved"]),
         "Novelty policy crosses frozen catalog or exclusion scope");
   std::map<std::string, std::size_t> qualified;
-  load_catalog(records, qualified, policy["baseline"], "staged_baseline", sources);
+  const auto standard_sources = policy["standard_sources"];
+  const bool extended = standard_sources.is_array() || policy["additional_comparators"].is_array();
+  load_catalog(records, qualified, policy["baseline"], "staged_baseline", sources, extended);
   for (const auto &ref : policy["catalog_comparators"].items())
-    load_catalog(records, qualified, ref, "live_comparator", sources);
+    load_catalog(records, qualified, ref, "live_comparator", sources, extended);
+  for (const auto &ref : policy["additional_comparators"].items())
+    load_catalog(records, qualified, ref, "prior_staged_comparator", sources, true);
   for (const auto &ref : policy["reserved"].items()) load_reserved(records, ref, sources);
-  load_formula(records, policy["openformula"], sources);
-  load_json_parts(records, policy["json_parts"], sources);
+  if (!policy["openformula"].null()) load_formula(records, policy["openformula"], sources);
+  if (!policy["json_parts"].null()) load_json_parts(records, policy["json_parts"], sources);
+  for (const auto &source : standard_sources.items())
+    load_standard(records, source, policy["standard_development"].flag(), sources);
   return records;
 }
 } // namespace v5::novelty

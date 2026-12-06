@@ -2,6 +2,7 @@
 
 #include "projection_readback.h"
 #include "qualified_binding_view.h"
+#include "standard_program_evidence.h"
 #include <sstream>
 
 namespace v5::bulk_acceptance {
@@ -181,6 +182,7 @@ struct Reference {
 };
 
 Reference source_reference(const Json &candidate, const Json &policy);
+Reference standard_reference(const Json &candidate, const StandardProgramEvidence &source);
 inline constexpr auto json_part_profile = "jq-json-program-file/1";
 Reference json_part_reference(const Json &candidate, const Json &plan);
 Args json_part_runtime(const Package &package, const Json &candidate);

@@ -288,6 +288,35 @@ Json audit(const Json &policy) {
   result.set("baseline", policy["baseline"]);
   result.set("catalog_comparators", policy["catalog_comparators"]);
   result.set("reserved", policy["reserved"]);
+  if (policy["standard_sources"].is_array() || policy["additional_comparators"].is_array()) {
+    result.set("standard_sources", policy["standard_sources"]);
+    result.set("standard_development", b(policy["standard_development"].flag()));
+    result.set("additional_comparators", policy["additional_comparators"]);
+    std::map<std::string, std::set<std::string>> by_anchor;
+    for (const auto &row : records)
+      if (!row.anchor.empty()) by_anchor[row.anchor].insert(row.id);
+    auto anchored = Json::array();
+    for (const auto &[anchor, members] : by_anchor) {
+      if (members.size() < 2) continue;
+      auto ids = Json::array();
+      for (const auto &id : members) ids.push(s(id));
+      anchored.push(object({{"canonical_anchor", s(anchor)}, {"records", ids}, {"promotion", s("review_required")}}));
+    }
+    auto edges = Json::array();
+    std::set<std::pair<std::string, std::string>> seen;
+    for (const auto &incoming : result["incoming"].items()) {
+      const auto id = incoming["record_id"].text();
+      for (const auto &peer : incoming["peers"].items()) {
+        const auto other = peer["record_id"].text(), relationship = peer["relationship"].text();
+        if (relationship != "ambiguous_common_behavior" && relationship != "canonical_overlap" &&
+            relationship != "canonical_conflict" && relationship != "semantic_overlap_unresolved") continue;
+        if (!seen.emplace(std::min(id, other), std::max(id, other)).second) continue;
+        edges.push(object({{"incoming", s(id)}, {"peer", peer}, {"promotion", s("review_required")}}));
+      }
+    }
+    result.set("alias_review", object({{"canonical_groups", anchored}, {"comparison_edges", edges},
+        {"rule", s("Finite overlaps nominate review and do not establish transitive equivalence.")}}));
+  }
   return result;
 }
 } // namespace v5::novelty

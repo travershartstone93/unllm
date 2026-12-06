@@ -14,6 +14,15 @@ constexpr auto projection = "unllm.standard-program-bindings/1";
 constexpr auto service = "standard_program_service.h", transport = "standard_program_transport.h";
 constexpr auto callable = "unllm::standard_program::invoke";
 
+bool bounded_effects(const Json &effects) {
+  const std::set<std::string> admitted{"bounded_value_only", "no_callable_designators", "fresh_inputs"};
+  std::set<std::string> seen;
+  if (!effects.is_array()) return false;
+  for (const auto &effect : effects.items())
+    if (!admitted.contains(effect.text()) || !seen.insert(effect.text()).second) return false;
+  return seen.contains("bounded_value_only");
+}
+
 Json s(const std::string &value) { return Json::string(value); }
 bool same(const Json &left, const Json &right) { return canonical(left) == canonical(right); }
 bool sha(const std::string &value) {
@@ -58,9 +67,8 @@ fs::path verify_member(const Package &pkg, const std::string &relative, const st
 Json checked_selection(const Package &pkg, const Json &record, bool development) {
   const auto id = required_text(record, "logical_id");
   check(sha(id) && sha(required_text(record, "contract_sha256")) && sha(required_text(record, "binding_sha256")) &&
-            std::regex_match(required_text(record, "standard_anchor"), std::regex("[A-Za-z0-9_.:/-]{1,200}")) &&
-            record["effects"].is_array() && record["effects"].size() == 1 &&
-            record["effects"].at(0).text() == "bounded_value_only", "Invalid standard behavior scope");
+            std::regex_match(required_text(record, "standard_anchor"), std::regex("[A-Za-z0-9_.:/+*<>=!?%-]{1,200}")) &&
+            bounded_effects(record["effects"]), "Invalid standard behavior scope");
   auto report = object({{"descriptor", record}});
   const auto rows = pkg.json("bundle/providers/contracts.json")["providers"];
   Json raw;

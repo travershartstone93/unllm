@@ -1,6 +1,8 @@
 #include "bulk_acceptance.h"
 #include "boxed_formula_build.h"
 #include "boxed_formula_transport.h"
+#include "standard_program_build.h"
+#include "standard_program_transport.h"
 #include <algorithm>
 #include <archive.h>
 #include <archive_entry.h>
@@ -141,6 +143,92 @@ Reference stdlib_reference(const Json &candidate, const Json &tests, const Json 
   auto cases = array({object({{"input_bytes", s(canonical(inputs))}, {"expected", expected},
                               {"witnesses", n(seen.size())}})});
   return {cases, policy["stdlib_reference"], group, "public_api"};
+}
+
+Reference standard_reference(const Json &candidate, const StandardProgramEvidence &source) {
+  const auto scope = candidate["standard_program"], frozen = source.source["reference"];
+  const auto group = required_text(scope, "operation");
+  const auto declaration = candidate["declaration"];
+  const auto symbol = required_text(declaration, "symbol");
+  Json selected;
+  for (const auto &entry : source.census["declarations"].items()) {
+    if (entry["operation_group"].text() != group || entry["registration"]["symbol"].text() != symbol) continue;
+    check(selected.null(), "Ambiguous standard source declaration");
+    selected = entry;
+  }
+  check(!selected.null() && selected["disposition"].text() == "prepared_independent_reference",
+        "No independently evidenced standard operation for this declaration");
+  const auto service = verify_standard_program_part(source, selected);
+  const auto registration = selected["registration"];
+  const auto parts = source.native_parts;
+  const auto runtime = scope["runtime"];
+  check(!service.null() && equal(scope["reference"], frozen) &&
+            equal(scope["standard_anchor"], selected["meaning"]["standard_name"]) &&
+            is_pin(scope["standard_sha256"].text()) && equal(scope["effects"], selected["effects"]) &&
+            equal(declaration["line"], registration["line"]) &&
+            equal(declaration["member"], registration["member"]) &&
+            equal(candidate["source"]["archive"]["sha256"], parts["source"]["sha256"]) &&
+            runtime["entry"].text() == "part.so" && runtime["files"].size() == 2 &&
+            equal(runtime["files"]["part.so"], service["service"]["sha256"]) &&
+            equal(runtime["files"][required_text(parts, "soname")], service["library"]["sha256"]),
+        "Qualified standard scope crosses the independent declaration or native closure");
+  const auto signature = scope["signature"];
+  const auto arity = service["arity"].integer();
+  check(arity >= 0 ? signature["required"].integer() == arity && signature["arguments"].size() == static_cast<std::size_t>(arity) :
+                    signature["required"].integer() >= -arity - 1 && signature["arguments"].size() <= 12,
+        "Standard scope disagrees with source arity");
+  auto goal = object({{"version", s(standard_goal_version)}, {"operation", s(group)},
+      {"signature", signature}, {"standard_sha256", scope["standard_sha256"]}});
+  const auto domain = selected["domain"];
+  const auto arity_scope = domain["arity"];
+  check(domain.is_object() && arity_scope["minimum"].is_integer() && arity_scope["maximum"].is_integer() &&
+            signature["required"].integer() >= arity_scope["minimum"].integer() &&
+            signature["arguments"].size() <= static_cast<std::size_t>(arity_scope["maximum"].integer(-1)),
+        "Standard signature exceeds the independent reference arity");
+  using namespace unllm::standard_program;
+  const auto typed = signature_from(unllm::standard_program::document(QByteArray::fromStdString(signature.dump())));
+  const auto wrap = [](const char *version, const Json &rows) {
+    return object({{"schema", s(version)}, {"rows", rows}});
+  };
+  std::set<std::string> ids, distinguishing_inputs, results;
+  auto input = Json::array(), output = Json::array(), held = Json::array();
+  const auto cases = selected["cases"];
+  check(cases.is_array() && cases.size() >= 2 && cases.size() <= 256, "Standard reference witness count is outside its bound");
+  for (const auto &trial : cases.items()) {
+    const auto id = required_text(trial, "id"), origin = required_text(trial, "origin");
+    const auto locator = trial["source"];
+    check(ids.insert(id).second && trial["arguments"].is_array() && trial["values"].is_array() &&
+              (origin == "ansi_literal_checked_in_sbcl" || origin == "ansi_projection_checked_in_sbcl" || origin == "sbcl_variation") &&
+              locator["line"].integer() > 0 && is_pin(locator["sha256"].text()) && !locator["member"].text().empty(),
+          "Standard witness lacks an independent case identity");
+    const auto given = object({{"id", trial["id"]}, {"arguments", trial["arguments"]}});
+    const auto wanted = object({{"id", trial["id"]}, {"values", trial["values"]}});
+    try {
+      const auto row_ids = validate_file(QByteArray::fromStdString(canonical(wrap(input_schema, array({given})))), typed);
+      (void)validate_file(QByteArray::fromStdString(canonical(wrap(output_schema, array({wanted})))), typed, &row_ids);
+    } catch (const std::runtime_error &error) {
+      held.push(object({{"id", trial["id"]}, {"reason", s(error.what())}, {"source", locator}}));
+      continue;
+    }
+    distinguishing_inputs.insert(canonical(trial["arguments"]));
+    results.insert(canonical(trial["values"]));
+    input.push(given);
+    output.push(wanted);
+  }
+  check(distinguishing_inputs.size() >= 2 && results.size() >= 2,
+        "Standard scope lacks two independent distinguishing cases in the admitted profile");
+  const auto inputs = wrap(input_schema, input), outputs = wrap(output_schema, output);
+  auto malformed = wrap(input_schema, array({object({{"id", s("invalid")}, {"arguments", Json{}}})}));
+  auto tests = array({object({{"input_bytes", s(canonical(inputs))}, {"expected", outputs}, {"witnesses", n(input.size())},
+      {"format", s("standard_json")}}), object({{"input_bytes", s(canonical(malformed))}, {"refuse", b(true)}, {"witnesses", n(0)}})});
+  const bool domain_verified = domain["kind"].text() != "finite_witnesses" &&
+      equal(domain["consumer_signature"], signature) && held.size() == 0 && domain["source"].is_object() &&
+      is_pin(domain["source"]["sha256"].text()) && domain["source"]["line"].integer() > 0;
+  const auto identity = object({{"reference", frozen}, {"declaration_sha256", s(digest(selected))}, {"registration", registration},
+      {"native_part", service}, {"goal", goal}, {"domain", domain}, {"out_of_scope_cases", held},
+      {"input_domain", domain_verified ? domain : Json{}}, {"input_domain_status", s(domain_verified ? "source_bound" : "finite_grid_only")},
+      {"scenario", object({{"input", inputs}, {"output", outputs}})}});
+  return {tests, identity, group, "structured_standard_program"};
 }
 
 Reference json_part_reference(const Json &candidate, const Json &plan) {

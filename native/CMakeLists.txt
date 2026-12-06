@@ -527,10 +527,17 @@ add_library(v5-transfer-support STATIC EXCLUDE_FROM_ALL "${V5_DIR}/transfer_supp
 target_compile_definitions(v5-transfer-support PUBLIC UNLLM_SOURCE_DIR="${UNLLM_ROOT}")
 target_link_libraries(v5-transfer-support PUBLIC unllm_native_core)
 
+add_library(v5-standard-program-evidence STATIC EXCLUDE_FROM_ALL "${V5_DIR}/standard_program_evidence.cpp")
+target_link_libraries(v5-standard-program-evidence PUBLIC v5-transfer-support Qt6::Core LibArchive::LibArchive)
+pkg_check_modules(V5_MINER_REFERENCE_ENCODER QUIET IMPORTED_TARGET jsoncpp)
+if(V5_MINER_REFERENCE_ENCODER_FOUND)
+  target_compile_definitions(v5-standard-program-evidence PRIVATE V5_HAVE_MINER_REFERENCE_ENCODER)
+  target_link_libraries(v5-standard-program-evidence PRIVATE PkgConfig::V5_MINER_REFERENCE_ENCODER)
+endif()
 add_executable(v5-semantic-novelty EXCLUDE_FROM_ALL "${V5_DIR}/semantic_novelty.cpp"
   "${V5_DIR}/semantic_novelty_inputs.cpp")
 target_compile_definitions(v5-semantic-novelty PRIVATE QT_NO_KEYWORDS)
-target_link_libraries(v5-semantic-novelty PRIVATE v5-transfer-support ${SQLITE_TARGET} Qt6::Core)
+target_link_libraries(v5-semantic-novelty PRIVATE v5-standard-program-evidence ${SQLITE_TARGET} Qt6::Core)
 
 add_executable(v5-contract-lookup EXCLUDE_FROM_ALL "${V5_DIR}/contract_lookup.cpp")
 target_compile_definitions(v5-contract-lookup PRIVATE QT_NO_KEYWORDS)
@@ -736,7 +743,8 @@ if(EXISTS "${UNLLM_TANTIVY_REFERENCE_DIR}/libunllm_search.a")
   add_executable(v5-bulk-acceptance EXCLUDE_FROM_ALL "${V5_DIR}/bulk_acceptance.cpp"
     "${V5_DIR}/bulk_acceptance_reference.cpp" "${V5_DIR}/bulk_acceptance_application.cpp")
   target_compile_definitions(v5-bulk-acceptance PRIVATE QT_NO_KEYWORDS)
-  target_link_libraries(v5-bulk-acceptance PRIVATE v5-boxed-formula-support "${V5_RECOVERY_SEARCH}"
+  target_link_libraries(v5-bulk-acceptance PRIVATE v5-boxed-formula-support v5-standard-program-evidence
+    v5-standard-program-support "${V5_RECOVERY_SEARCH}"
     ${SQLITE_TARGET} Qt6::Core LibArchive::LibArchive ${CMAKE_DL_LIBS} Threads::Threads m)
   add_dependencies(v5-bulk-acceptance v5-semantic-build v5-h1b-category-check)
   add_executable(v5-miner-recovery-check EXCLUDE_FROM_ALL "${V5_DIR}/miner_recovery_check.cpp")
