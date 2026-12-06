@@ -164,9 +164,10 @@ Json observations(const fs::path &program, const fs::path &root, const Json &cas
     fs::create_directory(job);
     const auto data = test["input_hex"].is_string() ? decode_hex(test["input_hex"].text()) : test["input_bytes"].text();
     const bool refusal = test["refuse"].flag();
+    const bool destination_present = !test["destination_present"].is_boolean() || test["destination_present"].flag();
     save(job / "input", data);
     fs::create_directory(job / "output");
-    if (refusal) save(job / "output/actual", "retained output\n");
+    if (refusal && destination_present) save(job / "output/actual", "retained output\n");
     Args command{"/usr/bin/bwrap", "--unshare-all", "--die-with-parent", "--clearenv"};
     command.insert(command.end(), runtime.begin(), runtime.end());
     command.insert(command.end(), {
@@ -185,12 +186,14 @@ Json observations(const fs::path &program, const fs::path &root, const Json &cas
     const bool boxed = test["format"].text() == "boxed_json";
     const bool same_result = boxed ? boxed_formula_equal(observed, want, tolerance) :
         test["format"].text() == "json_program" ? boxed_formula_equal(observed, want) : equal(observed, want);
-    const bool matched = refusal ? (exit["exit"].integer() == 1 && output == "retained output\n")
+    const bool matched = refusal ? (exit["exit"].integer() == 1 &&
+        (destination_present ? output == "retained output\n" : !fs::exists(fs::symlink_status(path))))
                                  : (exit["exit"].integer() == 0 && same_result);
     auto row = object({{"input_sha256", s(sha256(data))}, {"output_sha256", s(sha256(output))},
                        {"actual", observed}, {"matched", b(matched)}, {"witnesses", test["witnesses"]},
                        {"refusal_control", b(refusal)}, {"exit", exit["exit"]}});
     if (boxed) row.set("strict_match", b(boxed_formula_equal(observed, want) && exit["exit"].integer() == 0));
+    if (test["destination_present"].is_boolean()) row.set("destination_present", b(destination_present));
     receipt.push(row);
   }
   return receipt;
@@ -209,6 +212,51 @@ std::optional<StandardProgramEvidence> standard_source(const Json &plan) {
   }
   if (matching.null()) return {};
   return read_standard_program_evidence(matching);
+}
+
+int standard_preflight(const Json &input, const fs::path &output) {
+  check(input["schema"].text() == "unllm.corpus-mining-preflight/1" &&
+            !fs::exists(output) && equal(input["candidate_attempts"], n(0)), "Expected a fresh passive corpus preflight");
+  const auto plan = document(input["plan"]);
+  const auto source_scope = input["source_scope"];
+  std::set<std::string> expected{canonical(plan["qualification_baseline"])}, compared;
+  for (const auto &catalog : plan["comparison_catalogs"].items()) expected.insert(canonical(catalog));
+  for (const auto &row : source_scope["comparison_catalogs"].items())
+    check(compared.insert(canonical(row["catalog"])).second, "Repeated comparison catalog in standard preflight");
+  check(equal(input["parent"], plan["qualification_baseline"]) && equal(source_scope["plan"], input["plan"]) &&
+            compared == expected &&
+            equal(source_scope["reserved_evidence"], plan["reserved_evidence"]), "Standard preflight crosses its pinned plan");
+  (void)open_catalog(input["parent"]);
+  const auto source = standard_source(plan);
+  check(source.has_value() && source_scope["dispositions"].is_array(), "Standard preflight lacks a pinned native source");
+  auto rows = Json::array();
+  std::size_t passed = 0;
+  for (const auto &row : source_scope["dispositions"].items()) {
+    if (row["source"].text() != "ecl" || row["status"].text() != "enrolled") continue;
+    auto review = object({{"job", row["job"]}, {"name", row["meaning"]}});
+    try {
+      const auto declaration = binding_admission::exact_row(source->census["declarations"], "name", required_text(row, "meaning"));
+      check(equal(row["entry"], declaration["registration"]) && equal(row["operation_group"], declaration["operation_group"]),
+            "Standard preflight crosses the signed registration");
+      const auto part = verify_standard_program_part(*source, declaration);
+      const auto scope = verify_standard_predicate_scope(*source, declaration, part);
+      check(equal(row["job"], scope["job"]) && equal(row["native_service"]["service"], part["service"]) &&
+                equal(row["native_service"]["library"], part["library"]) && equal(row["native_service"]["arity"], part["arity"]),
+            "Standard preflight crosses the derived job or native link");
+      review.set("scope", scope);
+      review.set("verdict", s("source_scope_verified"));
+      ++passed;
+    } catch (const std::exception &error) {
+      review.set("verdict", s("refused"));
+      review.set("reason", s(error.what()));
+    }
+    rows.push(review);
+  }
+  const auto verdict = rows.size() > 0 && passed == rows.size();
+  store_json(output, object({{"schema", s("unllm.standard-preflight-readback/1")}, {"plan", input["plan"]},
+      {"parent", input["parent"]}, {"rows", rows}, {"enrolled", n(rows.size())}, {"verified", n(passed)},
+      {"target_executions", n(0)}, {"qualification_credit", n(0)}}));
+  return verdict ? 0 : 3;
 }
 
 Json section_review(const Json &contract, const Json &candidate, const Package &proof, const Json &result) {
@@ -518,11 +566,11 @@ Json check_member(const Catalog &parent, const Catalog &stage, const Json &entry
         standard_part ? standard_reference(candidate, *standard) :
         program_source ? source_reference(candidate, document(policy["corpus_plan"])) : stdlib_reference(candidate, stdlib, policy);
     result.set("reference", reference.identity);
-    if (json_part) result.set("group", s(reference.group));
+    if (json_part || standard_part) result.set("group", s(reference.group));
     bool novelty_held = false;
     if ((boxed || json_part || standard_part) && !frozen.null()) {
       const auto operation = boxed ? candidate["boxed"]["operation"] :
-          standard_part ? reference.identity["goal"]["operation"] : reference.identity["operation"];
+          standard_part ? s(reference.group) : reference.identity["operation"];
       const auto audit_key = boxed ? "openformula/" + required_text(candidate["boxed"], "discovery_candidate_id") :
           standard_part ? "standard/" + operation.text() + "/" + required_text(candidate["declaration"], "symbol") :
           "jq/" + operation.text();
@@ -619,7 +667,7 @@ Json check_member(const Catalog &parent, const Catalog &stage, const Json &entry
     store_json(root / "reference-cases.json", reference.cases);
     result.set("stage", s("behavior"));
     const auto integration = boxed ? document(policy["boxed_integration"]) : Json{};
-    const auto runtime = json_part ? json_part_runtime(stage.package, candidate) :
+    const auto runtime = standard_part ? Args{} : json_part ? json_part_runtime(stage.package, candidate) :
         boxed_formula_runtime(stage.package.root, stage.reference["sha256"].text(), integration);
     const auto tolerance = boxed_formula_tolerance(integration);
     const auto direct_results = standard_part ? Json{} : observations(direct, standalone_dir, reference.cases, runtime, tolerance);
@@ -681,6 +729,8 @@ int main(int argc, char **argv) {
     check(::setenv("PATH", "/usr/bin", 1) == 0 && ::setenv("UNLLM_MODEL", "off", 1) == 0 &&
               ::setenv("UNLLM_NO_SERVER", "1", 1) == 0 && ::unsetenv("UNLLM_FILE_BUILD_RESOURCES") == 0,
           "Could not establish the offline acceptance environment");
+    if (argc == 5 && std::string_view(argv[1]) == "standard-preflight")
+      return standard_preflight(pinned_json(argv[2], argv[3]), argv[4]);
     if (argc == 5 && std::string_view(argv[1]) == "program-references") {
       const auto policy = pinned_json(argv[2], argv[3]);
       const fs::path output = argv[4];
@@ -783,7 +833,7 @@ int main(int argc, char **argv) {
                 equal(run["decision_sha256"], policy["launch_decision"]["sha256"]) &&
                 equal(run["worker_sha256"], policy["miner_worker"]["sha256"]) &&
                 equal(run["parent_sha256"], parent.reference["sha256"]) &&
-                plan_doc["acceptance"]["minimum_distinct"].integer() >= (standard ? 1 : 200),
+                plan_doc["acceptance"]["minimum_distinct"].integer() >= 200,
             "Fresh run crosses its frozen census, reservations, or minimum");
       report.set("fresh_freeze", object({{"plan", policy["corpus_plan"]}, {"preflight", policy["preflight"]},
                                         {"launch_decision", policy["launch_decision"]}, {"worker", policy["miner_worker"]},

@@ -4,6 +4,7 @@
 #include <archive.h>
 #include <archive_entry.h>
 #include <array>
+#include <cctype>
 #include <regex>
 #include <sstream>
 #ifdef V5_HAVE_MINER_REFERENCE_ENCODER
@@ -115,11 +116,40 @@ std::string producer_reference_digest(const Data &declaration) {
   throw std::runtime_error("JsonCpp is required for the producer declaration encoding");
 #endif
 }
+
+void read_independent_observations(StandardProgramEvidence &evidence) {
+  const auto &census = evidence.census;
+  const auto requests = document(census["requests"]), batches = census["oracle_batches"];
+  check(requests.is_array() && requests.size() <= 4500 && equal(census["counts"]["oracle_attempts"], n(requests.size())) &&
+            batches.is_array() && batches.size() <= 25 && census["suite"]["read_as_data"].flag(),
+        "Standard independent ledger is outside the reviewed bound");
+  for (const auto &request : requests.items()) {
+    auto token = Data::array();
+    for (const auto &value : {s("unllm.standard-source-derived-case/1"), census["provider"]["archive"]["artifact"]["sha256"],
+                              request["name"], request["arguments"]}) token.push(value);
+    const auto id = required_text(request, "id");
+    check(request["arguments"].is_array() && producer_reference_digest(token) == id &&
+              evidence.requests.emplace(id, request).second, "Standard independent request identity crosses its inputs");
+  }
+  for (const auto &batch : batches.items()) {
+    (void)absolute_file(batch["program"]);
+    std::istringstream lines(read_file(absolute_file(batch["responses"]), 3 * 1024 * 1024));
+    std::size_t count = 0;
+    for (std::string line; std::getline(lines, line); ++count) {
+      const auto response = Data::parse(line);
+      const auto id = required_text(response, "id");
+      check(evidence.requests.contains(id) && response["status"].is_string() &&
+                evidence.responses.emplace(id, response).second, "Standard independent response crosses its request");
+    }
+    check(count <= 180 && equal(batch["attempts"], n(count)), "Standard independent batch count differs");
+  }
+  check(evidence.responses.size() == evidence.requests.size(), "Standard independent response ledger is incomplete");
+}
 } // namespace
 
 StandardProgramEvidence read_standard_program_evidence(const Data &source, bool development) {
   using namespace bulk_acceptance;
-  StandardProgramEvidence evidence{source, document(source["reference"]), {}, {}, {}, development};
+  StandardProgramEvidence evidence{source, document(source["reference"]), {}, {}, {}, {}, {}, development};
   const auto &census = evidence.census;
   check(census["schema"].text() == "unllm.standard-program-reference/1" && census["declarations"].is_array() &&
             census["declarations"].size() <= 4096 && !census["illustrative"].flag(), "Unknown standard reference inventory");
@@ -143,6 +173,7 @@ StandardProgramEvidence read_standard_program_evidence(const Data &source, bool 
                   required_text(oracle["executable"], "sha256") &&
               archive_digest(signed_oracle, required_text(oracle, "image_member")) ==
                   required_text(oracle["image"], "sha256"), "Independent standard runtime crosses its signed package");
+    if (census["source_inference"].is_object()) read_independent_observations(evidence);
   }
   if (source["parts"].null()) {
     if (!source["native_build"].null()) {
@@ -227,5 +258,150 @@ Data verify_standard_program_part(const StandardProgramEvidence &evidence, const
             imports.find(" " + symbol + "\n") != imports.npos && exports.find(" unllm_standard_file_1\n") != exports.npos,
         "Standard service lacks the native callable or pinned file ABI");
   return part;
+}
+
+Data verify_standard_predicate_scope(const StandardProgramEvidence &evidence, const Data &declaration, const Data &part) {
+  using namespace bulk_acceptance;
+  const auto proof = declaration["implementation"], registration = declaration["registration"];
+  const auto group = required_text(declaration, "operation_group");
+  check(!evidence.development && evidence.census["source_inference"].is_object() &&
+            !part.null() && part["arity"].integer() == 1 &&
+            proof["status"].text() == "bounded_source_closure" && proof["predicate_shape"].flag() &&
+            proof["closure"].size() == 1 && proof["standard_documents"].size() == 1,
+        "Standard operation lacks a bounded signed predicate definition");
+  const auto definition = proof["closure"].at(0), doc = proof["standard_documents"].at(0), types = proof["abi_primitives"];
+  const auto symbol = required_text(registration, "symbol");
+  check(equal(definition["symbol"], registration["symbol"]) && definition["parameters"].size() == 1 &&
+            definition["value_fields"].is_array() && definition["value_fields"].size() == 0 &&
+            equal(doc, declaration["meaning"]["standard_document"]) &&
+            is_pin(proof["normalized_closure_sha256"].text()) && types.is_object() && types.size() <= 16,
+        "Standard predicate source, domain or documentation crossed");
+  const auto prefix = required_text(evidence.census["provider"], "archive_root") + "/";
+  const auto archive = absolute_file(evidence.native_parts["source"]);
+  const auto locate = [&](const Data &where) {
+    const auto bytes = archive_read(archive, prefix + required_text(where, "member"));
+    const auto line = where["line"].integer();
+    check(line > 0 && line <= 100000 && sha256(bytes) == required_text(where, "sha256"),
+          "Standard predicate location crosses the signed archive member");
+    std::size_t offset = 0;
+    for (auto n = 1; n < line; ++n) {
+      offset = bytes.find('\n', offset);
+      check(offset != bytes.npos, "Standard predicate location crosses the signed source line");
+      ++offset;
+    }
+    return bytes.substr(offset, 4096);
+  };
+  const auto documented = required_text(doc, "signed_declaration"), anchor = required_text(doc, "standard_document");
+  check(locate(doc["entry"]).starts_with(documented) && documented.find(" " + symbol + "(") != documented.npos &&
+            documented.find("@clhs{" + anchor + ",") != documented.npos,
+        "Signed standard documentation does not identify this predicate");
+  const auto parameter = definition["parameters"].at(0).text(), source = locate(definition);
+  const auto prototype = symbol + "(cl_object " + parameter + ")\n{";
+  const auto end = source.find("\n}");
+  check(std::regex_match(parameter, std::regex("[A-Za-z_][A-Za-z_0-9]*")) &&
+            source.starts_with(prototype) && end != source.npos, "Unsupported signed predicate definition shape");
+  auto body = source.substr(prototype.size(), end - prototype.size());
+  std::erase_if(body, [](unsigned char ch) { return std::isspace(ch); });
+  const auto enum_read = "cl_typet=ecl_t_of(" + parameter + ");";
+  const bool reads_enum = body.starts_with(enum_read);
+  if (reads_enum) body.erase(0, enum_read.size());
+  constexpr std::string_view start{"@(return("}, finish{"?ECL_T:ECL_NIL));"};
+  check(body.starts_with(start) && body.ends_with(finish) && body.size() > start.size() + finish.size(),
+        "Signed standard definition has an unsupported return or effect");
+  const auto expression = body.substr(start.size(), body.size() - start.size() - finish.size());
+  static const std::set<std::string> type_reads{"Null", "CONSP", "ECL_SYMBOLP", "ECL_ATOM", "ECL_COMPLEXP",
+      "ECL_CHARACTERP", "ECL_NUMBER_TYPE_P", "ECL_REAL_TYPE_P", "ECL_STRINGP", "ECL_ARRAYP", "ECL_VECTORP",
+      "ECL_BIT_VECTOR_P", "ECL_BASE_STRING_P", "ECL_BASE_CHAR_P", "ECL_FIXNUMP", "ecl_t_of"};
+  std::set<std::string> used;
+  if (reads_enum) used.insert("ecl_t_of");
+  const std::regex atom(reads_enum ? "([A-Za-z_][A-Za-z_0-9]*)\\(t\\)|t==t_[a-z0-9_]+" :
+      "([A-Za-z_][A-Za-z_0-9]*)\\(" + parameter + "\\)");
+  const auto &condition = expression;
+  bool needs_operand = true;
+  int depth = 0;
+  for (auto cursor = condition.cbegin(); cursor != condition.cend();) {
+    std::match_results<std::string::const_iterator> token;
+    if (needs_operand && std::regex_search(cursor, condition.cend(), token, atom, std::regex_constants::match_continuous)) {
+      if (token[1].matched) used.insert(token[1].str());
+      cursor += token.length();
+      needs_operand = false;
+    } else if (needs_operand && *cursor == '(') {
+      ++depth;
+      ++cursor;
+    } else if (needs_operand && *cursor == '!') {
+      ++cursor;
+    } else if (!needs_operand && *cursor == ')' && depth > 0) {
+      --depth;
+      ++cursor;
+    } else if (!needs_operand && condition.cend() - cursor >= 2 &&
+               ((*cursor == '|' && cursor[1] == '|') || (*cursor == '&' && cursor[1] == '&'))) {
+      cursor += 2;
+      needs_operand = true;
+    } else throw std::runtime_error("Signed standard predicate has an unsupported condition");
+  }
+  check(!needs_operand && depth == 0 && !used.empty() && used.size() == types.size(),
+        "Signed standard predicate has an incomplete type-read proof");
+  for (const auto &primitive : used) {
+    const auto proof = types[primitive];
+    check(type_reads.contains(primitive) && proof["role"].text() == "type_read",
+          "Signed standard predicate has an unproved type read");
+    const auto location = locate(proof["declaration"]);
+    check(location.substr(0, location.find('\n')).find(primitive) != std::string::npos,
+          "Signed standard predicate has an unproved type read");
+  }
+  const auto signature = Data::parse(R"json({"arguments":[["nil","truth","text","number","integer","list","vector","bits","char","symbol","keyword","pair","ratio","complex"]],
+    "values":[["nil","truth"]],"required":1,"nonzero_arguments":[],"input_limits":{"numeric_magnitude":4096,
+      "sequence_length":128,"tree_nodes":512,"depth":14,"text_bytes":1024,"id_bytes":96,"tagged_integers":false}})json");
+  const auto suite = evidence.census["suite"];
+  const auto project = fs::path(required_text(suite, "upstream")).stem().string();
+  const auto revision = required_text(suite, "revision");
+  check(std::regex_match(project, std::regex("[A-Za-z0-9_-]+")) &&
+            std::regex_match(revision, std::regex("[a-f0-9]{40}")), "Invalid independent suite archive identity");
+  std::map<std::string, std::pair<std::string, std::size_t>> sites;
+  std::set<std::string> witness_ids, results;
+  for (const auto &trial : declaration["cases"].items()) {
+    const auto id = required_text(trial, "id"), origin = required_text(trial, "origin");
+    const auto expected = trial["values"];
+    check(witness_ids.insert(id).second && evidence.requests.contains(id) && evidence.responses.contains(id),
+          "Standard predicate witness lacks its unique independent ledger row");
+    const auto &request = evidence.requests.at(id), &response = evidence.responses.at(id);
+    const auto location = trial["source"];
+    check(equal(request["name"], declaration["name"]) && equal(request["arguments"], trial["arguments"]) &&
+              equal(request["source"], location) && equal(request["origin"], trial["origin"]) &&
+              equal(request["derivation"], trial["derivation"]) &&
+              response["status"].text() == "observed" && equal(response["values"], expected) &&
+              (origin == "sbcl_variation" || equal(request["expected"], expected)),
+          "Standard predicate witness crosses its independent observation or suite assertion");
+    const auto member = required_text(location, "member");
+    if (!sites.contains(member)) {
+      const auto bytes = archive_read(absolute_file(suite["archive"]["artifact"]), project + "-" + revision + "/" + member);
+      sites.emplace(member, std::pair{sha256(bytes), 1 + std::ranges::count(bytes, '\n')});
+    }
+    check(sites.at(member).first == location["sha256"].text() && location["line"].integer() > 0 &&
+              static_cast<std::size_t>(location["line"].integer()) <= sites.at(member).second,
+          "Standard predicate witness crosses its independent suite member");
+    results.insert(canonical(expected));
+  }
+  check(results == std::set<std::string>{"[null]", "[true]"}, "Standard predicate lacks both observed truth values");
+  auto effect = group;
+  for (auto &ch : effect)
+    if (!std::isalnum(static_cast<unsigned char>(ch))) ch = '_';
+  auto job_input = Data::array();
+  for (const auto &value : {declaration["operation_group"], registration, signature}) job_input.push(value);
+  const auto job = "family-bulk-" + producer_reference_digest(job_input).substr(0, 24);
+  const auto soname = required_text(evidence.native_parts, "soname");
+  const auto runtime = object({{"entry", s("part.so")}, {"files", object({{"part.so", part["service"]["sha256"]},
+      {soname, part["library"]["sha256"]}})}});
+  const auto scope = object({{"operation", declaration["meaning"]["standard_name"]}, {"standard_anchor", s(anchor)},
+      {"standard_sha256", doc["entry"]["sha256"]}, {"signature", signature},
+      {"effects", Data::parse("[\"bounded_value_only\"]")}, {"runtime", runtime}});
+  return object({{"job", s(job)}, {"effect", s("mined_standard_" + effect)}, {"standard_program", scope},
+      {"independent_witnesses", n(witness_ids.size())},
+      {"declaration", object({{"symbol", s(symbol)}, {"member", s(prefix + definition["member"].text())},
+          {"line", definition["line"]}, {"member_sha256", definition["sha256"]}, {"candidate_id", declaration["operation_group"]}})},
+      {"source_claim", object({{"definition", definition}, {"standard", doc}, {"closure", proof["normalized_closure_sha256"]},
+          {"type_reads", types}})},
+      {"input_domain", object({{"kind", s("bounded_source_type_predicate")}, {"consumer_signature", signature},
+          {"source", definition}, {"typed_reference_kind", declaration["domain"]["kind"]}})}});
 }
 } // namespace v5

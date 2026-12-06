@@ -147,7 +147,8 @@ Reference stdlib_reference(const Json &candidate, const Json &tests, const Json 
 
 Reference standard_reference(const Json &candidate, const StandardProgramEvidence &source) {
   const auto scope = candidate["standard_program"], frozen = source.source["reference"];
-  const auto group = required_text(scope, "operation");
+  const bool derived = !candidate["source_claim"].null();
+  const auto group = derived ? required_text(candidate["semantics"], "operation") : required_text(scope, "operation");
   const auto declaration = candidate["declaration"];
   const auto symbol = required_text(declaration, "symbol");
   Json selected;
@@ -162,11 +163,22 @@ Reference standard_reference(const Json &candidate, const StandardProgramEvidenc
   const auto registration = selected["registration"];
   const auto parts = source.native_parts;
   const auto runtime = scope["runtime"];
-  check(!service.null() && equal(scope["reference"], frozen) &&
-            equal(scope["standard_anchor"], selected["meaning"]["standard_name"]) &&
-            is_pin(scope["standard_sha256"].text()) && equal(scope["effects"], selected["effects"]) &&
-            equal(declaration["line"], registration["line"]) &&
-            equal(declaration["member"], registration["member"]) &&
+  Json proved_domain;
+  if (derived) {
+    const auto proved = verify_standard_predicate_scope(source, selected, service);
+    check(equal(scope, proved["standard_program"]) && equal(declaration, proved["declaration"]) &&
+              equal(candidate["source_claim"], proved["source_claim"]) && equal(candidate["operation"], proved["effect"]) &&
+              equal(candidate["materialization"]["files"]["part.so"], service["service"]) &&
+              equal(candidate["materialization"]["files"][required_text(parts, "soname")], service["library"]),
+          "Source-derived standard candidate crosses its independently verified predicate scope");
+    proved_domain = proved["input_domain"];
+  } else {
+    check(equal(scope["reference"], frozen) && equal(scope["standard_anchor"], selected["meaning"]["standard_name"]) &&
+              equal(scope["effects"], selected["effects"]) && equal(declaration["line"], registration["line"]) &&
+              equal(declaration["member"], registration["member"]),
+          "Standard scope crosses the reference registration");
+  }
+  check(!service.null() && is_pin(scope["standard_sha256"].text()) &&
             equal(candidate["source"]["archive"]["sha256"], parts["source"]["sha256"]) &&
             runtime["entry"].text() == "part.so" && runtime["files"].size() == 2 &&
             equal(runtime["files"]["part.so"], service["service"]["sha256"]) &&
@@ -177,7 +189,7 @@ Reference standard_reference(const Json &candidate, const StandardProgramEvidenc
   check(arity >= 0 ? signature["required"].integer() == arity && signature["arguments"].size() == static_cast<std::size_t>(arity) :
                     signature["required"].integer() >= -arity - 1 && signature["arguments"].size() <= 12,
         "Standard scope disagrees with source arity");
-  auto goal = object({{"version", s(standard_goal_version)}, {"operation", s(group)},
+  auto goal = object({{"version", s(standard_goal_version)}, {"operation", scope["operation"]},
       {"signature", signature}, {"standard_sha256", scope["standard_sha256"]}});
   const auto domain = selected["domain"];
   const auto arity_scope = domain["arity"];
@@ -221,12 +233,19 @@ Reference standard_reference(const Json &candidate, const StandardProgramEvidenc
   auto malformed = wrap(input_schema, array({object({{"id", s("invalid")}, {"arguments", Json{}}})}));
   auto tests = array({object({{"input_bytes", s(canonical(inputs))}, {"expected", outputs}, {"witnesses", n(input.size())},
       {"format", s("standard_json")}}), object({{"input_bytes", s(canonical(malformed))}, {"refuse", b(true)}, {"witnesses", n(0)}})});
-  const bool domain_verified = domain["kind"].text() != "finite_witnesses" &&
+  const bool reference_domain_verified = domain["kind"].text() != "finite_witnesses" &&
       equal(domain["consumer_signature"], signature) && held.size() == 0 && domain["source"].is_object() &&
       is_pin(domain["source"]["sha256"].text()) && domain["source"]["line"].integer() > 0;
+  if (derived) {
+    check(held.size() == 0 && results == std::set<std::string>{"[null]", "[true]"},
+          "Bounded standard predicate lacks independently observed false and true results");
+    tests.push(object({{"input_bytes", s(canonical(malformed))}, {"refuse", b(true)}, {"destination_present", b(false)},
+        {"witnesses", n(0)}}));
+  }
+  const auto verified_domain = derived ? proved_domain : reference_domain_verified ? domain : Json{};
   const auto identity = object({{"reference", frozen}, {"declaration_sha256", s(digest(selected))}, {"registration", registration},
       {"native_part", service}, {"goal", goal}, {"domain", domain}, {"out_of_scope_cases", held},
-      {"input_domain", domain_verified ? domain : Json{}}, {"input_domain_status", s(domain_verified ? "source_bound" : "finite_grid_only")},
+      {"input_domain", verified_domain}, {"input_domain_status", s(verified_domain.null() ? "finite_grid_only" : "source_bound")},
       {"scenario", object({{"input", inputs}, {"output", outputs}})}});
   return {tests, identity, group, "structured_standard_program"};
 }
