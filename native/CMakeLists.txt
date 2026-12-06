@@ -713,6 +713,12 @@ if(EXISTS "${UNLLM_TANTIVY_REFERENCE_DIR}/libunllm_search.a")
   target_sources(v5-h1b-category-check PRIVATE "${V5_DIR}/category_discovery_readback.cpp" "${V5_DIR}/category_replay_check.cpp")
   target_compile_definitions(v5-h1b-category-check PRIVATE UNLLM_V5_CATEGORY_SEARCH_SHA256="${V5_RECOVERY_SEARCH_SHA256}")
   target_link_libraries(v5-h1b-category-check PRIVATE "${V5_RECOVERY_SEARCH}" ${CMAKE_DL_LIBS} Threads::Threads m)
+  add_executable(v5-bulk-acceptance EXCLUDE_FROM_ALL "${V5_DIR}/bulk_acceptance.cpp"
+    "${V5_DIR}/bulk_acceptance_reference.cpp" "${V5_DIR}/bulk_acceptance_application.cpp")
+  target_compile_definitions(v5-bulk-acceptance PRIVATE QT_NO_KEYWORDS)
+  target_link_libraries(v5-bulk-acceptance PRIVATE v5-transfer-support "${V5_RECOVERY_SEARCH}"
+    ${SQLITE_TARGET} Qt6::Core LibArchive::LibArchive ${CMAKE_DL_LIBS} Threads::Threads m)
+  add_dependencies(v5-bulk-acceptance brick-provider-plan unllm_logic_worker v5-h1b-category-check)
   add_executable(v5-miner-recovery-check EXCLUDE_FROM_ALL "${V5_DIR}/miner_recovery_check.cpp")
   target_compile_definitions(v5-miner-recovery-check PRIVATE UNLLM_V5_RECOVERY_SEARCH_SHA256="${V5_RECOVERY_SEARCH_SHA256}")
   target_link_libraries(v5-miner-recovery-check PRIVATE v5-transfer-support "${V5_RECOVERY_SEARCH}"

@@ -1,0 +1,598 @@
+#include "bulk_acceptance.h"
+#include <algorithm>
+#include <cctype>
+#include <chrono>
+#include <iostream>
+#include <regex>
+
+namespace v5::bulk_acceptance {
+namespace {
+struct Catalog {
+  Json reference;
+  Package package;
+  Entries exact;
+  Entries raw;
+  Json rows;
+  binding_admission::QualifiedBindingView qualified;
+  PinnedDatabase db;
+
+  explicit Catalog(const Json &ref)
+      : reference(ref), package(open_catalog(ref)), exact(exact_inventory(package)),
+        raw(index(package.json("bundle/providers/contracts.json")["providers"], "id")),
+        rows(package.json("bundle/providers/contracts.json")["providers"]), qualified(package),
+        db(package.root / "contracts.sqlite", package.pin("contracts.sqlite")) {}
+
+  Json candidates(const std::string &effect, const std::string &exclude = {}) const {
+    auto result = Json::array();
+    for (const auto &[logical, entry] : exact) {
+      if (logical == exclude || entry["binding"]["effect"].text() != effect) continue;
+      const auto &key = entry["binding"]["key"];
+      const auto selected = qualified.select(db.get(), rows, binding_id(entry), required_text(key, "from"), required_text(key, "to"), {});
+      check(!selected.null(), "Qualified planner candidate disappeared");
+      result.push(selected["raw"]);
+    }
+    return result;
+  }
+};
+
+std::string normalized(std::string value) {
+  for (auto &ch : value) {
+    const auto byte = static_cast<unsigned char>(ch);
+    ch = std::isalnum(byte) ? static_cast<char>(std::tolower(byte)) : '_';
+  }
+  return value;
+}
+
+void add_names(std::set<std::string> &seen, const Json &row, std::initializer_list<const char *> names) {
+  for (const auto *name : names)
+    if (row[name].is_string() && !row[name].text().empty()) seen.insert(normalized(row[name].text()));
+}
+
+struct PriorCoverage {
+  std::set<std::string> names;
+  std::map<std::string, Json> behavior;
+};
+
+Json signature(const Json &observations, const char *value_key) {
+  auto result = Json::object();
+  for (const auto &row : observations.items()) {
+    const auto input = row["input_sha256"].text();
+    if (row["exit"].integer(-1) != 0 || !is_pin(input) || !row.contains(value_key)) continue;
+    check(!result.contains(input) || equal(result[input], row[value_key]), "Conflicting successful behavior observations");
+    result.set(input, row[value_key]);
+  }
+  return result;
+}
+
+PriorCoverage prior_coverage(const Catalog &parent, const Json &policy) {
+  PriorCoverage result;
+  const auto add_catalog = [&](const Package &pkg, const Entries &entries) {
+    for (const auto &raw : pkg.json("bundle/providers/contracts.json")["providers"].items())
+      add_names(result.names, raw, {"id", "effect", "call"});
+    for (const auto &[logical, row] : entries) {
+      check(is_pin(logical), "Invalid comparison binding identity");
+      const auto contract = pkg.json(required_text(row, "contract"));
+      add_names(result.names, row["binding"], {"effect", "call"});
+      add_names(result.names, contract, {"capability_id"});
+      add_names(result.names, contract["source"], {"symbol"});
+      const auto dir = fs::path(required_text(row, "manifest")).parent_path();
+      if (pkg.manifest["files"].contains((dir / "scope.json").string())) {
+        const auto candidate = pkg.json((dir / "scope.json").string())["candidate"];
+        add_names(result.names, candidate["profile"], {"meaning"});
+        add_names(result.names, candidate["declaration"], {"symbol"});
+      }
+      const auto path = (dir / "standalone.json").string();
+      if (!pkg.manifest["files"].contains(path)) continue;
+      const auto direct = pkg.json(path);
+      if (direct["candidate_executed"].flag() && direct["exit"].integer(-1) == 0)
+        result.behavior.emplace(logical, signature(direct["observations"], "value"));
+    }
+  };
+  add_catalog(parent.package, parent.exact);
+  for (const auto &ref : policy["comparison_catalogs"].items()) {
+    const auto pkg = open_catalog(ref);
+    add_catalog(pkg, exact_inventory(pkg));
+  }
+  for (const auto &ref : policy["reserved_evidence"].items()) {
+    const auto evidence = document(ref);
+    bool recognized = false;
+    for (const auto *field : {"proposed_worker_batch", "selected"}) {
+      if (!evidence[field].is_array()) continue;
+      recognized = true;
+      for (const auto &row : evidence[field].items()) add_names(result.names, row, {"group", "symbol"});
+    }
+    if (evidence["schema"].text() == "unllm.gsl-array-worker-selection/1") {
+      recognized = true;
+      for (const auto *field : {"gsl_proposed", "cblas_conditional"})
+        for (const auto &[group, row] : evidence[field].members()) {
+          result.names.insert(normalized(group));
+          add_names(result.names, row, {"symbol"});
+        }
+    }
+    if (evidence["schema"].text() == "unllm.gsl-cumulative-worker-references/1") {
+      recognized = true;
+      for (const auto &[group, row] : evidence["operations"].members()) {
+        result.names.insert(normalized(group));
+        add_names(result.names, row, {"group", "symbol"});
+      }
+    }
+    check(recognized, "Unsupported reserved evidence format");
+  }
+  return result;
+}
+
+Json compare_behavior(const Json &observed, const std::map<std::string, Json> &prior) {
+  auto overlap = Json::array(), aliases = Json::array();
+  const auto inputs = observed.members();
+  std::size_t incomparable = 0;
+  for (const auto &[logical, candidate] : prior) {
+    if (inputs.size() < 2 || !std::ranges::all_of(inputs, [&](const auto &row) { return candidate.contains(row.first); })) {
+      ++incomparable;
+      continue;
+    }
+    auto different = Json::array();
+    for (const auto &[input, expected] : inputs)
+      if (!equal(candidate[input], expected)) different.push(s(input));
+    if (different.size() == 0) aliases.push(s(logical));
+    overlap.push(object({{"logical_id", s(logical)}, {"distinct_observations", different}}));
+  }
+  return object({{"comparable", overlap}, {"incomparable", n(incomparable)}, {"observational_aliases", aliases}});
+}
+
+Json plan(const Catalog &catalog, const Args &tools, const fs::path &job,
+          const Json &spec, const std::string &effect, const std::string &exclude = {}) {
+  fs::create_directory(job);
+  const auto role = spec["roles"].at(0);
+  auto result = emit_requirements(catalog.package.root / "bundle", fs::path(tools.at(0)).parent_path(), job,
+      required_text(spec, "input_type"), required_text(role, "output_type"), role["requirement"],
+      catalog.candidates(effect, exclude));
+  check(result["clarifications"].size() == 0 && result["interpretation_errors"].size() == 0 &&
+            result["providers"].is_array(), "Ordinary planner refused before selection");
+  auto complete = Json::array();
+  for (const auto &entry : result["providers"].items())
+    if (entry["status"].text() == "complete" && entry["uncovered"].size() == 0) complete.push(entry);
+  return complete;
+}
+
+Json observations(const fs::path &program, const fs::path &root, const Json &cases) {
+  auto receipt = Json::array();
+  for (const auto &test : cases.items()) {
+    const auto job = root / ("case-" + std::to_string(receipt.size()));
+    fs::create_directory(job);
+    const auto data = test["input_hex"].is_string() ? decode_hex(test["input_hex"].text()) : test["input_bytes"].text();
+    const bool refusal = test["refuse"].flag();
+    save(job / "input", data);
+    fs::create_directory(job / "output");
+    if (refusal) save(job / "output/actual", "retained output\n");
+    const auto exit = regular({"/usr/bin/bwrap", "--unshare-all", "--die-with-parent", "--clearenv",
+        "--ro-bind", "/usr", "/usr", "--symlink", "usr/lib", "/lib", "--symlink", "usr/lib", "/lib64",
+        "--dev", "/dev", "--proc", "/proc", "--tmpfs", "/tmp", "--ro-bind", program, "/program",
+        "--ro-bind", job / "input", "/input", "--bind", job / "output", "/out", "--chdir", "/out",
+        "--", "/usr/bin/prlimit", "--core=0", "--fsize=1048576:1048576", "--", "/program", "/input", "/out/actual"}, job, 5);
+    const auto path = job / "output/actual";
+    const auto output = fs::is_regular_file(path) ? read_file(path) : std::string{};
+    const auto observed = !refusal && exit["exit"].integer() == 0 ? Json::parse(output) : Json{};
+    const auto want = test["expected"];
+    const bool matched = refusal ? (exit["exit"].integer() == 1 && output == "retained output\n")
+                                 : (exit["exit"].integer() == 0 && equal(observed, want));
+    auto row = object({{"input_sha256", s(sha256(data))}, {"output_sha256", s(sha256(output))},
+                       {"actual", observed}, {"matched", b(matched)}, {"witnesses", test["witnesses"]},
+                       {"refusal_control", b(refusal)}, {"exit", exit["exit"]}});
+    receipt.push(row);
+  }
+  return receipt;
+}
+
+bool all_match(const Json &rows) {
+  return rows.size() > 0 && std::ranges::all_of(rows.items(), [](const Json &row) { return row["matched"].flag(); });
+}
+
+void verify_return(const Json &receipt, const Catalog &parent, const Catalog &stage) {
+  const auto lineage = stage.package.manifest["interfaces"]["bulk_qualification_successor"];
+  check(receipt["schema"].text() == "unllm.bulk-qualification-return/1" &&
+            receipt["production_activation"].is_boolean() && !receipt["production_activation"].flag() &&
+            lineage["version"].text() == "unllm.bulk-qualification-catalog/1" &&
+            equal(lineage["parent_sha256"], parent.reference["sha256"]), "Return or successor lineage differs");
+  const auto embedded = stage.package.json(required_text(lineage, "record"));
+  check(equal(embedded["members"], receipt["members"]) &&
+            equal(embedded["parent"], parent.reference) &&
+            equal(embedded["batch"], lineage["batch_sha256"]) &&
+            equal(embedded["terminal_sqlite_sha256"], receipt["summary"]["terminal"]["sqlite_sha256"]),
+        "Return crosses its sealed catalog metadata or terminal ledger");
+  const auto execution = receipt["summary"]["execution"];
+  check(execution["model_calls"].is_integer() && execution["model_calls"].integer() == 0 &&
+            execution["per_symbol_manual_decisions"].is_integer() && execution["per_symbol_manual_decisions"].integer() == 0 &&
+            receipt["summary"]["terminal"]["attempt_history"].size() > 0, "Missing offline execution accounting");
+  const auto summary = receipt["summary"], terminal = summary["terminal"];
+  const fs::path queue = required_text(summary, "queue");
+  check(equal(embedded["queue"], summary["queue"]) && queue.is_absolute() &&
+            fs::canonical(queue) == queue, "Sealed queue identity differs");
+  const PinnedDatabase ledger(queue / "queue.sqlite", required_text(terminal, "sqlite_sha256"));
+  auto attempts = prepare(ledger.get(), "SELECT job,n,started,finished,outcome,detail FROM attempt ORDER BY job,n");
+  std::set<std::string> observed;
+  int status;
+  while ((status = sqlite3_step(attempts.get())) == SQLITE_ROW) {
+    auto row = Json::object();
+    int column = 0;
+    for (const auto *key : {"job", "attempt", "started_at", "finished_at", "outcome", "detail"}) {
+      const auto type = sqlite3_column_type(attempts.get(), column);
+      if (type == SQLITE_TEXT)
+        row.set(key, s(reinterpret_cast<const char *>(sqlite3_column_text(attempts.get(), column))));
+      else if (type == SQLITE_INTEGER)
+        row.set(key, Json::number(sqlite3_column_int64(attempts.get(), column)));
+      else
+        check(type == SQLITE_NULL, "Unexpected acquisition ledger value");
+      if (type == SQLITE_NULL) row.set(key, Json{});
+      ++column;
+    }
+    check(observed.insert(canonical(row)).second, "Duplicate native attempt evidence");
+  }
+  std::set<std::string> expected;
+  for (const auto &row : terminal["attempt_history"].items())
+    check(expected.insert(canonical(row)).second, "Duplicate reported attempt evidence");
+  check(status == SQLITE_DONE && observed == expected, "Reported attempts differ from the terminal SQLite ledger");
+  const auto members = index(receipt["members"], "logical_id");
+  check(members.size() > 0 && equal(n(members.size()), receipt["net_new_selectable"]) &&
+            parent.exact.size() + members.size() == stage.exact.size(), "Qualified delta count differs");
+  for (const auto &[logical, row] : parent.exact)
+    check(stage.exact.contains(logical) && equal(stage.exact.at(logical), row), "Retained exact row changed: " + logical);
+  for (const auto &[logical, row] : members)
+    check(!parent.exact.contains(logical) && stage.exact.contains(logical) && equal(stage.exact.at(logical), row),
+          "Return member missing, crossed, or present in predecessor: " + logical);
+}
+
+Json checkpoint(const Json &summary, const Json &selected) {
+  const auto job = required_text(selected, "job");
+  check(std::regex_match(job, std::regex("family-bulk-[a-f0-9]{24}")), "Invalid terminal job name");
+  const auto terminal = summary["terminal"];
+  const auto final = terminal["checkpoints"][job];
+  check(equal(final["sha256"], selected["checkpoint_sha256"]), "Selected checkpoint crosses the terminal ledger");
+  Json committed;
+  for (const auto &attempt : terminal["attempt_history"].items())
+    if (attempt["job"].text() == job && attempt["outcome"].text() == "committed" &&
+        equal(attempt["detail"], selected["checkpoint_sha256"])) {
+      check(committed.null(), "Ambiguous terminal checkpoint");
+      committed = attempt;
+    }
+  check(!committed.null(), "Missing committed attempt for " + job);
+  const fs::path root = required_text(summary, "queue");
+  const auto path = root / job / "checkpoint.json";
+  check(fs::canonical(path) == path, "Checkpoint crosses its sealed job");
+  const auto proof = pinned_json(path, required_text(selected, "checkpoint_sha256"));
+  check(proof["schema"].text() == "unllm.acquisition-checkpoint/1" && proof["phase"].text() == job &&
+            equal(proof["attempt"], committed["attempt"]) && equal(proof["config_sha256"], terminal["config_sha256"]),
+        "Checkpoint does not describe the committed job");
+  return proof;
+}
+
+Json category_check(const Catalog &catalog, const fs::path &tool, const fs::path &job) {
+  fs::create_directory(job);
+  auto result = regular({tool, catalog.package.root, required_text(catalog.reference, "sha256"), job / "readback"}, job, 120);
+  const auto path = job / "readback/receipt.json";
+  check(fs::is_regular_file(path), "Category checker returned no receipt: " + read_file(job / "stderr"));
+  const auto receipt = Json::parse(read_file(path));
+  check(equal(receipt["candidate_sha256"], catalog.reference["sha256"]), "Category receipt crossed catalog");
+  result.set("readback_sha256", s(binding_admission::file_pin(path)));
+  result.set("verified", receipt["passed"]);
+  result.set("discovery", receipt["discovery"]["matches"]);
+  return result;
+}
+} // namespace
+} // namespace v5::bulk_acceptance
+
+namespace v5::bulk_acceptance {
+namespace {
+void verify_detached(const Package &proof, const Json &raw, const Json &member,
+                     const Json &candidate, const Json &selected) {
+  const auto direct = proof.json("standalone.json"), emitted = proof.json("integration.json");
+  const auto tested = proof.json("tested-programs.json");
+  check(equal(emitted["row"], raw) && equal(emitted["header_sha256"], member["header_sha256"]) &&
+            direct["candidate_executed"].flag() && direct["exit"].integer(-1) == 0 &&
+            emitted["ordinary_complete"].integer(-1) == 1 && emitted["exact_removal_complete"].integer(-1) == 0 &&
+            is_pin(direct["program_sha256"].text()) && is_pin(emitted["program_sha256"].text()) &&
+            equal(direct["program_sha256"], tested["programs_sha256"]["direct"]) &&
+            equal(emitted["program_sha256"], tested["programs_sha256"]["ordinary"]) &&
+            equal(selected["behavior_sha256"], direct["behavior_sha256"]) &&
+            equal(candidate["adapter_sha256"], member["header_sha256"]) &&
+            direct["cases"].is_array() && direct["cases"].size() > 0 && emitted["observations"].size() > 0,
+        "Retained qualification does not prove this executable binding and its exact removal");
+}
+
+Json check_member(const Catalog &parent, const Catalog &stage, const Json &entry,
+                  const Json &receipt, const Json &policy, const Json &frozen,
+                  const Json &stdlib, const Entries &measured, const Args &tools,
+                  const Discovery &discovery, const std::set<std::string> &logic,
+                  const PriorCoverage &prior, const fs::path &root) {
+  const auto member = entry["binding"], key = member["key"];
+  const auto logical = required_text(member, "logical_id"), id = binding_id(entry);
+  const auto effect = required_text(member, "effect"), component = required_text(key, "component_id");
+  const auto started = std::chrono::steady_clock::now();
+  auto result = object({{"binding", member}, {"disposition", s("held")}, {"stage", s("proof_join")},
+                        {"fresh_credit", b(false)}});
+  fs::create_directory(root);
+  try {
+    const auto prefix = fs::path(required_text(entry, "manifest")).parent_path();
+    Package proof{stage.package.root / prefix, stage.package.json(required_text(entry, "manifest"))};
+    check(equal(proof.manifest["catalog_sha256"], parent.reference["sha256"]), "Qualification proof crosses its original parent");
+    const auto source = proof.json("scope.json"), candidate = source["candidate"];
+    result.set("family", candidate["family"]);
+    result.set("profile", candidate["profile"]["id"]);
+    result.set("group", candidate["profile"]["meaning"]);
+    const auto terminal = measured.find(effect);
+    check(terminal != measured.end() && equal(terminal->second["result"]["candidate"], candidate) &&
+              terminal->second["result"]["disposition"].text() == "ordinary-qualified" &&
+              is_pin(terminal->second["checkpoint_sha256"].text()) &&
+              equal(source["batch"], stage.package.manifest["interfaces"]["bulk_qualification_successor"]["batch_sha256"]),
+          "Detached candidate did not join a measured terminal result");
+    const auto job = required_text(terminal->second, "job");
+    const auto terminal_proof = checkpoint(receipt["summary"], terminal->second);
+    result.set("terminal_checkpoint", terminal->second["checkpoint_sha256"]);
+    result.set("producer_resources", terminal_proof["resources"]);
+    if (!frozen.null())
+      check(equal(frozen["candidates"][job], candidate), "Terminal candidate differs from the approved preflight");
+    const auto contract = stage.package.json(required_text(entry, "contract"));
+    std::set<std::string> properties;
+    auto assessment = Json::object();
+    for (const auto &[name, claim] : contract["claims"].members()) {
+      const auto status = required_text(claim, "status");
+      check(!claim["detail"].text().empty(), "Enrichment claim lacks its scope or reason: " + name);
+      assessment.set(name, s(status));
+      if (status == "observed") properties.insert(name);
+    }
+    check(contract["fingerprint"].is_object() && contract["property_signature"].is_array() &&
+              contract["facets"].is_object() && assessment.size() > 0, "Missing enrichment assessment");
+    for (const auto &property : contract["property_signature"].items())
+      check(properties.contains(property.text()), "Property signature overstates observed evidence");
+    result.set("claims", assessment);
+    const auto from = required_text(key, "from"), to = required_text(key, "to");
+    const auto checked = stage.qualified.select(stage.db.get(), stage.rows, id, from, to, properties);
+    check(!checked.null() && equal(checked["record"], member), "Exact qualified SQLite lookup did not select this row");
+    const auto raw = checked["raw"];
+    verify_detached(proof, raw, member, candidate, terminal->second["result"]);
+    result.set("qualification_proof", entry["manifest_sha256"]);
+    const auto fact = effect + "\t" + from + "\t" + to + "\t" + logical + "\t" +
+                      required_text(member, "binding_sha256") + "\t" + required_text(member, "contract_sha256");
+    result.set("stage", s("discovery"));
+    check(logic.contains(fact), "Qualified effect is absent from the clean Souffle derivation");
+    auto hits = discovery.recall(member, required_text(contract, "description"));
+    result.set("semantic_search", hits);
+    check(hits["exact_rank"].integer() > 0, "Semantic description did not retrieve the exact lexical binding");
+    result.set("stage", s("independent_reference"));
+    const auto program_source = candidate["profile"]["method"].text() == "program_source";
+    const auto reference = program_source ? source_reference(candidate, document(policy["corpus_plan"])) :
+                                           stdlib_reference(candidate, stdlib, policy);
+    result.set("reference", reference.identity);
+    result.set("route", s(reference.route));
+    const auto symbol = required_text(candidate["declaration"], "symbol");
+    const bool name_overlap = prior.names.contains(normalized(reference.group)) || prior.names.contains(normalized(effect)) ||
+                              prior.names.contains(normalized(symbol));
+    result.set("prior_name_overlap", b(name_overlap));
+    const auto spec = proof.json("goal.json");
+    check(spec["roles"].is_array() && spec["roles"].size() == 1 &&
+              spec["input_type"].text() == candidate["profile"]["from"].text() &&
+              spec["roles"].at(0)["requirement"]["outcome"].text() == effect &&
+              spec["roles"].at(0)["output_type"].text() == "application/json", "Sealed specification targets a different operation");
+    result.set("stage", s("ordinary_planner"));
+    const auto emitted = plan(stage, tools, root / "stage", spec, effect);
+    const auto without = plan(stage, tools, root / "removed", spec, effect, logical);
+    const auto previous = plan(parent, tools, root / "parent", spec, effect);
+    result.set("selection", object({{"staged_complete", n(emitted.size())}, {"removed_complete", n(without.size())},
+                                     {"parent_complete", n(previous.size())}}));
+    check(emitted.size() == 1 && without.size() == 0 && previous.size() == 0,
+          "Missing, aliased, or predecessor-present ordinary result");
+    const auto chosen = emitted.at(0), steps = chosen["plan"]["steps"];
+    check(steps.is_array() && steps.size() == 1 && steps.at(0)["provider"].text() == id &&
+              chosen["bricks"].size() == 1 && chosen["bricks"].at(0).text() == component,
+          "Ordinary emitter selected a different binding");
+    result.set("stage", s("materialization"));
+    const auto callable = required_text(raw, "call"), header = required_text(raw, "header");
+    check(std::regex_match(callable, std::regex("([A-Za-z_][A-Za-z0-9_]*::)*[A-Za-z_][A-Za-z0-9_]*")) &&
+              std::regex_match(header, std::regex("[A-Za-z0-9_.-]+[.]h(pp)?")), "Unsupported standalone adapter declaration");
+    const auto bundle = stage.package.root / "bundle";
+    if (program_source) {
+      const auto source_path = package_file(stage.package, "bundle/" + required_text(contract["source"], "header"));
+      const auto bytes = read_file(source_path);
+      check(bytes.find(required_text(candidate["materialized"], "text")) != bytes.npos &&
+                bytes.find("&::" + required_text(candidate["declaration"], "symbol")) != bytes.npos,
+            "Selected implementation does not embed the frozen source and invocation");
+    }
+    const auto program_dir = root / "stage", standalone_dir = root / "standalone";
+    fs::create_directory(standalone_dir);
+    const auto direct_source = "#include \"" + header + "\"\nint main(int n,char**v){if(n!=3)return 2;"
+                               "try{" + callable + "(v[1],v[2]);}catch(...){return 1;}}\n";
+    compile(bundle, standalone_dir, object({{"source", s("// standalone\n")}, {"bricks", chosen["bricks"]}}), direct_source, {});
+    compile(bundle, program_dir, chosen);
+    const auto direct = standalone_dir / "program", generated = program_dir / "program";
+    result.set("programs", object({{"standalone_sha256", s(binding_admission::file_pin(direct))},
+      {"emitted_sha256", s(binding_admission::file_pin(generated))}, {"goal_sha256", s(proof.pin("goal.json"))}, {"spec_sha256", s(proof.pin("spec.json"))},
+      {"emission_sha256", s(binding_admission::file_pin(program_dir / "emission.json"))}}));
+    store_json(root / "reference-cases.json", reference.cases);
+    result.set("stage", s("behavior"));
+    const auto direct_results = observations(direct, standalone_dir, reference.cases);
+    const auto generated_results = observations(generated, program_dir, reference.cases);
+    result.set("standalone", direct_results);
+    result.set("emitted", generated_results);
+    check(all_match(direct_results) && all_match(generated_results), "Independent behavior differs");
+    const auto observed = signature(generated_results, "actual");
+    const auto comparison = compare_behavior(observed, prior.behavior);
+    result.set("behavior_comparison", comparison);
+    result.set("successful_behavior", observed);
+    const bool behavioral_overlap = comparison["observational_aliases"].size() > 0;
+    result.set("stage", s("complete"));
+    if (program_source) {
+      const auto domain = reference.identity["input_domain"];
+      if (domain.null()) {
+        result.set("disposition", s("verified_grid_only"));
+      } else if (name_overlap || behavioral_overlap) {
+        result.set("disposition", s("excluded_existing_or_prepared"));
+      } else {
+        result.set("disposition", s("verified_source_domain"));
+        result.set("fresh_credit", b(!frozen.null()));
+      }
+    } else {
+      result.set("disposition", s("historical_pass"));
+    }
+    fs::remove(direct);
+    fs::remove(generated);
+  } catch (const std::exception &error) {
+    result.set("reason", s(error.what()));
+  }
+  result.set("elapsed_ms", n(std::chrono::duration_cast<std::chrono::milliseconds>(
+      std::chrono::steady_clock::now() - started).count()));
+  store_json(root / "receipt.json", result);
+  return result;
+}
+} // namespace
+} // namespace v5::bulk_acceptance
+
+int main(int argc, char **argv) {
+  using namespace v5;
+  using namespace v5::bulk_acceptance;
+  auto report = object({{"schema", s("unllm.bulk-downstream-verdict/1")}, {"production_activation", b(false)},
+                        {"fresh_accepted", n(0)}, {"publication", s("held")}});
+  fs::path work;
+  bool owns_work = false;
+  try {
+    check(argc == 6, "Usage: v5-bulk-acceptance POLICY POLICY_SHA RETURN RETURN_SHA NEW_WORKDIR");
+    const auto policy = pinned_json(argv[1], argv[2]);
+    const auto receipt = pinned_json(argv[3], argv[4]);
+    work = fs::absolute(argv[5]);
+    check(fs::create_directory(work), "Acceptance requires a fresh work directory");
+    owns_work = true;
+    const auto mode = required_text(policy, "mode");
+    const bool fresh = mode == "fresh";
+    check(policy["schema"].text() == "unllm.bulk-downstream-policy/1" && (fresh || mode == "historical"),
+          "Unsupported acceptance policy");
+    check(::setenv("PATH", "/usr/bin", 1) == 0 && ::setenv("UNLLM_MODEL", "off", 1) == 0 &&
+              ::setenv("UNLLM_NO_SERVER", "1", 1) == 0 && ::unsetenv("UNLLM_FILE_BUILD_RESOURCES") == 0,
+          "Could not establish the offline acceptance environment");
+    report.set("mode", s(mode));
+    report.set("policy_sha256", s(argv[2]));
+    report.set("return_sha256", s(argv[4]));
+    check(equal(receipt["parent"], policy["parent"]), "Return parent differs from frozen policy");
+    const Catalog parent(receipt["parent"]), stage(receipt["catalog"]);
+    report.set("parent", parent.reference);
+    report.set("stage", stage.reference);
+    report.set("parent_exact_rows", n(parent.exact.size()));
+    report.set("stage_exact_rows", n(stage.exact.size()));
+    verify_catalog(parent.package, required_text(parent.reference, "sha256"));
+    verify_catalog(stage.package, required_text(stage.reference, "sha256"));
+    verify_return(receipt, parent, stage);
+    report.set("execution", receipt["summary"]["execution"]);
+    report.set("producer_dispositions", receipt["summary"]["site_dispositions"]);
+    const auto scope = receipt["summary"]["numeric_scope"]["program_sources"];
+    report.set("program_source_census", scope);
+    Json frozen;
+    std::string live_before;
+    if (fresh) {
+      const auto plan_doc = document(policy["corpus_plan"]);
+      frozen = document(policy["preflight"]);
+      (void)absolute_file(policy["launch_decision"]);
+      (void)absolute_file(policy["miner_worker"]);
+      const auto run = receipt["summary"]["process_environment"];
+      const auto live = policy["live_manifest"];
+      (void)absolute_file(live);
+      live_before = required_text(live, "sha256");
+      check(equal(scope["plan"], policy["corpus_plan"]) && equal(frozen["parent"], parent.reference) &&
+                equal(frozen["numeric_scope"]["program_sources"], scope) &&
+                equal(plan_doc["comparison_catalogs"], policy["comparison_catalogs"]) &&
+                equal(plan_doc["reserved_evidence"], policy["reserved_evidence"]) &&
+                equal(run["preflight_sha256"], policy["preflight"]["sha256"]) &&
+                equal(run["decision_sha256"], policy["launch_decision"]["sha256"]) &&
+                equal(run["worker_sha256"], policy["miner_worker"]["sha256"]) &&
+                equal(run["parent_sha256"], parent.reference["sha256"]) &&
+                plan_doc["acceptance"]["minimum_distinct"].integer() >= 200,
+            "Fresh run crosses its frozen census, reservations, or minimum");
+      report.set("fresh_freeze", object({{"plan", policy["corpus_plan"]}, {"preflight", policy["preflight"]},
+                                        {"launch_decision", policy["launch_decision"]}, {"worker", policy["miner_worker"]},
+                                        {"live_manifest_before", s(live_before)}}));
+    }
+    auto profiles = Json::object();
+    for (const auto &ref : policy["stdlib_reference"].items())
+      for (const auto &[key, profile] : document(ref)["profiles"].members()) {
+        // The frozen transfer takes precedence over its historical reference.
+        if (!profiles.contains(key)) profiles.set(key, profile);
+      }
+    const auto stdlib = object({{"profiles", profiles}});
+    const auto category = absolute_file(policy["tools"]["category"]);
+    const auto souffle = absolute_file(policy["tools"]["souffle"]);
+    const auto planner = absolute_file(policy["tools"]["planner"]);
+    const auto worker = absolute_file(policy["tools"]["logic_worker"]);
+    check(worker == planner.parent_path() / "unllm_logic_worker" && planner.filename() == "brick-provider-plan",
+          "Pinned planner and logic worker must be siblings");
+    check(fs::canonical(absolute_file(policy["tools"]["compiler"])) == fs::canonical("/usr/bin/c++") &&
+              fs::canonical(absolute_file(policy["tools"]["pkg_config"])) == fs::canonical("/usr/bin/pkg-config"),
+          "Compiler or package tool differs from ordinary build");
+    const auto controls = policy["reference_controls"];
+    auto checked_controls = Json::array();
+    for (const auto &ref : controls.items()) {
+      (void)document(ref);
+      checked_controls.push(object({{"reference", ref}, {"qualification_credit", n(0)}}));
+    }
+    report.set("reference_controls", checked_controls);
+    report.set("parent_categories", category_check(parent, category, work / "parent-categories"));
+    report.set("stage_categories", category_check(stage, category, work / "stage-categories"));
+    const auto logic = rerun_facts(stage.package, souffle, work / "clean-facts");
+    const auto parent_logic = rerun_facts(parent.package, souffle, work / "parent-facts");
+    report.set("binding_facts", object({{"parent_effect_facts", n(parent_logic.size())},
+                                        {"stage_effect_facts", n(logic.size())}, {"clean_parity", b(true)}}));
+    auto prior = prior_coverage(parent, policy);
+    const Discovery discovery(stage.package);
+    Entries measured;
+    for (const auto &row : receipt["summary"]["selected"].items())
+      check(measured.emplace(required_text(row["result"]["candidate"], "operation"), row).second,
+            "Aliased measured effect");
+    check(measured.size() == receipt["members"].size(), "Terminal cohort does not match retained members");
+    auto rows = Json::array();
+    std::vector<Json> sample;
+    std::set<std::string> groups;
+    std::size_t historical = 0, grid = 0, accepted = 0;
+    const Args tools{planner, worker};
+    for (const auto &entry : receipt["members"].items()) {
+      const auto logical = required_text(entry["binding"], "logical_id");
+      check(is_pin(logical), "Invalid logical binding identity");
+      auto result = check_member(parent, stage, entry, receipt, policy, frozen, stdlib, measured, tools,
+                                 discovery, logic, prior, work / logical);
+      if (result["group"].is_string() && !groups.insert(normalized(result["group"].text())).second) {
+        result.set("disposition", s("held"));
+        result.set("reason", s("Alias of an earlier canonical operation"));
+        result.set("fresh_credit", b(false));
+        store_json(work / logical / "receipt.json", result);
+      }
+      historical += result["disposition"].text() == "historical_pass";
+      grid += result["disposition"].text() == "verified_grid_only";
+      accepted += result["fresh_credit"].flag();
+      if (result["successful_behavior"].size() > 0)
+        prior.behavior.emplace(logical, result["successful_behavior"]);
+      sample.push_back(result);
+      rows.push(result);
+    }
+    report.set("members", rows);
+    report.set("member_denominator", n(rows.size()));
+    report.set("group_denominator", n(groups.size()));
+    report.set("historical_replays", n(historical));
+    report.set("grid_only_replays", n(grid));
+    report.set("applications", run_application_policy(policy, parent.reference, stage.reference, sample, work / "applications"));
+    const bool categories = report["parent_categories"]["verified"].flag() && report["stage_categories"]["verified"].flag();
+    const bool regressions = report["applications"]["protected_pass"].flag();
+    report.set("verified_fresh_member_count", n(accepted));
+    if (fresh) {
+      (void)absolute_file(policy["live_manifest"]);
+      report["fresh_freeze"].set("live_manifest_after", s(live_before));
+    }
+    const auto minimum = fresh ? document(policy["corpus_plan"])["acceptance"]["minimum_distinct"].integer() : 0;
+    const bool passed = categories && regressions &&
+        (fresh ? accepted == rows.size() && accepted >= static_cast<std::size_t>(minimum) : historical == rows.size());
+    report.set("fresh_accepted", n(fresh && passed ? accepted : 0));
+    report.set("verdict", s(!passed ? "held" : fresh ? "fresh_pass" : "historical_pass"));
+    store_json(work / "coverage.json", report);
+    return passed ? 0 : 3;
+  } catch (const std::exception &error) {
+    report.set("verdict", s("refused"));
+    report.set("reason", s(error.what()));
+    if (owns_work && !fs::exists(work / "coverage.json"))
+      store_json(work / "coverage.json", report);
+    std::cerr << error.what() << '\n';
+    return 2;
+  }
+}
