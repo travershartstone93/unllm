@@ -538,6 +538,14 @@ add_executable(v5-semantic-novelty EXCLUDE_FROM_ALL "${V5_DIR}/semantic_novelty.
   "${V5_DIR}/semantic_novelty_inputs.cpp")
 target_compile_definitions(v5-semantic-novelty PRIVATE QT_NO_KEYWORDS)
 target_link_libraries(v5-semantic-novelty PRIVATE v5-standard-program-evidence ${SQLITE_TARGET} Qt6::Core)
+pkg_check_modules(V5_LIBPQ QUIET IMPORTED_TARGET libpq)
+if(TARGET PkgConfig::V5_LIBPQ)
+  add_executable(v5-relational-reference EXCLUDE_FROM_ALL "${V5_DIR}/relational_reference_cli.cpp"
+    "${V5_DIR}/relational_reference.cpp" "${V5_DIR}/postgres_reference.cpp")
+  target_compile_definitions(v5-relational-reference PRIVATE QT_NO_KEYWORDS)
+  target_link_libraries(v5-relational-reference PRIVATE v5-transfer-support LibArchive::LibArchive
+    PkgConfig::V5_LIBPQ ${SQLITE_TARGET} Qt6::Core)
+endif()
 
 add_executable(v5-contract-lookup EXCLUDE_FROM_ALL "${V5_DIR}/contract_lookup.cpp")
 target_compile_definitions(v5-contract-lookup PRIVATE QT_NO_KEYWORDS)
