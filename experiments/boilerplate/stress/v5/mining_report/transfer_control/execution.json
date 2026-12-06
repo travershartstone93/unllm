@@ -1,0 +1,22 @@
+{
+  "schema": "unllm.mining-task-transfer-execution/1",
+  "visibility": "public",
+  "evidence_class": "synthetic-control",
+  "route": "ordinary",
+  "status": "executed",
+  "catalog_sha256": "1a1b95566d7e3f87bf52fb6cdb7017cfe9e6dba2cb18c96d1e3a8873b2c81c55",
+  "goal_sha256": "9261d4e407232e439280d552f88fa4c344d8bf922d0f3c5c2032cb70149e625e",
+  "program_sha256": "897cbdb6e8e86487824836cc7c14241ff7c6ec715b29219d9bec831294287048",
+  "used_bindings": [
+    {
+      "binding": {
+        "component_id": "miner_line_xxh32",
+        "binding_id": "line_xxh32",
+        "from": "strings",
+        "to": "integers"
+      },
+      "binding_sha256": "c29bd147eba9354b854073054da768df5a6a770c5793589c552c33815be37c27",
+      "implementation_sha256": "bfe53a5c41407c918c2403d96c0fd2ad35afa830fc227e76eab4f99d0242c4fd"
+    }
+  ]
+}
