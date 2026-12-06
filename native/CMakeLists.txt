@@ -527,6 +527,11 @@ add_library(v5-transfer-support STATIC EXCLUDE_FROM_ALL "${V5_DIR}/transfer_supp
 target_compile_definitions(v5-transfer-support PUBLIC UNLLM_SOURCE_DIR="${UNLLM_ROOT}")
 target_link_libraries(v5-transfer-support PUBLIC unllm_native_core)
 
+add_executable(v5-semantic-novelty EXCLUDE_FROM_ALL "${V5_DIR}/semantic_novelty.cpp"
+  "${V5_DIR}/semantic_novelty_inputs.cpp")
+target_compile_definitions(v5-semantic-novelty PRIVATE QT_NO_KEYWORDS)
+target_link_libraries(v5-semantic-novelty PRIVATE v5-transfer-support ${SQLITE_TARGET} Qt6::Core)
+
 add_executable(v5-contract-lookup EXCLUDE_FROM_ALL "${V5_DIR}/contract_lookup.cpp")
 target_compile_definitions(v5-contract-lookup PRIVATE QT_NO_KEYWORDS)
 target_link_libraries(v5-contract-lookup PRIVATE v5-transfer-support ${SQLITE_TARGET} Qt6::Core)
