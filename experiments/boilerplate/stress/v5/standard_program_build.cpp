@@ -1,0 +1,246 @@
+#include "standard_program_build.h"
+#include "qualified_binding_view.h"
+#include "standard_program_transport.h"
+#include "transactional_file_driver.h"
+#include <regex>
+#include <sstream>
+
+namespace v5 {
+namespace {
+using binding_admission::object;
+using binding_admission::Package;
+constexpr auto ports_in = "in:application/json", ports_out = "out:application/json";
+constexpr auto projection = "unllm.standard-program-bindings/1";
+constexpr auto service = "standard_program_service.h", transport = "standard_program_transport.h";
+constexpr auto callable = "unllm::standard_program::invoke";
+
+Json s(const std::string &value) { return Json::string(value); }
+bool same(const Json &left, const Json &right) { return canonical(left) == canonical(right); }
+bool sha(const std::string &value) {
+  return value.size() == 64 && value.find_first_not_of("0123456789abcdef") == value.npos;
+}
+
+void fields(const Json &value, std::initializer_list<const char *> expected) {
+  check(value.is_object() && value.size() == expected.size(), "Unexpected standard program fields");
+  for (const auto *key : expected) check(value.contains(key), "Missing standard program field " + std::string(key));
+}
+
+void validate_goal(const Json &goal) {
+  fields(goal, {"version", "operation", "standard_sha256", "signature"});
+  check(goal["version"].text() == standard_goal_version && sha(required_text(goal, "standard_sha256")) &&
+            std::regex_match(required_text(goal, "operation"), std::regex("[a-zA-Z][a-zA-Z0-9_.:/-]{0,127}")),
+        "Invalid standard program identity");
+  (void)unllm::standard_program::signature_from(
+      QJsonDocument::fromJson(QByteArray::fromStdString(goal["signature"].dump())).object());
+}
+
+std::string artifact_name(const std::string &name) {
+  check(std::regex_match(name, std::regex("[A-Za-z0-9][A-Za-z0-9_.+-]{0,127}")) &&
+            name.find("..") == name.npos, "Invalid standard runtime artifact name");
+  return name;
+}
+
+fs::path artifact_directory(const Json &runtime) {
+  fields(runtime, {"entry", "files"});
+  const auto name = artifact_name(required_text(runtime, "entry"));
+  const auto pin = required_text(runtime["files"], name);
+  check(sha(pin) && runtime["files"].is_object() && runtime["files"].size() <= 64, "Invalid standard runtime inventory");
+  return fs::path("bundle/runtime/standard-programs") / pin;
+}
+
+fs::path verify_member(const Package &pkg, const std::string &relative, const std::string &pin) {
+  const auto path = pkg.root / relative;
+  check(sha(pin) && pkg.pin(relative) == pin && fs::is_regular_file(path) && fs::canonical(path) == path &&
+            binding_admission::file_pin(path) == pin, "Crossed standard package member: " + relative);
+  return path;
+}
+
+Json checked_selection(const Package &pkg, const Json &record, bool development) {
+  const auto id = required_text(record, "logical_id");
+  check(sha(id) && sha(required_text(record, "contract_sha256")) && sha(required_text(record, "binding_sha256")) &&
+            std::regex_match(required_text(record, "standard_anchor"), std::regex("[A-Za-z0-9_.:/-]{1,200}")) &&
+            record["effects"].is_array() && record["effects"].size() == 1 &&
+            record["effects"].at(0).text() == "bounded_value_only", "Invalid standard behavior scope");
+  auto report = object({{"descriptor", record}});
+  const auto rows = pkg.json("bundle/providers/contracts.json")["providers"];
+  Json raw;
+  if (development) {
+    raw = binding_admission::exact_row(rows, "id", required_text(record, "development_binding"));
+    const auto key = object({{"binding_id", raw["id"]}, {"component_id", raw["brick"]},
+                             {"from", raw["from"]}, {"to", raw["to"]}});
+    check(digest(raw) == record["binding_sha256"].text() && digest(key) == id &&
+              record["contract_sha256"].text() == V5_STANDARD_SERVICE_SHA256, "Development scope crosses its standard binding");
+  } else {
+    const auto inventory = pkg.json("qualified-bindings.json")["records"];
+    Json entry;
+    for (const auto &member : inventory.items()) {
+      if (member["binding"]["logical_id"].text() != id) continue;
+      check(entry.null(), "Duplicate standard logical binding");
+      entry = member;
+    }
+    const auto binding = entry["binding"];
+    check(!entry.null() && same(binding["binding_sha256"], record["binding_sha256"]) &&
+              same(binding["contract_sha256"], record["contract_sha256"]), "Standard descriptor crosses its qualified binding");
+    const PinnedDatabase db(pkg.root / "contracts.sqlite", pkg.pin("contracts.sqlite"));
+    const binding_admission::QualifiedBindingView qualified(pkg);
+    const auto exact = qualified.select(db.get(), rows, required_text(binding["key"], "binding_id"), ports_in, ports_out,
+                                        {"postconditions"});
+    check(!exact.null() && same(exact["record"], binding), "Standard program lacks its exact admitted row");
+    const auto directory = fs::path(required_text(entry, "manifest")).parent_path();
+    const auto scope = pkg.json((directory / "scope.json").generic_string())["candidate"];
+    check(scope["profile"]["id"].text() == "standard-program-file/1" &&
+              same(scope["adapter_sha256"], binding["header_sha256"]) &&
+              same(scope["operation"], exact["raw"]["effect"]), "Scoped standard implementation differs");
+    for (const auto *key : {"operation", "standard_anchor", "standard_sha256", "signature", "effects", "runtime"})
+      check(same(scope["standard_program"][key], record[key]), "Qualified standard scope differs on " + std::string(key));
+    raw = exact["raw"];
+    report.set("qualified", binding);
+  }
+  check(raw["from"].text() == ports_in && raw["to"].text() == ports_out &&
+            raw["call"].text() == callable && raw["header"].text() == service &&
+            raw["args"].is_array() && raw["args"].size() == 0, "Wrong ordinary standard service port or ABI");
+  for (const auto &[file, pin] : {std::pair{service, V5_STANDARD_SERVICE_SHA256}, {transport, V5_STANDARD_TRANSPORT_SHA256}}) {
+    check(!fs::exists(fs::symlink_status(pkg.root / "bundle/providers" / file)), "Standard header is shadowed");
+    verify_member(pkg, std::string("bundle/headers/") + file, pin);
+  }
+  const auto runtime = record["runtime"];
+  const auto directory = artifact_directory(runtime);
+  for (const auto &[name, pin] : runtime["files"].members())
+    (void)verify_member(pkg, (directory / artifact_name(name)).generic_string(), pin.text());
+  report.set("raw", raw);
+  return report;
+}
+
+std::string replace(std::string code, const std::string &search, const std::string &next) {
+  const auto offset = code.find(search);
+  check(offset != std::string::npos, "Standard driver integration point is missing");
+  code.replace(offset, search.size(), next);
+  return code;
+}
+
+std::string driver(const Json &signature, const Json &runtime) {
+  auto source = replace(transactional_file_driver, "#include \"component.hpp\"", R"cpp(#include "component.hpp"
+#include "standard_program_transport.h"
+#include <QCryptographicHash>
+#include <dlfcn.h>
+#include <filesystem>
+#include <memory>
+
+extern "C" int unllm_standard_file_1(const char *input, const char *output) {
+  namespace fs = std::filesystem;
+  using unllm::standard_program::require;
+  const auto base = fs::canonical("/proc/self/exe").parent_path() / "runtime";
+  const auto manifest = unllm::standard_program::document(R"PIN(@runtime@)PIN");
+  const auto files = manifest["files"].toObject();
+  for (const auto &member : fs::directory_iterator(base))
+    require(files.contains(QFile::decodeName(member.path().filename().c_str())), "Unreviewed runtime member");
+  for (auto it = files.constBegin(); it != files.constEnd(); ++it) {
+    const auto path = base / it.key().toStdString();
+    QFile file(QFile::decodeName(path.c_str()));
+    QCryptographicHash digest(QCryptographicHash::Sha256);
+    require(fs::is_regular_file(fs::symlink_status(path)) && fs::canonical(path) == path &&
+                file.open(QIODevice::ReadOnly) && file.size() <= 64 * 1024 * 1024 && digest.addData(&file) &&
+                it.value().toString().toLatin1() == digest.result().toHex(), "Standard runtime file changed");
+  }
+  const auto entry = base / manifest["entry"].toString().toStdString();
+  std::unique_ptr<void, int(*)(void*)> module(dlopen(entry.c_str(), RTLD_NOW | RTLD_LOCAL), dlclose);
+  require(static_cast<bool>(module), "Failed to load the exact standard runtime");
+  const auto function = reinterpret_cast<int(*)(const char*, const char*)>(dlsym(module.get(), "unllm_standard_file_1"));
+  require(function != nullptr, "Standard runtime lacks the file ABI");
+  return function(input, output);
+}
+)cpp");
+  source = replace(std::move(source), "@runtime@", canonical(runtime));
+  source = replace(std::move(source), "    component_0(arguments[1], temporary.c_str());", R"cpp(
+    using namespace unllm::standard_program;
+    const auto sig = signature_from(document(R"PIN(@signature@)PIN"));
+    require(fs::is_regular_file(arguments[1]), "Standard input must be a regular file");
+    const auto input = read_bytes(arguments[1], max_input_bytes);
+    const auto ids = validate_file(input, sig);
+    QTemporaryFile snapshot;
+    require(snapshot.open() && snapshot.write(input) == input.size() && snapshot.flush(), "Failed to stage the admitted input");
+    const auto input_path = QFile::encodeName(snapshot.fileName());
+    snapshot.close();
+    component_0(input_path.constData(), temporary.c_str());
+    require(fs::is_regular_file(fs::symlink_status(temporary)), "Native service replaced the staged output type");
+    validate_file(read_bytes(temporary.c_str(), max_output_bytes), sig, &ids);)cpp");
+  return replace(std::move(source), "@signature@", canonical(signature));
+}
+} // namespace
+
+Json resolve_standard_program(const fs::path &root, const std::string &pin, const Json &goal, bool development) {
+  validate_goal(goal);
+  const Package pkg{root, pinned_json(root / "manifest.json", pin)};
+  const auto schema = pkg.manifest["schema"].text();
+  check(development ? schema == "unllm.standard-program-development/1" :
+        schema == "unllm.staged-acquisition/1" && pkg.manifest["contract_version"].text() == "unllm.brick-contract/1",
+        "Catalog is outside this standard program build mode");
+  auto result = object({{"schema", s("unllm.standard-program-decision/1")}, {"catalog_sha256", s(pin)},
+      {"goal_sha256", s(digest(goal))}, {"operation", goal["operation"]}, {"status", s("no_qualified_provider")},
+      {"development_only", Json::boolean(development)}, {"search_complete", Json::boolean(true)},
+      {"considered", Json::array()}});
+  const auto interface = pkg.manifest["interfaces"]["standard_programs"];
+  if (interface.null()) return result;
+  check(interface["version"].text() == projection && interface["records"].text() == "standard-programs.json",
+        "Unsupported standard program projection");
+  const auto data = pkg.json("standard-programs.json"), records = data["bindings"];
+  check(data["schema"].text() == projection && records.is_array() && records.size() <= 2500,
+        "Invalid standard program projection");
+  auto considered = Json::array();
+  std::vector<Json> matches;
+  std::set<std::string> seen;
+  for (const auto &row : records.items()) {
+    const auto id = required_text(row, "logical_id");
+    check(seen.insert(id).second, "Duplicate standard program projection identity");
+    const bool hit = same(row["operation"], goal["operation"]) && same(row["standard_sha256"], goal["standard_sha256"]) &&
+                     same(row["signature"], goal["signature"]);
+    considered.push(object({{"logical_id", s(id)}, {"operation", row["operation"]}, {"matches", Json::boolean(hit)}}));
+    if (hit) matches.push_back(row);
+  }
+  result.set("considered", considered);
+  if (matches.size() > 1) result.set("status", s("ambiguous"));
+  if (matches.size() == 1) {
+    result.set("selected", checked_selection(pkg, matches.front(), development));
+    result.set("status", s("selected"));
+  }
+  return result;
+}
+
+int build_standard_program(const fs::path &root, const std::string &pin, const Json &goal, const fs::path &directory,
+                           const fs::path &tools, bool development) {
+  check(fs::create_directory(directory), "Standard program build needs a fresh directory");
+  const auto decision = resolve_standard_program(root, pin, goal, development);
+  save(directory / "decision.json", canonical(decision) + "\n");
+  if (decision["status"].text() != "selected") return 2;
+  verify_bundle(root, pin);
+  const auto raw = decision["selected"]["raw"], runtime = decision["selected"]["descriptor"]["runtime"];
+  const auto staged = directory / "runtime", artifacts = root / artifact_directory(runtime);
+  fs::create_directory(staged);
+  for (const auto &[name, digest] : runtime["files"].members()) {
+    fs::copy_file(artifacts / name, staged / name);
+    check(binding_admission::file_pin(staged / name) == digest.text(), "Copied standard artifact changed");
+  }
+  const auto entry = staged / required_text(runtime, "entry");
+  std::istringstream symbols(run({"/usr/bin/nm", "-D", "--defined-only", "--format=posix", "--", entry}));
+  std::string line;
+  bool exported = false;
+  while (std::getline(symbols, line))
+    exported = exported || line.starts_with("unllm_standard_file_1 T ");
+  check(exported, "Exact native standard service does not export unllm_standard_file_1");
+  auto eligible = Json::array();
+  eligible.push(raw);
+  const auto plans = emit_requirements(root / "bundle", tools, directory, "application/json", "application/json",
+      object({{"outcome", raw["effect"]}, {"parameters", Json::object()}, {"uncovered", Json::array()}}),
+      eligible, {}, {}, false, false)["providers"];
+  check(plans.size() == 1, "Ordinary planner did not emit the standard program");
+  const auto plan = plans.at(0), steps = plan["plan"]["steps"];
+  check(plan["status"].text() == "complete" && plan["uncovered"].is_array() && plan["uncovered"].size() == 0 &&
+            steps.size() == 1 && same(steps.at(0)["provider"], raw["id"]), "Ordinary emitter changed the standard binding");
+  compile(root / "bundle", directory, plan, driver(goal["signature"], runtime), {"Qt6Core"},
+          {"-DUNLLM_REQUIRE_DISTINCT_IO", "-ldl"});
+  save(directory / "runtime-link.json", canonical(object({{"schema", s("unllm.standard-program-link/1")},
+      {"catalog_sha256", s(pin)}, {"binding", raw["id"]}, {"runtime", runtime}, {"abi", s("unllm_standard_file_1")},
+      {"program_sha256", s(binding_admission::file_pin(directory / "program"))}})) + "\n");
+  return 0;
+}
+} // namespace v5

@@ -587,10 +587,19 @@ file(SHA256 "${V5_DIR}/boxed_formula_transport.h" V5_BOXED_FORMULA_TRANSPORT_SHA
 target_compile_definitions(v5-boxed-formula-support PRIVATE QT_NO_KEYWORDS
   V5_BOXED_FORMULA_TRANSPORT_SHA256="${V5_BOXED_FORMULA_TRANSPORT_SHA256}")
 target_link_libraries(v5-boxed-formula-support PUBLIC v5-transfer-support ${SQLITE_TARGET} Qt6::Core)
+add_library(v5-standard-program-support STATIC EXCLUDE_FROM_ALL "${V5_DIR}/standard_program_build.cpp")
+set_property(DIRECTORY APPEND PROPERTY CMAKE_CONFIGURE_DEPENDS
+  "${V5_DIR}/standard_program_service.h" "${V5_DIR}/standard_program_transport.h")
+file(SHA256 "${V5_DIR}/standard_program_service.h" V5_STANDARD_SERVICE_SHA256)
+file(SHA256 "${V5_DIR}/standard_program_transport.h" V5_STANDARD_TRANSPORT_SHA256)
+target_compile_definitions(v5-standard-program-support PRIVATE QT_NO_KEYWORDS
+  V5_STANDARD_SERVICE_SHA256="${V5_STANDARD_SERVICE_SHA256}"
+  V5_STANDARD_TRANSPORT_SHA256="${V5_STANDARD_TRANSPORT_SHA256}")
+target_link_libraries(v5-standard-program-support PUBLIC v5-transfer-support ${SQLITE_TARGET} Qt6::Core)
 add_executable(v5-semantic-build EXCLUDE_FROM_ALL "${V5_DIR}/semantic_build.cpp")
 target_compile_definitions(v5-semantic-build PRIVATE QT_NO_KEYWORDS)
 target_include_directories(v5-semantic-build PRIVATE "${UNLLM_ROOT}/src/symbolic")
-target_link_libraries(v5-semantic-build PRIVATE v5-boxed-formula-support)
+target_link_libraries(v5-semantic-build PRIVATE v5-boxed-formula-support v5-standard-program-support)
 add_dependencies(v5-semantic-build brick-provider-plan unllm_logic_worker)
 if(UNLLM_PACKAGE_NATIVE)
   set_target_properties(v5-semantic-build brick-provider-plan PROPERTIES INSTALL_RPATH "$ORIGIN/../lib")
