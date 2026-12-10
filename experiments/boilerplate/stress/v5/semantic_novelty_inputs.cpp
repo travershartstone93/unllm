@@ -71,10 +71,12 @@ void add_probe(Record &record, const Json &args, const Json &value, const Json &
   record.probes.push_back({args, value, evidence, protocol, outcome, radius});
 }
 
-void standard_probe(Record &row, const Json &args, const Json &values, const Json &evidence) {
+void standard_probe(Record &row, const Json &args, const Json &values, const Json &evidence,
+                    bool preserve_lisp_numeric_kind = false) {
   check(args.is_array() && values.is_array(), "Standard probes require ordered arguments and return values");
   const auto output = values.size() == 1 ? values.at(0) : object({{"ordered_standard_values", values}});
-  add_probe(row, args, output, evidence, scalar_tuple(args) ? "positional-scalars/1" : "standard-tagged-values/1");
+  add_probe(row, args, output, evidence, preserve_lisp_numeric_kind ? "standard-lisp-values/1" :
+            scalar_tuple(args) ? "positional-scalars/1" : "standard-tagged-values/1");
 }
 
 // These adapters only expose the typed subset of actual retained outputs.
@@ -451,7 +453,8 @@ void load_development(std::vector<Record> &records, const Json &source, Json &so
   sources.push(object({{"role", s("development_controls")}, {"input", source}, {"records", n(doc["records"].size())}}));
 }
 
-void load_standard(std::vector<Record> &records, const Json &source, bool development, Json &sources) {
+void load_standard(std::vector<Record> &records, const Json &source, bool development, Json &sources,
+                   const std::string &role = "incoming_standard_program") {
   const auto evidence = read_standard_program_evidence(source, development);
   std::size_t selected = 0, probes = 0, linked = 0;
   std::set<std::string> inspected;
@@ -466,7 +469,7 @@ void load_standard(std::vector<Record> &records, const Json &source, bool develo
     const auto group = required_text(declaration, "operation_group"), symbol = required_text(registration, "symbol");
     const auto part = verify_standard_program_part(evidence, declaration);
     linked += !part.null();
-    auto row = make_record("standard/" + group + "/" + symbol, "incoming_standard_program", group, "standard-program-file/1",
+    auto row = make_record("standard/" + group + "/" + symbol, role, group, "standard-program-file/1",
         development ? "development_reference_only" : part.null() ? "standard_reference_without_native_link" :
                       "independent_standard_reference_and_signed_native_link",
         declaration["domain"], object({{"reference", source["reference"]}, {"registration", registration},
@@ -491,15 +494,130 @@ void load_standard(std::vector<Record> &records, const Json &source, bool develo
       auto authority = locator(source["reference"], name, id);
       authority.set("upstream", trial["source"]);
       authority.set("origin", trial["origin"]);
-      standard_probe(row, trial["arguments"], trial["values"], authority);
+      standard_probe(row, trial["arguments"], trial["values"], authority, role == "standard_reference_comparator");
       ++probes;
     }
     details.push(object({{"declaration", s(name)}, {"linked", b(!part.null())}, {"witnesses", n(cases.size())}}));
     records.push_back(std::move(row));
     ++selected;
   }
-  sources.push(object({{"role", s("incoming_standard_program")}, {"input", source}, {"selected", n(selected)},
+  sources.push(object({{"role", s(role)}, {"input", source}, {"selected", n(selected)},
       {"probes", n(probes)}, {"native_links", n(linked)}, {"dispositions", dispositions}, {"rows", details}}));
+}
+
+void load_enrolled(std::vector<Record> &records, const Json &policy, Json &sources) {
+  const auto config = policy["enrolled_batch"];
+  const auto approval = document(config["launch"]);
+  const auto decision = document(approval["decision"]);
+  (void)absolute_file(approval["worker"]);
+  const auto preflight = document(config["preflight"]), ledger = document(config["parent_replay"]);
+  check(preflight["schema"].text() == "unllm.corpus-mining-preflight/1" &&
+            equal(preflight["plan"], policy["plan"]) && equal(preflight["parent"], policy["baseline"]) &&
+            equal(preflight["plan"], approval["plan"]) && equal(preflight["parent"], approval["parent"]) &&
+            equal(preflight["worker_sha256"], approval["worker"]["sha256"]) &&
+            equal(preflight["preflight_sha256"], approval["preflight_sha256"]) &&
+            equal(preflight["candidate_attempts"], n(0)) &&
+            equal(decision["eligible_jobs"], n(preflight["jobs"].size())) &&
+            equal(decision["proposal"], policy["plan"]) && equal(decision["parent"], policy["baseline"]) &&
+            equal(decision["limits"], approval["limits"]) &&
+            equal(decision["worker_sha256"], approval["worker"]["sha256"]) &&
+            equal(decision["preflight_sha256"], approval["preflight_sha256"]) &&
+            equal(decision["production_activation"], b(false)) && decision["decision"].text() == "approved" &&
+            decision["kind"].text() == "scored-corpus-batch", "Enrolled novelty input crosses the frozen approval");
+  check(ledger["schema"].text() == "unllm.main-enrolled-sql-dispositions/1" &&
+            equal(ledger["roster_sha256"], policy["plan"]["sha256"]) &&
+            equal(ledger["catalog_sha256"], policy["baseline"]["sha256"]) &&
+            ledger["jobs"].is_array() && ledger["jobs"].size() == preflight["jobs"].size(),
+        "Enrolled novelty input crosses the ordinary replay ledger");
+  const auto dispositions = bulk_acceptance::index(ledger["jobs"], "id");
+  std::map<std::string, std::size_t> families;
+  std::map<std::string, std::string> references, archive_members;
+  std::size_t observations = 0, refused = 0;
+  for (const auto &[id, job] : preflight["jobs"].members()) {
+    const auto family = required_text(job, "family");
+    const auto standard = job["standard_program"];
+    const auto claim = job["source_claim"];
+    const auto signature = standard["signature"], effects = standard["effects"];
+    const auto operation = required_text(standard, "operation");
+    const auto replay = dispositions.at(id);
+    const auto goal = object({{"version", s("unllm.standard-program-goal/1")}, {"operation", standard["operation"]},
+                             {"standard_sha256", standard["standard_sha256"]}, {"signature", signature}});
+    check(equal(replay["family"], job["family"]) && equal(replay["operation"], standard["operation"]) &&
+              is_pin(replay["goal_sha256"].text()) &&
+              sha256(canonical(goal) + "\n") == replay["goal_sha256"].text() &&
+              job["profile"]["id"].text() == "standard-program-file/1" &&
+              (family == "ecl" || equal(signature, claim["signature"])), "Enrolled novelty crosses the ordered goal: " + id);
+    auto info = object({{"preflight", config["preflight"]}, {"goal", goal}, {"goal_sha256", replay["goal_sha256"]},
+                        {"declaration", job["declaration"]}, {"signed_archive", job["source"]["archive"]},
+                        {"source_provenance", claim["origin"]}, {"raw_operation", job["operation"]},
+                        {"canonical_source_anchor", standard["standard_anchor"]}, {"effects", effects},
+                        {"original_semantics", job["semantics"]}, {"wire_status", replay["wire"]}});
+    if (family == "ecl") info.set("standard_source", claim["standard"]);
+    auto record = make_record(id, "incoming_enrolled_" + family, operation, job["profile"]["id"].text(),
+                              "frozen_public_reference_only", signature, info);
+    record.anchor = family == "ecl" ? "common-lisp-standard/" + operation : required_text(standard, "standard_anchor");
+    add_alias(record, job["declaration"]["symbol"]);
+    add_alias(record, claim["origin"]["independent_rule_review"]["semantic_group"]);
+    const auto oracle = claim["oracle_classes"];
+    for (const auto &item : oracle.items()) {
+      const auto ref = item["reference"];
+      if (ref.null()) {
+        check(item["kind"].text() == "signed_upstream_literal", "Unknown enrolled row provenance");
+        const auto where = item["origin"];
+        const fs::path member = required_text(where, "member");
+        const fs::path declared = required_text(job["declaration"], "member");
+        check(!member.has_root_path() && member.lexically_normal() == member && *member.begin() != ".." &&
+                  where["line"].integer() > 0, "Invalid enrolled signed literal locator");
+        const auto archive = job["source"]["archive"];
+        const auto location = (*declared.begin() / member).string();
+        const auto key = required_text(archive, "sha256") + "/" + location;
+        const auto member_pin = required_text(where, "sha256");
+        const auto [previous, added] = archive_members.emplace(key, member_pin);
+        if (added) {
+          const auto path = absolute_file(archive);
+          check(sha256(run({"bsdtar", "-xOf", path, location})) == member_pin,
+                "Enrolled literal differs from its signed archive member");
+        }
+        check(previous->second == member_pin, "Enrolled literal changes its archive pin");
+        continue;
+      }
+      const auto path = required_text(ref, "path"), pin = required_text(ref, "sha256");
+      const auto [first, added] = references.emplace(path, pin);
+      if (added) (void)absolute_file(ref);
+      check(first->second == pin, "Enrolled row reference changed its digest");
+    }
+    const auto cases = job["cases"];
+    check(cases.is_array() && cases.size() > 0 && cases.size() <= 16, "Invalid frozen enrolled cases");
+    std::size_t row_number = 0;
+    for (std::size_t i = 0; i < cases.size(); ++i) {
+      const auto item = cases.at(i);
+      const auto bytes = required_text(item, "bytes");
+      if (item["refuse"].flag()) { ++refused; continue; }
+      const auto args = Json::parse(bytes)["rows"], result = item["expected"]["rows"];
+      check(args.is_array() && result.is_array() && args.size() == result.size(),
+            "Enrolled reference crosses its file argument rows");
+      for (std::size_t j = 0; j < args.size(); ++j) {
+        const auto input = args.at(j), output = result.at(j);
+        check(equal(input["id"], output["id"]) && input["id"].is_string(),
+              "Enrolled reference changes ordered row identity");
+        auto evidence = locator(config["preflight"], id, input["id"].text());
+        evidence.set("file_index", n(i));
+        if (row_number < oracle.size()) evidence.set("upstream", oracle.at(row_number));
+        standard_probe(record, input["arguments"], output["values"], evidence, family == "ecl");
+        ++row_number;
+        ++observations;
+      }
+    }
+    check(family == "ecl" || row_number == oracle.size(), "Enrolled SQL row provenance is incomplete: " + id);
+    ++families[family];
+    records.push_back(std::move(record));
+  }
+  auto counts = Json::object();
+  for (const auto &[family, count] : families) counts.set(family, n(count));
+  check(equal(counts, approval["job_counts"]), "Enrolled novelty source denominator differs");
+  sources.push(object({{"role", s("incoming_enrolled_batch")}, {"input", config}, {"families", counts},
+      {"probes", n(observations)}, {"refusals", n(refused)}, {"verified_reference_files", n(references.size())},
+      {"verified_literal_archive_members", n(archive_members.size())}}));
 }
 } // namespace
 
@@ -518,7 +636,8 @@ std::vector<Record> load_records(const Json &policy, Json &sources) {
         "Novelty policy crosses frozen catalog or exclusion scope");
   std::map<std::string, std::size_t> qualified;
   const auto standard_sources = policy["standard_sources"];
-  const bool extended = standard_sources.is_array() || policy["additional_comparators"].is_array();
+  const bool enrolled = policy["enrolled_batch"].is_object();
+  const bool extended = standard_sources.is_array() || policy["additional_comparators"].is_array() || enrolled;
   load_catalog(records, qualified, policy["baseline"], "staged_baseline", sources, extended);
   for (const auto &ref : policy["catalog_comparators"].items())
     load_catalog(records, qualified, ref, "live_comparator", sources, extended);
@@ -529,6 +648,15 @@ std::vector<Record> load_records(const Json &policy, Json &sources) {
   if (!policy["json_parts"].null()) load_json_parts(records, policy["json_parts"], sources);
   for (const auto &source : standard_sources.items())
     load_standard(records, source, policy["standard_development"].flag(), sources);
+  if (enrolled) {
+    for (const auto &source : policy["standard_reference_comparators"].items()) {
+      check(std::ranges::any_of(plan["sources"].items(), [&](const auto &pinned) {
+        return equal(source, pinned) && pinned["kind"].text() == "standard_program_reference";
+      }), "Enrolled standard reference crosses the approved plan");
+      load_standard(records, source, false, sources, "standard_reference_comparator");
+    }
+    load_enrolled(records, policy, sources);
+  }
   return records;
 }
 } // namespace v5::novelty

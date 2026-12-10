@@ -8,13 +8,13 @@
 
 namespace v5::novelty {
 namespace {
-Json normalize(const Json &value) {
+Json normalize(const Json &value, bool exact_numeric_kind = false) {
   // Preserve scalar kind, numeric width, negative zero and object structure.
   // A typed integer that can be represented exactly in binary64 compares to
   // the same value observed as a real.
   if (value.is_number()) {
-    if (value.is_integer() &&
-        (value.integer() < -9007199254740992LL || value.integer() > 9007199254740992LL))
+    if (value.is_integer() && (exact_numeric_kind ||
+        value.integer() < -9007199254740992LL || value.integer() > 9007199254740992LL))
       return object({{"integer_exact", s(std::to_string(value.integer()))}});
     const auto number = value.real();
     check(std::isfinite(number), "Nonfinite audit probe");
@@ -25,12 +25,12 @@ Json normalize(const Json &value) {
   }
   if (value.is_array()) {
     auto values = Json::array();
-    for (const auto &item : value.items()) values.push(normalize(item));
+    for (const auto &item : value.items()) values.push(normalize(item, exact_numeric_kind));
     return object({{"array", values}});
   }
   if (value.is_object()) {
     auto values = Json::object();
-    for (const auto &[name, item] : value.members()) values.set(name, normalize(item));
+    for (const auto &[name, item] : value.members()) values.set(name, normalize(item, exact_numeric_kind));
     return object({{"object", values}});
   }
   return value;
@@ -51,11 +51,13 @@ std::string shape(const Json &value) {
 }
 
 std::string input_key(const Probe &probe) {
-  return digest(object({{"protocol", s(probe.protocol)}, {"arguments", normalize(probe.arguments)}}));
+  return digest(object({{"protocol", s(probe.protocol)},
+                       {"arguments", normalize(probe.arguments, probe.protocol == "standard-lisp-values/1")}}));
 }
 
 std::string output_key(const Probe &probe) {
-  return digest(object({{"outcome", s(probe.outcome)}, {"value", normalize(probe.value)}}));
+  return digest(object({{"outcome", s(probe.outcome)},
+                       {"value", normalize(probe.value, probe.protocol == "standard-lisp-values/1")}}));
 }
 
 std::string probe_shape(const Probe &probe) {
@@ -236,7 +238,9 @@ Json compare_records(const std::vector<Record> &records, std::size_t minimum_mat
       common += found.shared > 0;
       const bool semantic_hint = found.anchor || found.inherited_fingerprint || !found.aliases.empty();
       const bool finite_match = found.varying_outputs.size() >= minimum_matches && found.exact >= minimum_matches;
-      if (!semantic_hint && !finite_match) continue;
+      const bool retained_enrolled_difference = a.row.origin.starts_with("incoming_enrolled_") &&
+          z.row.origin.starts_with("incoming_enrolled_") && found.different;
+      if (!semantic_hint && !finite_match && !retained_enrolled_difference) continue;
       std::string relationship;
       if (found.anchor || found.inherited_fingerprint) {
         relationship = found.different ? "canonical_conflict" : "canonical_overlap";
