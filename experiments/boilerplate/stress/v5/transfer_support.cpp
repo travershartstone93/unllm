@@ -1,4 +1,5 @@
 #include "transfer_support.h"
+#include "unllm/native_layout.h"
 #include <algorithm>
 #include <fstream>
 #include <set>
@@ -49,8 +50,10 @@ Json emit_requirements(const fs::path &bundle, const fs::path &bin,
                        const std::string &required_writer,
                        bool integration_ir,
                        bool use_legacy_connectors) {
-  const auto *installed = std::getenv("UNLLM_FILE_BUILD_RESOURCES");
-  const fs::path repo = installed && *installed ? installed : UNLLM_SOURCE_DIR;
+  const auto *override_root = std::getenv("UNLLM_FILE_BUILD_RESOURCES");
+  const fs::path resources = override_root && *override_root
+      ? fs::path(override_root)
+      : unllm::NativeLayout::locate(bin, UNLLM_SOURCE_DIR).resources;
   auto goals = Json::object();
   goals.set("r", goal);
   auto role = Json::parse(R"({"id":"r","content":"whole","multiple":false})");
@@ -81,7 +84,7 @@ Json emit_requirements(const fs::path &bundle, const fs::path &bin,
   Args invocation{bin / "brick-provider-plan"};
   if (integration_ir)
     invocation.push_back("--integration-ir");
-  Args arguments{repo,
+  Args arguments{resources,
                  bin / "unllm_logic_worker",
                  dir / "contracts.json",
                  bundle / "components.json",
