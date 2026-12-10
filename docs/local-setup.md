@@ -1,6 +1,6 @@
 # Running the C++ coding pilot on the research machine
 
-The repository contains the runner, planner, picker source and test protocols. The full brick bundle, archived emitter, replay tools, language models and converter fixtures live outside Git. A fresh clone can run the [core library quickstart](../README.md#quickstart-for-the-core-library). To run the integrated pilot on another machine, supply the external assets below and point the environment variables at their locations.
+The repository contains the runner, planner, picker source and test protocols. The full brick bundle, archived emitter, replay tools, language models and converter fixtures live outside Git. For supported model-free file builds or the Qt specification builder, follow the [V5 quickstart](../README.md#build-and-test-v5). A fresh clone can run the [core library quickstart](../README.md#quickstart-for-the-core-library). To run the hosted pilot on another machine, supply the external assets below and point the environment variables at their locations.
 
 ## Required assets
 
@@ -61,7 +61,9 @@ On acceptance, `$work/run/project/converter` takes an input JPG and a fresh dest
 
 ## Active reviewed catalog
 
-The research USB's `boilerplate/active` link selects reviewed package `1822836c`. The runner captures its executable bundle, including its pkg-config files and DuckDB runtime. Keep that bundle mounted when running generated programs. The editor and the row-report features use their production defaults when their environment overrides are unset. Repository maintenance callers set `CORPUS_ROOT` and `UNLLM_MAINTENANCE_CATALOG_SHA256` to the selected root and executable bundle pin. The active bundle pin is `436db92629463daee559de2cbbc1c81519e12306d5bf01cc6d2883f3140e779c`. [Verified activation and rollback target](evidence/v5-harness/t8-h1b-live-activation.json)
+On December 10, 2026, the research volume selected the reviewed regular package through `$CORPUS_ROOT/boilerplate/active`. Its manifest pin was `147f1c8f7c119efccdf3c72ffa53525358a251355ea4a5311bf0b7d1e15f6e1c`. Its executable bundle pin was `9a033b7fe42767a5c337d302499a604c8a687d8414918b6c46450c1ed2880ba4`. The matching file-build profile used in the LF and ZIP replay was `38ab38d5a102de24d818cb395264196563bbdc22ffce9277750d11c907ddf0fe`. Keep the selected bundle mounted when running generated programs. Repository maintenance callers set `CORPUS_ROOT` and `UNLLM_MAINTENANCE_CATALOG_SHA256` to the selected root and executable bundle pin. [Current replay](#v5-verification-receipts)
+
+The earlier activation of `1822836c` and its rollback exercise remain available as a pinned historical pair. [H1b activation and rollback receipt](evidence/v5-harness/t8-h1b-live-activation.json)
 
 The legacy ranking and eligibility bundle and the rollback target are at `experiments/brick-miner/shared-needs-ot7p54bf/run-1/decisions/bundle` under `CORPUS_ROOT`. Its `SHA256SUMS` file has SHA-256 `e4564e3079f0b32b3379a411b170ce9af61ec80ab7938b6a974e724abd538328`. Use `BRICK_COMPONENT_CATALOG` for a one-run bundle override. Historical release-101 remains at `experiments/boilerplate-B32-FObAiR/release-101`. [Runner setup](../experiments/boilerplate/integrated/README.md)
 
@@ -70,6 +72,17 @@ The legacy ranking and eligibility bundle and the rollback target are at `experi
 Install a reviewed file-build profile under `boilerplate/file-build/<manifest-sha256>/profile.json` beside the normal active pointer. Its schema is `unllm.file-build-profile/1` and `catalog_sha256` must match the captured manifest. The profile pins the compiler, qualification parent, detached reader stage, tested LF framing claims, writer stage, and JSON writer runtime. An exact text-writer replay can establish the string overload of the retained serializer. The evidence paths are relative to the profile directory, and system tool and runtime paths use verified absolute paths.
 
 The installed worker requires the existing bubblewrap sandbox, the pinned compiler with its development headers, pkg-config, Qt Core, json-c, and the selected components' declared build dependencies. A selected family can add dependencies such as libcrypto. The catalog stays read-only during construction. Keep the previous reviewed generation and its profile available when switching the pointer so rollback restores the earlier route.
+
+### V5 verification receipts
+
+The paths below are relative to `CORPUS_ROOT`. The mounted evidence retains the manifests, scoped inputs and replay instructions.
+
+| Checkpoint | Receipt or replay |
+|---|---|
+| UNLLM staged resolution, including H5b, guarded endpoints and ordinary LF/ZIP builds | `experiments/v5-main-integration-quuH8l6S/REPLAY.md` and `experiments/v5-miner-autonomous-200-n9FiROMn/public/main-unllm-integration-checkpoint.json` |
+| Independent live LF and ZIP replay | `experiments/v5-evaluator-unllm-merge-wRgg9ZDG/ordinary/receipt.json` |
+| Gnumeric/jq stage and independent acceptance readback | `experiments/v5-miner-autonomous-200-n9FiROMn/public/miner-corpus-scored-return.json` and `experiments/v5-miner-autonomous-200-n9FiROMn/public/main-mixed-stage-return.json` |
+| SQL enrollment and the single-run target | `experiments/v5-miner-autonomous-200-n9FiROMn/public/miner-sql-enrollment-return.json` |
 
 ## Pilot evidence on disk
 
