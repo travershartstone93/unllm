@@ -1,0 +1,80 @@
+{
+  "schema": "unllm.application-draft/1",
+  "request": "Take every integer from -2 through 3 inclusive. Square each integer. Ask which result to return. Keep the result after reboot.",
+  "goal": {
+    "version": 1,
+    "kind": "application_goal",
+    "requirements": [
+      {
+        "id": "R1",
+        "text": "Include every integer from -2 through 3",
+        "quote": "Take every integer from -2 through 3 inclusive."
+      },
+      {
+        "id": "R2",
+        "text": "Square the integers",
+        "quote": "Square each integer."
+      },
+      {
+        "id": "R3",
+        "text": "Confirm which result to return",
+        "quote": "Ask which result to return."
+      },
+      {
+        "id": "R4",
+        "text": "Keep durable result",
+        "quote": "Keep the result after reboot."
+      }
+    ],
+    "derived": []
+  },
+  "native_goal": {
+    "program": "algorithm_goal",
+    "interval": [
+      -2,
+      3
+    ],
+    "map": "square"
+  },
+  "decisions": [
+    {
+      "id": "R1",
+      "status": "mapped",
+      "bindings": [
+        {
+          "path": [
+            "interval"
+          ],
+          "value": [
+            -2,
+            3
+          ]
+        }
+      ]
+    },
+    {
+      "id": "R2",
+      "status": "mapped",
+      "bindings": [
+        {
+          "path": [
+            "map"
+          ],
+          "value": "square"
+        }
+      ]
+    },
+    {
+      "id": "R3",
+      "status": "unresolved",
+      "reason": "The result shape is open",
+      "question": "integer_sequence.result.v1"
+    },
+    {
+      "id": "R4",
+      "status": "unresolved",
+      "reason": "Persistence behavior unbound"
+    }
+  ],
+  "assumptions": []
+}

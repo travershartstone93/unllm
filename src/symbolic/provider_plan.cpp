@@ -156,7 +156,9 @@ Json checked_port_plan(const std::vector<PortProvider> &providers,
     pending.erase(pending.begin());
     if (state == finish)
       break;
-    if (state.first == output)
+    // An internal terminal type may also carry the value before a requested
+    // type-preserving operation. File sinks remain terminal.
+    if (state.first == output && output.starts_with("out:"))
       continue;
     auto offer = [&](const State &to, const std::string &id, unsigned hole,
                      unsigned unranked) {

@@ -4,7 +4,7 @@ __pycache__/
 search/target/
 build-pipe/
 build2/
-.deps/
+.deps
 .venv/
 .state/
 .artifacts/

@@ -245,6 +245,88 @@ The optional `--discover` sidecar joins the staged `x16/prefixed_lines` contract
 
 The C++ driver passed all 24 development observations, including eight invalid metadata controls and a byte-identical repeat. Twelve other provider or class identities remained unassessed. Guided answers preserved an empty string, a literal with embedded NUL and UTF-8, and significant whitespace. All three revised drafts still withheld approval because the experiment lacks a full native stream goal profile. In a separate replay, the existing H3 construction route admitted the same empty and literal values, reproduced both executable digests and passed all ten file checks. The older browse receipt reproduced byte for byte, and nine targeted CTest regressions passed. Fresh independent scoring remains pending. [Pinned inputs, commands and receipts](evidence/v5-h5b/feature-link.json)
 
+### H5b Qt specification builder
+
+`v5-spec-builder` opens an existing typed draft and presents the question selected by the same C++ backend as `v5-goal-draft`. The window shows the original request, current requirement bindings, prior conditional answers and approval blockers. Submitting an answer or revision updates the review. Approval is a separate button that submits the displayed review digest.
+
+From the checkout, configure `$build` as a run-owned build directory on the experiment volume, then launch the conditional pilot or run its offscreen test.
+
+```sh
+cmake -S . -B "$build"
+cmake --build "$build" --target v5-spec-builder v5-spec-builder-tests
+"$build/native/v5-spec-builder" experiments/boilerplate/stress/v5/goal_questions.json \
+  tests/cpp_migration/fixtures/spec_builder/conditional.open.json
+ctest --test-dir "$build" -R '^v5_spec_builder$' --output-on-failure
+```
+
+The offscreen tests use the public drafts to exercise opening a file, advancing to a conditional question, requiring a fresh dependent answer after revision, and withholding approval for an unresolved persistence requirement. Duration and literal text controls also submit through the typed backend. Revision requires a draft with `guidance_revision` and matching explicit-answer provenance. When several questions apply, the backend returns `multiple_questions` and the window shows that status.
+
+### H5b Qt catalog browsing
+
+**Browse catalog** accepts a staged package directory and manifest SHA-256. It displays the categories, representative capabilities, provider identities and question links returned by the same pinned discovery backend as `v5-goal-draft --discover`. The optional sidecar and its SHA-256 enable the reviewed `x16/prefixed_lines` link on the pilot generation. Its tooltip follows the question displayed by the builder, including during revision. Other links display as unassessed. Custom and Not sure return to the current draft, including after a search with no matches. Application feasibility remains unassessed.
+
+Set `$corpus` to the mounted corpus root containing the two public packages from the category-view evidence. The same offscreen workflow verifies both generations, including their four and twelve categories, pin rejection, and a guided answer that leaves the existing unsupported requirement blocked.
+
+```sh
+cmake -S . -B "$build" -DUNLLM_V5_H5B_CORPUS="$corpus"
+cmake --build "$build" --target v5-spec-builder v5-spec-builder-tests v5-spec-builder-catalog-tests
+ctest --test-dir "$build" -R '^v5_spec_builder(_catalog)?$' --output-on-failure
+
+"$build/native/v5-spec-builder" \
+  --catalog "$corpus/experiments/brick-miner/v5-queue-XXH5XMi9/stage/package" \
+  --catalog-pin d15aee96917ff440f58f76270e3ca48575268dcfcf2bce951805c865aae3af63 \
+  --feature-links experiments/boilerplate/stress/v5/goal_feature_links.json \
+  --feature-links-pin 76372e65a2490ac784dd4c964ff814419ae798286f366fca3e3a075f0dec808d \
+  experiments/boilerplate/stress/v5/goal_questions.json \
+  tests/cpp_migration/fixtures/spec_builder/dashboard.open.json
+```
+
+### H5b Qt draft persistence and export
+
+**Save draft as** atomically writes the existing typed draft schema, including submitted answers, revision counters, and provenance. Opening the file recomputes the question and blockers through the backend. Approval is session-local and must be given again after opening a draft or applying an edit. **Export goal** checks the approved review digest and atomically writes the backend's frozen native goal for `unllm --json --code cpp --spec`. Draft saves can replace another typed draft with confirmation. Exports protect existing typed draft files even after overwrite confirmation. Existing goal files can be replaced with confirmation.
+
+The offscreen persistence test saves the conditional interval draft, revises it back to a blocked state, and starts a fresh process. The second process resumes the draft, confirms the dependent answer, and explicitly approves the resulting review before exporting. Set `$output` to the evidence directory printed by CTest to replay the exported goal.
+
+```sh
+cmake --build "$build" --target v5-spec-builder-persistence-tests
+UNLLM_V5_H5B_PERSISTENCE_OUTPUT="$run" \
+  ctest --test-dir "$build" -V -R '^v5_spec_builder_persistence$'
+unllm --json --code cpp --spec "$output/resumed-goal.json"
+```
+
+### H5b public CLI replay
+
+The [replay manifest](../experiments/boilerplate/stress/v5/h5b_public_replay.json) records the 43 public discovery, guidance, revision and approval cases from the persistence run. It keeps the archived oracle paths and pins the exact stdout bytes, including the final newline. Argument paths resolve from the checkout or the mounted corpus root. The runner checks file inputs and catalog manifests against their pins. The catalog reader checks its consumed package members.
+
+Set `$corpus` to the mounted directory containing `experiments/` and `$build` to a run-owned build directory on the experiment volume. From the checkout, run:
+
+```sh
+cmake -S . -B "$build" -DUNLLM_V5_H5B_CORPUS="$corpus"
+cmake --build "$build" --target v5-h5b-replay-checks
+"$build/native/v5-h5b-replay-checks" \
+  experiments/boilerplate/stress/v5/h5b_public_replay.json \
+  "$build/native/v5-goal-draft" . "$corpus"
+```
+
+The command emits a JSON receipt on stdout and names mismatches on stderr. It returns `0` when all cases match, `1` for an exit-code or output mismatch, and `2` for a manifest, input or runner error. CMake registers the same command as `v5_h5b_public_replay` when the corpus root is configured.
+
+### H5b keyboard-only Qt regression
+
+The offscreen suite sends shortcuts, Tab, Space and text keys to the focused widget. It submits and saves a dashboard answer, reopens the saved draft by keyboard in a fresh editor, preserves an unsubmitted answer through a catalog search with no matches, and checks explicit approval and export against a blocked draft.
+
+Qt 6.12 offscreen leaves the builder without keyboard focus at two observed transitions. The test records them as expected failures.
+
+- Press `Alt+O`, type the public `dashboard.open.json` path in the file picker and press Return. The draft loads. Tab has no focused receiver to reach `durationAnswer`. The test checks the remaining controls from a fresh editor launched with the positional draft argument.
+- After a no-match catalog search, press Tab to reach **Not sure**, then Space. The answer remains in the draft editor. Tab has no focused receiver to reach `durationAnswer`.
+
+From the checkout, set `$corpus` to the mounted corpus root and `$build` to a run-owned build directory.
+
+```sh
+cmake -S . -B "$build" -DUNLLM_V5_H5B_CORPUS="$corpus"
+cmake --build "$build" --target v5-spec-builder-keyboard-tests
+TMPDIR="$build" ctest --test-dir "$build" -V -R '^v5_spec_builder_keyboard$'
+```
+
 ### Shared miner return and closure
 
 The read-only return consumer matches the original gap, goal, obligations, environment and catalog, and independently recomputes direct bindings, readers and writers from the pinned provider table. For a proposal it checks the main selection, provider, contract, source and qualification evidence. The returned proposal is eligible for verification. The ordinary builder and external behavioral verifier establish the separate closure result. Main consumed the three actual miner returns. Two remain open. The byte-length qualification gap closed under six independent development fixtures, with a binary identical to the reference. [Consumer](../experiments/boilerplate/stress/v5/review_return.cpp) · [Return pins and closure](evidence/v5-h1/return.json)

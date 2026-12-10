@@ -1,0 +1,592 @@
+{
+  "schema": "unllm.h5b-cli-replay/1",
+  "provenance": {
+    "archive": "corpus:experiments/v5-h5b-qt-persistence-M7FnBCjs",
+    "receipt_sha256": "8a5a9c09617d551fed8da9eac8a841f6359fae0351024275cef0bcfb7253d7c0",
+    "transcript_sha256": "395c5ad162605ef48846ecb56b3a5525c26da2f460d6b42e86d1123d6cdf7f7c"
+  },
+  "inputs": {
+    "corpus:experiments/brick-miner/v5-queue-XXH5XMi9/stage/package": "d15aee96917ff440f58f76270e3ca48575268dcfcf2bce951805c865aae3af63",
+    "corpus:experiments/brick-miner/v5-queue-XXN8JKxd/stage/package": "f63448e9085e98a6aaf5a076a97e44a69b2bad41fa791e0b28b11816b4d49f22",
+    "corpus:experiments/v5-h5b-category-view-1SU7fCy5/all.selection.json": "ca3d163bab055381827226140568f3bef7eaac187cebd76878e0b63e9e442356",
+    "corpus:experiments/v5-h5b-category-view-1SU7fCy5/class.selection.json": "4dea9235fcb8e9ce62ab457aa5af5cc887ab811cfdb1d36a7872fd9d8bd7bcb4",
+    "corpus:experiments/v5-h5b-category-view-1SU7fCy5/dashboard.open.json": "8f46e1f38cbbb4e87a7e8db9051c158a4d6dad2709b1c28301a22b6af7490e22",
+    "corpus:experiments/v5-h5b-category-view-1SU7fCy5/goal_questions.json": "383ea1d56b34e17ccd8ad548c838fae073f7eb3b226934b2e76814940633583b",
+    "corpus:experiments/v5-h5b-category-view-1SU7fCy5/gone.selection.json": "cec5d18f167d5d9f041ae3c8d742b50386f6ee713f7e92b13a8c8bd76f9a6e55",
+    "corpus:experiments/v5-h5b-category-view-1SU7fCy5/hash.selection.json": "a2d15be7eef41f4cbd22dab28f19a2241124e110fd773d565e111d4eaed8cc45",
+    "corpus:experiments/v5-h5b-category-view-1SU7fCy5/page0.selection.json": "cc04ebd757a2cbf7ee17f603c7df5f8483eae9422b14368e1e8290e07ec6de16",
+    "corpus:experiments/v5-h5b-category-view-1SU7fCy5/page10.selection.json": "384540741c48b92e8d26f2dbb9cce9609a72522fff604b56f618f530db83cf71",
+    "corpus:experiments/v5-h5b-category-view-1SU7fCy5/page5.selection.json": "5716e054be9b8fa41e06da29a7ed777e6375ca83a318bcb4d8feaa0b26d9089f",
+    "corpus:experiments/v5-h5b-category-view-1SU7fCy5/prefix.selection.json": "5c18eede0a5088805593c95a4b6eaa7413a3aeaebffdfe41c6740ba64be68484",
+    "corpus:experiments/v5-h5b-category-view-1SU7fCy5/punctuation.selection.json": "8653ff21590d8e1aed4dcba28198eab6483c9c97181d4cdd0b2d701652d9790c",
+    "corpus:experiments/v5-h5b-category-view-1SU7fCy5/scattered.selection.json": "2d56a2c0272d2cb8b6a5bf64daa8ef3122a72c3c5c22e711398d058929a3ea36",
+    "corpus:experiments/v5-h5b-category-view-1SU7fCy5/unicode.selection.json": "563114f6b09d275032eb11360f63e91bea7ba23fd8e1846aea3cdb2515d82968",
+    "corpus:experiments/v5-h5b-category-view-1SU7fCy5/unrelated.selection.json": "d3b22611818e6d739f4ffc5309f92803ce4d304757cc1e94fa7a1aac8a30eee8",
+    "corpus:experiments/v5-h5b-category-view-1SU7fCy5/unsupported.answer.json": "02b4b94970cae9b9138dd05770f10542c7d84ba4786b47882176248814c22d7d",
+    "corpus:experiments/v5-h5b-category-view-1SU7fCy5/unsupported.approve.json": "718ac369ea8846f89c7255828b71356a2a1ab61c4f9a7eaa2b802a7186acdcb3",
+    "corpus:experiments/v5-h5b-category-view-1SU7fCy5/unsupported.delta.json": "129c1feb4512bcbc3a6c087b6adcab2291825c503f71e41a9dbe46359dc6a8d4",
+    "corpus:experiments/v5-h5b-category-view-1SU7fCy5/unsupported.open.json": "07fde55b3de64336f0dcb5a0f039fc36d5805ed68afaca127165060e8347c2e8",
+    "corpus:experiments/v5-h5b-category-view-1SU7fCy5/wrong_scope.selection.json": "689597e4507ab17492a16e89dfbc4f5b0ee31eb3d88680feeda6b6283bb35a8a",
+    "corpus:experiments/v5-h5b-conditional-IWA3nzob/final/r0.draft.json": "d039fed9d36e3ac688519073d613382ec82be77be5c3d77ad42bab9828ca2243",
+    "corpus:experiments/v5-h5b-conditional-IWA3nzob/final/r1.answer.json": "8caec659da7d6bd208c12e5e2190b7c69850f84e20bf5ea2769f4a18dd020aa1",
+    "corpus:experiments/v5-h5b-conditional-IWA3nzob/final/r1.draft.json": "fa883b334cf5db2b3302f8551db34697ce9b8f5209963ed5eba23d9dc81ecb6e",
+    "corpus:experiments/v5-h5b-conditional-IWA3nzob/final/r2.answer.json": "e7ca46369254e8366853674209563869b6d6bd8ca0a7eed63172ac1fa7b08f6c",
+    "corpus:experiments/v5-h5b-conditional-IWA3nzob/final/r2.approve.json": "ccbc9c8c7593ec490d62081d5f57c5f4003f9eacd0f6b7051249b434d6d02d80",
+    "corpus:experiments/v5-h5b-conditional-IWA3nzob/final/r2.draft.json": "1661c2d0b2f1a617a051318197d90cb6959a6e74e3cfff5bc93457106138bfc3",
+    "corpus:experiments/v5-h5b-conditional-IWA3nzob/final/r3.answer.json": "f36d7c72a706822518182703ee4457be3be7dd6e6ae6d331a3e30a9e9a40388e",
+    "corpus:experiments/v5-h5b-conditional-IWA3nzob/final/r3.approve.json": "427e118cebb9cb84b2624cba516970b727f0933deb67deddf26bc9247e2b3398",
+    "corpus:experiments/v5-h5b-conditional-IWA3nzob/final/r3.draft.json": "307aaf49faf5a002f7fec90194aaf9c028d5cabeee9e837c17517879b29dc47b",
+    "corpus:experiments/v5-h5b-conditional-IWA3nzob/final/r4.answer.json": "fd417c43cc679aba37d0611b6005b422774668f6670219dad510b713e7bc3573",
+    "corpus:experiments/v5-h5b-conditional-IWA3nzob/final/r4.approve.json": "1993d58b0d7ca6060d6a95e5ee1ea00881f01924c19a1245d8e27598f9449846",
+    "corpus:experiments/v5-h5b-conditional-IWA3nzob/final/r4.draft.json": "aa40864fed77b93f4c4ac315f3ff8665323a11ed3f1c8fa43ff7b2e708686a47",
+    "corpus:experiments/v5-h5b-conditional-IWA3nzob/final/r5.answer.json": "1bedcb41eec5659b2972e7851001d0cb3ccf8d7b6d439e40cc7dfafa39fc6ff9",
+    "corpus:experiments/v5-h5b-conditional-IWA3nzob/final/r5.draft.json": "aa8f438bc1b3a824de8b896d99ff51443496f7e134f78ef3a954d8df57a94f67",
+    "corpus:experiments/v5-h5b-conditional-IWA3nzob/final/r6.answer.json": "0292280cb6640b1ba89dfe5a47813cb1279437aa35dafe446bf48448a309ee26",
+    "corpus:experiments/v5-h5b-conditional-IWA3nzob/final/r6.draft.json": "32c472d03435bab26d4fad2833d04331cd3d8d505a47aa79e9d7ba02f7a5d0ff",
+    "corpus:experiments/v5-h5b-conditional-IWA3nzob/final/r7.answer.json": "11ca4cfa49cee53acf8b964432dd1f4a7a0b47ea8bb701a34d9d0b5236f380c7",
+    "corpus:experiments/v5-h5b-conditional-IWA3nzob/final/r7.approve.json": "c884ffbcebf608fc8ead3ba27d7b47f0626784e41ef119694d1a8f17d12b8c25",
+    "corpus:experiments/v5-h5b-conditional-IWA3nzob/final/r7.draft.json": "9418ac84bd65ba317282fa86884a27d81977464d54659d68b02e9af943701a49",
+    "corpus:experiments/v5-h5b-conditional-IWA3nzob/final/r8.answer.json": "38e0f2a0162ab9e74428fcaafe466289792de930f966838becc0dc119e607cd4",
+    "corpus:experiments/v5-h5b-conditional-IWA3nzob/final/r8.approve.json": "15cd3c9967a06332f27ab942a03942dc4978e31037fa1a2cf5c8211a321e9e71",
+    "corpus:experiments/v5-h5b-conditional-IWA3nzob/final/r8.draft.json": "93da5581dbd31f0cf65cae79ad7c4af149632be52f2cdf31e5f39c7e15125497",
+    "corpus:experiments/v5-h5b-guidance-Kcb5Lb84/residual.answer.json": "c146e8c5483f2ea22ec9bc2020bb2d1a15a893a8ff4332815d90502577e77331",
+    "corpus:experiments/v5-h5b-guidance-Kcb5Lb84/residual.approval.json": "1377e1b45e6499d8b5cfbe247cad592f2031475cc6693ae3308e6824c44d4b0a",
+    "corpus:experiments/v5-h5b-guidance-Kcb5Lb84/residual.delta.json": "94f65a6ca67049b8354c9963845e2253602b09c3fe8cf18705938536e89ab93f",
+    "corpus:experiments/v5-h5b-guidance-Kcb5Lb84/residual.open.json": "87e567890c2b7acb42aba6114a4408a3f5a63a7504c8bac9f7ba8e01f9111f96",
+    "repo:experiments/boilerplate/stress/v5/goal_questions.json": "3b32b23351d8f6eff117c05df67ec916bbf7f874cab7ff5d226c6c8262978caa"
+  },
+  "cases": [
+    {
+      "name": "all.result",
+      "args": [
+        "--discover",
+        "corpus:experiments/brick-miner/v5-queue-XXH5XMi9/stage/package",
+        "d15aee96917ff440f58f76270e3ca48575268dcfcf2bce951805c865aae3af63",
+        "corpus:experiments/v5-h5b-category-view-1SU7fCy5/goal_questions.json",
+        "corpus:experiments/v5-h5b-category-view-1SU7fCy5/dashboard.open.json",
+        "corpus:experiments/v5-h5b-category-view-1SU7fCy5/all.selection.json"
+      ],
+      "exit_code": 0,
+      "stdout_sha256": "cbd54d938932d5de389e469c3e0634bb3c58ce5c51cb049e5ec7653134db225e",
+      "oracle": "corpus:experiments/v5-h5b-category-view-1SU7fCy5/all.result.json"
+    },
+    {
+      "name": "class.result",
+      "args": [
+        "--discover",
+        "corpus:experiments/brick-miner/v5-queue-XXH5XMi9/stage/package",
+        "d15aee96917ff440f58f76270e3ca48575268dcfcf2bce951805c865aae3af63",
+        "corpus:experiments/v5-h5b-category-view-1SU7fCy5/goal_questions.json",
+        "corpus:experiments/v5-h5b-category-view-1SU7fCy5/dashboard.open.json",
+        "corpus:experiments/v5-h5b-category-view-1SU7fCy5/class.selection.json"
+      ],
+      "exit_code": 0,
+      "stdout_sha256": "774c86d275a7e603f129dd7940824d4cd6fe7099bc1d9055731550ecbf7a17db",
+      "oracle": "corpus:experiments/v5-h5b-category-view-1SU7fCy5/class.result.json"
+    },
+    {
+      "name": "hash.result",
+      "args": [
+        "--discover",
+        "corpus:experiments/brick-miner/v5-queue-XXH5XMi9/stage/package",
+        "d15aee96917ff440f58f76270e3ca48575268dcfcf2bce951805c865aae3af63",
+        "corpus:experiments/v5-h5b-category-view-1SU7fCy5/goal_questions.json",
+        "corpus:experiments/v5-h5b-category-view-1SU7fCy5/dashboard.open.json",
+        "corpus:experiments/v5-h5b-category-view-1SU7fCy5/hash.selection.json"
+      ],
+      "exit_code": 0,
+      "stdout_sha256": "d2fa6ceacc4c3495dac9b958160670af67b8a80afc732d2359008cbb42dcbb2f",
+      "oracle": "corpus:experiments/v5-h5b-category-view-1SU7fCy5/hash.result.json"
+    },
+    {
+      "name": "prefix.result",
+      "args": [
+        "--discover",
+        "corpus:experiments/brick-miner/v5-queue-XXH5XMi9/stage/package",
+        "d15aee96917ff440f58f76270e3ca48575268dcfcf2bce951805c865aae3af63",
+        "corpus:experiments/v5-h5b-category-view-1SU7fCy5/goal_questions.json",
+        "corpus:experiments/v5-h5b-category-view-1SU7fCy5/dashboard.open.json",
+        "corpus:experiments/v5-h5b-category-view-1SU7fCy5/prefix.selection.json"
+      ],
+      "exit_code": 0,
+      "stdout_sha256": "73c8c5ec484384b4c3ca3a70135dd05c028105a075076500943ae9906b354c7d",
+      "oracle": "corpus:experiments/v5-h5b-category-view-1SU7fCy5/prefix.result.json"
+    },
+    {
+      "name": "unrelated.result",
+      "args": [
+        "--discover",
+        "corpus:experiments/brick-miner/v5-queue-XXH5XMi9/stage/package",
+        "d15aee96917ff440f58f76270e3ca48575268dcfcf2bce951805c865aae3af63",
+        "corpus:experiments/v5-h5b-category-view-1SU7fCy5/goal_questions.json",
+        "corpus:experiments/v5-h5b-category-view-1SU7fCy5/dashboard.open.json",
+        "corpus:experiments/v5-h5b-category-view-1SU7fCy5/unrelated.selection.json"
+      ],
+      "exit_code": 0,
+      "stdout_sha256": "c29f9fe35645af23f308b94e52343e47e5381847e3418b3c51de047b1de64c61",
+      "oracle": "corpus:experiments/v5-h5b-category-view-1SU7fCy5/unrelated.result.json"
+    },
+    {
+      "name": "punctuation.result",
+      "args": [
+        "--discover",
+        "corpus:experiments/brick-miner/v5-queue-XXH5XMi9/stage/package",
+        "d15aee96917ff440f58f76270e3ca48575268dcfcf2bce951805c865aae3af63",
+        "corpus:experiments/v5-h5b-category-view-1SU7fCy5/goal_questions.json",
+        "corpus:experiments/v5-h5b-category-view-1SU7fCy5/dashboard.open.json",
+        "corpus:experiments/v5-h5b-category-view-1SU7fCy5/punctuation.selection.json"
+      ],
+      "exit_code": 0,
+      "stdout_sha256": "8379d205c8cd42aba8f8964d6e78a849ec0719d6acd4f5208b08ab031eabb963",
+      "oracle": "corpus:experiments/v5-h5b-category-view-1SU7fCy5/punctuation.result.json"
+    },
+    {
+      "name": "scattered.result",
+      "args": [
+        "--discover",
+        "corpus:experiments/brick-miner/v5-queue-XXH5XMi9/stage/package",
+        "d15aee96917ff440f58f76270e3ca48575268dcfcf2bce951805c865aae3af63",
+        "corpus:experiments/v5-h5b-category-view-1SU7fCy5/goal_questions.json",
+        "corpus:experiments/v5-h5b-category-view-1SU7fCy5/dashboard.open.json",
+        "corpus:experiments/v5-h5b-category-view-1SU7fCy5/scattered.selection.json"
+      ],
+      "exit_code": 0,
+      "stdout_sha256": "6d236a091bd082155102fd3e049090be609e72b76507096760a1b32fa1815e3d",
+      "oracle": "corpus:experiments/v5-h5b-category-view-1SU7fCy5/scattered.result.json"
+    },
+    {
+      "name": "wrong_scope.result",
+      "args": [
+        "--discover",
+        "corpus:experiments/brick-miner/v5-queue-XXH5XMi9/stage/package",
+        "d15aee96917ff440f58f76270e3ca48575268dcfcf2bce951805c865aae3af63",
+        "corpus:experiments/v5-h5b-category-view-1SU7fCy5/goal_questions.json",
+        "corpus:experiments/v5-h5b-category-view-1SU7fCy5/dashboard.open.json",
+        "corpus:experiments/v5-h5b-category-view-1SU7fCy5/wrong_scope.selection.json"
+      ],
+      "exit_code": 0,
+      "stdout_sha256": "f08651908facf186a3dbdd1932ed80265f69042b59f0c9fbab0cce8d558a1491",
+      "oracle": "corpus:experiments/v5-h5b-category-view-1SU7fCy5/wrong_scope.result.json"
+    },
+    {
+      "name": "unicode.result",
+      "args": [
+        "--discover",
+        "corpus:experiments/brick-miner/v5-queue-XXH5XMi9/stage/package",
+        "d15aee96917ff440f58f76270e3ca48575268dcfcf2bce951805c865aae3af63",
+        "corpus:experiments/v5-h5b-category-view-1SU7fCy5/goal_questions.json",
+        "corpus:experiments/v5-h5b-category-view-1SU7fCy5/dashboard.open.json",
+        "corpus:experiments/v5-h5b-category-view-1SU7fCy5/unicode.selection.json"
+      ],
+      "exit_code": 0,
+      "stdout_sha256": "41261b19e0859fb7f4e31bf29ba24ac882cb06dca4e1059d9cb7b6ed8233d796",
+      "oracle": "corpus:experiments/v5-h5b-category-view-1SU7fCy5/unicode.result.json"
+    },
+    {
+      "name": "gone.result",
+      "args": [
+        "--discover",
+        "corpus:experiments/brick-miner/v5-queue-XXH5XMi9/stage/package",
+        "d15aee96917ff440f58f76270e3ca48575268dcfcf2bce951805c865aae3af63",
+        "corpus:experiments/v5-h5b-category-view-1SU7fCy5/goal_questions.json",
+        "corpus:experiments/v5-h5b-category-view-1SU7fCy5/dashboard.open.json",
+        "corpus:experiments/v5-h5b-category-view-1SU7fCy5/gone.selection.json"
+      ],
+      "exit_code": 0,
+      "stdout_sha256": "e8139a2c4fd0b4218c59316f1f7f7b55798f03a02264ea408fab461512c5db84",
+      "oracle": "corpus:experiments/v5-h5b-category-view-1SU7fCy5/gone.result.json"
+    },
+    {
+      "name": "page0.result",
+      "args": [
+        "--discover",
+        "corpus:experiments/brick-miner/v5-queue-XXH5XMi9/stage/package",
+        "d15aee96917ff440f58f76270e3ca48575268dcfcf2bce951805c865aae3af63",
+        "corpus:experiments/v5-h5b-category-view-1SU7fCy5/goal_questions.json",
+        "corpus:experiments/v5-h5b-category-view-1SU7fCy5/dashboard.open.json",
+        "corpus:experiments/v5-h5b-category-view-1SU7fCy5/page0.selection.json"
+      ],
+      "exit_code": 0,
+      "stdout_sha256": "5c13cdc439a0055fcc9285e866c0b35e0b2b3b64a54344eb8d70a8002d80db2a",
+      "oracle": "corpus:experiments/v5-h5b-category-view-1SU7fCy5/page0.result.json"
+    },
+    {
+      "name": "page5.result",
+      "args": [
+        "--discover",
+        "corpus:experiments/brick-miner/v5-queue-XXH5XMi9/stage/package",
+        "d15aee96917ff440f58f76270e3ca48575268dcfcf2bce951805c865aae3af63",
+        "corpus:experiments/v5-h5b-category-view-1SU7fCy5/goal_questions.json",
+        "corpus:experiments/v5-h5b-category-view-1SU7fCy5/dashboard.open.json",
+        "corpus:experiments/v5-h5b-category-view-1SU7fCy5/page5.selection.json"
+      ],
+      "exit_code": 0,
+      "stdout_sha256": "51833efebc34e9ded945af64b7c92f27fa3094f4e2fc3e9a7c85027763e3f192",
+      "oracle": "corpus:experiments/v5-h5b-category-view-1SU7fCy5/page5.result.json"
+    },
+    {
+      "name": "page10.result",
+      "args": [
+        "--discover",
+        "corpus:experiments/brick-miner/v5-queue-XXH5XMi9/stage/package",
+        "d15aee96917ff440f58f76270e3ca48575268dcfcf2bce951805c865aae3af63",
+        "corpus:experiments/v5-h5b-category-view-1SU7fCy5/goal_questions.json",
+        "corpus:experiments/v5-h5b-category-view-1SU7fCy5/dashboard.open.json",
+        "corpus:experiments/v5-h5b-category-view-1SU7fCy5/page10.selection.json"
+      ],
+      "exit_code": 0,
+      "stdout_sha256": "d75eee8713c7fa4b66f57dcdeef468e8c182d4ee468aac770788fb3d90e76715",
+      "oracle": "corpus:experiments/v5-h5b-category-view-1SU7fCy5/page10.result.json"
+    },
+    {
+      "name": "pre-class.result",
+      "args": [
+        "--discover",
+        "corpus:experiments/brick-miner/v5-queue-XXN8JKxd/stage/package",
+        "f63448e9085e98a6aaf5a076a97e44a69b2bad41fa791e0b28b11816b4d49f22",
+        "corpus:experiments/v5-h5b-category-view-1SU7fCy5/goal_questions.json",
+        "corpus:experiments/v5-h5b-category-view-1SU7fCy5/dashboard.open.json",
+        "corpus:experiments/v5-h5b-category-view-1SU7fCy5/all.selection.json"
+      ],
+      "exit_code": 0,
+      "stdout_sha256": "445a527a63f778b69bb5e6e1fd173675baeb7f97e995e89019ba4c4ad9c5c03d",
+      "oracle": "corpus:experiments/v5-h5b-category-view-1SU7fCy5/pre-class.result.json"
+    },
+    {
+      "name": "manifest-pin-mismatch.result",
+      "args": [
+        "--discover",
+        "corpus:experiments/brick-miner/v5-queue-XXH5XMi9/stage/package",
+        "f63448e9085e98a6aaf5a076a97e44a69b2bad41fa791e0b28b11816b4d49f22",
+        "corpus:experiments/v5-h5b-category-view-1SU7fCy5/goal_questions.json",
+        "corpus:experiments/v5-h5b-category-view-1SU7fCy5/dashboard.open.json",
+        "corpus:experiments/v5-h5b-category-view-1SU7fCy5/all.selection.json"
+      ],
+      "exit_code": 2,
+      "stdout_sha256": "a3b28f5a6dd9e14572ae46d951603338c3239233204700ad3dd07838d2545dc1",
+      "oracle": "corpus:experiments/v5-h5b-category-view-1SU7fCy5/manifest-pin-mismatch.result.json"
+    },
+    {
+      "name": "unsupported.result",
+      "args": [
+        "--discover",
+        "corpus:experiments/brick-miner/v5-queue-XXH5XMi9/stage/package",
+        "d15aee96917ff440f58f76270e3ca48575268dcfcf2bce951805c865aae3af63",
+        "corpus:experiments/v5-h5b-category-view-1SU7fCy5/goal_questions.json",
+        "corpus:experiments/v5-h5b-category-view-1SU7fCy5/unsupported.open.json",
+        "corpus:experiments/v5-h5b-category-view-1SU7fCy5/unrelated.selection.json"
+      ],
+      "exit_code": 0,
+      "stdout_sha256": "c9d212786da44374c5fce1df8d0b9e311d60bf5263f3efd337c8e4c5a9a3622d",
+      "oracle": "corpus:experiments/v5-h5b-category-view-1SU7fCy5/unsupported.result.json"
+    },
+    {
+      "name": "unsupported.answered",
+      "args": [
+        "--guide",
+        "corpus:experiments/v5-h5b-category-view-1SU7fCy5/goal_questions.json",
+        "corpus:experiments/v5-h5b-category-view-1SU7fCy5/unsupported.open.json",
+        "corpus:experiments/v5-h5b-category-view-1SU7fCy5/unsupported.answer.json"
+      ],
+      "exit_code": 0,
+      "stdout_sha256": "bcb3a86c34e4f99675115775457783a89a7c4071f4eb1d580c53cae9cfefe26c",
+      "oracle": "corpus:experiments/v5-h5b-category-view-1SU7fCy5/unsupported.answered.json"
+    },
+    {
+      "name": "unsupported.blocked",
+      "args": [
+        "corpus:experiments/v5-h5b-category-view-1SU7fCy5/unsupported.delta.json",
+        "corpus:experiments/v5-h5b-category-view-1SU7fCy5/unsupported.approve.json"
+      ],
+      "exit_code": 0,
+      "stdout_sha256": "77d9df8488716046b426756383408a3ae5963e941c2dc401696b8d7991ce67ac",
+      "oracle": "corpus:experiments/v5-h5b-category-view-1SU7fCy5/unsupported.blocked.json"
+    },
+    {
+      "name": "r1.question",
+      "args": [
+        "--guide",
+        "repo:experiments/boilerplate/stress/v5/goal_questions.json",
+        "corpus:experiments/v5-h5b-conditional-IWA3nzob/final/r0.draft.json"
+      ],
+      "exit_code": 0,
+      "stdout_sha256": "cd8f2d73a95dbb47c86484bf91e539dd7e11ee3723af563f38643f342bbeacaa",
+      "oracle": "corpus:experiments/v5-h5b-conditional-IWA3nzob/final/r1.question.json"
+    },
+    {
+      "name": "r1.receipt",
+      "args": [
+        "--guide",
+        "repo:experiments/boilerplate/stress/v5/goal_questions.json",
+        "corpus:experiments/v5-h5b-conditional-IWA3nzob/final/r0.draft.json",
+        "corpus:experiments/v5-h5b-conditional-IWA3nzob/final/r1.answer.json"
+      ],
+      "exit_code": 0,
+      "stdout_sha256": "3c1fd8f5bce62e935760ff043d4bc41f43ac0eb8ceb93ba8bfc6fab3e7ad05ca",
+      "oracle": "corpus:experiments/v5-h5b-conditional-IWA3nzob/final/r1.receipt.json"
+    },
+    {
+      "name": "r2.question",
+      "args": [
+        "--guide",
+        "repo:experiments/boilerplate/stress/v5/goal_questions.json",
+        "corpus:experiments/v5-h5b-conditional-IWA3nzob/final/r1.draft.json"
+      ],
+      "exit_code": 0,
+      "stdout_sha256": "f6c7ff9f3104376db105d63a945fb442ef4bf9da49cc95cb00dcc14883c023ef",
+      "oracle": "corpus:experiments/v5-h5b-conditional-IWA3nzob/final/r2.question.json"
+    },
+    {
+      "name": "r2.receipt",
+      "args": [
+        "--guide",
+        "repo:experiments/boilerplate/stress/v5/goal_questions.json",
+        "corpus:experiments/v5-h5b-conditional-IWA3nzob/final/r1.draft.json",
+        "corpus:experiments/v5-h5b-conditional-IWA3nzob/final/r2.answer.json"
+      ],
+      "exit_code": 0,
+      "stdout_sha256": "b7938ffcbb299142e5a77d586dc29d2320a4fb53f2f7433da8028678af13e7ed",
+      "oracle": "corpus:experiments/v5-h5b-conditional-IWA3nzob/final/r2.receipt.json"
+    },
+    {
+      "name": "r3.question",
+      "args": [
+        "--revise-answer",
+        "repo:experiments/boilerplate/stress/v5/goal_questions.json",
+        "corpus:experiments/v5-h5b-conditional-IWA3nzob/final/r2.draft.json",
+        "integer_sequence.result.v1"
+      ],
+      "exit_code": 0,
+      "stdout_sha256": "f8b8646de54605cf3369a6a89edaeb576eca548167ad1eeda37832bff8f6e43f",
+      "oracle": "corpus:experiments/v5-h5b-conditional-IWA3nzob/final/r3.question.json"
+    },
+    {
+      "name": "r3.receipt",
+      "args": [
+        "--revise-answer",
+        "repo:experiments/boilerplate/stress/v5/goal_questions.json",
+        "corpus:experiments/v5-h5b-conditional-IWA3nzob/final/r2.draft.json",
+        "integer_sequence.result.v1",
+        "corpus:experiments/v5-h5b-conditional-IWA3nzob/final/r3.answer.json"
+      ],
+      "exit_code": 0,
+      "stdout_sha256": "c75ea4c22ae9064f8015361ee5ec58cdbf899f2757d8db0b2421e62752dec247",
+      "oracle": "corpus:experiments/v5-h5b-conditional-IWA3nzob/final/r3.receipt.json"
+    },
+    {
+      "name": "r4.question",
+      "args": [
+        "--revise-answer",
+        "repo:experiments/boilerplate/stress/v5/goal_questions.json",
+        "corpus:experiments/v5-h5b-conditional-IWA3nzob/final/r3.draft.json",
+        "integer_sequence.result.v1"
+      ],
+      "exit_code": 0,
+      "stdout_sha256": "b074afbb784a131710c1c48658a7bb433dc2d699ad6792febd1e8424e54d4a37",
+      "oracle": "corpus:experiments/v5-h5b-conditional-IWA3nzob/final/r4.question.json"
+    },
+    {
+      "name": "r4.receipt",
+      "args": [
+        "--revise-answer",
+        "repo:experiments/boilerplate/stress/v5/goal_questions.json",
+        "corpus:experiments/v5-h5b-conditional-IWA3nzob/final/r3.draft.json",
+        "integer_sequence.result.v1",
+        "corpus:experiments/v5-h5b-conditional-IWA3nzob/final/r4.answer.json"
+      ],
+      "exit_code": 0,
+      "stdout_sha256": "44e74e443555dd695e31261027de23e1e9a193a13b9a514074e7e5a40d51772d",
+      "oracle": "corpus:experiments/v5-h5b-conditional-IWA3nzob/final/r4.receipt.json"
+    },
+    {
+      "name": "r5.question",
+      "args": [
+        "--guide",
+        "repo:experiments/boilerplate/stress/v5/goal_questions.json",
+        "corpus:experiments/v5-h5b-conditional-IWA3nzob/final/r4.draft.json"
+      ],
+      "exit_code": 0,
+      "stdout_sha256": "1508fe49b5a91613485e3201784f596edd97dc1142eac890cd4e83f9e89a6493",
+      "oracle": "corpus:experiments/v5-h5b-conditional-IWA3nzob/final/r5.question.json"
+    },
+    {
+      "name": "r5.receipt",
+      "args": [
+        "--guide",
+        "repo:experiments/boilerplate/stress/v5/goal_questions.json",
+        "corpus:experiments/v5-h5b-conditional-IWA3nzob/final/r4.draft.json",
+        "corpus:experiments/v5-h5b-conditional-IWA3nzob/final/r5.answer.json"
+      ],
+      "exit_code": 0,
+      "stdout_sha256": "d1023f7f33b1848cea9d1ab5acfb30597696bb3a2619e11ca041472681324a21",
+      "oracle": "corpus:experiments/v5-h5b-conditional-IWA3nzob/final/r5.receipt.json"
+    },
+    {
+      "name": "r6.question",
+      "args": [
+        "--revise-answer",
+        "repo:experiments/boilerplate/stress/v5/goal_questions.json",
+        "corpus:experiments/v5-h5b-conditional-IWA3nzob/final/r5.draft.json",
+        "integer_sequence.result.v1"
+      ],
+      "exit_code": 0,
+      "stdout_sha256": "08ceebf4380332ff4a97d9188d4d12194f8cdd8b3b0c40735565bb87235c741f",
+      "oracle": "corpus:experiments/v5-h5b-conditional-IWA3nzob/final/r6.question.json"
+    },
+    {
+      "name": "r6.receipt",
+      "args": [
+        "--revise-answer",
+        "repo:experiments/boilerplate/stress/v5/goal_questions.json",
+        "corpus:experiments/v5-h5b-conditional-IWA3nzob/final/r5.draft.json",
+        "integer_sequence.result.v1",
+        "corpus:experiments/v5-h5b-conditional-IWA3nzob/final/r6.answer.json"
+      ],
+      "exit_code": 0,
+      "stdout_sha256": "51a9177f8c31e38b482ff871d39a7f98e46f78cfc3e7464977bce262187ff08f",
+      "oracle": "corpus:experiments/v5-h5b-conditional-IWA3nzob/final/r6.receipt.json"
+    },
+    {
+      "name": "r7.question",
+      "args": [
+        "--revise-answer",
+        "repo:experiments/boilerplate/stress/v5/goal_questions.json",
+        "corpus:experiments/v5-h5b-conditional-IWA3nzob/final/r6.draft.json",
+        "integer_sequence.result.v1"
+      ],
+      "exit_code": 0,
+      "stdout_sha256": "9ca1ba800ce1e7af31f2a3403f030bdaaeda603c7097b95aead9e691bcb91121",
+      "oracle": "corpus:experiments/v5-h5b-conditional-IWA3nzob/final/r7.question.json"
+    },
+    {
+      "name": "r7.receipt",
+      "args": [
+        "--revise-answer",
+        "repo:experiments/boilerplate/stress/v5/goal_questions.json",
+        "corpus:experiments/v5-h5b-conditional-IWA3nzob/final/r6.draft.json",
+        "integer_sequence.result.v1",
+        "corpus:experiments/v5-h5b-conditional-IWA3nzob/final/r7.answer.json"
+      ],
+      "exit_code": 0,
+      "stdout_sha256": "d3031e1d7f45cb149567f3a92ccc14240acf46e548d6e343add7163bb9417d71",
+      "oracle": "corpus:experiments/v5-h5b-conditional-IWA3nzob/final/r7.receipt.json"
+    },
+    {
+      "name": "r8.question",
+      "args": [
+        "--guide",
+        "repo:experiments/boilerplate/stress/v5/goal_questions.json",
+        "corpus:experiments/v5-h5b-conditional-IWA3nzob/final/r7.draft.json"
+      ],
+      "exit_code": 0,
+      "stdout_sha256": "5e75f125bc53a96f9aedd1ab632e69836a1c828d795421be414815ed486f2bfd",
+      "oracle": "corpus:experiments/v5-h5b-conditional-IWA3nzob/final/r8.question.json"
+    },
+    {
+      "name": "r8.receipt",
+      "args": [
+        "--guide",
+        "repo:experiments/boilerplate/stress/v5/goal_questions.json",
+        "corpus:experiments/v5-h5b-conditional-IWA3nzob/final/r7.draft.json",
+        "corpus:experiments/v5-h5b-conditional-IWA3nzob/final/r8.answer.json"
+      ],
+      "exit_code": 0,
+      "stdout_sha256": "d7165d9e797affbb99f622b349a23b4b9124ceb8262b0153bcc1161d51e3f18a",
+      "oracle": "corpus:experiments/v5-h5b-conditional-IWA3nzob/final/r8.receipt.json"
+    },
+    {
+      "name": "r2.approval",
+      "args": [
+        "corpus:experiments/v5-h5b-conditional-IWA3nzob/final/r2.draft.json",
+        "corpus:experiments/v5-h5b-conditional-IWA3nzob/final/r2.approve.json"
+      ],
+      "exit_code": 0,
+      "stdout_sha256": "2b8bc1e694c700a426c0185653fd06ab952e116ae2ae3b17f6c236dc197f9236",
+      "oracle": "corpus:experiments/v5-h5b-conditional-IWA3nzob/final/r2.approval.json"
+    },
+    {
+      "name": "r3.approval",
+      "args": [
+        "corpus:experiments/v5-h5b-conditional-IWA3nzob/final/r3.draft.json",
+        "corpus:experiments/v5-h5b-conditional-IWA3nzob/final/r3.approve.json"
+      ],
+      "exit_code": 0,
+      "stdout_sha256": "dd6ad4c2e8be9032a6403d6eed70afc0ec62abd0276f580b1f56849594967cd0",
+      "oracle": "corpus:experiments/v5-h5b-conditional-IWA3nzob/final/r3.approval.json"
+    },
+    {
+      "name": "r4.approval",
+      "args": [
+        "corpus:experiments/v5-h5b-conditional-IWA3nzob/final/r4.draft.json",
+        "corpus:experiments/v5-h5b-conditional-IWA3nzob/final/r4.approve.json"
+      ],
+      "exit_code": 0,
+      "stdout_sha256": "d6abbb8f8a47097c46c1b969e40fd4f17a4b1b1d55857128a4881ea3352494f1",
+      "oracle": "corpus:experiments/v5-h5b-conditional-IWA3nzob/final/r4.approval.json"
+    },
+    {
+      "name": "r7.approval",
+      "args": [
+        "corpus:experiments/v5-h5b-conditional-IWA3nzob/final/r7.draft.json",
+        "corpus:experiments/v5-h5b-conditional-IWA3nzob/final/r7.approve.json"
+      ],
+      "exit_code": 0,
+      "stdout_sha256": "ad36d42d47cdb737a6376db5b52abdedba33cd0d949b62804c96459f48acdb45",
+      "oracle": "corpus:experiments/v5-h5b-conditional-IWA3nzob/final/r7.approval.json"
+    },
+    {
+      "name": "r8.approval",
+      "args": [
+        "corpus:experiments/v5-h5b-conditional-IWA3nzob/final/r8.draft.json",
+        "corpus:experiments/v5-h5b-conditional-IWA3nzob/final/r8.approve.json"
+      ],
+      "exit_code": 0,
+      "stdout_sha256": "2e90c8b9ed8e9ba7df48967f2684eb7182e17b288541b1d323477fa50460774d",
+      "oracle": "corpus:experiments/v5-h5b-conditional-IWA3nzob/final/r8.approval.json"
+    },
+    {
+      "name": "stale-approval.control",
+      "args": [
+        "corpus:experiments/v5-h5b-conditional-IWA3nzob/final/r3.draft.json",
+        "corpus:experiments/v5-h5b-conditional-IWA3nzob/final/r2.approve.json"
+      ],
+      "exit_code": 0,
+      "stdout_sha256": "797b10f41d2efeef040803818614ef26a25bc71a9292dc92c6bb699d49143195",
+      "oracle": "corpus:experiments/v5-h5b-conditional-IWA3nzob/final/stale-approval.control.json"
+    },
+    {
+      "name": "stale-child-same-state.control",
+      "args": [
+        "--guide",
+        "repo:experiments/boilerplate/stress/v5/goal_questions.json",
+        "corpus:experiments/v5-h5b-conditional-IWA3nzob/final/r7.draft.json",
+        "corpus:experiments/v5-h5b-conditional-IWA3nzob/final/r5.answer.json"
+      ],
+      "exit_code": 0,
+      "stdout_sha256": "9870877f0349062a071b1c7f3ab31836522b62a0d41bae12d71ea84aac17eb87",
+      "oracle": "corpus:experiments/v5-h5b-conditional-IWA3nzob/final/stale-child-same-state.control.json"
+    },
+    {
+      "name": "residual.result",
+      "args": [
+        "--guide",
+        "repo:experiments/boilerplate/stress/v5/goal_questions.json",
+        "corpus:experiments/v5-h5b-guidance-Kcb5Lb84/residual.open.json",
+        "corpus:experiments/v5-h5b-guidance-Kcb5Lb84/residual.answer.json"
+      ],
+      "exit_code": 0,
+      "stdout_sha256": "d489bb49b0c1ab8672746a9afa59cee24866cf7544d1468d1dfbbfdcdb026f49",
+      "oracle": "corpus:experiments/v5-h5b-guidance-Kcb5Lb84/residual.result.json"
+    },
+    {
+      "name": "residual.blocked",
+      "args": [
+        "corpus:experiments/v5-h5b-guidance-Kcb5Lb84/residual.delta.json",
+        "corpus:experiments/v5-h5b-guidance-Kcb5Lb84/residual.approval.json"
+      ],
+      "exit_code": 0,
+      "stdout_sha256": "36bfc21b091e47695cb5dbe699c63ba32d80c3c1542231007596a355cef0f190",
+      "oracle": "corpus:experiments/v5-h5b-guidance-Kcb5Lb84/residual.blocked.json"
+    }
+  ]
+}

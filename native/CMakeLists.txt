@@ -526,6 +526,10 @@ set(V5_DIR "${UNLLM_ROOT}/experiments/boilerplate/stress/v5")
 add_library(v5-transfer-support STATIC EXCLUDE_FROM_ALL "${V5_DIR}/transfer_support.cpp")
 target_compile_definitions(v5-transfer-support PUBLIC UNLLM_SOURCE_DIR="${UNLLM_ROOT}")
 target_link_libraries(v5-transfer-support PUBLIC unllm_native_core)
+add_library(v5-harness-diagnostics STATIC "${V5_DIR}/harness_diagnostics.cpp")
+target_link_libraries(v5-harness-diagnostics PUBLIC v5-transfer-support)
+add_library(v5-qualified-typed-reader STATIC EXCLUDE_FROM_ALL "${V5_DIR}/qualified_typed_reader.cpp")
+target_link_libraries(v5-qualified-typed-reader PRIVATE v5-transfer-support Qt6::Core)
 
 add_library(v5-standard-program-evidence STATIC EXCLUDE_FROM_ALL "${V5_DIR}/standard_program_evidence.cpp")
 target_link_libraries(v5-standard-program-evidence PUBLIC v5-transfer-support Qt6::Core LibArchive::LibArchive)
@@ -615,10 +619,15 @@ target_compile_definitions(v5-standard-program-support PRIVATE QT_NO_KEYWORDS
   V5_STANDARD_SERVICE_SHA256="${V5_STANDARD_SERVICE_SHA256}"
   V5_STANDARD_TRANSPORT_SHA256="${V5_STANDARD_TRANSPORT_SHA256}")
 target_link_libraries(v5-standard-program-support PUBLIC v5-transfer-support ${SQLITE_TARGET} Qt6::Core)
-add_executable(v5-semantic-build EXCLUDE_FROM_ALL "${V5_DIR}/semantic_build.cpp")
+add_executable(v5-semantic-build EXCLUDE_FROM_ALL
+  "${V5_DIR}/semantic_build.cpp"
+  "${V5_DIR}/guarded_semantic_build.cpp"
+  "${V5_DIR}/reviewed_run_relation.cpp")
+target_include_directories(v5-semantic-build PRIVATE "${ALGORITHM_DIR}")
 target_compile_definitions(v5-semantic-build PRIVATE QT_NO_KEYWORDS)
 target_include_directories(v5-semantic-build PRIVATE "${UNLLM_ROOT}/src/symbolic")
 target_link_libraries(v5-semantic-build PRIVATE v5-boxed-formula-support v5-standard-program-support)
+target_link_libraries(v5-semantic-build PRIVATE v5-harness-diagnostics v5-qualified-typed-reader Qt6::Core)
 add_dependencies(v5-semantic-build brick-provider-plan unllm_logic_worker)
 add_library(v5-frame-inventory-support STATIC "${V5_DIR}/frame_inventory_support.cpp")
 target_link_libraries(v5-frame-inventory-support PUBLIC v5-transfer-support Qt6::Core)
@@ -655,7 +664,10 @@ add_executable(v5-feedback-verify EXCLUDE_FROM_ALL "${V5_DIR}/feedback_verify.cp
 target_link_libraries(v5-feedback-verify PRIVATE v5-transfer-support)
 add_dependencies(v5-feedback-verify v5-semantic-build)
 add_executable(v5-review-return EXCLUDE_FROM_ALL "${V5_DIR}/review_return.cpp")
-target_link_libraries(v5-review-return PRIVATE v5-transfer-support)
+target_compile_definitions(v5-review-return PRIVATE QT_NO_KEYWORDS)
+target_link_libraries(v5-review-return PRIVATE v5-harness-diagnostics v5-qualified-typed-reader Qt6::Core)
+add_executable(v5-typed-row-trial EXCLUDE_FROM_ALL "${V5_DIR}/typed_row_trial.cpp")
+target_link_libraries(v5-typed-row-trial PRIVATE v5-transfer-support)
 add_executable(v5-semantic-parity EXCLUDE_FROM_ALL "${V5_DIR}/semantic_parity.cpp")
 target_link_libraries(v5-semantic-parity PRIVATE v5-transfer-support)
 add_executable(v5-record-refinement EXCLUDE_FROM_ALL "${V5_DIR}/record_refinement.cpp")
@@ -678,14 +690,94 @@ add_executable(v5-modal-scope EXCLUDE_FROM_ALL "${V5_DIR}/modal_scope.cpp"
   "${V5_DIR}/modal_scope_graph.cpp")
 target_link_libraries(v5-modal-scope PRIVATE unllm_native_core)
 add_executable(v5-intent-clarification EXCLUDE_FROM_ALL
-  "${V5_DIR}/intent_clarification.cpp" "${V5_DIR}/modal_scope_graph.cpp")
+  "${V5_DIR}/intent_clarification.cpp" "${V5_DIR}/modal_scope_graph.cpp"
+  "${V5_DIR}/file_intent_clarification.cpp")
 target_include_directories(v5-intent-clarification PRIVATE "${UNLLM_ROOT}/src/symbolic")
-target_link_libraries(v5-intent-clarification PRIVATE unllm_native_core)
-add_executable(v5-goal-draft EXCLUDE_FROM_ALL "${V5_DIR}/goal_draft.cpp"
-  "${V5_DIR}/goal_guidance.cpp" "${V5_DIR}/goal_discovery.cpp")
-target_include_directories(v5-goal-draft PRIVATE "${UNLLM_ROOT}/src/symbolic"
+target_link_libraries(v5-intent-clarification PRIVATE unllm_native_core v5-goal-draft-support)
+add_executable(v5-file-request EXCLUDE_FROM_ALL
+  "${V5_DIR}/file_request_session.cpp" "${V5_DIR}/file_intent_clarification.cpp")
+target_compile_definitions(v5-file-request PRIVATE QT_NO_KEYWORDS)
+target_link_libraries(v5-file-request PRIVATE v5-goal-draft-support v5-transfer-support ${SQLITE_TARGET} Qt6::Core)
+add_dependencies(v5-file-request v5-semantic-build)
+add_library(v5-goal-draft-support STATIC
+  "${V5_DIR}/goal_draft_review.cpp" "${V5_DIR}/goal_guidance.cpp" "${V5_DIR}/goal_discovery.cpp"
+  "${V5_DIR}/file_format_proposals.cpp" "${V5_DIR}/file_format_roles.cpp"
+  "${V5_DIR}/file_request_grounding.cpp" "${V5_DIR}/file_request_facts.cpp")
+target_include_directories(v5-goal-draft-support PUBLIC "${V5_DIR}" PRIVATE "${UNLLM_ROOT}/src/symbolic"
   "${UNLLM_ROOT}/experiments/boilerplate/integrated")
-target_link_libraries(v5-goal-draft PRIVATE v5-goal-citation-support ${SQLITE_TARGET} Qt6::Core)
+target_link_libraries(v5-goal-draft-support PUBLIC v5-goal-citation-support
+  PRIVATE v5-transfer-support ${SQLITE_TARGET} Qt6::Core)
+add_executable(v5-goal-draft EXCLUDE_FROM_ALL "${V5_DIR}/goal_draft.cpp")
+target_link_libraries(v5-goal-draft PRIVATE v5-goal-draft-support)
+add_executable(v5-h5b-replay-checks "${V5_DIR}/h5b_replay_checks.cpp")
+target_link_libraries(v5-h5b-replay-checks PRIVATE unllm_native_core)
+add_dependencies(v5-h5b-replay-checks v5-goal-draft)
+
+add_library(v5-spec-builder-widgets STATIC
+  "${UNLLM_ROOT}/native/spec_builder.cpp" "${UNLLM_ROOT}/native/spec_catalog.cpp"
+  "${UNLLM_ROOT}/native/project_feedback.cpp")
+target_include_directories(v5-spec-builder-widgets PUBLIC "${UNLLM_ROOT}/native")
+target_compile_definitions(v5-spec-builder-widgets PRIVATE QT_NO_KEYWORDS)
+target_link_libraries(v5-spec-builder-widgets PUBLIC v5-goal-draft-support Qt6::Widgets PRIVATE v5-harness-diagnostics)
+add_executable(v5-file-delivery-project "${V5_DIR}/file_delivery_project.cpp")
+target_link_libraries(v5-file-delivery-project PRIVATE v5-transfer-support)
+add_executable(v5-guided-file-delivery "${V5_DIR}/guided_file_delivery.cpp")
+target_link_libraries(v5-guided-file-delivery PRIVATE v5-harness-diagnostics)
+add_dependencies(v5-guided-file-delivery v5-file-delivery-project)
+add_executable(v5-project-feedback-control
+  "${UNLLM_ROOT}/tests/cpp_migration/project_feedback.cpp")
+target_compile_definitions(v5-project-feedback-control PRIVATE QT_NO_KEYWORDS)
+target_link_libraries(v5-project-feedback-control PRIVATE v5-spec-builder-widgets v5-transfer-support)
+add_executable(v5-spec-builder "${UNLLM_ROOT}/native/spec_builder_main.cpp")
+target_link_libraries(v5-spec-builder PRIVATE v5-spec-builder-widgets)
+add_dependencies(v5-spec-builder v5-guided-file-delivery)
+add_executable(v5-spec-builder-tests "${UNLLM_ROOT}/tests/cpp_migration/spec_builder.cpp")
+set_target_properties(v5-spec-builder-tests PROPERTIES AUTOMOC ON)
+target_compile_definitions(v5-spec-builder-tests PRIVATE
+  SPEC_BUILDER_QUESTIONS="${V5_DIR}/goal_questions.json"
+  SPEC_BUILDER_FIXTURES="${UNLLM_ROOT}/tests/cpp_migration/fixtures/spec_builder")
+target_link_libraries(v5-spec-builder-tests PRIVATE v5-spec-builder-widgets Qt6::Test)
+add_test(NAME v5_spec_builder COMMAND v5-spec-builder-tests)
+set_tests_properties(v5_spec_builder PROPERTIES TIMEOUT 20 ENVIRONMENT "QT_QPA_PLATFORM=offscreen")
+
+add_executable(v5-spec-builder-persistence-tests "${UNLLM_ROOT}/tests/cpp_migration/spec_builder_persistence.cpp")
+set_target_properties(v5-spec-builder-persistence-tests PROPERTIES AUTOMOC ON)
+target_compile_definitions(v5-spec-builder-persistence-tests PRIVATE
+  SPEC_BUILDER_QUESTIONS="${V5_DIR}/goal_questions.json"
+  SPEC_BUILDER_FIXTURES="${UNLLM_ROOT}/tests/cpp_migration/fixtures/spec_builder")
+target_link_libraries(v5-spec-builder-persistence-tests PRIVATE v5-spec-builder-widgets Qt6::Test)
+add_test(NAME v5_spec_builder_persistence COMMAND v5-spec-builder-persistence-tests)
+set_tests_properties(v5_spec_builder_persistence PROPERTIES TIMEOUT 30 ENVIRONMENT "QT_QPA_PLATFORM=offscreen")
+
+set(UNLLM_V5_H5B_CORPUS "" CACHE PATH "Corpus root containing the pinned public H5b replay and catalog fixtures")
+if(UNLLM_V5_H5B_CORPUS)
+  add_test(NAME v5_h5b_public_replay COMMAND v5-h5b-replay-checks
+    "${V5_DIR}/h5b_public_replay.json" "$<TARGET_FILE:v5-goal-draft>"
+    "${UNLLM_ROOT}" "${UNLLM_V5_H5B_CORPUS}")
+  set_tests_properties(v5_h5b_public_replay PROPERTIES TIMEOUT 60)
+
+  add_executable(v5-spec-builder-catalog-tests "${UNLLM_ROOT}/tests/cpp_migration/spec_builder_catalog.cpp")
+  set_target_properties(v5-spec-builder-catalog-tests PROPERTIES AUTOMOC ON)
+  target_compile_definitions(v5-spec-builder-catalog-tests PRIVATE
+    SPEC_BUILDER_QUESTIONS="${V5_DIR}/goal_questions.json"
+    SPEC_BUILDER_FIXTURES="${UNLLM_ROOT}/tests/cpp_migration/fixtures/spec_builder"
+    SPEC_BUILDER_FEATURE_LINKS="${V5_DIR}/goal_feature_links.json")
+  target_link_libraries(v5-spec-builder-catalog-tests PRIVATE v5-spec-builder-widgets Qt6::Test)
+  add_test(NAME v5_spec_builder_catalog COMMAND v5-spec-builder-catalog-tests)
+  set_tests_properties(v5_spec_builder_catalog PROPERTIES TIMEOUT 30
+    ENVIRONMENT "QT_QPA_PLATFORM=offscreen;UNLLM_V5_H5B_CORPUS=${UNLLM_V5_H5B_CORPUS}")
+
+  add_executable(v5-spec-builder-keyboard-tests "${UNLLM_ROOT}/tests/cpp_migration/spec_builder_keyboard.cpp")
+  set_target_properties(v5-spec-builder-keyboard-tests PROPERTIES AUTOMOC ON)
+  target_compile_definitions(v5-spec-builder-keyboard-tests PRIVATE
+    SPEC_BUILDER_QUESTIONS="${V5_DIR}/goal_questions.json"
+    SPEC_BUILDER_FIXTURES="${UNLLM_ROOT}/tests/cpp_migration/fixtures/spec_builder")
+  target_link_libraries(v5-spec-builder-keyboard-tests PRIVATE v5-spec-builder-widgets Qt6::Test)
+  add_test(NAME v5_spec_builder_keyboard COMMAND v5-spec-builder-keyboard-tests)
+  set_tests_properties(v5_spec_builder_keyboard PROPERTIES TIMEOUT 30
+    ENVIRONMENT "QT_QPA_PLATFORM=offscreen;UNLLM_V5_H5B_CORPUS=${UNLLM_V5_H5B_CORPUS}")
+endif()
+
 add_executable(v5-feature-link-checks EXCLUDE_FROM_ALL "${V5_DIR}/feature_link_checks.cpp")
 target_link_libraries(v5-feature-link-checks PRIVATE v5-transfer-support)
 add_dependencies(v5-feature-link-checks v5-goal-draft)
@@ -733,11 +825,11 @@ endif()
 add_executable(v5-monitor-trial EXCLUDE_FROM_ALL "${V5_DIR}/monitor_trial.cpp")
 target_compile_definitions(v5-monitor-trial PRIVATE UNLLM_SOURCE_DIR="${UNLLM_ROOT}")
 target_link_libraries(v5-monitor-trial PRIVATE v5-transfer-support)
-add_executable(unllm-harness "${V5_DIR}/test_harness.cpp" "${V5_DIR}/harness_diagnostics.cpp"
+add_executable(unllm-harness "${V5_DIR}/test_harness.cpp"
   "${V5_DIR}/harness_comparison.cpp" "${V5_DIR}/comparison_history.cpp" "${V5_DIR}/harness_status.cpp"
   "${V5_DIR}/harness_rsi.cpp" "${V5_DIR}/harness_rsi_replay.cpp" "${V5_DIR}/harness_miner_handoff.cpp")
 target_compile_definitions(unllm-harness PRIVATE UNLLM_RSI_ORT_DIR="${UNLLM_ORT_LIBDIR}")
-target_link_libraries(unllm-harness PRIVATE v5-transfer-support)
+target_link_libraries(unllm-harness PRIVATE v5-harness-diagnostics)
 add_dependencies(unllm-harness v5-goal-citation-checks unllm-language-check)
 add_executable(v5-h1b-source-review-check EXCLUDE_FROM_ALL "${V5_DIR}/h1b_source_review_check.cpp")
 target_link_libraries(v5-h1b-source-review-check PRIVATE v5-transfer-support)

@@ -7,6 +7,7 @@
 #include "unllm/symbolic/linking.h"
 #include "unllm/symbolic/proof.h"
 #include "unllm/symbolic/stream_job.h"
+#include "unllm/symbolic/target.h"
 #include <algorithm>
 #include "algorithm_goal.h"
 #include "paragraph_intake.h"
@@ -589,12 +590,15 @@ Json Engine::generate(Json request, Context &ctx, const std::string &question) {
       throw Unsupported("Choose an artifact directory outside the source checkout for generated Python");
   }
   Json result;
-  if (spec["program"].text() == "repository_maintenance") {
+  // Only stream execution consumes the phase-aware Quick file limit.
+  if (std::getenv(stream_target_file_env)) {
+    result = build_stream(Program::from(spec), language, resources_, artifacts,
+                          native, deadline, python, emit);
+  } else if (spec["program"].text() == "repository_maintenance") {
     if (language != "cpp")
       throw Unsupported("Repository maintenance requires C++");
     return build_repository_task(spec, artifacts, deadline);
-  }
-  if (is_simulated_dashboard_goal(spec)) {
+  } else if (is_simulated_dashboard_goal(spec)) {
     if (language != "cpp")
       throw Unsupported("Simulated dashboards require C++");
     result = build_simulated_dashboard(spec, resources_, artifacts, deadline, emit);

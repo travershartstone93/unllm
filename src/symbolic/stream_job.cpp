@@ -3,8 +3,10 @@
 #include "unllm/symbolic/stream_contract.h"
 #include "unllm/symbolic/target.h"
 #include <algorithm>
+#include <cstdlib>
 #include <fstream>
 #include <sstream>
+#include <sys/resource.h>
 #include <unistd.h>
 namespace unllm::native {
 namespace {
@@ -64,14 +66,22 @@ Json validate_stream(const Program &original, const std::filesystem::path &job,
                  Json::string(result.err.substr(
                      result.err.size() > 4000 ? result.err.size() - 4000 : 0)));
         compilation.push(step);
-        if (result.exit_code != 0)
-          return failure("compile", 0, compilation);
+        if (result.exit_code != 0) {
+          auto failed = failure("compile", 0, compilation);
+          if (result.err.find("File size limit exceeded") != std::string::npos) {
+            failed.set("resource_limit", Json::string("file_size"));
+            failed.set("resource_phase", Json::string(
+                result.err.find("linker command failed") == std::string::npos ? "compile" : "link"));
+          }
+          return failed;
+        }
       } catch (const ResourceLimit &) {
         return failure("compile_timeout", 0, compilation);
       }
       commands.push_back({{"/job/" + std::string(name)}, sanitized});
     }
   }
+  const auto binary_pin = language == "cpp" ? sha256(read_file(job / "program")) : std::string{};
   size_t checked = 0;
   for (auto &input : stream_cases(original)) {
     Json expected;
@@ -96,7 +106,7 @@ Json validate_stream(const Program &original, const std::filesystem::path &job,
       }
       ++checked;
       bool passed = valid_input ? result.exit_code == 0 &&
-                                      output_matches(expected, result.out)
+                                      output_matches(expected, result.out, original.output_separator())
                                 : result.exit_code == 2 && result.out.empty() &&
                                       result.err.starts_with("error: ");
       if (!passed) {
@@ -121,6 +131,11 @@ Json validate_stream(const Program &original, const std::filesystem::path &job,
       "sandbox",
       Json::string("bubblewrap; read-only job; no network; CPU/output limits"));
   out.set("sanitizers", Json::boolean(language == "cpp"));
+  if (!binary_pin.empty()) {
+    if (sha256(read_file(job / "program")) != binary_pin)
+      return failure("artifact_changed", checked, compilation);
+    out.set("binary_sha256", Json::string(binary_pin));
+  }
   out.set(
       "proof",
       Json::string("tested executable behavior, not unrestricted correctness"));
@@ -199,6 +214,15 @@ Json build_stream(const Program &specification, const std::string &language,
   }
   auto out = Json::object();
   out.set("status", Json::string(status));
+  if (std::getenv(stream_target_file_env)) {
+    rlimit build{};
+    if (getrlimit(RLIMIT_FSIZE, &build) != 0 || build.rlim_cur == RLIM_INFINITY)
+      throw std::runtime_error("Expected a finite Quick build file-size limit");
+    auto limits = Json::object();
+    limits.set("build_file_bytes", Json::number(static_cast<std::int64_t>(build.rlim_cur)));
+    limits.set("execution_file_bytes", Json::number(stream_target_file_bytes()));
+    out.set("file_limits", limits);
+  }
   out.set("language", Json::string(language));
   out.set("source", Json::string(source.string()));
   out.set("job", Json::string(job.string()));

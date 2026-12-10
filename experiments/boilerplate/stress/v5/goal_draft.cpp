@@ -1,266 +1,42 @@
-// H5b draft admission pilot for two existing native goal profiles.
-#include "algorithm_goal.h"
+// H5b source capture, draft guidance and admission.
 #include "goal_citation_validation.h"
 #include "goal_discovery.h"
+#include "goal_draft_review.h"
 #include "goal_guidance.h"
-#include "unllm/symbolic/dashboard_project.h"
 
 #include <iostream>
-#include <set>
 
 using namespace unllm::native;
 namespace {
-void require(bool condition, const std::string &message) {
-  if (!condition) throw Unsupported(message);
-}
-
-void blocker(Json &blockers, const std::string &kind, const std::string &detail) {
-  auto entry = Json::object();
-  entry.set("kind", Json::string(kind));
-  entry.set("detail", Json::string(detail));
-  blockers.push(entry);
-}
-
-void admit(const Json &goal) {
-  if (is_simulated_dashboard_goal(goal))
-    admit_dashboard(goal, DashboardTarget::simulated);
-  else if (goal["program"].text() == "algorithm_goal")
-    admit_algorithm_goal(goal);
-  else
-    throw Unsupported("No supported native goal profile selected");
-}
-
-std::string field_link(const Json &goal, const Json &link) {
-  const auto path = link["path"];
-  require(path.is_array() && path.size() && path.size() <= 8,
-          "A field link needs a bounded path of object keys");
-  auto leaf = goal;
-  for (const auto &key : path.items()) {
-    auto name = key.text();
-    require(key.is_string() && !name.empty() && name.find('\0') == std::string::npos &&
-                leaf.contains(name),
-            "Field link targets a missing field: " + canonical(path));
-    leaf = leaf[name];
-  }
-  require(!leaf.is_object() && !leaf.null() && link.contains("value") &&
-              canonical(leaf) == canonical(link["value"]),
-          "Field link needs the exact proposed leaf value: " + canonical(path));
-  return canonical(path);
-}
-
-void check_coverage(const Json &goal, const Json &path,
-                    const std::set<std::string> &links, Json &blockers) {
-  for (const auto &[name, value] : goal.members()) {
-    if (path.size() == 0 && (name == "program" || name == "schema")) continue;
-    auto child = path.clone();
-    child.push(Json::string(name));
-    if (value.is_object()) {
-      check_coverage(value, child, links, blockers);
-    } else {
-      auto key = canonical(child);
-      if (!links.contains(key)) blocker(blockers, "unreviewed_field", key);
-    }
-  }
-}
-
-void check_origin(const Json &origin) {
-  fields_only(origin, {"kind", "question_id", "descriptor_sha256"});
-  require(origin["kind"].text() == "explicit_answer", "Unknown field evidence origin");
-  required_text(origin, "question_id");
-  const auto pin = required_text(origin, "descriptor_sha256");
-  require(pin.size() == 64 && pin.find_first_not_of("0123456789abcdef") == std::string::npos,
-          "Expected a question descriptor digest");
-}
-
-bool condition_literal(const Json &value) {
-  return value.is_string() || value.is_integer() || value.is_boolean();
-}
-
-void check_condition(const Json &draft, const Json &entry, Json &blockers) {
-  const auto condition = entry["condition"], when = condition["when"];
-  fields_only(condition, {"parent", "path", "when", "otherwise"});
-  fields_only(when, {"path", "equals"});
-  experiment::check_field_path(condition["path"]);
-  experiment::check_field_path(when["path"]);
-  auto id = required_text(entry, "id"), question = required_text(entry, "question");
-  require(required_text(condition, "parent") != question &&
-              canonical(condition["path"]) != canonical(when["path"]) &&
-              condition_literal(when["equals"]) && condition_literal(condition["otherwise"]) &&
-              draft["guidance_revision"].is_integer(),
-          "Invalid conditional field or revision");
-  if (entry.contains("previous_answer")) {
-    const auto previous = entry["previous_answer"];
-    fields_only(previous, {"value", "origin"});
-    check_origin(previous["origin"]);
-    require(condition_literal(previous["value"]) &&
-                previous["origin"]["question_id"].text() == question,
-            "Invalid prior answer evidence for " + id);
-  }
-  const auto goal = draft["native_goal"];
-  const auto state = experiment::branch_state(goal, condition);
-  const auto status = entry["status"].text();
-  if (status == "unresolved") {
-    const auto path = condition["path"];
-    if (experiment::field_parent(goal, path).contains(path.at(path.size() - 1).text()))
-      blocker(blockers, "conditional_field_already_set", id);
-    return;
-  }
-  const auto binding = entry["bindings"];
-  require(binding.is_array() && binding.size() == 1 &&
-              canonical(binding.at(0)["path"]) == canonical(condition["path"]),
-          "A conditional decision needs its exact field binding");
-  if (status == "mapped") {
-    require(entry["origin"]["question_id"].text() == question,
-            "A conditional answer needs its question origin");
-    if (state != experiment::Branch::active)
-      blocker(blockers, "inapplicable_answer", id);
-  } else if (state != experiment::Branch::inactive ||
-             canonical(binding.at(0)["value"]) != canonical(condition["otherwise"])) {
-    blocker(blockers, "invalid_inactive_branch", id);
-  }
-}
-
-void inspect_decisions(const Json &draft, Json &blockers) {
-  std::set<std::string> pending, links;
-  const auto goal = draft["native_goal"], intent = draft["goal"];
-  for (const auto *list : {"requirements", "derived"})
-    for (const auto &item : intent[list].items())
-      pending.insert(item["id"].text());
-
-  const auto decisions = draft["decisions"], assumptions = draft["assumptions"];
-  require(decisions.is_array() && decisions.size() <= 256 &&
-              assumptions.is_array() && assumptions.size() <= 128,
-          "Invalid or oversized draft decisions or assumptions");
-  for (const auto &entry : decisions.items()) {
-    auto id = required_text(entry, "id");
-    require(pending.erase(id) == 1, "Unknown or repeated obligation: " + id);
-    auto status = required_text(entry, "status");
-    const bool conditional = entry.contains("condition");
-    if (conditional) {
-      require(status == "unresolved" || status == "mapped" || status == "inactive",
-              "Unknown conditional decision state");
-      check_condition(draft, entry, blockers);
-    }
-    if (status == "unresolved" || status == "unsupported") {
-      if (conditional) {
-        fields_only(entry, {"id", "status", "reason", "question", "condition",
-                            "previous_answer"});
-      } else if (status == "unresolved") {
-        fields_only(entry, {"id", "status", "reason", "question"});
-        if (entry.contains("question")) required_text(entry, "question");
-      } else {
-        fields_only(entry, {"id", "status", "reason"});
-      }
-      blocker(blockers, status, id + ": " + required_text(entry, "reason"));
-      continue;
-    }
-    require(status == "mapped" || (conditional && status == "inactive"),
-            "Unknown obligation decision: " + status);
-    if (conditional)
-      fields_only(entry, {"id", "status", "bindings", "origin", "question", "condition",
-                          "previous_answer"});
-    else
-      fields_only(entry, {"id", "status", "bindings", "origin"});
-    if (status == "inactive") require(!entry.contains("origin"), "Inactive field has an active origin");
-    if (entry.contains("origin")) check_origin(entry["origin"]);
-    const auto bindings = entry["bindings"];
-    require(bindings.is_array() && bindings.size() && bindings.size() <= 32,
-            "Mapped obligation needs at least one bounded field link");
-    std::set<std::string> mapped;
-    for (const auto &link : bindings.items()) {
-      fields_only(link, {"path", "value"});
-      auto path = field_link(goal, link);
-      require(mapped.insert(path).second, "Repeated field link: " + path);
-      links.insert(path);
-    }
-  }
-  for (const auto &id : pending) blocker(blockers, "unassessed_obligation", id);
-  for (const auto &assumption : assumptions.items()) {
-    fields_only(assumption, {"path", "value", "reason"});
-    required_text(assumption, "reason");
-    auto field = field_link(goal, assumption);
-    require(links.insert(field).second, "Conflicting field evidence: " + field);
-  }
-  if (goal.is_object()) check_coverage(goal, Json::array(), links, blockers);
-}
-
-} // namespace
-
-Json unllm::native::experiment::review_draft(const Json &draft) {
-  fields_only(draft, {"schema", "request", "goal", "native_goal",
-                      "decisions", "assumptions", "guidance_revision"});
-  require(draft["schema"].text() == "unllm.application-draft/1",
-          "Expected unllm.application-draft/1");
-  if (draft.contains("guidance_revision"))
-    require(draft["guidance_revision"].is_integer() && draft["guidance_revision"].integer() >= 0,
-            "Invalid guidance revision");
-  const auto intent = draft["goal"];
-  fields_only(intent, {"version", "kind", "requirements", "derived"});
-  auto input = Json::object();
-  input.set("request", draft["request"]);
-  input.set("goal", intent);
-  auto citations = check_citations(input);
-  auto blockers = Json::array();
-  if (citations["status"].text() != "located")
-    blocker(blockers, "source_coverage", citations["status"].text());
-  inspect_decisions(draft, blockers);
-  try {
-    admit(draft["native_goal"]);
-  } catch (const Unsupported &error) {
-    blocker(blockers, "native_goal", error.what());
-  }
-  auto review = Json::object();
-  review.set("schema", Json::string("unllm.application-draft-review/1"));
-  review.set("language", Json::string("cpp"));
-  review.set("draft", draft);
-  review.set("citations", citations);
-  review.set("blockers", blockers);
-  return review;
-}
-
-namespace {
-Json inspect(const Json &draft, const char *approval_path) {
-  const auto review = experiment::review_draft(draft);
-  auto pin = digest(review);
-  auto out = Json::object();
-  out.set("schema", Json::string("unllm.application-draft-decision/1"));
-  out.set("review", review);
-  out.set("review_sha256", Json::string(pin));
-  auto finish = [&](const std::string &status) {
-    out.set("status", Json::string(status));
-    return out;
-  };
-  if (review["blockers"].size()) return finish("blocked");
-  if (!approval_path) return finish("review_ready");
-  try {
-    auto approval = Json::parse(read_file(approval_path, 4096));
-    fields_only(approval, {"review_sha256", "approve"});
-    require(required_text(approval, "review_sha256") == pin &&
-                approval["approve"].is_boolean(),
-            "Expected a Boolean approval of this exact review");
-    if (!approval["approve"].flag()) return finish("declined");
-    out.set("approval_sha256", Json::string(digest(approval)));
-  } catch (const std::exception &error) {
-    out.set("reason", Json::string(error.what()));
-    return finish("invalid_approval");
-  }
-  const auto frozen = draft["native_goal"];
-  out.set("frozen_goal", frozen);
-  out.set("frozen_goal_sha256", Json::string(digest(frozen)));
-  return finish("approved");
+experiment::ReadSubmission submission_file(const char *path) {
+  if (!path) return {};
+  return [path] { return Json::parse(read_file(path, 4096)); };
 }
 } // namespace
 
 int main(int argc, char **argv) try {
+  if (argc >= 2 && std::string_view(argv[1]) == "--confirm-source") {
+    if (argc != 5)
+      throw Unsupported("usage: v5-goal-draft --confirm-source DRAFT SOURCE_ID REVIEWED_PATHS_JSON");
+    const auto draft = Json::parse(read_file(argv[2], experiment::draft_file_limit));
+    std::cout << canonical(experiment::confirm_file_source(draft, argv[3], Json::parse(argv[4]))) << '\n';
+    return 0;
+  }
+  if (argc >= 2 && std::string_view(argv[1]) == "--from-text") {
+    if (argc != 3) throw Unsupported("usage: v5-goal-draft --from-text REQUEST.txt");
+    std::cout << canonical(experiment::draft_from_request(
+                     read_file(argv[2], experiment::goal_request_byte_limit))) << '\n';
+    return 0;
+  }
   if (argc >= 2 && std::string_view(argv[1]) == "--discover") {
     if (argc != 7 && argc != 9)
       throw Unsupported("usage: v5-goal-draft --discover PACKAGE PIN QUESTIONS.json DRAFT.json SELECTION.json [LINKS.json LINK_PIN]");
     auto selection = Json::parse(read_file(argv[6], 8192));
-    const auto registry_bytes = read_file(argv[4], 65536);
+    const auto registry_bytes = read_file(argv[4], experiment::question_registry_file_limit);
     const auto registry = Json::parse(registry_bytes);
-    const auto draft = Json::parse(read_file(argv[5], 512 * 1024));
+    const auto draft = Json::parse(read_file(argv[5], experiment::draft_file_limit));
     // Discovery receives no control over question applicability or approval.
-    auto guidance = experiment::guide_draft(registry, draft, nullptr);
+    auto guidance = experiment::guide_draft(registry, draft);
     auto registry_pin = sha256(registry_bytes);
     const experiment::FeatureLinkRequest links{argc == 9 ? argv[7] : "",
         argc == 9 ? argv[8] : "", registry_pin, registry, guidance};
@@ -273,26 +49,27 @@ int main(int argc, char **argv) try {
   if (argc >= 2 && std::string_view(argv[1]) == "--revise-answer") {
     if (argc != 5 && argc != 6)
       throw Unsupported("usage: v5-goal-draft --revise-answer QUESTIONS.json DRAFT.json QUESTION_ID [ANSWER.json]");
-    require(*argv[4], "Expected a question ID to revise");
-    const auto registry = Json::parse(read_file(argv[2], 65536));
-    const auto draft = Json::parse(read_file(argv[3], 512 * 1024));
+    if (!*argv[4]) throw Unsupported("Expected a question ID to revise");
+    const auto registry = Json::parse(read_file(argv[2], experiment::question_registry_file_limit));
+    const auto draft = Json::parse(read_file(argv[3], experiment::draft_file_limit));
     std::cout << canonical(experiment::guide_draft(
-        registry, draft, argc == 6 ? argv[5] : nullptr, argv[4])) << '\n';
+        registry, draft, submission_file(argc == 6 ? argv[5] : nullptr), argv[4])) << '\n';
     return 0;
   }
   if (argc >= 2 && std::string_view(argv[1]) == "--guide") {
     if (argc != 4 && argc != 5)
       throw Unsupported("usage: v5-goal-draft --guide QUESTIONS.json DRAFT.json [ANSWER.json]");
-    const auto registry = Json::parse(read_file(argv[2], 65536));
-    const auto draft = Json::parse(read_file(argv[3], 512 * 1024));
+    const auto registry = Json::parse(read_file(argv[2], experiment::question_registry_file_limit));
+    const auto draft = Json::parse(read_file(argv[3], experiment::draft_file_limit));
     std::cout << canonical(experiment::guide_draft(
-        registry, draft, argc == 5 ? argv[4] : nullptr)) << '\n';
+        registry, draft, submission_file(argc == 5 ? argv[4] : nullptr))) << '\n';
     return 0;
   }
   if (argc != 2 && argc != 3)
     throw Unsupported("usage: v5-goal-draft DRAFT.json [APPROVAL.json]");
-  const auto draft = Json::parse(read_file(argv[1], 512 * 1024));
-  std::cout << canonical(inspect(draft, argc == 3 ? argv[2] : nullptr)) << '\n';
+  const auto draft = Json::parse(read_file(argv[1], experiment::draft_file_limit));
+  std::cout << canonical(experiment::decide_draft(
+      draft, submission_file(argc == 3 ? argv[2] : nullptr))) << '\n';
   return 0;
 } catch (const std::exception &error) {
   auto out = Json::object();

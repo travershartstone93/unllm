@@ -1,4 +1,5 @@
 #include "transfer_support.h"
+#include "dependency_search.h"
 #include <algorithm>
 #include <fstream>
 #include <set>
@@ -48,7 +49,8 @@ Json emit_requirements(const fs::path &bundle, const fs::path &bin,
                        const std::string &excluded_binding,
                        const std::string &required_writer,
                        bool integration_ir,
-                       bool use_legacy_connectors) {
+                       bool use_legacy_connectors,
+                       const VerifiedFileProvider *added_provider) {
   const auto *installed = std::getenv("UNLLM_FILE_BUILD_RESOURCES");
   const fs::path repo = installed && *installed ? installed : UNLLM_SOURCE_DIR;
   auto goals = Json::object();
@@ -72,6 +74,23 @@ Json emit_requirements(const fs::path &bundle, const fs::path &bin,
         providers.push(row);
   for (auto &row : candidates.items())
     providers.push(row);
+  auto components = bundle / "components.json";
+  if (added_provider) {
+    const auto binding = added_provider->binding;
+    auto definitions = catalog["outcomes"];
+    const auto effect = required_text(binding, "effect");
+    check(!definitions.contains(effect), "Conditional provider shadows an ordinary outcome");
+    definitions.set(effect, Json::parse(R"({"parameters":{}})"));
+    providers.push(binding);
+    auto inventory = Json::parse(read_file(components));
+    check(std::ranges::none_of(inventory.items(), [&](const Json &entry) {
+            return entry["id"].text() == added_provider->component["id"].text();
+          }), "Conditional provider shadows an ordinary component");
+    inventory.push(added_provider->component);
+    components = dir / "components.json";
+    save(components, inventory.dump());
+    save(dir / required_text(binding, "header"), added_provider->implementation);
+  }
   catalog.set("providers", providers);
   save(dir / "contracts.json", catalog.dump());
   save(dir / "requirements.json", goals.dump());
@@ -84,7 +103,7 @@ Json emit_requirements(const fs::path &bundle, const fs::path &bin,
   Args arguments{repo,
                  bin / "unllm_logic_worker",
                  dir / "contracts.json",
-                 bundle / "components.json",
+                 components,
                  dir / "picks.json",
                  dir / "response.json",
                  dir / "route.json",
@@ -94,9 +113,50 @@ Json emit_requirements(const fs::path &bundle, const fs::path &bin,
   save(dir / "emission.json", planned.dump());
   return planned;
 }
+namespace {
+void check_package_exclusion(const fs::path &dir, const BuildPackageExclusion &exclusion,
+                             const Args &packages, const Args &defaults, const Json &components) {
+  auto report = Json::object();
+  report.set("schema", Json::string("unllm.file-build-package-check/1"));
+  report.set("excluded_package", Json::string(exclusion.name));
+  report.set("obligations", exclusion.obligations);
+  report.set("direct_packages", strings_json(packages));
+  report.set("project_packages", strings_json(defaults));
+  report.set("component_packages", components);
+
+  AppDependencies dependencies;
+  LocalModules modules;
+  DependencyPolicy policy;
+  policy.denied.insert(exclusion.name);
+  try {
+    // Resolve all emitted modules and both Requires lists before checking deny
+    // policy so even a directly excluded module has a complete audit.
+    for (const auto &name : packages) add_direct(dependencies, modules, {}, name);
+    report.set("closure", dependency_lock(dependencies)["modules"]);
+    for (const auto &[name, _] : dependencies.closure) check_denied_module(policy, name);
+  } catch (const DependencyRejection &failure) {
+    report.set("status", Json::string(failure.status));
+    report.set("rejected_detail", Json::string(failure.detail));
+    save(dir / "dependency-policy.json", canonical(report));
+    std::string citations;
+    for (const auto &id : exclusion.obligations.items()) {
+      if (!citations.empty()) citations += ", ";
+      citations += id.text();
+    }
+    if (failure.status == "dependency_policy_rejected")
+      throw Unsupported("Build package " + failure.detail + " is excluded by " + citations);
+    throw Unsupported("Could not check the build package exclusion from " + citations +
+                      " because dependency metadata is unavailable for " + failure.detail);
+  }
+  report.set("status", Json::string("allowed"));
+  save(dir / "dependency-policy.json", canonical(report));
+}
+} // namespace
+
 void compile(const fs::path &bundle, const fs::path &dir, const Json &plan,
              const std::string &driver, const Args &project_packages,
-             const Args &compile_options, Deadline deadline) {
+             const Args &compile_options, Deadline deadline, const BuildPackageExclusion &exclusion,
+             const VerifiedFileProvider *added_provider, const std::string &explicit_compiler) {
   auto invoke = [&](const Args &command) {
     const auto result =
         Process(command, dir).finish(std::min(deadline, after_ms(60000)));
@@ -109,12 +169,9 @@ void compile(const fs::path &bundle, const fs::path &dir, const Json &plan,
   // dependencies from the exact bricks used in this emitted program.
   Args pkg = {"pkg-config", "--cflags", "--libs"};
   std::set<std::string> included, needed;
+  auto component_packages = Json::object();
   auto add_package = [&](const std::string &name) {
-    check(!name.empty() && name.front() != '-' &&
-              name.find_first_not_of("ABCDEFGHIJKLMNOPQRSTUVWXYZabcdefghijklm"
-                                     "nopqrstuvwxyz0123456789-+_.") ==
-                  std::string::npos,
-          "Invalid pkg-config module");
+    check(valid_pkg_config_module(name), "Invalid pkg-config module");
     if (included.insert(name).second)
       pkg.push_back(name);
   };
@@ -123,23 +180,31 @@ void compile(const fs::path &bundle, const fs::path &dir, const Json &plan,
   check(plan["bricks"].is_array(), "Missing emitted brick inventory");
   for (auto id : plan["bricks"].items())
     needed.insert(id.text());
-  for (auto component :
-       Json::parse(read_file(bundle / "components.json")).items()) {
+  auto inventory = Json::parse(read_file(bundle / "components.json"));
+  if (added_provider) inventory.push(added_provider->component);
+  for (const auto &component : inventory.items()) {
     if (!needed.erase(component["id"].text()))
       continue;
     auto packages = component["packages"];
     check(packages.is_array(),
           "Missing package declarations for selected component");
+    if (!exclusion.name.empty()) component_packages.set(component["id"].text(), packages);
     for (auto item : packages.items())
       add_package(item.text());
   }
   check(needed.empty(), "Emitted component is absent from the pinned catalog");
+  if (!exclusion.name.empty())
+    check_package_exclusion(dir, exclusion, Args(pkg.begin() + 3, pkg.end()), project_packages, component_packages);
   auto flags = pkg.size() == 3 ? std::string{} : invoke(pkg);
   auto linked = Json::array();
   for (auto it = pkg.begin() + 3; it != pkg.end(); ++it)
     linked.push(Json::string(*it));
   save(dir / "link-packages.json", canonical(linked));
-  Args compile = {"c++",
+  if (added_provider)
+    check(read_file(dir / required_text(added_provider->binding, "header")) ==
+              added_provider->implementation,
+          "Conditional implementation changed after planning");
+  Args compile = {explicit_compiler.empty() ? (added_provider ? "/usr/bin/c++" : "c++") : explicit_compiler,
                   "-std=c++17",
                   "-fPIC",
                   "-I" + (bundle / "providers").string(),
@@ -151,6 +216,11 @@ void compile(const fs::path &bundle, const fs::path &dir, const Json &plan,
   std::istringstream parts(flags);
   for (std::string s; parts >> s;)
     compile.push_back(s);
+  if (!explicit_compiler.empty()) {
+    auto argv = Json::array();
+    for (const auto &arg : compile) argv.push(Json::string(arg));
+    save(dir / "compiler-argv.json", canonical(argv));
+  }
   invoke(compile);
 }
 std::string execute(const fs::path &program, const fs::path &dir,

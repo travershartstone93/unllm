@@ -1,0 +1,793 @@
+{
+  "schema": "unllm.goal-questions/1",
+  "questions": [
+    {
+      "id": "file.build.excluded_package",
+      "version": 1,
+      "profile": {"version": "unllm.semantic-task/1"},
+      "path": ["excluded_build_package"],
+      "prompt": "Which package must the build avoid?",
+      "help": "Use the package name stated in the request. The build checks this exclusion for its packages and their dependencies.",
+      "widget": "text",
+      "required": true,
+      "answer": {"type": "text", "max_bytes": 128}
+    },
+    {
+      "id": "file.input.record_framing",
+      "version": 1,
+      "profile": {"version": "unllm.semantic-task/1"},
+      "path": ["input", "record_framing"],
+      "prompt": "How are input records framed?",
+      "help": "Choose this only when the request calls for LF boundaries. A CR before LF stays in the record, and a nonempty final record can omit its final LF.",
+      "widget": "select",
+      "required": true,
+      "answer": {"type": "enum", "options": [
+        {"value": "lf_delimited_bytes", "label": "Byte records separated by LF"}
+      ]}
+    },
+    {
+      "id": "file.input.separator_policy",
+      "version": 1,
+      "profile": {"version": "unllm.semantic-task/1"},
+      "path": ["input", "separator_policy"],
+      "prompt": "Does the LF separator belong to the input record?",
+      "help": "Choose exclusion when the record's value or length must omit the separator.",
+      "widget": "select",
+      "required": true,
+      "answer": {"type": "enum", "options": [
+        {"value": "exclude_from_record", "label": "Exclude the LF separator from the record"}
+      ]}
+    },
+    {
+      "id": "file.input.domain",
+      "version": 1,
+      "profile": {
+        "version": "unllm.semantic-task/1"
+      },
+      "path": [
+        "input",
+        "domain"
+      ],
+      "prompt": "Which input should the program accept?",
+      "help": "Choose the exact accepted representation. Leave the question open for other domains or rejection policies.",
+      "widget": "select",
+      "required": true,
+      "answer": {
+        "type": "enum",
+        "options": [
+          {
+            "value": "strict_json_int64_array",
+            "label": "One JSON array of signed 64-bit integer literals. Reject malformed or out-of-range input."
+          },
+          {
+            "value": "ascii_alphanumeric_records",
+            "label": "Each supplied record has only ASCII letters and digits"
+          }
+        ]
+      }
+    },
+    {
+      "id": "file.input.format",
+      "version": 1,
+      "profile": {
+        "version": "unllm.semantic-task/1"
+      },
+      "path": [
+        "input_type"
+      ],
+      "prompt": "What format is the input file?",
+      "help": "Choose the format of the source file. This leaves the accepted record syntax open.",
+      "widget": "select",
+      "required": true,
+      "answer": {
+        "type": "enum",
+        "options": [
+          {
+            "value": "application/json",
+            "label": "JSON"
+          },
+          {
+            "value": "text/plain",
+            "label": "Plain text"
+          }
+        ]
+      }
+    },
+    {
+      "id": "file.output.format",
+      "version": 1,
+      "profile": {
+        "version": "unllm.semantic-task/1"
+      },
+      "path": [
+        "output_type"
+      ],
+      "prompt": "What format should the output file use?",
+      "help": "Choose the format of the destination file.",
+      "widget": "select",
+      "required": true,
+      "answer": {
+        "type": "enum",
+        "options": [
+          {
+            "value": "application/json",
+            "label": "JSON"
+          },
+          {
+            "value": "text/plain",
+            "label": "Plain text"
+          }
+        ]
+      }
+    },
+    {
+      "id": "file.input.values",
+      "version": 1,
+      "profile": {
+        "version": "unllm.semantic-task/1"
+      },
+      "path": [
+        "input",
+        "port"
+      ],
+      "prompt": "What kind of values does the input contain?",
+      "help": "Choose the value type. Record limits and literal syntax still need review.",
+      "widget": "select",
+      "required": true,
+      "answer": {
+        "type": "enum",
+        "options": [
+          {
+            "value": "integers",
+            "label": "Integers"
+          },
+          {
+            "value": "strings",
+            "label": "Text records"
+          }
+        ]
+      }
+    },
+    {
+      "id": "file.output.values",
+      "version": 1,
+      "profile": {
+        "version": "unllm.semantic-task/1"
+      },
+      "path": [
+        "output",
+        "port"
+      ],
+      "prompt": "What kind of values does the output contain?",
+      "help": "Choose the result value type.",
+      "widget": "select",
+      "required": true,
+      "answer": {
+        "type": "enum",
+        "options": [
+          {
+            "value": "integers",
+            "label": "Integers"
+          },
+          {
+            "value": "strings",
+            "label": "Text records"
+          }
+        ]
+      }
+    },
+    {
+      "id": "file.input.cardinality",
+      "version": 1,
+      "profile": {
+        "version": "unllm.semantic-task/1"
+      },
+      "path": [
+        "input",
+        "cardinality"
+      ],
+      "prompt": "How many values may the input contain?",
+      "help": "Choose the shape of the input values.",
+      "widget": "select",
+      "required": true,
+      "answer": {
+        "type": "enum",
+        "options": [
+          {
+            "value": "sequence",
+            "label": "Sequence"
+          },
+          {
+            "value": "singleton",
+            "label": "Exactly one"
+          },
+          {
+            "value": "per_input_item",
+            "label": "One per input item"
+          }
+        ]
+      }
+    },
+    {
+      "id": "file.output.cardinality",
+      "version": 1,
+      "profile": {
+        "version": "unllm.semantic-task/1"
+      },
+      "path": [
+        "output",
+        "cardinality"
+      ],
+      "prompt": "How many values should the output contain?",
+      "help": "Choose the shape of the result.",
+      "widget": "select",
+      "required": true,
+      "answer": {
+        "type": "enum",
+        "options": [
+          {
+            "value": "sequence",
+            "label": "Sequence"
+          },
+          {
+            "value": "singleton",
+            "label": "Exactly one"
+          },
+          {
+            "value": "per_input_item",
+            "label": "One per input item"
+          }
+        ]
+      }
+    },
+    {
+      "id": "file.output.role",
+      "version": 1,
+      "profile": {
+        "version": "unllm.semantic-task/1"
+      },
+      "path": [
+        "output",
+        "role"
+      ],
+      "prompt": "What should the result measure?",
+      "help": "Choose the observable meaning of the result.",
+      "widget": "select",
+      "required": true,
+      "answer": {
+        "type": "enum",
+        "options": [
+          {
+            "value": "sequence_item_count",
+            "label": "Number of input items"
+          },
+          {
+            "value": "record_byte_length",
+            "label": "Byte length of each input record"
+          },
+          {
+            "value": "consecutive_run_lengths",
+            "label": "Length of each consecutive run"
+          },
+          {
+            "value": "first_adjacent_pair_index",
+            "label": "Position from the first matching adjacent pair"
+          },
+          {
+            "value": "ordered_record_positions",
+            "label": "List the requested record positions in order"
+          }
+        ]
+      }
+    },
+    {
+      "id": "file.output.unit",
+      "version": 1,
+      "profile": {
+        "version": "unllm.semantic-task/1"
+      },
+      "path": [
+        "output",
+        "unit"
+      ],
+      "prompt": "What unit should the result use?",
+      "help": "Choose the unit of the measure.",
+      "widget": "select",
+      "required": true,
+      "answer": {
+        "type": "enum",
+        "options": [
+          {
+            "value": "unitless",
+            "label": "No unit"
+          },
+          {
+            "value": "byte",
+            "label": "Bytes"
+          },
+          {
+            "value": "sample",
+            "label": "Samples"
+          },
+          {
+            "value": "day",
+            "label": "Days"
+          },
+          {
+            "value": "record_index",
+            "label": "Record position"
+          }
+        ]
+      }
+    },
+    {
+      "id": "file.operation.kind",
+      "version": 1,
+      "profile": {
+        "version": "unllm.semantic-task/1"
+      },
+      "path": [
+        "operation",
+        "kind"
+      ],
+      "prompt": "What should the sequence operation do?",
+      "help": "Choose the observable result type before reviewing its comparison and boundaries.",
+      "widget": "select",
+      "required": true,
+      "answer": {
+        "type": "enum",
+        "options": [
+          {
+            "value": "consecutive_run_lengths",
+            "label": "Measure consecutive runs"
+          },
+          {
+            "value": "first_adjacent_pair_index",
+            "label": "Report a position in the first matching adjacent pair"
+          },
+          {
+            "value": "ordered_record_positions",
+            "label": "List the requested record positions in order"
+          }
+        ]
+      }
+    },
+    {
+      "id": "file.operation.comparison",
+      "version": 1,
+      "profile": {
+        "version": "unllm.semantic-task/1"
+      },
+      "path": [
+        "operation",
+        "predicate",
+        "comparison"
+      ],
+      "prompt": "How does a value qualify for the current run?",
+      "help": "Compare the input value with the signed operand. Values that do not qualify close the run.",
+      "widget": "select",
+      "required": true,
+      "answer": {
+        "type": "enum",
+        "options": [
+          {
+            "value": "less_than",
+            "label": "Less than"
+          },
+          {
+            "value": "less_equal",
+            "label": "Less than or equal to"
+          },
+          {
+            "value": "equal",
+            "label": "Equal to"
+          },
+          {
+            "value": "not_equal",
+            "label": "Not equal to"
+          },
+          {
+            "value": "greater_equal",
+            "label": "Greater than or equal to"
+          },
+          {
+            "value": "greater_than",
+            "label": "Greater than"
+          }
+        ]
+      }
+    },
+    {
+      "id": "file.operation.threshold",
+      "version": 1,
+      "profile": {
+        "version": "unllm.semantic-task/1"
+      },
+      "path": [
+        "operation",
+        "predicate",
+        "threshold_int64"
+      ],
+      "prompt": "What number is the input value compared with?",
+      "help": "Enter the exact signed 64-bit integer in decimal.",
+      "widget": "text",
+      "required": true,
+      "answer": {
+        "type": "text",
+        "max_bytes": 20
+      }
+    },
+    {
+      "id": "file.operation.runs",
+      "version": 1,
+      "profile": {
+        "version": "unllm.semantic-task/1"
+      },
+      "path": [
+        "operation",
+        "runs"
+      ],
+      "prompt": "How are consecutive runs separated?",
+      "help": "Maximal runs consist of matching values. Marker-delimited runs end at every nonmatching value.",
+      "widget": "select",
+      "required": true,
+      "answer": {
+        "type": "enum",
+        "options": [
+          {
+            "value": "maximal",
+            "label": "Maximal runs of matching values"
+          },
+          {
+            "value": "delimited",
+            "label": "Every nonmatching value is a marker"
+          }
+        ]
+      }
+    },
+    {
+      "id": "file.operation.empty_runs",
+      "version": 1,
+      "profile": {
+        "version": "unllm.semantic-task/1"
+      },
+      "path": [
+        "operation",
+        "empty_runs"
+      ],
+      "prompt": "Should a marker with no matching values emit a result?",
+      "help": "This applies at the start and immediately after another marker.",
+      "widget": "select",
+      "required": true,
+      "answer": {
+        "type": "enum",
+        "options": [
+          {
+            "value": "include",
+            "label": "Emit a zero-length run"
+          },
+          {
+            "value": "discard",
+            "label": "Omit an empty run"
+          }
+        ]
+      }
+    },
+    {
+      "id": "file.operation.trailing_run",
+      "version": 1,
+      "profile": {
+        "version": "unllm.semantic-task/1"
+      },
+      "path": [
+        "operation",
+        "trailing_run"
+      ],
+      "prompt": "What happens to an unfinished run at the end of the file?",
+      "help": "Choose whether EOF closes a nonempty run. EOF never acts as a marker for an empty run.",
+      "widget": "select",
+      "required": true,
+      "answer": {
+        "type": "enum",
+        "options": [
+          {
+            "value": "include",
+            "label": "Emit the unfinished nonempty run"
+          },
+          {
+            "value": "discard",
+            "label": "Discard the unfinished run"
+          }
+        ]
+      }
+    },
+    {
+      "id": "file.operation.after_delimiter_eof",
+      "version": 1,
+      "profile": {"version": "unllm.semantic-task/1"},
+      "path": ["operation", "after_delimiter_eof"],
+      "prompt": "What happens to a nonempty unfinished run if a delimiter appeared?",
+      "help": "This applies to the items after the last delimiter. Cite the clause for this case.",
+      "widget": "select",
+      "required": true,
+      "answer": {"type": "enum", "options": [
+        {"value": "include", "label": "Emit the unfinished nonempty run"},
+        {"value": "discard", "label": "Discard the unfinished run"}
+      ]}
+    },
+    {
+      "id": "file.operation.without_delimiter_eof",
+      "version": 1,
+      "profile": {"version": "unllm.semantic-task/1"},
+      "path": ["operation", "without_delimiter_eof"],
+      "prompt": "What happens to a nonempty unfinished run if no delimiter appeared?",
+      "help": "This applies to inputs with matching items and no delimiter. Cite the clause for this case.",
+      "widget": "select",
+      "required": true,
+      "answer": {"type": "enum", "options": [
+        {"value": "include", "label": "Emit the unfinished nonempty run"},
+        {"value": "discard", "label": "Discard the unfinished run"}
+      ]}
+    },
+    {
+      "id": "file.operation.order",
+      "version": 1,
+      "profile": {
+        "version": "unllm.semantic-task/1"
+      },
+      "path": [
+        "operation",
+        "order"
+      ],
+      "prompt": "In what order should the run lengths appear?",
+      "help": "Choose the order of runs in the result.",
+      "widget": "select",
+      "required": true,
+      "answer": {
+        "type": "enum",
+        "options": [
+          {
+            "value": "input",
+            "label": "In input order"
+          }
+        ]
+      }
+    },
+    {
+      "id": "file.operation.measure",
+      "version": 1,
+      "profile": {
+        "version": "unllm.semantic-task/1"
+      },
+      "path": [
+        "operation",
+        "measure"
+      ],
+      "prompt": "How is each run measured?",
+      "help": "Choose what one emitted length counts.",
+      "widget": "select",
+      "required": true,
+      "answer": {
+        "type": "enum",
+        "options": [
+          {
+            "value": "element_count",
+            "label": "Count the matching input values"
+          }
+        ]
+      }
+    },
+    {
+      "id": "file.operation.empty_result",
+      "version": 1,
+      "profile": {
+        "version": "unllm.semantic-task/1"
+      },
+      "path": [
+        "operation",
+        "empty_result"
+      ],
+      "prompt": "What should the program write when no runs are emitted?",
+      "help": "This applies whenever the agreed boundaries and EOF rules produce no lengths.",
+      "widget": "select",
+      "required": true,
+      "answer": {
+        "type": "enum",
+        "options": [
+          {
+            "value": "empty_sequence",
+            "label": "Write an empty sequence"
+          }
+        ]
+      }
+    },
+    {
+      "id": "file.input.access",
+      "version": 1,
+      "profile": {
+        "version": "unllm.semantic-task/1"
+      },
+      "path": [
+        "input",
+        "access"
+      ],
+      "prompt": "How may the program access the input?",
+      "help": "Read-only means the input file is preserved.",
+      "widget": "select",
+      "required": true,
+      "answer": {
+        "type": "enum",
+        "options": [
+          {
+            "value": "read_only",
+            "label": "Read only"
+          }
+        ]
+      }
+    },
+    {
+      "id": "file.operation.adjacent_relation",
+      "version": 1,
+      "profile": {
+        "version": "unllm.semantic-task/1"
+      },
+      "path": [
+        "operation",
+        "relation"
+      ],
+      "prompt": "What makes adjacent records match?",
+      "help": "Compare the stored record bytes, including case.",
+      "widget": "select",
+      "required": true,
+      "answer": {
+        "type": "enum",
+        "options": [
+          {
+            "value": "byte_equal",
+            "label": "Equal bytes"
+          },
+          {
+            "value": "byte_not_equal",
+            "label": "Different bytes"
+          }
+        ]
+      }
+    },
+    {
+      "id": "file.operation.adjacent_position",
+      "version": 1,
+      "profile": {
+        "version": "unllm.semantic-task/1"
+      },
+      "path": [
+        "operation",
+        "position"
+      ],
+      "prompt": "Which record position should be reported?",
+      "help": "Choose the location within the first matching pair.",
+      "widget": "select",
+      "required": true,
+      "answer": {
+        "type": "enum",
+        "options": [
+          {
+            "value": "first",
+            "label": "First record"
+          },
+          {
+            "value": "second",
+            "label": "Second record"
+          }
+        ]
+      }
+    },
+    {
+      "id": "file.operation.index_base",
+      "version": 1,
+      "profile": {
+        "version": "unllm.semantic-task/1"
+      },
+      "path": [
+        "operation",
+        "index_base"
+      ],
+      "prompt": "Where does positional numbering start?",
+      "help": "Specify the origin of the requested position.",
+      "widget": "select",
+      "required": true,
+      "answer": {
+        "type": "enum",
+        "options": [
+          {
+            "value": "zero",
+            "label": "Zero"
+          },
+          {
+            "value": "one",
+            "label": "One"
+          }
+        ]
+      }
+    },
+    {
+      "id": "file.operation.no_match",
+      "version": 1,
+      "profile": {
+        "version": "unllm.semantic-task/1"
+      },
+      "path": [
+        "operation",
+        "no_match"
+      ],
+      "prompt": "What value indicates no matching pair?",
+      "help": "Review the value for a nonempty input with no matching pair.",
+      "widget": "select",
+      "required": true,
+      "answer": {
+        "type": "enum",
+        "options": [
+          {
+            "value": "input_length",
+            "label": "Number of input records"
+          },
+          {
+            "value": "minus_one",
+            "label": "Minus one"
+          }
+        ]
+      }
+    },
+    {
+      "id": "file.operation.empty_index",
+      "version": 1,
+      "profile": {
+        "version": "unllm.semantic-task/1"
+      },
+      "path": [
+        "operation",
+        "empty"
+      ],
+      "prompt": "What value should an empty input report?",
+      "help": "Review the condition before selecting the empty-input result.",
+      "widget": "select",
+      "required": true,
+      "answer": {
+        "type": "enum",
+        "options": [
+          {
+            "value": "zero",
+            "label": "Zero"
+          },
+          {
+            "value": "minus_one",
+            "label": "Minus one"
+          }
+        ]
+      }
+    },
+    {
+      "id": "file.operation.results",
+      "version": 1,
+      "profile": {"version": "unllm.semantic-task/1"},
+      "path": ["operation", "results"],
+      "prompt": "Which record positions should be written, in order?",
+      "help": "For each result specify role, comparison, multiple_matches, position_origin, nonempty_no_match and empty_result. Roles include first_maximum_record_position and first_adjacent_equal_pair_position (the earlier member of the pair). Compare lexicographic_stored_bytes or adjacent_stored_byte_equality. Review ties, index origin, no-match and empty input separately against the request.",
+      "widget": "structured",
+      "required": true,
+      "answer": {"type": "ordered_positions"}
+    },
+    {
+      "id": "file.output.replacement",
+      "version": 1,
+      "profile": {"version": "unllm.semantic-task/1"},
+      "path": ["output", "replacement_policy"],
+      "prompt": "Should writing the result replace the existing output file?",
+      "help": "Replace the destination on successful output.",
+      "widget": "select",
+      "required": true,
+      "answer": {"type": "enum", "options": [
+        {"value": "replace_file", "label": "Replace the previous output"}
+      ]}
+    }
+  ]
+}

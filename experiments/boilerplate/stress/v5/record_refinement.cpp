@@ -1,6 +1,7 @@
 // H1a experiment. Check implication for two per-record contract predicates.
 // This verifier has no catalog writer, planner or guard-emission path.
 #include "package_record.h"
+#include "unllm/symbolic/record_domain.h"
 #include <climits>
 #include <cvc5/cvc5.h>
 #include <iostream>
@@ -9,18 +10,20 @@
 
 using namespace v5;
 namespace {
-struct Facts {
-  bool excludes_nul = false;
-  std::optional<int64_t> upper;
-};
+using Facts = unllm::native::RecordDomainFacts;
 Facts facts(const Json &input) {
-  fields_only(input, {"nul_byte_absent", "max_bytes_inclusive"});
+  fields_only(input, {"nul_byte_absent", "max_bytes_inclusive", "ascii_byte_records"});
   Facts f;
   if (input.contains("nul_byte_absent")) {
     if (!input["nul_byte_absent"].is_boolean())
       throw Unsupported("Invalid byte-exclusion fact");
     // False supplies no promise of absence.
     f.excludes_nul = input["nul_byte_absent"].flag();
+  }
+  if (input.contains("ascii_byte_records")) {
+    if (!input["ascii_byte_records"].is_boolean())
+      throw Unsupported("Invalid ASCII record fact");
+    f.seven_bit = input["ascii_byte_records"].flag();
   }
   if (input.contains("max_bytes_inclusive")) {
     auto n = input["max_bytes_inclusive"];
@@ -32,10 +35,6 @@ Facts facts(const Json &input) {
   }
   return f;
 }
-bool native_implies(Facts given, Facts required) {
-  return (!required.excludes_nul || given.excludes_nul) &&
-         (!required.upper || (given.upper && *given.upper <= *required.upper));
-}
 bool solver_implies(Facts given, Facts required) {
   using namespace cvc5;
   TermManager tm;
@@ -44,9 +43,11 @@ bool solver_implies(Facts given, Facts required) {
   solver.setOption("tlimit-per", "250");
   const auto len = tm.mkConst(tm.getIntegerSort(), "bytes_per_record");
   const auto absent = tm.mkConst(tm.getBooleanSort(), "nul_absent");
+  const auto seven_bit = tm.mkConst(tm.getBooleanSort(), "seven_bit");
   solver.assertFormula(tm.mkTerm(Kind::GEQ, {len, tm.mkInteger(0)}));
   auto formula = [&](const Facts &f) {
     auto condition = f.excludes_nul ? absent : tm.mkBoolean(true);
+    if (f.seven_bit) condition = condition.andTerm(seven_bit);
     if (f.upper)
       condition = condition.andTerm(
           tm.mkTerm(Kind::LEQ, {len, tm.mkInteger(*f.upper)}));
@@ -78,7 +79,7 @@ int main(int argc, char **argv) try {
   auto observations = Json::array();
   auto inspect = [&](const Json &given, Facts need, bool expect) {
     const auto values = facts(given);
-    const auto native = native_implies(values, need),
+    const auto native = record_domain_implies(values, need),
                smt = solver_implies(values, need);
     if (native != smt || smt != expect)
       throw Unsupported("Unexpected implication on " + canonical(given));

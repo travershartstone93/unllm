@@ -3,6 +3,7 @@
 #include <chrono>
 #include <functional>
 #include <limits>
+#include <string_view>
 namespace unllm::algorithm {
 // A successful search returns a typed candidate and its evidence on the
 // supplied examples.
@@ -15,6 +16,9 @@ Json synthesize_bounded(const Json &contract, std::size_t visits,
 // Development trials may propose a bounded shortlist of typed element
 // expressions.
 using FragmentSource = std::function<std::vector<Json>(const Json &)>;
+// The scalar-state reply is [next_state] or [next_state, emitted_value].
+Json synthesize_run_step_bounded(const Json &operation, std::size_t visits,
+                                std::chrono::steady_clock::time_point deadline);
 Json synthesize_fragments_bounded(const Json &contract, std::size_t visits,
                                   std::chrono::steady_clock::time_point deadline,
                                   const FragmentSource &source,

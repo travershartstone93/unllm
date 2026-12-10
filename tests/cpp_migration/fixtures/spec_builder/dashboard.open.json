@@ -1,0 +1,151 @@
+{
+  "schema": "unllm.application-draft/1",
+  "request": "Simulate independent CPU and memory histories using a scripted clock. Sample on a cadence I will choose. Keep 2 CPU samples in basis points and 3 memory samples in bytes. Skip missing samples independently. Stop on close.",
+  "goal": {
+    "version": 1,
+    "kind": "application_goal",
+    "requirements": [
+      {
+        "id": "R1",
+        "text": "Separate CPU and memory histories with simulation and a scripted clock",
+        "quote": "Simulate independent CPU and memory histories using a scripted clock."
+      },
+      {
+        "id": "R2",
+        "text": "Confirm the desired sampling cadence",
+        "quote": "Sample on a cadence I will choose."
+      },
+      {
+        "id": "R3",
+        "text": "Bound distinct histories and use different units",
+        "quote": "Keep 2 CPU samples in basis points and 3 memory samples in bytes."
+      },
+      {
+        "id": "R4",
+        "text": "Skip missing values per series",
+        "quote": "Skip missing samples independently."
+      },
+      {
+        "id": "R5",
+        "text": "Stop scheduling when closed",
+        "quote": "Stop on close."
+      }
+    ],
+    "derived": []
+  },
+  "native_goal": {
+    "schema": "unllm.simulated-dashboard-goal/1",
+    "timer_ms": 2,
+    "series": {
+      "cpu_utilization": {
+        "unit": "percent_basis_points",
+        "capacity": 2
+      },
+      "used_memory": {
+        "unit": "bytes",
+        "capacity": 3
+      }
+    },
+    "source": "simulated",
+    "clock": "scripted_monotonic_ms",
+    "invalid_sample": "skip_per_series",
+    "shutdown": "stop_on_close"
+  },
+  "decisions": [
+    {
+      "id": "R1",
+      "status": "mapped",
+      "bindings": [
+        {
+          "path": [
+            "source"
+          ],
+          "value": "simulated"
+        },
+        {
+          "path": [
+            "clock"
+          ],
+          "value": "scripted_monotonic_ms"
+        }
+      ]
+    },
+    {
+      "id": "R2",
+      "status": "unresolved",
+      "reason": "No cadence selected",
+      "question": "sampling.interval.v1"
+    },
+    {
+      "id": "R3",
+      "status": "mapped",
+      "bindings": [
+        {
+          "path": [
+            "series",
+            "cpu_utilization",
+            "unit"
+          ],
+          "value": "percent_basis_points"
+        },
+        {
+          "path": [
+            "series",
+            "cpu_utilization",
+            "capacity"
+          ],
+          "value": 2
+        },
+        {
+          "path": [
+            "series",
+            "used_memory",
+            "unit"
+          ],
+          "value": "bytes"
+        },
+        {
+          "path": [
+            "series",
+            "used_memory",
+            "capacity"
+          ],
+          "value": 3
+        }
+      ]
+    },
+    {
+      "id": "R4",
+      "status": "mapped",
+      "bindings": [
+        {
+          "path": [
+            "invalid_sample"
+          ],
+          "value": "skip_per_series"
+        }
+      ]
+    },
+    {
+      "id": "R5",
+      "status": "mapped",
+      "bindings": [
+        {
+          "path": [
+            "shutdown"
+          ],
+          "value": "stop_on_close"
+        }
+      ]
+    }
+  ],
+  "assumptions": [
+    {
+      "path": [
+        "timer_ms"
+      ],
+      "value": 2,
+      "reason": "Choose a short timer wake interval independently of scripted sampling cadence."
+    }
+  ]
+}

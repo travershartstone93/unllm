@@ -1,15 +1,13 @@
 #pragma once
 
 #include "transfer_support.h"
+#include "semantic_task.h"
 #include "unllm/symbolic/record_domain.h"
 #include <charconv>
 
 namespace v5 {
-inline constexpr char lf_delimited_bytes[] = "lf_delimited_bytes";
-inline constexpr char exclude_record_separator[] = "exclude_from_record";
-inline constexpr char archive_member_selection[] = "member_selection";
 
-inline bool zip_record_source(const Json &task) {
+inline bool legacy_zip_record_source(const Json &task) {
   return task["input_type"].text() == "application/zip";
 }
 
@@ -21,7 +19,7 @@ inline void validate_record_composition(const Json &task) {
   fields_only(output, {"port", "cardinality", "publication"});
   fields_only(composition, {"map", "reduction"});
   fields_only(task["parameters"], {});
-  check(zip_record_source(task) && input["port"].text() == "strings" &&
+  check(legacy_zip_record_source(task) && input["port"].text() == "strings" &&
             input["role"].text() == "ordered_text_records" && input["cardinality"].text() == "sequence" &&
             input["access"].text() == "read_only" &&
             canonical(input[archive_member_selection]) == canonical(Json::parse(R"({
@@ -48,13 +46,6 @@ inline void validate_record_composition(const Json &task) {
         "Expected one zero-based first-maximum ordinal with transactional JSON output");
 }
 
-inline const char *lf_boundary_field(std::string_view field) {
-  if (field == "blank_records") return "include";
-  if (field == "unterminated_record") return "include_nonempty";
-  if (field == "trailing_separator") return "terminates_record";
-  if (field == "empty_input") return "zero_records";
-  return nullptr;
-}
 
 inline bool bounded_file_task(const Json &task) {
   const auto input = task["input"];

@@ -11,7 +11,7 @@ Json Step::data() const {
 }
 Program Program::from(const Json &data) {
   fields_only(data, {"schema", "input", "steps", "output", "invalid", "name",
-                     "assumptions"});
+                     "assumptions", "output_decimal_places"});
   if (data.contains("schema") &&
       (!data["schema"].is_integer() || data["schema"].integer() != 1))
     throw Unsupported("Unsupported program specification schema.");
@@ -29,7 +29,7 @@ Program Program::from(const Json &data) {
   if (data.contains("output"))
     p.output = required_text(data, "output");
   if (!std::set<std::string>{"values", "sum", "mean", "min", "max", "count",
-                             "stats", "frequencies"}
+                             "stats", "frequencies", "sum_count"}
            .contains(p.output))
     throw Unsupported("Unsupported output contract.");
   if (data.contains("invalid"))
@@ -76,6 +76,15 @@ Program Program::from(const Json &data) {
     throw Unsupported("Text output supports values, count and frequencies.");
   if (p.input != "lines" && p.output == "frequencies")
     throw Unsupported("Frequency output currently needs text input.");
+  if (p.output == "sum_count" && (p.input != "numbers" || !p.steps.empty()))
+    throw Unsupported("Sum and input count requires an untransformed numeric stream.");
+  if (data.contains("output_decimal_places")) {
+    const auto places = data["output_decimal_places"];
+    if (p.input != "numbers" || p.output != "sum" || !p.steps.empty() ||
+        !places.is_integer() || places.integer() < 1 || places.integer() > max_sum_decimal_places)
+      throw Unsupported("Decimal places must be an integer from 1 to 6 for an untransformed numeric sum.");
+    p.output_decimal_places = static_cast<int>(places.integer());
+  }
   if (data.contains("name"))
     p.name = required_text(data, "name");
   static const std::set<std::string> keywords{
@@ -108,6 +117,8 @@ Json Program::data() const {
   out.set("input", Json::string(input));
   out.set("steps", operations);
   out.set("output", Json::string(output));
+  if (output_decimal_places)
+    out.set("output_decimal_places", Json::number(*output_decimal_places));
   out.set("invalid", Json::string(invalid));
   out.set("name", Json::string(name));
   out.set("assumptions", notes);
@@ -149,6 +160,7 @@ Catalog stream_catalog() {
   for (auto op : {"lowercase", "strip", "words"})
     add(op, "lines", "lines");
   add("frequencies", "lines", "report");
+  add("sum_count", "numbers", "report");
   for (std::string kind : {"numbers", "lines", "records"})
     add("read_" + kind, "stream", kind == "records" ? "groups" : kind);
   for (auto name : {"implements", "accepts", "produces", "compatible"}) {

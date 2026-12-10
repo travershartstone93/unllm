@@ -348,7 +348,54 @@ Json resolve_composition(const fs::path &pkg, const std::string &pin,
   return result;
 }
 } // namespace
+int guarded_semantic_main(int argc, char **argv);
+
+namespace {
+// Route before entering either grammar. Never fall back to the other builder
+// after a failed proof, rejected input, or incomplete construction.
+bool guarded_semantic_route(int argc, char **argv) {
+  if (argc < 2) return false;
+  const std::string_view mode(argv[1]);
+  if (mode == "verify-run-evidence" || mode == "check-gap" ||
+      mode == "build-row-prefix" || mode == "review-input-claims" ||
+      mode == "build-reviewed-file") return true;
+  if ((mode != "resolve" && mode != "build") || argc < 5) return false;
+  if (mode == "build" && argc >= 9) {
+    const std::string_view option(argv[6]);
+    if (option == "--prepare-typed-projection") return true;
+    if (option == "--reviewed-endpoints") {
+      if (argc != 9) return true;
+      const auto profile = pinned_json(fs::canonical(argv[7]), argv[8]);
+      const auto schema = profile["schema"].text();
+      if (schema == "unllm.reviewed-file-endpoints/1") return true;
+      if (schema == "unllm.file-build-profile/1") return false;
+    }
+  }
+  const auto task = Json::parse(read_file(argv[4], 64 * 1024));
+  if (task.contains("composition") || task.contains("file_report") ||
+      frame_inventory_task(task) || task["version"].text() == boxed_goal_version ||
+      task["version"].text() == standard_goal_version) return false;
+  if (task.contains("operation") || task.contains("excluded_build_package")) return true;
+  const auto input = task["input"], output = task["output"];
+  for (const auto *key : {"relation_scope", "blank_records", "unterminated_record",
+                          "trailing_separator", "empty_input"})
+    if (input.contains(key)) return true;
+  for (const auto *key : {"write_failure_policy", "replacement_policy", "record_termination"})
+    if (output.contains(key)) return true;
+  const auto domain = input["domain"].text();
+  if (!domain.empty() && !domain.starts_with("lf_records_max_")) return true;
+  if (input.contains("record_framing") && !domain.starts_with("lf_records_max_") &&
+      !input["record_guard"].contains("max_bytes")) return true;
+  // Shared direct goals retain the already integrated ordinary route.
+  return false;
+}
+} // namespace
+
 int main(int argc, char **argv) try {
+  if (argc > 1 && std::string_view(argv[1]) == "--guarded")
+    return guarded_semantic_main(argc - 1, argv + 1);
+  if (guarded_semantic_route(argc, argv))
+    return guarded_semantic_main(argc, argv);
   if (argc == 4 && std::string_view(argv[1]) == "--installed")
     return installed_file_build(argv[2], argv[3]);
   if (argc == 7 && std::string_view(argv[1]) == "--review-request")
@@ -425,7 +472,7 @@ int main(int argc, char **argv) try {
     build_scalar_file(pkg, dir, task, decision);
     return 0;
   }
-  const auto identity = admitted_identity(task);
+  const auto identity = legacy_admitted_identity(task);
   const auto normalized = identity.null() ? task : replay_admission(identity);
   const auto guard = bounded_file_task(task) ? validate_bounded_file_task(task) : Json{};
   check(!with_endpoints || !guard.null(), "Endpoint profile requires a confirmed bounded file goal");

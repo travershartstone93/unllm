@@ -1,0 +1,12 @@
+{
+  "schema":"unllm.application-draft/1",
+  "request":"Keep lines starting with exact text. Ask which text to use.",
+  "goal":{"version":1,"kind":"application_goal","requirements":[
+    {"id":"R1","text":"Keep lines matching a literal initial prefix","quote":"Keep lines starting with exact text."},
+    {"id":"R2","text":"Get the exact prefix from the user","quote":"Ask which text to use."}],"derived":[]},
+  "native_goal":{"outcome":"prefixed_lines","parameters":{}},
+  "decisions":[
+    {"id":"R1","status":"mapped","bindings":[{"path":["outcome"],"value":"prefixed_lines"}]},
+    {"id":"R2","status":"unresolved","question":"stream.literal_prefix.v1","reason":"The prefix is open"}],
+  "assumptions":[]
+}

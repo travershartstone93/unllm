@@ -1,6 +1,7 @@
 // H5a pilot. The answer supplies intent only. All retained behavior evidence
 // still goes through native grounding and the ordinary structured builder.
 #include "algorithm_goal.h"
+#include "file_intent_clarification.h"
 #include "modal_scope_graph.h"
 #include "unllm/symbolic/engine.h"
 #include "unllm/symbolic/grounding.h"
@@ -160,6 +161,14 @@ Json run(const fs::path &root, const fs::path &logic, const fs::path &work,
 } // namespace
 
 int main(int argc, char **argv) try {
+  const std::string_view mode = argc > 1 ? argv[1] : "";
+  if (mode == "--file-request" || mode == "--file-request-proposals") {
+    if (argc != 4 && argc != 5)
+      throw Unsupported("usage: v5-intent-clarification --file-request[-proposals] QUESTIONS.json REQUEST.txt [SUBMISSIONS.json]");
+    std::cout << canonical(experiment::clarify_file_request(
+        argv[2], argv[3], argc == 5 ? fs::path(argv[4]) : fs::path{}, mode == "--file-request-proposals")) << '\n';
+    return 0;
+  }
   if (argc != 5 && argc != 6)
     throw Unsupported("usage: v5-intent-clarification ROOT LOGIC NEW_WORK REQUEST.json [ANSWER.json]");
   const auto work = fs::absolute(argv[3]);

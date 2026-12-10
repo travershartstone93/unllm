@@ -1,13 +1,39 @@
 #include "unllm/symbolic/target.h"
 #include <algorithm>
 #include <charconv>
+#include <cstdlib>
+#include <string_view>
+#include <sys/resource.h>
 namespace unllm::native {
+std::int64_t stream_target_file_bytes() {
+  constexpr std::int64_t default_bytes = 2 * 1024 * 1024;
+  std::int64_t bytes = default_bytes;
+  if (const auto *configured = std::getenv(stream_target_file_env)) {
+    const std::string_view value(configured);
+    const auto [end, error] = std::from_chars(value.begin(), value.end(), bytes);
+    if (error != std::errc{} || end != value.end() || bytes <= 0 || bytes > default_bytes)
+      throw Unsupported("Invalid stream execution file-size limit");
+  }
+  rlimit inherited{};
+  if (getrlimit(RLIMIT_FSIZE, &inherited) != 0)
+    throw std::runtime_error("Cannot read the inherited file-size limit");
+  if (inherited.rlim_cur < static_cast<rlim_t>(bytes))
+    bytes = static_cast<std::int64_t>(inherited.rlim_cur);
+  return bytes;
+}
+
 ProcessResult run_stream_target(const std::filesystem::path &job,
                                 const std::vector<std::string> &command,
                                 const std::string &input, Deadline deadline,
-                                bool sanitized) {
+                                bool sanitized, std::optional<std::int64_t> file_limit) {
   if (command.empty())
     throw Unsupported("Missing target executable");
+  auto limit = stream_target_file_bytes();
+  if (file_limit) {
+    if (*file_limit <= 0) throw Unsupported("Invalid requested stream file-size limit");
+    limit = std::min(limit, *file_limit);
+  }
+  const auto file_bytes = std::to_string(limit);
   std::vector<std::string> args{"/usr/bin/bwrap",
                                 "--unshare-all",
                                 "--die-with-parent",
@@ -47,7 +73,7 @@ ProcessResult run_stream_target(const std::filesystem::path &job,
                                 "--",
                                 "/usr/bin/prlimit",
                                 "--cpu=3:3",
-                                "--fsize=2097152:2097152",
+                                "--fsize=" + file_bytes + ":" + file_bytes,
                                 "--nofile=64:64"};
   if (!sanitized)
     args.push_back("--as=536870912:536870912");
@@ -71,7 +97,7 @@ std::vector<std::string> split(const std::string &s, char delim) {
   }
 }
 } // namespace
-bool output_matches(const Json &expected, const std::string &output) {
+bool output_matches(const Json &expected, const std::string &output, char separator) {
   if (!expected.is_array())
     return false;
   std::string text = output;
@@ -89,7 +115,7 @@ bool output_matches(const Json &expected, const std::string &output) {
         return false;
       continue;
     }
-    auto fields = split(rows[i], '\t');
+    auto fields = split(rows[i], separator);
     if (fields.size() != gold.size())
       return false;
     for (size_t j = 0; j < fields.size(); ++j) {

@@ -33,7 +33,7 @@ public:
             int max_parses = 64,
             const std::string &grammar_root = "root_informal");
   ParseResult parse(const std::string &text,
-                    Deadline deadline = Deadline::max());
+                    Deadline deadline = Deadline::max(), std::stop_token stop = {});
 
 private:
   Process process_;

@@ -213,18 +213,18 @@ AceClient::AceClient(const std::filesystem::path &root, int timeout,
                 "--timeout=" + std::to_string(timeout), "--tsdb-notes",
                 "--tsdb-stdout", "--report-labels"}),
       timeout_(timeout), maximum_(maximum) {}
-ParseResult AceClient::parse(const std::string &text, Deadline outer_deadline) {
+ParseResult AceClient::parse(const std::string &text, Deadline outer_deadline, std::stop_token stop) {
   if (text.empty() || text.size() > sentence_byte_limit ||
       text.find_first_of("\r\n") != std::string::npos ||
       text.find('\0') != std::string::npos)
     throw Unsupported("Expected one bounded input sentence");
   auto deadline = std::min(outer_deadline, after_ms(timeout_ * 1000 + 5000));
   process_.reset_output_budget();
-  process_.write(text + "\n", deadline);
+  process_.write(text + "\n", deadline, stop);
   ParseResult result;
   int blanks = 0;
   while (blanks < 2) {
-    auto s = process_.line(deadline);
+    auto s = process_.line(deadline, stop);
     if (s.empty()) {
       ++blanks;
       continue;
