@@ -17,6 +17,7 @@
 #include <cmath>
 #include <cstdint>
 #include <json/json.h>
+#include <limits>
 #include <memory>
 #include <string>
 #include <string_view>
@@ -29,7 +30,8 @@ inline constexpr int max_text_bytes = 1024, max_result_text_bytes = 8192, max_li
 inline constexpr int postgres_magnitude = 1000000;
 
 enum class Domain { postgres_strict, duckdb_literal, duckdb_grid };
-enum class Scalar { boolean, int2, int4, int8, hugeint, floating, text, date, time, timestamp, point, box, circle };
+enum class Scalar { boolean, int2, int4, int8, hugeint, float4, float8, floating, text, blob,
+                    date, time, timestamp, timestamptz, interval, point, box, circle, lseg };
 struct Type {
   Scalar scalar;
   bool list;
@@ -41,6 +43,7 @@ struct Signature {
   int input_text_bytes = max_text_bytes;
   int list_elements = max_list_elements;
   int magnitude = 0;
+  int series_length = 0;
 };
 
 inline void check(bool ok, const char *message) {
@@ -68,11 +71,19 @@ inline Type type_from(QString name, Domain profile, bool result) {
     if (name == "int2") return {Scalar::int2, false};
     if (name == "int4") return {Scalar::int4, false};
     if (name == "int8") return {Scalar::int8, false};
+    if (name == "float4") return {Scalar::float4, false};
+    if (name == "float8") return {Scalar::float8, false};
     if (name == "text") return {Scalar::text, false};
+    if (name == "bytea") return {Scalar::blob, false};
     if (name == "date") return {Scalar::date, false};
+    if (name == "time") return {Scalar::time, false};
+    if (name == "timestamp") return {Scalar::timestamp, false};
+    if (name == "timestamptz") return {Scalar::timestamptz, false};
+    if (name == "interval") return {Scalar::interval, false};
     if (name == "point") return {Scalar::point, false};
     if (name == "box") return {Scalar::box, false};
     if (name == "circle") return {Scalar::circle, false};
+    if (name == "lseg") return {Scalar::lseg, false};
   } else {
     if (!list && name == "boolean") return {Scalar::boolean, false};
     if (name == "integer") return {Scalar::int4, list};
@@ -88,9 +99,10 @@ inline Type type_from(QString name, Domain profile, bool result) {
 }
 
 inline Signature signature_from(const QJsonObject &object) {
+  const auto kind = object["kind"].toString();
   check(fields(object, {"schema", "kind", "arguments", "result", "domain"}) &&
-            object["schema"].toString() == schema && object["kind"].toString() == "scalar" &&
-            object["arguments"].isArray(), "Invalid relational SQL scalar signature");
+            object["schema"].toString() == schema && (kind == "scalar" || kind == "aggregate") &&
+            object["arguments"].isArray(), "Invalid relational SQL signature");
   const auto args = object["arguments"].toArray();
   const auto domain = object["domain"].toObject();
   check(!args.isEmpty() && args.size() <= 8 && domain["arity"].toInt(-1) == args.size(),
@@ -98,12 +110,13 @@ inline Signature signature_from(const QJsonObject &object) {
   Signature signature;
   if (fields(domain, {"arity", "basis", "strict"})) {
     check(domain["basis"].toString() == "ordered_signed_scalar_signature_and_bounded_reference" &&
-              domain["strict"].isBool() && domain["strict"].toBool() && args.size() <= 6,
+              kind == "scalar" && domain["strict"].isBool() && domain["strict"].toBool() && args.size() <= 6,
           "Unsupported PostgreSQL SQL domain");
     signature.domain = Domain::postgres_strict;
     signature.magnitude = postgres_magnitude;
   } else if (fields(domain, {"arity", "profile", "effect_and_domain_scope", "limits"})) {
-    check(domain["profile"].toString() == "literal fixed scalar SQL argument types; exact supported value encoding" &&
+    check(kind == "scalar" &&
+              domain["profile"].toString() == "literal fixed scalar SQL argument types; exact supported value encoding" &&
               !domain["effect_and_domain_scope"].toString().isEmpty(), "Unsupported literal DuckDB SQL domain");
     const auto limits = domain["limits"].toObject();
     check(fields(limits, {"max_collection_depth", "max_list_elements", "max_string_bytes"}),
@@ -115,13 +128,14 @@ inline Signature signature_from(const QJsonObject &object) {
   } else {
     check(fields(domain, {"arity", "kind", "maximum_nested_collection_length", "maximum_scalar_absolute_numeric",
                          "maximum_series_length", "maximum_text_bytes", "units", "expanding_domain"}) &&
-              domain["kind"].toString() == "scalar" && !domain["units"].toString().isEmpty() &&
+              domain["kind"].toString() == kind && !domain["units"].toString().isEmpty() &&
               !domain["expanding_domain"].toString().isEmpty(), "Unsupported DuckDB SQL grid domain");
     signature.domain = Domain::duckdb_grid;
     signature.input_text_bytes = bound(domain, "maximum_text_bytes", max_text_bytes);
     signature.list_elements = bound(domain, "maximum_nested_collection_length", max_list_elements);
     signature.magnitude = bound(domain, "maximum_scalar_absolute_numeric", postgres_magnitude);
-    (void)bound(domain, "maximum_series_length", 64);
+    const auto series_limit = bound(domain, "maximum_series_length", 64);
+    if (kind == "aggregate") signature.series_length = series_limit;
   }
 
   static const QRegularExpression role_syntax(R"([A-Za-z][A-Za-z0-9_]{0,95}\z)");
@@ -167,6 +181,14 @@ inline double finite(const Wire &value, int magnitude) {
   return value.asDouble();
 }
 
+inline std::int64_t integer(const Wire &value, std::int64_t minimum, std::int64_t maximum) {
+  check((value.type() == ::Json::intValue || value.type() == ::Json::uintValue) && value.isInt64(),
+        "Expected an exact signed relational SQL integer");
+  const auto number = value.asInt64();
+  check(number >= minimum && number <= maximum, "Relational SQL integer exceeds its domain");
+  return number;
+}
+
 inline void point(const Wire &value, int magnitude) {
   check(value.isArray() && value.size() == 2, "Relational SQL point needs two coordinates");
   (void)finite(value[0], magnitude);
@@ -209,12 +231,10 @@ inline void value_from(const Wire &value, Type type, const Signature &signature,
   case Scalar::int2:
   case Scalar::int4:
   case Scalar::int8: {
-    check((value.type() == ::Json::intValue || value.type() == ::Json::uintValue) && value.isInt64(),
-          "Expected an exact signed relational SQL integer");
-    const auto x = value.asInt64();
     const auto minimum = type.scalar == Scalar::int2 ? INT16_MIN : type.scalar == Scalar::int4 ? INT32_MIN : INT64_MIN;
     const auto maximum = type.scalar == Scalar::int2 ? INT16_MAX : type.scalar == Scalar::int4 ? INT32_MAX : INT64_MAX;
-    check(x >= minimum && x <= maximum && (magnitude == 0 || (x >= -magnitude && x <= magnitude)),
+    const auto x = integer(value, minimum, maximum);
+    check(magnitude == 0 || (x >= -magnitude && x <= magnitude),
           "Relational SQL integer exceeds its domain");
     return;
   }
@@ -223,6 +243,13 @@ inline void value_from(const Wire &value, Type type, const Signature &signature,
     if (value.type() == ::Json::intValue || value.type() == ::Json::uintValue)
       check(value.isInt64(), "Relational SQL HUGEINT needs an exact signed integer");
     else hugeint(value);
+    return;
+  case Scalar::float4:
+    check(std::abs(finite(value, magnitude)) <= std::numeric_limits<float>::max(),
+          "Relational SQL float4 exceeds binary32 range");
+    return;
+  case Scalar::float8:
+    (void)finite(value, magnitude);
     return;
   case Scalar::floating:
     // The bounded original DuckDB grid observes exact integer scalar operands
@@ -243,13 +270,33 @@ inline void value_from(const Wire &value, Type type, const Signature &signature,
             "PostgreSQL SQL text requires ASCII");
     return;
   }
+  case Scalar::blob: {
+    const auto &hex = tagged(value, "blob");
+    check(hex.isString(), "Expected hexadecimal relational SQL bytes");
+    const auto text = hex.asString();
+    check(text.size() <= static_cast<unsigned>(2 * (output ? max_result_text_bytes : signature.input_text_bytes)) &&
+              text.size() % 2 == 0 && text.find_first_not_of("0123456789abcdefABCDEF") == text.npos,
+          "Invalid relational SQL byte encoding");
+    return;
+  }
+  case Scalar::interval: {
+    const auto &parts = tagged(value, "interval");
+    check(parts.isObject() && parts.size() == 3 && parts.isMember("months") &&
+              parts.isMember("days") && parts.isMember("microseconds"), "Invalid relational SQL interval");
+    (void)integer(parts["months"], output ? INT32_MIN : -12000, output ? INT32_MAX : 12000);
+    (void)integer(parts["days"], output ? INT32_MIN : -100000, output ? INT32_MAX : 100000);
+    (void)integer(parts["microseconds"], output ? INT64_MIN : -86400000000000LL,
+                 output ? INT64_MAX : 86400000000000LL);
+    return;
+  }
   case Scalar::point:
     point(tagged(value, "point"), magnitude);
     return;
   case Scalar::box:
+  case Scalar::lseg:
   case Scalar::circle: {
     const bool circle = type.scalar == Scalar::circle;
-    const auto &items = tagged(value, circle ? "circle" : "box");
+    const auto &items = tagged(value, circle ? "circle" : type.scalar == Scalar::lseg ? "lseg" : "box");
     check(items.isArray() && items.size() == 2, "Malformed relational SQL geometry");
     point(items[0], magnitude);
     if (circle) check(finite(items[1], magnitude) >= 0, "Relational SQL circle radius is negative");
@@ -258,20 +305,37 @@ inline void value_from(const Wire &value, Type type, const Signature &signature,
   }
   case Scalar::date:
   case Scalar::time:
-  case Scalar::timestamp: {
+  case Scalar::timestamp:
+  case Scalar::timestamptz: {
     const auto kind = type.scalar;
-    const auto &item = tagged(value, kind == Scalar::date ? "date" : kind == Scalar::time ? "time" : "timestamp");
+    const auto &item = tagged(value, kind == Scalar::date ? "date" : kind == Scalar::time ? "time" :
+                                      kind == Scalar::timestamp ? "timestamp" : "timestamptz");
     check(item.isString() && item.asString().size() <= 64, "Malformed relational SQL temporal value");
-    const auto text = QString::fromStdString(item.asString());
+    auto text = QString::fromStdString(item.asString());
     if (kind == Scalar::date) date(text);
     else if (kind == Scalar::time) time(text);
     else {
+      if (kind == Scalar::timestamptz) {
+        check(text.endsWith("+00") || text.endsWith('Z'), "Relational SQL timestamp requires UTC");
+        text.chop(text.endsWith('Z') ? 1 : 3);
+      }
       check(text.size() >= 19 && (text[10] == u' ' || text[10] == u'T'), "Invalid relational SQL timestamp");
       date(text.left(10));
       time(text.mid(11));
     }
     return;
   }
+  }
+}
+
+inline void validate_series(const Wire &arguments, const Signature &signature) {
+  unsigned length = 0;
+  for (unsigned i = 0; i < arguments.size(); ++i) {
+    const auto &column = tagged(arguments[i], "series");
+    check(column.isArray() && !column.empty() && column.size() <= static_cast<unsigned>(signature.series_length) &&
+              (length == 0 || column.size() == length), "Invalid or unequal relational SQL series extents");
+    length = column.size();
+    for (const auto &value : column) value_from(value, signature.arguments[i], signature, false);
   }
 }
 
@@ -319,6 +383,8 @@ inline Rows validate_file(const QByteArray &file, const Signature &signature, co
       if (previous->strict_nulls.contains(id))
         check(values[0].isNull(), "Relational SQL strict result must be NULL");
       else value_from(values[0], signature.result, signature, true);
+    } else if (signature.series_length != 0) {
+      validate_series(values, signature);
     } else {
       for (unsigned i = 0; i < values.size(); ++i) {
         if (values[i].isNull() && signature.domain == Domain::postgres_strict)

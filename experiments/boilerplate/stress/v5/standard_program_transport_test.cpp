@@ -79,6 +79,25 @@ int main() try {
     refused_duplicate_role = true;
   }
   require(refused_duplicate_role, "Relational signature admitted a duplicate role");
+
+  auto aggregate = document(R"({
+    "schema":"unllm.relational-sql-signature/1","kind":"aggregate",
+    "arguments":[{"role":"value","type":"DOUBLE"}],"result":{"role":"result","type":"DOUBLE"},
+    "domain":{"arity":1,"kind":"aggregate","maximum_nested_collection_length":8,
+      "maximum_scalar_absolute_numeric":128,"maximum_series_length":16,"maximum_text_bytes":128,
+      "units":"bounded unitless sample","expanding_domain":"bounded series"}
+  })");
+  const auto series = sql::signature_from(aggregate);
+  require(series.series_length == 16 && series.arguments[0].scalar == sql::Scalar::floating,
+          "Relational aggregate lost its series bound or element type");
+  aggregate["kind"] = "scalar";
+  bool refused_crossed_aggregate = false;
+  try {
+    (void)sql::signature_from(aggregate);
+  } catch (const std::runtime_error &) {
+    refused_crossed_aggregate = true;
+  }
+  require(refused_crossed_aggregate, "Relational aggregate admitted a crossed domain");
 } catch (const std::exception &error) {
   std::fprintf(stderr, "%s\n", error.what());
   return 1;
