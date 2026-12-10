@@ -1,5 +1,6 @@
 #include "standard_program_build.h"
 #include "qualified_binding_view.h"
+#include "standard_program_sql.h"
 #include "standard_program_transport.h"
 #include "standard_program_validation_source.h"
 #include "transactional_file_driver.h"
@@ -17,6 +18,7 @@ constexpr auto service = "standard_program_service.h", catalog_transport = "stan
 // This member is part of the producer's v1 evidence bundle.
 constexpr auto catalog_transport_sha256 = "d1139f886b0b572c65bbf10427a54508cc39556042cf58b062b60f3f6aa5cc52";
 constexpr auto validation = "standard_program_validation.h";
+namespace sql = unllm::standard_program::sql;
 constexpr auto callable = "unllm::standard_program::invoke";
 
 bool bounded_effects(const Json &effects) {
@@ -41,11 +43,18 @@ void fields(const Json &value, std::initializer_list<const char *> expected) {
 
 void validate_goal(const Json &goal) {
   fields(goal, {"version", "operation", "standard_sha256", "signature"});
+  const auto operation = required_text(goal, "operation");
+  const bool relational = goal["signature"]["schema"].text() == sql::schema;
+  static const std::regex identifier("[a-zA-Z][a-zA-Z0-9_.:/-]{0,127}");
+  // An SQL operator is an exact catalog key, never executable SQL.
+  static const std::regex sql_operator("[-+*/<>=~!@#%^&|?]+(?:__postfix)?");
   check(goal["version"].text() == standard_goal_version && sha(required_text(goal, "standard_sha256")) &&
-            std::regex_match(required_text(goal, "operation"), std::regex("[a-zA-Z][a-zA-Z0-9_.:/-]{0,127}")),
+            operation.size() <= 128 && (std::regex_match(operation, identifier) ||
+                (relational && std::regex_match(operation, sql_operator))),
         "Invalid standard program identity");
-  (void)unllm::standard_program::signature_from(
-      QJsonDocument::fromJson(QByteArray::fromStdString(goal["signature"].dump())).object());
+  const auto signature = QJsonDocument::fromJson(QByteArray::fromStdString(goal["signature"].dump())).object();
+  if (relational) (void)sql::signature_from(signature);
+  else (void)unllm::standard_program::signature_from(signature);
 }
 
 std::string artifact_name(const std::string &name) {
@@ -163,6 +172,9 @@ std::string replace(std::string code, const std::string &search, const std::stri
 std::string driver(const Json &signature, const Json &runtime) {
   auto source = replace(transactional_file_driver, "#include \"component.hpp\"", R"cpp(#include "component.hpp"
 #include "standard_program_validation.h"
+#ifdef UNLLM_SQL_FILE_RUNTIME
+#include "standard_program_sql.h"
+#endif
 #include <QCryptographicHash>
 #include <cstdio>
 #include <dlfcn.h>
@@ -173,7 +185,7 @@ extern "C" int unllm_standard_file_1(const char *input, const char *output) {
   namespace fs = std::filesystem;
   using unllm::standard_program::require;
   const auto base = fs::canonical("/proc/self/exe").parent_path() / "runtime";
-  const auto manifest = unllm::standard_program::document(R"PIN(@runtime@)PIN");
+  const auto manifest = unllm::standard_program::document(QByteArray::fromBase64("@runtime@"));
   const auto files = manifest["files"].toObject();
   for (const auto &member : fs::directory_iterator(base))
     require(files.contains(QFile::decodeName(member.path().filename().c_str())), "Unreviewed runtime member");
@@ -193,21 +205,35 @@ extern "C" int unllm_standard_file_1(const char *input, const char *output) {
   return function(input, output);
 }
 )cpp");
-  source = replace(std::move(source), "@runtime@", canonical(runtime));
+  source = replace(std::move(source), "@runtime@", QByteArray::fromStdString(canonical(runtime)).toBase64().toStdString());
   source = replace(std::move(source), "    component_0(arguments[1], temporary.c_str());", R"cpp(
     using namespace unllm::standard_program;
-    const auto sig = signature_from(document(R"PIN(@signature@)PIN"));
+    const auto shape = document(QByteArray::fromBase64("@signature@"));
     require(fs::is_regular_file(arguments[1]), "Standard input must be a regular file");
+#ifdef UNLLM_SQL_FILE_RUNTIME
+    const auto sig = sql::signature_from(shape);
+    const auto input = read_bytes(arguments[1], sql::max_file_bytes);
+    const auto ids = sql::validate_file(input, sig);
+#else
+    const auto sig = signature_from(shape);
     const auto input = read_bytes(arguments[1], max_input_bytes);
     const auto ids = validate_file(input, sig);
+#endif
     QTemporaryFile snapshot;
     require(snapshot.open() && snapshot.write(input) == input.size() && snapshot.flush(), "Failed to stage the admitted input");
     const auto input_path = QFile::encodeName(snapshot.fileName());
     snapshot.close();
     component_0(input_path.constData(), temporary.c_str());
     require(fs::is_regular_file(fs::symlink_status(temporary)), "Native service replaced the staged output type");
-    validate_file(read_bytes(temporary.c_str(), max_output_bytes), sig, &ids);)cpp");
-  source = replace(std::move(source), "@signature@", canonical(signature));
+    const auto output = read_bytes(temporary.c_str(), max_output_bytes);
+#ifdef UNLLM_SQL_FILE_RUNTIME
+    sql::validate_file(output, sig, &ids);
+#else
+    validate_file(output, sig, &ids);
+#endif
+)cpp");
+  source = replace(std::move(source), "@signature@",
+      QByteArray::fromStdString(canonical(signature)).toBase64().toStdString());
   return replace(std::move(source), "  } catch (...) {", R"cpp(  } catch (const std::exception &error) {
     std::fprintf(stderr, "Standard file: %s\n", error.what());)cpp");
 }
@@ -286,12 +312,22 @@ int build_standard_program(const fs::path &root, const std::string &pin, const J
   check(sha256(standard_program_validation_source) == V5_STANDARD_TRANSPORT_SHA256,
         "Embedded standard validator differs from its build pin");
   save(directory / validation, standard_program_validation_source);
-  compile(root / "bundle", directory, plan, driver(goal["signature"], runtime), {"Qt6Core"},
-          {"-DUNLLM_REQUIRE_DISTINCT_IO", "-ldl"});
-  save(directory / "runtime-link.json", canonical(object({{"schema", s("unllm.standard-program-link/1")},
+  Args packages{"Qt6Core"};
+  std::vector<std::string> flags{"-DUNLLM_REQUIRE_DISTINCT_IO", "-ldl"};
+  auto link = object({{"schema", s("unllm.standard-program-link/1")},
       {"catalog_sha256", s(pin)}, {"binding", raw["id"]}, {"runtime", runtime}, {"abi", s("unllm_standard_file_1")},
-      {"catalog_transport_sha256", s(catalog_transport_sha256)}, {"validator_sha256", s(V5_STANDARD_TRANSPORT_SHA256)},
-      {"program_sha256", s(binding_admission::file_pin(directory / "program"))}})) + "\n");
+      {"catalog_transport_sha256", s(catalog_transport_sha256)}, {"validator_sha256", s(V5_STANDARD_TRANSPORT_SHA256)}});
+  if (goal["signature"]["schema"].text() == sql::schema) {
+    check(sha256(standard_program_sql_source) == V5_STANDARD_SQL_SHA256,
+          "Embedded relational SQL validator differs from its build pin");
+    save(directory / "standard_program_sql.h", standard_program_sql_source);
+    packages.push_back("jsoncpp");
+    flags.push_back("-DUNLLM_SQL_FILE_RUNTIME");
+    link.set("sql_validator_sha256", s(V5_STANDARD_SQL_SHA256));
+  }
+  compile(root / "bundle", directory, plan, driver(goal["signature"], runtime), packages, flags);
+  link.set("program_sha256", s(binding_admission::file_pin(directory / "program")));
+  save(directory / "runtime-link.json", canonical(link) + "\n");
   return 0;
 }
 } // namespace v5

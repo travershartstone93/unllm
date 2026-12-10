@@ -2,4 +2,5 @@
 
 namespace v5 {
 inline constexpr auto standard_program_validation_source = R"unllm_transport(@V5_STANDARD_TRANSPORT_SOURCE@)unllm_transport";
+inline constexpr auto standard_program_sql_source = R"unllm_sql(@V5_STANDARD_SQL_SOURCE@)unllm_sql";
 }

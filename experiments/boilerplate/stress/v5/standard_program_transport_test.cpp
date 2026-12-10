@@ -1,3 +1,4 @@
+#include "standard_program_sql.h"
 #include "standard_program_transport.h"
 #include <cstdio>
 
@@ -56,6 +57,28 @@ int main() try {
                           {"integer":"1234567890123456789012"}])";
   require(validate_file(input(tagged), legacy) == ids, "Legacy tagged transport changed");
   refuses(input(R"([{"list":[{"point":[1,2]}]},123])"), legacy);
+
+  auto date_shift = document(R"({
+    "schema":"unllm.relational-sql-signature/1","kind":"scalar",
+    "arguments":[{"role":"left","type":"date"},{"role":"right","type":"int4"}],
+    "result":{"role":"result","type":"date"},
+    "domain":{"arity":2,"basis":"ordered_signed_scalar_signature_and_bounded_reference","strict":true}
+  })");
+  const auto relational = sql::signature_from(date_shift);
+  require(relational.arguments.size() == 2 && relational.arguments[0].scalar == sql::Scalar::date &&
+              relational.arguments[1].scalar == sql::Scalar::int4 && relational.result.scalar == sql::Scalar::date &&
+              relational.domain == sql::Domain::postgres_strict,
+          "Relational date shift lost its ordered argument or result types");
+  auto arguments = date_shift["arguments"].toArray();
+  arguments[1] = document(R"({"role":"left","type":"int4"})");
+  date_shift["arguments"] = arguments;
+  bool refused_duplicate_role = false;
+  try {
+    (void)sql::signature_from(date_shift);
+  } catch (const std::runtime_error &) {
+    refused_duplicate_role = true;
+  }
+  require(refused_duplicate_role, "Relational signature admitted a duplicate role");
 } catch (const std::exception &error) {
   std::fprintf(stderr, "%s\n", error.what());
   return 1;

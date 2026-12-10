@@ -606,15 +606,18 @@ target_compile_definitions(v5-boxed-formula-support PRIVATE QT_NO_KEYWORDS
 target_link_libraries(v5-boxed-formula-support PUBLIC v5-transfer-support ${SQLITE_TARGET} Qt6::Core)
 add_library(v5-standard-program-support STATIC EXCLUDE_FROM_ALL "${V5_DIR}/standard_program_build.cpp")
 set_property(DIRECTORY APPEND PROPERTY CMAKE_CONFIGURE_DEPENDS
-  "${V5_DIR}/standard_program_service.h" "${V5_DIR}/standard_program_transport.h")
+  "${V5_DIR}/standard_program_service.h" "${V5_DIR}/standard_program_transport.h" "${V5_DIR}/standard_program_sql.h")
 file(SHA256 "${V5_DIR}/standard_program_service.h" V5_STANDARD_SERVICE_SHA256)
 file(SHA256 "${V5_DIR}/standard_program_transport.h" V5_STANDARD_TRANSPORT_SHA256)
 file(READ "${V5_DIR}/standard_program_transport.h" V5_STANDARD_TRANSPORT_SOURCE)
+file(SHA256 "${V5_DIR}/standard_program_sql.h" V5_STANDARD_SQL_SHA256)
+file(READ "${V5_DIR}/standard_program_sql.h" V5_STANDARD_SQL_SOURCE)
 configure_file("${V5_DIR}/standard_program_validation_source.h.in"
   "${GENERATED}/standard_program_validation_source.h" @ONLY)
 target_include_directories(v5-standard-program-support PRIVATE "${GENERATED}")
 target_compile_definitions(v5-standard-program-support PRIVATE QT_NO_KEYWORDS
   V5_STANDARD_SERVICE_SHA256="${V5_STANDARD_SERVICE_SHA256}"
+  V5_STANDARD_SQL_SHA256="${V5_STANDARD_SQL_SHA256}"
   V5_STANDARD_TRANSPORT_SHA256="${V5_STANDARD_TRANSPORT_SHA256}")
 target_link_libraries(v5-standard-program-support PUBLIC v5-transfer-support ${SQLITE_TARGET} Qt6::Core)
 add_executable(v5-standard-program-transport-tests "${V5_DIR}/standard_program_transport_test.cpp")
