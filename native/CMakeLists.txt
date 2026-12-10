@@ -609,10 +609,17 @@ set_property(DIRECTORY APPEND PROPERTY CMAKE_CONFIGURE_DEPENDS
   "${V5_DIR}/standard_program_service.h" "${V5_DIR}/standard_program_transport.h")
 file(SHA256 "${V5_DIR}/standard_program_service.h" V5_STANDARD_SERVICE_SHA256)
 file(SHA256 "${V5_DIR}/standard_program_transport.h" V5_STANDARD_TRANSPORT_SHA256)
+file(READ "${V5_DIR}/standard_program_transport.h" V5_STANDARD_TRANSPORT_SOURCE)
+configure_file("${V5_DIR}/standard_program_validation_source.h.in"
+  "${GENERATED}/standard_program_validation_source.h" @ONLY)
+target_include_directories(v5-standard-program-support PRIVATE "${GENERATED}")
 target_compile_definitions(v5-standard-program-support PRIVATE QT_NO_KEYWORDS
   V5_STANDARD_SERVICE_SHA256="${V5_STANDARD_SERVICE_SHA256}"
   V5_STANDARD_TRANSPORT_SHA256="${V5_STANDARD_TRANSPORT_SHA256}")
 target_link_libraries(v5-standard-program-support PUBLIC v5-transfer-support ${SQLITE_TARGET} Qt6::Core)
+add_executable(v5-standard-program-transport-tests "${V5_DIR}/standard_program_transport_test.cpp")
+target_link_libraries(v5-standard-program-transport-tests PRIVATE Qt6::Core)
+add_test(NAME v5_standard_program_transport COMMAND v5-standard-program-transport-tests)
 add_executable(v5-semantic-build EXCLUDE_FROM_ALL "${V5_DIR}/semantic_build.cpp")
 target_compile_definitions(v5-semantic-build PRIVATE QT_NO_KEYWORDS)
 target_include_directories(v5-semantic-build PRIVATE "${UNLLM_ROOT}/src/symbolic")

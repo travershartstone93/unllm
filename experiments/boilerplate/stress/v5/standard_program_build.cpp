@@ -1,6 +1,7 @@
 #include "standard_program_build.h"
 #include "qualified_binding_view.h"
 #include "standard_program_transport.h"
+#include "standard_program_validation_source.h"
 #include "transactional_file_driver.h"
 #include <map>
 #include <regex>
@@ -12,7 +13,10 @@ using binding_admission::object;
 using binding_admission::Package;
 constexpr auto ports_in = "in:application/json", ports_out = "out:application/json";
 constexpr auto projection = "unllm.standard-program-bindings/1";
-constexpr auto service = "standard_program_service.h", transport = "standard_program_transport.h";
+constexpr auto service = "standard_program_service.h", catalog_transport = "standard_program_transport.h";
+// This member is part of the producer's v1 evidence bundle.
+constexpr auto catalog_transport_sha256 = "d1139f886b0b572c65bbf10427a54508cc39556042cf58b062b60f3f6aa5cc52";
+constexpr auto validation = "standard_program_validation.h";
 constexpr auto callable = "unllm::standard_program::invoke";
 
 bool bounded_effects(const Json &effects) {
@@ -125,7 +129,7 @@ Json checked_selection(const Package &pkg, const Json &record, bool development)
   check(raw["from"].text() == ports_in && raw["to"].text() == ports_out &&
             raw["call"].text() == callable && raw["header"].text() == service &&
             raw["args"].is_array() && raw["args"].size() == 0, "Wrong ordinary standard service port or ABI");
-  for (const auto &[file, pin] : {std::pair{service, V5_STANDARD_SERVICE_SHA256}, {transport, V5_STANDARD_TRANSPORT_SHA256}}) {
+  for (const auto &[file, pin] : {std::pair{service, V5_STANDARD_SERVICE_SHA256}, {catalog_transport, catalog_transport_sha256}}) {
     check(!fs::exists(fs::symlink_status(pkg.root / "bundle/providers" / file)), "Standard header is shadowed");
     verify_member(pkg, std::string("bundle/headers/") + file, pin);
   }
@@ -158,7 +162,7 @@ std::string replace(std::string code, const std::string &search, const std::stri
 
 std::string driver(const Json &signature, const Json &runtime) {
   auto source = replace(transactional_file_driver, "#include \"component.hpp\"", R"cpp(#include "component.hpp"
-#include "standard_program_transport.h"
+#include "standard_program_validation.h"
 #include <QCryptographicHash>
 #include <cstdio>
 #include <dlfcn.h>
@@ -277,10 +281,16 @@ int build_standard_program(const fs::path &root, const std::string &pin, const J
   const auto plan = plans.at(0), steps = plan["plan"]["steps"];
   check(plan["status"].text() == "complete" && plan["uncovered"].is_array() && plan["uncovered"].size() == 0 &&
             steps.size() == 1 && same(steps.at(0)["provider"], raw["id"]), "Ordinary emitter changed the standard binding");
+  // The producer's pinned header belongs to its historical evidence. Use the
+  // consumer's own validator in the emitted driver, as in signature admission.
+  check(sha256(standard_program_validation_source) == V5_STANDARD_TRANSPORT_SHA256,
+        "Embedded standard validator differs from its build pin");
+  save(directory / validation, standard_program_validation_source);
   compile(root / "bundle", directory, plan, driver(goal["signature"], runtime), {"Qt6Core"},
           {"-DUNLLM_REQUIRE_DISTINCT_IO", "-ldl"});
   save(directory / "runtime-link.json", canonical(object({{"schema", s("unllm.standard-program-link/1")},
       {"catalog_sha256", s(pin)}, {"binding", raw["id"]}, {"runtime", runtime}, {"abi", s("unllm_standard_file_1")},
+      {"catalog_transport_sha256", s(catalog_transport_sha256)}, {"validator_sha256", s(V5_STANDARD_TRANSPORT_SHA256)},
       {"program_sha256", s(binding_admission::file_pin(directory / "program"))}})) + "\n");
   return 0;
 }

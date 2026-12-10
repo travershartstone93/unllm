@@ -20,6 +20,7 @@ inline constexpr auto output_schema = "unllm.standard-results/1";
 inline constexpr qint64 max_input_bytes = 256 * 1024, max_output_bytes = 1024 * 1024;
 inline constexpr qint64 exact_integer = 9007199254740992LL;
 inline constexpr qsizetype max_rows = 256, max_nodes = 12000, max_text = 4096, max_slots = 32;
+inline constexpr double point_input_bound = 1000000;
 
 inline void require(bool condition, const char *description) {
   if (!condition) throw std::runtime_error(description);
@@ -42,7 +43,7 @@ inline bool data_text(const QJsonValue &value) {
 }
 
 inline const QSet<QString> kinds{"nil", "truth", "text", "number", "integer", "list", "vector",
-                                "bits", "char", "symbol", "keyword", "pair", "ratio", "complex"};
+                                "bits", "char", "symbol", "keyword", "pair", "ratio", "complex", "point"};
 
 struct InputLimits {
   qint64 magnitude = exact_integer;
@@ -70,7 +71,8 @@ inline InputLimits limits_from(const QJsonValue &value) {
   return {magnitude, sequence, nodes, static_cast<int>(depth), text, id, object["tagged_integers"].toBool()};
 }
 
-inline QString value_kind(const QJsonValue &value, qsizetype &budget, const InputLimits &limits, int depth = 0) {
+inline QString value_kind(const QJsonValue &value, qsizetype &budget, const InputLimits &limits,
+                          int depth = 0, bool output = false) {
   require(++budget <= limits.tree_nodes && depth <= limits.depth, "Standard value exceeds the structural budget");
   if (value.isNull()) return "nil";
   if (value.isBool() && value.toBool()) return "truth";
@@ -92,7 +94,20 @@ inline QString value_kind(const QJsonValue &value, qsizetype &budget, const Inpu
   const auto tag = it.key();
   const auto item = it.value();
   require(kinds.contains(tag), "Unrecognized standard value tag");
-  if (tag == "integer") {
+  if (tag == "point") {
+    const auto coordinates = item.toArray();
+    require(depth == 0 && item.isArray() && coordinates.size() == 2,
+            "Expected a point slot with two coordinates");
+    require(limits.depth >= 1 && limits.sequence_length >= 2 && budget <= limits.tree_nodes - 2,
+            "Standard point exceeds the structural budget");
+    budget += 2;
+    for (const auto &coordinate : coordinates) {
+      const auto number = coordinate.toDouble();
+      require(coordinate.isDouble() && std::isfinite(number), "Expected finite numeric point coordinates");
+      require(output || (std::abs(number) <= point_input_bound && std::abs(number) <= limits.magnitude),
+              "Point coordinate exceeds the admitted input magnitude");
+    }
+  } else if (tag == "integer") {
     static const QRegularExpression decimal(QStringLiteral(R"(^-?(0|[1-9][0-9]{0,255})\z)"));
     require(limits.tagged_integers && data_text(item) && decimal.match(item.toString()).hasMatch() && item.toString() != "-0",
             "Malformed decimal integer tag");
@@ -231,7 +246,7 @@ inline QStringList validate_file(const QByteArray &bytes, const Signature &signa
     qsizetype budget = 0;
     for (qsizetype index = 0; index < values.size(); ++index) {
       const auto value = values[index];
-      const auto kind = value_kind(value, budget, limits);
+      const auto kind = value_kind(value, budget, limits, 0, expected_ids != nullptr);
       const auto &allowed = fields_by_position[index];
       require(allowed.contains(kind) || (kind == "integer" && value.isDouble() && allowed.contains("number")),
               "Standard value is outside the admitted type");

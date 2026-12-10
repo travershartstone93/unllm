@@ -1,0 +1,5 @@
+#pragma once
+
+namespace v5 {
+inline constexpr auto standard_program_validation_source = R"unllm_transport(@V5_STANDARD_TRANSPORT_SOURCE@)unllm_transport";
+}
