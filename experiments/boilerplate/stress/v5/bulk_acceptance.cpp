@@ -756,6 +756,8 @@ Json campaign_enrollment(const Json &policy, const Json &receipt) {
   for (const auto &[key, value] : base.members())
     check(equal(value, plan[key]), "Derived campaign changes its frozen qualification " + key);
   const auto preflight = document(policy["enrollment"]), decision = document(policy["approval"]);
+  const auto scope = decision["execution_scope"];
+  const auto eligible_jobs = scope.is_object() ? scope["eligible_jobs"] : decision["eligible_jobs"];
   check(preflight["schema"].text() == "unllm.corpus-mining-preflight/1" &&
             equal(preflight["candidate_attempts"], n(0)) && equal(preflight["production_activation"], b(false)) &&
             equal(preflight["plan"], prep["derived_plan"]) && equal(preflight["parent"], receipt["parent"]) &&
@@ -765,7 +767,7 @@ Json campaign_enrollment(const Json &policy, const Json &receipt) {
             equal(decision["preflight_sha256"], preflight["preflight_sha256"]) &&
             equal(decision["worker_sha256"], preflight["worker_sha256"]) &&
             equal(decision["limits"], plan["limits"]) &&
-            equal(decision["eligible_jobs"], n(preflight["jobs"].size())) &&
+            equal(eligible_jobs, n(preflight["jobs"].size())) &&
             equal(run["decision_sha256"], policy["approval"]["sha256"]) &&
             equal(run["worker_sha256"], decision["worker_sha256"]) &&
             equal(run["parent_sha256"], receipt["parent"]["sha256"]),
@@ -792,6 +794,15 @@ Json campaign_enrollment(const Json &policy, const Json &receipt) {
           "Terminal return contains an unrelated enrolled job");
   }
   check(terminal.size() == preflight["jobs"].size(), "Terminal return omits frozen enrolled jobs");
+  if (scope.is_object()) {
+    const auto approved = scope["job_ids"];
+    std::set<std::string> expected;
+    check(approved.is_array() && equal(decision["reservation"]["work"], s(queue.string())),
+          "Terminal return crosses its approved reservation");
+    for (const auto &id : approved.items())
+      check(id.is_string() && expected.insert(id.text()).second, "Invalid or repeated approved job");
+    check(terminal == expected, "Terminal jobs cross the approved execution scope");
+  }
   return object({{"preflight", preflight}, {"plan", plan}, {"discovery", discovery},
                  {"discovery_sha256", policy["discovery"]["sha256"]},
                  {"dispatch_preflight", object({{"path", s(dispatch_path.string())}, {"sha256", s(dispatch_pin)}})}});
