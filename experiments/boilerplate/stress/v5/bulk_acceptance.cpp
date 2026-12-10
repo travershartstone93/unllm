@@ -6,6 +6,7 @@
 #include <chrono>
 #include <iostream>
 #include <regex>
+#include <tuple>
 
 namespace v5::bulk_acceptance {
 namespace {
@@ -715,6 +716,263 @@ Json check_member(const Catalog &parent, const Catalog &stage, const Json &entry
   }
   return result;
 }
+Json campaign_enrollment(const Json &policy, const Json &receipt) {
+  const auto request = document(policy["request"]), discovery = document(policy["discovery"]);
+  const auto prep = document(policy["preparation"]);
+  const auto request_schema = request["schema"].text();
+  const auto resolved = request_schema == "unllm.program-mining-request/1"
+      ? document(policy["resolved_campaign"]) : request;
+  check(request_schema == "unllm.source-campaign/1" ||
+            (request_schema == "unllm.program-mining-request/1" &&
+             equal(request["source_policy"], resolved["discovery"]["policy"]) &&
+             equal(request["cache_root"], resolved["discovery"]["cache_root"]) &&
+             equal(document(request["qualification_policy"]), resolved["qualification"])),
+        "Resolved source campaign differs from the request");
+  check(resolved["schema"].text() == "unllm.source-campaign/1" &&
+            discovery["schema"].text() == "unllm.program-source-followthrough/1" &&
+            prep["schema"].text() == "unllm.source-campaign-preparation/1" &&
+            equal(prep["campaign_sha256"], policy["request"]["sha256"]) &&
+            equal(request["production_activation"], b(false)) &&
+            equal(resolved["production_activation"], b(false)) &&
+            equal(discovery["target_executions"], n(0)) && equal(discovery["qualified"], n(0)) &&
+            equal(prep["candidate_attempts"], n(0)) && equal(prep["production_activation"], b(false)) &&
+            equal(discovery["plan"], resolved["discovery"]["policy"]) &&
+            equal(prep["registry_policy"], discovery["plan"]) &&
+            equal(prep["source_fragment"], discovery["mine_corpus_sources"]),
+        "Discovery crosses the frozen campaign or its preparation");
+  const auto base = resolved["qualification"];
+  const auto run = receipt["summary"]["process_environment"];
+  check(is_pin(prep["derived_plan"]["sha256"].text()) &&
+            equal(receipt["summary"]["approval"], prep["derived_plan"]["sha256"]) &&
+            equal(run["proposal_sha256"], prep["derived_plan"]["sha256"]) &&
+            equal(base["qualification_baseline"], receipt["parent"]),
+        "Terminal return crosses the campaign's derived plan or parent");
+  (void)absolute_file(discovery["selection"]);
+  (void)document(prep["source_fragment"]);
+  const auto plan = document(prep["derived_plan"]);
+  check(base.is_object() && !base.contains("sources") && plan["sources"].is_array() &&
+            plan.size() == base.size() + 1,
+        "Campaign qualification must derive its source roster");
+  for (const auto &[key, value] : base.members())
+    check(equal(value, plan[key]), "Derived campaign changes its frozen qualification " + key);
+  const auto preflight = document(policy["enrollment"]), decision = document(policy["approval"]);
+  check(preflight["schema"].text() == "unllm.corpus-mining-preflight/1" &&
+            equal(preflight["candidate_attempts"], n(0)) && equal(preflight["production_activation"], b(false)) &&
+            equal(preflight["plan"], prep["derived_plan"]) && equal(preflight["parent"], receipt["parent"]) &&
+            decision["decision"].text() == "approved" && decision["kind"].text() == "scored-corpus-batch" &&
+            equal(decision["proposal"], prep["derived_plan"]) && equal(decision["parent"], receipt["parent"]) &&
+            equal(decision["production_activation"], b(false)) &&
+            equal(decision["preflight_sha256"], preflight["preflight_sha256"]) &&
+            equal(decision["worker_sha256"], preflight["worker_sha256"]) &&
+            equal(decision["limits"], plan["limits"]) &&
+            equal(decision["eligible_jobs"], n(preflight["jobs"].size())) &&
+            equal(run["preflight_sha256"], policy["enrollment"]["sha256"]) &&
+            equal(run["decision_sha256"], policy["approval"]["sha256"]) &&
+            equal(run["worker_sha256"], decision["worker_sha256"]) &&
+            equal(run["parent_sha256"], receipt["parent"]["sha256"]),
+        "Terminal return crosses the campaign's approved enrollment");
+  std::set<std::string> terminal;
+  for (const auto &row : receipt["summary"]["jobs"].items()) {
+    const auto id = required_text(row, "name");
+    check(preflight["jobs"].contains(id) && terminal.insert(id).second,
+          "Terminal return contains an unrelated enrolled job");
+  }
+  check(terminal.size() == preflight["jobs"].size(), "Terminal return omits frozen enrolled jobs");
+  return object({{"preflight", preflight}, {"plan", plan}, {"discovery", discovery},
+                 {"discovery_sha256", policy["discovery"]["sha256"]}});
+}
+
+Json campaign_service(const Json &context, const Json &candidate, const Package &stage) {
+  const auto family = required_text(candidate, "family");
+  const auto archive = candidate["source"]["archive"];
+  (void)absolute_file(archive);
+  Json released, materialized;
+  for (const auto &project : context["discovery"]["projects"].items()) {
+    const auto source = project["source"];
+    if (project["row"]["package"].text() != family && source["release"]["package"].text() != family) continue;
+    if (!equal(source["archive"]["artifact"], archive)) continue;
+    check(released.null() && equal(source["release"]["version"], candidate["source"]["version"]) &&
+              equal(source["signer"], candidate["source"]["signer"]), "Discovered release crosses the enrolled source");
+    released = source;
+  }
+  check(!released.null(), "Enrolled source is absent from the actual discovery receipt");
+  const auto signature = run({"/usr/bin/gpgv", "--keyring", absolute_file(released["keyring"]), "--status-fd", "1",
+      absolute_file(released["signature"]), absolute_file(released["binary"]["artifact"])});
+  check(signature.find("[GNUPG:] VALIDSIG " + required_text(released, "signer") + " ") != signature.npos,
+        "Discovered package signature differs");
+  (void)absolute_file(released["recipe"]["artifact"]);
+  for (const auto &entry : context["plan"]["sources"].items()) {
+    if (entry["package"].text() != family) continue;
+    const auto kind = entry["kind"].text();
+    if (kind != "native_postgres_parts" && kind != "native_relational_census") continue;
+    check(materialized.null(), "More than one materialization lane names the selected source");
+    materialized = entry;
+  }
+  check(!materialized.null(), "No materialized relational service is joined to the discovered release");
+  const auto source_census = document(materialized["manifest"]);
+  const auto origin = materialized["kind"].text() == "native_postgres_parts"
+      ? materialized["registry"] : source_census["discovery"];
+  check(equal(origin["sha256"], context["discovery_sha256"]),
+        "Materialization cites a different discovery receipt");
+  const auto parts = document(materialized["materialization"]);
+  check(equal(parts["census"], materialized["manifest"]), "Native service cites a different source census");
+  const auto part_ref = candidate["materialization"]["files"]["part.so"];
+  (void)absolute_file(part_ref);
+  auto services = parts["parts"];
+  auto source = parts["source"];
+  if (materialized["kind"].text() == "native_relational_census") {
+    Json project;
+    for (const auto &item : parts["projects"].items()) {
+      if (item["package"].text() != family) continue;
+      check(project.null(), "Duplicate materialized relational project");
+      project = item;
+    }
+    services = project["parts"];
+    source = project["source"];
+  }
+  for (const auto *key : {"release", "archive", "binary", "signature", "recipe", "signer"})
+    check(equal(source[key], released[key]), std::string("Materialized service crosses the discovered ") + key);
+  Json linked;
+  for (const auto &part : services.items()) {
+    if (!equal(part["service"], part_ref)) continue;
+    check(linked.null(), "Materialized native service identity is ambiguous");
+    linked = part;
+  }
+  check(!linked.null(), "Enrolled native service was not materialized by this campaign");
+  if (family == "postgresql")
+    check(equal(linked["oid"], candidate["source_claim"]["origin"]["oid"]) &&
+              equal(linked["prosrc"], candidate["declaration"]["symbol"]), "Materialized service crosses the signed OID");
+  const auto runtime = candidate["standard_program"]["runtime"];
+  const auto entry = required_text(runtime, "entry"), entry_pin = required_text(part_ref, "sha256");
+  check(entry == "part.so" && equal(runtime["files"][entry], part_ref["sha256"]),
+        "Enrolled runtime entry crosses the materialized service");
+  const auto package_path = "bundle/runtime/standard-programs/" + entry_pin + "/" + entry;
+  check(stage.pin(package_path) == entry_pin && binding_admission::file_pin(package_file(stage, package_path)) == entry_pin,
+        "Published native service bytes differ");
+  return object({{"discovered_source", released}, {"materialization", materialized["materialization"]},
+                 {"service", part_ref}, {"part_id", linked["id"]}, {"stage_runtime_entry", s(package_path)},
+                 {"source_witnesses", materialized["source_witnesses"]}, {"source_reference", materialized["source_reference"]}});
+}
+
+int single_brick(const Json &policy, const Json &receipt, const std::string &return_pin,
+                 const fs::path &dir) {
+  const auto mode = required_text(policy, "mode");
+  check(policy["schema"].text() == "unllm.single-brick-replay/1" &&
+            (mode == "historical" || mode == "campaign"), "Unsupported single-brick proof scope");
+  const bool fresh = mode == "campaign";
+  const auto context = fresh ? campaign_enrollment(policy, receipt) : Json{};
+  const auto previous = fresh ? Json{} : document(policy["frozen_draw"]);
+  if (!fresh)
+    check(equal(previous["return_sha256"], s(return_pin)) && equal(previous["parent"], receipt["parent"]) &&
+              equal(previous["stage"], receipt["catalog"]), "Archived draw crosses the authenticated terminal return");
+  const Catalog parent(receipt["parent"]), stage(receipt["catalog"]);
+  const auto work = fs::weakly_canonical(dir).string() + "/";
+  check(!work.starts_with(parent.package.root.string() + "/") &&
+            !work.starts_with(stage.package.root.string() + "/"), "Replay output crosses a sealed catalog");
+  verify_catalog(parent.package, required_text(parent.reference, "sha256"));
+  verify_catalog(stage.package, required_text(stage.reference, "sha256"));
+  verify_return(receipt, parent, stage);
+  const auto selected = receipt["summary"]["selected"];
+  const auto draw = fresh ? Json{} : previous["applications"]["sample"].at(0);
+  const auto historical_effect = fresh ? std::string{} :
+      required_text(stage.exact.at(required_text(draw, "binding"))["binding"], "effect");
+  const auto rule = fresh ? "published-family-profile-application-hash/1" : "archived-frozen-application-ordinal-0/1";
+  const auto rank = [](const Json &row) {
+    const auto candidate = row["result"]["candidate"];
+    return std::tuple{candidate["family"].text(), candidate["profile"]["id"].text(),
+        sha256("unllm-autonomous-200/applications/1\n" + candidate["standard_program"]["operation"].text()),
+        row["job"].text()};
+  };
+  Json one;
+  for (const auto &row : selected.items()) {
+    const auto candidate = row["result"]["candidate"];
+    if (fresh) {
+      if (candidate["profile"]["id"].text() != "standard-program-file/1") continue;
+      if (one.null() || rank(row) < rank(one)) one = row;
+    } else {
+      if (candidate["operation"].text() != historical_effect) continue;
+      check(one.null(), "Archived draw identifies several candidate jobs");
+      one = row;
+    }
+  }
+  check(!one.null(), "Frozen draw or campaign selected no supported published member");
+  const auto candidate = one["result"]["candidate"];
+  const auto job = required_text(one, "job");
+  const auto effect = required_text(candidate, "operation");
+  Json member;
+  for (const auto &row : receipt["members"].items()) {
+    if (row["binding"]["effect"].text() != effect) continue;
+    check(member.null(), "Selected job maps to more than one published binding");
+    member = row;
+  }
+  const auto binding = member["binding"];
+  const auto logical = required_text(binding, "logical_id");
+  if (!fresh) check(equal(draw["binding"], binding["logical_id"]), "Historical draw crosses the selected binding");
+  else check(equal(context["preflight"]["jobs"][job], candidate), "Selected job differs from campaign enrollment");
+  const auto terminal = checkpoint(receipt["summary"], one);
+  const auto prefix = fs::path(required_text(member, "manifest")).parent_path();
+  const Package proof{stage.package.root / prefix, stage.package.json(required_text(member, "manifest"))};
+  const auto scope = proof.json("scope.json");
+  check(equal(scope["candidate"], candidate) && equal(scope["batch"], receipt["summary"]["approval"]) &&
+            equal(proof.manifest["catalog_sha256"], parent.reference["sha256"]) &&
+            one["result"]["disposition"].text() == "ordinary-qualified", "Selected scope crosses its terminal proof");
+  const auto key = binding["key"];
+  const auto verified = stage.qualified.select(stage.db.get(), stage.rows, binding_id(member),
+      required_text(key, "from"), required_text(key, "to"), {"postconditions"});
+  check(equal(verified["record"], binding), "Ordinary qualified readback crosses the selected row");
+  verify_detached(proof, verified["raw"], binding, candidate, one["result"]);
+  auto result = object({{"schema", s("unllm.single-brick-lineage/1")}, {"mode", s(mode)}, {"selection_rule", s(rule)},
+      {"job", s(job)}, {"binding", binding}, {"proof_sha256", member["manifest_sha256"]},
+      {"source_claim", candidate["source_claim"]}, {"parent", parent.reference}, {"catalog", stage.reference},
+      {"terminal_checkpoint", one["checkpoint_sha256"]}, {"terminal_config_sha256", terminal["config_sha256"]},
+      {"return_sha256", s(return_pin)}, {"manual_member_goal_oracle_inputs", n(0)}, {"production_activation", b(false)}});
+  check(fs::create_directory(dir), "Single-brick replay requires a fresh output directory");
+  if (fresh) {
+    result.set("campaign_source", campaign_service(context, candidate, stage.package));
+    for (const auto *key : {"request", "resolved_campaign", "discovery", "preparation", "approval"})
+      if (policy.contains(key)) result.set(key, policy[key]);
+    result.set("enrollment", policy["enrollment"]);
+    result.set("status", s("campaign_lineage_verified"));
+    store_json(dir / "enrolled.json", object({{"key", s(job)}, {"value", candidate}}));
+  } else {
+    const auto old_policy = document(policy["historical_policy"]);
+    check(sha256("unllm-autonomous-200/applications/1\n" + required_text(draw, "group")) ==
+              draw["ordering_sha256"].text(), "Historical draw order differs");
+    const auto formula = old_policy["boxed_source_discovery"];
+    (void)absolute_file(candidate["source"]["archive"]);
+    const auto reference = boxed_reference(candidate, document(formula), formula);
+    const auto archived = binding_admission::exact_row(previous["members"], "group", draw["group"].text());
+    check(equal(archived["binding"], binding) && equal(archived["reference"]["goal"], reference.identity["goal"]) &&
+              equal(archived["boxed_workflow"], reference.identity["workflow"]), "Archived scenario crosses the public oracle");
+    result.set("reference", reference.identity);
+    result.set("source", candidate["source"]);
+    result.set("draw", draw);
+    result.set("campaign_break", s("Prepared historical roster has no fresh registry-to-enrollment receipt"));
+    const auto builder = absolute_file(policy["builder"]);
+    const auto integration = document(old_policy["boxed_integration"]);
+    const auto goal = reference.identity["goal"], scenario = reference.identity["workflow"];
+    const auto a = run_boxed_workflow(goal, scenario, parent.reference, builder, dir / "parent", false, integration);
+    const auto z = run_boxed_workflow(goal, scenario, stage.reference, builder, dir / "stage", false, integration, true);
+    result.set("parent_build", a);
+    result.set("stage_build", z);
+    result.set("builder", policy["builder"]);
+    bool passed = a["status"].text() == "no_qualified_provider" && z["status"].text() == "delivered" &&
+        equal(z["selected"]["qualified"]["logical_id"], s(logical));
+    if (passed) {
+      const auto path = dir / "stage/build/emission.json";
+      const auto providers = Json::parse(read_file(path))["providers"];
+      passed = providers.size() == 1 && providers.at(0)["status"].text() == "complete" &&
+          providers.at(0)["plan"]["steps"].size() == 1 &&
+          equal(providers.at(0)["plan"]["steps"].at(0)["provider"], key["binding_id"]);
+      result.set("emission_sha256", s(binding_admission::file_pin(path)));
+    }
+    result.set("status", s(passed ? "historical_delivery_verified" : "historical_delivery_held"));
+    store_json(dir / "selection.json", result);
+    return passed ? 0 : 3;
+  }
+  store_json(dir / "selection.json", result);
+  return 0;
+}
 } // namespace
 } // namespace v5::bulk_acceptance
 
@@ -731,6 +989,8 @@ int main(int argc, char **argv) {
           "Could not establish the offline acceptance environment");
     if (argc == 5 && std::string_view(argv[1]) == "standard-preflight")
       return standard_preflight(pinned_json(argv[2], argv[3]), argv[4]);
+    if (argc == 7 && std::string_view(argv[1]) == "single-brick")
+      return single_brick(pinned_json(argv[2], argv[3]), pinned_json(argv[4], argv[5]), argv[5], fs::absolute(argv[6]));
     if (argc == 5 && std::string_view(argv[1]) == "program-references") {
       const auto policy = pinned_json(argv[2], argv[3]);
       const fs::path output = argv[4];

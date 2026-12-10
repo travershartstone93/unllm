@@ -140,7 +140,7 @@ Json application_arm(const Json &workflow, const Json &catalog, const fs::path &
 
 Json run_boxed_workflow(const Json &goal, const Json &scenario, const Json &catalog,
                         const fs::path &builder, const fs::path &work, bool development,
-                        const Json &integration) {
+                        const Json &integration, bool retain_program) {
   const auto goal_path = work / "goal.json", build = work / "build";
   fs::create_directories(work);
   store_json(goal_path, goal);
@@ -205,7 +205,7 @@ Json run_boxed_workflow(const Json &goal, const Json &scenario, const Json &cata
     result.set("diagnostic", s(error.what()));
   }
   store_json(work / "observation.json", result);
-  if (!consumed.empty()) fs::remove(consumed);
+  if (!retain_program && !consumed.empty()) fs::remove(consumed);
   return result;
 }
 

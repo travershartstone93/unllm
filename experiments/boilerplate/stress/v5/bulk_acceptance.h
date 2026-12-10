@@ -190,7 +190,7 @@ Reference stdlib_reference(const Json &candidate, const Json &tests, const Json 
 Reference boxed_reference(const Json &candidate, const Json &discovery, const Json &reference_pin);
 Json run_boxed_workflow(const Json &goal, const Json &scenario, const Json &catalog,
                         const fs::path &builder, const fs::path &work, bool development = false,
-                        const Json &integration = {});
+                        const Json &integration = {}, bool retain_program = false);
 Json run_application_policy(const Json &policy, const Json &parent, const Json &stage,
                             const std::vector<Json> &members, const fs::path &work);
 } // namespace v5::bulk_acceptance
