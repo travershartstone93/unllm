@@ -77,9 +77,11 @@ The Qt builder recomputes questions and blockers when it opens a draft. Answer o
 
 ## V5 checkpoint
 
-**December 10, 2026.** The pending UNLLM integration resolution (tree `03b135973d`) passed eight focused CTests, all 43 frozen H5b CLI cases, and 29 guarded cases. Its ordinary model-free CLI passed 7/7 LF and 10/10 ZIP checks on live manifest `147f1c8f`. The separate editable Guided replay passed 146 checks on its pinned staged catalog. [Integration evidence and replay](docs/local-setup.md#v5-verification-receipts)
+**December 10, 2026.** The integration source tree `03b135973d` passed eight focused CTests, all 43 frozen H5b CLI cases, and 29 guarded cases. Its ordinary model-free CLI passed 7/7 LF and 10/10 ZIP checks on live manifest `147f1c8f`. The separate editable Guided replay passed 146 checks on its pinned staged catalog. [Integration evidence and replay](docs/local-setup.md#v5-verification-receipts)
 
-**Live** uses `boilerplate/active`. **Staged** package `38122b78` includes 95 provisional Gnumeric and jq additions from 213 jobs. Of those, 62 cleared both semantic review and independent evaluation. The package awaits publication. The separate single-run goal of **200 net-new, distinct usable capabilities** remains open. The latest authenticated SQL preflight enrolled 60 prospective jobs under Miner revision `7b255c29`, with zero executions and zero additions. [Catalog evidence](docs/local-setup.md#v5-verification-receipts) · [Brick Miner](https://github.com/travershartstone93/brick-miner)
+**Staged consumer replay, paused.** On catalog `68d8a2d1`, the consumer checked 125 of 208 frozen goals. It delivered 124 programs, verified 2,885 output rows and confirmed that removing the selected binding blocked each of those 124 builds. One goal had no qualified provider in the stage. The remaining 83 goals, the PostgreSQL point comparison and the 540 supplemental cases are pending. The consumer code is on `v5/bulk-consumer`. [Consumer revision](https://github.com/travershartstone93/unllm/commit/24c878dcffd26367064470e4946ae0c3c2c43786)
+
+Brick Miner staged 203 new selectable bindings on top of 337 inherited bindings. The goal of **200 net-new, distinct usable capabilities in one automated run** remains open. Live uses `boilerplate/active` at `147f1c8f`. [Brick Miner checkpoint](https://github.com/travershartstone93/brick-miner/tree/checkpoint/v5-2026-12-10)
 
 ## Limits
 
