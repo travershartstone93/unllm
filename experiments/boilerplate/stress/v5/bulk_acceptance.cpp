@@ -779,11 +779,18 @@ Json campaign_enrollment(const Json &policy, const Json &receipt) {
   const auto dispatch_pin = required_text(run, "preflight_sha256");
   check(fs::canonical(dispatch_path) == dispatch_path, "Dispatch preflight path is redirected");
   const auto dispatch = pinned_json(dispatch_path, dispatch_pin);
+  const auto dispatch_decision = dispatch["decision"];
+  const auto decision_path = required_text(dispatch_decision, "path");
+  const auto campaign_decision =
+      (fs::path(required_text(prep["derived_plan"], "path")).parent_path() / "launch-decision.txt").string();
+  check((equal(dispatch_decision, policy["approval"]) || decision_path == campaign_decision) &&
+            equal(dispatch_decision["sha256"], policy["approval"]["sha256"]) &&
+            equal(document(dispatch_decision), decision),
+        "Dispatch decision crosses the approved authority");
   check(dispatch["schema"].text() == "unllm.bulk-qualification-preflight/1" &&
             equal(dispatch["production_activation"], b(false)) &&
             equal(dispatch["parent"], preflight["parent"]) &&
             equal(dispatch["approval"], decision["proposal"]) &&
-            equal(dispatch["decision"], policy["approval"]) &&
             equal(dispatch["limits"], decision["limits"]) &&
             equal(dispatch["candidates"], preflight["jobs"]),
         "Dispatch preflight changes the approved enrollment");
