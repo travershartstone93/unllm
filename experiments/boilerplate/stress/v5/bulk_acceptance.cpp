@@ -766,11 +766,25 @@ Json campaign_enrollment(const Json &policy, const Json &receipt) {
             equal(decision["worker_sha256"], preflight["worker_sha256"]) &&
             equal(decision["limits"], plan["limits"]) &&
             equal(decision["eligible_jobs"], n(preflight["jobs"].size())) &&
-            equal(run["preflight_sha256"], policy["enrollment"]["sha256"]) &&
             equal(run["decision_sha256"], policy["approval"]["sha256"]) &&
             equal(run["worker_sha256"], decision["worker_sha256"]) &&
             equal(run["parent_sha256"], receipt["parent"]["sha256"]),
         "Terminal return crosses the campaign's approved enrollment");
+  const fs::path queue = required_text(receipt["summary"], "queue");
+  check(queue.is_absolute() && fs::canonical(queue) == queue,
+        "Terminal queue path differs from its sealed identity");
+  const auto dispatch_path = queue.parent_path() / "preflight.json";
+  const auto dispatch_pin = required_text(run, "preflight_sha256");
+  check(fs::canonical(dispatch_path) == dispatch_path, "Dispatch preflight path is redirected");
+  const auto dispatch = pinned_json(dispatch_path, dispatch_pin);
+  check(dispatch["schema"].text() == "unllm.bulk-qualification-preflight/1" &&
+            equal(dispatch["production_activation"], b(false)) &&
+            equal(dispatch["parent"], preflight["parent"]) &&
+            equal(dispatch["approval"], decision["proposal"]) &&
+            equal(dispatch["decision"], policy["approval"]) &&
+            equal(dispatch["limits"], decision["limits"]) &&
+            equal(dispatch["candidates"], preflight["jobs"]),
+        "Dispatch preflight changes the approved enrollment");
   std::set<std::string> terminal;
   for (const auto &row : receipt["summary"]["jobs"].items()) {
     const auto id = required_text(row, "name");
@@ -779,7 +793,8 @@ Json campaign_enrollment(const Json &policy, const Json &receipt) {
   }
   check(terminal.size() == preflight["jobs"].size(), "Terminal return omits frozen enrolled jobs");
   return object({{"preflight", preflight}, {"plan", plan}, {"discovery", discovery},
-                 {"discovery_sha256", policy["discovery"]["sha256"]}});
+                 {"discovery_sha256", policy["discovery"]["sha256"]},
+                 {"dispatch_preflight", object({{"path", s(dispatch_path.string())}, {"sha256", s(dispatch_pin)}})}});
 }
 
 Json campaign_service(const Json &context, const Json &candidate, const Package &stage) {
@@ -857,10 +872,17 @@ Json campaign_service(const Json &context, const Json &candidate, const Package 
 int single_brick(const Json &policy, const Json &receipt, const std::string &return_pin,
                  const fs::path &dir) {
   const auto mode = required_text(policy, "mode");
+  const bool supplemental = mode == "campaign-goal";
   check(policy["schema"].text() == "unllm.single-brick-replay/1" &&
-            (mode == "historical" || mode == "campaign"), "Unsupported single-brick proof scope");
-  const bool fresh = mode == "campaign";
+            (mode == "historical" || mode == "campaign" || supplemental),
+        "Unsupported single-brick proof scope");
+  const bool fresh = mode != "historical";
   const auto context = fresh ? campaign_enrollment(policy, receipt) : Json{};
+  const auto goal = supplemental ? document(policy["goal"]) : Json{};
+  if (supplemental)
+    check(goal["version"].text() == "unllm.standard-program-goal/1" && goal.size() == 4 &&
+              !goal["operation"].text().empty() && is_pin(goal["standard_sha256"].text()) &&
+              goal["signature"].is_object(), "Invalid supplemental standard program goal");
   const auto previous = fresh ? Json{} : document(policy["frozen_draw"]);
   if (!fresh)
     check(equal(previous["return_sha256"], s(return_pin)) && equal(previous["parent"], receipt["parent"]) &&
@@ -876,7 +898,8 @@ int single_brick(const Json &policy, const Json &receipt, const std::string &ret
   const auto draw = fresh ? Json{} : previous["applications"]["sample"].at(0);
   const auto historical_effect = fresh ? std::string{} :
       required_text(stage.exact.at(required_text(draw, "binding"))["binding"], "effect");
-  const auto rule = fresh ? "published-family-profile-application-hash/1" : "archived-frozen-application-ordinal-0/1";
+  const auto rule = supplemental ? "frozen-standard-program-goal/1" :
+      fresh ? "published-family-profile-application-hash/1" : "archived-frozen-application-ordinal-0/1";
   const auto rank = [](const Json &row) {
     const auto candidate = row["result"]["candidate"];
     return std::tuple{candidate["family"].text(), candidate["profile"]["id"].text(),
@@ -888,6 +911,13 @@ int single_brick(const Json &policy, const Json &receipt, const std::string &ret
     const auto candidate = row["result"]["candidate"];
     if (fresh) {
       if (candidate["profile"]["id"].text() != "standard-program-file/1") continue;
+      if (supplemental) {
+        const auto descriptor = candidate["standard_program"];
+        if (!equal(descriptor["operation"], goal["operation"]) ||
+            !equal(descriptor["standard_sha256"], goal["standard_sha256"]) ||
+            !equal(descriptor["signature"], goal["signature"])) continue;
+        check(one.null(), "More than one published candidate satisfies the frozen goal");
+      }
       if (one.null() || rank(row) < rank(one)) one = row;
     } else {
       if (candidate["operation"].text() != historical_effect) continue;
@@ -929,9 +959,11 @@ int single_brick(const Json &policy, const Json &receipt, const std::string &ret
   check(fs::create_directory(dir), "Single-brick replay requires a fresh output directory");
   if (fresh) {
     result.set("campaign_source", campaign_service(context, candidate, stage.package));
+    if (supplemental) result.set("goal", policy["goal"]);
     for (const auto *key : {"request", "resolved_campaign", "discovery", "preparation", "approval"})
       if (policy.contains(key)) result.set(key, policy[key]);
     result.set("enrollment", policy["enrollment"]);
+    result.set("dispatch_preflight", context["dispatch_preflight"]);
     result.set("status", s("campaign_lineage_verified"));
     store_json(dir / "enrolled.json", object({{"key", s(job)}, {"value", candidate}}));
   } else {
