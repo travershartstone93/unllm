@@ -1,6 +1,7 @@
 #include "bulk_acceptance.h"
 #include "boxed_formula_build.h"
 #include "standard_program_build.h"
+#include "stage_projection_readback.h"
 #include <algorithm>
 #include <cctype>
 #include <chrono>
@@ -536,6 +537,121 @@ int terminal_inventory(const Json &policy, const Json &receipt, const std::strin
       {"member_denominator", n(rows.size())}, {"producer_terminal_jobs", summary["jobs"]},
       {"parent_exact_rows", n(parent.exact.size())}, {"stage_exact_rows", n(stage.exact.size())}}));
   return 0;
+}
+
+int projection_readback(const Json &policy, const Json &receipt, const std::string &pin, const fs::path &work) {
+  namespace view = stage_projection;
+  const auto begin = std::chrono::steady_clock::now();
+  check(policy["schema"].text() == "unllm.stage-projection-policy/1" && fs::create_directory(work),
+        "Expected pinned stage projection policy and fresh work directory");
+  const auto predecessor = receipt["parent"];
+  bool authorized = false;
+  for (const auto &parent : policy["trusted_parents"].items()) authorized |= equal(parent, predecessor);
+  check(authorized, "Stage predecessor outside projection policy");
+  auto terminal_policy = object({{"schema",s("unllm.terminal-consumer-policy/1")},{"parent",predecessor}});
+  const auto inventory_path = work / "inventory.json";
+  terminal_inventory(terminal_policy,receipt,pin,inventory_path);
+  const auto inventory = Json::parse(read_file(inventory_path, 64 * 1024 * 1024));
+  const auto stage = open_catalog(inventory["stage"]), parent = open_catalog(predecessor);
+  const auto reference = [&](const Json &ref) {
+    const auto path = fs::path(required_text(ref,"path"));
+    check(path.is_absolute() && binding_admission::file_pin(path)==required_text(ref,"sha256"),
+          "Projection tool or input differs from its pin: " + path.string());
+    return path;
+  };
+  const auto souffle = reference(policy["souffle"]), lookup = reference(policy["compatibility_lookup"]);
+  const auto category = reference(policy["category_checker"]);
+  const auto queries = Json::parse(read_file(reference(policy["queries"])));
+  check(queries.is_array() && queries.size() > 0 && queries.size() <= 24, "Unsupported projection query batch");
+  const auto published_facts = rerun_facts(stage,souffle,work/"exact-stage");
+  (void)rerun_facts(parent,souffle,work/"exact-parent");
+  auto cat = Json::object();
+  for (const auto &[name,pkg] : std::map<std::string,Package>{{"stage",stage},{"parent",parent}}) {
+    const auto dir = work/name;
+    fs::create_directory(dir);
+    const auto manifest_pin = name == "stage" ? inventory["stage"]["sha256"].text() : predecessor["sha256"].text();
+    const auto check_dir = dir/"categories";
+    cat.set(name,regular({category,pkg.root,manifest_pin,check_dir},dir,120));
+    const auto compatibility = dir/"compatibility";
+    fs::create_directory(compatibility);
+    regular({lookup,pkg.root,manifest_pin,"in:application/json","out:application/json","postconditions"},compatibility,30);
+  }
+  auto projection_queries = [&](const Package &pkg, const fs::path &dir) {
+    PinnedDatabase db(pkg.root / "contracts.sqlite",pkg.pin("contracts.sqlite"));
+    view::Lexical lexical(pkg,dir/"tantivy");
+    const auto input = dir/"query-facts", output = dir/"query-deduction";
+    fs::create_directory(input);
+    fs::create_directory(output);
+    for (const auto *name : {"Binding","Ports","Qualification","NamedEffect"}) {
+      const auto rel = "binding-facts/" + std::string(name) + ".facts";
+      fs::copy_file(package_file(pkg,rel),input/(std::string(name)+".facts"));
+    }
+    auto requests = read_file(package_file(pkg,"binding-facts/EffectRequest.facts"));
+    for (const auto &query : queries.items()) {
+      const auto value = required_text(query,"query");
+      check(value.size() <= 256 && value.find_first_of("\r\n\t")==value.npos, "Unsupported deduction query text");
+      requests += value + "\tin:application/json\tout:application/json\n";
+    }
+    save(input/"EffectRequest.facts",requests);
+    const auto result = regular({souffle,"-F",input,"-D",output,pkg.root/"binding-rules.dl"},output,60);
+    check(result["exit"].integer(-1)==0,"Shipped deductive query failed");
+    const auto facts = lines(read_file(output/"ResolvedEffect.csv"));
+    auto outcomes = Json::array();
+    for (const auto &query : queries.items()) {
+      const auto value = required_text(query,"query");
+      const auto role = required_text(query,"structured_role_contains");
+      check(role.size() < 40 && role.find_first_not_of("abcdefghijklmnopqrstuvwxyz")==role.npos,"Invalid structured role word");
+      const auto roles = view::select(db.get(),
+          "SELECT b.logical_id,b.binding_id,s.direction,s.role,s.role_status,s.contract_hash FROM binding b "
+          "JOIN semantic_port s ON s.provider=b.component_id AND s.binding=b.binding_id "
+          "WHERE b.inport='in:application/json' AND b.outport='out:application/json' AND lower(s.role) LIKE ?", {"%"+role+"%"});
+      auto derived = Json::array();
+      for (const auto &fact : facts) if (fact.starts_with(value+"\t")) derived.push(s(fact));
+      outcomes.push(object({{"query",query},{"lexical",lexical.query(value)},
+                            {"structured_role_hits",view::cells_json(roles)},{"deductive_exact_effect_hits",derived}}));
+    }
+    store_json(dir/"queries.json",outcomes);
+  };
+  projection_queries(stage,work/"stage");
+  projection_queries(parent,work/"parent");
+  const auto exact = exact_inventory(stage);
+  const auto coverage = stage.json("coverage.json");
+  const auto ports = view::semantic_ports(stage);
+  const auto observed = policy["observed_sqlite"];
+  PinnedDatabase db(observed.null() ? stage.root/"contracts.sqlite" : reference(observed),
+      observed.null() ? stage.pin("contracts.sqlite") : required_text(observed,"sha256"));
+  view::Lexical lexical(stage,work/"member-tantivy");
+  auto ledger = Json::array();
+  std::size_t passed{}, claim_recall{};
+  for (const auto &item : inventory["members"].items()) {
+    const auto id = required_text(item["binding"],"logical_id");
+    Json result;
+    try {
+      result = view::audit_member(stage,exact.at(id),item,db.get(),lexical,coverage,ports,published_facts);
+    } catch (const std::exception &e) {
+      result = object({{"logical_id",s(id)},{"job",item["job"]},{"binding",item["binding"]},{"family",item["candidate"]["family"]},
+          {"diagnostic",s(e.what())},{"contract_round_trip",b(false)}});
+    }
+    passed += result["contract_round_trip"].flag();
+    claim_recall += result["own_claim_query_rank_top64"].integer() > 0;
+    ledger.push(result);
+  }
+  store_json(work/"member-ledger.json",ledger);
+  auto producer = Json::array();
+  for (const auto &row : inventory["producer_terminal_jobs"].items())
+    producer.push(object({{"name",row["name"]},{"source",row["source"]},{"status",row["state"]},
+        {"attempts",row["attempts"]},{"disposition",row["qualification"]["disposition"]},
+        {"reason",row["qualification"]["reason"]},{"qualification_sha256",row["receipt_sha256"]}}));
+  store_json(work/"producer-dispositions.json",producer);
+  const auto wall = std::chrono::duration_cast<std::chrono::milliseconds>(std::chrono::steady_clock::now()-begin).count();
+  store_json(work/"receipt.json",object({{"schema",s("unllm.stage-projection-readback/1")},{"parent",predecessor},
+      {"stage",inventory["stage"]},{"terminal_sha256",s(pin)},{"member_denominator",inventory["member_denominator"]},
+      {"inherited_exact_rows",inventory["parent_exact_rows"]},{"producer_job_denominator",n(producer.size())},
+      {"round_trip_verified",n(passed)},{"own_claim_recalled_top64",n(claim_recall)},{"category_check",cat},
+      {"manual_member_selections",n(0)},{"new_execution_count",n(0)},{"candidate_qualifications",n(0)},
+      {"new_independent_growth",n(0)},{"model_calls",n(0)},{"wall_ms",Json::number(wall)},
+      {"observed_sqlite_override",observed}}));
+  return passed==ledger.size() && cat["parent"]["exit"].integer(-1)==0 && cat["stage"]["exit"].integer(-1)==0 ? 0 : 3;
 }
 
 Json check_member(const Catalog &parent, const Catalog &stage, const Json &entry,
@@ -1106,6 +1222,8 @@ int main(int argc, char **argv) {
       return single_brick(pinned_json(argv[2], argv[3]), pinned_json(argv[4], argv[5]), argv[5], fs::absolute(argv[6]));
     if (argc == 7 && std::string_view(argv[1]) == "terminal-inventory")
       return terminal_inventory(pinned_json(argv[2], argv[3]), pinned_json(argv[4], argv[5]), argv[5], fs::absolute(argv[6]));
+    if (argc == 7 && std::string_view(argv[1]) == "projection-readback")
+      return projection_readback(pinned_json(argv[2], argv[3]), pinned_json(argv[4], argv[5]), argv[5], fs::absolute(argv[6]));
     if (argc == 5 && std::string_view(argv[1]) == "program-references") {
       const auto policy = pinned_json(argv[2], argv[3]);
       const fs::path output = argv[4];
