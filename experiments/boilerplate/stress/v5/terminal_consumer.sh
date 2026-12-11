@@ -242,7 +242,9 @@ replay_case() {
     check_pin "$ref" "$(jq -er .expected_sha256 <<< "$meta")"
     invoke "$program" "$dir/input" "$out" "$profile"
     rc=$(cat "$out/exit")
-    if [[ "$rc" == 0 ]] && timeout 12 "$reference" score "$(jq -er --arg default "$wire" '.score_wire // $default' <<< "$meta")" +        "$ref" "$out/actual" "$out/score.json" 2>"$out/score.stderr"; then
+    local score_wire
+    score_wire=$(jq -er --arg default "$wire" '.score_wire // $default' <<< "$meta")
+    if [[ "$rc" == 0 ]] && timeout 12 "$reference" score "$score_wire" "$ref" "$out/actual" "$out/score.json" 2>"$out/score.stderr"; then
       passed=true
       rows=$(jq -r .rows <<< "$meta")
       independent=$(jq -r .independent_rows <<< "$meta")

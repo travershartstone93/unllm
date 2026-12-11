@@ -6,6 +6,7 @@
 #include "package_record.h"
 #include "reviewed_archive_intake.h"
 #include "reviewed_record_intake.h"
+#include "reviewed_row_report.h"
 #include "standard_program_build.h"
 #include <cstdlib>
 #include <iostream>
@@ -167,8 +168,13 @@ inline int review_installed_file(const std::string &request, std::string_view ro
     } else if (route == "archive") {
       intake = ground_archive_record_intake(request, answer);
     } else {
-      intake = ground_record_intake(request, answer, {catalog.package,
-          pinned_json(catalog.package / "manifest.json", catalog.manifest_sha256)});
+      const binding_admission::Package package{catalog.package,
+          pinned_json(catalog.package / "manifest.json", catalog.manifest_sha256)};
+      const auto clauses = request.size() <= 8192 ? record_source_clauses(request) : std::vector<RecordSourceClause>{};
+      if (std::ranges::any_of(clauses, [](const auto &clause) { return row_report::input_clause(clause.statement); }))
+        intake = ground_row_report(request, answer, package, clauses);
+      else
+        intake = ground_record_intake(request, answer, package);
     }
   } catch (const std::exception &error) {
     intake.review.set("catalog_diagnostic", Json::string(error.what()));

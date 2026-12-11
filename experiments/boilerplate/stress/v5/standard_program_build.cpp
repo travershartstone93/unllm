@@ -33,6 +33,35 @@ bool bounded_effects(const Json &effects) {
 
 Json s(const std::string &value) { return Json::string(value); }
 bool same(const Json &left, const Json &right) { return canonical(left) == canonical(right); }
+bool bounded_integer_effects(const Json &effects) {
+  if (!effects.is_array() || effects.size() != 2) return false;
+  std::set<std::string> names;
+  for (const auto &effect : effects.items()) names.insert(effect.text());
+  return names == std::set<std::string>{"bounded_integer_input", "atomic_destination_only"};
+}
+
+Json checked_integer_scope(const Json &profile, const Json &signature) {
+  const auto shape = unllm::standard_program::signature_from(
+      QJsonDocument::fromJson(QByteArray::fromStdString(canonical(signature))).object());
+  const auto scope = profile["scope"];
+  const auto lower = scope["minimum"], upper = scope["maximum"], zero = scope["exclude_zero"];
+  const auto output_bytes = profile["output_file_limit_bytes"];
+  const auto magnitude = shape.limits.magnitude;
+  check(profile["wire"].text() == "pari-gen-int-to-gen-int/1" &&
+            profile["from"].text() == "application/json" && profile["to"].text() == "application/json" &&
+            output_bytes.is_integer() && output_bytes.integer() > 0 &&
+            output_bytes.integer() <= unllm::standard_program::max_output_bytes &&
+            scope.size() == 5 && scope["argument_type"].text() == "PARI GEN t_INT" &&
+            scope["result_type"].text() == "PARI GEN t_INT" &&
+            lower.is_integer() && upper.is_integer() && lower.integer() >= -magnitude &&
+            upper.integer() <= magnitude && lower.integer() <= upper.integer() && zero.is_boolean() &&
+            shape.arguments.size() == 1 && shape.arguments.front() == QSet<QString>{"integer"} &&
+            shape.values.size() == 1 && shape.values.front() == QSet<QString>{"integer"} &&
+            shape.required == 1 && !shape.limits.tagged_integers && shape.nonzero.contains(0) == zero.flag(),
+        "Unreviewed bounded signed-integer file scope");
+  return scope;
+}
+
 bool sha(const std::string &value) {
   return value.size() == 64 && value.find_first_not_of("0123456789abcdef") == value.npos;
 }
@@ -126,10 +155,11 @@ Json checked_selection(const Package &pkg, const Json &record, bool development,
   const std::string ports_in = wire ? std::string("in:") + wire->from : "in:application/json";
   const std::string ports_out = wire ? std::string("out:") + wire->to : "out:application/json";
   const auto id = required_text(record, "logical_id");
+  const bool bounded_integer = !wire && !development && bounded_integer_effects(record["effects"]);
   check(sha(id) && sha(required_text(record, "contract_sha256")) &&
             sha(required_text(record, "binding_sha256")) && sha(required_text(record, "standard_sha256")) &&
             std::regex_match(required_text(record, "standard_anchor"), std::regex("[A-Za-z0-9_.:/+*<>=!?%-]{1,200}")) &&
-            (wire ? file_effects(record["effects"]) : bounded_effects(record["effects"])),
+            (wire ? file_effects(record["effects"]) : bounded_integer || bounded_effects(record["effects"])),
         "Invalid standard behavior scope");
   auto report = object({{"descriptor", record}});
   const auto rows = pkg.json("bundle/providers/contracts.json")["providers"];
@@ -154,7 +184,7 @@ Json checked_selection(const Package &pkg, const Json &record, bool development,
     const PinnedDatabase db(pkg.root / "contracts.sqlite", pkg.pin("contracts.sqlite"));
     const binding_admission::QualifiedBindingView qualified(pkg);
     std::set<std::string> properties{"postconditions"};
-    if (wire) properties.insert("effects");
+    if (wire || bounded_integer) properties.insert("effects");
     const auto exact = qualified.select(db.get(), rows, required_text(binding["key"], "binding_id"),
                                         ports_in, ports_out, properties);
     check(!exact.null() && same(exact["record"], binding), "Standard program lacks its exact admitted row");
@@ -165,6 +195,8 @@ Json checked_selection(const Package &pkg, const Json &record, bool development,
               same(scope["operation"], exact["raw"]["effect"]), "Scoped standard implementation differs");
     for (const auto *key : {"operation", "standard_anchor", "standard_sha256", "signature", "effects", "runtime"})
       check(same(scope["standard_program"][key], record[key]), "Qualified standard scope differs on " + std::string(key));
+    if (bounded_integer)
+      report.set("integer_scope", checked_integer_scope(scope["profile"], record["signature"]));
     if (wire) {
       const auto profile = scope["profile"];
       if (profile["wire"].text() != wire->id) return {};

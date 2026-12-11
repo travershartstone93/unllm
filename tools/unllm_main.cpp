@@ -937,7 +937,9 @@ int main(int argc, char** argv) {
         };
         const bool archive = question.find(".zip") != std::string::npos &&
                              question.find(".json") != std::string::npos;
-        const bool file_json = has_word("read") && has_word("file") && has_word("json") &&
+        const bool file_source = has_word("read") || has_word("have") || has_word("open") ||
+                                 has_word("load") || has_word("input") || has_word("use");
+        const bool file_json = file_source && has_word("file") && has_word("json") &&
                                (has_word("write") || has_word("output"));
         const bool conversion = file_conversion::review_candidate(question);
         if (conversion || archive || (file_json && !has_word("stdout"))) {
