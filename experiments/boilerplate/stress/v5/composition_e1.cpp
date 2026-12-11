@@ -2,6 +2,7 @@
 // Synthetic contracts exercise the planner, not qualified provider execution.
 // Optional catalog probes use the ordinary standard-program resolver read-only.
 #include <QJsonDocument>
+#include <QCryptographicHash>
 #include <algorithm>
 #include <array>
 #include <chrono>
@@ -1699,9 +1700,348 @@ int audit_partial_composition(const fs::path &resources,const CatalogRef &catalo
     {"false_admissions",n(false_admissions)},{"errors",n(errors)}}))<<'\n';
   return passes==cases.size()&&!errors&&!false_admissions?0:1;
 }
+// E5f: live hybrid intake, with no retained graph or candidate input.
+// The old reviewer identifies unresolved source clauses; only those clauses
+// receive the same bounded partial projection as E5d. The ordinary installed
+// builder, not the experiment, still owns the selected executable.
+struct LiveReview {
+  RecordIntake baseline,enhanced;
+  Json probes=Json::object();
+  unsigned grammar_calls=0;
+  bool confirmation_valid=true;
+};
+LiveReview live_review(const fs::path &resources,const fs::path &dir,const Json &lexicon,
+    const binding_admission::Package &package,const std::string &route,const std::string &request,
+    const Json &confirmation) {
+  LiveReview result;
+  result.baseline=compose_review(route,request,package);
+  std::set<std::string> unresolved;
+  for(const auto &question:result.baseline.questions.items()) {
+    const auto field=question["field"].text();
+    if(field.ends_with(".source")) unresolved.insert(field.substr(0,field.size()-7));
+  }
+  std::map<std::string,PartialIntakeProbe> readings;
+  unsigned matches=0;
+  for(const auto &clause:record_source_clauses(request)) {
+    if(!unresolved.contains(clause.id)) continue;
+    const auto text=clause.citation["quote"].text();
+    const auto path=dir/("probe-"+clause.id);make_directory(path);
+    auto probe=fresh_partial_probe(resources,path,text,text,technical_links(text,lexicon),false);
+    ++result.grammar_calls;
+    require(!probe.receipt.contains("infrastructure_error"),"Live grammar infrastructure error");
+    result.probes.set(clause.id,probe.receipt);
+    if(!confirmation.null()&&confirmation["source"].text()==text) {
+      ++matches;
+      result.confirmation_valid=confirmation["scope"].text()=="entire_clause"&&
+        probe.receipt["complete_enumeration"].flag()&&probe.facts.size()==1&&
+        canonical(probe.facts.at(0))==canonical(confirmation["fact"]);
+    }
+    readings.emplace(clause.id,std::move(probe));
+  }
+  if(!confirmation.null()&&matches!=1) result.confirmation_valid=false;
+  if(!result.confirmation_valid) return result;
+  const PartialClauseReview projector=[&](const RecordSourceClause &clause)->Json {
+    const auto it=readings.find(clause.id);
+    if(it==readings.end()) return {};
+    const auto &probe=it->second;
+    const auto quote=clause.citation["quote"].text();
+    const bool guided=!confirmation.null()&&confirmation["source"].text()==quote;
+    const auto fact=guided?confirmation["fact"]:probe.receipt["partial_requirement"];
+    if(fact.null()) return {};
+    auto evidence=object({{"fact",fact},{"source_sha256",s(sha256(quote))},
+      {"graph_sha256",probe.receipt["evidence_sha256"]},{"mode",s(guided?"explicit_whole_clause_confirmation":"unanimous")},
+      {"supported_readings",probe.receipt["candidate_readings"]},{"total_readings",probe.receipt["reading_count"]}});
+    if(guided) evidence.set("confirmation",confirmation);
+    return evidence;
+  };
+  result.enhanced=compose_review(route,request,package,projector);
+  return result;
+}
+std::string independent_digest(const std::string &algorithm,const std::string &bytes) {
+  const std::map<std::string,QCryptographicHash::Algorithm> algorithms{
+    {"sha224",QCryptographicHash::Sha224},{"sha256",QCryptographicHash::Sha256},
+    {"sha384",QCryptographicHash::Sha384},{"sha512",QCryptographicHash::Sha512}};
+  require(algorithms.contains(algorithm),"Unsupported independent digest oracle");
+  return QCryptographicHash::hash(QByteArray(bytes.data(),bytes.size()),algorithms.at(algorithm)).toHex().toStdString();
+}
+Json independent_records(const std::string &algorithm,const std::vector<std::string> &records,bool ordinal) {
+  auto output=Json::array();
+  std::string best;std::size_t first=0;
+  for(std::size_t i=0;i<records.size();++i) {
+    const auto hash=independent_digest(algorithm,records[i]);
+    if(ordinal) {
+      if(i==0||hash>best){best=hash;first=i;}
+    } else output.push(s(hash));
+  }
+  if(ordinal) output.push(n(first));
+  return output;
+}
+// Minimal independent stored-ZIP fixture writer. It is test input production,
+// not a program implementation or a use of the selected archive reader.
+std::string stored_zip(const std::vector<std::pair<std::string,bool>> &entries) {
+  require(entries.size()<=64,"ZIP fixture bound");
+  std::string bytes,central;
+  const auto le=[](std::string &out,std::uint32_t value,unsigned count) {
+    for(unsigned i=0;i<count;++i) out.push_back(static_cast<char>((value>>(8*i))&255u));
+  };
+  const auto crc=[](const std::string &data) {
+    std::uint32_t v=0xffffffffu;
+    for(unsigned char c:data) {
+      v^=c;for(unsigned i=0;i<8;++i)v=(v>>1)^(0xedb88320u & (0u-(v&1u)));
+    }
+    return v^0xffffffffu;
+  };
+  for(const auto &[name,directory]:entries) {
+    require(!name.empty()&&name.size()<=8192&&directory==name.ends_with('/'),"Invalid ZIP fixture entry");
+    const std::string data=directory?"":"fixture";
+    const auto checksum=crc(data),size=static_cast<std::uint32_t>(data.size()),
+      offset=static_cast<std::uint32_t>(bytes.size()),length=static_cast<std::uint32_t>(name.size());
+    le(bytes,0x04034b50,4);le(bytes,20,2);le(bytes,0x800,2);le(bytes,0,2);
+    le(bytes,0,2);le(bytes,33,2);le(bytes,checksum,4);le(bytes,size,4);le(bytes,size,4);
+    le(bytes,length,2);le(bytes,0,2);bytes+=name;bytes+=data;
+    le(central,0x02014b50,4);le(central,0x314,2);le(central,20,2);le(central,0x800,2);le(central,0,2);
+    le(central,0,2);le(central,33,2);le(central,checksum,4);le(central,size,4);le(central,size,4);
+    le(central,length,2);le(central,0,2);le(central,0,2);le(central,0,2);le(central,0,2);
+    le(central,(std::uint32_t(directory?0040755:0100644)<<16)|(directory?0x10u:0u),4);
+    le(central,offset,4);central+=name;
+  }
+  const auto offset=bytes.size();bytes+=central;
+  le(bytes,0x06054b50,4);le(bytes,0,2);le(bytes,0,2);le(bytes,entries.size(),2);le(bytes,entries.size(),2);
+  le(bytes,central.size(),4);le(bytes,offset,4);le(bytes,0,2);return bytes;
+}
+Json live_file_case(const fs::path &build,const fs::path &where,const std::string &data,
+    const std::optional<Json> &expected,bool existing) {
+  make_directory(where);make_directory(where/"published");
+  const auto input=where/"input",output=where/"published/output.json";
+  const std::string sentinel="E5f destination must survive refusal\n";
+  save(input,data);if(existing) save(output,sentinel);
+  auto row=object({{"id",s(where.filename().string())},{"input_sha256",s(sha256(data))},
+    {"expected_refusal",Json::boolean(!expected)},{"existing_destination",Json::boolean(existing)}});
+  try {
+    const Args cmd{"/usr/bin/bwrap","--unshare-all","--die-with-parent","--clearenv","--ro-bind","/usr","/usr",
+      "--symlink","usr/lib","/lib","--symlink","usr/lib","/lib64","--proc","/proc","--dev","/dev","--tmpfs","/tmp",
+      "--ro-bind",build.string(),"/app","--ro-bind",input.string(),"/input","--bind",(where/"published").string(),"/out",
+      "--chdir","/out","--setenv","PATH","/usr/bin","--setenv","LANG","C.UTF-8","--setenv","TMPDIR","/tmp",
+      "--","/usr/bin/prlimit","--core=0:0","--cpu=15:15","--fsize=1048576:1048576","--as=2147483648:2147483648",
+      "--","/app/program","/input","/out/output.json"};
+    const auto run=Process(cmd,"",1024*1024).finish(after_ms(30000));
+    save(where/"stdout",run.out);save(where/"stderr",run.err);row.set("exit_code",n(run.exit_code));
+    require(read_file(input,1024*1024)==data,"Input changed");
+    if(expected) {
+      save(where/"expected.json",canonical(*expected)+"\n");
+      require(run.exit_code==0&&fs::is_regular_file(fs::symlink_status(output)),"File program did not deliver: "+run.err.substr(0,2048));
+      const auto actual=read_file(output,1024*1024);
+      require(canonical(Json::parse(actual))==canonical(*expected),"Independent file oracle mismatch");
+      row.set("output_sha256",s(sha256(actual)));row.set("checked_values",n(expected->size()));
+    } else {
+      require(run.exit_code==1,"Not a confirmed transactional driver refusal");
+      require(existing?(fs::is_regular_file(fs::symlink_status(output))&&read_file(output)==sentinel):
+        !fs::exists(fs::symlink_status(output)),"Refusal changed destination");
+      row.set("destination_preserved",Json::boolean(true));
+    }
+    unsigned published=0;
+    for(const auto &file:fs::directory_iterator(where/"published")) {
+      require(file.path()==output,"Unexpected published or temporary file");++published;
+    }
+    require(published==unsigned(expected.has_value()||existing),"Publication count mismatch");
+    row.set("status",s("passed"));
+  } catch(const std::exception &e) {row.set("status",s("failed"));row.set("diagnostic",s(e.what()));}
+  return row;
+}
+Json live_file_build(const fs::path &worker,const fs::path &resources,const fs::path &corpus,
+    const CatalogRef &catalog,const std::string &profile_pin,const Json &task,const fs::path &where) {
+  make_directory(where);make_directory(where/"home");
+  const auto spec=where/"goal.json";const auto bytes=canonical(task)+"\n";
+  save(spec,bytes);
+  const Args cmd{"/usr/bin/bwrap","--unshare-net","--die-with-parent","--ro-bind","/","/",
+    "--dev-bind","/dev","/dev","--proc","/proc","--tmpfs","/tmp","--bind",where.string(),where.string(),
+    "--chdir",where.string(),"--clearenv","--setenv","PATH","/usr/bin","--setenv","HOME",(where/"home").string(),
+    "--setenv","LANG","C.UTF-8","--setenv","TMPDIR","/tmp","--setenv","CORPUS_ROOT",corpus.string(),
+    "--setenv","UNLLM_MODEL","off","--setenv","UNLLM_NO_SERVER","1","--setenv","QT_QPA_PLATFORM","offscreen",
+    "--",worker.string(),"--installed",spec.string(),resources.string()};
+  const auto run=Process(cmd,"",4*1024*1024).finish(after_ms(150000));
+  save(where/"stdout",run.out);save(where/"stderr",run.err);
+  auto receipt=Json::parse(run.out);
+  require(receipt["schema"].text()=="unllm.installed-file-build/1"&&
+    receipt["catalog_sha256"].text()==catalog.pin&&receipt["profile_sha256"].text()==profile_pin&&
+    receipt["specification_sha256"].text()==sha256(bytes)&&receipt["exit"].integer()==run.exit_code,
+    "Installed builder crossed request or profile");
+  const auto job=fs::path(required_text(receipt,"job"));
+  require(job.is_absolute()&&is_under(fs::canonical(job.parent_path()),where)&&job.filename()=="build"&&
+    read_file(job.parent_path()/"specification.json",64*1024)==bytes,"Retained build specification mismatch");
+  if(run.exit_code==0) {
+    require(fs::is_regular_file(job/"program")&&binding_admission::file_pin(job/"program")==receipt["program_sha256"].text(),
+      "Installed builder returned no pinned program");
+    const auto decision=read_json(job/"decision.json"),proof=read_json(job/"record-size-proof.json");
+    require(decision["package"].text()==catalog.pin&&decision["status"].text()=="selected"&&
+      proof["catalog_sha256"].text()==catalog.pin&&proof["task_sha256"].text()==decision["task_sha256"].text(),
+      "Ordinary file plan lost guard or selection evidence");
+    receipt.set("decision_evidence",decision);receipt.set("record_size_proof",proof);
+  }
+  return receipt;
+}
+int audit_live_delivery(const fs::path &resources,const fs::path &corpus,const std::string &catalog_pin,
+    const fs::path &cohort_path,const std::string &cohort_pin,const fs::path &requested_work) {
+  const auto active=corpus/"boilerplate/active";
+  const CatalogRef catalog{fs::canonical(active),catalog_pin};verify_pin(catalog);
+  const binding_admission::Package package{catalog.path,pinned_json(catalog.path/"manifest.json",catalog.pin)};
+  const auto profile=corpus/"boilerplate/file-build"/catalog.pin/"profile.json";
+  const auto exe=fs::canonical("/proc/self/exe"),worker=exe.parent_path()/"v5-semantic-build";
+  const auto lexicon_path=resources/"data/program_technical_terms.json",grammar=resources/".deps/erg.dat",
+    ace=resources/".deps/ace-0.9.34/ace";
+  const auto profile_pin=binding_admission::file_pin(profile),worker_pin=binding_admission::file_pin(worker),
+    runner_pin=binding_admission::file_pin(exe),lexicon_pin=binding_admission::file_pin(lexicon_path),
+    grammar_pin=reading_input_pin(grammar),ace_pin=reading_input_pin(ace);
+  require(worker_pin=="676fefaef2310ce09d84757a0b641722ba1018e46fbcd56ddda3db9a62648f36"&&
+    profile_pin=="38ab38d5a102de24d818cb395264196563bbdc22ffce9277750d11c907ddf0fe"&&
+    lexicon_pin=="a599d59ef4e8d6bc501ec80832df8d3a61852ac8de3b8ff00ba9e6886a201ab7"&&
+    grammar_pin=="2968621bf88d50cffa9ec52c5edead7b16aabff573421f2f97c113e056ff5c82"&&
+    ace_pin=="4e3726a9e017d1e3eaa99fb89b873dfeaac3c0c0bd1989927cef6c42421f57ca","Original E5 toolchain or profile differs");
+  const auto lexicon=pinned_json(lexicon_path,lexicon_pin);
+  const auto raw=read_file(cohort_path,64*1024);
+  require(sha256(raw)==cohort_pin,"Frozen live delivery cohort differs");
+  const auto cohort=Json::parse(raw),cases=cohort["cases"];
+  require(cohort["schema"].text()=="unllm.v5-live-partial-delivery/1"&&cases.is_array()&&cases.size()>0&&cases.size()<=16,
+    "Invalid live delivery cohort");
+  std::set<std::string> ids;
+  for(const auto &item:cases.items()) {
+    const auto id=required_text(item,"id"),request=required_text(item,"request"),mode=required_text(item,"mode"),
+      route=required_text(item,"route"),expected=required_text(item,"expected");
+    require(id.size()<=64&&id.find_first_not_of("abcdefghijklmnopqrstuvwxyz0123456789_-")==id.npos&&ids.insert(id).second&&
+      request.size()<=8192&&record_source_clauses(request).size()<=16&&partial::one_of(route,{"archive","record"})&&
+      partial::one_of(mode,{"direct","guided"})&&partial::one_of(expected,{"ground","hold"})&&
+      (mode=="guided")==!item["confirmation"].null(),"Invalid live case");
+    if(expected=="ground") require(item["oracle_request"].is_string()&&item["algorithm"].is_string()&&
+      item["maximum"].is_integer()&&item["maximum"].integer()>=16&&item["maximum"].integer()<=4096,"Invalid frozen runtime oracle");
+  }
+  const auto work=fs::canonical(requested_work.parent_path())/requested_work.filename();
+  require(!is_under(work,resources)&&!is_under(work,catalog.path),"Output crosses inputs");
+  make_directory(work);save(work/"frozen-cohort.json",raw);
+  auto report=object({{"schema",s("unllm.v5-live-partial-delivery-result/1")},
+    {"scope",s("live hybrid development intake with explicit family route and simulated guided confirmations; fixed ordinary builder")},
+    {"catalog_sha256",s(catalog.pin)},{"profile_sha256",s(profile_pin)},{"worker_sha256",s(worker_pin)},
+    {"runner_sha256",s(runner_pin)},{"lexicon_sha256",s(lexicon_pin)},{"grammar_sha256",s(grammar_pin)},{"ace_sha256",s(ace_pin)},
+    {"cohort_sha256",s(cohort_pin)},{"model_calls",n(0)},{"retained_graph_inputs",n(0)}});
+  auto rows=Json::array();
+  unsigned passed=0,errors=0,false_admissions=0,positive_count=0,negative_count=0,grounded=0,compiled=0,delivered=0,
+    direct_gains=0,guided_gains=0,negative_pass=0,grammar_calls=0,invocations=0,positive_pass=0,refusal_pass=0;
+  for(const auto &item:cases.items()) {
+    const auto id=required_text(item,"id"),route=required_text(item,"route"),request=required_text(item,"request"),
+      mode=required_text(item,"mode"),expected=required_text(item,"expected");
+    const bool positive=expected=="ground";
+    positive_count+=positive;negative_count+=!positive;
+    const auto dir=work/id;make_directory(dir);
+    auto row=object({{"id",s(id)},{"route",s(route)},{"mode",s(mode)},{"expected",s(expected)},{"request",s(request)}});
+    bool ok=false;
+    try {
+      const auto review=live_review(resources,dir,lexicon,package,route,request,item["confirmation"]);
+      grammar_calls+=review.grammar_calls;
+      const bool base_ok=grounded_review(review.baseline);
+      row.set("baseline",review_data(review.baseline));row.set("live_probes",review.probes);
+      row.set("confirmation_valid",Json::boolean(review.confirmation_valid));
+      if(!item["confirmation"].null()) row.set("simulated_confirmation",item["confirmation"]);
+      if(!review.confirmation_valid) row.set("status",s("confirmation_unresolved"));
+      else {
+        row.set("enhanced",review_data(review.enhanced));
+        const bool enhanced_ok=grounded_review(review.enhanced);
+        if(!enhanced_ok) {
+          row.set("status",s("held"));ok=!positive;
+          // Scope controls involving a guided fact must exercise its actual
+          // binding, not pass only because the confirmation failed.
+          if(!item["confirmation"].null()&&review.enhanced.review["partial_requirement_evidence"].size()==0) ok=false;
+          negative_pass+=ok;
+        } else {
+          ++grounded;false_admissions+=!positive;
+          row.set("status",s("grounded"));
+          if(positive) {
+            const auto task=review.enhanced.task;
+            const auto clauses=record_source_clauses(request);
+            const auto obligations=task["admission"]["obligation_ids"];
+            require(obligations.size()==clauses.size()&&task["admission"]["goal_id"].text()=="file."+sha256(request),
+              "Live admission lost source clauses");
+            for(std::size_t i=0;i<clauses.size();++i)
+              require(obligations.at(i).text()==clauses[i].id&&canonical(review.enhanced.review["citations"][clauses[i].id])==canonical(clauses[i].citation),
+                "Live citation mismatch");
+            const auto oracle=compose_review(route,required_text(item,"oracle_request"),package);
+            require(grounded_review(oracle),"Frozen canonical control is not groundable");
+            const bool same=canonical(without_admission(task))==canonical(without_admission(oracle.task));
+            row.set("matches_canonical_semantics",Json::boolean(same));
+            if(!same) {++false_admissions;row.set("status",s("wrong_goal"));}
+            else {
+              const auto maximum=static_cast<std::size_t>(item["maximum"].integer());
+              const auto algorithm=required_text(item,"algorithm");
+              require(validate_bounded_file_task(task)["max_bytes"].integer()==static_cast<I>(maximum),
+                "Frozen guard oracle differs");
+              require(route=="archive"?task["composition"]["map"]["algorithm"].text()==algorithm:
+                digest_role_matches(catalog,task,algorithm),"Frozen digest oracle differs");
+              const auto built=live_file_build(worker,resources,corpus,catalog,profile_pin,task,dir/"construction");
+              row.set("build",built);
+              if(built["exit"].integer()!=0) row.set("status",s("construction_blocker"));
+              else {
+                ++compiled;const auto build=fs::path(required_text(built,"job"));
+                auto tests=Json::array();bool all=true;
+                const auto test=[&](const std::string &name,const std::string &data,const std::optional<Json> &output,bool existing) {
+                  const auto verdict=live_file_case(build,dir/name,data,output,existing);
+                  const bool success=verdict["status"].text()=="passed";
+                  ++invocations;positive_pass+=success&&output.has_value();refusal_pass+=success&&!output.has_value();
+                  tests.push(verdict);row.set("tests",tests);all&=success;
+                };
+                const auto wanted=[&](const std::vector<std::string> &records) {
+                  return independent_records(algorithm,records,route=="archive");
+                };
+                const std::string edge(maximum,'x'),over(maximum+1,'y');
+                if(route=="record") {
+                  test("ordered_blank_duplicate","alpha\n\nomega\nalpha\n",wanted({"alpha","","omega","alpha"}),true);
+                  test("exact_bound_unterminated",edge+"\ntail",wanted({edge,"tail"}),false);
+                  test("empty_input","",wanted({}),true);
+                  test("utf8_bytes","caf\xc3\xa9\n",wanted({"caf\xc3\xa9"}),false);
+                  for(bool exists:{true,false}) test(exists?"late_oversize_existing":"late_oversize_absent","ok\n"+over+"\n",{},exists);
+                } else {
+                  test("mixed_zip",stored_zip({{"dir/",true},{"dir/a",false},{"b",false},{".hidden",false},{edge,false},{"dir/a",false}}),
+                    wanted({"dir/a","b",".hidden",edge,"dir/a"}),true);
+                  test("duplicate_tie",stored_zip({{"same",false},{"same",false}}),wanted({"same","same"}),false);
+                  test("empty_zip",stored_zip({}),wanted({}),true);
+                  test("directories_only",stored_zip({{"one/",true},{"two/",true}}),wanted({}),false);
+                  for(bool exists:{true,false}) {
+                    test(exists?"late_oversize_existing":"late_oversize_absent",stored_zip({{"ok",false},{over,false}}),{},exists);
+                    test(exists?"invalid_zip_existing":"invalid_zip_absent","not a ZIP file",{},exists);
+                  }
+                }
+                require(binding_admission::file_pin(build/"program")==built["program_sha256"].text(),"Program changed during execution");
+                ok=all;row.set("status",s(ok?"delivered":"runtime_failure"));
+                if(ok) {++delivered;if(!base_ok){if(mode=="guided")++guided_gains;else ++direct_gains;}}
+              }
+            }
+          } else row.set("status",s("false_admission"));
+        }
+      }
+    } catch(const std::exception &e) {++errors;row.set("status",s("error"));row.set("diagnostic",s(e.what()));}
+    passed+=ok;row.set("passed",Json::boolean(ok));rows.push(row);report.set("cases",rows);
+    report.set("passed",n(passed));report.set("total",n(cases.size()));report.set("positive_cases_seen",n(positive_count));
+    report.set("negative_cases_seen",n(negative_count));report.set("negative_holds_passed",n(negative_pass));
+    report.set("grounded",n(grounded));report.set("compiled",n(compiled));report.set("delivered",n(delivered));
+    report.set("direct_delivery_gains",n(direct_gains));report.set("guided_delivery_gains",n(guided_gains));
+    report.set("grammar_calls",n(grammar_calls));report.set("generated_program_invocations",n(invocations));
+    report.set("positive_invocations_passed",n(positive_pass));report.set("refusal_invocations_passed",n(refusal_pass));
+    report.set("false_admissions",n(false_admissions));report.set("errors",n(errors));
+    save(work/"e5f-results.json",canonical(report)+"\n");
+  }
+  verify_pin(catalog);
+  require(fs::canonical(active)==catalog.path&&binding_admission::file_pin(profile)==profile_pin&&
+    binding_admission::file_pin(worker)==worker_pin&&binding_admission::file_pin(exe)==runner_pin&&
+    binding_admission::file_pin(lexicon_path)==lexicon_pin&&reading_input_pin(grammar)==grammar_pin&&reading_input_pin(ace)==ace_pin&&
+    sha256(read_file(cohort_path,64*1024))==cohort_pin,"Live delivery pins changed");
+  report.set("pins_preserved",Json::boolean(true));save(work/"e5f-results.json",canonical(report)+"\n");
+  std::cout<<canonical(object({{"passed",n(passed)},{"total",n(cases.size())},{"delivered",n(delivered)},
+    {"negative_holds_passed",n(negative_pass)},{"direct_delivery_gains",n(direct_gains)},{"guided_delivery_gains",n(guided_gains)},
+    {"invocations",n(invocations)},{"false_admissions",n(false_admissions)},{"errors",n(errors)}}))<<'\n';
+  return passed==cases.size()&&!errors&&!false_admissions?0:1;
+}
 } // namespace
 
 int main(int argc, char **argv) try {
+  if(argc==8 && std::string(argv[1])=="--audit-live-delivery")
+    return audit_live_delivery(fs::canonical(argv[2]),fs::canonical(argv[3]),argv[4],fs::canonical(argv[5]),argv[6],fs::absolute(argv[7]));
   if(argc==10 && std::string(argv[1])=="--audit-partial-composition")
     return audit_partial_composition(fs::canonical(argv[2]),{fs::canonical(argv[3]),argv[4]},
       fs::canonical(argv[5]),argv[6],fs::canonical(argv[7]),argv[8],fs::absolute(argv[9]));
@@ -1721,7 +2061,7 @@ int main(int argc, char **argv) try {
                           {fs::canonical(argv[4]), argv[5]}, fs::canonical(argv[6]),
                           argv[7], fs::absolute(argv[8]));
   require(argc == 1 || (argc == 4 && std::string(argv[1]) == "--catalog"),
-          "Usage: v5-composition-e1 [--catalog PACKAGE MANIFEST_SHA256 | --execute BASELINE PIN STAGE PIN NEW_WORKDIR | --execute-cohort BASELINE PIN STAGE PIN COHORT COHORT_SHA NEW_WORKDIR | --audit-intake CORPUS PIN CLI COHORT COHORT_SHA NEW_WORKDIR | --audit-semantic-readings RESOURCES COHORT COHORT_SHA NEW_WORKDIR | --project-requirements RESOURCES GRAPH_EVIDENCE SHA256 NEW_WORKDIR | --audit-partial-intake RESOURCES COHORT SHA256 NEW_WORKDIR | --audit-partial-composition RESOURCES PACKAGE PIN E5D_RUN RECEIPT_SHA256 COHORT SHA256 NEW_WORKDIR]");
+          "Usage: v5-composition-e1 [--catalog PACKAGE MANIFEST_SHA256 | --execute BASELINE PIN STAGE PIN NEW_WORKDIR | --execute-cohort BASELINE PIN STAGE PIN COHORT COHORT_SHA NEW_WORKDIR | --audit-intake CORPUS PIN CLI COHORT COHORT_SHA NEW_WORKDIR | --audit-semantic-readings RESOURCES COHORT COHORT_SHA NEW_WORKDIR | --project-requirements RESOURCES GRAPH_EVIDENCE SHA256 NEW_WORKDIR | --audit-partial-intake RESOURCES COHORT SHA256 NEW_WORKDIR | --audit-partial-composition RESOURCES PACKAGE PIN E5D_RUN RECEIPT_SHA256 COHORT SHA256 NEW_WORKDIR | --audit-live-delivery RESOURCES CORPUS PIN COHORT SHA256 NEW_WORKDIR]");
   Suite suite;
   suite.positive("addition", sum, full(), 1);
   suite.positive("multiplication", product, full(), 1);
