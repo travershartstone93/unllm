@@ -4,6 +4,9 @@
 #include "boxed_formula_build.h"
 #include "standard_program_build.h"
 #include "installed_file_build.h"
+#ifdef UNLLM_QUALIFIED_CATALOG_SEARCH_SHA256
+#include "installed_catalog_search.h"
+#endif
 #include "package_record.h"
 #include "pinned_database.h"
 #include "reviewed_file_endpoints.h"
@@ -348,6 +351,18 @@ Json resolve_composition(const fs::path &pkg, const std::string &pin,
 }
 } // namespace
 int main(int argc, char **argv) try {
+  if (argc == 4 && (std::string_view(argv[1]) == "--catalog-search" ||
+                    std::string_view(argv[1]) == "--catalog-literal")) {
+#ifdef UNLLM_QUALIFIED_CATALOG_SEARCH_SHA256
+    const auto catalog = capture_reviewed_catalog(installed_catalog_directory() / "active",
+                                                  ReviewedCatalogUse::file_construction);
+    check(catalog.manifest_sha256 == argv[2], "Active qualified catalog does not match the requested manifest pin");
+    return search_installed_catalog(catalog.package, catalog.manifest_sha256, argv[3],
+                                    std::string_view(argv[1]) == "--catalog-literal");
+#else
+    throw std::runtime_error("Qualified catalog search is unavailable in this build");
+#endif
+  }
   if (argc == 4 && std::string_view(argv[1]) == "--installed")
     return installed_file_build(argv[2], argv[3]);
   if (argc == 7 && std::string_view(argv[1]) == "--review-request")

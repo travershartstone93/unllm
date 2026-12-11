@@ -716,6 +716,19 @@ int serve(int idle_s) {
 }  // namespace
 
 int main(int argc, char** argv) {
+#if defined(UNLLM_DEFAULT_NATIVE_RUNTIME) && defined(UNLLM_SYMBOLIC_READY)
+    if (argc >= 2 && (std::string_view(argv[1]) == "--catalog-search" ||
+                     std::string_view(argv[1]) == "--catalog-literal")) {
+        if (argc != 4) {
+            std::fputs("Usage: unllm --catalog-search CATALOG_SHA256 QUERY (or --catalog-literal)\n", stderr);
+            return 2;
+        }
+        const auto worker = unllm::NativeLayout::locate(exe_dir(), UNLLM_UPGRADE_ROOT).bin / "v5-semantic-build";
+        execl(worker.c_str(), worker.c_str(), argv[1], argv[2], argv[3], static_cast<char*>(nullptr));
+        std::perror("unllm catalog search");
+        return 1;
+    }
+#endif
 #ifdef UNLLM_DEFAULT_NATIVE_RUNTIME
     if (argc >= 2 && std::string_view(argv[1]) == "--algorithm") {
         const auto tool = unllm::NativeLayout::locate(exe_dir(), UNLLM_UPGRADE_ROOT).bin / "unllm_algorithm";
@@ -861,6 +874,8 @@ int main(int argc, char** argv) {
                       "  unllm --engine MODE       symbolic (default), legacy, or shadow comparison\n"
 #ifdef UNLLM_DEFAULT_NATIVE_RUNTIME
                       "  unllm --algorithm --help  construct and check bounded algorithms from examples\n"
+                      "  unllm --catalog-search CATALOG_SHA256 QUERY  review typed choices in the qualified catalog\n"
+                      "  unllm --catalog-literal CATALOG_SHA256 QUERY  use the original qualified lexical query\n"
                       "  unllm --file-answer FIELD=VALUE  answer an open field on a reviewed C++ file request\n"
 #endif
                       "  unllm --facts FILE        use a separate structured-fact SQLite store\n"
