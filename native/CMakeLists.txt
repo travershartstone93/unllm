@@ -632,6 +632,13 @@ if(TARGET PkgConfig::V5_MINER_REFERENCE_ENCODER)
   target_link_libraries(v5-standard-program-transport-tests PRIVATE PkgConfig::V5_MINER_REFERENCE_ENCODER)
 endif()
 add_test(NAME v5_standard_program_transport COMMAND v5-standard-program-transport-tests)
+# E1 tests call the existing planner and standard-program resolver unchanged.
+add_executable(v5-composition-e1 "${V5_DIR}/composition_e1.cpp")
+target_compile_definitions(v5-composition-e1 PRIVATE QT_NO_KEYWORDS)
+target_link_libraries(v5-composition-e1 PRIVATE v5-standard-program-support ${SQLITE_TARGET} Qt6::Core)
+add_test(NAME v5_composition_e1 COMMAND v5-composition-e1)
+set_tests_properties(v5_composition_e1 PROPERTIES TIMEOUT 30)
+
 add_executable(v5-semantic-build EXCLUDE_FROM_ALL "${V5_DIR}/semantic_build.cpp")
 target_compile_definitions(v5-semantic-build PRIVATE QT_NO_KEYWORDS)
 target_include_directories(v5-semantic-build PRIVATE "${UNLLM_ROOT}/src/symbolic")
