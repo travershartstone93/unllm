@@ -119,10 +119,10 @@ verify_program() {
   # The product is invoked with its emitted runtime; archive its proof in the batch directory.
   jq -n --arg program "$program" --arg pin "$pin" --arg runner "$(sha "$cli")" \
      --arg decision "$decision" --arg decision_pin "$(sha "$decision")" --arg emission "$(sha "$emission")" \
-     --arg link_pin "$(sha "$link")" --slurpfile link "$link" \
+     --arg link_pin "$(sha "$link")" --arg link_path "$link" --slurpfile link "$link" \
      '{path:$program,sha256:$pin,argv:["INPUT","OUTPUT"],installed_cli_sha256:$runner,
        decision:{path:$decision,sha256:$decision_pin},emission_sha256:$emission,
-       runtime_link_sha256:$link_pin,runtime_link_path:$link,runtime:$link[0]}' > "$result"
+       runtime_link_sha256:$link_pin,runtime_link_path:$link_path,runtime:$link[0]}' > "$result"
 }
 
 prepare_cache() {
