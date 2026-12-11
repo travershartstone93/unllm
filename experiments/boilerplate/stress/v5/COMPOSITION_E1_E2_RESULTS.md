@@ -29,6 +29,28 @@ Across E1c and E2b, 12 development case deliveries, 367 checked rows and 48 refu
 
 The experiment is bounded to formal integer-polynomial file goals and ordinary semantic-worker builds. The staged catalog supplied the qualified PostgreSQL add/subtract/multiply bindings. The repair uses the same native planner, domain checks and emitter rather than new provider code. It is not a complete algebraic search; no general search-completeness, English intake, independent acceptance, exact-removal attribution for the composite goals, full integration or 200-distinct-capability claim follows. Synthetic repair CTest results were not separately returned. Raw receipts and emitted artifacts stay in their original local run directories.
 
+## E3 — Reconciled bulk consumer completion
+
+The returned public completion and aggregate receipts supersede the December 10 README's 125/208 checkpoint. The comparison was produced on the existing bulk-consumer revision `24c878dcffd26367064470e4946ae0c3c2c43786` with the frozen recovery builder SHA-256 `2dfa40d1b4c6b4c45fc6b8721bfcac7c34ba69ac1bb6b49be97d37853f77d048`. Aggregate receipt SHA-256 (as recorded in the public completion report): `6d88f0ce93005918907d8f04043e5c02d3864db42d854cd953577dea23172503`. The original parent is `38122b786a86bd2a3455af4dea5affbdddebe41df3b46d2cb857d431b4fccc8d`, not the live baseline used in E1–E2; the successor is `68d8a2d181606bf962e18f19bf7e004da9d44d65cfa0a779c5a1a6ceba5b3b93`.
+
+| Measure | Reported result |
+|---|---:|
+| Parent checked misses | 208/208 |
+| Staged cohort evaluated | 208/208 |
+| Delivered programs | 202 |
+| Execution failures | 1 |
+| Not in successor | 5 |
+| Positive rows | 4597 |
+| File launches | 612 |
+| Exact removals | 203 |
+| Supplemental frozen rows | 540/540 (54 selected jobs) |
+
+Checkpoint 125 and resumed 83 account for the entire denominator. The 540 supplemental rows comprise 80 independently modeled Gregorian/Euclidean rows and 460 signed PostgreSQL differential rows. The point workflow reports 63 frozen rows and an exact-removal refusal; a later guided ordinary point translation reports six fresh rows and sixteen refusal checks on the same binding. Do not count these as new mined capabilities.
+
+Wire holds are retained: to_oct, to_hex, to_bin and width_bucket require domain evidence; parse_filename requires explicit nullable/defaulted roles and is the published execution failure. The receipt also reports a fifth not-in-successor disposition; do not infer its identity from the five wire holds. No production activation occurred. Independent novelty scoring was not performed. The earlier ceiling of 190 new non-null behaviors remains a ceiling, not a verified count or the 200-distinct target.
+
+E3 is reconciled with recorded holds, not an unconditional acceptance pass. No resume implementation or repeat of the 208 cases is required merely to finish the already executed cohort. Raw receipts remain on the corpus volume. The report is a readback of the user's supplied public evidence, not an independent replay.
+
 ## Next action
 
-Stop the polynomial-specific optimization loop. Reconcile the prior 208-goal consumer run with the actual public checkpoint and frozen policies; verify the original worker/source pins and remaining denominator. Prefer continuing the existing evaluator-owned protocol and preserving completed evidence. A changed builder or new test cohort must be reported as a separate comparison, not silently combined with the previous acceptance run.
+E4 starts from the retained source-witness worker revision `01d06bbe06f9e16ef12b0c653bc78c3515d90f4e` in the isolated Brick-miner branch `chatgpt/v5-acquisition-e4`. Rebuild and audit it, then measure preflight eligibility under unchanged pinned plans, including any authority or provenance rejection. Do not launch qualification or alter approval records, active catalogs, frozen goals or wire contracts. Reconcile the newer source-witness receipts before changing acquisition logic. Report discovery, eligibility, qualification and distinct ordinary deliveries as separate denominators.
