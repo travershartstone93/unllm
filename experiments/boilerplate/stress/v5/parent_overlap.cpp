@@ -375,6 +375,9 @@ int prepare(const J &policy,const fs::path &out) {
   const auto audit=pinned(producer["artifacts"]["overlap_audit"]);
   const auto lineage=pinned(producer["artifacts"]["compared_typed_lineage"]);
   (void)pinned(policy["prior_novelty"]);
+  const auto spreadsheet=pinned(policy["spreadsheet_reference"])["specification"];
+  require(hash(bytes(spreadsheet["path"].asString()))==spreadsheet["sha256"].asString(),
+          "Crossed spreadsheet standard document");
   require(producer["candidate_attempts"]==0 && input["candidate_attempts"]==0 &&
             input["production_activation"]==false && input["parent"]==policy["parent"],
           "Expected only the authenticated enrollment comparison");
@@ -418,6 +421,8 @@ int prepare(const J &policy,const fs::path &out) {
             "Invalid parent operation name");
         const auto dir=out/"pairs"/(id+"-"+name);
         auto comparison=pair_plan(catalog,candidate,rule,dir);
+        require(rule["wire"]!="boxed" || comparison["descriptor"]["standard_sha256"]==spreadsheet["sha256"],
+                "Parent formula uses a different standard");
         comparison["directory"]=(fs::path("pairs")/(id+"-"+name)).generic_string();
         comparison["candidate_id"]=id;
         // Historical arm is independently pinned and can demonstrate retention.
