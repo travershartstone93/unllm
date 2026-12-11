@@ -877,6 +877,7 @@ int main(int argc, char** argv) {
                       "  unllm --algorithm --help  construct and check bounded algorithms from examples\n"
                       "  unllm --catalog-search CATALOG_SHA256 QUERY  review typed choices in the qualified catalog\n"
                       "  unllm --catalog-literal CATALOG_SHA256 QUERY  use the original qualified lexical query\n"
+                      "  unllm --spec CHOICE_FILE  build a saved build_specification from catalog review\n"
                       "  unllm --file-answer FIELD=VALUE  answer an open field on a reviewed C++ file request\n"
 #endif
                       "  unllm --facts FILE        use a separate structured-fact SQLite store\n"

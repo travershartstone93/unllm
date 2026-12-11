@@ -27,7 +27,7 @@ inline std::vector<Token> tokens(std::string_view request) {
 }
 
 enum class Kind { result_type, collection, outputs, ordering, multiplicity, encoding,
-                  transform, completeness, variant, condition };
+                  transform, completeness, boundary_side, variant, condition };
 struct Requirement {
   Kind kind;
   std::string detail;
@@ -44,6 +44,7 @@ inline const char *name(Kind kind) {
     case Kind::encoding: return "encoding";
     case Kind::transform: return "additional_transformation";
     case Kind::completeness: return "complete_enumeration";
+    case Kind::boundary_side: return "boundary_side";
     case Kind::variant: return "operation_variant";
     case Kind::condition: return "explicit_condition";
   }
@@ -59,10 +60,30 @@ inline std::string value_kind(std::string_view word) {
   return {};
 }
 
+inline std::set<std::string_view> boundary_sides(const std::vector<Token> &pieces) {
+  std::set<std::string_view> sides;
+  for (std::size_t i=0;i<pieces.size();++i) {
+    const auto &word=pieces[i].word;
+    const std::string_view next=i+1<pieces.size() ? pieces[i+1].word : std::string_view{};
+    // A side word can refer to an operand. Require an explicit spatial
+    // boundary rather than inferring an output condition from that word.
+    if (word=="leading" || ((word=="left" || word=="start") && (next=="side" || next=="end" || next=="of")))
+      sides.insert("leading");
+    if (word=="trailing" || (word=="right" && (next=="side" || next=="end")))
+      sides.insert("trailing");
+    if ((word=="either" || word=="both") && (next=="side" || next=="sides" || next=="ends")) {
+      sides.insert("leading");
+      sides.insert("trailing");
+    }
+  }
+  return sides;
+}
+
 inline std::vector<Requirement> read(std::string_view request) {
   const auto pieces=tokens(request);
   static const std::set<std::string> output_verbs{
-      "emit","generate","give","output","produce","report","return","show","write","yield"};
+      "calculate","compute","determine","emit","find","generate","give","list","output","produce",
+      "report","return","show","write","yield"};
   static const std::set<std::string> modifiers{
       "a","an","all","both","complete","distinct","each","every","one","ordered","separate","sorted","the","unique"};
   static const std::set<std::string> collections{"array","collection","list","sequence","vector"};
@@ -86,7 +107,10 @@ inline std::vector<Requirement> read(std::string_view request) {
     const auto &current=pieces[i].word;
     if ((current=="check" || current=="determine" || current=="test") && word(i+1)=="whether")
       add(Kind::result_type,"boolean",i,i+1);
-    if (output_verbs.contains(current) && (i==0 || pieces[i-1].word=="and" || pieces[i-1].word=="then")) {
+    const bool requested_verb=output_verbs.contains(current) &&
+        (i==0 || word(i-1)=="and" || word(i-1)=="then" || word(i-1)=="should" || word(i-1)=="please");
+    const bool first_person_request=(current=="need" || current=="want") && i>0 && word(i-1)=="i" && word(i+1)!="to";
+    if (requested_verb || first_person_request) {
       auto head=i+1;
       if (output_stated && head<pieces.size())
         add(Kind::outputs,"independently requested results",i,head);
@@ -109,7 +133,8 @@ inline std::vector<Requirement> read(std::string_view request) {
         }
       }
       for (auto j=head+1;j<pieces.size() && !input_boundaries.contains(pieces[j].word);++j) {
-        if (word(j)=="and" && j+1<pieces.size())
+        if ((word(j)=="and" || word(j)=="plus" || (word(j)=="along" && word(j+1)=="with") ||
+             (word(j)=="as" && word(j+1)=="well" && word(j+2)=="as")) && j+1<pieces.size())
           add(Kind::outputs,"independently requested results",head,j+1);
       }
     }
@@ -121,6 +146,12 @@ inline std::vector<Requirement> read(std::string_view request) {
       add(Kind::ordering,current,i,i);
     if (duplicates.contains(current))
       add(Kind::multiplicity,current,i,i);
+    if (current=="leading" || current=="trailing")
+      add(Kind::boundary_side,current,i,std::min(i+1,pieces.size()-1));
+    if ((current=="left" || current=="right") && (word(i+1)=="side" || word(i+1)=="end") &&
+        (word(i-1)=="from" || word(i-1)=="at" ||
+         (word(i-1)=="the" && (word(i-2)=="from" || word(i-2)=="at"))))
+      add(Kind::boundary_side,current=="left" ? "leading" : "trailing",i,i+1);
     if (encodings.contains(current)) {
       auto last=i;
       while (last+1<pieces.size() && last-i<4 && word(last+1)!="and" && word(last+1)!="then") ++last;

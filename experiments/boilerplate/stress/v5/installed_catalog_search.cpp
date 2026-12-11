@@ -230,6 +230,8 @@ Json assess_outputs(const std::vector<catalog_output::Requirement> &requirements
   const auto shape=shape_of(candidate["typed_signature"]);
   const auto postcondition=candidate["postcondition"];
   const auto claim=words(postcondition["detail"].text());
+  const bool affirmative_claim=postcondition["status"].text()=="observed" &&
+      std::ranges::none_of(claim,[](const auto &term){return term=="not" || term=="except";});
   auto assessments=Json::array();
   for (const auto &requirement : requirements) {
     auto status="unresolved";
@@ -250,9 +252,16 @@ Json assess_outputs(const std::vector<catalog_output::Requirement> &requirements
     } else if (requirement.kind==Kind::outputs && shape.results.size()<2) {
       status="unsatisfied";
       reason="One declared output cannot supply the separately requested results.";
+    } else if (requirement.kind==Kind::boundary_side && affirmative_claim) {
+      const auto sides=catalog_output::boundary_sides(catalog_output::tokens(postcondition["detail"].text()));
+      if (!sides.empty()) {
+        const bool matched=sides.size()==1 && sides.contains(requirement.detail);
+        status=matched ? "satisfied" : "unsatisfied";
+        reason=matched ? "The observed postcondition establishes the requested side." :
+                         "The observed postcondition acts on a different side or on both sides.";
+      }
     } else if (requirement.kind==Kind::variant) {
-      const bool matched=postcondition["status"].text()=="observed" &&
-                         std::ranges::find(claim,requirement.detail)!=claim.end();
+      const bool matched=affirmative_claim && std::ranges::find(claim,requirement.detail)!=claim.end();
       status=matched ? "satisfied" : "unresolved";
       reason=matched ? "The observed postcondition names the requested variant." :
                        "The observed postcondition does not establish the requested variant.";
