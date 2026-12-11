@@ -54,3 +54,20 @@ E3 is reconciled with recorded holds, not an unconditional acceptance pass. No r
 ## Next action
 
 E4 starts from the retained source-witness worker revision `01d06bbe06f9e16ef12b0c653bc78c3515d90f4e` in the isolated Brick-miner branch `chatgpt/v5-acquisition-e4`. Rebuild and audit it, then measure preflight eligibility under unchanged pinned plans, including any authority or provenance rejection. Do not launch qualification or alter approval records, active catalogs, frozen goals or wire contracts. Reconcile the newer source-witness receipts before changing acquisition logic. Report discovery, eligibility, qualification and distinct ordinary deliveries as separate denominators.
+
+## E5 — Frozen English intake development audit
+
+At revision 76859b43c88953466f465407e9b2ff21d08acdf6, the public CLI produced 9/12 correct dispositions: four correct formal groundings out of seven complete or explicitly answered requests, five appropriate clarifications out of five, and zero false groundings in this small development cohort. Three programs compiled but were not executed. The rectangle goal was correctly grounded and then refused by the original catalog. The equivalent digest, rectangle and ZIP paraphrases all failed grounding (0/3); they produced seven, nine and fifteen questions respectively. The rectangle paraphrase reached the digest route rather than the geometry route. No generated-program execution or independent transfer credit follows.
+
+- Receipt SHA-256: ed8457fa04022eda7e75de30fb8a66ab2980cbb9feef4a9d24845bd8b4f242a6
+- Frozen cohort: 98a0dae972eb92e190f77da31e46410a630f737e8677638a2af7f6e7c0731056
+- CLI: 91b9bcdd50f822c37d051d2a6d91b5e934a2c965ef405c358df31945bccda182
+- Semantic worker: 676fefaef2310ce09d84757a0b641722ba1018e46fbcd56ddda3db9a62648f36 (same as E2b)
+- Active profile: 38ab38d5a102de24d818cb395264196563bbdc22ffce9277750d11c907ddf0fe
+- Active catalog: 147f1c8f7c119efccdf3c72ffa53525358a251355ea4a5311bf0b7d1e15f6e1c
+
+The principal defect is semantic coverage under paraphrase, including dispatch, not insufficient polynomial planning. Do not expand the three specialized grammars merely to pass these public prompts.
+
+### E5b — Existing semantic graph diagnostic
+
+The existing paragraph intake uses ACE/ERG and SemanticParser, but explicitly stops short of linking separate sentence requirements into a complete program. Probe those existing components against every clause of the same frozen E5 requests. Preserve source spans, normalization links, full MRS alternatives, enumeration limits, translation dispositions, local grounding traces and grammar/tool pins. Report both unique exact sentences and occurrences, separating syntax/grammar coverage from translation and local contract grounding. Shared predicates across returned readings are diagnostic only; they do not prove equivalence, unambiguous roles, negation, scope, complete obligation coverage or admission. Local goals are not complete application deliveries. This diagnostic does not alter any production intake, provider, planner, corpus or activation path and runs no generated programs. Use the findings to decide whether a general role/scope fact projection into the existing goal review is supportable; otherwise retain the missing grammar or semantic mapping as an explicit blocker. Subsequent repair must use fresh differently structured cases and retain all refusal controls.
