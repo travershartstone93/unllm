@@ -316,7 +316,8 @@ std::vector<std::vector<I>> samples(const Goal &goal) {
 Json execute_case(const fs::path &build, const fs::path &where,
                   const std::string &input, const std::optional<Json> &wanted) {
   make_directory(where);
-  const auto output = where / "output.json";
+  make_directory(where / "published");
+  const auto output = where / "published" / "output.json";
   constexpr auto sentinel = "E1c-existing-destination-must-survive\n";
   save(where / "input.json", input);
   save(output, sentinel);
@@ -332,7 +333,7 @@ Json execute_case(const fs::path &build, const fs::path &where,
       "--symlink", "usr/lib", "/lib64", "--dev", "/dev", "--proc", "/proc",
       "--tmpfs", "/tmp", "--ro-bind", build.string(), "/app",
       "--ro-bind", (where / "input.json").string(), "/input",
-      "--bind", where.string(), "/out", "--chdir", "/out",
+      "--bind", (where / "published").string(), "/out", "--chdir", "/out",
       "--setenv", "PATH", "/usr/bin", "--setenv", "LANG", "C.UTF-8",
       "--setenv", "TMPDIR", "/tmp", "--", "/usr/bin/prlimit",
       "--core=0:0", "--cpu=15:15", "--fsize=1048576:1048576",
@@ -343,6 +344,7 @@ Json execute_case(const fs::path &build, const fs::path &where,
     save(where / "stdout.txt", run_result.out);
     save(where / "stderr.txt", run_result.err);
     require(fs::is_regular_file(fs::symlink_status(output)), "Output is not a regular file");
+    require(read_file(where / "input.json", 1048576) == input, "Input bytes changed during execution");
     const auto actual = read_file(output, 1048576);
     result.set("output_sha256", s(sha256(actual)));
     if (wanted) {
