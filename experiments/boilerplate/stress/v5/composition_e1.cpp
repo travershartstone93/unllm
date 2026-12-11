@@ -18,6 +18,8 @@
 #include <vector>
 #include "integer_polynomial_plan.h"
 #include "standard_program_build.h"
+#include "unllm/symbolic/grounding.h"
+#include "reviewed_record_intake.h"
 
 namespace {
 using namespace v5;
@@ -846,9 +848,175 @@ int audit_intake(const fs::path &corpus,const std::string &catalog_pin,const fs:
   std::cout<<canonical(report)<<'\n';
   return errors || false_grounding ? 1 : 0;
 }
+// E5b: inspect the existing grammar and semantic translator independently
+// of the installed-file dispatch. Keep all parse alternatives, not a chosen
+// interpretation. The common predicate inventory is diagnostic, not a proof
+// of meaning or authority to construct a program.
+Json string_set(const std::set<std::string> &values) {
+  auto out=Json::array();
+  for(const auto &value:values) out.push(s(value));
+  return out;
+}
+int audit_semantic_readings(const fs::path &resources,const fs::path &cohort_path,
+                            const std::string &cohort_pin,const fs::path &requested_work) {
+  const auto raw=read_file(cohort_path,64*1024);
+  require(sha256(raw)==cohort_pin,"Frozen intake cohort pin differs");
+  const auto cohort=Json::parse(raw);
+  const auto cases=cohort["cases"];
+  require(cohort["schema"].text()=="unllm.v5-intake-audit/1" && cases.is_array() &&
+    cases.size()>0 && cases.size()<=20,"Invalid intake cohort");
+  const auto work=fs::canonical(requested_work.parent_path())/requested_work.filename();
+  require(!is_under(work,resources),"Keep diagnostic outputs outside the source tree");
+  const auto exe=fs::canonical("/proc/self/exe");
+  const auto worker_pin=binding_admission::file_pin(exe);
+  const auto grammar=resources/".deps/erg.dat";
+  const auto ace=resources/".deps/ace-0.9.34/ace";
+  const auto lexicon=resources/"data/program_semantics.json";
+  const auto grammar_pin=binding_admission::file_pin(grammar);
+  const auto ace_pin=binding_admission::file_pin(ace);
+  const auto lexicon_pin=binding_admission::file_pin(lexicon);
+  std::set<std::string> ids;
+  for(const auto &item:cases.items()) {
+    const auto id=item["id"].text(),request=item["request"].text();
+    require(!id.empty() && id.size()<=64 && id.find_first_not_of("abcdefghijklmnopqrstuvwxyz0123456789_-")==id.npos &&
+      ids.insert(id).second && !request.empty() && request.size()<=8192,"Invalid intake test");
+    require(record_source_clauses(request).size()<=24,"Clause budget exceeded");
+  }
+  make_directory(work);
+  save(work/"frozen-cohort.json",raw);
+  auto report=object({{"schema",s("unllm.v5-semantic-reading-audit/1")},
+    {"scope",s("existing ACE/ERG and semantic translation; development diagnostics only; no formal goal admission")},
+    {"cohort_sha256",s(cohort_pin)},{"runner_sha256",s(worker_pin)},{"grammar_sha256",s(grammar_pin)},
+    {"ace_sha256",s(ace_pin)},{"lexicon_sha256",s(lexicon_pin)},
+    {"model_calls",n(0)},{"generated_program_executions",n(0)}});
+  auto rows=Json::array();
+  // Exact repeated sentences share a diagnostic reading, never a synthesized
+  // goal. Report both the unique probes and the full case occurrence count.
+  std::map<std::string,Json> cache;
+  unsigned occurrences=0,has_readings=0,complete_readings=0,translated=0,local_goals=0;
+  unsigned grammar_errors=0;
+  const auto probe=[&](const std::string &sentence) {
+    const auto id=sha256(sentence);
+    if(const auto found=cache.find(id);found!=cache.end()) return found->second;
+    auto row=object({{"sentence",s(sentence)},{"sentence_sha256",s(id)}});
+    auto attempts=Json::array(), translations=Json::array();
+    std::set<std::string> possible,common;
+    bool first_reading=true,enumeration_complete=true;
+    unsigned readings=0;
+    ParseStats stats;
+    std::string stage="grammar";
+    const auto started=Clock::now();
+    try {
+      SemanticParser parser(resources);
+      parser.observe_parse=[&](const std::string &normalized,const Json &spans,bool fragment,const ParseResult &result) {
+        auto evidence=object({{"normalized",s(normalized)},{"source_links",spans},
+          {"fragment",Json::boolean(fragment)},{"candidate_limit",Json::boolean(result.reached_candidate_limit)},
+          {"error",s(result.error)},{"notes",s(result.notes.substr(0,8192))},{"analyses",Json::array()}});
+        auto graphs=Json::array();
+        for(const auto &mrs:result.analyses) {
+          graphs.push(mrs.data());
+          std::set<std::string> predicates;
+          for(const auto &p:mrs.rels) predicates.insert(p.predicate);
+          possible.insert(predicates.begin(),predicates.end());
+          if(first_reading) common=predicates;
+          else {
+            std::set<std::string> intersection;
+            for(const auto &p:common) if(predicates.contains(p)) intersection.insert(p);
+            common=std::move(intersection);
+          }
+          first_reading=false;
+          ++readings;
+        }
+        enumeration_complete&=!result.reached_candidate_limit && result.error.empty();
+        const auto path=work/(id+"-attempt-"+std::to_string(attempts.size())+".json");
+        evidence.set("analyses",graphs);
+        save(path,canonical(evidence)+"\n");
+        attempts.push(object({{"normalized",s(normalized)},{"fragment",Json::boolean(fragment)},
+          {"reading_count",n(result.analyses.size())},{"candidate_limit",Json::boolean(result.reached_candidate_limit)},
+          {"error",s(result.error)},{"evidence_sha256",s(binding_admission::file_pin(path))},
+          {"evidence",s(path.filename().string())}}));
+      };
+      parser.observe_translation=[&](const std::string &status) {translations.push(s(status));};
+      const auto deadline=after_ms(18000);
+      const auto meaning=parser.parse(sentence,[](const std::string &,bool)->std::string {
+        throw Unsupported("Unbound factual entity in programming request");
+      },{},deadline,true,&stats);
+      row.set("translated",Json::boolean(true));
+      row.set("meaning",meaning.data());
+      row.set("program_reading_limit",n(meaning.exhausted_program_readings));
+      stage="local_grounding";
+      Json trace,requirements;
+      const auto local=ground_program(meaning,resources,&trace,&requirements);
+      row.set("local_goal",local);
+      row.set("grounding_trace",trace);
+      row.set("requirement_readings",requirements);
+      row.set("status",s("local_goal_only"));
+    } catch(const Unsupported &e) {
+      row.set("status",s("unsupported"));row.set("diagnostic",s(e.what()));
+    } catch(const Ambiguous &e) {
+      row.set("status",s("ambiguous"));row.set("diagnostic",s(e.what()));
+    } catch(const ResourceLimit &e) {
+      enumeration_complete=false;
+      row.set("status",s("resource_limit"));row.set("diagnostic",s(e.what()));
+    } catch(const std::exception &e) {
+      enumeration_complete=false;
+      row.set("status",s("error"));row.set("diagnostic",s(e.what()));
+    }
+    row.set("stage",s(stage));
+    row.set("attempts",attempts);row.set("translation_dispositions",translations);
+    row.set("readings",n(readings));row.set("parse_attempts",n(stats.attempts));
+    row.set("enumeration_complete",Json::boolean(readings>0 && enumeration_complete));
+    row.set("predicates_seen",string_set(possible));
+    row.set("predicates_shared_by_returned_readings",string_set(common));
+    row.set("elapsed_ms",n(std::chrono::duration_cast<std::chrono::milliseconds>(Clock::now()-started).count()));
+    // Persist the complete alternatives separately; the returned receipt
+    // carries source spans, counts, inventories and diagnostics only.
+    const auto full=work/(id+"-reading.json");
+    save(full,canonical(row)+"\n");
+    row.set("meaning",Json{});row.set("grounding_trace",Json{});
+    row.set("requirement_readings",Json{});
+    row.set("full_reading_sha256",s(binding_admission::file_pin(full)));
+    cache.emplace(id,row);
+    return row;
+  };
+  for(const auto &item:cases.items()) {
+    const auto request=item["request"].text();
+    auto clauses=Json::array();
+    unsigned parsed=0,complete=0,accepted=0,local=0;
+    for(const auto &clause:record_source_clauses(request)) {
+      auto row=probe(clause.citation["quote"].text()).clone();
+      row.set("clause",s(clause.id));row.set("source_span",clause.citation);
+      ++occurrences;
+      if(row["readings"].integer()>0) {++parsed;++has_readings;}
+      if(row["enumeration_complete"].flag()) {++complete;++complete_readings;}
+      if(row["translated"].is_boolean() && row["translated"].flag()) {++accepted;++translated;}
+      if(row["status"].text()=="local_goal_only") {++local;++local_goals;}
+      grammar_errors+=row["status"].text()=="error";
+      clauses.push(row);
+    }
+    rows.push(object({{"id",item["id"]},{"expected",item["expected"]},
+      {"request_sha256",s(sha256(request))},{"clauses",clauses},{"clause_count",n(clauses.size())},
+      {"clauses_with_readings",n(parsed)},{"clauses_with_complete_enumeration",n(complete)},
+      {"clauses_translated",n(accepted)},{"local_goals_only",n(local)}}));
+    report.set("cases",rows);report.set("clause_occurrences",n(occurrences));
+    report.set("unique_sentence_probes",n(cache.size()));report.set("clauses_with_readings",n(has_readings));
+    report.set("clauses_with_complete_enumeration",n(complete_readings));report.set("clauses_translated",n(translated));
+    report.set("local_goals_only",n(local_goals));report.set("error_occurrences",n(grammar_errors));
+    save(work/"e5b-results.json",canonical(report)+"\n");
+  }
+  require(binding_admission::file_pin(exe)==worker_pin && binding_admission::file_pin(grammar)==grammar_pin &&
+    binding_admission::file_pin(ace)==ace_pin && binding_admission::file_pin(lexicon)==lexicon_pin &&
+    sha256(read_file(cohort_path,64*1024))==cohort_pin,"Semantic reading inputs changed");
+  report.set("pins_preserved",Json::boolean(true));
+  save(work/"e5b-results.json",canonical(report)+"\n");
+  std::cout<<canonical(report)<<'\n';
+  return grammar_errors?1:0;
+}
 } // namespace
 
 int main(int argc, char **argv) try {
+  if(argc==6 && std::string(argv[1])=="--audit-semantic-readings")
+    return audit_semantic_readings(fs::canonical(argv[2]),fs::canonical(argv[3]),argv[4],fs::absolute(argv[5]));
   if (argc==8 && std::string(argv[1])=="--audit-intake")
     return audit_intake(fs::canonical(argv[2]),argv[3],fs::canonical(argv[4]),fs::canonical(argv[5]),argv[6],fs::absolute(argv[7]));
   if (argc == 7 && std::string(argv[1]) == "--execute")
