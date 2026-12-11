@@ -415,14 +415,15 @@ void verify_link(const fs::path &build, const CatalogRef &catalog,
   require(selections.empty(), "Not every selected binding was emitted");
 }
 Json build_arm(const fs::path &worker, const CatalogRef &catalog, const Goal &goal,
-               const fs::path &where, bool expect_refusal) {
+               const fs::path &where, bool expect_refusal,
+               const Json &exact_goal = {}, bool exploratory = false) {
   make_directory(where);
   const auto build = where / "program-build";
   const auto spec = where / "goal.json";
-  const auto request = goal_json(goal);
+  const auto request = exact_goal.null() ? goal_json(goal) : exact_goal;
   save(spec, canonical(request) + "\n");
   auto row = object({{"goal", request}, {"catalog_sha256", s(catalog.pin)},
-                    {"expected_refusal", Json::boolean(expect_refusal)}});
+                    {"expected_refusal", exploratory ? Json{} : Json::boolean(expect_refusal)}});
   const auto started = Clock::now();
   std::string phase = "build";
   try {
@@ -450,7 +451,17 @@ Json build_arm(const fs::path &worker, const CatalogRef &catalog, const Goal &go
             decision["goal_sha256"].text() == digest(request) &&
             decision["development_only"].is_boolean() && !decision["development_only"].flag(),
             "Ordinary decision pin mismatch");
-    if (expect_refusal) {
+    if (exploratory && built.exit_code == 2) {
+      const auto status = decision["status"].text();
+      require((status == "no_qualified_provider" || status == "search_budget_exhausted") &&
+              !fs::exists(build / "program") && !fs::exists(build / "emission.json"),
+              "Unclassified or post-emission refusal");
+      row.set("status", s(status));
+      row.set("first_blocker", s("planning_or_provider_availability"));
+      row.set("considered", decision["considered"]);
+      if (!decision["composition"].null())
+        row.set("composition", compact_plan(decision["composition"]));
+    } else if (expect_refusal) {
       require(built.exit_code == 2 && decision["status"].text() == "no_qualified_provider" &&
               !fs::exists(build / "program") && !fs::exists(build / "emission.json"),
               "Baseline did not reproduce the expected pre-emission refusal");
@@ -571,14 +582,113 @@ int execute_matched(const CatalogRef &baseline, const CatalogRef &stage,
   std::cout << canonical(report) << '\n';
   return baseline_refusals == matched_goals().size() && stage_verified == matched_goals().size() ? 0 : 1;
 }
+// E2: freeze the externally supplied formal goals before executing either arm.
+// No provider names, physical plans, expected outputs or acceptance labels
+// are accepted in this cohort envelope. Missing plans remain measured outcomes.
+int execute_cohort(const CatalogRef &baseline, const CatalogRef &stage,
+                   const fs::path &cohort_path, const std::string &cohort_pin,
+                   const fs::path &requested_work) {
+  verify_pin(baseline);
+  verify_pin(stage);
+  require(baseline.pin != stage.pin, "Both arms identify the same catalog");
+  const auto bytes = read_file(cohort_path, 64 * 1024);
+  require(cohort_pin.size() == 64 && sha256(bytes) == cohort_pin,
+          "Frozen cohort hash mismatch");
+  const auto cohort = Json::parse(bytes);
+  const auto goals = cohort["cases"];
+  require(cohort.is_object() && cohort.size() == 2 &&
+          cohort["schema"].text() == "unllm.v5-polynomial-cohort/1" &&
+          goals.is_array() && goals.size() >= 1 && goals.size() <= 12,
+          "Invalid cohort envelope (1 to 12 formal goals)");
+  std::set<std::string> ids;
+  for (const auto &item : goals.items()) {
+    const auto id = item["id"].text();
+    const auto goal = item["goal"];
+    require(item.is_object() && item.size() == 2 && !id.empty() && id.size() <= 64 &&
+            id.find_first_not_of("abcdefghijklmnopqrstuvwxyz0123456789_-") == id.npos &&
+            ids.insert(id).second &&
+            goal["version"].text() == unllm::integer_polynomial_goal_version,
+            "Invalid or duplicate cohort identity or goal version");
+    validate_standard_goal(goal);
+    const auto parsed = poly::read_goal(goal);
+    for (const auto &args : samples(parsed)) (void)expected(parsed, args);
+  }
+  const auto work = fs::canonical(requested_work.parent_path()) / requested_work.filename();
+  require(!is_under(work, baseline.path) && !is_under(work, stage.path),
+          "Experiment output must be outside both catalogs");
+  make_directory(work);
+  save(work / "frozen-cohort.json", bytes);
+  const auto worker = fs::canonical("/proc/self/exe").parent_path() / "v5-semantic-build";
+  require(fs::is_regular_file(worker), "Build v5-semantic-build before E2");
+  const auto worker_pin = binding_admission::file_pin(worker);
+  auto report = object({{"schema", s("unllm.v5-composition-e2/1")},
+    {"scope", s("frozen formal goal cohort; paired ordinary semantic builds; sampled arithmetic oracle; external authorship not established by runner")},
+    {"cohort_sha256", s(cohort_pin)}, {"case_denominator", n(goals.size())},
+    {"worker_sha256", s(worker_pin)},
+    {"runner_sha256", s(binding_admission::file_pin(fs::canonical("/proc/self/exe")))},
+    {"baseline", object({{"path", s(baseline.path.string())}, {"sha256", s(baseline.pin)}})},
+    {"stage", object({{"path", s(stage.path.string())}, {"sha256", s(stage.pin)}})}});
+  auto rows = Json::array();
+  unsigned old_verified = 0, next_verified = 0, newly_enabled = 0,
+      regressions = 0, no_plan = 0, errors = 0, checked = 0;
+  const auto is_refusal = [](const Json &row) {
+    const auto status = row["status"].text();
+    return status == "no_qualified_provider" || status == "search_budget_exhausted";
+  };
+  const auto is_verified = [](const Json &row) {
+    return row["status"].text() == "verified_program";
+  };
+  for (const auto &item : goals.items()) {
+    const auto id = item["id"].text();
+    const auto exact = item["goal"];
+    const auto goal = poly::read_goal(exact);
+    const auto dir = work / id;
+    make_directory(dir);
+    auto old = build_arm(worker, baseline, goal, dir / "baseline", false, exact, true);
+    auto next = build_arm(worker, stage, goal, dir / "stage", false, exact, true);
+    old_verified += is_verified(old);
+    next_verified += is_verified(next);
+    newly_enabled += is_refusal(old) && is_verified(next);
+    regressions += is_verified(old) && !is_verified(next);
+    no_plan += is_refusal(next);
+    errors += !is_verified(old) && !is_refusal(old);
+    errors += !is_verified(next) && !is_refusal(next);
+    checked += next["checked_rows"].integer();
+    rows.push(object({{"id", s(id)}, {"goal_sha256", s(digest(exact))},
+                      {"baseline", old}, {"stage", next}}));
+    report.set("cases", rows);
+    report.set("baseline_verified_programs", n(old_verified));
+    report.set("stage_verified_programs", n(next_verified));
+    report.set("newly_enabled_programs", n(newly_enabled));
+    report.set("regressions", n(regressions));
+    report.set("stage_no_plan", n(no_plan));
+    report.set("arm_errors_or_execution_failures", n(errors));
+    report.set("stage_verified_rows", n(checked));
+    save(work / "e2-results.json", canonical(report) + "\n");
+  }
+  verify_pin(baseline);
+  verify_pin(stage);
+  require(binding_admission::file_pin(worker) == worker_pin &&
+          sha256(read_file(cohort_path, 64 * 1024)) == cohort_pin,
+          "Worker or frozen cohort changed during comparison");
+  report.set("pins_preserved", Json::boolean(true));
+  save(work / "e2-results.json", canonical(report) + "\n");
+  std::cout << canonical(report) << '\n';
+  // A classified refusal is a result, not a verified program or infrastructure error.
+  return errors || regressions ? 1 : 0;
+}
 } // namespace
 
 int main(int argc, char **argv) try {
   if (argc == 7 && std::string(argv[1]) == "--execute")
     return execute_matched({fs::canonical(argv[2]), argv[3]},
                            {fs::canonical(argv[4]), argv[5]}, fs::absolute(argv[6]));
+  if (argc == 9 && std::string(argv[1]) == "--execute-cohort")
+    return execute_cohort({fs::canonical(argv[2]), argv[3]},
+                          {fs::canonical(argv[4]), argv[5]}, fs::canonical(argv[6]),
+                          argv[7], fs::absolute(argv[8]));
   require(argc == 1 || (argc == 4 && std::string(argv[1]) == "--catalog"),
-          "Usage: v5-composition-e1 [--catalog PACKAGE MANIFEST_SHA256 | --execute BASELINE PIN STAGE PIN NEW_WORKDIR]");
+          "Usage: v5-composition-e1 [--catalog PACKAGE MANIFEST_SHA256 | --execute BASELINE PIN STAGE PIN NEW_WORKDIR | --execute-cohort BASELINE PIN STAGE PIN COHORT COHORT_SHA NEW_WORKDIR]");
   Suite suite;
   suite.positive("addition", sum, full(), 1);
   suite.positive("multiplication", product, full(), 1);
