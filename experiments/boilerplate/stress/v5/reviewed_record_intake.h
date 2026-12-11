@@ -5,6 +5,7 @@
 #include <algorithm>
 #include <cctype>
 #include <optional>
+#include <functional>
 #include <regex>
 
 namespace v5 {
@@ -19,6 +20,26 @@ struct RecordSourceClause {
   Json citation;
 };
 
+// Opt-in internal development input. No installed route constructs this
+// callback. Its caller must establish the graph evidence and any explicit
+// whole-clause confirmation; this reviewer still binds the fact to its own
+// typed input role and accounts for the other source obligations.
+using PartialClauseReview = std::function<Json(const RecordSourceClause &)>;
+inline bool reviewed_partial_target(const Json &fact,const char *kind,
+                                    const char *quantifier,const char *entity,
+                                    const Json &modifiers) {
+  return fact.is_object() && fact["kind"].text()==kind &&
+    fact["quantifier"].text()==quantifier &&
+    fact["target"]["kind"].text()==entity &&
+    canonical(fact["target"]["modifiers"])==canonical(modifiers);
+}
+inline void verify_partial_clause_review(const Json &review,const RecordSourceClause &clause) {
+  const auto mode=review["mode"].text();
+  check(review["source_sha256"].text()==sha256(clause.citation["quote"].text()) &&
+    (mode=="unanimous"||mode=="explicit_whole_clause_confirmation") &&
+    review["graph_sha256"].is_string() && review["graph_sha256"].text().size()==64 &&
+    review["fact"].is_object(),"Partial requirement crosses source review");
+}
 inline std::vector<RecordSourceClause> record_source_clauses(const std::string &request) {
   std::vector<RecordSourceClause> clauses;
   for (std::size_t position = 0; position < request.size();) {
@@ -97,7 +118,8 @@ inline std::string reviewed_digest_role(const binding_admission::Package &packag
 }
 
 inline RecordIntake ground_record_intake(const std::string &request, const std::string &answer,
-                                        const binding_admission::Package &catalog) {
+                                        const binding_admission::Package &catalog,
+                                        const PartialClauseReview &partial_review = {}) {
   RecordIntake result;
   result.review.set("request", Json::string(request));
   auto ask = [&](const std::string &field, const std::string &message) {
@@ -123,7 +145,7 @@ inline RecordIntake ground_record_intake(const std::string &request, const std::
       ignore_case);
   auto citations = Json::object(), obligations = Json::array();
   std::string input_id, limit_id, map_id, output_id, operation, separator_id, order_id;
-  auto limit_citations = Json::array();
+  auto limit_citations = Json::array(), partial_evidence = Json::object();
   std::optional<std::int64_t> max_bytes;
   bool conflicting_limit = false, excludes_lf = false, output_order = false;
   auto register_limit = [&](std::string_view text, const std::string &id) {
@@ -139,6 +161,21 @@ inline RecordIntake ground_record_intake(const std::string &request, const std::
   for (const auto &[id, clause, citation] : record_source_clauses(request)) {
     obligations.push(Json::string(id));
     citations.set(id, citation);
+    if (partial_review) {
+      const auto evidence=partial_review(RecordSourceClause{id,clause,citation});
+      if (!evidence.null()) {
+        verify_partial_clause_review(evidence,RecordSourceClause{id,clause,citation});
+        const auto fact=evidence["fact"],measure=fact["measure"];
+        if (reviewed_partial_target(fact,"maximum_measure","each","record",Json::array()) &&
+            measure["unit"].text()=="byte" && measure["inclusive"].is_boolean() &&
+            measure["inclusive"].flag() && measure["maximum"].is_integer() &&
+            measure["maximum"].integer()>=0) {
+          register_limit(std::to_string(measure["maximum"].integer()),id);
+          partial_evidence.set(id,evidence);
+        } else ask(id+".source","The partial requirement does not constrain each input byte record.");
+        continue;
+      }
+    }
     std::smatch match;
     if (std::regex_match(clause, match, source) && input_id.empty()) {
       input_id = id;
@@ -192,6 +229,7 @@ inline RecordIntake ground_record_intake(const std::string &request, const std::
     }
   }
   result.review.set("citations", citations);
+  if (partial_review) result.review.set("partial_requirement_evidence",partial_evidence);
   result.review.set("field_sources", binding_admission::object({
       {"input.record_framing", Json::string(input_id)}, {"input.max_bytes", Json::string(limit_id)},
       {"input.separator_policy", Json::string(separator_id)}, {"operation", Json::string(map_id)},
