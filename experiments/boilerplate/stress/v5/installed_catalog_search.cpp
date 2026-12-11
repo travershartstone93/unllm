@@ -1,5 +1,6 @@
 #include "installed_catalog_search.h"
 #include "catalog_output_obligations.h"
+#include "catalog_collection_intent.h"
 #include "catalog_predicate_intent.h"
 #include "qualified_catalog_lexical.h"
 #include "qualified_binding_view.h"
@@ -214,7 +215,7 @@ void check_intent(Candidate &candidate, const Intent &intent) {
 }
 
 Json review_candidate(const Package &pkg, sqlite3 *db, const Candidate &candidate,
-                      const binding_admission::QualifiedBindingView &qualified, const Json &raw) {
+                      const binding_admission::QualifiedBindingView &qualified, const Json &raw, bool collection) {
   const auto binding = candidate.entry["binding"], key = binding["key"];
   const auto name = required_text(key,"binding_id");
   const auto exact = qualified.select(db,raw,name,required_text(key,"from"),required_text(key,"to"),{"postconditions"});
@@ -245,6 +246,7 @@ Json review_candidate(const Package &pkg, sqlite3 *db, const Candidate &candidat
       {"postcondition",contract["claims"]["postconditions"]},{"signed_source",contract["source"]},
       {"physical_ports",physical_ports},{"matching_terms",candidate.matching_terms},
       {"typed_matches",Json::number(candidate.typed_matches)},{"score",Json::number(candidate.score)}});
+  if (collection) result.set("checked_claims",contract["claims"]);
   return result;
 }
 
@@ -315,18 +317,89 @@ Json assess_outputs(const std::vector<catalog_output::Requirement> &requirements
   return assessments;
 }
 
+Json assess_collection(const std::vector<catalog_output::Requirement> &requirements, const std::string &query,
+                       const catalog_collection::Intent &intent, const Json &plan, bool confirmed) {
+  using catalog_output::Kind;
+  auto assessments=Json::array();
+  for (const auto &requirement : requirements) {
+    bool satisfied=false;
+    if (!plan.null() && !intent.conflict) {
+      switch (requirement.kind) {
+      case Kind::predicate:
+        satisfied=true;
+        break;
+      case Kind::ordering:
+        satisfied=(intent.ordered || confirmed) && (requirement.detail=="order" || requirement.detail=="ordered");
+        break;
+      case Kind::multiplicity:
+        satisfied=(intent.preserve || confirmed) &&
+                  (requirement.detail=="preserve" || requirement.detail=="duplicates" ||
+                   requirement.detail=="duplicate" || requirement.detail=="multiplicity");
+        break;
+      case Kind::collection:
+        satisfied=!intent.count && (requirement.detail=="collection" || requirement.detail==intent.element);
+        break;
+      case Kind::result_type:
+        satisfied=intent.count && (requirement.detail=="integer" || requirement.detail=="number");
+        break;
+      default:
+        break;
+      }
+    }
+    auto row=catalog_output::to_json(requirement,query);
+    row.set("status",s(satisfied ? "satisfied" : "unresolved"));
+    row.set("reason",s(satisfied ? "The checked per-element predicate and ordered projection cover this requirement." :
+                                   "The ordinary projection cannot establish this requested relation, policy or result shape."));
+    assessments.push(row);
+  }
+  return assessments;
+}
+
 Json typed_candidates(const Package &pkg, const std::string &manifest_pin,
-                      const Json &observations, const std::string &query) {
+                      const Json &observations, const std::string &query, std::string_view selection) {
   using catalog_predicate::Relation;
   using catalog_output::Kind;
   const auto tokens = words(query);
   auto intent = interpret(tokens);
   intent.predicate=catalog_predicate::read(query);
-  const auto relation=intent.predicate.relation;
+  const auto collection=catalog_collection::read(query);
+  auto relation=intent.predicate.relation;
+  if (collection.relation=="any_common") relation=Relation::any_common;
+  if (collection.relation=="suffix") relation=Relation::suffix;
+  if (collection.relation=="prefix") relation=Relation::prefix;
   const bool predicate=relation!=Relation::none && relation!=Relation::common_values;
   auto outputs=catalog_output::read(query,predicate && relation!=Relation::ambiguous);
-  if (relation!=Relation::none) {
-    outputs.push_back({Kind::predicate,std::string(catalog_predicate::name(relation)),
+  const bool needs_confirmation=collection.applies && !collection.conflict && !collection.relation.empty() &&
+      (collection.count ? (!collection.first || !collection.preserve) :
+                          (!collection.first || !collection.ordered || !collection.preserve));
+  const bool can_confirm=collection.applies && !collection.count && !collection.conflict &&
+      !collection.relation.empty() && (collection.ordered || collection.first);
+  check(selection.empty() || (selection=="keep-first-occurrences" && can_confirm && needs_confirmation),
+        "The answer does not apply to an unresolved first-list selection policy");
+  const bool confirmed=!selection.empty();
+  if (collection.applies) {
+    outputs.push_back({Kind::predicate,collection.relation.empty() ? "unresolved element relation" : collection.relation,
+                       collection.predicate_span.begin,collection.predicate_span.end});
+    outputs.push_back({collection.count ? Kind::result_type : Kind::collection,
+                       collection.count ? "integer" : collection.element.empty() ? "collection" : collection.element,
+                       collection.result_span.begin,collection.result_span.end});
+    outputs.push_back({Kind::multiplicity,"preserve",collection.duplicate_span.begin,collection.duplicate_span.end});
+    if (!collection.count) outputs.push_back({Kind::ordering,"order",collection.ordinal_span.begin,collection.ordinal_span.end});
+    if (relation!=Relation::none && !collection.relation.empty()) {
+      intent.types.clear();
+      intent.uncertainties=Json::array();
+      intent.arity=2;
+      intent.numeric_result=false;
+      intent.count_requested=false;
+      intent.ordered_operands=relation==Relation::any_common ?
+          std::vector<std::string>{"list of integer","list of integer"} : std::vector<std::string>{"string","string"};
+    }
+    if (needs_confirmation && !confirmed)
+      intent.uncertainties.push(s("Should the result keep each matching occurrence from the first list, in its original order?"));
+    if (collection.relation.empty())
+      intent.uncertainties.push(s("Which relation should select the elements from these list operands?"));
+  } else if (relation!=Relation::none) {
+      outputs.push_back({Kind::predicate,std::string(catalog_predicate::name(relation)),
                        intent.predicate.begin,intent.predicate.end});
     const auto result_kind=predicate ? Kind::result_type : Kind::collection;
     if (std::ranges::none_of(outputs,[&](const auto &requirement){return requirement.kind==result_kind;}))
@@ -459,8 +532,14 @@ Json typed_candidates(const Package &pkg, const std::string &manifest_pin,
     try {
       const bool specific = candidate.direct_rank || candidate.content_matches >= 2 || candidate.typed_matches >= 2 ||
                             candidate.predicate_match;
-      auto row = review_candidate(pkg,db.get(),candidate,qualified,raw);
-      const auto assessments=assess_outputs(outputs,query,row,intent.predicate);
+      auto row = review_candidate(pkg,db.get(),candidate,qualified,raw,collection.applies);
+      Json stream;
+      if (collection.applies && !collection.relation.empty() && !collection.conflict &&
+          (!needs_confirmation || confirmed))
+        stream=standard_filter_projection(candidate.descriptor,row["checked_claims"],collection.relation,collection.count);
+      const auto assessments=collection.applies ? assess_collection(outputs,query,collection,stream,confirmed) :
+                                                  assess_outputs(outputs,query,row,intent.predicate);
+      if (!stream.null()) row.set("stream_plan",stream);
       const bool complete=std::ranges::all_of(assessments.items(),[](const auto &check) {
         return check["status"].text()=="satisfied";
       });
@@ -476,6 +555,11 @@ Json typed_candidates(const Package &pkg, const std::string &manifest_pin,
             {"request",s(query)},{"request_sha256",s(sha256(query))},{"logical_id",binding["logical_id"]},
             {"binding_sha256",binding["binding_sha256"]},{"contract_sha256",binding["contract_sha256"]},
             {"obligations_sha256",s(sha256(canonical(assessments)))}}));
+        if (confirmed) {
+          auto spec=row["build_specification"];
+          spec.set("selection_answer",s(std::string(selection)));
+          row.set("build_specification",spec);
+        }
         has_choice=true;
       }
       if (!specific) row.set("review_note",s("Confirm the specific operation or its variant in the published claim."));
@@ -495,13 +579,14 @@ Json typed_candidates(const Package &pkg, const std::string &manifest_pin,
       {"intent",object({{"operand_types",operand_types},{"arity_hint",Json::number(intent.arity)},
           {"series",b(intent.series)},{"numeric_result",b(intent.numeric_result)},
           {"count_requested",b(intent.count_requested)}})},
+      {"selection_option",s(can_confirm && needs_confirmation ? "keep-first-occurrences" : "")},
       {"questions",intent.uncertainties},{"authored_output_requirements",authored},{"candidates",candidates},
       {"screened",screened},{"refused_evidence",refused},
       {"predicate_review",object({{"contracts_read",n(predicate_reviews)},{"truncated",b(predicate_truncated)}})},
       {"promotion_count",n(0)},{"review_required",b(true)}});
 }
 Json catalog_review(const fs::path &package, const std::string &manifest_pin,
-                    const std::string &query, bool literal) {
+                    const std::string &query, bool literal, std::string_view selection = {}) {
   const auto start = std::chrono::steady_clock::now();
   check(!query.empty() && query.size()<=256 && query.find_first_of("\r\n\t")==query.npos,
         "Catalog query must be one nonempty line of at most 256 bytes");
@@ -522,7 +607,7 @@ Json catalog_review(const fs::path &package, const std::string &manifest_pin,
     response = object({{"status",s("literal")},{"literal_hits",hits}});
   } else {
     const auto observations = lexical.query(query);
-    response = typed_candidates(pkg,manifest_pin,observations,query);
+    response = typed_candidates(pkg,manifest_pin,observations,query,selection);
     response.set("lexical",observations);
   }
   response.set("schema",s("unllm.installed-catalog-search/1"));
@@ -535,20 +620,21 @@ Json catalog_review(const fs::path &package, const std::string &manifest_pin,
 } // namespace
 
 int search_installed_catalog(const fs::path &package, const std::string &manifest_pin,
-                             const std::string &query, bool literal) {
-  std::cout << canonical(catalog_review(package,manifest_pin,query,literal)) << '\n';
+                             const std::string &query, bool literal, std::string_view selection) {
+  std::cout << canonical(catalog_review(package,manifest_pin,query,literal,selection)) << '\n';
   return 0;
 }
 
 Json authorize_installed_catalog_choice(const fs::path &package, const std::string &manifest_pin,
                                         const Json &choice) {
-  check(choice.size()==8 && choice["version"].text()==unllm::catalog_search_choice_version &&
+  const auto answer=choice["selection_answer"];
+  check((choice.size()==8 || (choice.size()==9 && answer.is_string() && !answer.text().empty())) && choice["version"].text()==unllm::catalog_search_choice_version &&
             choice["catalog_sha256"].text()==manifest_pin,
         "Catalog choice does not match the pinned generation");
   const auto request=required_text(choice,"request");
   const auto identity=required_text(choice,"logical_id");
   check(sha256(request)==choice["request_sha256"].text(),"Catalog choice request digest differs");
-  const auto review=catalog_review(package,manifest_pin,request,false);
+  const auto review=catalog_review(package,manifest_pin,request,false,answer.text());
   for (const auto &row : review["candidates"].items()) {
     if (row["binding"]["logical_id"].text()!=identity) continue;
     check(!row["build_specification"].null(),"Selected candidate leaves an installed request obligation unresolved");
@@ -556,10 +642,14 @@ Json authorize_installed_catalog_choice(const fs::path &package, const std::stri
           "Catalog choice differs from the reviewed identity or obligation evidence");
     auto goal=object({{"version",s(standard_goal_version)},{"operation",row["operation"]},
         {"standard_sha256",row["standard_sha256"]},{"signature",row["typed_signature"]}});
+    if (const auto stream=row["stream_plan"]; !stream.null()) {
+      goal=object({{"version",s(ordered_filter_goal_version)},{"predicate",goal},{"relation",stream["relation"]},
+                   {"result",s(stream["result"].text()=="integer" ? "count" : "values")}});
+    }
     validate_standard_goal(goal);
     return object({{"goal",goal},{"search_choice",choice},{"binding",row["binding"]},
         {"authored_output_requirements",review["authored_output_requirements"]},
-        {"build_obligations",row["build_obligations"]}});
+        {"build_obligations",row["build_obligations"]},{"stream_plan",row["stream_plan"]}});
   }
   for (const auto &row : review["refused_evidence"].items())
     if (row["binding"]["logical_id"].text()==identity)

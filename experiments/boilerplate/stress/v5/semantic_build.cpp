@@ -351,14 +351,16 @@ Json resolve_composition(const fs::path &pkg, const std::string &pin,
 }
 } // namespace
 int main(int argc, char **argv) try {
-  if (argc == 4 && (std::string_view(argv[1]) == "--catalog-search" ||
+  const bool search_answer=argc==6 && std::string_view(argv[1])=="--catalog-search" &&
+                           std::string_view(argv[4])=="--selection";
+  if ((argc == 4 || search_answer) && (std::string_view(argv[1]) == "--catalog-search" ||
                     std::string_view(argv[1]) == "--catalog-literal")) {
 #ifdef UNLLM_QUALIFIED_CATALOG_SEARCH_SHA256
     const auto catalog = capture_reviewed_catalog(installed_catalog_directory() / "active",
                                                   ReviewedCatalogUse::file_construction);
     check(catalog.manifest_sha256 == argv[2], "Active qualified catalog does not match the requested manifest pin");
     return search_installed_catalog(catalog.package, catalog.manifest_sha256, argv[3],
-                                    std::string_view(argv[1]) == "--catalog-literal");
+                                    std::string_view(argv[1]) == "--catalog-literal", search_answer ? argv[5] : "");
 #else
     throw std::runtime_error("Qualified catalog search is unavailable in this build");
 #endif
@@ -390,7 +392,7 @@ int main(int argc, char **argv) try {
     }
     return build_native_math_file(pkg, argv[3], task, fs::absolute(argv[5]), fs::canonical("/proc/self/exe").parent_path());
   }
-  check(!with_selection || task["version"].text() == standard_goal_version,
+  check(!with_selection || (standard_file_goal(task["version"].text()) && task["version"].text() != unllm::file_conversion::version),
         "A reviewed selection needs an ordinary standard program goal");
   if (standard_file_goal(task["version"].text()) || standard_development) {
     check(!with_endpoints && !boxed_development, "Standard program uses its exact qualified runtime profile");

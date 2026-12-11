@@ -13,11 +13,14 @@
 
 #ifdef UNLLM_SQL_FILE_RUNTIME
 #include <QDate>
+#include <QFile>
+#include <QTemporaryFile>
 #include <QStringDecoder>
 #include <arpa/inet.h>
 #include <array>
 #include <cmath>
 #include <cstdint>
+#include <filesystem>
 #include <json/json.h>
 #include <limits>
 #include <memory>
@@ -454,7 +457,7 @@ struct Rows {
 };
 
 inline Rows validate_file(const QByteArray &file, const Signature &signature, const Rows *previous = nullptr,
-                          Wire *empty_overlap_input = nullptr) {
+                          Wire *decoded = nullptr, bool permit_empty_lists = false) {
   const bool output = previous != nullptr;
   const auto max_bytes = output ? 1048576 : max_file_bytes;
   check(file.size() <= max_bytes, "Relational SQL file exceeds the reviewed byte limit");
@@ -492,18 +495,18 @@ inline Rows validate_file(const QByteArray &file, const Signature &signature, co
     if (output) {
       if (previous->strict_nulls.contains(id))
         check(values[0].isNull(), "Relational SQL strict result must be NULL");
-      else value_from(values[0], signature.result, signature, true);
+      else value_from(values[0], signature.result, signature, true, permit_empty_lists);
     } else if (signature.series_length != 0) {
       validate_series(values, signature);
     } else {
       for (unsigned i = 0; i < values.size(); ++i) {
         if (values[i].isNull() && signature.domain == Domain::postgres_strict)
           parsed.strict_nulls.insert(id);
-        else value_from(values[i], signature.arguments[i], signature, false, empty_overlap_input != nullptr);
+        else value_from(values[i], signature.arguments[i], signature, false, permit_empty_lists);
       }
     }
   }
-  if (empty_overlap_input) *empty_overlap_input = std::move(document);
+  if (decoded) *decoded = std::move(document);
   return parsed;
 }
 
@@ -515,7 +518,7 @@ struct OverlapInput {
 inline OverlapInput lower_empty_integer_overlap(const QByteArray &file, const Signature &signature) {
   check(integer_list_overlap_wire(signature),"Empty-list projection crosses its bounded signature");
   Wire document;
-  auto rows=validate_file(file,signature,nullptr,&document);
+  auto rows=validate_file(file,signature,nullptr,&document,true);
   bool changed=false;
   for (auto &row : document["rows"]) {
     auto &args=row["arguments"];
@@ -539,6 +542,102 @@ inline OverlapInput lower_empty_integer_overlap(const QByteArray &file, const Si
   const auto bytes=QByteArray::fromStdString(::Json::writeString(writer,document));
   (void)validate_file(bytes,signature);
   return {bytes,std::move(rows)};
+}
+
+enum class ElementLift { scalar, singleton };
+
+// The service answers one Boolean per occurrence. The collection stage only
+// projects the marked occurrences and keeps their input positions.
+template <typename Invoke>
+void filter_file(const QByteArray &bytes, const std::string &destination, const Signature &predicate,
+                 ElementLift lift, bool count, Invoke invoke) {
+  const bool singleton = lift == ElementLift::singleton;
+  check(predicate.arguments.size()==2 && predicate.result.scalar==Scalar::boolean && !predicate.result.list &&
+            !predicate.series_length &&
+            (singleton ? integer_list_overlap_wire(predicate) :
+              (predicate.arguments[0].scalar==Scalar::text && predicate.arguments[1].scalar==Scalar::text &&
+               !predicate.arguments[0].list && !predicate.arguments[1].list)),
+        "Invalid stream predicate signature");
+  auto public_shape=predicate;
+  public_shape.arguments[0].list=true;
+  public_shape.result=count ? Type{Scalar::int4,false} : public_shape.arguments[0];
+  Wire source;
+  const auto original=validate_file(bytes,public_shape,nullptr,&source,true);
+  auto result=Wire(::Json::objectValue);
+  result["schema"]="unllm.standard-results/1";
+  result["rows"]=Wire(::Json::arrayValue);
+  ::Json::StreamWriterBuilder writer;
+  writer["indentation"]="";
+  const auto encode=[&](const Wire &wire) {
+    return QByteArray::fromStdString(::Json::writeString(writer,wire));
+  };
+  // JSON escaping can use six bytes per input byte. Both VARCHAR operands
+  // must fit in one call even after broadcasting the second argument.
+  const unsigned limit=singleton ? predicate.list_elements :
+      std::min(predicate.list_elements,max_file_bytes/(12*predicate.input_text_bytes+256));
+  check(limit>0,"Relational SQL stream has no in-domain batch size");
+  for (const auto &row : source["rows"]) {
+    const auto &arguments=row["arguments"];
+    const auto &elements=arguments[0]["list"];
+    auto selected=Wire(::Json::arrayValue);
+    for (unsigned offset=0; offset<elements.size(); offset+=limit) {
+      auto batch=Wire(::Json::objectValue);
+      batch["schema"]="unllm.standard-arguments/1";
+      batch["rows"]=Wire(::Json::arrayValue);
+      const auto end=std::min(elements.size(),offset+limit);
+      for (auto i=offset;i<end;++i) {
+        auto call=Wire(::Json::objectValue);
+        call["id"]="element-"+std::to_string(i);
+        call["arguments"]=Wire(::Json::arrayValue);
+        if (singleton) {
+          auto item=Wire(::Json::objectValue);
+          item["list"]=Wire(::Json::arrayValue);
+          item["list"].append(elements[i]);
+          call["arguments"].append(item);
+        } else {
+          call["arguments"].append(elements[i]);
+        }
+        call["arguments"].append(arguments[1]);
+        batch["rows"].append(call);
+      }
+      const auto encoded=encode(batch);
+      const auto prepared=singleton ? lower_empty_integer_overlap(encoded,predicate) :
+                                      OverlapInput{encoded,validate_file(encoded,predicate)};
+      QTemporaryFile input, output;
+      check(input.open() && input.write(prepared.bytes)==prepared.bytes.size() && input.flush() && output.open(),
+            "Failed to stage a stream predicate batch");
+      const auto input_path=QFile::encodeName(input.fileName());
+      const auto output_path=QFile::encodeName(output.fileName());
+      input.close();
+      output.close();
+      invoke(input_path.constData(),output_path.constData());
+      check(std::filesystem::is_regular_file(std::filesystem::symlink_status(output_path.constData())),
+            "Stream predicate replaced its output file type");
+      QFile response(output.fileName());
+      check(response.open(QIODevice::ReadOnly) && response.size()<=1048576,
+            "Stream predicate output exceeded its file boundary");
+      Wire mask;
+      (void)validate_file(response.readAll(),predicate,&prepared.rows,&mask);
+      for (auto i=offset;i<end;++i)
+        if (mask["rows"][i-offset]["values"][0].asBool()) selected.append(elements[i]);
+    }
+    auto answer=Wire(::Json::objectValue);
+    answer["id"]=row["id"];
+    answer["values"]=Wire(::Json::arrayValue);
+    if (count) {
+      answer["values"].append(selected.size());
+    } else {
+      auto list=Wire(::Json::objectValue);
+      list["list"]=std::move(selected);
+      answer["values"].append(list);
+    }
+    result["rows"].append(answer);
+  }
+  const auto content=encode(result);
+  (void)validate_file(content,public_shape,&original,nullptr,true);
+  QFile output(QFile::decodeName(destination.c_str()));
+  check(output.open(QIODevice::WriteOnly | QIODevice::Truncate) && output.write(content)==content.size() && output.flush(),
+        "Could not write the staged collection");
 }
 #endif
 } // namespace unllm::standard_program::sql

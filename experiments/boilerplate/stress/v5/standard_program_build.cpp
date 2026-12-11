@@ -152,7 +152,7 @@ Json measured_execution_profile(const Json &runtime) {
 }
 
 Json checked_selection(const Package &pkg, const Json &record, bool development,
-                       const conversion::Wire *wire) {
+                       const conversion::Wire *wire, bool stream_child = false) {
   const std::string ports_in = wire ? std::string("in:") + wire->from : "in:application/json";
   const std::string ports_out = wire ? std::string("out:") + wire->to : "out:application/json";
   const auto id = required_text(record, "logical_id");
@@ -189,6 +189,10 @@ Json checked_selection(const Package &pkg, const Json &record, bool development,
     const auto exact = qualified.select(db.get(), rows, required_text(binding["key"], "binding_id"),
                                         ports_in, ports_out, properties);
     check(!exact.null() && same(exact["record"], binding), "Standard program lacks its exact admitted row");
+    const auto contract_path = required_text(entry, "contract");
+    check(pkg.pin(contract_path) == binding["contract_sha256"].text(), "Selected claim crosses its contract");
+    const auto claims = pkg.json(contract_path)["claims"];
+    if (stream_child) report.set("checked_claims", claims);
     const auto directory = fs::path(required_text(entry, "manifest")).parent_path();
     const auto scope = pkg.json((directory / "scope.json").generic_string())["candidate"];
     check(scope["profile"]["id"].text() == "standard-program-file/1" &&
@@ -199,9 +203,7 @@ Json checked_selection(const Package &pkg, const Json &record, bool development,
     if (record["signature"]["schema"].text() == sql::schema && bounded_effects(record["effects"])) {
       const auto signature = QJsonDocument::fromJson(QByteArray::fromStdString(canonical(record["signature"]))).object();
       if (sql::integer_list_overlap_wire(sql::signature_from(signature))) {
-        const auto path = required_text(entry, "contract");
-        check(pkg.pin(path) == binding["contract_sha256"].text(), "Input projection crosses its contract");
-        const auto claims = pkg.json(path)["claims"], postcondition = claims["postconditions"];
+        const auto postcondition = claims["postconditions"];
         const auto detail = postcondition["detail"].text();
         const auto relation = catalog_predicate::read(detail,true).relation;
         const auto requirements = catalog_output::read(detail,true);
@@ -311,6 +313,14 @@ extern "C" int unllm_standard_file_1(const char *input, const char *output) {
   source = replace(std::move(source), "    component_0(arguments[1], temporary.c_str());", R"cpp(
     using namespace unllm::standard_program;
     require(fs::is_regular_file(arguments[1]), "Standard input must be a regular file");
+#if defined(UNLLM_ORDERED_FILTER)
+    const auto shape = document(QByteArray::fromBase64("@signature@"));
+    const auto sig = sql::signature_from(shape);
+    sql::filter_file(read_bytes(arguments[1],sql::max_file_bytes),temporary,sig,
+                     UNLLM_ORDERED_FILTER==2 ? sql::ElementLift::singleton : sql::ElementLift::scalar,
+                     UNLLM_FILTER_COUNT,
+                     [](const char *source,const char *target){component_0(source,target);});
+#else
 #if defined(UNLLM_RAW_FILE_RUNTIME)
     const auto input = read_bytes(arguments[1], UNLLM_RAW_INPUT_BYTES);
 #elif defined(UNLLM_SQL_FILE_RUNTIME)
@@ -343,6 +353,7 @@ extern "C" int unllm_standard_file_1(const char *input, const char *output) {
     const auto output = read_bytes(temporary.c_str(), max_output_bytes);
     validate_file(output, sig, &ids);
 #endif
+#endif
 )cpp");
   source = replace(std::move(source), "@empty_overlap@", lower_empty_lists ? "true" : "false");
   const auto signature_text = QByteArray::fromStdString(canonical(signature)).toBase64().toStdString();
@@ -373,7 +384,51 @@ int main(int count, char **arguments) {
 }
 } // namespace
 
+Json standard_filter_projection(const Json &record, const Json &claims, std::string_view relation, bool count) {
+  const auto signature=record["signature"], post=claims["postconditions"];
+  if (signature["schema"].text()!=sql::schema || signature["kind"].text()!="scalar" ||
+      !bounded_effects(record["effects"]) || claims["effects"]["status"].text()!="observed" ||
+      post["status"].text()!="observed") return {};
+  const auto detail=post["detail"].text();
+  const auto observed=catalog_predicate::read(detail,true);
+  const auto authored=catalog_output::read(detail,true);
+  if (catalog_predicate::name(observed.relation)!=relation ||
+      !std::ranges::all_of(authored,[](const auto &requirement) {
+        return requirement.kind==catalog_output::Kind::result_type;
+      })) return {};
+  const auto parsed=sql::signature_from(QJsonDocument::fromJson(
+      QByteArray::fromStdString(canonical(signature))).object());
+  const auto inputs=signature["arguments"];
+  if (parsed.arguments.size()!=2 || parsed.result.scalar!=sql::Scalar::boolean ||
+      parsed.result.list || parsed.series_length) return {};
+  const bool singleton=relation=="any_common" && sql::integer_list_overlap_wire(parsed) &&
+      inputs.at(0)["role"].text()=="list1" && inputs.at(1)["role"].text()=="list2";
+  const bool text=(relation=="suffix" || relation=="prefix") &&
+      std::ranges::all_of(parsed.arguments,[](const auto &argument) {
+        return argument.scalar==sql::Scalar::text && !argument.list && !argument.fixed_extent;
+      }) && inputs.at(0)["role"].text()=="string" && inputs.at(1)["role"].text()=="search_string";
+  if (!singleton && !text) return {};
+  const auto mode=singleton ? "singleton_list" : "scalar_element";
+  return object({{"schema",s("unllm.standard-ordered-filter/1")},{"relation",s(std::string(relation))},
+      {"predicate_arguments",inputs},{"element_lift",s(mode)},{"source_order",s("first_input")},
+      {"multiplicity",s("preserve_first_input_occurrences")},{"predicate_result",signature["result"]},
+      {"input_element",s(singleton ? "integer" : "string")},
+      {"public_arguments",Json::parse(singleton ? R"(["INTEGER[]","INTEGER[]"])" : R"(["VARCHAR[]","VARCHAR"])")},
+      {"result",s(count ? "integer" : singleton ? "list of integer" : "list of string")},
+      {"input_schema",s("unllm.standard-arguments/1")},{"result_schema",s("unllm.standard-results/1")},
+      {"publication",s("atomic_after_validation")},{"max_rows",Json::number(sql::max_rows)},
+      {"max_list_elements",Json::number(parsed.list_elements)},{"predicate_contract_sha256",record["contract_sha256"]}});
+}
+
 void validate_standard_goal(const Json &goal) {
+  if (goal["version"].text()==ordered_filter_goal_version) {
+    fields(goal,{"version","predicate","relation","result"});
+    check(goal["predicate"]["version"].text()==standard_goal_version &&
+              (goal["relation"].text()=="any_common" || goal["relation"].text()=="suffix" || goal["relation"].text()=="prefix") &&
+              (goal["result"].text()=="values" || goal["result"].text()=="count"), "Invalid ordered filter goal");
+    validate_standard_goal(goal["predicate"]);
+    return;
+  }
   if (goal["version"].text() == conversion::version) {
     fields(goal, {"version", "wire", "signature"});
     (void)conversion_wire(goal);
@@ -394,8 +449,21 @@ void validate_standard_goal(const Json &goal) {
   else (void)unllm::standard_program::signature_from(signature);
 }
 
-Json resolve_standard_program(const fs::path &root, const std::string &pin, const Json &goal, bool development) {
+Json resolve_standard_program(const fs::path &root, const std::string &pin, const Json &goal, bool development, bool stream_child) {
   validate_standard_goal(goal);
+  if (goal["version"].text()==ordered_filter_goal_version) {
+    check(!development,"Ordered filter requires an ordinary qualified predicate");
+    auto result=resolve_standard_program(root,pin,goal["predicate"],false,true);
+    result.set("goal_sha256",s(digest(goal)));
+    if (result["status"].text()!="selected") return result;
+    const auto selected=result["selected"];
+    const auto plan=standard_filter_projection(selected["descriptor"],selected["checked_claims"],
+                                               goal["relation"].text(),goal["result"].text()=="count");
+    check(!plan.null() && selected["execution_profile"].null(),
+          "Selected native predicate cannot cover the ordered filter and its public wire");
+    result.set("stream_plan",plan);
+    return result;
+  }
   const auto wire = conversion_wire(goal);
   check(!wire || !development, "Raw file conversion requires ordinary qualified evidence");
   const Package pkg{root, pinned_json(root / "manifest.json", pin)};
@@ -436,7 +504,7 @@ Json resolve_standard_program(const fs::path &root, const std::string &pin, cons
   result.set("considered", considered);
   if (matches.size() > 1) result.set("status", s("ambiguous"));
   if (matches.size() == 1) {
-    result.set("selected", wire ? matches.front() : checked_selection(pkg, matches.front(), development, nullptr));
+    result.set("selected", wire ? matches.front() : checked_selection(pkg, matches.front(), development, nullptr, stream_child));
     result.set("status", s("selected"));
   }
   return result;
@@ -495,7 +563,15 @@ int build_standard_program(const fs::path &root, const std::string &pin, const J
   auto link = object({{"schema", s("unllm.standard-program-link/1")},
       {"catalog_sha256", s(pin)}, {"binding", raw["id"]}, {"runtime", runtime}, {"abi", s("unllm_standard_file_1")},
       {"catalog_transport_sha256", s(catalog_transport_sha256)}, {"validator_sha256", s(V5_STANDARD_TRANSPORT_SHA256)}});
-  if (goal["signature"]["schema"].text() == sql::schema) {
+  const auto stream=decision["stream_plan"];
+  const auto signature=stream.null() ? goal["signature"] : goal["predicate"]["signature"];
+  if (!stream.null()) {
+    flags.push_back(stream["element_lift"].text()=="singleton_list" ? "-DUNLLM_ORDERED_FILTER=2" :
+                                                                    "-DUNLLM_ORDERED_FILTER=1");
+    flags.push_back(stream["result"].text()=="integer" ? "-DUNLLM_FILTER_COUNT=1" : "-DUNLLM_FILTER_COUNT=0");
+    link.set("stream_plan",stream);
+  }
+  if (signature["schema"].text() == sql::schema) {
     check(sha256(standard_program_sql_source) == V5_STANDARD_SQL_SHA256,
           "Embedded relational SQL validator differs from its build pin");
     save(directory / "standard_program_sql.h", standard_program_sql_source);
@@ -513,7 +589,7 @@ int build_standard_program(const fs::path &root, const std::string &pin, const J
   if (!profile.null()) link.set("execution_profile", profile);
   const auto input_projection = decision["selected"]["input_projection"];
   if (!input_projection.null()) link.set("input_projection", input_projection);
-  compile(root / "bundle", directory, plan, driver(goal["signature"], runtime, profile, wire, !input_projection.null()),
+  compile(root / "bundle", directory, plan, driver(signature, runtime, profile, wire, !input_projection.null()),
           packages, flags);
   link.set("program_sha256", s(binding_admission::file_pin(directory / "program")));
   save(directory / "runtime-link.json", canonical(link) + "\n");

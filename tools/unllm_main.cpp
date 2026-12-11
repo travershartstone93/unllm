@@ -721,12 +721,15 @@ int main(int argc, char** argv) {
 #if defined(UNLLM_DEFAULT_NATIVE_RUNTIME) && defined(UNLLM_SYMBOLIC_READY)
     if (argc >= 2 && (std::string_view(argv[1]) == "--catalog-search" ||
                      std::string_view(argv[1]) == "--catalog-literal")) {
-        if (argc != 4) {
-            std::fputs("Usage: unllm --catalog-search CATALOG_SHA256 QUERY (or --catalog-literal)\n", stderr);
+        const bool answer=argc==6 && std::string_view(argv[1])=="--catalog-search" &&
+                          std::string_view(argv[4])=="--selection";
+        if (argc != 4 && !answer) {
+            std::fputs("Usage: unllm --catalog-search CATALOG_SHA256 QUERY [--selection ANSWER] (or --catalog-literal)\n", stderr);
             return 2;
         }
         const auto worker = unllm::NativeLayout::locate(exe_dir(), UNLLM_UPGRADE_ROOT).bin / "v5-semantic-build";
-        execl(worker.c_str(), worker.c_str(), argv[1], argv[2], argv[3], static_cast<char*>(nullptr));
+        argv[0] = const_cast<char *>(worker.c_str());
+        execv(worker.c_str(), argv);
         std::perror("unllm catalog search");
         return 1;
     }
@@ -876,7 +879,7 @@ int main(int argc, char** argv) {
                       "  unllm --engine MODE       symbolic (default), legacy, or shadow comparison\n"
 #ifdef UNLLM_DEFAULT_NATIVE_RUNTIME
                       "  unllm --algorithm --help  construct and check bounded algorithms from examples\n"
-                      "  unllm --catalog-search CATALOG_SHA256 QUERY  review typed choices in the qualified catalog\n"
+                      "  unllm --catalog-search CATALOG_SHA256 QUERY [--selection ANSWER]  review typed choices in the qualified catalog\n"
                       "  unllm --catalog-literal CATALOG_SHA256 QUERY  use the original qualified lexical query\n"
                       "  unllm --spec CHOICE_FILE  build a saved build_specification from catalog review\n"
                       "  unllm --file-answer FIELD=VALUE  answer an open field on a reviewed C++ file request\n"
@@ -926,6 +929,7 @@ int main(int argc, char** argv) {
             const auto version = unllm::json::Value::parse(question)["version"].text();
             reviewed_file_spec = version == "unllm.semantic-task/1" || version == "unllm.boxed-formula-goal/1" ||
                                  version == "unllm.standard-program-goal/1" ||
+                                 version == ordered_filter_goal_version ||
                                  version == native_math_goal_version ||
                                  version == catalog_search_choice_version ||
                                  version == file_conversion::version;
