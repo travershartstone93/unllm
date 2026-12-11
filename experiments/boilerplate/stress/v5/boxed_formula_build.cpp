@@ -122,15 +122,13 @@ Json verified_selection(const Package &pkg, const Json &rows, const Json &match,
         "Boxed formula scope crosses the selected invocation");
   for (const auto *field : {"operation", "signature", "standard_sha256", "standard_anchor"})
     check(same(declared[field], match[field]), "Boxed formula qualification disagrees on " + std::string(field));
-  return object({{"raw", selected["raw"]}, {"descriptor", match}, {"qualified", binding}});
+  auto result = object({{"raw", selected["raw"]}, {"descriptor", match}, {"qualified", binding}});
+  if (declared.contains("operand_modes")) result.set("operand_modes", declared["operand_modes"]);
+  return result;
 }
 
 Json stage_projected_runtime(const Package &package, const Json &selected, const fs::path &work) {
-  const auto runtime = package.json(std::string(runtime_relative) + "/runtime.json");
-  const auto pins = runtime["files"];
-  check(runtime["schema"].text() == "unllm.boxed-runtime/1" &&
-            pins.is_object() && pins.size() > 0 && pins.size() <= 128,
-        "Missing bounded boxed runtime inventory");
+  const auto pins = boxed_runtime_pins(package);
   const auto logical = required_text(selected["qualified"], "logical_id");
   const auto inventory = package.json("qualified-bindings.json")["records"];
   for (const auto &member : inventory.items()) {
@@ -144,14 +142,7 @@ Json stage_projected_runtime(const Package &package, const Json &selected, const
   const auto base = package.root / runtime_relative;
   for (const auto &[name, pin] : pins.members()) {
     const fs::path relative(name);
-    check(!relative.empty() && !relative.is_absolute() && relative.lexically_normal() == relative &&
-              !relative.generic_string().starts_with("..") && pin_text(pin.text()),
-          "Invalid boxed runtime member");
     const auto path = base / relative;
-    check(fs::is_regular_file(fs::symlink_status(path)) && fs::canonical(path) == path &&
-              fs::file_size(path) <= 8 * 1024 * 1024 &&
-              package.pin(std::string(runtime_relative) + "/" + name) == pin.text() &&
-              binding_admission::file_pin(path) == pin.text(), "Boxed runtime member differs from the pinned bundle");
     const auto copy = work / "runtime" / relative;
     fs::create_directories(copy.parent_path());
     fs::copy_file(path, copy);
@@ -190,16 +181,108 @@ std::string projected_driver(const Json &goal, const Json &wire, const Json &run
 }
 } // namespace
 
+Json boxed_runtime_pins(const Package &package) {
+  exact_transport(package);
+  const auto runtime = package.json(std::string(runtime_relative) + "/runtime.json");
+  const auto pins = runtime["files"];
+  check(runtime["schema"].text() == "unllm.boxed-runtime/1" &&
+            pins.is_object() && pins.size() > 0 && pins.size() <= 128,
+        "Missing bounded boxed runtime inventory");
+  for (const auto &[name, pin] : pins.members()) {
+    const fs::path relative(name);
+    const auto path = package.root / runtime_relative / relative;
+    check(!relative.empty() && !relative.is_absolute() && relative.lexically_normal() == relative &&
+              !relative.generic_string().starts_with("..") && pin_text(pin.text()),
+          "Invalid boxed runtime member");
+    check(fs::is_regular_file(fs::symlink_status(path)) && fs::canonical(path) == path &&
+              fs::file_size(path) <= 8 * 1024 * 1024 &&
+              package.pin(std::string(runtime_relative) + "/" + name) == pin.text() &&
+              binding_admission::file_pin(path) == pin.text(), "Boxed runtime member differs from the pinned bundle");
+  }
+  return pins;
+}
+
+Json verify_boxed_terminal_scope(const Json &descriptor, const Json &candidate, const Json &binding) {
+  const auto boxed = candidate["boxed"], declaration = candidate["declaration"];
+  const auto reference = declaration["independent_reference"], standard = reference["standard"];
+  validate_signature(descriptor["signature"]);
+  check(candidate["profile"]["id"].text() == boxed_profile && candidate["profile"]["from"].text() == "application/json" &&
+            binding["key"]["from"].text() == ports_in && binding["key"]["to"].text() == ports_out,
+        "Boxed terminal uses a different transport");
+  for (const auto *field : {"logical_id", "binding_sha256", "contract_sha256"})
+    check(same(descriptor[field], binding[field]), "Boxed descriptor crosses the exact terminal binding");
+  for (const auto *field : {"operation", "signature", "standard_sha256", "standard_anchor"})
+    check(same(descriptor[field], boxed[field]), "Boxed terminal scope crosses " + std::string(field));
+  const auto registration = reference["registration"];
+  check(!required_text(registration, "member").empty() && pin_text(required_text(registration, "sha256")) &&
+            registration["line"].integer(0) > 0 &&
+            !required_text(reference, "callback").empty() && same(reference["callback"], declaration["symbol"]) &&
+            same(reference["registered_name"], boxed["registered_name"]) &&
+            same(reference["descriptor_symbol"], boxed["descriptor"]) &&
+            same(reference["argument_abi"], boxed["argument_abi"]) &&
+            same(standard["operation"], descriptor["operation"]) &&
+            same(standard["sha256"], descriptor["standard_sha256"]) &&
+            same(standard["section"], descriptor["standard_anchor"]),
+        "Boxed terminal disagrees with its signed registration or standard anchor");
+  const auto abi = required_text(boxed, "argument_abi");
+  const auto modes = boxed["operand_modes"];
+  const auto parameters = descriptor["signature"]["parameters"];
+  const auto required = descriptor["signature"]["required"];
+  const auto optional = abi.find('|');
+  check(static_cast<std::int64_t>(optional == abi.npos ? abi.size() : optional) == required.integer(-1) &&
+            abi.size() - (optional != abi.npos) == parameters.size(),
+        "Signed boxed ABI differs from the ordered signature");
+  if (abi.find('r') != abi.npos || !modes.null()) {
+    check(modes.is_array() && modes.size() == parameters.size() &&
+              (!descriptor.contains("operand_modes") || same(modes, descriptor["operand_modes"])),
+          "Boxed terminal lacks signed operand modes");
+    std::size_t position = 0;
+    for (const auto code : abi) {
+      if (code == '|') continue;
+      const auto mode = modes.at(position).text();
+      const auto range = parameters.at(position).text().ends_with("_range");
+      check(code == 'r' ? range && mode == "absolute_worksheet_rectangle"
+                       : code == 'A' ? range && mode == "literal_array" : !range && mode == "scalar",
+            "Boxed terminal crosses a signed operand mode");
+      ++position;
+    }
+    if (abi.find('r') != abi.npos) {
+      const auto witness = reference["typed_role_witness"], roles = witness["parameter_roles"];
+      check(witness["schema"].text() == "unllm.boxed-role-witness/1" &&
+                witness["route"].text() == "worksheet_roles" && roles.is_array() && roles.size() == modes.size(),
+            "Boxed terminal lacks the signed worksheet roles");
+      for (std::size_t i=0;i<modes.size();++i) {
+        const auto kind = roles.at(i)["kind"].text();
+        const bool rectangle = kind=="range" || kind=="database" || kind=="criteria_table";
+        check((rectangle && modes.at(i).text()=="absolute_worksheet_rectangle") ||
+                  ((kind=="field" || kind=="criterion") && modes.at(i).text()=="scalar"),
+              "Boxed terminal crosses a signed worksheet role");
+      }
+    }
+  } else {
+    check(!descriptor.contains("operand_modes"), "Boxed descriptor invents an operand mode");
+  }
+  return object({{"registration", registration}, {"standard", standard}, {"argument_abi", boxed["argument_abi"]},
+      {"operand_modes", modes}, {"parameter_roles", reference["typed_role_witness"]["parameter_roles"]},
+      {"module", boxed["module"]}, {"module_sha256", boxed["module_sha256"]}});
+}
+
 void validate_boxed_goal(const Json &goal) {
-  if (goal.contains("projection"))
-    fields(goal, {"version", "operation", "standard_sha256", "signature", "projection"});
-  else
-    fields(goal, {"version", "operation", "standard_sha256", "signature"});
+  check(goal.is_object() && goal.contains("signature") &&
+            goal.size() == 4 + static_cast<unsigned>(goal.contains("projection")) +
+                goal.contains("standard_anchor") + goal.contains("operand_modes"),
+        "Unexpected boxed formula fields");
   check(goal["version"].text() == boxed_goal_version &&
             std::regex_match(required_text(goal, "operation"), std::regex("[A-Z][A-Z0-9_.]{0,63}")) &&
             pin_text(required_text(goal, "standard_sha256")), "Use a versioned standard formula name and exact standard pin");
   validate_signature(goal["signature"]);
   if (goal.contains("projection")) (void)projected_signature(goal["projection"], goal["signature"]);
+  if (goal.contains("standard_anchor"))
+    check(std::regex_match(required_text(goal, "standard_anchor"), std::regex("[A-Za-z0-9_.:-]{1,160}")),
+          "Invalid boxed standard anchor");
+  if (goal.contains("operand_modes"))
+    check(goal["operand_modes"].is_array() && goal["operand_modes"].size() == goal["signature"]["parameters"].size(),
+          "Invalid boxed operand mode count");
 }
 
 std::string boxed_formula_shape(const Json &signature) {
@@ -302,6 +385,7 @@ Json resolve_boxed_formula(const fs::path &root, const std::string &pin, const J
     if (!same(record["operation"], goal["operation"])) continue;
     validate_signature(record["signature"]);
     const bool hit = same(record["signature"], goal["signature"]) &&
+                     (!goal.contains("standard_anchor") || same(record["standard_anchor"], goal["standard_anchor"])) &&
                      same(record["standard_sha256"], goal["standard_sha256"]);
     considered.push(object({{"logical_id", record["logical_id"]}, {"signature", record["signature"]},
                             {"standard_sha256", record["standard_sha256"]}, {"matches", Json::boolean(hit)}}));
@@ -318,6 +402,8 @@ Json resolve_boxed_formula(const fs::path &root, const std::string &pin, const J
   exact_transport(pkg);
   const auto rows = pkg.json("bundle/providers/contracts.json")["providers"];
   const auto selected = verified_selection(pkg, rows, match, development);
+  if (goal.contains("operand_modes"))
+    check(same(goal["operand_modes"], selected["operand_modes"]), "Boxed goal crosses the signed operand modes");
   check(selected["raw"]["from"].text() == ports_in && selected["raw"]["to"].text() == ports_out &&
             selected["raw"]["args"].is_array() && selected["raw"]["args"].size() == 0,
         "Boxed formula provider must take one complete JSON file with no hidden options");
@@ -360,7 +446,15 @@ int build_boxed_formula(const fs::path &root, const std::string &pin, const Json
             steps.size() == 1 && same(steps.at(0)["provider"], raw["id"]),
         "Ordinary emitter selected a different boxed formula binding");
   if (!goal.contains("projection")) {
+    const auto runtime = development ? Json{} :
+        stage_projected_runtime(Package{root, pinned_json(root / "manifest.json", pin)}, decision["selected"], work);
     compile(root / "bundle", work, plan, boxed_formula_driver(goal["signature"]), {"Qt6Core"}, {"-DUNLLM_REQUIRE_DISTINCT_IO"});
+    if (!development) {
+      const auto link = object({{"schema", text("unllm.boxed-file-link/1")}, {"catalog_sha256", text(pin)},
+          {"binding", raw["id"]}, {"logical_id", decision["selected"]["qualified"]["logical_id"]},
+          {"runtime", object({{"files", runtime}})}, {"program_sha256", text(binding_admission::file_pin(work / "program"))}});
+      save(work / "runtime-link.json", canonical(link) + "\n");
+    }
     return 0;
   }
   const Package package{root, pinned_json(root / "manifest.json", pin)};

@@ -481,7 +481,10 @@ int terminal_inventory(const Json &policy, const Json &receipt, const std::strin
   check(policy["schema"].text() == "unllm.terminal-consumer-policy/1", "Unsupported terminal consumer policy");
   check(receipt["schema"].text() == "unllm.bulk-qualification-return/1",
         "Expected an ordinary terminal return with a committed qualification ledger");
-  check(equal(receipt["parent"], policy["parent"]), "Return parent differs from frozen policy");
+  bool trusted_parent = equal(receipt["parent"], policy["parent"]);
+  for (const auto &allowed : policy["trusted_parents"].items())
+    trusted_parent |= equal(receipt["parent"], allowed);
+  check(trusted_parent, "Return parent differs from frozen policy");
   check(!fs::exists(output), "Terminal inventory requires a new output file");
   const Catalog parent(receipt["parent"]), stage(receipt["catalog"]);
   verify_catalog(parent.package, required_text(parent.reference, "sha256"));
@@ -497,11 +500,22 @@ int terminal_inventory(const Json &policy, const Json &receipt, const std::strin
           "Repeated job effect in terminal selection");
   }
   check(selected.size() == receipt["members"].size(), "Terminal selection and catalog delta differ");
-  Entries descriptors;
+  Entries descriptors, boxed_descriptors;
   if (stage.package.manifest["files"].contains("standard-programs.json")) {
     for (const auto &row : stage.package.json("standard-programs.json")["bindings"].items())
       check(descriptors.emplace(required_text(row, "logical_id"), row).second, "Repeated typed descriptor");
   }
+  const auto boxed_view = stage.package.manifest["interfaces"]["boxed_formulas"];
+  if (!boxed_view.null()) {
+    check(boxed_view["version"].text() == boxed_bindings_version &&
+              boxed_view["records"].text() == "boxed-formulas.json", "Unexpected boxed terminal projection");
+    const auto projection = stage.package.json("boxed-formulas.json");
+    check(projection["schema"].text() == boxed_bindings_version && projection["bindings"].is_array() &&
+              projection["bindings"].size() <= 2500, "Invalid boxed terminal projection");
+    for (const auto &row : projection["bindings"].items())
+      check(boxed_descriptors.emplace(required_text(row, "logical_id"), row).second, "Repeated boxed descriptor");
+  }
+  Json boxed_runtime;
   auto rows = Json::array();
   for (const auto &entry : receipt["members"].items()) {
     const auto binding = entry["binding"], key = binding["key"];
@@ -521,21 +535,35 @@ int terminal_inventory(const Json &policy, const Json &receipt, const std::strin
         required_text(key, "from"), required_text(key, "to"), {"postconditions"});
     check(equal(verified["record"], binding), "Qualified index crosses the terminal addition");
     verify_detached(proof, verified["raw"], binding, candidate, row["result"]);
-    const auto descriptor = descriptors.contains(logical) ? descriptors.at(logical) : Json{};
-    if (!descriptor.null()) {
+    auto descriptor = descriptors.contains(logical) ? descriptors.at(logical) : Json{};
+    Json boxed_evidence;
+    const bool boxed = candidate["profile"]["id"].text() == boxed_profile;
+    if (boxed || boxed_descriptors.contains(logical)) {
+      check(boxed && descriptor.null() && boxed_descriptors.contains(logical),
+            "Terminal boxed addition has an absent or crossed descriptor");
+      descriptor = boxed_descriptors.at(logical);
+      boxed_evidence = verify_boxed_terminal_scope(descriptor, candidate, binding);
+      if (boxed_runtime.null()) boxed_runtime = boxed_runtime_pins(stage.package);
+      check(equal(boxed_runtime[required_text(boxed_evidence, "module")], boxed_evidence["module_sha256"]),
+            "Boxed terminal module is absent from the runtime closure");
+    } else if (!descriptor.null()) {
       for (const auto *field : {"operation", "standard_sha256", "standard_anchor", "signature", "runtime", "effects"})
         check(equal(descriptor[field], candidate["standard_program"][field]), "Typed projection crosses the terminal scope");
       check(equal(descriptor["binding_sha256"], binding["binding_sha256"]) &&
                 equal(descriptor["contract_sha256"], binding["contract_sha256"]), "Crossed typed descriptor binding");
     }
-    rows.push(object({{"job", row["job"]}, {"binding", binding}, {"descriptor", descriptor}, {"candidate", candidate},
+    auto inventory_row = object({{"job", row["job"]}, {"binding", binding}, {"descriptor", descriptor}, {"candidate", candidate},
         {"checkpoint_sha256", row["checkpoint_sha256"]}, {"qualification_manifest", entry["manifest_sha256"]},
-        {"producer_tested", proof.json("tested-programs.json")}, {"producer_resources", committed["resources"]}}));
+        {"producer_tested", proof.json("tested-programs.json")}, {"producer_resources", committed["resources"]}});
+    if (boxed) inventory_row.set("boxed_evidence", boxed_evidence);
+    rows.push(inventory_row);
   }
-  store_json(output, object({{"schema", s("unllm.terminal-consumer-inventory/1")}, {"parent", parent.reference},
+  auto inventory = object({{"schema", s("unllm.terminal-consumer-inventory/1")}, {"parent", parent.reference},
       {"stage", stage.reference}, {"return_sha256", s(return_pin)}, {"members", rows},
       {"member_denominator", n(rows.size())}, {"producer_terminal_jobs", summary["jobs"]},
-      {"parent_exact_rows", n(parent.exact.size())}, {"stage_exact_rows", n(stage.exact.size())}}));
+      {"parent_exact_rows", n(parent.exact.size())}, {"stage_exact_rows", n(stage.exact.size())}});
+  if (!boxed_runtime.null()) inventory.set("boxed_runtime_files", boxed_runtime);
+  store_json(output, inventory);
   return 0;
 }
 

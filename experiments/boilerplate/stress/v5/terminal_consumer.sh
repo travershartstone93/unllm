@@ -92,7 +92,7 @@ checked_application() {
 }
 
 verify_program() {
-  local program=$1 plan=$2 decision=$3 link=$4 result=$5 build pin file digest emission
+  local program=$1 plan=$2 decision=$3 link=$4 result=$5 build pin file digest emission boxed=false
   [[ $(realpath "$program") == "$program" && -x "$program" ]]
   pin=$(sha "$program")
   build=$(dirname "$program")
@@ -105,16 +105,26 @@ verify_program() {
     .providers|length==1 and .[0].status=="complete"
     and (.[0].plan.steps|map(.provider))==[$plan[0].binding.key.binding_id]
   ' "$emission" >/dev/null
-  jq -e --arg catalog "$stage_pin" --arg exe "$pin" --slurpfile plan "$plan" '
-    .schema=="unllm.standard-program-link/1" and .catalog_sha256==$catalog and .program_sha256==$exe
-    and .binding==$plan[0].binding.key.binding_id and .runtime==$plan[0].descriptor.runtime
+  if [[ $(jq -r '.wire//""' "$plan") == boxed_json ]]; then boxed=true; fi
+  jq -e --argjson boxed "$boxed" --arg catalog "$stage_pin" --arg exe "$pin" --slurpfile plan "$plan" '
+    .catalog_sha256==$catalog and .program_sha256==$exe and .binding==$plan[0].binding.key.binding_id and
+    (if $boxed then .schema=="unllm.boxed-file-link/1" and .logical_id==$plan[0].binding.logical_id and
+       .runtime.files[$plan[0].boxed_evidence.module]==$plan[0].boxed_evidence.module_sha256
+     else .schema=="unllm.standard-program-link/1" and .runtime==$plan[0].descriptor.runtime end)
   ' "$link" >/dev/null
+  if [[ "$boxed" == true ]]; then
+    jq -e --slurpfile inventory "$output/inventory.json" '.runtime.files==$inventory[0].boxed_runtime_files' "$link" >/dev/null
+  fi
   while IFS=$'\t' read -r file digest; do
-    [[ "$file" =~ ^[A-Za-z0-9][A-Za-z0-9_.+-]{0,127}$ && "$file" != *..* ]]
+    if [[ "$boxed" == true ]]; then
+      [[ "$file" =~ ^([A-Za-z0-9][A-Za-z0-9_.+-]*/)*[A-Za-z0-9][A-Za-z0-9_.+-]*$ && "$file" != *..* ]]
+    else
+      [[ "$file" =~ ^[A-Za-z0-9][A-Za-z0-9_.+-]{0,127}$ && "$file" != *..* ]]
+    fi
     check_pin "$build/runtime/$file" "$digest"
     [[ $(realpath "$build/runtime/$file") == "$build/runtime/$file" ]]
   done < <(jq -er '.runtime.files|to_entries[]|[.key,.value]|@tsv' "$link")
-  [[ $(find "$build/runtime" -mindepth 1 -maxdepth 1 -type f -printf '%f\n' | LC_ALL=C sort) == \
+  [[ $(find "$build/runtime" -mindepth 1 -type f -printf '%P\n' | LC_ALL=C sort) == \
      "$(jq -er '.runtime.files|keys[]' "$link" | LC_ALL=C sort)" ]]
   # The product is invoked with its emitted runtime; archive its proof in the batch directory.
   jq -n --arg program "$program" --arg pin "$pin" --arg runner "$(sha "$cli")" \
@@ -207,19 +217,23 @@ remove_binding() {
 }
 
 invoke() {
-  local program=$1 input=$2 out=$3 profile=$4 code=0
-  local -a guard=()
+  local program=$1 input=$2 out=$3 profile=$4 wire=${5:-} code=0
+  local -a guard=() runtime=()
   if [[ "$profile" == null ]]; then
     guard=(/usr/bin/prlimit --cpu=12:12 --core=0 --as=1073741824:1073741824 --fsize=1048576:1048576 --)
   fi
+  if [[ "$wire" == boxed_json ]]; then
+    runtime=(--tmpfs /opt --ro-bind "$(dirname "$program")/runtime" /opt/brick-boxed --setenv GSETTINGS_BACKEND memory)
+  fi
   timeout 30 bwrap --unshare-net --die-with-parent --ro-bind / / --dev-bind /dev /dev --proc /proc --tmpfs /tmp \
-    --bind "$out" "$out" --chdir "$out" --clearenv --setenv PATH /usr/bin --setenv LANG C.UTF-8 --setenv HOME /tmp -- \
-    "${guard[@]}" "$program" "$input" "$out/actual" > "$out/stdout" 2> "$out/stderr" || code=$?
+    --bind "$out" "$out" --chdir "$out" --clearenv --setenv PATH /usr/bin --setenv LANG C.UTF-8 --setenv HOME /tmp "${runtime[@]}" -- \
+    "${guard[@]}" /usr/bin/sh -c 'printf "launched\n" > "$1"; shift; exec "$@"' sh \
+    "$out/launched" "$program" "$input" "$out/actual" > "$out/stdout" 2> "$out/stderr" || code=$?
   printf '%s\n' "$code" > "$out/exit"
 }
 
 replay_case() {
-  local meta=$1 wire=$2 program=$3 profile=$4 dir=$5 out=$6 rc passed=false rows=0 independent=0 pixels=0
+  local meta=$1 wire=$2 program=$3 profile=$4 dir=$5 out=$6 rc passed=false launched=false rows=0 independent=0 pixels=0
   local ref="$dir/expected.json"
   [[ "$wire" != visible_rgba ]] || ref="$dir/expected.png"
   mkdir "$out"
@@ -229,9 +243,9 @@ replay_case() {
       printf '%s\n' 'existing destination bytes' > "$out/prior"
       cp "$out/prior" "$out/actual"
     fi
-    invoke "$program" "$dir/input" "$out" "$profile"
+    invoke "$program" "$dir/input" "$out" "$profile" "$wire"
     rc=$(cat "$out/exit")
-    if [[ "$rc" == 1 ]]; then
+    if [[ "$rc" == 1 && -f "$out/launched" ]]; then
       if [[ -f "$out/prior" ]]; then
         cmp -s "$out/prior" "$out/actual" && passed=true
       else
@@ -240,7 +254,7 @@ replay_case() {
     fi
   else
     check_pin "$ref" "$(jq -er .expected_sha256 <<< "$meta")"
-    invoke "$program" "$dir/input" "$out" "$profile"
+    invoke "$program" "$dir/input" "$out" "$profile" "$wire"
     rc=$(cat "$out/exit")
     local score_wire
     score_wire=$(jq -er --arg default "$wire" '.score_wire // $default' <<< "$meta")
@@ -251,9 +265,10 @@ replay_case() {
       pixels=$(jq -r '.pixels_compared//0' "$out/score.json")
     fi
   fi
+  if [[ -f "$out/launched" ]]; then launched=true; fi
   jq -cn --argjson meta "$meta" --argjson pass "$passed" --argjson rc "$rc" --argjson rows "$rows" \
-    --argjson independent "$independent" --argjson pixels "$pixels" '
-    $meta + {passed:$pass,exit:$rc,passed_rows:$rows,independently_read_signed_rows:$independent,pixels_compared:$pixels}
+    --argjson independent "$independent" --argjson pixels "$pixels" --argjson launched "$launched" '
+    $meta + {passed:$pass,exit:$rc,launched:$launched,passed_rows:$rows,independently_read_signed_rows:$independent,pixels_compared:$pixels}
   ' > "$out/result.json"
 }
 
@@ -309,7 +324,7 @@ worker() {
     . + {cases:$cases[0],state:(if all($cases[0][];.passed) then "passed" else "case_failure" end),
          program:$program[0],materialization:$materialization,removal:$removal[0],canonical_spec_sha256:$spec,
          installed_worker_sha256:$worker,
-         parent_no_qualified_provider:true,ordinary_invocations:($cases[0]|length)}
+         parent_no_qualified_provider:true,ordinary_invocations:([$cases[0][]|select(.launched)]|length)}
   ' "$plan" > "$dir/result.json"
 }
 
@@ -359,10 +374,19 @@ main() {
     check_pin "$output/typed-expectations.json" "$digest"
     reference_args=("$output/typed-expectations.json")
   fi
+  if jq -e 'has("boxed_expectations")' "$policy" >/dev/null; then
+    IFS=$'\t' read -r file digest < <(jq -er '.boxed_expectations|[.path,.sha256]|@tsv' "$policy")
+    check_pin "$file" "$digest"
+    cp -- "$file" "$output/boxed-expectations.json"
+    check_pin "$output/boxed-expectations.json" "$digest"
+    if [[ ${#reference_args[@]} == 0 ]]; then reference_args=(-); fi
+    reference_args+=("$output/boxed-expectations.json")
+  fi
   "$reference" prepare "$output/inventory.json" "$output/plan" "${reference_args[@]}"
   (cd "$output" && {
     sha256sum inventory.json cache.jsonl reference-controls.json worker-pin.json
     if [[ -e typed-expectations.json ]]; then sha256sum typed-expectations.json; fi
+    if [[ -e boxed-expectations.json ]]; then sha256sum boxed-expectations.json; fi
     find plan -type f -print0 | LC_ALL=C sort -z | xargs -0 sha256sum
   } > PLAN.sha256)
   mkdir "$output/members" "$output/bundles"
@@ -394,7 +418,7 @@ main() {
   }' "$output/dispositions.json" > "$output/artifact-index.json"
   jq -n --slurpfile d "$output/dispositions.json" --slurpfile i "$output/inventory.json" \
     --argjson installed_requests "$(find "$output/members" -type f -name argv.nul -printf x | wc -c)" \
-    --argjson actual_executions "$(find "$output/members" -type f -path '*/case-*/exit' -printf x | wc -c)" \
+    --argjson actual_executions "$(find "$output/members" -type f -path '*/case-*/launched' -printf x | wc -c)" \
     --argjson parent_comparison "$parent_index" \
     --arg policy "$policy_pin" --arg wall "$(( $(date +%s%3N) - started ))" --arg proof "$(sha "$output/PLAN.sha256")" '
     def sum(f): map(f)|add//0;

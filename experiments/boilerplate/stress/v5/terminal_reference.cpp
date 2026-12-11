@@ -6,6 +6,7 @@
 #include <archive_entry.h>
 #include <json/json.h>
 #include "terminal_typed_expectations.h"
+#include "terminal_boxed_expectations.h"
 
 #include <algorithm>
 #include <filesystem>
@@ -14,6 +15,7 @@
 #include <map>
 #include <memory>
 #include <optional>
+#include <set>
 #include <vector>
 #include <sstream>
 #include <stdexcept>
@@ -73,7 +75,7 @@ std::string unhex(const std::string &hex) {
 class SourceArchive {
   std::map<std::string,std::string> files;
 public:
-  explicit SourceArchive(const J &ref) {
+  explicit SourceArchive(const J &ref,const std::set<std::string> &requested = {}) {
     const fs::path path = ref["path"].asString();
     const auto packed = bytes(path,max_archive_bytes);
     require(path.is_absolute() && hex_hash(packed) == ref["sha256"].asString(), "Signed source archive pin differs");
@@ -87,7 +89,10 @@ public:
     while ((status = archive_read_next_header(stream.get(),&entry)) == ARCHIVE_OK) {
       if (archive_entry_filetype(entry) != AE_IFREG || archive_entry_hardlink(entry)) continue;
       const std::string name = archive_entry_pathname(entry);
-      if (!name.starts_with("test/") && name.find("/test/") == name.npos) continue;
+      const bool selected=std::ranges::any_of(requested,[&](const auto &member){
+        return name == member || name.ends_with("/" + member);
+      });
+      if (!selected && (!requested.empty() || (!name.starts_with("test/") && name.find("/test/") == name.npos))) continue;
       const fs::path relative(name);
       const auto size = archive_entry_size(entry);
       require(relative.is_relative() && relative.lexically_normal() == relative && *relative.begin() != ".." &&
@@ -159,6 +164,35 @@ std::vector<std::string> lines(const std::string &file) {
   return result;
 }
 
+void verify_registrations(const J &members) {
+  std::map<std::string,std::set<std::string>> requested;
+  std::map<std::string,J> refs;
+  for (const auto &item : members) {
+    if (!item["boxed_evidence"].isObject()) continue;
+    const auto &candidate=item["candidate"], &source=candidate["source"]["archive"];
+    const auto &registration=item["boxed_evidence"]["registration"];
+    const auto sha=source["sha256"].asString();
+    const auto [entry, fresh]=refs.emplace(sha,source);
+    require(fresh || entry->second==source,"Ambiguous boxed source archive identity");
+    requested[sha].insert(registration["member"].asString());
+    requested[sha].insert(candidate["declaration"]["independent_reference"]["abi_header"]["member"].asString());
+  }
+  std::map<std::string,std::unique_ptr<SourceArchive>> archives;
+  for (const auto &[sha, source] : refs) archives[sha]=std::make_unique<SourceArchive>(source,requested.at(sha));
+  for (const auto &item : members) {
+    if (!item["boxed_evidence"].isObject()) continue;
+    const auto &candidate=item["candidate"], &registration=item["boxed_evidence"]["registration"];
+    const auto &archive=*archives.at(candidate["source"]["archive"]["sha256"].asString());
+    const auto text=lines(archive.member(registration["member"].asString(),registration["sha256"].asString()));
+    const auto line=registration["line"].asUInt();
+    const auto registered="name=\"" + candidate["boxed"]["registered_name"].asString() + "\"";
+    require(line>0 && line<=text.size() && text[line-1].find(registered)!=text[line-1].npos,
+            "Boxed signed registration line does not name the selected function");
+    const auto &abi=candidate["declaration"]["independent_reference"]["abi_header"];
+    (void)archive.member(abi["member"].asString(),abi["sha256"].asString());
+  }
+}
+
 std::optional<std::string> fixture_value(const J &origin, const std::string &expected_file) {
   const auto row = lines(expected_file);
   if (origin.isMember("expected_line")) {
@@ -213,8 +247,99 @@ unsigned signed_rows(const J &input,const J &expected,const J &claim,const Sourc
   return independent;
 }
 
+J boxed_case(const fs::path &directory, const std::string &input, const J &expected, unsigned index) {
+  const auto dir=directory/("case-"+std::to_string(index));
+  fs::create_directory(dir);
+  write(dir/"input",input);
+  J result;
+  result["index"]=index;
+  result["input_sha256"]=hex_hash(input);
+  result["refuse"]=expected.isNull();
+  if (expected.isNull()) {
+    result["existing_destination"]=true;
+    result["reference_class"]="malformed_trailing_row";
+  } else {
+    write_json(dir/"expected.json",expected);
+    result["expected_sha256"]=hex_hash(bytes(dir/"expected.json"));
+    result["reference_class"]="independent_boxed_model";
+    result["rows"]=expected["rows"].size();
+    result["independent_rows"]=0;
+    result["modeled_rows"]=expected["rows"].size();
+  }
+  return result;
+}
+
+J prepare_boxed(const J &item, const fs::path &directory, const J &policy, J plan) {
+  const auto &descriptor=item["descriptor"], &evidence=item["boxed_evidence"];
+  require(descriptor.isObject() && evidence.isObject(),"Missing verified boxed terminal descriptor");
+  plan["boxed_evidence"]=evidence;
+  const auto law=terminal_boxed::model(evidence,policy);
+  if (law.empty()) {
+    plan["reason"]="No independently modeled law for this admitted boxed scope";
+    return plan;
+  }
+  const bool worksheet=evidence["operand_modes"].isArray();
+  require(worksheet == (law.starts_with("database:") || law.starts_with("criteria:")),
+          "Reference policy crosses literal array and worksheet modes");
+  J spec;
+  spec["version"]="unllm.boxed-formula-goal/1";
+  for (const auto *field : {"operation","standard_sha256","standard_anchor","signature"}) spec[field]=descriptor[field];
+  if (worksheet) spec["operand_modes"]=evidence["operand_modes"];
+  plan["wire"]="boxed_json";
+  plan["boxed_model"]=law;
+  plan["finite_fixture_domain"]=worksheet;
+  plan["excluded_rows"]=J(Json::arrayValue);
+  J input, expected;
+  input["schema"]="unllm.boxed-formula-input/1";
+  expected["schema"]="unllm.boxed-formula-output/1";
+  input["rows"]=expected["rows"]=J(Json::arrayValue);
+  const auto add=[&](const J &row) {
+    J output;
+    output["id"]=row["id"];
+    try {
+      output["value"]=terminal_boxed::evaluate(law,row["arguments"],evidence);
+    } catch (const std::exception &error) {
+      J excluded;
+      excluded["id"]=row["id"];
+      excluded["reason"]=error.what();
+      plan["excluded_rows"].append(excluded);
+      return;
+    }
+    input["rows"].append(row);
+    expected["rows"].append(output);
+  };
+  if (worksheet) {
+    for (const auto &test : item["candidate"]["cases"]) {
+      if (test["refuse"].asBool()) continue;
+      const auto original=json(test["bytes"].asString());
+      require(original["schema"]==input["schema"],"Sealed worksheet uses a different file wire");
+      for (const auto &row : original["rows"]) add(row);
+    }
+  } else {
+    const auto &rows=policy["fixtures"][(law=="rows" || law=="columns")?"literal_dimensions":"literal_pair"];
+    for (const auto &row : rows) add(row);
+    require(plan["excluded_rows"].empty(),"Independent literal fixtures cross the declared reference");
+  }
+  if (input["rows"].empty()) {
+    plan["reason"]="No admitted worksheet rows in the independent reference domain";
+    return plan;
+  }
+  write_json(directory/"spec.json",spec);
+  write_json(directory/"input-model.json",input);
+  plan["cases"].append(boxed_case(directory,bytes(directory/"input-model.json"),expected,0));
+  auto invalid=input["rows"][0u];
+  invalid["id"]="malformed-trailing-row";
+  invalid["arguments"][0u]=json("[[0],[1,2]]");
+  input["rows"].append(invalid);
+  write_json(directory/"trailing-model.json",input);
+  plan["cases"].append(boxed_case(directory,bytes(directory/"trailing-model.json"),J{},1));
+  plan["spec_sha256"]=hex_hash(bytes(directory/"spec.json"));
+  plan["state"]="ready";
+  return plan;
+}
+
 J prepare(const J &item,const fs::path &directory,std::map<std::string,std::unique_ptr<SourceArchive>> &sources,
-          const J &expectations) {
+          const J &expectations, const J &boxed_policy, const J &prior) {
   const auto &candidate = item["candidate"], &descriptor = item["descriptor"], &signature = descriptor["signature"];
   const auto &source = candidate["source"]["archive"], &claim = candidate["source_claim"];
   const auto &profile = candidate["profile"];
@@ -229,6 +354,15 @@ J prepare(const J &item,const fs::path &directory,std::map<std::string,std::uniq
   plan["terminal_checkpoint"] = item["checkpoint_sha256"];
   plan["cases"] = J(Json::arrayValue);
   plan["state"] = "held";
+  if (!prior.isNull()) plan["historical_review"]=prior;
+  if (profile["id"] == "openformula-boxed-file/1") {
+    if (!prior.isNull() && !prior["eligible_after_both"].asBool()) {
+      plan["reason"]="Historical semantic or independent exclusion retained";
+      plan["boxed_evidence"]=item["boxed_evidence"];
+      return plan;
+    }
+    return prepare_boxed(item,directory,boxed_policy,plan);
+  }
   require(!descriptor.isNull() && profile["id"] == "standard-program-file/1",
           "No ordinary typed standard-file adapter for this profile");
   const bool image = signature["from"] == "image/gif" && signature["to"] == "image/png" &&
@@ -326,18 +460,32 @@ J prepare(const J &item,const fs::path &directory,std::map<std::string,std::uniq
   return plan;
 }
 
-int prepare_all(const fs::path &inventory,const fs::path &work,const J &expectations) {
+int prepare_all(const fs::path &inventory,const fs::path &work,const J &expectations,const J &boxed_policy) {
   const auto input = json(bytes(inventory,64 * 1024 * 1024));
   require(input["schema"] == "unllm.terminal-consumer-inventory/1" && fs::create_directory(work),
           "Expected verified terminal inventory and a fresh plan root");
   std::map<std::string,std::unique_ptr<SourceArchive>> sources;
+  if (!boxed_policy.isNull()) verify_registrations(input["members"]);
+  std::map<std::string,J> reviews;
+  if (boxed_policy["archive_return_sha256"] == input["return_sha256"]) {
+    const auto &ref=boxed_policy["archive_review"];
+    const auto document=bytes(ref["path"].asString());
+    require(hex_hash(document)==ref["sha256"].asString(),"Archived review differs from its policy pin");
+    const auto review=json(document);
+    require(review["stage"]==input["stage"] && review["rows"].size()==input["members"].size(),
+            "Archived review crosses this terminal");
+    for (const auto &row : review["rows"])
+      require(reviews.emplace(row["logical_id"].asString(),row).second,"Repeated archived member");
+  }
   for (const auto &item : input["members"]) {
     const auto id = item["binding"]["logical_id"].asString();
     require(id.size() == 64 && id.find_first_not_of("0123456789abcdef") == id.npos,"Invalid verified binding identity");
     const auto path = work/id;
     require(fs::create_directory(path), "Repeated verified binding identity");
+    if (!reviews.empty()) require(reviews.contains(id),"Archived review omits a verified terminal member");
+    const auto prior=reviews.empty() ? J{} : reviews.at(id);
     try {
-      write_json(path/"plan.json",prepare(item,path,sources,expectations));
+      write_json(path/"plan.json",prepare(item,path,sources,expectations,boxed_policy,prior));
     } catch (const std::exception &error) {
       J held;
       held["binding"] = item["binding"];
@@ -345,6 +493,8 @@ int prepare_all(const fs::path &inventory,const fs::path &work,const J &expectat
       held["family"] = item["candidate"]["family"];
       held["declared_scope"] = item["candidate"]["profile"]["scope"];
       held["state"] = "held";
+      held["descriptor"] = item["descriptor"];
+      if (!prior.isNull()) held["historical_review"]=prior;
       held["reason"] = error.what();
       write_json(path/"plan.json",held);
     }
@@ -393,21 +543,87 @@ bool compare_floating_rows(const J &expected, const J &actual) {
   }
   return true;
 }
+
+bool compare_boxed_rows(const J &expected,const J &actual) {
+  if (!actual.isObject() || actual.size()!=2 || expected["schema"]!=actual["schema"] ||
+      !actual["rows"].isArray() || actual["rows"].size()!=expected["rows"].size()) return false;
+  for (Json::ArrayIndex i=0;i<expected["rows"].size();++i) {
+    const auto &a=expected["rows"][i], &b=actual["rows"][i];
+    if (!b.isObject() || b.size()!=2 || a["id"]!=b["id"] || !b.isMember("value")) return false;
+    const auto &x=a["value"], &y=b["value"];
+    if (x.isNumeric() && y.isNumeric()) {
+      const auto left=x.asDouble(), right=y.asDouble();
+      if (!std::isfinite(right) || std::abs(left-right)>1e-12*std::max({1.,std::abs(left),std::abs(right)})) return false;
+    } else if (x!=y) return false;
+  }
+  return true;
+}
+
+J preview_worksheets(const J &preflight,const J &policy) {
+  require(preflight["schema"]=="unllm.corpus-mining-preflight/1" &&
+              preflight["jobs"].isObject() && preflight["jobs"].size()<=2500,
+          "Expected bounded prospective source observations");
+  J report, rows(Json::arrayValue);
+  report["schema"]="unllm.worksheet-independent-model-preview/1";
+  report["candidate_executions"]=0;
+  report["verified_bindings"]=0;
+  for (const auto &candidate : preflight["jobs"]) {
+    const auto &boxed=candidate["boxed"], &reference=candidate["declaration"]["independent_reference"];
+    if (!boxed["operand_modes"].isArray()) continue;
+    J envelope;
+    envelope["standard"]=reference["standard"];
+    envelope["operand_modes"]=boxed["operand_modes"];
+    envelope["parameter_roles"]=reference["typed_role_witness"]["parameter_roles"];
+    const auto law=terminal_boxed::model(envelope,policy);
+    if (law.empty()) continue;
+    J entry;
+    entry["operation"]=boxed["operation"];
+    entry["reference_kind"]="model_compared_to_sealed_prospective_reference";
+    entry["observations"]=J(Json::arrayValue);
+    for (const auto &observed : reference["cases"]) {
+      J row;
+      row["id"]=observed["id"];
+      try {
+        auto computed=terminal_boxed::evaluate(law,observed["arguments"],envelope);
+        const auto &reference_value=observed["expected"];
+        row["modeled"]=computed;
+        row["supplied_reference"]=reference_value;
+        row["matches"]=computed.isNumeric() && reference_value.isNumeric()
+          ? std::abs(computed.asDouble()-reference_value.asDouble())<=
+            1e-12*std::max({1.,std::abs(computed.asDouble()),std::abs(reference_value.asDouble())})
+          : computed==reference_value;
+      } catch (const std::exception &error) {
+        row["held"]=error.what();
+      }
+      entry["observations"].append(row);
+    }
+    rows.append(entry);
+  }
+  report["rows"]=rows;
+  return report;
+}
 } // namespace
 
 int main(int argc,char **argv) {
   try {
-    if ((argc == 4 || argc == 5) && std::string_view(argv[1]) == "prepare")
-      return prepare_all(argv[2],argv[3],argc == 5 ? json(bytes(argv[4])) : J{});
+    if (argc==5 && std::string_view(argv[1])=="preview-worksheet") {
+      require(!fs::exists(argv[4]),"Worksheet preview needs a fresh receipt");
+      write_json(argv[4],preview_worksheets(json(bytes(argv[2],64*1024*1024)),json(bytes(argv[3]))));
+      return 0;
+    }
+    if (argc >= 4 && argc <= 6 && std::string_view(argv[1]) == "prepare")
+      return prepare_all(argv[2],argv[3],argc >= 5 && std::string_view(argv[4])!="-" ? json(bytes(argv[4])) : J{},
+                         argc == 6 ? json(bytes(argv[5])) : J{});
     require(argc == 6 && std::string_view(argv[1]) == "score","Usage: terminal-reference prepare INVENTORY NEW_PLAN [TYPED_POLICY] | score WIRE EXPECTED ACTUAL RECEIPT");
     J score;
     if (std::string_view(argv[2]) == "visible_rgba") score = compare_images(argv[3],argv[4]);
     else {
       const std::string_view wire = argv[2];
-      require(wire == "ordered_json" || wire == "ordered_float_json", "Unknown scoring wire");
+      require(wire == "ordered_json" || wire == "ordered_float_json" || wire == "boxed_json", "Unknown scoring wire");
       const auto expected = json(bytes(argv[3])), actual = json(bytes(argv[4]));
       score["rows"] = expected["rows"].size();
-      score["passed"] = wire == "ordered_float_json" ? compare_floating_rows(expected,actual) : expected == actual;
+      score["passed"] = wire == "ordered_float_json" ? compare_floating_rows(expected,actual) :
+                        wire == "boxed_json" ? compare_boxed_rows(expected,actual) : expected == actual;
     }
     score["reference_sha256"] = hex_hash(bytes(argv[3]));
     score["output_sha256"] = hex_hash(bytes(argv[4]));
