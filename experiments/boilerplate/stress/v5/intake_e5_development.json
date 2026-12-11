@@ -23,7 +23,8 @@
           "order": "input"
         },
         "parameters": {}
-      }
+      },
+      "digest_algorithm": "sha256"
     },
     {
       "id": "digest_paraphrase",
@@ -47,7 +48,8 @@
           "order": "input"
         },
         "parameters": {}
-      }
+      },
+      "digest_algorithm": "sha256"
     },
     {
       "id": "digest_missing_bound",
@@ -78,7 +80,8 @@
           "order": "input"
         },
         "parameters": {}
-      }
+      },
+      "digest_algorithm": "sha256"
     },
     {
       "id": "digest_conflicting_bound",
