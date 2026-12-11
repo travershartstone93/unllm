@@ -133,7 +133,8 @@ Json compact_plan(const Json &plan) {
       {"law", s(selected_law(selected))}, {"logical_id", selected["qualified"]["logical_id"]}}));
   }
   return object({{"steps", steps}, {"result", plan["result"]}, {"literals", plan["literals"]},
-    {"visited", plan["visited"]}, {"search_complete", plan["search_complete"]}});
+    {"visited", plan["visited"]}, {"search_complete", plan["search_complete"]},
+    {"representation", plan["representation"]}});
 }
 unsigned replay(const Goal &g, const Json &plan) {
   require(plan["schema"].text() == "unllm.integer-polynomial-plan/1", "Wrong plan schema");
@@ -698,6 +699,16 @@ int main(int argc, char **argv) try {
   suite.positive("four_variable_mixed", mixed, full());
   suite.positive("negative_coefficients_and_constant", signed_terms, full());
   suite.positive("addition_via_subtraction", sum, {provider(Law::subtract)}, 2);
+  // Exact common-monomial fallback: the expanded form exceeds the
+  // intermediate domain, while the factored form has a safe terminal result.
+  const Goal common_power{{{999, 1000}}, {{-1, {2}}, {1, {3}}}};
+  const Goal common_product{{{900, 1000}, {900, 1000}, {2, 3}},
+                            {{-1, {1, 1, 0}}, {1, {1, 1, 1}}}};
+  suite.positive("recover_common_power", common_power, full(), 3);
+  suite.positive("recover_common_product", common_product, full(), 3);
+  suite.negative("factoring_does_not_widen_result_domain", common_power,
+      {provider(Law::add), provider(Law::subtract),
+       provider(Law::multiply, {-1000000, 1000000}, {-1000000, 1000000})});
   suite.negative("no_multiply_provider", product, {provider(Law::add)});
   suite.negative("no_providers", sum, {});
   suite.negative("narrow_input_domain", sum, {provider(Law::add, {-2, 2})});
