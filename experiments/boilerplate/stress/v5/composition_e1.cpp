@@ -688,6 +688,38 @@ bool contains_expected(const Json &actual,const Json &expected) {
     if (!actual.contains(key) || !contains_expected(actual[key],value)) return false;
   return true;
 }
+// Resolve the declared digest operation against the pinned observation
+// evidence, rather than assuming any string output role means SHA-256.
+bool digest_role_matches(const CatalogRef &catalog,const Json &goal,const std::string &algorithm) {
+  const binding_admission::Package pkg{catalog.path,read_json(catalog.path/"manifest.json")};
+  const auto view=pkg.manifest["interfaces"]["family_semantic_observations"];
+  if(view["version"].text()!="unllm.family-semantic-observations/1" ||
+     view["ports"].text()!="semantic-ports.json") return false;
+  const auto members=pkg.json(required_text(view,"evidence"));
+  require(members["schema"].text()==view["version"].text(),"Digest observation schema differs");
+  const auto role=goal["output"]["role"].text();
+  if(role.empty()) return false;
+  std::set<std::string> algorithms;
+  for(const auto &[id,member]:members.members()) {
+    const auto facts=member["facts"],binding=member["binding"];
+    if(member["disposition"].text()!="selectable" ||
+       facts["operator"].text()!="bounded_record_digest" ||
+       facts["output"]["role_status"].text()!="observed" ||
+       facts["output"]["role"].text()!=role ||
+       binding["id"].text()!=id || binding["from"].text()!="strings" ||
+       binding["to"].text()!="strings") continue;
+    require(fs::path(id).filename()==id && id!="." && id!="..","Invalid digest evidence identity");
+    const auto path="evidence/family-batch/"+id+"/scope.json";
+    require(facts["witness_sha256"]["scope.json"].text()==pkg.pin(path),"Digest evidence pin differs");
+    const auto scope=pkg.json(path);
+    if(scope["schema"].text()=="unllm.bounded-record-digest/1" &&
+       scope["output"]["encoding"].text()=="lowercase_hex" &&
+       scope["output"]["order"].text()=="input_order" &&
+       scope["output"]["cardinality"].text()=="one_per_input")
+      algorithms.insert(required_text(scope,"algorithm"));
+  }
+  return algorithms.size()==1 && *algorithms.begin()==algorithm;
+}
 int audit_intake(const fs::path &corpus,const std::string &catalog_pin,const fs::path &cli,
                  const fs::path &cohort_path,const std::string &cohort_pin,const fs::path &requested_work) {
   const auto active=corpus/"boilerplate/active";
@@ -769,7 +801,9 @@ int audit_intake(const fs::path &corpus,const std::string &catalog_pin,const fs:
         require(review["status"].text()=="grounded" && review["request"].text()==request &&
           sha256(canonical(review))==response["intake_sha256"].text(),"Intake review crossed its source");
         row.set("goal",goal);row.set("intake",review);
-        const bool matches=item["expected"].text()=="ground" && contains_expected(goal,item["goal"]);
+        const auto algorithm=item["digest_algorithm"].text();
+        const bool matches=item["expected"].text()=="ground" && contains_expected(goal,item["goal"]) &&
+          (algorithm.empty() || digest_role_matches(catalog,goal,algorithm));
         status=matches?"correct_grounding":"false_grounding";
         if (run.exit_code==0) {
           require(fs::is_regular_file(job/"program") &&
