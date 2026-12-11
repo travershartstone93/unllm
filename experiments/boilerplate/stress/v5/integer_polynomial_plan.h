@@ -20,6 +20,19 @@ struct Goal {
   std::vector<Term> terms;
 };
 
+// The minimum exponent of each variable across every term is a common
+// monomial factor. This exact algebraic transformation is independent of
+// provider identities, sample values and the spelling of the input roles.
+inline std::vector<unsigned> common_powers(const Goal &goal) {
+  std::vector<unsigned> powers(goal.operands.size(), 0);
+  if (goal.terms.size() < 2) return powers;
+  powers = goal.terms.front().powers;
+  for (const auto &term : goal.terms)
+    for (std::size_t i = 0; i < powers.size(); ++i)
+      powers[i] = std::min(powers[i], term.powers[i]);
+  return powers;
+}
+
 inline Goal read_goal(const Json &goal) {
   const auto operands = goal["operands"], terms = goal["terms"];
   check(goal.is_object() && goal.size() == 5 && operands.is_array() && operands.size() > 0 && operands.size() <= 4 &&
@@ -155,14 +168,18 @@ public:
     for (const auto range : goal.operands) values.push_back({range, {}});
   }
 
-  Json plan(bool factor) {
+  Json plan(bool factor, bool factor_variables = false) {
+    const auto common = factor_variables ? common_powers(goal) :
+        std::vector<unsigned>(goal.operands.size(), 0);
     std::int64_t scale = 1;
     if (factor && goal.terms.size() > 1) {
       scale = 0;
       for (const auto &term : goal.terms) scale = std::gcd(scale, term.coefficient);
     }
     std::optional<std::size_t> sum;
-    for (const auto &piece : goal.terms) {
+    for (auto piece : goal.terms) {
+      for (std::size_t i = 0; i < common.size(); ++i)
+        piece.powers[i] -= common[i];
       const auto product = term(piece, scale);
       if (!product) {
         sum.reset();
@@ -172,6 +189,12 @@ public:
       if (!sum) break;
     }
     if (sum && scale != 1) sum = direct(Law::multiply, *sum, literal(scale));
+    if (sum && std::ranges::any_of(common, [](unsigned p) { return p != 0; })) {
+      // Lower both factors through the original typed provider search, not
+      // through native arithmetic or a shortcut around interval checks.
+      const auto multiplier = term(Term{1, common}, 1);
+      sum = multiplier ? direct(Law::multiply, *multiplier, *sum) : std::nullopt;
+    }
     auto steps = Json::array(), literals = Json::array();
     std::map<std::size_t,std::size_t> references;
     for (std::size_t i=0; i<goal.operands.size(); ++i) references.emplace(i,i);
@@ -209,6 +232,23 @@ inline Json native_plan(const Goal &goal, const std::vector<Provider> &providers
   const auto expanded = Planner(goal,providers).plan(false);
   if (factored["result"].null() || (!expanded["result"].null() &&
       expanded["steps"].size() < factored["steps"].size())) factored = expanded;
+  // Preserve the exact previously selected plan when either original
+  // representation succeeds. Only a failed construction earns the new
+  // bounded alternatives. This is not a complete algebraic search.
+  if (!factored["result"].null()) return factored;
+  const auto common = common_powers(goal);
+  if (!std::ranges::any_of(common, [](unsigned p) { return p != 0; })) return factored;
+  auto reduced = Planner(goal,providers).plan(true, true);
+  const auto unscaled = Planner(goal,providers).plan(false, true);
+  if (reduced["result"].null() || (!unscaled["result"].null() &&
+      unscaled["steps"].size() < reduced["steps"].size())) reduced = unscaled;
+  if (!reduced["result"].null()) {
+    reduced.set("representation", Json::string("common_monomial_factor"));
+    return reduced;
+  }
+  // Retain the legacy refusal protocol. Exhausting these bounded forms
+  // does not prove that the goal has no possible implementation.
+  factored.set("representation", Json::string("bounded_forms_exhausted"));
   return factored;
 }
 } // namespace v5::integer_polynomial
