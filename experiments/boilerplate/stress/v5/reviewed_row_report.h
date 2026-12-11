@@ -1,6 +1,6 @@
 #pragma once
 
-#include "reviewed_record_intake.h"
+#include "reviewed_row_file_intake.h"
 #include "standard_program_build.h"
 #include "standard_program_sql.h"
 
@@ -106,9 +106,10 @@ inline RecordIntake ground_row_report(const std::string &request, const std::str
                                      const std::vector<RecordSourceClause> &clauses) {
   using namespace row_report;
   RecordIntake result;
-  auto cite = Json::object(), fields = Json::object();
+  RowFileReview source_review(result);
+  auto fields = Json::object();
   const auto ask = [&](const std::string &field, const std::string &message) {
-    result.questions.push(binding_admission::object({{"field", Json::string(field)}, {"question", Json::string(message)}}));
+    source_review.ask(field, message);
   };
   if (request.size() > 8192) {
     ask("request", "Provide at most 8192 bytes of file requirements.");
@@ -137,8 +138,9 @@ inline RecordIntake ground_row_report(const std::string &request, const std::str
   static const std::regex specifies_output(R"( (?:output json|json output) file$)", icase);
   Input input = Input::unspecified;
   Law law = Law::unspecified;
-  for (const auto &[id, text, citation] : clauses) {
-    cite.set(id, citation);
+  for (const auto &clause : clauses) {
+    source_review.cite(clause);
+    const auto &[id, text, citation] = clause;
     if (std::regex_match(text, json_source)) {
       set("input.format", id);
       if (std::regex_search(text, specifies_input)) {
@@ -165,7 +167,7 @@ inline RecordIntake ground_row_report(const std::string &request, const std::str
       ask(id + ".source", "This requirement needs a supported interpretation: " + text);
     }
   }
-  result.review.set("citations", cite);
+  source_review.record_citations();
   result.review.set("field_sources", fields);
   const auto missing = [&](const char *field, const char *prompt) {
     if (!fields.contains(field)) ask(field, prompt);

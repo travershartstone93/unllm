@@ -50,6 +50,7 @@ extern char** environ;
 #include "unllm/json.h"
 #include "unllm/reviewed_file_conversion.h"
 #include "unllm/reviewed_native_math.h"
+#include "unllm/reviewed_row_file.h"
 #include "unllm/catalog_search_choice.h"
 #endif
 
@@ -952,8 +953,13 @@ int main(int argc, char** argv) {
         }
     }
     const char* code_language = getenv("UNLLM_CODE_LANGUAGE");
-    if (!has_spec && !serve_mode && script.empty() && code_language &&
-        std::string_view(code_language) == "cpp" && question.size() <= 64 * 1024) {
+    if (!has_spec && !serve_mode && script.empty() && question.size() <= 64 * 1024 &&
+        (!selected_engine || std::string_view(selected_engine) == "symbolic")) {
+        const bool explicit_cpp = code_language && std::string_view(code_language) == "cpp";
+        const row_file::Words request_words(question);
+        const bool reviewed_rows = !request_words.any({"stdout"}) &&
+            (explicit_cpp ? row_file::review_candidate(request_words) :
+             !code_language && row_file::construction_request(request_words));
         const auto tokens = tokenize(question);
         const auto has_word = [&](std::string_view word) {
             return std::any_of(tokens.begin(), tokens.end(), [word](const Token& token) {
@@ -967,11 +973,12 @@ int main(int argc, char** argv) {
         const bool file_json = file_source && has_word("file") && has_word("json") &&
                                (has_word("write") || has_word("output"));
         const bool conversion = file_conversion::review_candidate(question);
-        if (conversion || archive || (file_json && !has_word("stdout"))) {
+        if (reviewed_rows || (explicit_cpp && (conversion || archive || (file_json && !has_word("stdout"))))) {
             const auto layout = unllm::NativeLayout::locate(exe_dir(), UNLLM_UPGRADE_ROOT);
             const auto worker = layout.bin / "v5-semantic-build";
             execl(worker.c_str(), worker.c_str(), "--review-request", question.c_str(),
-                  conversion ? "conversion" : (archive ? "archive" : "records"), show_json ? "json" : "text",
+                  conversion ? "conversion" : (archive ? "archive" : "records"),
+                  show_json ? "json" : "text",
                   layout.resources.c_str(), file_answer.c_str(), static_cast<char*>(nullptr));
             std::perror("unllm reviewed file intake");
             return 1;
