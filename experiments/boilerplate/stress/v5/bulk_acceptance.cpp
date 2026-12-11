@@ -475,6 +475,69 @@ void verify_detached(const Package &proof, const Json &raw, const Json &member,
         "Retained qualification does not prove this executable binding and its exact removal");
 }
 
+int terminal_inventory(const Json &policy, const Json &receipt, const std::string &return_pin,
+                       const fs::path &output) {
+  check(policy["schema"].text() == "unllm.terminal-consumer-policy/1", "Unsupported terminal consumer policy");
+  check(receipt["schema"].text() == "unllm.bulk-qualification-return/1",
+        "Expected an ordinary terminal return with a committed qualification ledger");
+  check(equal(receipt["parent"], policy["parent"]), "Return parent differs from frozen policy");
+  check(!fs::exists(output), "Terminal inventory requires a new output file");
+  const Catalog parent(receipt["parent"]), stage(receipt["catalog"]);
+  verify_catalog(parent.package, required_text(parent.reference, "sha256"));
+  verify_catalog(stage.package, required_text(stage.reference, "sha256"));
+  verify_return(receipt, parent, stage);
+
+  const auto summary = receipt["summary"];
+  Entries selected;
+  std::set<std::string> jobs;
+  for (const auto &row : summary["selected"].items()) {
+    check(jobs.insert(required_text(row, "job")).second &&
+              selected.emplace(required_text(row["result"]["candidate"], "operation"), row).second,
+          "Repeated job effect in terminal selection");
+  }
+  check(selected.size() == receipt["members"].size(), "Terminal selection and catalog delta differ");
+  Entries descriptors;
+  if (stage.package.manifest["files"].contains("standard-programs.json")) {
+    for (const auto &row : stage.package.json("standard-programs.json")["bindings"].items())
+      check(descriptors.emplace(required_text(row, "logical_id"), row).second, "Repeated typed descriptor");
+  }
+  auto rows = Json::array();
+  for (const auto &entry : receipt["members"].items()) {
+    const auto binding = entry["binding"], key = binding["key"];
+    const auto logical = required_text(binding, "logical_id"), effect = required_text(binding, "effect");
+    check(is_pin(logical) && selected.contains(effect), "Exact addition has no terminal selection");
+    const auto row = selected.at(effect);
+    const auto manifest_path = required_text(entry, "manifest");
+    check(entry["manifest_sha256"].text() == stage.package.pin(manifest_path), "Crossed qualification manifest");
+    const Package proof{stage.package.root / fs::path(manifest_path).parent_path(), stage.package.json(manifest_path)};
+    const auto scoped = proof.json("scope.json"), candidate = scoped["candidate"];
+    check(equal(proof.manifest["catalog_sha256"], parent.reference["sha256"]) &&
+              equal(scoped["batch"], stage.package.manifest["interfaces"]["bulk_qualification_successor"]["batch_sha256"]) &&
+              equal(candidate, row["result"]["candidate"]) &&
+              row["result"]["disposition"].text() == "ordinary-qualified", "Crossed terminal scope or original parent");
+    const auto committed = checkpoint(summary, row);
+    const auto verified = stage.qualified.select(stage.db.get(), stage.rows, binding_id(entry),
+        required_text(key, "from"), required_text(key, "to"), {"postconditions"});
+    check(equal(verified["record"], binding), "Qualified index crosses the terminal addition");
+    verify_detached(proof, verified["raw"], binding, candidate, row["result"]);
+    const auto descriptor = descriptors.contains(logical) ? descriptors.at(logical) : Json{};
+    if (!descriptor.null()) {
+      for (const auto *field : {"operation", "standard_sha256", "standard_anchor", "signature", "runtime", "effects"})
+        check(equal(descriptor[field], candidate["standard_program"][field]), "Typed projection crosses the terminal scope");
+      check(equal(descriptor["binding_sha256"], binding["binding_sha256"]) &&
+                equal(descriptor["contract_sha256"], binding["contract_sha256"]), "Crossed typed descriptor binding");
+    }
+    rows.push(object({{"job", row["job"]}, {"binding", binding}, {"descriptor", descriptor}, {"candidate", candidate},
+        {"checkpoint_sha256", row["checkpoint_sha256"]}, {"qualification_manifest", entry["manifest_sha256"]},
+        {"producer_tested", proof.json("tested-programs.json")}, {"producer_resources", committed["resources"]}}));
+  }
+  store_json(output, object({{"schema", s("unllm.terminal-consumer-inventory/1")}, {"parent", parent.reference},
+      {"stage", stage.reference}, {"return_sha256", s(return_pin)}, {"members", rows},
+      {"member_denominator", n(rows.size())}, {"producer_terminal_jobs", summary["jobs"]},
+      {"parent_exact_rows", n(parent.exact.size())}, {"stage_exact_rows", n(stage.exact.size())}}));
+  return 0;
+}
+
 Json check_member(const Catalog &parent, const Catalog &stage, const Json &entry,
                   const Json &receipt, const Json &policy, const Json &frozen,
                   const Json &stdlib, const Json &boxed_discovery, const Json &novelty, const StandardProgramEvidence *standard,
@@ -1041,6 +1104,8 @@ int main(int argc, char **argv) {
       return standard_preflight(pinned_json(argv[2], argv[3]), argv[4]);
     if (argc == 7 && std::string_view(argv[1]) == "single-brick")
       return single_brick(pinned_json(argv[2], argv[3]), pinned_json(argv[4], argv[5]), argv[5], fs::absolute(argv[6]));
+    if (argc == 7 && std::string_view(argv[1]) == "terminal-inventory")
+      return terminal_inventory(pinned_json(argv[2], argv[3]), pinned_json(argv[4], argv[5]), argv[5], fs::absolute(argv[6]));
     if (argc == 5 && std::string_view(argv[1]) == "program-references") {
       const auto policy = pinned_json(argv[2], argv[3]);
       const fs::path output = argv[4];
