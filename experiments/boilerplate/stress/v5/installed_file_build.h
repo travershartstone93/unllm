@@ -8,6 +8,7 @@
 #include "reviewed_record_intake.h"
 #include "reviewed_row_report.h"
 #include "standard_program_build.h"
+#include "native_math_file.h"
 #include "unllm/catalog_search_choice.h"
 #ifdef UNLLM_QUALIFIED_CATALOG_SEARCH_SHA256
 #include "installed_catalog_search.h"
@@ -32,7 +33,9 @@ inline int build_installed_file(const std::string &task_bytes, const fs::path &r
   const auto task = Json::parse(task_bytes);
   const auto version = task["version"].text();
   const bool standard = standard_file_goal(version);
+  const bool native_math = version == unllm::native_math_goal_version;
   if (standard) validate_standard_goal(task);
+  else if (native_math) validate_native_math_goal(task);
   else if (version == boxed_goal_version) validate_boxed_goal(task);
   else {
     check(version == "unllm.semantic-task/1", "Unsupported reviewed file specification");
@@ -86,7 +89,7 @@ inline int build_installed_file(const std::string &task_bytes, const fs::path &r
       "/usr/bin/prlimit", "--core=0", "--cpu=60:60", "--as=1073741824:1073741824",
       "--fsize=" + build_file_bytes + ":" + build_file_bytes, "--", tool.string(), "build", catalog.package.string(),
       catalog.manifest_sha256, saved.string(), job.string()});
-  if (!standard)
+  if (!standard && !native_math)
     command.insert(command.end(), {"--reviewed-endpoints", profile.string(), sha256(profile_bytes)});
   if (const auto reviewed = intake["search_choice"]; !reviewed.null())
     command.insert(command.end(), {"--reviewed-selection", required_text(reviewed, "logical_id")});

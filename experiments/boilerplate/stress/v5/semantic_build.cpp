@@ -381,6 +381,15 @@ int main(int argc, char **argv) try {
         "Invalid command or argument count");
   const auto pkg = fs::canonical(argv[2]);
   const auto task = Json::parse(read_file(argv[4], 64 * 1024));
+  if (task["version"].text() == unllm::native_math_goal_version) {
+    check(!with_endpoints && !with_selection && !boxed_development && !standard_development,
+          "Native math uses its published runtime and exact qualified row");
+    if (mode == "resolve") {
+      std::cout << canonical(resolve_native_math_file(pkg, argv[3], task)) << '\n';
+      return 0;
+    }
+    return build_native_math_file(pkg, argv[3], task, fs::absolute(argv[5]), fs::canonical("/proc/self/exe").parent_path());
+  }
   check(!with_selection || task["version"].text() == standard_goal_version,
         "A reviewed selection needs an ordinary standard program goal");
   if (standard_file_goal(task["version"].text()) || standard_development) {
