@@ -26,7 +26,7 @@ inline int build_installed_file(const std::string &task_bytes, const fs::path &r
                                const Json &intake = {}) {
   const auto task = Json::parse(task_bytes);
   const auto version = task["version"].text();
-  const bool standard = version == standard_goal_version;
+  const bool standard = standard_file_goal(version);
   if (standard) validate_standard_goal(task);
   else if (version == boxed_goal_version) validate_boxed_goal(task);
   else {
@@ -129,7 +129,30 @@ inline int installed_file_build(const fs::path &specification, const fs::path &r
   return build_installed_file(task_bytes, resources, catalog);
 }
 
-inline int review_installed_file(const std::string &request, bool archive, bool json,
+inline RecordIntake ground_file_conversion(const std::string &request, const std::string &answer) {
+  namespace conversion = unllm::file_conversion;
+  RecordIntake intake;
+  check(answer.empty(), "Restate the file conversion with its intended frame scope.");
+  const auto wire = conversion::ground(request);
+  if (!wire) {
+    auto question = Json::object();
+    question.set("field", Json::string("conversion"));
+    question.set("question", Json::string(
+        "Which format and frame scope should be converted? This route supports a single-frame GIF to PNG."));
+    intake.questions.push(question);
+    return intake;
+  }
+  intake.task = binding_admission::object({{"version", Json::string(conversion::version)},
+      {"wire", Json::string(wire->id)}, {"signature", binding_admission::object({
+          {"from", Json::string(wire->from)}, {"to", Json::string(wire->to)}})}});
+  intake.review.set("source", Json::string(request));
+  intake.review.set("admitted_scope", Json::string(wire->scope));
+  intake.review.set("input_limit_bytes", Json::number(wire->input_bytes));
+  intake.review.set("output_limit_bytes", Json::number(wire->output_bytes));
+  return intake;
+}
+
+inline int review_installed_file(const std::string &request, std::string_view route, bool json,
                                  const fs::path &resources, const std::string &answer) {
   RecordIntake intake;
   unllm::native::ReviewedCatalogSnapshot catalog;
@@ -138,7 +161,9 @@ inline int review_installed_file(const std::string &request, bool archive, bool 
     catalog = capture_reviewed_catalog(installed_catalog_directory() / "active",
                                         ReviewedCatalogUse::file_construction);
     registered = fs::is_regular_file(fs::symlink_status(installed_file_profile(catalog)));
-    if (archive) {
+    if (route == "conversion") {
+      intake = ground_file_conversion(request, answer);
+    } else if (route == "archive") {
       intake = ground_archive_record_intake(request, answer);
     } else {
       intake = ground_record_intake(request, answer, {catalog.package,

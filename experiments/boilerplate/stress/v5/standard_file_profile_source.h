@@ -9,7 +9,8 @@ inline constexpr auto standard_file_profile_source = R"std_file_profile(
 #include <string_view>
 
 namespace {
-void invoke_profiled_standard_file(const char *input, const char *output, const QJsonObject &profile) {
+void invoke_profiled_standard_file(const char *input, const char *output, const QJsonObject &profile,
+                                   qint64 output_limit) {
   namespace fs = std::filesystem;
   namespace wire = unllm::standard_program;
 
@@ -41,7 +42,7 @@ void invoke_profiled_standard_file(const char *input, const char *output, const 
       "--setenv", "MALLOC_ARENA_MAX", QString::number(profile["malloc_arena_max"].toInteger()),
       "--ro-bind", QFile::decodeName(executable.c_str()), "/app/program",
       "--ro-bind", QFile::decodeName(runtime.c_str()), "/app/runtime",
-      "--ro-bind", QFile::decodeName(input), "/input.json",
+      "--ro-bind", QFile::decodeName(input), "/input",
       "--bind", work.path(), "/result", "--chdir", "/result", "--",
       "/usr/bin/prlimit", "--core=0", limit("--cpu=", "cpu_seconds"),
       limit("--as=", "address_space_bytes"), limit("--fsize=", "file_size_bytes"),
@@ -64,10 +65,10 @@ void invoke_profiled_standard_file(const char *input, const char *output, const 
     const auto message = details.open(QIODevice::ReadOnly) ? details.read(2048).trimmed() : QByteArray{};
     throw std::runtime_error(message.isEmpty() ? "Bounded standard worker failed" : message.toStdString());
   }
-  const auto private_output = QFile::encodeName(work.filePath("output.json"));
+  const auto private_output = QFile::encodeName(work.filePath("output"));
   wire::require(fs::is_regular_file(fs::symlink_status(private_output.constData())),
                 "Standard worker did not produce a regular output file");
-  const auto bytes = wire::read_bytes(private_output.constData(), wire::max_output_bytes);
+  const auto bytes = wire::read_bytes(private_output.constData(), output_limit);
   QFile staged(QFile::decodeName(output));
   wire::require(staged.open(QIODevice::WriteOnly) && staged.write(bytes) == bytes.size() && staged.flush(),
                 "Could not stage the bounded standard result");

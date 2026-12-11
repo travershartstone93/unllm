@@ -48,6 +48,7 @@ extern char** environ;
 #include "unllm/native_layout.h"
 #ifdef UNLLM_SYMBOLIC_READY
 #include "unllm/json.h"
+#include "unllm/reviewed_file_conversion.h"
 #endif
 
 using namespace unllm;
@@ -906,7 +907,8 @@ int main(int argc, char** argv) {
         try {
             const auto version = unllm::json::Value::parse(question)["version"].text();
             reviewed_file_spec = version == "unllm.semantic-task/1" || version == "unllm.boxed-formula-goal/1" ||
-                                 version == "unllm.standard-program-goal/1";
+                                 version == "unllm.standard-program-goal/1" ||
+                                 version == file_conversion::version;
         } catch (const std::exception&) {
             // The existing symbolic route reports invalid specifications.
         }
@@ -937,11 +939,12 @@ int main(int argc, char** argv) {
                              question.find(".json") != std::string::npos;
         const bool file_json = has_word("read") && has_word("file") && has_word("json") &&
                                (has_word("write") || has_word("output"));
-        if (archive || (file_json && !has_word("stdout"))) {
+        const bool conversion = file_conversion::review_candidate(question);
+        if (conversion || archive || (file_json && !has_word("stdout"))) {
             const auto layout = unllm::NativeLayout::locate(exe_dir(), UNLLM_UPGRADE_ROOT);
             const auto worker = layout.bin / "v5-semantic-build";
             execl(worker.c_str(), worker.c_str(), "--review-request", question.c_str(),
-                  archive ? "archive" : "records", show_json ? "json" : "text",
+                  conversion ? "conversion" : (archive ? "archive" : "records"), show_json ? "json" : "text",
                   layout.resources.c_str(), file_answer.c_str(), static_cast<char*>(nullptr));
             std::perror("unllm reviewed file intake");
             return 1;
