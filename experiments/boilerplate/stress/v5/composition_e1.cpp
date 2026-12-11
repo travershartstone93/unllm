@@ -261,11 +261,322 @@ Json catalog_probe(const std::string &id, const Goal &g,
                              Clock::now() - start).count()));
   return row;
 }
+// E1c: same formal goals, same ordinary worker, different pinned catalogs.
+// Every test artifact is written beneath a fresh experiment directory.
+std::vector<std::pair<std::string, Goal>> matched_goals() {
+  return {{"addition", sum}, {"multiplication", product}, {"shared_power", reuse},
+          {"factored_surface_area", surface}, {"four_variable_mixed", mixed}};
+}
+struct CatalogRef {
+  fs::path path;
+  std::string pin;
+};
+void verify_pin(const CatalogRef &catalog) {
+  require(catalog.pin.size() == 64 &&
+          binding_admission::file_pin(catalog.path / "manifest.json") == catalog.pin,
+          "Catalog manifest pin mismatch");
+}
+Json read_json(const fs::path &path) {
+  return Json::parse(read_file(path, 64 * 1024 * 1024));
+}
+void make_directory(const fs::path &path) {
+  require(fs::create_directory(path), "Experiment directory must be fresh: " + path.string());
+}
+bool is_under(const fs::path &path, const fs::path &root) {
+  return path == root || path.string().starts_with(root.string() + "/");
+}
+Json argument_row(const std::string &id, const std::vector<I> &values) {
+  auto args = Json::array();
+  for (auto value : values) args.push(n(value));
+  return object({{"id", s(id)}, {"arguments", args}});
+}
+Json arguments(const Json &rows) {
+  return object({{"schema", s("unllm.standard-arguments/1")}, {"rows", rows}});
+}
+std::vector<std::vector<I>> samples(const Goal &goal) {
+  std::vector<std::vector<I>> all;
+  std::vector<I> values;
+  auto visit = [&](auto &&self, std::size_t axis) -> void {
+    if (axis == goal.operands.size()) {
+      all.push_back(values);
+      return;
+    }
+    const auto r = goal.operands.at(axis);
+    std::set<I> points{r.lower, r.upper, r.lower + (r.upper - r.lower)/2};
+    if (inside(r, 0)) points.insert(0);
+    for (const auto value : points) {
+      values.push_back(value);
+      self(self, axis + 1);
+      values.pop_back();
+    }
+  };
+  visit(visit, 0);
+  return all;
+}
+Json execute_case(const fs::path &build, const fs::path &where,
+                  const std::string &input, const std::optional<Json> &wanted) {
+  make_directory(where);
+  const auto output = where / "output.json";
+  constexpr auto sentinel = "E1c-existing-destination-must-survive\n";
+  save(where / "input.json", input);
+  save(output, sentinel);
+  auto result = object({{"id", s(where.filename().string())},
+                        {"input_sha256", s(sha256(input))},
+                        {"expected_refusal", Json::boolean(!wanted)}});
+  const auto started = Clock::now();
+  try {
+    // This mirrors the existing network-isolated runtime sandbox, with the
+    // full emitted directory mounted so /proc/self/exe resolves its runtime.
+    Args command{"/usr/bin/bwrap", "--unshare-all", "--die-with-parent",
+      "--clearenv", "--ro-bind", "/usr", "/usr", "--symlink", "usr/lib", "/lib",
+      "--symlink", "usr/lib", "/lib64", "--dev", "/dev", "--proc", "/proc",
+      "--tmpfs", "/tmp", "--ro-bind", build.string(), "/app",
+      "--ro-bind", (where / "input.json").string(), "/input",
+      "--bind", where.string(), "/out", "--chdir", "/out",
+      "--setenv", "PATH", "/usr/bin", "--setenv", "LANG", "C.UTF-8",
+      "--setenv", "TMPDIR", "/tmp", "--", "/usr/bin/prlimit",
+      "--core=0:0", "--cpu=15:15", "--fsize=1048576:1048576",
+      "--as=2147483648:2147483648", "--",
+      "/app/program", "/input", "/out/output.json"};
+    const auto run_result = Process(command, "", 1024 * 1024).finish(after_ms(30000));
+    result.set("exit_code", n(run_result.exit_code));
+    save(where / "stdout.txt", run_result.out);
+    save(where / "stderr.txt", run_result.err);
+    require(fs::is_regular_file(fs::symlink_status(output)), "Output is not a regular file");
+    const auto actual = read_file(output, 1048576);
+    result.set("output_sha256", s(sha256(actual)));
+    if (wanted) {
+      save(where / "expected.json", canonical(*wanted) + "\n");
+      require(run_result.exit_code == 0, "Generated program failed: " + run_result.err.substr(0, 2048));
+      require(canonical(Json::parse(actual)) == canonical(*wanted),
+              "Output differs from the direct polynomial reference");
+      result.set("checked_rows", n((*wanted)["rows"].size()));
+    } else {
+      require(run_result.exit_code == 1 &&
+              run_result.err.find("Standard file:") != std::string::npos,
+              "Not a confirmed application refusal: " + run_result.err.substr(0, 2048));
+      require(actual == sentinel, "Refusal changed the existing destination");
+      result.set("destination_preserved", Json::boolean(true));
+    }
+    result.set("status", s("passed"));
+  } catch (const std::exception &e) {
+    result.set("status", s("failed"));
+    result.set("diagnostic", s(e.what()));
+  }
+  result.set("elapsed_ms", n(std::chrono::duration_cast<std::chrono::milliseconds>(
+                              Clock::now()-started).count()));
+  return result;
+}
+void verify_link(const fs::path &build, const CatalogRef &catalog,
+                 const Json &decision, const Json &link) {
+  const auto plan = decision["composition"];
+  require(link["schema"].text() == "unllm.standard-composition-link/1" &&
+          link["catalog_sha256"].text() == catalog.pin &&
+          link["composition_sha256"].text() == digest(plan) &&
+          link["program_sha256"].text() == binding_admission::file_pin(build / "program"),
+          "Program/link/catalog identity mismatch");
+  std::map<std::string, Json> selections;
+  for (const auto &step : plan["steps"].items()) {
+    const auto chosen = step["selected"];
+    const auto logical = required_text(chosen["descriptor"], "logical_id");
+    require(chosen["qualified"]["logical_id"].text() == logical,
+            "Selected descriptor differs from qualified identity");
+    selections.emplace(logical, chosen);
+  }
+  const auto calls = link["calls"];
+  require(calls.is_array() && calls.size() == selections.size() && calls.size() > 0,
+          "Runtime call inventory differs from selected providers");
+  for (std::size_t slot = 0; slot < calls.size(); ++slot) {
+    const auto call = calls.at(slot);
+    const auto logical = required_text(call, "logical_id");
+    const auto selected = selections.at(logical);
+    require(integer(call["slot"]) == static_cast<I>(slot) &&
+            call["binding"].text() == selected["raw"]["id"].text() &&
+            canonical(call["runtime"]) == canonical(selected["descriptor"]["runtime"]) &&
+            call["emission_sha256"].text() ==
+              binding_admission::file_pin(build / "calls" / std::to_string(slot) / "emission.json"),
+            "Emitted call differs from selected qualified binding");
+    selections.erase(logical);
+    const auto dir = build / "runtime" / std::to_string(slot);
+    const auto files = call["runtime"]["files"];
+    require(files.is_object() && files.size() > 0, "Empty runtime closure");
+    std::size_t count = 0;
+    for (const auto &member : fs::directory_iterator(dir)) {
+      const auto name = member.path().filename().string();
+      require(files.contains(name) && fs::is_regular_file(member.symlink_status()) &&
+              binding_admission::file_pin(member.path()) == files[name].text(),
+              "Crossed emitted runtime member");
+      ++count;
+    }
+    require(count == files.size(), "Incomplete emitted runtime closure");
+  }
+  require(selections.empty(), "Not every selected binding was emitted");
+}
+Json build_arm(const fs::path &worker, const CatalogRef &catalog, const Goal &goal,
+               const fs::path &where, bool expect_refusal) {
+  make_directory(where);
+  const auto build = where / "program-build";
+  const auto spec = where / "goal.json";
+  const auto request = goal_json(goal);
+  save(spec, canonical(request) + "\n");
+  auto row = object({{"goal", request}, {"catalog_sha256", s(catalog.pin)},
+                    {"expected_refusal", Json::boolean(expect_refusal)}});
+  const auto started = Clock::now();
+  std::string phase = "build";
+  try {
+    verify_pin(catalog);
+    make_directory(where / "home");
+    // Read-only host/toolchain and catalog; only the fresh arm directory and
+    // scratch /tmp are writable. No network or model service is available.
+    const Args cmd{"/usr/bin/bwrap", "--unshare-net", "--die-with-parent",
+      "--ro-bind", "/", "/", "--dev-bind", "/dev", "/dev", "--proc", "/proc",
+      "--tmpfs", "/tmp", "--bind", where.string(), where.string(),
+      "--chdir", where.string(), "--clearenv", "--setenv", "PATH", "/usr/bin",
+      "--setenv", "LANG", "C.UTF-8", "--setenv", "HOME", (where / "home").string(),
+      "--setenv", "TMPDIR", "/tmp", "--setenv", "UNLLM_MODEL", "off",
+      "--setenv", "UNLLM_NO_SERVER", "1", "--",
+      worker.string(), "build", catalog.path.string(), catalog.pin, spec.string(), build.string()};
+    const auto built = Process(cmd, "", 4 * 1024 * 1024).finish(after_ms(180000));
+    row.set("build_exit", n(built.exit_code));
+    save(where / "build.stdout", built.out);
+    save(where / "build.stderr", built.err);
+    if (!built.err.empty()) row.set("build_stderr", s(built.err.substr(0, 4096)));
+    require(fs::is_regular_file(build / "decision.json"), "Worker produced no decision");
+    const auto decision = read_json(build / "decision.json");
+    row.set("resolver_status", decision["status"]);
+    require(decision["catalog_sha256"].text() == catalog.pin &&
+            decision["goal_sha256"].text() == digest(request) &&
+            decision["development_only"].is_boolean() && !decision["development_only"].flag(),
+            "Ordinary decision pin mismatch");
+    if (expect_refusal) {
+      require(built.exit_code == 2 && decision["status"].text() == "no_qualified_provider" &&
+              !fs::exists(build / "program") && !fs::exists(build / "emission.json"),
+              "Baseline did not reproduce the expected pre-emission refusal");
+      row.set("status", s("expected_refusal"));
+    } else {
+      require(built.exit_code == 0 && decision["status"].text() == "selected",
+              "Staged ordinary construction did not build");
+      phase = "link_verification";
+      const auto link = read_json(build / "runtime-link.json");
+      verify_link(build, catalog, decision, link);
+      row.set("program_sha256", link["program_sha256"]);
+      row.set("runtime_link_sha256", s(binding_admission::file_pin(build / "runtime-link.json")));
+      row.set("composition", compact_plan(decision["composition"]));
+      phase = "execution";
+      auto tests = Json::array();
+      unsigned pass = 0, fail = 0, checked = 0;
+      const auto record = [&](const Json &test) {
+        tests.push(test);
+        row.set("tests", tests);
+        if (test["status"].text() == "passed") {
+          ++pass;
+          checked += test["checked_rows"].integer();
+        } else ++fail;
+      };
+      const auto vectors = samples(goal);
+      for (std::size_t offset = 0; offset < vectors.size(); offset += 32) {
+        auto inputs = Json::array(), outputs = Json::array();
+        for (std::size_t i = offset; i < std::min(offset + 32, vectors.size()); ++i) {
+          const auto id = "row_" + std::to_string(i);
+          inputs.push(argument_row(id, vectors[i]));
+          auto values = Json::array();
+          values.push(n(expected(goal, vectors[i])));
+          outputs.push(object({{"id", s(id)}, {"values", values}}));
+        }
+        const auto wanted = object({{"schema", s("unllm.standard-results/1")}, {"rows", outputs}});
+        record(execute_case(build, where / ("valid_" + std::to_string(offset)),
+                            canonical(arguments(inputs)), wanted));
+      }
+      // Negative controls run only after observing at least one valid batch.
+      // A sandbox/setup failure cannot earn refusal credit.
+      if (pass > 0) {
+        record(execute_case(build, where / "malformed", "{", std::nullopt));
+        auto invalid = vectors.front();
+        invalid[0] = goal.operands[0].upper + 1;
+        auto rows = Json::array();
+        rows.push(argument_row("valid_first", vectors.front()));
+        rows.push(argument_row("out_of_domain_last", invalid));
+        record(execute_case(build, where / "late_out_of_domain",
+                            canonical(arguments(rows)), std::nullopt));
+        rows = Json::array();
+        rows.push(argument_row("duplicate", vectors.front()));
+        rows.push(argument_row("duplicate", vectors.back()));
+        record(execute_case(build, where / "duplicate_id",
+                            canonical(arguments(rows)), std::nullopt));
+        auto short_row = vectors.front();
+        short_row.pop_back();
+        rows = Json::array();
+        rows.push(argument_row("wrong_arity", short_row));
+        record(execute_case(build, where / "wrong_arity",
+                            canonical(arguments(rows)), std::nullopt));
+      }
+      row.set("checked_rows", n(checked));
+      row.set("passed_invocations", n(pass));
+      row.set("failed_invocations", n(fail));
+      row.set("status", s(fail == 0 && checked == vectors.size() ?
+                           "verified_program" : "execution_failed"));
+    }
+    verify_pin(catalog);
+  } catch (const std::exception &e) {
+    row.set("status", s("error"));
+    row.set("first_blocker", s(phase));
+    row.set("diagnostic", s(e.what()));
+  }
+  row.set("elapsed_ms", n(std::chrono::duration_cast<std::chrono::milliseconds>(
+                          Clock::now()-started).count()));
+  return row;
+}
+int execute_matched(const CatalogRef &baseline, const CatalogRef &stage,
+                    const fs::path &requested_work) {
+  verify_pin(baseline);
+  verify_pin(stage);
+  require(baseline.pin != stage.pin, "Both arms identify the same catalog");
+  const auto work = fs::canonical(requested_work.parent_path()) / requested_work.filename();
+  require(!is_under(work, baseline.path) && !is_under(work, stage.path),
+          "Experiment output must be outside both catalogs");
+  make_directory(work);
+  const auto worker = fs::canonical("/proc/self/exe").parent_path() / "v5-semantic-build";
+  require(fs::is_regular_file(worker), "Build v5-semantic-build before E1c");
+  const auto worker_pin = binding_admission::file_pin(worker);
+  auto report = object({{"schema", s("unllm.v5-composition-e1c/1")},
+    {"scope", s("matched development test; fixed formal goals; ordinary semantic worker; no English or independent held-out credit")},
+    {"worker_sha256", s(worker_pin)},
+    {"baseline", object({{"path", s(baseline.path.string())}, {"sha256", s(baseline.pin)}})},
+    {"stage", object({{"path", s(stage.path.string())}, {"sha256", s(stage.pin)}})}});
+  auto cases = Json::array();
+  unsigned baseline_refusals = 0, stage_verified = 0, checked = 0;
+  for (const auto &[id, goal] : matched_goals()) {
+    const auto dir = work / id;
+    make_directory(dir);
+    auto old = build_arm(worker, baseline, goal, dir / "baseline", true);
+    auto next = build_arm(worker, stage, goal, dir / "stage", false);
+    baseline_refusals += old["status"].text() == "expected_refusal";
+    stage_verified += next["status"].text() == "verified_program";
+    checked += next["checked_rows"].integer();
+    cases.push(object({{"id", s(id)}, {"baseline", old}, {"stage", next}}));
+    report.set("cases", cases);
+    report.set("baseline_expected_refusals", n(baseline_refusals));
+    report.set("stage_verified_programs", n(stage_verified));
+    report.set("stage_verified_rows", n(checked));
+    // Save after each pair so a later failed build does not erase evidence.
+    save(work / "e1c-results.json", canonical(report) + "\n");
+  }
+  verify_pin(baseline);
+  verify_pin(stage);
+  require(binding_admission::file_pin(worker) == worker_pin, "Worker changed during comparison");
+  report.set("pins_preserved", Json::boolean(true));
+  save(work / "e1c-results.json", canonical(report) + "\n");
+  std::cout << canonical(report) << '\n';
+  return baseline_refusals == matched_goals().size() && stage_verified == matched_goals().size() ? 0 : 1;
+}
 } // namespace
 
 int main(int argc, char **argv) try {
+  if (argc == 7 && std::string(argv[1]) == "--execute")
+    return execute_matched({fs::canonical(argv[2]), argv[3]},
+                           {fs::canonical(argv[4]), argv[5]}, fs::absolute(argv[6]));
   require(argc == 1 || (argc == 4 && std::string(argv[1]) == "--catalog"),
-          "Usage: v5-composition-e1 [--catalog PACKAGE MANIFEST_SHA256]");
+          "Usage: v5-composition-e1 [--catalog PACKAGE MANIFEST_SHA256 | --execute BASELINE PIN STAGE PIN NEW_WORKDIR]");
   Suite suite;
   suite.positive("addition", sum, full(), 1);
   suite.positive("multiplication", product, full(), 1);
