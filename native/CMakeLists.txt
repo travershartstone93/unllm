@@ -614,6 +614,7 @@ file(SHA256 "${V5_DIR}/standard_program_sql.h" V5_STANDARD_SQL_SHA256)
 file(READ "${V5_DIR}/standard_program_sql.h" V5_STANDARD_SQL_SOURCE)
 configure_file("${V5_DIR}/standard_program_validation_source.h.in"
   "${GENERATED}/standard_program_validation_source.h" @ONLY)
+target_include_directories(v5-boxed-formula-support PRIVATE "${GENERATED}")
 target_include_directories(v5-standard-program-support PRIVATE "${GENERATED}")
 target_compile_definitions(v5-standard-program-support PRIVATE QT_NO_KEYWORDS
   V5_STANDARD_SERVICE_SHA256="${V5_STANDARD_SERVICE_SHA256}"

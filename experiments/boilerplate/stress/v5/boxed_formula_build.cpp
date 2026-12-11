@@ -1,6 +1,8 @@
 #include "boxed_formula_build.h"
+#include "boxed_file_projection_source.h"
 #include "boxed_formula_transport.h"
 #include "qualified_binding_view.h"
+#include "standard_program_validation_source.h"
 #include "transactional_file_driver.h"
 #include <regex>
 
@@ -10,6 +12,7 @@ using binding_admission::object;
 using binding_admission::Package;
 constexpr auto ports_in = "in:application/json", ports_out = "out:application/json";
 constexpr auto transport = "bundle/headers/boxed_formula_transport.h";
+constexpr auto runtime_relative = "bundle/runtime/boxed-formulas";
 
 void fields(const Json &value, std::initializer_list<const char *> expected) {
   check(value.is_object() && value.size() == expected.size(), "Unexpected boxed formula fields");
@@ -27,6 +30,46 @@ void validate_signature(const Json &sig) {
   fields(sig, {"parameters", "required", "result"});
   check(sig["required"].is_integer(), "Boxed formula required count must be an integer");
   (void)unllm::boxed_formula::parse_signature(QJsonDocument::fromJson(QByteArray::fromStdString(sig.dump())).object());
+}
+
+Json projected_signature(const Json &projection, const Json &formula) {
+  fields(projection, {"arguments"});
+  const auto rules = projection["arguments"], parameters = formula["parameters"];
+  check(formula["result"].text() == "text" && rules.is_array() &&
+            rules.size() >= static_cast<std::size_t>(formula["required"].integer()) &&
+            rules.size() <= parameters.size(),
+        "Boxed file projection must supply the formula's declared arity and text result");
+  auto inputs = Json::array();
+  std::size_t position = 0;
+  for (const auto &rule : rules.items()) {
+    const auto kind = parameters.at(position++).text();
+    if (rule.contains("constant")) {
+      fields(rule, {"constant"});
+      const auto constant = rule["constant"];
+      const auto qt_value = QJsonDocument::fromJson(
+          QByteArray::fromStdString("[" + canonical(constant) + "]")).array().at(0);
+      check((kind == "number" || kind == "text") &&
+                unllm::boxed_formula::scalar_matches(qt_value,
+                    kind == "text" ? unllm::boxed_formula::Shape::text : unllm::boxed_formula::Shape::number),
+            "Boxed projection constant differs from its formula parameter type");
+      continue;
+    }
+    const bool tagged = rule.contains("vector_field");
+    if (tagged) {
+      fields(rule, {"argument", "vector_field"});
+      check(std::regex_match(required_text(rule, "vector_field"), std::regex("[A-Za-z0-9_.:-]{1,96}")),
+            "Invalid projected field tag");
+    } else fields(rule, {"argument"});
+    check(kind == "text" && rule["argument"].is_integer() &&
+              rule["argument"].integer() == static_cast<std::int64_t>(inputs.size()),
+          "Boxed text projection must consume each input in ascending order without gaps");
+    auto slot = Json::array();
+    slot.push(text(tagged ? "vector" : "text"));
+    inputs.push(slot);
+  }
+  check(inputs.size() != 0, "Boxed file projection must consume input");
+  return object({{"arguments", inputs}, {"required", Json::number(static_cast<std::int64_t>(inputs.size()))},
+                 {"values", Json::parse(R"([["text"]])")}, {"nonzero_arguments", Json::array()}});
 }
 
 std::string replace_once(std::string code, const std::string &target, const std::string &value) {
@@ -81,14 +124,82 @@ Json verified_selection(const Package &pkg, const Json &rows, const Json &match,
     check(same(declared[field], match[field]), "Boxed formula qualification disagrees on " + std::string(field));
   return object({{"raw", selected["raw"]}, {"descriptor", match}, {"qualified", binding}});
 }
+
+Json stage_projected_runtime(const Package &package, const Json &selected, const fs::path &work) {
+  const auto runtime = package.json(std::string(runtime_relative) + "/runtime.json");
+  const auto pins = runtime["files"];
+  check(runtime["schema"].text() == "unllm.boxed-runtime/1" &&
+            pins.is_object() && pins.size() > 0 && pins.size() <= 128,
+        "Missing bounded boxed runtime inventory");
+  const auto logical = required_text(selected["qualified"], "logical_id");
+  const auto inventory = package.json("qualified-bindings.json")["records"];
+  for (const auto &member : inventory.items()) {
+    if (member["binding"]["logical_id"].text() != logical) continue;
+    const auto directory = fs::path(required_text(member, "manifest")).parent_path();
+    const auto formula = package.json((directory / "scope.json").generic_string())["candidate"]["boxed"];
+    const auto module = required_text(formula, "module");
+    check(pin_text(required_text(formula, "module_sha256")) && same(pins[module], formula["module_sha256"]),
+          "Boxed runtime does not contain the qualified formula module");
+  }
+  const auto base = package.root / runtime_relative;
+  for (const auto &[name, pin] : pins.members()) {
+    const fs::path relative(name);
+    check(!relative.empty() && !relative.is_absolute() && relative.lexically_normal() == relative &&
+              !relative.generic_string().starts_with("..") && pin_text(pin.text()),
+          "Invalid boxed runtime member");
+    const auto path = base / relative;
+    check(fs::is_regular_file(fs::symlink_status(path)) && fs::canonical(path) == path &&
+              fs::file_size(path) <= 8 * 1024 * 1024 &&
+              package.pin(std::string(runtime_relative) + "/" + name) == pin.text() &&
+              binding_admission::file_pin(path) == pin.text(), "Boxed runtime member differs from the pinned bundle");
+    const auto copy = work / "runtime" / relative;
+    fs::create_directories(copy.parent_path());
+    fs::copy_file(path, copy);
+    check(binding_admission::file_pin(copy) == pin.text(), "Staged boxed runtime member changed");
+  }
+  return pins;
+}
+
+std::string projected_driver(const Json &goal, const Json &wire, const Json &runtime) {
+  const auto settings = object({{"wire_signature", wire}, {"formula_signature", goal["signature"]},
+                                {"projection", goal["projection"]["arguments"]}, {"runtime_pins", runtime}});
+  const auto encoded = QByteArray::fromStdString(canonical(settings)).toBase64().toStdString();
+  auto code = replace_once(transactional_file_driver, "#include <unistd.h>",
+                           std::string("#include <unistd.h>\n#include \"boxed_formula_transport.h\"\n") +
+                               boxed_file_projection_source);
+  code = replace_once(std::move(code), "int main(int count, char **arguments) {",
+      R"cpp(int main(int count, char **arguments) {
+  if (count == 2 && std::string_view(arguments[1]) == "--boxed-provider") {
+    try {
+      component_0("/work/arguments.json", "/work/result.json");
+      return 0;
+    } catch (...) {
+      return 1;
+    }
+  }
+)cpp");
+  code = replace_once(std::move(code), "    component_0(arguments[1], temporary.c_str());",
+      "    boxed_projection::invoke(arguments[1], temporary.c_str(), boxed_projection::parameters(\"" +
+          encoded + "\"));");
+  return replace_once(std::move(code), "  } catch (...) {\n    return 1;\n  }\n}",
+      R"cpp(  } catch (const std::exception &error) {
+    std::fprintf(stderr, "Projected boxed file: %s\n", error.what());
+    return 1;
+  }
+})cpp");
+}
 } // namespace
 
 void validate_boxed_goal(const Json &goal) {
-  fields(goal, {"version", "operation", "standard_sha256", "signature"});
+  if (goal.contains("projection"))
+    fields(goal, {"version", "operation", "standard_sha256", "signature", "projection"});
+  else
+    fields(goal, {"version", "operation", "standard_sha256", "signature"});
   check(goal["version"].text() == boxed_goal_version &&
             std::regex_match(required_text(goal, "operation"), std::regex("[A-Z][A-Z0-9_.]{0,63}")) &&
             pin_text(required_text(goal, "standard_sha256")), "Use a versioned standard formula name and exact standard pin");
   validate_signature(goal["signature"]);
+  if (goal.contains("projection")) (void)projected_signature(goal["projection"], goal["signature"]);
 }
 
 std::string boxed_formula_shape(const Json &signature) {
@@ -165,6 +276,7 @@ Args boxed_formula_runtime(const fs::path &root, const std::string &pin, const J
 
 Json resolve_boxed_formula(const fs::path &root, const std::string &pin, const Json &goal, bool development) {
   validate_boxed_goal(goal);
+  check(!development || !goal.contains("projection"), "Projected boxed files require an ordinary qualified binding");
   const Package pkg{root, pinned_json(root / "manifest.json", pin)};
   const auto schema = pkg.manifest["schema"].text();
   check(development ? schema == "unllm.boxed-formula-development/1" :
@@ -213,6 +325,8 @@ Json resolve_boxed_formula(const fs::path &root, const std::string &pin, const J
   eligible.push(selected["raw"]);
   result.set("eligible", eligible);
   result.set("selected", selected);
+  if (goal.contains("projection"))
+    result.set("wire_signature", projected_signature(goal["projection"], goal["signature"]));
   result.set("status", text("selected"));
   return result;
 }
@@ -245,7 +359,19 @@ int build_boxed_formula(const fs::path &root, const std::string &pin, const Json
   check(plan["status"].text() == "complete" && plan["uncovered"].is_array() && plan["uncovered"].size() == 0 &&
             steps.size() == 1 && same(steps.at(0)["provider"], raw["id"]),
         "Ordinary emitter selected a different boxed formula binding");
-  compile(root / "bundle", work, plan, boxed_formula_driver(goal["signature"]), {"Qt6Core"}, {"-DUNLLM_REQUIRE_DISTINCT_IO"});
+  if (!goal.contains("projection")) {
+    compile(root / "bundle", work, plan, boxed_formula_driver(goal["signature"]), {"Qt6Core"}, {"-DUNLLM_REQUIRE_DISTINCT_IO"});
+    return 0;
+  }
+  const Package package{root, pinned_json(root / "manifest.json", pin)};
+  const auto runtime = stage_projected_runtime(package, decision["selected"], work);
+  save(work / "standard_program_validation.h", standard_program_validation_source);
+  compile(root / "bundle", work, plan, projected_driver(goal, decision["wire_signature"], runtime),
+          {"Qt6Core"}, {"-DUNLLM_REQUIRE_DISTINCT_IO"});
+  const auto link = object({{"schema", text("unllm.boxed-projection-link/1")}, {"catalog_sha256", text(pin)},
+      {"binding", raw["id"]}, {"logical_id", decision["selected"]["qualified"]["logical_id"]},
+      {"runtime", runtime}, {"program_sha256", text(binding_admission::file_pin(work / "program"))}});
+  save(work / "runtime-link.json", canonical(link) + "\n");
   return 0;
 }
 } // namespace v5
