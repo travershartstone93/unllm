@@ -1,4 +1,5 @@
 #include "standard_program_build.h"
+#include "catalog_predicate_intent.h"
 #include "qualified_binding_view.h"
 #include "standard_file_profile_source.h"
 #include "standard_program_sql.h"
@@ -195,6 +196,25 @@ Json checked_selection(const Package &pkg, const Json &record, bool development,
               same(scope["operation"], exact["raw"]["effect"]), "Scoped standard implementation differs");
     for (const auto *key : {"operation", "standard_anchor", "standard_sha256", "signature", "effects", "runtime"})
       check(same(scope["standard_program"][key], record[key]), "Qualified standard scope differs on " + std::string(key));
+    if (record["signature"]["schema"].text() == sql::schema && bounded_effects(record["effects"])) {
+      const auto signature = QJsonDocument::fromJson(QByteArray::fromStdString(canonical(record["signature"]))).object();
+      if (sql::integer_list_overlap_wire(sql::signature_from(signature))) {
+        const auto path = required_text(entry, "contract");
+        check(pkg.pin(path) == binding["contract_sha256"].text(), "Input projection crosses its contract");
+        const auto claims = pkg.json(path)["claims"], postcondition = claims["postconditions"];
+        const auto detail = postcondition["detail"].text();
+        const auto relation = catalog_predicate::read(detail,true).relation;
+        const auto requirements = catalog_output::read(detail,true);
+        if (postcondition["status"].text() == "observed" && claims["effects"]["status"].text() == "observed" &&
+            relation == catalog_predicate::Relation::any_common &&
+            std::ranges::all_of(requirements,[](const auto &requirement) {
+              return requirement.kind == catalog_output::Kind::result_type;
+            }))
+          report.set("input_projection", object({{"version", s("unllm.empty-integer-overlap-input/1")},
+              {"law", s("Empty operands receive a bounded integer absent from the other operand.")},
+              {"contract_sha256", binding["contract_sha256"]}, {"observed_postcondition", postcondition}}));
+      }
+    }
     if (bounded_integer)
       report.set("integer_scope", checked_integer_scope(scope["profile"], record["signature"]));
     if (wire) {
@@ -251,7 +271,7 @@ std::string replace(std::string code, const std::string &search, const std::stri
 }
 
 std::string driver(const Json &signature, const Json &runtime, const Json &profile,
-                   const conversion::Wire *wire) {
+                   const conversion::Wire *wire, bool lower_empty_lists) {
   auto source = replace(transactional_file_driver, "#include \"component.hpp\"", R"cpp(#include "component.hpp"
 #include "standard_program_validation.h"
 #ifdef UNLLM_SQL_FILE_RUNTIME
@@ -296,8 +316,11 @@ extern "C" int unllm_standard_file_1(const char *input, const char *output) {
 #elif defined(UNLLM_SQL_FILE_RUNTIME)
     const auto shape = document(QByteArray::fromBase64("@signature@"));
     const auto sig = sql::signature_from(shape);
-    const auto input = read_bytes(arguments[1], sql::max_file_bytes);
-    const auto ids = sql::validate_file(input, sig);
+    const auto sql_input = read_bytes(arguments[1], sql::max_file_bytes);
+    const auto prepared = @empty_overlap@ ? sql::lower_empty_integer_overlap(sql_input,sig) :
+                                            sql::OverlapInput{sql_input,sql::validate_file(sql_input,sig)};
+    const auto &input = prepared.bytes;
+    const auto &ids = prepared.rows;
 #else
     const auto shape = document(QByteArray::fromBase64("@signature@"));
     const auto sig = signature_from(shape);
@@ -321,6 +344,7 @@ extern "C" int unllm_standard_file_1(const char *input, const char *output) {
     validate_file(output, sig, &ids);
 #endif
 )cpp");
+  source = replace(std::move(source), "@empty_overlap@", lower_empty_lists ? "true" : "false");
   const auto signature_text = QByteArray::fromStdString(canonical(signature)).toBase64().toStdString();
   while (source.find("@signature@") != std::string::npos)
     source = replace(std::move(source), "@signature@", signature_text);
@@ -487,7 +511,10 @@ int build_standard_program(const fs::path &root, const std::string &pin, const J
   }
   const auto profile = decision["selected"]["execution_profile"];
   if (!profile.null()) link.set("execution_profile", profile);
-  compile(root / "bundle", directory, plan, driver(goal["signature"], runtime, profile, wire), packages, flags);
+  const auto input_projection = decision["selected"]["input_projection"];
+  if (!input_projection.null()) link.set("input_projection", input_projection);
+  compile(root / "bundle", directory, plan, driver(goal["signature"], runtime, profile, wire, !input_projection.null()),
+          packages, flags);
   link.set("program_sha256", s(binding_admission::file_pin(directory / "program")));
   save(directory / "runtime-link.json", canonical(link) + "\n");
   return 0;

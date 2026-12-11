@@ -26,7 +26,7 @@ inline std::vector<Token> tokens(std::string_view request) {
   return result;
 }
 
-enum class Kind { result_type, collection, outputs, ordering, multiplicity, encoding,
+enum class Kind { result_type, collection, predicate, outputs, ordering, multiplicity, encoding,
                   transform, completeness, boundary_side, variant, condition };
 struct Requirement {
   Kind kind;
@@ -38,6 +38,7 @@ inline const char *name(Kind kind) {
   switch (kind) {
     case Kind::result_type: return "result_type";
     case Kind::collection: return "collection";
+    case Kind::predicate: return "predicate";
     case Kind::outputs: return "separate_outputs";
     case Kind::ordering: return "ordering";
     case Kind::multiplicity: return "multiplicity";
@@ -79,14 +80,17 @@ inline std::set<std::string_view> boundary_sides(const std::vector<Token> &piece
   return sides;
 }
 
-inline std::vector<Requirement> read(std::string_view request) {
+inline std::vector<Requirement> read(std::string_view request, bool understood_predicate = false) {
   const auto pieces=tokens(request);
   static const std::set<std::string> output_verbs{
       "calculate","compute","determine","emit","enumerate","find","generate","give","list","output","produce",
       "report","return","show","write","yield"};
   static const std::set<std::string> modifiers{
-      "a","an","all","both","complete","distinct","each","every","one","ordered","separate","sorted","the","unique"};
+      "a","an","all","both","common","complete","distinct","each","every","matching","one","ordered",
+      "separate","shared","sorted","the","unique"};
   static const std::set<std::string> collections{"array","collection","list","sequence","vector"};
+  static const std::set<std::string> plural_results{
+      "dates","elements","entries","integers","items","matches","numbers","records","strings","values"};
   static const std::set<std::string> input_boundaries{
       "between","for","from","in","of","on","per","using","with"};
   static const std::set<std::string> order{"ascending","descending","lexicographic","order","ordered","reorder","sort","sorted"};
@@ -108,12 +112,18 @@ inline std::vector<Requirement> read(std::string_view request) {
     return i<pieces.size() ? std::string_view(pieces[i].word) : std::string_view{};
   };
   bool output_stated=false;
+  bool predicate_body=false;
   for (std::size_t i=0;i<pieces.size();++i) {
     const auto &current=pieces[i].word;
+    const bool truth_if=understood_predicate && current=="if" && word(i-1)=="true";
+    if (truth_if) add(Kind::result_type,"boolean",i-1,i);
+    if (understood_predicate && (truth_if || current=="whether")) predicate_body=true;
     if ((current=="check" || current=="determine" || current=="test") && word(i+1)=="whether")
       add(Kind::result_type,"boolean",i,i+1);
+    const bool starts_clause=i==0 || request.substr(pieces[i-1].end,pieces[i].begin-pieces[i-1].end)
+                                                 .find_first_of(",.;:!?")!=std::string_view::npos;
     const bool requested_verb=output_verbs.contains(current) &&
-        (i==0 || word(i-1)=="and" || word(i-1)=="then" || word(i-1)=="should" || word(i-1)=="please");
+        (starts_clause || word(i-1)=="and" || word(i-1)=="then" || word(i-1)=="should" || word(i-1)=="please");
     const bool first_person_request=(current=="need" || current=="want") && i>0 && word(i-1)=="i" && word(i+1)!="to";
     if (requested_verb || first_person_request) {
       auto head=i+1;
@@ -128,7 +138,8 @@ inline std::vector<Requirement> read(std::string_view request) {
         const auto type=value_kind(word(member));
         add(Kind::collection,type.empty() ? "collection" : type,head,type.empty()?head:member);
         add_completeness(i+1,member);
-      } else if (head<pieces.size() && (current=="list" || current=="enumerate")) {
+      } else if (head<pieces.size() && (current=="list" || current=="enumerate" ||
+                                      plural_results.contains(pieces[head].word))) {
         const auto type=value_kind(word(head));
         add(Kind::collection,type.empty() ? "collection" : type,i,head);
         add_completeness(i+1,head);
@@ -145,7 +156,8 @@ inline std::vector<Requirement> read(std::string_view request) {
       for (auto j=head+1;j<pieces.size() && !input_boundaries.contains(pieces[j].word);++j) {
         if ((word(j)=="and" || word(j)=="plus" || (word(j)=="along" && word(j+1)=="with") ||
              (word(j)=="as" && word(j+1)=="well" && word(j+2)=="as")) && j+1<pieces.size())
-          add(Kind::outputs,"independently requested results",head,j+1);
+          if (!(understood_predicate && word(j+1)=="false" && word(j+2)=="otherwise"))
+            add(Kind::outputs,"independently requested results",head,j+1);
       }
     }
     if ((current=="two" || current=="three" || current=="multiple" || current=="separate" || current=="2" || current=="3") &&
@@ -185,10 +197,21 @@ inline std::vector<Requirement> read(std::string_view request) {
       add(Kind::transform,"requested transformation",i,std::min(i+1,pieces.size()-1));
     if (current=="population" || current=="sample")
       add(Kind::variant,current,i,i);
-    if (current=="if" || current=="unless" || current=="except" || current=="whenever" || current=="where" ||
+    if ((current=="if" && !truth_if) || current=="unless" || current=="except" || current=="whenever" || current=="where" ||
+        (current=="case" && (word(i+1)=="insensitive" || word(i+1)=="sensitive")) ||
         (current=="only" && (word(i+1)=="when" || word(i+1)=="if")) ||
         (current=="without" && word(i+1)!="time"))
       add(Kind::condition,"explicit restriction",i,std::min(i+1,pieces.size()-1));
+    if (predicate_body && ((current=="and" || current=="or") &&
+        !(word(i+1)=="false" && word(i+2)=="otherwise")))
+      add(Kind::condition,"additional predicate clause",i,std::min(i+1,pieces.size()-1));
+    if (predicate_body && (current=="no" || current=="not" || current=="never" ||
+        current=="neither" || current=="none" || current=="disjoint"))
+      add(Kind::condition,"negated or inverse predicate",i,std::min(i+1,pieces.size()-1));
+    if (predicate_body && (current=="exactly" ||
+        (current=="least" && word(i-1)=="at" && word(i+1)!="one" && word(i+1)!="1") ||
+        (current=="most" && word(i-1)=="at")))
+      add(Kind::condition,"explicit match count",i,std::min(i+1,pieces.size()-1));
   }
   return result;
 }

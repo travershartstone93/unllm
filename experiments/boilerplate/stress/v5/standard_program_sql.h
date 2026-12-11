@@ -192,6 +192,14 @@ inline Signature signature_from(const QJsonObject &object) {
   return signature;
 }
 
+inline bool integer_list_overlap_wire(const Signature &signature) {
+  const auto integer_list=[](Type type){return type.list && !type.fixed_extent && type.scalar==Scalar::int4;};
+  return signature.domain==Domain::duckdb_grid && signature.arguments.size()==2 &&
+      std::all_of(signature.arguments.begin(),signature.arguments.end(),integer_list) &&
+      !signature.series_length && !signature.result.list && signature.result.scalar==Scalar::boolean &&
+      signature.magnitude>=1 && 2*signature.magnitude>signature.list_elements;
+}
+
 #ifdef UNLLM_SQL_FILE_RUNTIME
 using Wire = ::Json::Value;
 
@@ -291,10 +299,11 @@ inline void duck_interval(const Wire &value, bool output) {
         "Relational SQL interval is outside the DuckDB text encoding");
 }
 
-inline void value_from(const Wire &value, Type type, const Signature &signature, bool output) {
+inline void value_from(const Wire &value, Type type, const Signature &signature, bool output,
+                       bool allow_empty_list = false) {
   if (type.list || type.fixed_extent) {
     const auto &items = tagged(value, type.fixed_extent ? "array" : "list");
-    check(items.isArray() && !items.empty() && (type.fixed_extent ?
+    check(items.isArray() && (!items.empty() || (allow_empty_list && type.list && !type.fixed_extent)) && (type.fixed_extent ?
               items.size() == type.fixed_extent && (output || type.fixed_extent <= static_cast<unsigned>(signature.list_elements)) :
               items.size() <= static_cast<unsigned>(output ? 512 : signature.list_elements)),
           "Relational SQL list exceeds its admitted extent");
@@ -444,7 +453,8 @@ struct Rows {
   QSet<QString> strict_nulls;
 };
 
-inline Rows validate_file(const QByteArray &file, const Signature &signature, const Rows *previous = nullptr) {
+inline Rows validate_file(const QByteArray &file, const Signature &signature, const Rows *previous = nullptr,
+                          Wire *empty_overlap_input = nullptr) {
   const bool output = previous != nullptr;
   const auto max_bytes = output ? 1048576 : max_file_bytes;
   check(file.size() <= max_bytes, "Relational SQL file exceeds the reviewed byte limit");
@@ -489,11 +499,46 @@ inline Rows validate_file(const QByteArray &file, const Signature &signature, co
       for (unsigned i = 0; i < values.size(); ++i) {
         if (values[i].isNull() && signature.domain == Domain::postgres_strict)
           parsed.strict_nulls.insert(id);
-        else value_from(values[i], signature.arguments[i], signature, false);
+        else value_from(values[i], signature.arguments[i], signature, false, empty_overlap_input != nullptr);
       }
     }
   }
+  if (empty_overlap_input) *empty_overlap_input = std::move(document);
   return parsed;
+}
+
+struct OverlapInput {
+  QByteArray bytes;
+  Rows rows;
+};
+
+inline OverlapInput lower_empty_integer_overlap(const QByteArray &file, const Signature &signature) {
+  check(integer_list_overlap_wire(signature),"Empty-list projection crosses its bounded signature");
+  Wire document;
+  auto rows=validate_file(file,signature,nullptr,&document);
+  bool changed=false;
+  for (auto &row : document["rows"]) {
+    auto &args=row["arguments"];
+    for (unsigned side=0;side<2;++side) {
+      auto &items=args[side]["list"];
+      if (!items.empty()) continue;
+      const auto &other=args[1-side]["list"];
+      // Existential intersection is unchanged if an empty operand gets
+      // one value absent from the other operand. For two empty lists the
+      // second fill avoids the first. The reviewed bounds guarantee room.
+      int value=-signature.magnitude;
+      while (std::any_of(other.begin(),other.end(),[&](const auto &item){return item.asInt64()==value;})) ++value;
+      check(value<=signature.magnitude,"No in-domain value for the empty list");
+      items.append(value);
+      changed=true;
+    }
+  }
+  if (!changed) return {file,std::move(rows)};
+  ::Json::StreamWriterBuilder writer;
+  writer["indentation"]="";
+  const auto bytes=QByteArray::fromStdString(::Json::writeString(writer,document));
+  (void)validate_file(bytes,signature);
+  return {bytes,std::move(rows)};
 }
 #endif
 } // namespace unllm::standard_program::sql

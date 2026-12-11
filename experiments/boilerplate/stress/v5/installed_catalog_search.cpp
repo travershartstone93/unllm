@@ -1,5 +1,6 @@
 #include "installed_catalog_search.h"
 #include "catalog_output_obligations.h"
+#include "catalog_predicate_intent.h"
 #include "qualified_catalog_lexical.h"
 #include "qualified_binding_view.h"
 #include "standard_program_build.h"
@@ -91,10 +92,26 @@ Shape shape_of(const Json &signature) {
 
 struct Intent {
   WordSet types;
+  catalog_predicate::Intent predicate;
+  std::vector<std::string> ordered_operands;
   int arity{};
   bool series{}, numeric_result{}, count_requested{}, empty_series{}, unresolved_relation{};
   Json uncertainties = Json::array();
 };
+
+bool ordered_types_match(const Shape &shape,const std::vector<std::string> &types) {
+  if (shape.operands.size()!=types.size()) return false;
+  for (std::size_t i=0;i<types.size();++i) {
+    const auto &want=types[i];
+    if (shape.operands[i].empty() || !std::ranges::all_of(shape.operands[i],[&](const auto &given) {
+          if (!want.starts_with("list of ")) return want==given;
+          const auto item=collection_element(given);
+          return given.ends_with("[]") && item && *item==want.substr(8);
+        }))
+      return false;
+  }
+  return true;
+}
 
 Intent interpret(const Columns &tokens) {
   Intent result;
@@ -154,6 +171,7 @@ struct Candidate {
   Json hit, entry, descriptor, conflicts = Json::array(), matching_terms = Json::array();
   unsigned direct_rank{};
   int score{}, content_matches{}, typed_matches{};
+  bool predicate_match{}, typed_recall{};
 };
 
 void check_intent(Candidate &candidate, const Intent &intent) {
@@ -168,6 +186,12 @@ void check_intent(Candidate &candidate, const Intent &intent) {
     candidate.conflicts.push(s("The checked aggregate wire requires nonempty series."));
   if (intent.arity > 0 && static_cast<int>(shape.operands.size()) != intent.arity)
     candidate.conflicts.push(s("The number of declared operands differs from the request."));
+  if (!intent.ordered_operands.empty()) {
+    if (ordered_types_match(shape,intent.ordered_operands))
+      candidate.typed_matches+=intent.ordered_operands.size();
+    else
+      candidate.conflicts.push(s("The ordered list and scalar operand types differ from the request."));
+  }
   for (const auto &type : intent.types) {
     const auto matching = std::ranges::count_if(shape.operands,[&](const auto &slot){return slot.contains(type);});
     if (matching==0 || (intent.types.size()==1 && intent.arity>0 && matching!=intent.arity))
@@ -225,7 +249,7 @@ Json review_candidate(const Package &pkg, sqlite3 *db, const Candidate &candidat
 }
 
 Json assess_outputs(const std::vector<catalog_output::Requirement> &requirements, const std::string &query,
-                    const Json &candidate) {
+                    const Json &candidate, const catalog_predicate::Intent &requested) {
   using catalog_output::Kind;
   const auto shape=shape_of(candidate["typed_signature"]);
   const auto postcondition=candidate["postcondition"];
@@ -252,6 +276,23 @@ Json assess_outputs(const std::vector<catalog_output::Requirement> &requirements
     } else if (requirement.kind==Kind::outputs && shape.results.size()<2) {
       status="unsatisfied";
       reason="One declared output cannot supply the separately requested results.";
+    } else if (requirement.kind==Kind::predicate && postcondition["status"].text()=="observed") {
+      using catalog_predicate::Relation;
+      const auto observed=catalog_predicate::read(postcondition["detail"].text(),true);
+      if (requested.relation==Relation::all_included && !requested.ordered) {
+        reason="Confirm which list must contain the other list's elements.";
+      } else if ((requested.relation==Relation::prefix || requested.relation==Relation::suffix ||
+                  requested.relation==Relation::substring) && !requested.ordered) {
+        reason="Confirm the order of the two string operands.";
+      } else if (requested.relation==Relation::ambiguous || observed.relation==Relation::none) {
+        reason="The observed postcondition does not establish this relation.";
+      } else {
+        const bool matched=observed.relation==requested.relation &&
+            (observed.relation!=Relation::all_included || observed.ordered);
+        status=matched ? "satisfied" : "unsatisfied";
+        reason=matched ? "The observed postcondition establishes the requested relation." :
+                         "The observed postcondition establishes a different relation.";
+      }
     } else if (requirement.kind==Kind::boundary_side && affirmative_claim) {
       const auto sides=catalog_output::boundary_sides(catalog_output::tokens(postcondition["detail"].text()));
       if (!sides.empty()) {
@@ -276,9 +317,33 @@ Json assess_outputs(const std::vector<catalog_output::Requirement> &requirements
 
 Json typed_candidates(const Package &pkg, const std::string &manifest_pin,
                       const Json &observations, const std::string &query) {
+  using catalog_predicate::Relation;
+  using catalog_output::Kind;
   const auto tokens = words(query);
   auto intent = interpret(tokens);
-  const auto outputs=catalog_output::read(query);
+  intent.predicate=catalog_predicate::read(query);
+  const auto relation=intent.predicate.relation;
+  const bool predicate=relation!=Relation::none && relation!=Relation::common_values;
+  auto outputs=catalog_output::read(query,predicate && relation!=Relation::ambiguous);
+  if (relation!=Relation::none) {
+    outputs.push_back({Kind::predicate,std::string(catalog_predicate::name(relation)),
+                       intent.predicate.begin,intent.predicate.end});
+    const auto result_kind=predicate ? Kind::result_type : Kind::collection;
+    if (std::ranges::none_of(outputs,[&](const auto &requirement){return requirement.kind==result_kind;}))
+      outputs.push_back({result_kind,predicate?"boolean":"collection",
+                         intent.predicate.begin,intent.predicate.end});
+    intent.types.clear();
+    if (!intent.predicate.element.empty()) {
+      const auto collection="list of "+intent.predicate.element;
+      if (relation!=Relation::member) intent.ordered_operands={collection,collection};
+      else if (!intent.predicate.scalar.empty()) intent.ordered_operands={collection,intent.predicate.scalar};
+    } else if (relation==Relation::prefix || relation==Relation::suffix || relation==Relation::substring) {
+      intent.ordered_operands={"string","string"};
+    }
+    intent.arity=2;
+    if (intent.ordered_operands.empty())
+      intent.uncertainties.push(s("Confirm the element types and whether each operand is a list or one value."));
+  }
   auto authored=Json::array();
   for (const auto &requirement : outputs) authored.push(catalog_output::to_json(requirement,query));
   const auto rows = pkg.json("qualified-bindings.json")["records"];
@@ -328,10 +393,54 @@ Json typed_candidates(const Package &pkg, const std::string &manifest_pin,
   };
   for (const auto &direct : observations["direct"].items()) add(direct);
   for (const auto &expanded : observations["bounded_union"].items()) add(expanded);
+  // A literal query can miss a corresponding observed claim. Search the
+  // signature-compatible slice without presenting it as a lexical match.
+  constexpr std::size_t predicate_review_limit=64;
+  std::size_t predicate_reviews=0;
+  bool predicate_truncated=false;
+  if (relation!=Relation::none && !intent.ordered_operands.empty()) {
+    for (const auto &[url, entry] : lexical_identities) {
+      const auto binding=entry["binding"];
+      const auto position=descriptors.find(binding["logical_id"].text());
+      if (position==descriptors.end()) continue;
+      const auto &descriptor=position->second;
+      const auto shape=shape_of(descriptor["signature"]);
+      if (shape.series || !ordered_types_match(shape,intent.ordered_operands) ||
+          descriptor["binding_sha256"].text()!=binding["binding_sha256"].text() ||
+          descriptor["contract_sha256"].text()!=binding["contract_sha256"].text()) continue;
+      if (predicate_reviews==predicate_review_limit) {
+        predicate_truncated=true;
+        break;
+      }
+      ++predicate_reviews;
+      const auto path=required_text(entry,"contract");
+      check(pkg.pin(path)==binding["contract_sha256"].text(),"Catalog predicate crosses its contract");
+      const auto postcondition=pkg.json(path)["claims"]["postconditions"];
+      if (postcondition["status"].text()!="observed") continue;
+      const auto observed=catalog_predicate::read(postcondition["detail"].text(),true);
+      if (observed.relation==Relation::none || observed.relation==Relation::ambiguous) continue;
+      const bool compatible=observed.relation==relation && (relation!=Relation::all_included || observed.ordered);
+      const auto existing=std::ranges::find_if(found,[&](const auto &item) {
+        return item.second.entry["binding"]["logical_id"].text()==binding["logical_id"].text();
+      });
+      if (existing!=found.end()) {
+        existing->second.predicate_match=compatible;
+        existing->second.score+=compatible ? 32 : 0;
+      } else {
+        Candidate candidate{object({{"claim",postcondition["detail"]}}),entry,descriptor};
+        candidate.typed_recall=true;
+        candidate.predicate_match=compatible;
+        check_intent(candidate,intent);
+        candidate.score=candidate.typed_matches*4+(compatible ? 32 : 0);
+        found.emplace(url+"#contract",std::move(candidate));
+      }
+    }
+  }
   std::vector<const Candidate *> ranked;
   auto screened = Json::array();
   for (const auto &[url,candidate] : found) {
-    if (candidate.conflicts.size() || (!candidate.content_matches && !candidate.direct_rank)) {
+    if (candidate.conflicts.size() || (!candidate.typed_recall && !candidate.content_matches &&
+                                      !candidate.direct_rank && !candidate.predicate_match)) {
       if (screened.size()<64) screened.push(object({{"binding",candidate.entry["binding"]},{"matching_terms",candidate.matching_terms},
           {"typed_signature",candidate.descriptor["signature"]},{"conflicts",candidate.conflicts},
           {"has_operation_word",b(candidate.content_matches!=0 || candidate.direct_rank!=0)}}));
@@ -344,18 +453,22 @@ Json typed_candidates(const Package &pkg, const std::string &manifest_pin,
   auto candidates = Json::array(), refused = Json::array(), operand_types = Json::array();
   bool has_choice = false, has_open_output = false;
   for (const auto &type : intent.types) operand_types.push(s(type));
+  for (const auto &type : intent.ordered_operands) operand_types.push(s(type));
   for (std::size_t i=0; i<ranked.size() && i<8 && candidates.size()<5; ++i) {
     const auto &candidate = *ranked[i];
     try {
-      const bool specific = candidate.direct_rank || candidate.content_matches >= 2 || candidate.typed_matches >= 2;
+      const bool specific = candidate.direct_rank || candidate.content_matches >= 2 || candidate.typed_matches >= 2 ||
+                            candidate.predicate_match;
       auto row = review_candidate(pkg,db.get(),candidate,qualified,raw);
-      const auto assessments=assess_outputs(outputs,query,row);
+      const auto assessments=assess_outputs(outputs,query,row,intent.predicate);
       const bool complete=std::ranges::all_of(assessments.items(),[](const auto &check) {
         return check["status"].text()=="satisfied";
       });
       row.set("build_obligations",assessments);
+      if (relation!=Relation::none) row.set("contract_recall",b(candidate.typed_recall));
       has_open_output |= !complete;
       if (complete && specific && !intent.unresolved_relation && intent.types.size()<=1 &&
+          (relation==Relation::none || (!intent.ordered_operands.empty() && !predicate_truncated)) &&
           !intent.empty_series && row["typed_signature"].is_object() && row["scope_sha256"].is_string()) {
         const auto binding=row["binding"];
         row.set("build_specification",object({
@@ -384,6 +497,7 @@ Json typed_candidates(const Package &pkg, const std::string &manifest_pin,
           {"count_requested",b(intent.count_requested)}})},
       {"questions",intent.uncertainties},{"authored_output_requirements",authored},{"candidates",candidates},
       {"screened",screened},{"refused_evidence",refused},
+      {"predicate_review",object({{"contracts_read",n(predicate_reviews)},{"truncated",b(predicate_truncated)}})},
       {"promotion_count",n(0)},{"review_required",b(true)}});
 }
 Json catalog_review(const fs::path &package, const std::string &manifest_pin,
