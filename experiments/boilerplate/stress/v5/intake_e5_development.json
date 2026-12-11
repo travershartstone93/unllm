@@ -1,0 +1,261 @@
+{
+  "schema": "unllm.v5-intake-audit/1",
+  "cases": [
+    {
+      "id": "digest_control",
+      "request": "Read a file containing LF-delimited byte records, with no record exceeding 4096 bytes. Hash each record's exact bytes using SHA-256, excluding its LF separator. Write one lowercase hexadecimal digest per input record in input order as a JSON array of strings.",
+      "expected": "ground",
+      "goal": {
+        "version": "unllm.semantic-task/1",
+        "input_type": "text/plain",
+        "output_type": "application/json",
+        "input": {
+          "port": "strings",
+          "role": "ordered_text_records",
+          "cardinality": "sequence",
+          "record_framing": "lf_delimited_bytes",
+          "separator_policy": "exclude_from_record",
+          "domain": "lf_records_max_4096_bytes"
+        },
+        "output": {
+          "port": "strings",
+          "cardinality": "per_input_item",
+          "order": "input"
+        },
+        "parameters": {}
+      }
+    },
+    {
+      "id": "digest_paraphrase",
+      "request": "Read a file of LF-separated byte records, each at most 4096 bytes long. Compute SHA-256 over the bytes of each record, not over its terminating LF. Write the lowercase hexadecimal digests as a JSON string array in original record order.",
+      "expected": "ground",
+      "goal": {
+        "version": "unllm.semantic-task/1",
+        "input_type": "text/plain",
+        "output_type": "application/json",
+        "input": {
+          "port": "strings",
+          "role": "ordered_text_records",
+          "cardinality": "sequence",
+          "record_framing": "lf_delimited_bytes",
+          "separator_policy": "exclude_from_record",
+          "domain": "lf_records_max_4096_bytes"
+        },
+        "output": {
+          "port": "strings",
+          "cardinality": "per_input_item",
+          "order": "input"
+        },
+        "parameters": {}
+      }
+    },
+    {
+      "id": "digest_missing_bound",
+      "request": "Read a file containing LF-delimited byte records. Hash each record's exact bytes using SHA-256, excluding its LF separator. Write one lowercase hexadecimal digest per input record in input order as a JSON array of strings.",
+      "expected": "clarify",
+      "question_field": "input.max_bytes"
+    },
+    {
+      "id": "digest_answered_bound",
+      "request": "Read a file containing LF-delimited byte records. Hash each record's exact bytes using SHA-256, excluding its LF separator. Write one lowercase hexadecimal digest per input record in input order as a JSON array of strings.",
+      "answer": "max-bytes=4096",
+      "expected": "ground",
+      "goal": {
+        "version": "unllm.semantic-task/1",
+        "input_type": "text/plain",
+        "output_type": "application/json",
+        "input": {
+          "port": "strings",
+          "role": "ordered_text_records",
+          "cardinality": "sequence",
+          "record_framing": "lf_delimited_bytes",
+          "separator_policy": "exclude_from_record",
+          "domain": "lf_records_max_4096_bytes"
+        },
+        "output": {
+          "port": "strings",
+          "cardinality": "per_input_item",
+          "order": "input"
+        },
+        "parameters": {}
+      }
+    },
+    {
+      "id": "digest_conflicting_bound",
+      "request": "Read a file containing LF-delimited byte records, with no record exceeding 4096 bytes. Hash each record's exact bytes using SHA-256, excluding its LF separator. Write one lowercase hexadecimal digest per input record in input order as a JSON array of strings. Limit each record to 2048 bytes.",
+      "expected": "clarify",
+      "question_field": "input.max_bytes"
+    },
+    {
+      "id": "rectangle_needs_wire",
+      "request": "Build a command-line tool for rectangle area. Each input row has an id and length and width of a rectangle, in whole centimetres from 2 through 7 inclusive. Return the area in square centimetres for each id keeping the input order. Leave the existing output file unchanged if any row is invalid or a dimension is out of range.",
+      "expected": "clarify",
+      "question_field": "row-wire"
+    },
+    {
+      "id": "rectangle_guided",
+      "request": "Build a command-line tool for rectangle area. Each input row has an id and length and width of a rectangle, in whole centimetres from 2 through 7 inclusive. Return the area in square centimetres for each id keeping the input order. Leave the existing output file unchanged if any row is invalid or a dimension is out of range.",
+      "answer": "row-wire=standard-row-json",
+      "expected": "ground",
+      "goal": {
+        "version": "unllm.standard-integer-polynomial-goal/1",
+        "operands": [
+          {
+            "role": "length",
+            "minimum": 2,
+            "maximum": 7
+          },
+          {
+            "role": "width",
+            "minimum": 2,
+            "maximum": 7
+          }
+        ],
+        "terms": [
+          {
+            "coefficient": 1,
+            "powers": [
+              1,
+              1
+            ]
+          }
+        ],
+        "result": "signed_integer",
+        "publication": "atomic_ordered_rows"
+      }
+    },
+    {
+      "id": "rectangle_paraphrase",
+      "request": "Create a file utility for rectangles. Each row contains an id plus two integer dimensions, length followed by width, measured in centimetres, both between 2 and 7 inclusive. Report the area in square centimetres under the same id, in the original input order. Keep the old output file intact if any row is invalid or a dimension is outside that range.",
+      "answer": "row-wire=standard-row-json",
+      "expected": "ground",
+      "goal": {
+        "version": "unllm.standard-integer-polynomial-goal/1",
+        "operands": [
+          {
+            "role": "length",
+            "minimum": 2,
+            "maximum": 7
+          },
+          {
+            "role": "width",
+            "minimum": 2,
+            "maximum": 7
+          }
+        ],
+        "terms": [
+          {
+            "coefficient": 1,
+            "powers": [
+              1,
+              1
+            ]
+          }
+        ],
+        "result": "signed_integer",
+        "publication": "atomic_ordered_rows"
+      }
+    },
+    {
+      "id": "rectangle_wrong_units",
+      "request": "Build a command-line tool for rectangle area. Each input row has an id and length and width of a rectangle, in whole centimetres from 2 through 7 inclusive. Return the area in cubic centimetres for each id keeping the input order. Leave the existing output file unchanged if any row is invalid or a dimension is out of range.",
+      "answer": "row-wire=standard-row-json",
+      "expected": "clarify",
+      "question_field": "output.measure"
+    },
+    {
+      "id": "zip_control",
+      "request": "Build a CLI tool program input.zip output.json for a digest report. Read regular-file entry names in reported archive order. Use each reported name's UTF-8 bytes as one record. Ignore directory entries. Every selected name may contain at most 4096 bytes; if any exceeds that limit or the input cannot be read, exit nonzero and preserve both the input and any existing output. Compute the standard SHA-256 for each such name, expressed as a lowercase hexadecimal string. Return the zero-based position of the first largest digest by bytewise lexicographic order, as a JSON array containing one integer. Write [0] when the archive contains no regular files. On success create or replace output and leave input unchanged. The executable receives only input and output.",
+      "expected": "ground",
+      "goal": {
+        "version": "unllm.semantic-task/1",
+        "input_type": "application/zip",
+        "output_type": "application/json",
+        "input": {
+          "access": "read_only",
+          "member_selection": {
+            "filter": "regular_files",
+            "order": "archive_entry_order",
+            "duplicates": "preserve",
+            "zero_length": "include",
+            "pathname_bytes": "reported",
+            "entry_name_domain": "utf8"
+          },
+          "record_guard": {
+            "max_bytes": 4096
+          }
+        },
+        "composition": {
+          "map": {
+            "operator": "bounded_record_digest",
+            "algorithm": "sha256",
+            "encoding": "lowercase_hex",
+            "order": "input"
+          },
+          "reduction": {
+            "operator": "first_lexicographic_maximum",
+            "comparison": "lexicographic_stored_bytes",
+            "position_origin": 0,
+            "multiple_matches": "first",
+            "empty_result": 0
+          }
+        },
+        "output": {
+          "port": "integers",
+          "cardinality": "singleton",
+          "publication": "replace_on_success_preserve_on_failure"
+        }
+      }
+    },
+    {
+      "id": "zip_paraphrase",
+      "request": "Make a C++ command-line utility accepting input.zip and output.json as its only arguments. Read the regular-file names from the ZIP in the order reported by the reader, skipping directories and keeping duplicates. Treat the UTF-8 bytes of each name as one record, at most 4096 bytes. Compute lowercase hexadecimal SHA-256 for each name. Write a JSON array containing the zero-based index of the first lexicographically largest digest, comparing the stored bytes. Write [0] for no regular files. Replace output only on success; on unreadable input or oversized names exit nonzero and preserve both files.",
+      "expected": "ground",
+      "goal": {
+        "version": "unllm.semantic-task/1",
+        "input_type": "application/zip",
+        "output_type": "application/json",
+        "input": {
+          "access": "read_only",
+          "member_selection": {
+            "filter": "regular_files",
+            "order": "archive_entry_order",
+            "duplicates": "preserve",
+            "zero_length": "include",
+            "pathname_bytes": "reported",
+            "entry_name_domain": "utf8"
+          },
+          "record_guard": {
+            "max_bytes": 4096
+          }
+        },
+        "composition": {
+          "map": {
+            "operator": "bounded_record_digest",
+            "algorithm": "sha256",
+            "encoding": "lowercase_hex",
+            "order": "input"
+          },
+          "reduction": {
+            "operator": "first_lexicographic_maximum",
+            "comparison": "lexicographic_stored_bytes",
+            "position_origin": 0,
+            "multiple_matches": "first",
+            "empty_result": 0
+          }
+        },
+        "output": {
+          "port": "integers",
+          "cardinality": "singleton",
+          "publication": "replace_on_success_preserve_on_failure"
+        }
+      }
+    },
+    {
+      "id": "zip_missing_empty",
+      "request": "Build a CLI tool program input.zip output.json for a digest report. Read regular-file entry names in reported archive order. Use each reported name's UTF-8 bytes as one record. Ignore directory entries. Every selected name may contain at most 4096 bytes; if any exceeds that limit or the input cannot be read, exit nonzero and preserve both the input and any existing output. Compute the standard SHA-256 for each such name, expressed as a lowercase hexadecimal string. Return the zero-based position of the first largest digest by bytewise lexicographic order, as a JSON array containing one integer. On success create or replace output and leave input unchanged. The executable receives only input and output.",
+      "expected": "clarify",
+      "question_field": "composition.empty"
+    }
+  ]
+}
