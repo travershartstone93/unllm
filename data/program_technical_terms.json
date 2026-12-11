@@ -1,0 +1,91 @@
+{
+  "version": 1,
+  "scope": "Development lexical identity overlay; not provider evidence or operation admission. Match complete source terms, not arbitrary digits or punctuation.",
+  "aliases": [
+    {
+      "term": "SHA-1",
+      "surface": "algorithm",
+      "concept": "sha1"
+    },
+    {
+      "term": "SHA-224",
+      "surface": "algorithm",
+      "concept": "sha224"
+    },
+    {
+      "term": "SHA-256",
+      "surface": "algorithm",
+      "concept": "sha256"
+    },
+    {
+      "term": "SHA-384",
+      "surface": "algorithm",
+      "concept": "sha384"
+    },
+    {
+      "term": "SHA-512",
+      "surface": "algorithm",
+      "concept": "sha512"
+    },
+    {
+      "term": "SHA3-256",
+      "surface": "algorithm",
+      "concept": "sha3_256"
+    },
+    {
+      "term": "SHA3-512",
+      "surface": "algorithm",
+      "concept": "sha3_512"
+    },
+    {
+      "term": "MD5",
+      "surface": "algorithm",
+      "concept": "md5"
+    },
+    {
+      "term": "UTF-8",
+      "surface": "encoding",
+      "concept": "utf8"
+    },
+    {
+      "term": "UTF-16",
+      "surface": "encoding",
+      "concept": "utf16"
+    },
+    {
+      "term": "UTF-32",
+      "surface": "encoding",
+      "concept": "utf32"
+    },
+    {
+      "term": "C++",
+      "surface": "language",
+      "concept": "cpp"
+    },
+    {
+      "term": "command-line",
+      "surface": "terminal",
+      "concept": "command_line"
+    },
+    {
+      "term": "LF",
+      "surface": "delimiter",
+      "concept": "lf"
+    },
+    {
+      "term": "CRLF",
+      "surface": "delimiter",
+      "concept": "crlf"
+    },
+    {
+      "term": "JSON",
+      "surface": "format",
+      "concept": "json"
+    },
+    {
+      "term": "ZIP",
+      "surface": "archive",
+      "concept": "zip"
+    }
+  ]
+}
