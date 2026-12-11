@@ -1,0 +1,149 @@
+{
+  "schema": "unllm.v5-live-partial-delivery/1",
+  "scope": "Development live hybrid intake: explicit family route, independently frozen test goals and runtime oracles; simulated whole-clause confirmation only on guided cases.",
+  "cases": [
+    {
+      "id": "record_baseline",
+      "route": "record",
+      "mode": "direct",
+      "request": "Read a file containing LF-delimited byte records. Limit each record to 128 bytes. Hash each record's exact bytes using SHA-224, excluding its LF separator. Write one lowercase hexadecimal digest per input record in input order as a JSON array of strings.",
+      "expected": "ground",
+      "oracle_request": "Read a file containing LF-delimited byte records. Limit each record to 128 bytes. Hash each record's exact bytes using SHA-224, excluding its LF separator. Write one lowercase hexadecimal digest per input record in input order as a JSON array of strings.",
+      "algorithm": "sha224",
+      "maximum": 128
+    },
+    {
+      "id": "record_every_direct",
+      "route": "record",
+      "mode": "direct",
+      "request": "Read a file containing LF-delimited byte records. Limit every record to 64 bytes. Hash each record's exact bytes using SHA-512, excluding its LF separator. Write one lowercase hexadecimal digest per input record in input order as a JSON array of strings.",
+      "expected": "ground",
+      "oracle_request": "Read a file containing LF-delimited byte records. Limit each record to 64 bytes. Hash each record's exact bytes using SHA-512, excluding its LF separator. Write one lowercase hexadecimal digest per input record in input order as a JSON array of strings.",
+      "algorithm": "sha512",
+      "maximum": 64
+    },
+    {
+      "id": "record_every_guided",
+      "route": "record",
+      "mode": "guided",
+      "request": "Read a file containing LF-delimited byte records. Limit every record to 64 bytes. Hash each record's exact bytes using SHA-512, excluding its LF separator. Write one lowercase hexadecimal digest per input record in input order as a JSON array of strings.",
+      "expected": "ground",
+      "oracle_request": "Read a file containing LF-delimited byte records. Limit each record to 64 bytes. Hash each record's exact bytes using SHA-512, excluding its LF separator. Write one lowercase hexadecimal digest per input record in input order as a JSON array of strings.",
+      "algorithm": "sha512",
+      "maximum": 64,
+      "confirmation": {
+        "source": "Limit every record to 64 bytes.",
+        "fact": {
+          "kind": "maximum_measure",
+          "target": {
+            "kind": "record",
+            "modifiers": []
+          },
+          "quantifier": "each",
+          "measure": {
+            "unit": "byte",
+            "maximum": 64,
+            "inclusive": true
+          }
+        },
+        "scope": "entire_clause"
+      }
+    },
+    {
+      "id": "archive_skip_sha384",
+      "route": "archive",
+      "mode": "direct",
+      "request": "Build a CLI tool program input.zip output.json for a digest report. Read regular-file entry names in reported archive order. Use each reported name's UTF-8 bytes as one record. Skip directory entries. Every selected name may contain at most 128 bytes; if any exceeds that limit or the input cannot be read, exit nonzero and preserve both the input and any existing output. Compute the standard SHA-384 for each such name, expressed as a lowercase hexadecimal string. Return the zero-based position of the first largest digest by bytewise lexicographic order, as a JSON array containing one integer. Write [0] when the archive contains no regular files. On success create or replace output and leave input unchanged. The executable receives only input and output.",
+      "expected": "ground",
+      "oracle_request": "Build a CLI tool program input.zip output.json for a digest report. Read regular-file entry names in reported archive order. Use each reported name's UTF-8 bytes as one record. Ignore directory entries. Every selected name may contain at most 128 bytes; if any exceeds that limit or the input cannot be read, exit nonzero and preserve both the input and any existing output. Compute the standard SHA-384 for each such name, expressed as a lowercase hexadecimal string. Return the zero-based position of the first largest digest by bytewise lexicographic order, as a JSON array containing one integer. Write [0] when the archive contains no regular files. On success create or replace output and leave input unchanged. The executable receives only input and output.",
+      "algorithm": "sha384",
+      "maximum": 128
+    },
+    {
+      "id": "archive_all_sha224",
+      "route": "archive",
+      "mode": "direct",
+      "request": "Build a CLI tool program input.zip output.json for a digest report. Read regular-file entry names in reported archive order. Use each reported name's UTF-8 bytes as one record. Exclude all directory entries. Every selected name may contain at most 96 bytes; if any exceeds that limit or the input cannot be read, exit nonzero and preserve both the input and any existing output. Compute the standard SHA-224 for each such name, expressed as a lowercase hexadecimal string. Return the zero-based position of the first largest digest by bytewise lexicographic order, as a JSON array containing one integer. Write [0] when the archive contains no regular files. On success create or replace output and leave input unchanged. The executable receives only input and output.",
+      "expected": "ground",
+      "oracle_request": "Build a CLI tool program input.zip output.json for a digest report. Read regular-file entry names in reported archive order. Use each reported name's UTF-8 bytes as one record. Ignore directory entries. Every selected name may contain at most 96 bytes; if any exceeds that limit or the input cannot be read, exit nonzero and preserve both the input and any existing output. Compute the standard SHA-224 for each such name, expressed as a lowercase hexadecimal string. Return the zero-based position of the first largest digest by bytewise lexicographic order, as a JSON array containing one integer. Write [0] when the archive contains no regular files. On success create or replace output and leave input unchanged. The executable receives only input and output.",
+      "algorithm": "sha224",
+      "maximum": 96
+    },
+    {
+      "id": "record_wrong_unit",
+      "route": "record",
+      "mode": "direct",
+      "request": "Read a file containing LF-delimited byte records. Limit each record to 64 characters. Hash each record's exact bytes using SHA-384, excluding its LF separator. Write one lowercase hexadecimal digest per input record in input order as a JSON array of strings.",
+      "expected": "hold"
+    },
+    {
+      "id": "record_wrong_target",
+      "route": "record",
+      "mode": "direct",
+      "request": "Read a file containing LF-delimited byte records. Limit each file to 64 bytes. Hash each record's exact bytes using SHA-512, excluding its LF separator. Write one lowercase hexadecimal digest per input record in input order as a JSON array of strings.",
+      "expected": "hold"
+    },
+    {
+      "id": "record_conflicting_bounds",
+      "route": "record",
+      "mode": "guided",
+      "request": "Read a file containing LF-delimited byte records. Limit each record to 128 bytes. Limit every record to 64 bytes. Hash each record's exact bytes using SHA-512, excluding its LF separator. Write one lowercase hexadecimal digest per input record in input order as a JSON array of strings.",
+      "confirmation": {
+        "source": "Limit every record to 64 bytes.",
+        "fact": {
+          "kind": "maximum_measure",
+          "target": {
+            "kind": "record",
+            "modifiers": []
+          },
+          "quantifier": "each",
+          "measure": {
+            "unit": "byte",
+            "maximum": 64,
+            "inclusive": true
+          }
+        },
+        "scope": "entire_clause"
+      },
+      "expected": "hold"
+    },
+    {
+      "id": "record_uncovered_action",
+      "route": "record",
+      "mode": "guided",
+      "request": "Read a file containing LF-delimited byte records. Limit every record to 64 bytes. Hash each record's exact bytes using SHA-512, excluding its LF separator. Write one lowercase hexadecimal digest per input record in input order as a JSON array of strings. Delete the input after processing.",
+      "confirmation": {
+        "source": "Limit every record to 64 bytes.",
+        "fact": {
+          "kind": "maximum_measure",
+          "target": {
+            "kind": "record",
+            "modifiers": []
+          },
+          "quantifier": "each",
+          "measure": {
+            "unit": "byte",
+            "maximum": 64,
+            "inclusive": true
+          }
+        },
+        "scope": "entire_clause"
+      },
+      "expected": "hold"
+    },
+    {
+      "id": "archive_conditional",
+      "route": "archive",
+      "mode": "direct",
+      "request": "Build a CLI tool program input.zip output.json for a digest report. Read regular-file entry names in reported archive order. Use each reported name's UTF-8 bytes as one record. Exclude directory entries only if they are empty. Every selected name may contain at most 128 bytes; if any exceeds that limit or the input cannot be read, exit nonzero and preserve both the input and any existing output. Compute the standard SHA-384 for each such name, expressed as a lowercase hexadecimal string. Return the zero-based position of the first largest digest by bytewise lexicographic order, as a JSON array containing one integer. Write [0] when the archive contains no regular files. On success create or replace output and leave input unchanged. The executable receives only input and output.",
+      "expected": "hold"
+    },
+    {
+      "id": "archive_missing_selection",
+      "route": "archive",
+      "mode": "direct",
+      "request": "Build a CLI tool program input.zip output.json for a digest report. Use each reported name's UTF-8 bytes as one record. Skip directory entries. Every selected name may contain at most 128 bytes; if any exceeds that limit or the input cannot be read, exit nonzero and preserve both the input and any existing output. Compute the standard SHA-384 for each such name, expressed as a lowercase hexadecimal string. Return the zero-based position of the first largest digest by bytewise lexicographic order, as a JSON array containing one integer. Write [0] when the archive contains no regular files. On success create or replace output and leave input unchanged. The executable receives only input and output.",
+      "expected": "hold"
+    }
+  ]
+}
