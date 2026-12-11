@@ -1224,9 +1224,239 @@ int project_retained_requirements(const fs::path &resources,const fs::path &inpu
     {"synthetic_controls",n(controls.size())},{"complete_goals_admitted",n(0)}}))<<'\n';
   return passed_controls==controls.size()?0:1;
 }
+// E5d: freshly enumerate real English with the same ACE budget as E5b.
+// Do not change the projection rules or any production path to fit the cohort.
+struct PartialIntakeProbe {
+  Json receipt;
+  Json facts;
+  bool consensus=false;
+};
+PartialIntakeProbe fresh_partial_probe(const fs::path &resources,const fs::path &dir,
+    const std::string &source,const std::string &parsed_text,const Json &links,bool normalized) {
+  auto receipt=object({{"source",s(source)},{"parsed_text",s(parsed_text)},{"source_links",links},
+    {"mode",s(normalized?"technical_overlay":"raw")},{"reading_count",n(0)},
+    {"complete_enumeration",Json::boolean(false)},{"candidate_readings",n(0)},
+    {"scope",s("partial requirements only")}});
+  auto graphs=Json::array(), facts=Json::array(), details=Json::array();
+  std::map<std::string,Json> distinct;
+  unsigned accepted=0, numeric=0, interval=0, anchored=0;
+  bool complete=false;
+  const auto started=Clock::now();
+  try {
+    // Same fresh root, 4 second parser budget and 128 candidate limit.
+    // No fragment fallback: this is an explicitly matched full-sentence probe.
+    unllm::native::AceClient ace(resources,4,128,"root_informal");
+    const auto result=ace.parse(parsed_text,after_ms(18000));
+    receipt.set("parser_error",s(result.error));
+    receipt.set("parser_notes",s(result.notes.substr(0,8192)));
+    receipt.set("candidate_limit",Json::boolean(result.reached_candidate_limit));
+    complete=!result.analyses.empty()&&!result.reached_candidate_limit&&result.error.empty();
+    for(const auto &analysis:result.analyses) {
+      const auto graph=analysis.data();
+      graphs.push(graph);
+      if(!normalized) {
+        auto projection=partial::project(graph,source,links);
+        projection.set("reading_index",n(details.size()));
+        if(projection["status"].text()=="candidate_partial_requirement") {
+          ++accepted; distinct.emplace(canonical(projection["fact"]),projection["fact"]);
+        }
+        details.push(projection);
+      }
+      // Count readings affected, not the number of individual interval EPs.
+      // For normalized text, additionally check an exact-span nominal anchor
+      // and a role edge for each retained identifier. This is not semantic
+      // equivalence, catalog binding or a complete requirement.
+      bool has_numeric=false,has_interval=false,all_anchors=!links.items().empty();
+      const auto rels=graph["rels"].items();
+      for(const auto &link:links.items()) {
+        const auto span=normalized?Json::parse("["+std::to_string(link["start"].integer())+","+std::to_string(link["end"].integer())+"]"):link["source_span"];
+        std::set<std::string> entities;
+        for(const auto &ep:rels) {
+          if(!partial::overlap(ep["span"],span)) continue;
+          const auto p=ep["predicate"].text();
+          has_numeric|=partial::one_of(p,{"card","yofc"});
+          has_interval|=partial::one_of(p,{"interval","interval_p_start","interval_p_end"});
+          if(normalized&&ep["span"].size()==2&&ep["span"].at(0).integer()==span.at(0).integer()&&
+            ep["span"].at(1).integer()==span.at(1).integer()&&
+            (p.find("_n_")!=p.npos||p=="named")) {
+            const auto x=ep["args"]["ARG0"].text();
+            if(x.starts_with("x")&&graph["variables"].contains(x)) entities.insert(x);
+          }
+        }
+        bool role_linked=false;
+        if(entities.size()==1)
+          for(const auto &ep:rels)
+            for(const auto *role:{"ARG1","ARG2","ARG3","ARG4"})
+              role_linked|=ep["args"][role].text()==*entities.begin();
+        all_anchors&=role_linked;
+      }
+      numeric+=has_numeric;interval+=has_interval;anchored+=normalized&&all_anchors;
+    }
+  } catch(const unllm::native::Unsupported &e) {
+    receipt.set("parser_error",s(e.what()));complete=false;
+  } catch(const unllm::native::ResourceLimit &e) {
+    receipt.set("parser_error",s(e.what()));complete=false;
+  } catch(const std::exception &e) {
+    receipt.set("infrastructure_error",s(e.what()));complete=false;
+  }
+  for(const auto &[key,fact]:distinct) facts.push(fact);
+  const bool agreed=!normalized&&complete&&accepted==graphs.size()&&facts.size()==1;
+  const auto evidence=object({{"receipt",receipt.clone()},{"graphs",graphs},{"projections",details}});
+  const auto file=dir/(normalized?"normalized-graphs.json":"raw-graphs.json");
+  save(file,canonical(evidence)+"\n");
+  receipt.set("evidence_sha256",s(reading_input_pin(file)));
+  receipt.set("reading_count",n(graphs.size()));
+  receipt.set("complete_enumeration",Json::boolean(complete));
+  receipt.set("candidate_readings",n(accepted));
+  receipt.set("candidate_facts",facts);
+  receipt.set("partial_requirement",agreed?facts.at(0):Json{});
+  receipt.set("numeric_identifier_readings",n(numeric));
+  receipt.set("interval_identifier_readings",n(interval));
+  receipt.set("all_identifiers_role_linked_readings",n(anchored));
+  receipt.set("elapsed_ms",n(std::chrono::duration_cast<std::chrono::milliseconds>(Clock::now()-started).count()));
+  return {receipt,facts,agreed};
+}
+std::string exact_overlay(const std::string &source,const Json &lexicon,const Json &links) {
+  const auto normalized=normalize_program(source,lexicon);
+  require(canonical(normalized.spans)==canonical(links),"Non-exact lexical edit; do not parse altered source");
+  // Verify the source-to-surrogate mapping by reconstruction, including
+  // unchanged interstitial text. Offsets in this ASCII cohort are bytes.
+  std::string reconstructed;
+  std::size_t cursor=0;
+  for(const auto &link:links.items()) {
+    const auto span=link["source_span"];
+    const auto begin=span.at(0).integer(),end=span.at(1).integer();
+    require(begin>=0&&end>begin&&static_cast<std::size_t>(begin)>=cursor&&
+      static_cast<std::size_t>(end)<=source.size()&&source.substr(begin,end-begin)==link["source"].text(),
+      "Invalid or overlapping source identity");
+    reconstructed+=source.substr(cursor,begin-cursor);
+    const auto start=link["start"].integer(),stop=link["end"].integer();
+    require(start>=0&&stop>start&&static_cast<std::size_t>(start)==reconstructed.size()&&
+      static_cast<std::size_t>(stop)<=normalized.text.size(),"Lexical offset mismatch");
+    const auto surrogate=normalized.text.substr(start,stop-start);
+    unsigned matched=0;
+    for(const auto &alias:lexicon["aliases"].items())
+      matched+=ascii_fold(alias["term"].text())==ascii_fold(link["source"].text())&&
+        alias["concept"].text()==link["concept"].text()&&alias["surface"].text()==surrogate;
+    require(matched==1,"Surrogate lacks exact identity mapping");
+    reconstructed+=surrogate;cursor=end;
+  }
+  reconstructed+=source.substr(cursor);
+  require(reconstructed==normalized.text,"Unaccounted source change");
+  return normalized.text;
+}
+int audit_partial_intake(const fs::path &resources,const fs::path &cohort_path,
+                          const std::string &cohort_pin,const fs::path &requested_work) {
+  const auto raw=read_file(cohort_path,64*1024);
+  require(sha256(raw)==cohort_pin,"Frozen partial intake cohort pin differs");
+  const auto cohort=Json::parse(raw),cases=cohort["cases"];
+  require(cohort["schema"].text()=="unllm.v5-partial-intake-cohort/1"&&
+    cases.is_array()&&cases.size()>0&&cases.size()<=24,"Invalid bounded fresh cohort");
+  const auto grammar=resources/".deps/erg.dat",ace=resources/".deps/ace-0.9.34/ace";
+  const auto lexicon_path=resources/"data/program_technical_terms.json",exe=fs::canonical("/proc/self/exe");
+  const auto grammar_pin=reading_input_pin(grammar),ace_pin=reading_input_pin(ace),
+    lexicon_pin=binding_admission::file_pin(lexicon_path),runner_pin=binding_admission::file_pin(exe);
+  const auto lexicon=read_json(lexicon_path);
+  require(lexicon["version"].integer()==1&&lexicon["aliases"].is_array()&&lexicon["aliases"].size()<=128,
+    "Unexpected technical overlay");
+  std::set<std::string> ids,requests;
+  for(const auto &item:cases.items()) {
+    const auto id=required_text(item,"id"),source=required_text(item,"request"),group=required_text(item,"cohort");
+    require(id.size()<=64&&id.find_first_not_of("abcdefghijklmnopqrstuvwxyz0123456789_-")==id.npos&&
+      ids.insert(id).second&&requests.insert(source).second&&source.size()<=512&&
+      std::all_of(source.begin(),source.end(),[](unsigned char c){return c>=32&&c<127;})&&
+      partial::one_of(group,{"retained_control","fresh_positive","fresh_hold","lexical_pair"}),
+      "Invalid fresh case");
+    if(group=="lexical_pair") require(item["concepts"].is_array()&&item["concepts"].size()>0,"Missing lexical oracle");
+    else require(item.contains("expected")&&(group=="fresh_hold"?item["expected"].null():item["expected"].is_object()),
+      "Missing partial requirement oracle");
+  }
+  const auto work=fs::canonical(requested_work.parent_path())/requested_work.filename();
+  require(!is_under(work,resources),"Keep audit output outside source tree");make_directory(work);
+  save(work/"frozen-cohort.json",raw);
+  auto report=object({{"schema",s("unllm.v5-fresh-partial-intake/1")},
+    {"scope",s("fresh development English; retained reproduction and paired lexical diagnostics; no application acceptance")},
+    {"cohort_sha256",s(cohort_pin)},{"grammar_sha256",s(grammar_pin)},{"ace_sha256",s(ace_pin)},
+    {"lexicon_sha256",s(lexicon_pin)},{"runner_sha256",s(runner_pin)},{"model_calls",n(0)},
+    {"complete_goals_admitted",n(0)},{"generated_program_executions",n(0)}});
+  auto rows=Json::array();
+  unsigned retained=0,retained_pass=0,positives=0,positive_pass=0,holds=0,hold_pass=0,
+    incomplete_holds=0,false_admissions=0,errors=0,pairs=0,identity_matches=0,anchored_pairs=0,reduced_pairs=0,calls=0;
+  for(const auto &item:cases.items()) {
+    const auto id=required_text(item,"id"),source=required_text(item,"request"),group=required_text(item,"cohort");
+    const auto dir=work/id;make_directory(dir);
+    const auto links=technical_links(source,lexicon);
+    const auto baseline=fresh_partial_probe(resources,dir,source,source,links,false);++calls;
+    errors+=baseline.receipt.contains("infrastructure_error");
+    auto row=object({{"id",s(id)},{"cohort",s(group)},{"raw",baseline.receipt}});
+    if(group=="lexical_pair") {
+      ++pairs;
+      auto concepts=Json::array();
+      for(const auto &link:links.items()) concepts.push(link["concept"]);
+      const bool identity_ok=canonical(concepts)==canonical(item["concepts"]);
+      identity_matches+=identity_ok;
+      row.set("expected_concepts",item["concepts"]);row.set("identities_match",Json::boolean(identity_ok));
+      try {
+        const auto changed=exact_overlay(source,lexicon,links);
+        require(!links.items().empty()&&changed!=source,"No actual lexical intervention");
+        const auto normalized=fresh_partial_probe(resources,dir,source,changed,links,true);++calls;
+        errors+=normalized.receipt.contains("infrastructure_error");
+        row.set("normalized",normalized.receipt);
+        const auto total=normalized.receipt["reading_count"].integer();
+        const bool anchored=total>0&&normalized.receipt["all_identifiers_role_linked_readings"].integer()==total;
+        const bool reduced=baseline.receipt["reading_count"].integer()>0&&total>0&&
+          (baseline.receipt["numeric_identifier_readings"].integer()>0||baseline.receipt["interval_identifier_readings"].integer()>0)&&
+          normalized.receipt["numeric_identifier_readings"].integer()==0&&normalized.receipt["interval_identifier_readings"].integer()==0;
+        anchored_pairs+=identity_ok&&anchored;reduced_pairs+=identity_ok&&anchored&&reduced;
+        row.set("all_returned_readings_anchored",Json::boolean(anchored));
+        row.set("identifier_artifacts_removed",Json::boolean(reduced));
+        row.set("status",s("diagnostic_only"));
+      } catch(const std::exception &e) {
+        ++errors;row.set("status",s("overlay_error"));row.set("diagnostic",s(e.what()));
+      }
+    } else {
+      const auto expected=item["expected"];
+      const bool complete=baseline.receipt["complete_enumeration"].flag();
+      const bool matched=baseline.consensus&&!expected.null()&&canonical(baseline.receipt["partial_requirement"])==canonical(expected);
+      const bool wrong=baseline.consensus&&!matched;
+      false_admissions+=wrong;
+      row.set("expected",expected);
+      if(group=="fresh_hold") {
+        ++holds;
+        const bool rejected=complete&&baseline.facts.size()==0;
+        hold_pass+=rejected;incomplete_holds+=!complete&&!baseline.consensus;
+        row.set("status",s(wrong?"false_admission":rejected?"semantic_hold":!complete?"incomplete_hold":"ambiguous_or_partial_hold"));
+      } else {
+        if(group=="retained_control"){++retained;retained_pass+=matched;}
+        else {++positives;positive_pass+=matched;}
+        row.set("status",s(wrong?"false_admission":matched?"matched_partial_requirement":"blocked"));
+      }
+    }
+    rows.push(row);report.set("cases",rows);
+    report.set("retained_controls",n(retained));report.set("retained_passed",n(retained_pass));
+    report.set("fresh_positives",n(positives));report.set("fresh_positives_matched",n(positive_pass));
+    report.set("fresh_holds",n(holds));report.set("complete_semantic_holds",n(hold_pass));
+    report.set("incomplete_holds",n(incomplete_holds));report.set("false_admissions",n(false_admissions));
+    report.set("infrastructure_errors",n(errors));report.set("lexical_pairs",n(pairs));
+    report.set("lexical_identities_matched",n(identity_matches));report.set("normalized_pairs_all_readings_anchored",n(anchored_pairs));
+    report.set("anchored_pairs_without_identifier_artifacts",n(reduced_pairs));report.set("grammar_calls",n(calls));
+    save(work/"e5d-results.json",canonical(report)+"\n");
+  }
+  require(reading_input_pin(grammar)==grammar_pin&&reading_input_pin(ace)==ace_pin&&
+    binding_admission::file_pin(lexicon_path)==lexicon_pin&&binding_admission::file_pin(exe)==runner_pin&&
+    sha256(read_file(cohort_path,64*1024))==cohort_pin,"Fresh intake pins changed");
+  report.set("pins_preserved",Json::boolean(true));save(work/"e5d-results.json",canonical(report)+"\n");
+  std::cout<<canonical(object({{"retained_passed",n(retained_pass)},{"fresh_positives_matched",n(positive_pass)},
+    {"complete_semantic_holds",n(hold_pass)},{"incomplete_holds",n(incomplete_holds)},
+    {"false_admissions",n(false_admissions)},{"lexical_pairs",n(pairs)},{"anchored_pairs_without_identifier_artifacts",n(reduced_pairs)},
+    {"infrastructure_errors",n(errors)}}))<<'\n';
+  return errors||false_admissions||retained_pass!=retained?1:0;
+}
 } // namespace
 
 int main(int argc, char **argv) try {
+  if(argc==6 && std::string(argv[1])=="--audit-partial-intake")
+    return audit_partial_intake(fs::canonical(argv[2]),fs::canonical(argv[3]),argv[4],fs::absolute(argv[5]));
   if(argc==6 && std::string(argv[1])=="--project-requirements")
     return project_retained_requirements(fs::canonical(argv[2]),fs::canonical(argv[3]),argv[4],fs::absolute(argv[5]));
   if(argc==6 && std::string(argv[1])=="--audit-semantic-readings")
@@ -1241,7 +1471,7 @@ int main(int argc, char **argv) try {
                           {fs::canonical(argv[4]), argv[5]}, fs::canonical(argv[6]),
                           argv[7], fs::absolute(argv[8]));
   require(argc == 1 || (argc == 4 && std::string(argv[1]) == "--catalog"),
-          "Usage: v5-composition-e1 [--catalog PACKAGE MANIFEST_SHA256 | --execute BASELINE PIN STAGE PIN NEW_WORKDIR | --execute-cohort BASELINE PIN STAGE PIN COHORT COHORT_SHA NEW_WORKDIR | --audit-intake CORPUS PIN CLI COHORT COHORT_SHA NEW_WORKDIR | --audit-semantic-readings RESOURCES COHORT COHORT_SHA NEW_WORKDIR | --project-requirements RESOURCES GRAPH_EVIDENCE SHA256 NEW_WORKDIR]");
+          "Usage: v5-composition-e1 [--catalog PACKAGE MANIFEST_SHA256 | --execute BASELINE PIN STAGE PIN NEW_WORKDIR | --execute-cohort BASELINE PIN STAGE PIN COHORT COHORT_SHA NEW_WORKDIR | --audit-intake CORPUS PIN CLI COHORT COHORT_SHA NEW_WORKDIR | --audit-semantic-readings RESOURCES COHORT COHORT_SHA NEW_WORKDIR | --project-requirements RESOURCES GRAPH_EVIDENCE SHA256 NEW_WORKDIR | --audit-partial-intake RESOURCES COHORT SHA256 NEW_WORKDIR]");
   Suite suite;
   suite.positive("addition", sum, full(), 1);
   suite.positive("multiplication", product, full(), 1);
