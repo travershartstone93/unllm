@@ -19,6 +19,7 @@
 #include "integer_polynomial_plan.h"
 #include "standard_program_build.h"
 #include "unllm/symbolic/grounding.h"
+#include "unllm/symbolic/partial_requirements.h"
 #include "reviewed_record_intake.h"
 
 namespace {
@@ -1024,9 +1025,210 @@ int audit_semantic_readings(const fs::path &resources,const fs::path &cohort_pat
   std::cout<<canonical(report)<<'\n';
   return grammar_errors?1:0;
 }
+namespace partial = unllm::native::partial_requirements;
+
+std::string ascii_fold(std::string value) {
+  for(auto &c:value) if(c>='A'&&c<='Z') c=char(c-'A'+'a');
+  return value;
+}
+Json technical_links(const std::string &source,const Json &lexicon) {
+  // Reuse the existing source-aware lexical normalizer. Its token matching
+  // folds case and whitespace, so retain only exact source-spelling matches
+  // (case-insensitive ASCII). These are identity hints, not provider proofs.
+  const auto normalized=normalize_program(source,lexicon);
+  auto links=Json::array();
+  for(const auto &link:normalized.spans.items()) {
+    bool exact=false;
+    for(const auto &alias:lexicon["aliases"].items())
+      exact|=ascii_fold(alias["term"].text())==ascii_fold(link["source"].text()) &&
+             alias["concept"].text()==link["concept"].text();
+    if(exact) links.push(link);
+  }
+  return links;
+}
+Json projection_controls(const Json &lexicon) {
+  // Synthetic MRS fixtures are independent of the returned sentence identities
+  // and use different entity classes/quantities. They test the projection,
+  // not ACE grammar coverage or independent application transfer.
+  const std::string skip="Skip file entries.";
+  const auto exclusion=Json::parse(R"json({
+    "index":"e2","top":"h0","icons":[],
+    "variables":{"e2":{"SF":"comm"},"x3":{"PERS":"2","PT":"zero"},"x8":{"NUM":"pl"},"x14":{}},
+    "hcons":[{"hi":"h0","lo":"h1","relation":"qeq"},{"hi":"h5","lo":"h7","relation":"qeq"},
+      {"hi":"h10","lo":"h12","relation":"qeq"},{"hi":"h16","lo":"h18","relation":"qeq"}],
+    "rels":[
+      {"predicate":"pronoun_q","label":"h4","span":[0,18],"args":{"ARG0":"x3","BODY":"h6","RSTR":"h5"}},
+      {"predicate":"pron","label":"h7","span":[0,18],"args":{"ARG0":"x3"}},
+      {"predicate":"_skip_v_1","label":"h1","span":[0,4],"args":{"ARG0":"e2","ARG1":"x3","ARG2":"x8"}},
+      {"predicate":"udef_q","label":"h9","span":[5,18],"args":{"ARG0":"x8","BODY":"h11","RSTR":"h10"}},
+      {"predicate":"compound","label":"h12","span":[5,18],"args":{"ARG0":"e13","ARG1":"x8","ARG2":"x14"}},
+      {"predicate":"udef_q","label":"h15","span":[5,9],"args":{"ARG0":"x14","BODY":"h17","RSTR":"h16"}},
+      {"predicate":"_file_n_of","label":"h18","span":[5,9],"args":{"ARG0":"x14"}},
+      {"predicate":"_entry_n_1","label":"h12","span":[10,17],"args":{"ARG0":"x8"}}]
+  })json");
+  const std::string limit="Limit every line to 128 characters.";
+  const auto bound=Json::parse(R"json({
+    "index":"e2","top":"h0","icons":[],
+    "variables":{"e2":{"SF":"comm"},"x3":{"PERS":"2","PT":"zero"},"x8":{"NUM":"sg"},"x9":{}},
+    "hcons":[{"hi":"h0","lo":"h1","relation":"qeq"},{"hi":"h5","lo":"h7","relation":"qeq"},
+      {"hi":"h12","lo":"h14","relation":"qeq"},{"hi":"h17","lo":"h19","relation":"qeq"}],
+    "rels":[
+      {"predicate":"pronoun_q","label":"h4","span":[0,35],"args":{"ARG0":"x3","BODY":"h6","RSTR":"h5"}},
+      {"predicate":"pron","label":"h7","span":[0,35],"args":{"ARG0":"x3"}},
+      {"predicate":"_limit_v_to","label":"h1","span":[0,5],"args":{"ARG0":"e2","ARG1":"x3","ARG2":"x8","ARG3":"x9"}},
+      {"predicate":"_every_q","label":"h11","span":[6,11],"args":{"ARG0":"x8","BODY":"h13","RSTR":"h12"}},
+      {"predicate":"_line_n_of","label":"h14","span":[12,16],"args":{"ARG0":"x8"}},
+      {"predicate":"udef_q","label":"h16","span":[20,35],"args":{"ARG0":"x9","BODY":"h18","RSTR":"h17"}},
+      {"predicate":"card","label":"h19","span":[20,23],"args":{"ARG0":"e20","ARG1":"x9","CARG":"128"}},
+      {"predicate":"_character_n_1","label":"h19","span":[24,34],"args":{"ARG0":"x9"}}]
+  })json");
+  const auto want_exclusion=Json::parse(R"json({"kind":"exclude_selection","target":{"kind":"entry","modifiers":["file"]},"quantifier":"all_matching"})json");
+  const auto want_bound=Json::parse(R"json({"kind":"maximum_measure","target":{"kind":"line","modifiers":[]},"quantifier":"each","measure":{"unit":"character","maximum":128,"inclusive":true}})json");
+  auto out=Json::array();
+  const auto test=[&](const std::string &id,const Json &graph,const std::string &source,const Json &expected,
+                      const Json &links=Json{}) {
+    const auto actual=partial::project(graph,source,links.null()?technical_links(source,lexicon):links);
+    const bool ok=expected.null()?actual["status"].text()=="held":
+      actual["status"].text()=="candidate_partial_requirement"&&canonical(actual["fact"])==canonical(expected);
+    out.push(object({{"id",s(id)},{"passed",Json::boolean(ok)},{"expected",expected},{"actual",actual}}));
+  };
+  test("fresh_exclusion_frame",exclusion,skip,want_exclusion);
+  test("fresh_measured_bound_frame",bound,limit,want_bound);
+  auto negated=exclusion.clone();
+  negated["rels"].push(Json::parse(R"json({"predicate":"neg","label":"h2","span":[0,4],"args":{"ARG0":"e99","ARG1":"h0"}})json"));
+  test("negation_must_not_disappear",negated,skip,{});
+  auto conditional=bound.clone();
+  conditional["rels"].push(Json::parse(R"json({"predicate":"_if_x_then","label":"h2","span":[0,5],"args":{"ARG0":"e99","ARG1":"h0","ARG2":"h1"}})json"));
+  test("conditional_must_not_disappear",conditional,limit,{});
+  auto reversed=exclusion.clone();
+  reversed["rels"].at(4)["args"].set("ARG1",s("x14"));
+  reversed["rels"].at(4)["args"].set("ARG2",s("x8"));
+  test("reversed_modifier_role",reversed,skip,{});
+  auto wrong_role=exclusion.clone();
+  wrong_role["rels"].at(2)["args"].set("ARG2",s("x14"));
+  test("wrong_selection_target",wrong_role,skip,{});
+  auto detached=bound.clone();
+  detached["rels"].at(6)["args"].set("ARG1",s("x8"));
+  test("detached_unit_measurement",detached,limit,{});
+  auto wrong_literal=bound.clone();
+  wrong_literal["rels"].at(6)["args"].set("CARG",s("129"));
+  test("literal_must_match_source",wrong_literal,limit,{});
+  auto wrong_scope=bound.clone();
+  wrong_scope["hcons"].at(3).set("lo",s("h14"));
+  test("incorrect_quantifier_scope",wrong_scope,limit,{});
+  auto signed_source=limit;signed_source[19]='-';
+  test("omitted_numeric_sign",bound,signed_source,{});
+  auto protected_span=Json::parse(R"json([{"source_span":[20,23]}])json");
+  test("protected_identifier_numeral",bound,limit,{},protected_span);
+  auto extra_scope=exclusion.clone();
+  extra_scope["hcons"].push(Json::parse(R"json({"hi":"h90","lo":"h91","relation":"qeq"})json"));
+  test("unaccounted_scope",extra_scope,skip,{});
+  return out;
+}
+int project_retained_requirements(const fs::path &resources,const fs::path &input,const std::string &pin,
+                                  const fs::path &requested_work) {
+  const auto raw=read_file(input,32*1024*1024);
+  require(sha256(raw)==pin,"Retained graph export pin differs");
+  const auto evidence=Json::parse(raw);
+  require(evidence.is_array()&&evidence.size()>0&&evidence.size()<=32,"Invalid graph evidence denominator");
+  const auto lexicon_path=resources/"data/program_technical_terms.json";
+  const auto lexicon_raw=read_file(lexicon_path,64*1024);
+  const auto lexicon_pin=sha256(lexicon_raw);
+  const auto lexicon=Json::parse(lexicon_raw);
+  require(lexicon["version"].integer()==1&&lexicon["aliases"].is_array()&&lexicon["aliases"].size()<=128,
+          "Unexpected technical lexicon");
+  std::set<std::string> aliases;
+  for(const auto &alias:lexicon["aliases"].items())
+    require(!alias["term"].text().empty()&&!alias["surface"].text().empty()&&!alias["concept"].text().empty()&&
+      aliases.insert(ascii_fold(alias["term"].text())).second,"Invalid technical identity");
+  const auto exe=fs::canonical("/proc/self/exe");
+  const auto worker_pin=binding_admission::file_pin(exe);
+  const auto work=fs::canonical(requested_work.parent_path())/requested_work.filename();
+  require(!is_under(work,resources),"Keep projection output outside source tree");
+  make_directory(work);
+  auto report=object({{"schema",s("unllm.v5-partial-requirement-projection/1")},
+    {"scope",s("retained graph replay; bounded partial frames; no complete-goal or provider admission")},
+    {"input_sha256",s(pin)},{"lexicon_sha256",s(lexicon_pin)},{"runner_sha256",s(worker_pin)},
+    {"model_calls",n(0)},{"new_grammar_calls",n(0)},{"generated_program_executions",n(0)}});
+  auto rows=Json::array();
+  const auto controls=projection_controls(lexicon);
+  unsigned passed_controls=0;
+  for(const auto &control:controls.items()) passed_controls+=control["passed"].flag();
+  report.set("synthetic_controls",controls);report.set("synthetic_controls_passed",n(passed_controls));
+  unsigned readings=0,candidates=0,consensus=0,calendar=0,numerals=0,intervals=0,identifier_sentences=0;
+  std::set<std::string> sentences;
+  for(const auto &item:evidence.items()) {
+    const auto clause=item["clause"],graphs=item["graphs"];
+    const auto sentence=required_text(clause,"sentence"),sentence_pin=required_text(clause,"sentence_sha256");
+    require(sentences.insert(sentence_pin).second&&sha256(sentence)==sentence_pin&&
+      graphs["normalized"].text()==sentence&&graphs["source_links"].is_array()&&graphs["source_links"].size()==0,
+      "Retained source identity or original normalization differs");
+    const auto attempts=clause["attempts"];
+    require(attempts.is_array()&&attempts.size()==1&&graphs["analyses"].is_array()&&
+      graphs["analyses"].size()>0&&graphs["analyses"].size()<=128&&
+      graphs["analyses"].size()==static_cast<std::size_t>(attempts.at(0)["reading_count"].integer())&&
+      graphs["analyses"].size()==static_cast<std::size_t>(clause["readings"].integer())&&
+      graphs["candidate_limit"].flag()==attempts.at(0)["candidate_limit"].flag()&&
+      graphs["error"].text()==attempts.at(0)["error"].text(),"Retained attempt denominator differs");
+    const auto graph_pin=required_text(attempts.at(0),"evidence_sha256");
+    require(sha256(canonical(graphs)+"\n")==graph_pin,"Retained original graph evidence hash differs");
+    const auto links=technical_links(sentence,lexicon);
+    identifier_sentences+=links.size()>0;
+    const auto analyses=graphs["analyses"];
+    std::map<std::string,Json> facts;
+    std::map<std::string,unsigned> holds;
+    auto details=Json::array();
+    unsigned local_candidates=0,local_calendar=0,local_numerals=0,local_intervals=0;
+    for(const auto &graph:analyses.items()) {
+      const auto result=partial::project(graph,sentence,links);
+      for(const auto &ep:graph["rels"].items()) {
+        if(!partial::protected_literal(ep,links)) continue;
+        const auto p=ep["predicate"].text();
+        local_numerals+=partial::one_of(p,{"card","yofc"});
+        local_intervals+=partial::one_of(p,{"interval","interval_p_start","interval_p_end"});
+      }
+      auto detail=result.clone();detail.set("reading_index",n(details.size()));
+      if(result["status"].text()=="candidate_partial_requirement") {
+        ++local_candidates;local_calendar+=result["calendar_literal_recovered"].flag();
+        facts.emplace(canonical(result["fact"]),result["fact"]);
+      } else ++holds[result["diagnostic"].text()];
+      details.push(detail);
+    }
+    auto hold_counts=Json::object();for(const auto &[why,count]:holds) hold_counts.set(why,n(count));
+    auto distinct=Json::array();for(const auto &[key,fact]:facts) distinct.push(fact);
+    const bool complete=clause["enumeration_complete"].flag()&&!graphs["candidate_limit"].flag()&&graphs["error"].text().empty();
+    const bool agreed=complete&&local_candidates==analyses.size()&&facts.size()==1;
+    readings+=analyses.size();candidates+=local_candidates;calendar+=local_calendar;consensus+=agreed;
+    numerals+=local_numerals;intervals+=local_intervals;
+    rows.push(object({{"sentence",s(sentence)},{"sentence_sha256",s(sentence_pin)},{"original_graph_sha256",s(graph_pin)},
+      {"reading_count",n(analyses.size())},{"complete_enumeration",Json::boolean(complete)},
+      {"technical_source_links",links},{"numerical_predicates_inside_identifiers",n(local_numerals)},
+      {"interval_predicates_inside_identifiers",n(local_intervals)},{"candidate_readings",n(local_candidates)},
+      {"unit_anchored_calendar_recoveries",n(local_calendar)},{"distinct_candidate_facts",distinct},{"hold_reasons",hold_counts},
+      {"disposition",s(agreed?"consensus_partial_requirement":"held")},
+      {"partial_requirement",agreed?facts.begin()->second:Json{}},{"readings",details}}));
+  }
+  report.set("sentences",rows);report.set("sentence_count",n(sentences.size()));
+  report.set("original_graph_pins_verified",n(sentences.size()));
+  report.set("grammatical_readings",n(readings));report.set("candidate_readings",n(candidates));
+  report.set("consensus_partial_requirements",n(consensus));report.set("held_sentences",n(sentences.size()-consensus));
+  report.set("unit_anchored_calendar_recoveries",n(calendar));
+  report.set("sentences_with_protected_identifiers",n(identifier_sentences));
+  report.set("numerical_predicates_inside_identifiers",n(numerals));report.set("interval_predicates_inside_identifiers",n(intervals));
+  require(sha256(read_file(input,32*1024*1024))==pin&&sha256(read_file(lexicon_path,64*1024))==lexicon_pin&&
+    binding_admission::file_pin(exe)==worker_pin,"Projection input pins changed");
+  report.set("pins_preserved",Json::boolean(true));report.set("complete_goals_admitted",n(0));
+  save(work/"e5c-results.json",canonical(report)+"\n");
+  std::cout<<canonical(object({{"sentences",n(sentences.size())},{"readings",n(readings)},{"candidate_readings",n(candidates)},
+    {"consensus_partial_requirements",n(consensus)},{"synthetic_controls_passed",n(passed_controls)},
+    {"synthetic_controls",n(controls.size())},{"complete_goals_admitted",n(0)}}))<<'\n';
+  return passed_controls==controls.size()?0:1;
+}
 } // namespace
 
 int main(int argc, char **argv) try {
+  if(argc==6 && std::string(argv[1])=="--project-requirements")
+    return project_retained_requirements(fs::canonical(argv[2]),fs::canonical(argv[3]),argv[4],fs::absolute(argv[5]));
   if(argc==6 && std::string(argv[1])=="--audit-semantic-readings")
     return audit_semantic_readings(fs::canonical(argv[2]),fs::canonical(argv[3]),argv[4],fs::absolute(argv[5]));
   if (argc==8 && std::string(argv[1])=="--audit-intake")
@@ -1039,7 +1241,7 @@ int main(int argc, char **argv) try {
                           {fs::canonical(argv[4]), argv[5]}, fs::canonical(argv[6]),
                           argv[7], fs::absolute(argv[8]));
   require(argc == 1 || (argc == 4 && std::string(argv[1]) == "--catalog"),
-          "Usage: v5-composition-e1 [--catalog PACKAGE MANIFEST_SHA256 | --execute BASELINE PIN STAGE PIN NEW_WORKDIR | --execute-cohort BASELINE PIN STAGE PIN COHORT COHORT_SHA NEW_WORKDIR | --audit-intake CORPUS PIN CLI COHORT COHORT_SHA NEW_WORKDIR | --audit-semantic-readings RESOURCES COHORT COHORT_SHA NEW_WORKDIR]");
+          "Usage: v5-composition-e1 [--catalog PACKAGE MANIFEST_SHA256 | --execute BASELINE PIN STAGE PIN NEW_WORKDIR | --execute-cohort BASELINE PIN STAGE PIN COHORT COHORT_SHA NEW_WORKDIR | --audit-intake CORPUS PIN CLI COHORT COHORT_SHA NEW_WORKDIR | --audit-semantic-readings RESOURCES COHORT COHORT_SHA NEW_WORKDIR | --project-requirements RESOURCES GRAPH_EVIDENCE SHA256 NEW_WORKDIR]");
   Suite suite;
   suite.positive("addition", sum, full(), 1);
   suite.positive("multiplication", product, full(), 1);
