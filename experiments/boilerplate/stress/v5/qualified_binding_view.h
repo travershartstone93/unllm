@@ -88,7 +88,7 @@ public:
 
   Json select(sqlite3 *db, const Json &rows, const std::string &binding,
               const std::string &input, const std::string &output,
-              const std::set<std::string> &properties) const {
+              const std::set<std::string> &properties, bool allow_absent = false) const {
     Json match;
     for (const auto &entry : records.items()) {
       const auto key = entry["binding"]["key"];
@@ -102,7 +102,10 @@ public:
     const auto raw = exact_row(rows, "id", binding);
     const auto record = validate(match, raw, properties);
     if (record.null()) return {};
-    check(lookup(db, record["key"], record), "Qualified binding absent from SQLite");
+    if (!lookup(db, record["key"], record)) {
+      check(allow_absent, "Qualified binding absent from SQLite");
+      return {};
+    }
     return object({{"raw", raw}, {"record", record}, {"manifest_sha256", match["manifest_sha256"]}});
   }
 };

@@ -930,6 +930,7 @@ int main(int argc, char** argv) {
             reviewed_file_spec = version == "unllm.semantic-task/1" || version == "unllm.boxed-formula-goal/1" ||
                                  version == "unllm.standard-program-goal/1" ||
                                  version == ordered_filter_goal_version ||
+                                 version == signed_bitwise_goal_version ||
                                  version == native_math_goal_version ||
                                  version == catalog_search_choice_version ||
                                  version == file_conversion::version;

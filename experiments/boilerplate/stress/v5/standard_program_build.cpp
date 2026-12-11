@@ -1,6 +1,8 @@
 #include "standard_program_build.h"
 #include "catalog_predicate_intent.h"
 #include "qualified_binding_view.h"
+#include "signed_bitwise_driver.h"
+#include "signed_bitwise_search.h"
 #include "standard_file_profile_source.h"
 #include "standard_program_sql.h"
 #include "standard_program_transport.h"
@@ -152,7 +154,8 @@ Json measured_execution_profile(const Json &runtime) {
 }
 
 Json checked_selection(const Package &pkg, const Json &record, bool development,
-                       const conversion::Wire *wire, bool stream_child = false) {
+                       const conversion::Wire *wire, bool stream_child = false,
+                       bool allow_absent = false) {
   const std::string ports_in = wire ? std::string("in:") + wire->from : "in:application/json";
   const std::string ports_out = wire ? std::string("out:") + wire->to : "out:application/json";
   const auto id = required_text(record, "logical_id");
@@ -185,9 +188,10 @@ Json checked_selection(const Package &pkg, const Json &record, bool development,
     const PinnedDatabase db(pkg.root / "contracts.sqlite", pkg.pin("contracts.sqlite"));
     const binding_admission::QualifiedBindingView qualified(pkg);
     std::set<std::string> properties{"postconditions"};
-    if (wire || bounded_integer) properties.insert("effects");
+    if (wire || bounded_integer || allow_absent) properties.insert("effects");
     const auto exact = qualified.select(db.get(), rows, required_text(binding["key"], "binding_id"),
-                                        ports_in, ports_out, properties);
+                                        ports_in, ports_out, properties, allow_absent);
+    if (allow_absent && exact.null()) return {};
     check(!exact.null() && same(exact["record"], binding), "Standard program lacks its exact admitted row");
     const auto contract_path = required_text(entry, "contract");
     check(pkg.pin(contract_path) == binding["contract_sha256"].text(), "Selected claim crosses its contract");
@@ -265,6 +269,39 @@ Json checked_selection(const Package &pkg, const Json &record, bool development,
   return report;
 }
 
+Json resolve_bitwise(const Package &pkg, const Json &records, const Json &goal, Json result) {
+  std::vector<signed_bitwise::Provider> providers;
+  std::map<std::string, Json> ordered;
+  for (const auto &record : records.items()) {
+    const auto id = required_text(record, "logical_id");
+    check(sha(id) && ordered.emplace(id, record).second, "Invalid bitwise projection identity");
+  }
+  auto considered = Json::array();
+  for (const auto &[id, record] : ordered) {
+    if (!signed_bitwise::ordered_scalar(record) || !bounded_effects(record["effects"])) continue;
+    const auto contract = "evidence/retained-bindings/" + id + "/contract.json";
+    check(pkg.pin(contract) == record["contract_sha256"].text(), "Bitwise evidence crosses its descriptor");
+    const auto law = signed_bitwise::law_from(pkg.json(contract)["claims"]);
+    if (!law) continue;
+    const auto selected = checked_selection(pkg, record, false, nullptr, true, true);
+    const bool eligible = !selected.null() && selected["execution_profile"].null();
+    if (eligible) {
+      check(signed_bitwise::law_from(selected["checked_claims"]) == law,
+            "Bitwise law differs from the selected qualified contract");
+      providers.push_back(signed_bitwise::provider_from(selected, *law));
+    }
+    considered.push(object({{"logical_id", s(id)}, {"operation", record["operation"]},
+        {"status", s(eligible ? "qualified" : "unavailable_for_composition")}}));
+  }
+  const auto plan = signed_bitwise::native_plan(signed_bitwise::read_goal(goal), providers);
+  result.set("considered", considered);
+  result.set("composition", plan);
+  result.set("search_complete", plan["search_complete"]);
+  if (!plan["result"].null()) result.set("status", s("selected"));
+  else if (!plan["search_complete"].flag()) result.set("status", s("search_budget_exhausted"));
+  return result;
+}
+
 std::string replace(std::string code, const std::string &search, const std::string &next) {
   const auto offset = code.find(search);
   check(offset != std::string::npos, "Standard driver integration point is missing");
@@ -273,7 +310,7 @@ std::string replace(std::string code, const std::string &search, const std::stri
 }
 
 std::string driver(const Json &signature, const Json &runtime, const Json &profile,
-                   const conversion::Wire *wire, bool lower_empty_lists) {
+                   const conversion::Wire *wire, bool lower_empty_lists, const Json &composition = {}) {
   auto source = replace(transactional_file_driver, "#include \"component.hpp\"", R"cpp(#include "component.hpp"
 #include "standard_program_validation.h"
 #ifdef UNLLM_SQL_FILE_RUNTIME
@@ -285,11 +322,21 @@ std::string driver(const Json &signature, const Json &runtime, const Json &profi
 #include <filesystem>
 #include <memory>
 
+#ifdef UNLLM_SIGNED_BITWISE_COMPOSITION
+#include "signed_bitwise_runtime.h"
+#endif
+
 extern "C" int unllm_standard_file_1(const char *input, const char *output) {
   namespace fs = std::filesystem;
   using unllm::standard_program::require;
-  const auto base = fs::canonical("/proc/self/exe").parent_path() / "runtime";
+  auto base = fs::canonical("/proc/self/exe").parent_path() / "runtime";
+#ifdef UNLLM_SIGNED_BITWISE_COMPOSITION
+  base /= std::to_string(signed_bitwise_runtime::active_slot);
+  const auto manifest = QJsonDocument::fromJson(QByteArray::fromBase64("@runtime@")).array()
+                            .at(signed_bitwise_runtime::active_slot).toObject();
+#else
   const auto manifest = unllm::standard_program::document(QByteArray::fromBase64("@runtime@"));
+#endif
   const auto files = manifest["files"].toObject();
   for (const auto &member : fs::directory_iterator(base))
     require(files.contains(QFile::decodeName(member.path().filename().c_str())), "Unreviewed runtime member");
@@ -309,11 +356,14 @@ extern "C" int unllm_standard_file_1(const char *input, const char *output) {
   return function(input, output);
 }
 )cpp");
-  source = replace(std::move(source), "@runtime@", QByteArray::fromStdString(canonical(runtime)).toBase64().toStdString());
   source = replace(std::move(source), "    component_0(arguments[1], temporary.c_str());", R"cpp(
     using namespace unllm::standard_program;
     require(fs::is_regular_file(arguments[1]), "Standard input must be a regular file");
-#if defined(UNLLM_ORDERED_FILTER)
+#if defined(UNLLM_SIGNED_BITWISE_COMPOSITION)
+    signed_bitwise_runtime::evaluate(read_bytes(arguments[1],sql::max_file_bytes), temporary,
+        document(QByteArray::fromBase64("@composition@")),
+        [](const char *input,const char *output){component_0(input,output);});
+#elif defined(UNLLM_ORDERED_FILTER)
     const auto shape = document(QByteArray::fromBase64("@signature@"));
     const auto sig = sql::signature_from(shape);
     sql::filter_file(read_bytes(arguments[1],sql::max_file_bytes),temporary,sig,
@@ -356,6 +406,12 @@ extern "C" int unllm_standard_file_1(const char *input, const char *output) {
 #endif
 )cpp");
   source = replace(std::move(source), "@empty_overlap@", lower_empty_lists ? "true" : "false");
+  source = replace(std::move(source), "@composition@",
+      QByteArray::fromStdString(canonical(composition)).toBase64().toStdString());
+  // The composed and single-service branches share the closure validator.
+  const auto runtime_text = QByteArray::fromStdString(canonical(runtime)).toBase64().toStdString();
+  while (source.find("@runtime@") != std::string::npos)
+    source = replace(std::move(source), "@runtime@", runtime_text);
   const auto signature_text = QByteArray::fromStdString(canonical(signature)).toBase64().toStdString();
   while (source.find("@signature@") != std::string::npos)
     source = replace(std::move(source), "@signature@", signature_text);
@@ -421,6 +477,10 @@ Json standard_filter_projection(const Json &record, const Json &claims, std::str
 }
 
 void validate_standard_goal(const Json &goal) {
+  if (goal["version"].text() == unllm::signed_bitwise_goal_version) {
+    (void)signed_bitwise::read_goal(goal);
+    return;
+  }
   if (goal["version"].text()==ordered_filter_goal_version) {
     fields(goal,{"version","predicate","relation","result"});
     check(goal["predicate"]["version"].text()==standard_goal_version &&
@@ -451,6 +511,8 @@ void validate_standard_goal(const Json &goal) {
 
 Json resolve_standard_program(const fs::path &root, const std::string &pin, const Json &goal, bool development, bool stream_child) {
   validate_standard_goal(goal);
+  const bool bitwise = goal["version"].text() == unllm::signed_bitwise_goal_version;
+  check(!bitwise || !development, "Signed bitwise construction requires ordinary qualified evidence");
   if (goal["version"].text()==ordered_filter_goal_version) {
     check(!development,"Ordered filter requires an ordinary qualified predicate");
     auto result=resolve_standard_program(root,pin,goal["predicate"],false,true);
@@ -483,6 +545,7 @@ Json resolve_standard_program(const fs::path &root, const std::string &pin, cons
   const auto data = pkg.json("standard-programs.json"), records = data["bindings"];
   check(data["schema"].text() == projection && records.is_array() && records.size() <= 2500,
         "Invalid standard program projection");
+  if (bitwise) return resolve_bitwise(pkg, records, goal, result);
   auto considered = Json::array();
   std::vector<Json> matches;
   std::set<std::string> seen;
@@ -510,20 +573,10 @@ Json resolve_standard_program(const fs::path &root, const std::string &pin, cons
   return result;
 }
 
-int build_standard_program(const fs::path &root, const std::string &pin, const Json &goal, const fs::path &directory,
-                           const fs::path &tools, bool development, std::string_view reviewed_identity) {
-  check(fs::create_directory(directory), "Standard program build needs a fresh directory");
-  const auto decision = resolve_standard_program(root, pin, goal, development);
-  save(directory / "decision.json", canonical(decision) + "\n");
-  if (decision["status"].text() != "selected") return 2;
-  check(reviewed_identity.empty() || decision["selected"]["qualified"]["logical_id"].text() == reviewed_identity,
-        "Ordinary planner did not select the reviewed binding");
-  verify_bundle(root, pin);
-  const auto wire = conversion_wire(goal);
-  const auto raw = decision["selected"]["raw"], runtime = decision["selected"]["descriptor"]["runtime"];
-  const auto staged = directory / "runtime";
+namespace {
+void stage_runtime(const fs::path &root, const fs::path &staged, const Json &runtime,
+                   std::uintmax_t &total_bytes) {
   const auto artifacts = artifact_paths(runtime);
-  std::uintmax_t total_bytes = 0;
   for (const auto &[name, path] : artifacts) {
     const auto size = fs::file_size(root / path);
     check(size <= max_standard_artifact_bytes &&
@@ -543,6 +596,10 @@ int build_standard_program(const fs::path &root, const std::string &pin, const J
   while (std::getline(symbols, line))
     exported = exported || line.starts_with("unllm_standard_file_1 T ");
   check(exported, "Exact native standard service does not export unllm_standard_file_1");
+}
+
+Json emit_exact_service(const fs::path &root, const fs::path &tools, const fs::path &directory,
+                        const Json &raw, const conversion::Wire *wire = nullptr) {
   auto eligible = Json::array();
   eligible.push(raw);
   const auto plans = emit_requirements(root / "bundle", tools, directory,
@@ -553,6 +610,89 @@ int build_standard_program(const fs::path &root, const std::string &pin, const J
   const auto plan = plans.at(0), steps = plan["plan"]["steps"];
   check(plan["status"].text() == "complete" && plan["uncovered"].is_array() && plan["uncovered"].size() == 0 &&
             steps.size() == 1 && same(steps.at(0)["provider"], raw["id"]), "Ordinary emitter changed the standard binding");
+  return plan;
+}
+
+void write_sql_validator(const fs::path &directory) {
+  check(sha256(standard_program_sql_source) == V5_STANDARD_SQL_SHA256,
+        "Embedded relational SQL validator differs from its build pin");
+  save(directory / "standard_program_sql.h", standard_program_sql_source);
+}
+
+int build_bitwise(const fs::path &root, const std::string &pin, const Json &goal, const Json &plan,
+                  const fs::path &directory, const fs::path &tools) {
+  const auto staged = directory / "runtime";
+  fs::create_directory(staged);
+  fs::create_directory(directory / "calls");
+  std::uintmax_t total_bytes = 0;
+  std::map<std::string, std::size_t> slots;
+  std::set<std::string> bricks;
+  auto runtimes = Json::array(), emitted = Json::array(), execution = Json::array();
+  Json shared_plan;
+  for (const auto &step : plan["steps"].items()) {
+    const auto selected = step["selected"], descriptor = selected["descriptor"], raw = selected["raw"];
+    const auto logical = required_text(descriptor, "logical_id");
+    const auto [position, fresh] = slots.emplace(logical, slots.size());
+    const auto slot = position->second;
+    if (fresh) {
+      const auto name = std::to_string(slot);
+      const auto work = directory / "calls" / name;
+      fs::create_directory(work);
+      const auto call = emit_exact_service(root, tools, work, raw);
+      if (shared_plan.null()) shared_plan = call;
+      check(same(shared_plan["source"], call["source"]),
+            "H2 calls do not share the standard file ABI wrapper");
+      for (const auto &brick : call["bricks"].items()) bricks.insert(brick.text());
+      const auto runtime = descriptor["runtime"];
+      stage_runtime(root, staged / name, runtime, total_bytes);
+      runtimes.push(runtime);
+      emitted.push(object({{"slot", Json::number(slot)}, {"logical_id", s(logical)}, {"binding", raw["id"]},
+          {"emission_sha256", s(binding_admission::file_pin(work / "emission.json"))}, {"runtime", runtime}}));
+    }
+    execution.push(object({{"runtime", Json::number(slot)}, {"inputs", step["inputs"]},
+        {"output_interval", step["output_interval"]}, {"signature", descriptor["signature"]}}));
+  }
+  check(!shared_plan.null() && !plan["result"].null(), "Cannot emit an empty bitwise composition");
+  auto all_bricks = Json::array();
+  for (const auto &brick : bricks) all_bricks.push(s(brick));
+  shared_plan.set("bricks", all_bricks);
+  const auto execution_plan = object({{"operands", goal["operands"]}, {"steps", execution},
+                                      {"literal", plan["literal"]["value"]}, {"result", plan["result"]}});
+  auto link = object({{"schema", s("unllm.standard-composition-link/1")}, {"catalog_sha256", s(pin)},
+      {"composition_sha256", s(digest(plan))}, {"calls", emitted}, {"execution_plan", execution_plan},
+      {"abi", s("unllm_standard_file_1")}, {"validator_sha256", s(V5_STANDARD_TRANSPORT_SHA256)},
+      {"sql_validator_sha256", s(V5_STANDARD_SQL_SHA256)}});
+  save(directory / "emission.json", canonical(link) + "\n");
+  check(sha256(standard_program_validation_source) == V5_STANDARD_TRANSPORT_SHA256,
+        "Embedded standard validator differs from its build pin");
+  save(directory / validation, standard_program_validation_source);
+  write_sql_validator(directory);
+  save(directory / "signed_bitwise_runtime.h", signed_bitwise_runtime_source);
+  compile(root / "bundle", directory, shared_plan, driver({}, runtimes, {}, nullptr, false, execution_plan),
+          {"Qt6Core", "jsoncpp"}, {"-DUNLLM_REQUIRE_DISTINCT_IO", "-DUNLLM_SQL_FILE_RUNTIME",
+                                    "-DUNLLM_SIGNED_BITWISE_COMPOSITION", "-ldl"});
+  link.set("program_sha256", s(binding_admission::file_pin(directory / "program")));
+  save(directory / "runtime-link.json", canonical(link) + "\n");
+  return 0;
+}
+} // namespace
+
+int build_standard_program(const fs::path &root, const std::string &pin, const Json &goal, const fs::path &directory,
+                           const fs::path &tools, bool development, std::string_view reviewed_identity) {
+  check(fs::create_directory(directory), "Standard program build needs a fresh directory");
+  const auto decision = resolve_standard_program(root, pin, goal, development);
+  save(directory / "decision.json", canonical(decision) + "\n");
+  if (decision["status"].text() != "selected") return 2;
+  check(reviewed_identity.empty() || decision["selected"]["qualified"]["logical_id"].text() == reviewed_identity,
+        "Ordinary planner did not select the reviewed binding");
+  verify_bundle(root, pin);
+  if (!decision["composition"].null())
+    return build_bitwise(root, pin, goal, decision["composition"], directory, tools);
+  const auto wire = conversion_wire(goal);
+  const auto raw = decision["selected"]["raw"], runtime = decision["selected"]["descriptor"]["runtime"];
+  std::uintmax_t total_bytes = 0;
+  stage_runtime(root, directory / "runtime", runtime, total_bytes);
+  const auto plan = emit_exact_service(root, tools, directory, raw, wire);
   // The producer's pinned header belongs to its historical evidence. Use the
   // consumer's own validator in the emitted driver, as in signature admission.
   check(sha256(standard_program_validation_source) == V5_STANDARD_TRANSPORT_SHA256,
@@ -572,9 +712,7 @@ int build_standard_program(const fs::path &root, const std::string &pin, const J
     link.set("stream_plan",stream);
   }
   if (signature["schema"].text() == sql::schema) {
-    check(sha256(standard_program_sql_source) == V5_STANDARD_SQL_SHA256,
-          "Embedded relational SQL validator differs from its build pin");
-    save(directory / "standard_program_sql.h", standard_program_sql_source);
+    write_sql_validator(directory);
     packages.push_back("jsoncpp");
     flags.push_back("-DUNLLM_SQL_FILE_RUNTIME");
     link.set("sql_validator_sha256", s(V5_STANDARD_SQL_SHA256));
