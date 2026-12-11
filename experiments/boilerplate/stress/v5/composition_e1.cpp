@@ -1565,6 +1565,8 @@ int audit_partial_composition(const fs::path &resources,const CatalogRef &catalo
     cases.is_array()&&cases.size()>0&&cases.size()<=24,"Invalid composition cohort");
   const auto exe=fs::canonical("/proc/self/exe"),worker=exe.parent_path()/"v5-semantic-build";
   const auto runner_pin=binding_admission::file_pin(exe),worker_pin=binding_admission::file_pin(worker);
+  require(worker_pin=="676fefaef2310ce09d84757a0b641722ba1018e46fbcd56ddda3db9a62648f36",
+    "Use the original E5 semantic worker, not a rebuilt resolver");
   const auto work=fs::canonical(requested_work.parent_path())/requested_work.filename();
   require(!is_under(work,resources)&&!is_under(work,catalog.path)&&!is_under(work,prior),
     "Composition output crosses retained inputs");
