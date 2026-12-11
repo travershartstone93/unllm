@@ -526,6 +526,8 @@ set(V5_DIR "${UNLLM_ROOT}/experiments/boilerplate/stress/v5")
 add_library(v5-transfer-support STATIC EXCLUDE_FROM_ALL "${V5_DIR}/transfer_support.cpp")
 target_compile_definitions(v5-transfer-support PUBLIC UNLLM_SOURCE_DIR="${UNLLM_ROOT}")
 target_link_libraries(v5-transfer-support PUBLIC unllm_native_core)
+add_executable(v5-terminal-source-projection EXCLUDE_FROM_ALL "${V5_DIR}/terminal_source_projection.cpp")
+target_link_libraries(v5-terminal-source-projection PRIVATE v5-transfer-support Qt6::Core)
 
 add_library(v5-standard-program-evidence STATIC EXCLUDE_FROM_ALL "${V5_DIR}/standard_program_evidence.cpp")
 target_link_libraries(v5-standard-program-evidence PUBLIC v5-transfer-support Qt6::Core LibArchive::LibArchive)

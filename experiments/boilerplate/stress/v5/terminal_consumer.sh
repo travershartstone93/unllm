@@ -328,30 +328,119 @@ worker() {
   ' "$plan" > "$dir/result.json"
 }
 
+refuse_before_launch() {
+  local pin=$1 phase=$2 detail=$3
+  jq -n --arg pin "$pin" --arg phase "$phase" --rawfile detail "$detail" \
+    --slurpfile source_view <(if [[ -f "$output/source-view.json" ]]; then cat "$output/source-view.json"; else printf 'null\n'; fi) '
+    {state:"refused_before_launch",phase:$phase,return_sha256:$pin,detail:$detail,ordinary_invocations:0,
+     installed_build_invocations:0,actual_executions:0,source_view:$source_view[0]}' > "$output/receipt.json"
+  return 2
+}
+
+load_tools() {
+  local policy=$1 file digest
+  verifier=$(tool "$policy" verifier)
+  reference=$(tool "$policy" reference)
+  cli=$(tool "$policy" installed_cli)
+  compiler=$(tool "$policy" compiler)
+  IFS=$'\t' read -r file digest < <(jq -er '.installed_worker|[.path,.sha256]|@tsv' "$policy")
+  check_pin "$file" "$digest"
+  [[ "$file" == "$(dirname "$cli")/v5-semantic-build" ]] || die "Installed worker is outside the CLI prefix"
+}
+
+verify_inventory() {
+  local policy=$1 policy_pin=$2 terminal=$3 terminal_pin=$4 inventory=$5
+  "$verifier" terminal-inventory "$policy" "$policy_pin" "$terminal" "$terminal_pin" "$inventory" \
+    > "$output/verify.stdout" 2>"$output/verify.stderr"
+}
+
+source_namespace() {
+  local policy=$1 policy_pin=$2 terminal=$3 terminal_pin=$4 started=$5
+  local projector path source exists view_pin inventory_pin directory
+  local -a sandbox=(/usr/bin/bwrap --unshare-net --die-with-parent --ro-bind / / --dev-bind /dev /dev
+                    --proc /proc --tmpfs /tmp --bind "$output" "$output" --chdir "$output")
+  local -A overlays=()
+  projector=$(tool "$policy" source_projection)
+  inventory_pin=$(sha "$output/inventory.json")
+  if ! timeout 120 "$projector" plan "$policy" "$policy_pin" "$output/inventory.json" "$inventory_pin" \
+        "$output/source-view.json" > "$output/source-view.stdout" 2>"$output/source-view.stderr"; then
+    refuse_before_launch "$terminal_pin" source_projection "$output/source-view.stderr"
+    return
+  fi
+  while IFS=$'\t' read -r source path exists; do
+    directory=$(dirname "$path")
+    if [[ "$exists" == false && -z ${overlays["$directory"]+listed} ]]; then
+      sandbox+=(--overlay-src "$directory" --tmp-overlay "$directory")
+      overlays["$directory"]=1
+    fi
+    sandbox+=(--ro-bind "$source" "$path")
+  done < <(jq -r '.objects[]|select(.state=="mount_verified_object")|[.source,.destination,.destination_exists]|@tsv' "$output/source-view.json")
+  for path in "${!overlays[@]}"; do sandbox+=(--remount-ro "$path"); done
+  view_pin=$(sha "$output/source-view.json")
+  local code=0
+  "${sandbox[@]}" -- "$(realpath "$0")" --source-namespace "$policy" "$policy_pin" "$terminal" "$terminal_pin" \
+    "$output" "$inventory_pin" "$view_pin" "$started" > "$output/source-namespace.stdout" 2>"$output/source-namespace.stderr" || code=$?
+  if [[ ! -f "$output/receipt.json" && ! -d "$output/members" ]]; then
+    refuse_before_launch "$terminal_pin" source_namespace "$output/source-namespace.stderr"
+    return
+  fi
+  return "$code"
+}
+
 main() {
   [[ $# == 5 ]] || die "Usage: terminal_consumer.sh POLICY POLICY_SHA RETURN RETURN_SHA NEW_WORKDIR"
-  local policy=$1 policy_pin=$2 return_file=$3 return_pin=$4 started inventory_count id code file digest parent_index=null
-  output=$(realpath -m "$5")
+  local policy policy_pin=$2 return_file return_pin=$4 started terminal terminal_pin projector
+  policy=$(realpath "$1"); return_file=$(realpath "$3"); output=$(realpath -m "$5")
   check_pin "$policy" "$policy_pin"
   check_pin "$return_file" "$return_pin"
   check_pin "$(realpath "$0")" "$(jq -er .runner_sha256 "$policy")"
   mkdir "$output"
   started=$(date +%s%3N)
-  verifier=$(tool "$policy" verifier)
-  reference=$(tool "$policy" reference)
-  cli=$(tool "$policy" installed_cli)
-  compiler=$(tool "$policy" compiler)
+  load_tools "$policy"
   jq -er .installed_worker "$policy" > "$output/worker-pin.json"
-  IFS=$'\t' read -r file digest < <(jq -er '[.path,.sha256]|@tsv' "$output/worker-pin.json")
-  check_pin "$file" "$digest"
-  [[ "$file" == "$(dirname "$cli")/v5-semantic-build" ]] || die "Installed worker is outside the CLI prefix"
-  if ! "$verifier" terminal-inventory "$policy" "$policy_pin" "$return_file" "$return_pin" "$output/inventory.json" \
-       > "$output/verify.stdout" 2>"$output/verify.stderr"; then
-    jq -n --arg pin "$return_pin" --rawfile detail "$output/verify.stderr" \
-      '{state:"refused_before_launch",return_sha256:$pin,detail:$detail,ordinary_invocations:0,installed_build_invocations:0}' \
-      > "$output/receipt.json"
-    return 2
+  terminal=$return_file; terminal_pin=$return_pin
+  if jq -e 'has("source_view")' "$policy" >/dev/null; then
+    projector=$(tool "$policy" source_projection)
+    if ! "$projector" unwrap "$policy" "$policy_pin" "$return_file" "$return_pin" "$output/terminal-reference.json" \
+          > "$output/terminal-reference.stdout" 2>"$output/terminal-reference.stderr"; then
+      refuse_before_launch "$return_pin" producer_envelope "$output/terminal-reference.stderr"
+      return
+    fi
+    IFS=$'\t' read -r terminal terminal_pin < <(jq -er '[.path,.sha256]|@tsv' "$output/terminal-reference.json")
   fi
+  if ! verify_inventory "$policy" "$policy_pin" "$terminal" "$terminal_pin" "$output/inventory.json"; then
+    refuse_before_launch "$return_pin" terminal_verification "$output/verify.stderr"
+    return
+  fi
+  if jq -e 'has("source_view")' "$policy" >/dev/null; then
+    source_namespace "$policy" "$policy_pin" "$terminal" "$terminal_pin" "$started"
+  else
+    consume_inventory "$policy" "$policy_pin" "$started"
+  fi
+}
+
+consume_in_namespace() {
+  [[ $# == 8 ]] || die "Expected verified terminal and source namespace arguments"
+  local policy=$1 policy_pin=$2 terminal=$3 terminal_pin=$4 inventory_pin=$6 view_pin=$7 started=$8 file digest
+  output=$5
+  check_pin "$policy" "$policy_pin"
+  check_pin "$(realpath "$0")" "$(jq -er .runner_sha256 "$policy")"
+  check_pin "$terminal" "$terminal_pin"
+  check_pin "$output/inventory.json" "$inventory_pin"
+  check_pin "$output/source-view.json" "$view_pin"
+  while IFS=$'\t' read -r file digest; do check_pin "$file" "$digest"; done \
+    < <(jq -r '.objects[]|[.destination,.expected_sha256]|@tsv' "$output/source-view.json")
+  load_tools "$policy"
+  if ! verify_inventory "$policy" "$policy_pin" "$terminal" "$terminal_pin" "$output/inventory-in-view.json"; then
+    refuse_before_launch "$terminal_pin" terminal_verification_in_source_view "$output/verify.stderr"
+    return
+  fi
+  check_pin "$output/inventory-in-view.json" "$inventory_pin"
+  consume_inventory "$policy" "$policy_pin" "$started"
+}
+
+consume_inventory() {
+  local policy=$1 policy_pin=$2 started=$3 inventory_count id code file digest parent_index=null
   IFS=$'\t' read -r parent parent_pin < <(jq -er '.parent|[.path,.sha256]|@tsv' "$output/inventory.json")
   IFS=$'\t' read -r stage stage_pin < <(jq -er '.stage|[.path,.sha256]|@tsv' "$output/inventory.json")
   inventory_count=$(jq -er .member_denominator "$output/inventory.json")
@@ -382,9 +471,14 @@ main() {
     if [[ ${#reference_args[@]} == 0 ]]; then reference_args=(-); fi
     reference_args+=("$output/boxed-expectations.json")
   fi
-  "$reference" prepare "$output/inventory.json" "$output/plan" "${reference_args[@]}"
+  if ! "$reference" prepare "$output/inventory.json" "$output/plan" "${reference_args[@]}" \
+       > "$output/reference.stdout" 2>"$output/reference.stderr"; then
+    refuse_before_launch "$(jq -er .return_sha256 "$output/inventory.json")" reference_preparation "$output/reference.stderr"
+    return
+  fi
   (cd "$output" && {
     sha256sum inventory.json cache.jsonl reference-controls.json worker-pin.json
+    if [[ -e source-view.json ]]; then sha256sum source-view.json terminal-reference.json; fi
     if [[ -e typed-expectations.json ]]; then sha256sum typed-expectations.json; fi
     if [[ -e boxed-expectations.json ]]; then sha256sum boxed-expectations.json; fi
     find plan -type f -print0 | LC_ALL=C sort -z | xargs -0 sha256sum
@@ -442,6 +536,11 @@ main() {
        ordinary_profile_max_cpu_seconds:12,ordinary_profile_max_file_bytes:4194304,
        ordinary_profile_max_address_bytes:1476395008,scoring_wall_seconds:12,network:"unshared"}}
   ' > "$output/receipt.json"
+  if [[ -f "$output/source-view.json" ]]; then
+    jq --slurpfile source "$output/source-view.json" '. + {source_view:$source[0]}' \
+      "$output/receipt.json" > "$output/receipt-with-view.json"
+    mv "$output/receipt-with-view.json" "$output/receipt.json"
+  fi
   jq -e '.state=="checked"' "$output/receipt.json" > /dev/null || return 3
 }
 
@@ -451,6 +550,9 @@ if [[ ${1:-} == --parent-comparison ]]; then
   [[ $# == 5 ]] || die "Usage: terminal_consumer.sh --parent-comparison INVENTORY INDEX INDEX_SHA OUTPUT"
   [[ ! -e "$5" ]] || die "Use a new output path"
   attach_parent_comparison "$2" "$3" "$4" "$5"
+elif [[ ${1:-} == --source-namespace ]]; then
+  shift
+  consume_in_namespace "$@"
 elif [[ ${1:-} == --worker ]]; then
   shift
   [[ $# == 9 ]] || die "Expected controlled worker arguments"
