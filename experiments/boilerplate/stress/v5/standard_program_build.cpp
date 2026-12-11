@@ -419,11 +419,13 @@ Json resolve_standard_program(const fs::path &root, const std::string &pin, cons
 }
 
 int build_standard_program(const fs::path &root, const std::string &pin, const Json &goal, const fs::path &directory,
-                           const fs::path &tools, bool development) {
+                           const fs::path &tools, bool development, std::string_view reviewed_identity) {
   check(fs::create_directory(directory), "Standard program build needs a fresh directory");
   const auto decision = resolve_standard_program(root, pin, goal, development);
   save(directory / "decision.json", canonical(decision) + "\n");
   if (decision["status"].text() != "selected") return 2;
+  check(reviewed_identity.empty() || decision["selected"]["qualified"]["logical_id"].text() == reviewed_identity,
+        "Ordinary planner did not select the reviewed binding");
   verify_bundle(root, pin);
   const auto wire = conversion_wire(goal);
   const auto raw = decision["selected"]["raw"], runtime = decision["selected"]["descriptor"]["runtime"];

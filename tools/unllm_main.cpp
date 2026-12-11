@@ -49,6 +49,7 @@ extern char** environ;
 #ifdef UNLLM_SYMBOLIC_READY
 #include "unllm/json.h"
 #include "unllm/reviewed_file_conversion.h"
+#include "unllm/catalog_search_choice.h"
 #endif
 
 using namespace unllm;
@@ -923,6 +924,7 @@ int main(int argc, char** argv) {
             const auto version = unllm::json::Value::parse(question)["version"].text();
             reviewed_file_spec = version == "unllm.semantic-task/1" || version == "unllm.boxed-formula-goal/1" ||
                                  version == "unllm.standard-program-goal/1" ||
+                                 version == catalog_search_choice_version ||
                                  version == file_conversion::version;
         } catch (const std::exception&) {
             // The existing symbolic route reports invalid specifications.

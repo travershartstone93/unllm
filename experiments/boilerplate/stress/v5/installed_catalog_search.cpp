@@ -1,7 +1,9 @@
 #include "installed_catalog_search.h"
+#include "catalog_output_obligations.h"
 #include "qualified_catalog_lexical.h"
 #include "qualified_binding_view.h"
 #include "standard_program_build.h"
+#include "unllm/catalog_search_choice.h"
 #include <QTemporaryDir>
 #include <algorithm>
 #include <chrono>
@@ -60,6 +62,13 @@ struct Shape {
   std::vector<WordSet> operands, results;
   bool series{};
 };
+
+std::optional<std::string> collection_element(const std::string &type) {
+  if (type=="list" || type=="vector" || type=="array" || type=="sequence") return std::string{};
+  const auto bracket=type.find('[');
+  if (bracket!=type.npos && type.ends_with(']')) return human_type(s(type.substr(0,bracket)));
+  return std::nullopt;
+}
 
 Shape shape_of(const Json &signature) {
   Shape shape;
@@ -181,8 +190,7 @@ void check_intent(Candidate &candidate, const Intent &intent) {
 }
 
 Json review_candidate(const Package &pkg, sqlite3 *db, const Candidate &candidate,
-                      const binding_admission::QualifiedBindingView &qualified, const Json &raw,
-                      bool offer_spec) {
+                      const binding_admission::QualifiedBindingView &qualified, const Json &raw) {
   const auto binding = candidate.entry["binding"], key = binding["key"];
   const auto name = required_text(key,"binding_id");
   const auto exact = qualified.select(db,raw,name,required_text(key,"from"),required_text(key,"to"),{"postconditions"});
@@ -208,22 +216,62 @@ Json review_candidate(const Package &pkg, sqlite3 *db, const Candidate &candidat
   }
   auto result = object({{"binding",binding},{"operation",candidate.descriptor["operation"]},
       {"typed_signature",candidate.descriptor["signature"]},{"standard_anchor",candidate.descriptor["standard_anchor"]},
+      {"standard_sha256",candidate.descriptor["standard_sha256"]},
       {"reviewed_scope",scope_profile["profile"]["scope"]},{"scope_sha256",pkg.manifest["files"][scope_path]},
       {"postcondition",contract["claims"]["postconditions"]},{"signed_source",contract["source"]},
       {"physical_ports",physical_ports},{"matching_terms",candidate.matching_terms},
       {"typed_matches",Json::number(candidate.typed_matches)},{"score",Json::number(candidate.score)}});
-  if (offer_spec && !candidate.descriptor.null() && !scope_profile.null()) {
-    auto goal = object({{"version",s(standard_goal_version)},{"operation",candidate.descriptor["operation"]},
-        {"standard_sha256",candidate.descriptor["standard_sha256"]},{"signature",candidate.descriptor["signature"]}});
-    validate_standard_goal(goal);
-    result.set("build_specification",goal);
-  }
   return result;
 }
 
-Json typed_candidates(const Package &pkg, const Json &observations, const std::string &query) {
+Json assess_outputs(const std::vector<catalog_output::Requirement> &requirements, const std::string &query,
+                    const Json &candidate) {
+  using catalog_output::Kind;
+  const auto shape=shape_of(candidate["typed_signature"]);
+  const auto postcondition=candidate["postcondition"];
+  const auto claim=words(postcondition["detail"].text());
+  auto assessments=Json::array();
+  for (const auto &requirement : requirements) {
+    auto status="unresolved";
+    auto reason="The ordinary plan has no reviewed step covering this requirement.";
+    if (requirement.kind==Kind::result_type || requirement.kind==Kind::collection) {
+      const auto has_type=[&](const std::string &type) {
+        if (requirement.kind==Kind::result_type)
+          return requirement.detail=="number" ? is_number(type) : type==requirement.detail;
+        const auto element=collection_element(type);
+        return element && (requirement.detail=="collection" || *element==requirement.detail ||
+                           (requirement.detail=="number" && is_number(*element)));
+      };
+      const bool matched=shape.results.size()==1 && !shape.results.front().empty() &&
+                         std::ranges::all_of(shape.results.front(),has_type);
+      status=matched ? "satisfied" : "unsatisfied";
+      reason=matched ? "The reviewed result signature establishes the requested shape." :
+                       "The reviewed result signature does not establish this output shape.";
+    } else if (requirement.kind==Kind::outputs && shape.results.size()<2) {
+      status="unsatisfied";
+      reason="One declared output cannot supply the separately requested results.";
+    } else if (requirement.kind==Kind::variant) {
+      const bool matched=postcondition["status"].text()=="observed" &&
+                         std::ranges::find(claim,requirement.detail)!=claim.end();
+      status=matched ? "satisfied" : "unresolved";
+      reason=matched ? "The observed postcondition names the requested variant." :
+                       "The observed postcondition does not establish the requested variant.";
+    }
+    auto row=catalog_output::to_json(requirement,query);
+    row.set("status",s(status));
+    row.set("reason",s(reason));
+    assessments.push(row);
+  }
+  return assessments;
+}
+
+Json typed_candidates(const Package &pkg, const std::string &manifest_pin,
+                      const Json &observations, const std::string &query) {
   const auto tokens = words(query);
   auto intent = interpret(tokens);
+  const auto outputs=catalog_output::read(query);
+  auto authored=Json::array();
+  for (const auto &requirement : outputs) authored.push(catalog_output::to_json(requirement,query));
   const auto rows = pkg.json("qualified-bindings.json")["records"];
   check(rows.is_array() && rows.size()<=2500,"Qualified catalog search inventory exceeds its budget");
   std::map<std::string,Json> lexical_identities;
@@ -285,15 +333,29 @@ Json typed_candidates(const Package &pkg, const Json &observations, const std::s
   const binding_admission::QualifiedBindingView qualified(pkg);
   const auto raw = pkg.json("bundle/providers/contracts.json")["providers"];
   auto candidates = Json::array(), refused = Json::array(), operand_types = Json::array();
-  bool has_choice = false;
+  bool has_choice = false, has_open_output = false;
   for (const auto &type : intent.types) operand_types.push(s(type));
   for (std::size_t i=0; i<ranked.size() && i<8 && candidates.size()<5; ++i) {
     const auto &candidate = *ranked[i];
     try {
       const bool specific = candidate.direct_rank || candidate.content_matches >= 2 || candidate.typed_matches >= 2;
-      auto row = review_candidate(pkg,db.get(),candidate,qualified,raw,
-          specific && !intent.unresolved_relation && intent.types.size()<=1 && !intent.empty_series);
-      has_choice |= row.contains("build_specification");
+      auto row = review_candidate(pkg,db.get(),candidate,qualified,raw);
+      const auto assessments=assess_outputs(outputs,query,row);
+      const bool complete=std::ranges::all_of(assessments.items(),[](const auto &check) {
+        return check["status"].text()=="satisfied";
+      });
+      row.set("build_obligations",assessments);
+      has_open_output |= !complete;
+      if (complete && specific && !intent.unresolved_relation && intent.types.size()<=1 &&
+          !intent.empty_series && row["typed_signature"].is_object() && row["scope_sha256"].is_string()) {
+        const auto binding=row["binding"];
+        row.set("build_specification",object({
+            {"version",s(unllm::catalog_search_choice_version)},{"catalog_sha256",s(manifest_pin)},
+            {"request",s(query)},{"request_sha256",s(sha256(query))},{"logical_id",binding["logical_id"]},
+            {"binding_sha256",binding["binding_sha256"]},{"contract_sha256",binding["contract_sha256"]},
+            {"obligations_sha256",s(sha256(canonical(assessments)))}}));
+        has_choice=true;
+      }
       if (!specific) row.set("review_note",s("Confirm the specific operation or its variant in the published claim."));
       row.set("rank",n(candidates.size()+1));
       candidates.push(row);
@@ -304,19 +366,19 @@ Json typed_candidates(const Package &pkg, const Json &observations, const std::s
   if (!candidates.size() && !intent.uncertainties.size())
     intent.uncertainties.push(s("No qualified typed choice linked the requested operation and operand evidence. Clarify the operation or its data type."));
   else if (!has_choice && !intent.uncertainties.size())
-    intent.uncertainties.push(s("Review the published operation and confirm its intended variant before building."));
+    intent.uncertainties.push(s(has_open_output ? "Review the unmet output requirements before building." :
+        "Review the published operation and confirm its intended variant before building."));
   return object({{"status",s(candidates.size()==0 ? "abstained" :
       intent.uncertainties.size() ? "clarify" : "review_choices")},
       {"intent",object({{"operand_types",operand_types},{"arity_hint",Json::number(intent.arity)},
           {"series",b(intent.series)},{"numeric_result",b(intent.numeric_result)},
           {"count_requested",b(intent.count_requested)}})},
-      {"questions",intent.uncertainties},{"candidates",candidates},{"screened",screened},{"refused_evidence",refused},
+      {"questions",intent.uncertainties},{"authored_output_requirements",authored},{"candidates",candidates},
+      {"screened",screened},{"refused_evidence",refused},
       {"promotion_count",n(0)},{"review_required",b(true)}});
 }
-} // namespace
-
-int search_installed_catalog(const fs::path &package, const std::string &manifest_pin,
-                             const std::string &query, bool literal) {
+Json catalog_review(const fs::path &package, const std::string &manifest_pin,
+                    const std::string &query, bool literal) {
   const auto start = std::chrono::steady_clock::now();
   check(!query.empty() && query.size()<=256 && query.find_first_of("\r\n\t")==query.npos,
         "Catalog query must be one nonempty line of at most 256 bytes");
@@ -337,7 +399,7 @@ int search_installed_catalog(const fs::path &package, const std::string &manifes
     response = object({{"status",s("literal")},{"literal_hits",hits}});
   } else {
     const auto observations = lexical.query(query);
-    response = typed_candidates(pkg,observations,query);
+    response = typed_candidates(pkg,manifest_pin,observations,query);
     response.set("lexical",observations);
   }
   response.set("schema",s("unllm.installed-catalog-search/1"));
@@ -345,7 +407,40 @@ int search_installed_catalog(const fs::path &package, const std::string &manifes
   response.set("query",s(query));
   response.set("elapsed_ms",Json::number(std::chrono::duration_cast<std::chrono::milliseconds>(
       std::chrono::steady_clock::now()-start).count()));
-  std::cout << canonical(response) << '\n';
+  return response;
+}
+} // namespace
+
+int search_installed_catalog(const fs::path &package, const std::string &manifest_pin,
+                             const std::string &query, bool literal) {
+  std::cout << canonical(catalog_review(package,manifest_pin,query,literal)) << '\n';
   return 0;
+}
+
+Json authorize_installed_catalog_choice(const fs::path &package, const std::string &manifest_pin,
+                                        const Json &choice) {
+  check(choice.size()==8 && choice["version"].text()==unllm::catalog_search_choice_version &&
+            choice["catalog_sha256"].text()==manifest_pin,
+        "Catalog choice does not match the pinned generation");
+  const auto request=required_text(choice,"request");
+  const auto identity=required_text(choice,"logical_id");
+  check(sha256(request)==choice["request_sha256"].text(),"Catalog choice request digest differs");
+  const auto review=catalog_review(package,manifest_pin,request,false);
+  for (const auto &row : review["candidates"].items()) {
+    if (row["binding"]["logical_id"].text()!=identity) continue;
+    check(!row["build_specification"].null(),"Selected candidate leaves an installed request obligation unresolved");
+    check(canonical(row["build_specification"])==canonical(choice),
+          "Catalog choice differs from the reviewed identity or obligation evidence");
+    auto goal=object({{"version",s(standard_goal_version)},{"operation",row["operation"]},
+        {"standard_sha256",row["standard_sha256"]},{"signature",row["typed_signature"]}});
+    validate_standard_goal(goal);
+    return object({{"goal",goal},{"search_choice",choice},{"binding",row["binding"]},
+        {"authored_output_requirements",review["authored_output_requirements"]},
+        {"build_obligations",row["build_obligations"]}});
+  }
+  for (const auto &row : review["refused_evidence"].items())
+    if (row["binding"]["logical_id"].text()==identity)
+      throw std::runtime_error(row["reason"].text());
+  throw std::runtime_error("Selected candidate is absent from the pinned catalog review");
 }
 } // namespace v5

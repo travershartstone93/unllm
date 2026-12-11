@@ -8,6 +8,10 @@
 #include "reviewed_record_intake.h"
 #include "reviewed_row_report.h"
 #include "standard_program_build.h"
+#include "unllm/catalog_search_choice.h"
+#ifdef UNLLM_QUALIFIED_CATALOG_SEARCH_SHA256
+#include "installed_catalog_search.h"
+#endif
 #include <cstdlib>
 #include <iostream>
 
@@ -84,6 +88,8 @@ inline int build_installed_file(const std::string &task_bytes, const fs::path &r
       catalog.manifest_sha256, saved.string(), job.string()});
   if (!standard)
     command.insert(command.end(), {"--reviewed-endpoints", profile.string(), sha256(profile_bytes)});
+  if (const auto reviewed = intake["search_choice"]; !reviewed.null())
+    command.insert(command.end(), {"--reviewed-selection", required_text(reviewed, "logical_id")});
 
   auto report = Json::object();
   report.set("schema", Json::string("unllm.installed-file-build/1"));
@@ -128,6 +134,15 @@ inline int installed_file_build(const fs::path &specification, const fs::path &r
   const auto task_bytes = read_file(specification, 64 * 1024);
   const auto catalog = capture_reviewed_catalog(installed_catalog_directory() / "active",
                                                 ReviewedCatalogUse::file_construction);
+  const auto specification_value = Json::parse(task_bytes);
+  if (specification_value["version"].text() == unllm::catalog_search_choice_version) {
+#ifdef UNLLM_QUALIFIED_CATALOG_SEARCH_SHA256
+    const auto approval = authorize_installed_catalog_choice(catalog.package, catalog.manifest_sha256, specification_value);
+    return build_installed_file(canonical(approval["goal"]), resources, catalog, approval);
+#else
+    throw std::runtime_error("Qualified catalog choices are unavailable in this build");
+#endif
+  }
   return build_installed_file(task_bytes, resources, catalog);
 }
 

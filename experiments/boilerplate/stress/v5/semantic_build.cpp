@@ -368,18 +368,21 @@ int main(int argc, char **argv) try {
   if (argc == 7 && std::string_view(argv[1]) == "--review-request")
     return review_installed_file(argv[2], argv[3],
                                  std::string_view(argv[4]) == "json", argv[5], argv[6]);
-  check(argc == 5 || argc == 6 || argc == 9, "Usage: v5-semantic-build resolve PACKAGE PIN "
+  check(argc == 5 || argc == 6 || argc == 8 || argc == 9, "Usage: v5-semantic-build resolve PACKAGE PIN "
                                 "TASK | build PACKAGE PIN TASK NEW_DIRECTORY [--reviewed-endpoints PROFILE PIN] | "
                                 "build-boxed-development|build-standard-development PACKAGE PIN TASK NEW_DIRECTORY");
   std::string mode = argv[1];
   const bool with_endpoints = argc == 9 && std::string_view(argv[6]) == "--reviewed-endpoints";
+  const bool with_selection = argc == 8 && std::string_view(argv[6]) == "--reviewed-selection";
   const bool boxed_development = mode == "build-boxed-development" && argc == 6;
   const bool standard_development = mode == "build-standard-development" && argc == 6;
-  check((mode == "resolve" && argc == 5) || (mode == "build" && (argc == 6 || with_endpoints)) ||
+  check((mode == "resolve" && argc == 5) || (mode == "build" && (argc == 6 || with_endpoints || with_selection)) ||
             boxed_development || standard_development,
         "Invalid command or argument count");
   const auto pkg = fs::canonical(argv[2]);
   const auto task = Json::parse(read_file(argv[4], 64 * 1024));
+  check(!with_selection || task["version"].text() == standard_goal_version,
+        "A reviewed selection needs an ordinary standard program goal");
   if (standard_file_goal(task["version"].text()) || standard_development) {
     check(!with_endpoints && !boxed_development, "Standard program uses its exact qualified runtime profile");
     if (mode == "resolve") {
@@ -387,7 +390,8 @@ int main(int argc, char **argv) try {
       return 0;
     }
     return build_standard_program(pkg, argv[3], task, fs::absolute(argv[5]),
-                                  fs::canonical("/proc/self/exe").parent_path(), standard_development);
+                                  fs::canonical("/proc/self/exe").parent_path(), standard_development,
+                                  with_selection ? argv[7] : "");
   }
   if (task["version"].text() == boxed_goal_version || boxed_development) {
     if (mode == "resolve") {

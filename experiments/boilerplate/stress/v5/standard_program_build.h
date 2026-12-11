@@ -13,5 +13,6 @@ void validate_standard_goal(const Json &goal);
 Json resolve_standard_program(const fs::path &package, const std::string &pin,
                               const Json &goal, bool development = false);
 int build_standard_program(const fs::path &package, const std::string &pin, const Json &goal,
-                           const fs::path &directory, const fs::path &tools, bool development);
+                           const fs::path &directory, const fs::path &tools, bool development,
+                           std::string_view reviewed_identity = {});
 } // namespace v5
