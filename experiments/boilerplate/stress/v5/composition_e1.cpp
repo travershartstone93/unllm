@@ -20,7 +20,7 @@
 #include "standard_program_build.h"
 #include "unllm/symbolic/grounding.h"
 #include "unllm/symbolic/partial_requirements.h"
-#include "reviewed_record_intake.h"
+#include "reviewed_archive_intake.h"
 
 namespace {
 using namespace v5;
@@ -1452,9 +1452,257 @@ int audit_partial_intake(const fs::path &resources,const fs::path &cohort_path,
     {"infrastructure_errors",n(errors)}}))<<'\n';
   return errors||false_admissions||retained_pass!=retained?1:0;
 }
+// E5e: re-derive partial facts from the exact E5d graphs; never accept the
+// reported candidate facts as an authority. Compose via the existing intake
+// reviewers and resolve through the existing semantic worker.
+struct RetainedPartial {
+  Json candidates, unanimous;
+  std::string graph_sha;
+  unsigned readings=0,supported=0;
+  bool complete=false;
+};
+std::map<std::string,RetainedPartial> load_retained_partial(const fs::path &run,
+    const std::string &pin,const Json &lexicon,const std::string &lexicon_pin) {
+  const auto receipt=pinned_json(run/"e5d-results.json",pin);
+  require(receipt["schema"].text()=="unllm.v5-fresh-partial-intake/1"&&
+    receipt["pins_preserved"].flag()&&receipt["lexicon_sha256"].text()==lexicon_pin&&
+    receipt["infrastructure_errors"].integer()==0&&receipt["false_admissions"].integer()==0&&
+    receipt["cases"].is_array()&&receipt["cases"].size()<=24,"Unexpected prior experiment");
+  std::map<std::string,RetainedPartial> out;
+  std::set<std::string> ids;
+  for(const auto &row:receipt["cases"].items()) {
+    const auto id=required_text(row,"id");
+    require(id.size()<=64&&id.find_first_not_of("abcdefghijklmnopqrstuvwxyz0123456789_-")==id.npos&&
+      ids.insert(id).second,"Invalid retained graph identity");
+    const auto raw=row["raw"];
+    const auto source=required_text(raw,"source"),graph_pin=required_text(raw,"evidence_sha256");
+    const auto path=run/id/"raw-graphs.json";
+    require(fs::canonical(path)==path,"Retained graph path crossed run");
+    const auto evidence=pinned_json(path,graph_pin);
+    const auto header=evidence["receipt"],graphs=evidence["graphs"],projections=evidence["projections"];
+    const auto links=technical_links(source,lexicon);
+    require(header["source"].text()==source&&header["parsed_text"].text()==source&&
+      header["mode"].text()=="raw"&&raw["parsed_text"].text()==source&&
+      canonical(header["source_links"])==canonical(links)&&canonical(raw["source_links"])==canonical(links)&&
+      header["candidate_limit"].flag()==raw["candidate_limit"].flag()&&
+      header["parser_error"].text()==raw["parser_error"].text()&&
+      !header.contains("infrastructure_error")&&graphs.is_array()&&graphs.size()<=128&&
+      graphs.size()==static_cast<std::size_t>(raw["reading_count"].integer())&&
+      projections.is_array()&&projections.size()==graphs.size(),"Retained graph envelope crossed source");
+    RetainedPartial proof;
+    proof.graph_sha=graph_pin;proof.readings=graphs.size();
+    proof.complete=proof.readings>0&&!raw["candidate_limit"].flag()&&raw["parser_error"].text().empty();
+    require(proof.complete==raw["complete_enumeration"].flag(),"Retained completeness differs");
+    std::map<std::string,Json> distinct;
+    for(std::size_t i=0;i<graphs.size();++i) {
+      auto result=partial::project(graphs.at(i),source,links);
+      result.set("reading_index",n(i));
+      require(canonical(result)==canonical(projections.at(i)),"Projection rule or retained verdict changed");
+      if(result["status"].text()=="candidate_partial_requirement") {
+        ++proof.supported;distinct.emplace(canonical(result["fact"]),result["fact"]);
+      }
+    }
+    proof.candidates=Json::array();
+    for(const auto &[key,fact]:distinct) proof.candidates.push(fact);
+    if(proof.complete&&proof.supported==proof.readings&&distinct.size()==1)
+      proof.unanimous=distinct.begin()->second;
+    require(proof.supported==static_cast<unsigned>(raw["candidate_readings"].integer())&&
+      canonical(proof.candidates)==canonical(raw["candidate_facts"])&&
+      canonical(proof.unanimous)==canonical(raw["partial_requirement"]),"Retained candidate summary differs");
+    require(out.emplace(source,std::move(proof)).second,"Repeated retained source");
+  }
+  return out;
+}
+RecordIntake compose_review(const std::string &route,const std::string &request,
+    const binding_admission::Package &package,const PartialClauseReview &projector={}) {
+  if(route=="archive") return ground_archive_record_intake(request,"",projector);
+  require(route=="record","Unknown development intake route");
+  return ground_record_intake(request,"",package,projector);
+}
+bool grounded_review(const RecordIntake &review) {
+  require(review.questions.is_array(),"Invalid review question envelope");
+  require(review.task.null()||review.questions.size()==0,"Grounding suppressed unresolved questions");
+  return !review.task.null();
+}
+Json review_data(const RecordIntake &review) {
+  return object({{"task",review.task},{"review",review.review},{"questions",review.questions},
+    {"status",s(grounded_review(review)?"ground":"hold")}});
+}
+Json without_admission(const Json &task) {
+  auto result=Json::object();
+  for(const auto &[key,value]:task.members()) if(key!="admission") result.set(key,value);
+  return result;
+}
+Json resolve_reviewed_task(const fs::path &worker,const CatalogRef &catalog,const Json &task,const fs::path &where) {
+  make_directory(where);make_directory(where/"home");
+  const auto spec=where/"goal.json";
+  save(spec,canonical(task)+"\n");
+  const Args command{"/usr/bin/bwrap","--unshare-net","--die-with-parent","--ro-bind","/","/",
+    "--dev-bind","/dev","/dev","--proc","/proc","--tmpfs","/tmp","--bind",where.string(),where.string(),
+    "--chdir",where.string(),"--clearenv","--setenv","PATH","/usr/bin","--setenv","HOME",(where/"home").string(),
+    "--setenv","LANG","C.UTF-8","--setenv","TMPDIR","/tmp","--setenv","UNLLM_MODEL","off","--setenv","UNLLM_NO_SERVER","1",
+    "--",worker.string(),"resolve",catalog.path.string(),catalog.pin,spec.string()};
+  const auto run=Process(command,"",4*1024*1024).finish(after_ms(120000));
+  save(where/"stdout",run.out);save(where/"stderr",run.err);
+  require(run.exit_code==0,"Ordinary resolution error: "+run.err.substr(0,4096));
+  const auto decision=Json::parse(run.out);
+  require(decision["package"].text()==catalog.pin&&decision["task_sha256"].is_string()&&
+    !decision["status"].text().empty(),"Ordinary resolver receipt crossed catalog");
+  return decision;
+}
+int audit_partial_composition(const fs::path &resources,const CatalogRef &catalog,
+    const fs::path &prior,const std::string &prior_pin,const fs::path &cohort_path,
+    const std::string &cohort_pin,const fs::path &requested_work) {
+  verify_pin(catalog);
+  const binding_admission::Package package{catalog.path,pinned_json(catalog.path/"manifest.json",catalog.pin)};
+  const auto lexicon_path=resources/"data/program_technical_terms.json";
+  const auto lexicon_pin=binding_admission::file_pin(lexicon_path);
+  const auto proofs=load_retained_partial(prior,prior_pin,pinned_json(lexicon_path,lexicon_pin),lexicon_pin);
+  const auto raw=read_file(cohort_path,64*1024);
+  require(sha256(raw)==cohort_pin,"Frozen composition cohort differs");
+  const auto cohort=Json::parse(raw),cases=cohort["cases"];
+  require(cohort["schema"].text()=="unllm.v5-partial-composition-cohort/1"&&
+    cases.is_array()&&cases.size()>0&&cases.size()<=24,"Invalid composition cohort");
+  const auto exe=fs::canonical("/proc/self/exe"),worker=exe.parent_path()/"v5-semantic-build";
+  const auto runner_pin=binding_admission::file_pin(exe),worker_pin=binding_admission::file_pin(worker);
+  const auto work=fs::canonical(requested_work.parent_path())/requested_work.filename();
+  require(!is_under(work,resources)&&!is_under(work,catalog.path)&&!is_under(work,prior),
+    "Composition output crosses retained inputs");
+  std::set<std::string> ids;
+  for(const auto &item:cases.items()) {
+    const auto id=required_text(item,"id"),request=required_text(item,"request"),route=required_text(item,"route");
+    require(id.size()<=64&&id.find_first_not_of("abcdefghijklmnopqrstuvwxyz0123456789_-")==id.npos&&ids.insert(id).second&&
+      request.size()<=8192&&partial::one_of(route,{"record","archive"})&&
+      partial::one_of(item["baseline"].text(),{"ground","hold"})&&
+      partial::one_of(item["enhanced"].text(),{"ground","hold","confirmation_rejected"})&&
+      item["used_facts"].is_integer()&&item["used_facts"].integer()>=0&&
+      (item["enhanced"].text()!="ground"||item["oracle_request"].is_string()),"Invalid composition case");
+  }
+  make_directory(work);save(work/"frozen-cohort.json",raw);
+  auto report=object({{"schema",s("unllm.v5-partial-composition-result/1")},
+    {"scope",s("development integration; retained graph evidence and simulated explicit confirmations; existing reviewer and ordinary resolver")},
+    {"cohort_sha256",s(cohort_pin)},{"prior_receipt_sha256",s(prior_pin)},{"catalog_sha256",s(catalog.pin)},
+    {"lexicon_sha256",s(lexicon_pin)},{"runner_sha256",s(runner_pin)},{"semantic_worker_sha256",s(worker_pin)},
+    {"replayed_graph_documents",n(proofs.size())},{"grammar_calls",n(0)},{"model_calls",n(0)},
+    {"compiled_programs",n(0)},{"generated_program_executions",n(0)}});
+  auto rows=Json::array();
+  unsigned passes=0,errors=0,false_admissions=0,direct_gains=0,guided_gains=0,selected=0,grounded=0;
+  for(const auto &item:cases.items()) {
+    const auto id=required_text(item,"id"),request=required_text(item,"request"),route=required_text(item,"route");
+    const auto dir=work/id;make_directory(dir);
+    auto row=object({{"id",s(id)},{"route",s(route)},{"request",s(request)},{"expected_baseline",item["baseline"]},
+      {"expected_enhanced",item["enhanced"]}});
+    bool passed=false;
+    try {
+      const auto baseline=compose_review(route,request,package);
+      const bool base_ok=grounded_review(baseline);
+      row.set("baseline",review_data(baseline));
+      const auto confirmation=item["confirmation"];
+      std::string confirmed_source;Json confirmed_fact;
+      bool rejected=false;
+      if(!confirmation.null()) {
+        // The fixture is explicit review input, not a score or an inferred
+        // approval. Require an exact source occurrence and a retained candidate.
+        confirmed_source=confirmation["source"].text();
+        unsigned occurrences=0;
+        for(const auto &clause:record_source_clauses(request))
+          occurrences+=clause.citation["quote"].text()==confirmed_source;
+        const auto it=proofs.find(confirmed_source);
+        rejected=confirmation["scope"].text()!="entire_clause"||occurrences!=1||
+          it==proofs.end()||!it->second.complete||it->second.candidates.size()!=1||
+          canonical(it->second.candidates.at(0))!=canonical(confirmation["fact"]);
+        if(!rejected) confirmed_fact=confirmation["fact"];
+        row.set("simulated_confirmation",confirmation);
+      }
+      if(rejected) {
+        row.set("enhanced_status",s("confirmation_rejected"));
+        passed=item["enhanced"].text()=="confirmation_rejected"&&
+          item["baseline"].text()==(base_ok?"ground":"hold")&&item["used_facts"].integer()==0;
+      } else {
+        const PartialClauseReview projection=[&](const RecordSourceClause &clause)->Json {
+          const auto quote=clause.citation["quote"].text();
+          const auto it=proofs.find(quote);
+          if(it==proofs.end()) return {};
+          const auto &proof=it->second;
+          const bool explicit_review=!confirmed_fact.null()&&quote==confirmed_source;
+          const auto fact=explicit_review?confirmed_fact:proof.unanimous;
+          if(fact.null()) return {};
+          auto result=object({{"fact",fact},{"source_sha256",s(sha256(quote))},{"graph_sha256",s(proof.graph_sha)},
+            {"mode",s(explicit_review?"explicit_whole_clause_confirmation":"unanimous")},
+            {"supported_readings",n(proof.supported)},{"total_readings",n(proof.readings)}});
+          if(explicit_review) result.set("confirmation",confirmation);
+          return result;
+        };
+        const auto enhanced=compose_review(route,request,package,projection);
+        const bool enhanced_ok=grounded_review(enhanced);
+        const auto actual=enhanced_ok?"ground":"hold";
+        row.set("enhanced",review_data(enhanced));row.set("enhanced_status",s(actual));
+        const auto used=enhanced.review["partial_requirement_evidence"];
+        require(used.is_object(),"Missing partial evidence ledger");
+        row.set("used_facts",n(used.size()));
+        passed=item["baseline"].text()==(base_ok?"ground":"hold")&&
+          item["enhanced"].text()==actual&&used.size()==static_cast<std::size_t>(item["used_facts"].integer());
+        if(enhanced_ok) {
+          ++grounded;
+          false_admissions+=item["enhanced"].text()!="ground";
+          // Every consumed partial fact must identify an actual source clause;
+          // retain all other obligations through the unmodified task admission.
+          const auto clauses=record_source_clauses(request);
+          const auto obligations=enhanced.task["admission"]["obligation_ids"];
+          require(obligations.size()==clauses.size()&&
+            enhanced.task["admission"]["goal_id"].text()=="file."+sha256(request),"Goal lost source obligations");
+          for(std::size_t i=0;i<clauses.size();++i) {
+            const auto &clause=clauses[i];
+            require(obligations.at(i).text()==clause.id&&
+              canonical(enhanced.review["citations"][clause.id])==canonical(clause.citation),"Source coverage differs");
+            if(used.contains(clause.id)) verify_partial_clause_review(used[clause.id],clause);
+          }
+          (void)validate_bounded_file_task(enhanced.task);
+          if(item["enhanced"].text()=="ground") {
+            // The equivalent canonical request is evaluator-only and must
+            // never be passed to the enhanced reviewer or its projector.
+            const auto oracle=compose_review(route,required_text(item,"oracle_request"),package);
+            require(grounded_review(oracle),"Evaluator canonical request is not groundable");
+            const bool equal=canonical(without_admission(enhanced.task))==canonical(without_admission(oracle.task));
+            row.set("matches_canonical_semantics",Json::boolean(equal));
+            if(!equal) ++false_admissions;
+            passed&=equal;
+            if(equal&&passed) {
+              const auto decision=resolve_reviewed_task(worker,catalog,enhanced.task,dir/"resolve");
+              row.set("resolver",decision);selected+=decision["status"].text()=="selected";
+              if(!base_ok) {
+                if(confirmed_fact.null()) ++direct_gains;else ++guided_gains;
+              }
+            }
+          }
+        }
+      }
+    } catch(const std::exception &e) {++errors;passed=false;row.set("diagnostic",s(e.what()));}
+    passes+=passed;row.set("passed",Json::boolean(passed));rows.push(row);
+    report.set("cases",rows);report.set("passed",n(passes));report.set("total",n(cases.size()));
+    report.set("errors",n(errors));report.set("false_admissions",n(false_admissions));
+    report.set("grounded_tasks",n(grounded));report.set("ordinary_resolver_selected",n(selected));
+    report.set("direct_grounding_gains",n(direct_gains));report.set("guided_grounding_gains",n(guided_gains));
+    save(work/"e5e-results.json",canonical(report)+"\n");
+  }
+  verify_pin(catalog);
+  require(binding_admission::file_pin(prior/"e5d-results.json")==prior_pin&&
+    binding_admission::file_pin(lexicon_path)==lexicon_pin&&binding_admission::file_pin(worker)==worker_pin&&
+    binding_admission::file_pin(exe)==runner_pin&&sha256(read_file(cohort_path,64*1024))==cohort_pin,
+    "Composition input pin changed");
+  (void)load_retained_partial(prior,prior_pin,pinned_json(lexicon_path,lexicon_pin),lexicon_pin);
+  report.set("pins_preserved",Json::boolean(true));save(work/"e5e-results.json",canonical(report)+"\n");
+  std::cout<<canonical(object({{"passed",n(passes)},{"total",n(cases.size())},{"direct_grounding_gains",n(direct_gains)},
+    {"guided_grounding_gains",n(guided_gains)},{"grounded_tasks",n(grounded)},{"ordinary_resolver_selected",n(selected)},
+    {"false_admissions",n(false_admissions)},{"errors",n(errors)}}))<<'\n';
+  return passes==cases.size()&&!errors&&!false_admissions?0:1;
+}
 } // namespace
 
 int main(int argc, char **argv) try {
+  if(argc==10 && std::string(argv[1])=="--audit-partial-composition")
+    return audit_partial_composition(fs::canonical(argv[2]),{fs::canonical(argv[3]),argv[4]},
+      fs::canonical(argv[5]),argv[6],fs::canonical(argv[7]),argv[8],fs::absolute(argv[9]));
   if(argc==6 && std::string(argv[1])=="--audit-partial-intake")
     return audit_partial_intake(fs::canonical(argv[2]),fs::canonical(argv[3]),argv[4],fs::absolute(argv[5]));
   if(argc==6 && std::string(argv[1])=="--project-requirements")
@@ -1471,7 +1719,7 @@ int main(int argc, char **argv) try {
                           {fs::canonical(argv[4]), argv[5]}, fs::canonical(argv[6]),
                           argv[7], fs::absolute(argv[8]));
   require(argc == 1 || (argc == 4 && std::string(argv[1]) == "--catalog"),
-          "Usage: v5-composition-e1 [--catalog PACKAGE MANIFEST_SHA256 | --execute BASELINE PIN STAGE PIN NEW_WORKDIR | --execute-cohort BASELINE PIN STAGE PIN COHORT COHORT_SHA NEW_WORKDIR | --audit-intake CORPUS PIN CLI COHORT COHORT_SHA NEW_WORKDIR | --audit-semantic-readings RESOURCES COHORT COHORT_SHA NEW_WORKDIR | --project-requirements RESOURCES GRAPH_EVIDENCE SHA256 NEW_WORKDIR | --audit-partial-intake RESOURCES COHORT SHA256 NEW_WORKDIR]");
+          "Usage: v5-composition-e1 [--catalog PACKAGE MANIFEST_SHA256 | --execute BASELINE PIN STAGE PIN NEW_WORKDIR | --execute-cohort BASELINE PIN STAGE PIN COHORT COHORT_SHA NEW_WORKDIR | --audit-intake CORPUS PIN CLI COHORT COHORT_SHA NEW_WORKDIR | --audit-semantic-readings RESOURCES COHORT COHORT_SHA NEW_WORKDIR | --project-requirements RESOURCES GRAPH_EVIDENCE SHA256 NEW_WORKDIR | --audit-partial-intake RESOURCES COHORT SHA256 NEW_WORKDIR | --audit-partial-composition RESOURCES PACKAGE PIN E5D_RUN RECEIPT_SHA256 COHORT SHA256 NEW_WORKDIR]");
   Suite suite;
   suite.positive("addition", sum, full(), 1);
   suite.positive("multiplication", product, full(), 1);
