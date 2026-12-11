@@ -71,3 +71,33 @@ The principal defect is semantic coverage under paraphrase, including dispatch, 
 ### E5b — Existing semantic graph diagnostic
 
 The existing paragraph intake uses ACE/ERG and SemanticParser, but explicitly stops short of linking separate sentence requirements into a complete program. Probe those existing components against every clause of the same frozen E5 requests. Preserve source spans, normalization links, full MRS alternatives, enumeration limits, translation dispositions, local grounding traces and grammar/tool pins. Report both unique exact sentences and occurrences, separating syntax/grammar coverage from translation and local contract grounding. Shared predicates across returned readings are diagnostic only; they do not prove equivalence, unambiguous roles, negation, scope, complete obligation coverage or admission. Local goals are not complete application deliveries. This diagnostic does not alter any production intake, provider, planner, corpus or activation path and runs no generated programs. Use the findings to decide whether a general role/scope fact projection into the existing goal review is supportable; otherwise retain the missing grammar or semantic mapping as an explicit blocker. Subsequent repair must use fresh differently structured cases and retain all refusal controls.
+
+### E5b measured result and next bounded repair
+
+The diagnostic built and executed at 5552d0a0c19e17bb06257e5b3af356ef2228b3b8 after two harness-only repairs (disambiguated the polynomial Goal alias; initialized and retained the ground_program diagnostic arrays). The earlier aborted run earns no experimental credit.
+
+| Measure | Clause occurrences | Unique sentence probes |
+|---|---:|---:|
+| Denominator | 58 | 34 |
+| Returned grammatical readings | 57 | 33 |
+| Semantic translator returned synthesis | 57 | 33 |
+| Completed enumeration | 10 | 6 |
+| Reached 128-reading cap and failed local grounding | 47 | 27 |
+| Completed enumeration but unsupported local grounding | 10 | 6 |
+| Grammar timeout | 1 | 1 |
+| Local construction goals | 0 | 0 |
+
+Across the 34 exact unique sentence probes, ACE returned 3657 readings (not a count of distinct semantic structures). None of the sentences was changed by the existing program lexicon normalizer. The compact receipt reports zero infrastructure errors, zero model calls, zero generated program executions and pins_preserved=true.
+
+- Receipt SHA-256: c7002ee0a726e5b1f15ffb8e104c1abbb15a1d9405a46f579cb6b2937cccc0be
+- Runner SHA-256: 52c70eb568c8237f5c1f2a36fbf13acd9b94ce660b142dea0e52d586625f9cca
+- ACE SHA-256: 4e3726a9e017d1e3eaa99fb89b873dfeaac3c0c0bd1989927cef6c42421f57ca
+- ERG grammar SHA-256: 2968621bf88d50cffa9ec52c5edead7b16aabff573421f2f97c113e056ff5c82
+- Program lexicon SHA-256: b6263f5b65619c95673ab6ced1259b2f855dd98ff3e2f4373ac6ba2c237aa7af
+- Frozen cohort SHA-256: 98a0dae972eb92e190f77da31e46410a630f737e8677638a2af7f6e7c0731056
+
+The synthesis disposition alone is not a requirement interpretation. The probe calls ground_program on individual clauses, which are not generally complete programs; a zero count of local goals does not prove an inability to extract useful partial facts. Nevertheless, explicit unsupported predicate diagnostics (file, hash, numerical limit, directory, area, replacement) show the current file-domain semantic grounding is incomplete. The one-reading "Ignore directory entries." rejects _directory_n_1; enumerating more alternatives cannot solve that case. The rectangle paraphrase's input declaration has no readings due to unpacking timeout. Existing stream_spec in src/symbolic/stream_ground.cpp rejects predicates outside its bounded vocabulary before stream construction; its current operations do not represent the reviewed file-service contract space. Existing frames::Graph and evidence helpers expose predicates, roles and source spans, but BehaviourRequirements is oriented to a small GUI/state entity set.
+
+Before editing production semantics, inspect the retained complete MRS graphs for the six unique complete-enumeration sentences and the six digest control/paraphrase sentences (12 unique probes, 969 returned readings). These selections are diagnostic witnesses, not a new acceptance cohort. Preserve all readings of each selected sentence, their hcons and variable properties, exact source links, and pins. No new execution, larger grammar budget, model call or source-specific regex additions are necessary for this evidence retrieval.
+
+E5c design boundary: extend existing role/source/scope-aware requirement representation to express partial computational facts independently of complete-goal success; explicitly distinguish exact technical identifiers and literals from grammatical numerals, predicate senses and unresolved references. Bind operation meanings to reviewed catalog metadata where possible. Merge compatible facts across sentences, retain conflicting and unresolved obligations, then use existing typed goal admission and builder. A vocabulary extension by itself is not a semantics repair. Do not select a first grammatical reading or treat a bag of shared predicates as sufficient grounding. No production changes or generalization credit until the retained graph evidence supports a reusable mapping and fresh independently frozen tests verify it.
