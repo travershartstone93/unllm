@@ -857,6 +857,15 @@ Json string_set(const std::set<std::string> &values) {
   for(const auto &value:values) out.push(s(value));
   return out;
 }
+// The grammar image can be larger than the package JSON file-read cap.
+std::string reading_input_pin(const fs::path &path) {
+  require(fs::is_regular_file(path),"Missing semantic input: "+path.string());
+  const auto result=Process(Args{"/usr/bin/sha256sum",path.string()},"",4096).finish(after_ms(60000));
+  const auto pin=result.out.substr(0,64);
+  require(result.exit_code==0 && pin.size()==64 && pin.find_first_not_of("0123456789abcdef")==pin.npos,
+          "Could not fingerprint semantic input: "+path.string());
+  return pin;
+}
 int audit_semantic_readings(const fs::path &resources,const fs::path &cohort_path,
                             const std::string &cohort_pin,const fs::path &requested_work) {
   const auto raw=read_file(cohort_path,64*1024);
@@ -872,7 +881,7 @@ int audit_semantic_readings(const fs::path &resources,const fs::path &cohort_pat
   const auto grammar=resources/".deps/erg.dat";
   const auto ace=resources/".deps/ace-0.9.34/ace";
   const auto lexicon=resources/"data/program_semantics.json";
-  const auto grammar_pin=binding_admission::file_pin(grammar);
+  const auto grammar_pin=reading_input_pin(grammar);
   const auto ace_pin=binding_admission::file_pin(ace);
   const auto lexicon_pin=binding_admission::file_pin(lexicon);
   std::set<std::string> ids;
@@ -931,6 +940,7 @@ int audit_semantic_readings(const fs::path &resources,const fs::path &cohort_pat
         const auto path=work/(id+"-attempt-"+std::to_string(attempts.size())+".json");
         evidence.set("analyses",graphs);
         save(path,canonical(evidence)+"\n");
+        stage=result.analyses.empty()?"grammar":"semantic_translation";
         attempts.push(object({{"normalized",s(normalized)},{"fragment",Json::boolean(fragment)},
           {"reading_count",n(result.analyses.size())},{"candidate_limit",Json::boolean(result.reached_candidate_limit)},
           {"error",s(result.error)},{"evidence_sha256",s(binding_admission::file_pin(path))},
@@ -1004,7 +1014,7 @@ int audit_semantic_readings(const fs::path &resources,const fs::path &cohort_pat
     report.set("local_goals_only",n(local_goals));report.set("error_occurrences",n(grammar_errors));
     save(work/"e5b-results.json",canonical(report)+"\n");
   }
-  require(binding_admission::file_pin(exe)==worker_pin && binding_admission::file_pin(grammar)==grammar_pin &&
+  require(binding_admission::file_pin(exe)==worker_pin && reading_input_pin(grammar)==grammar_pin &&
     binding_admission::file_pin(ace)==ace_pin && binding_admission::file_pin(lexicon)==lexicon_pin &&
     sha256(read_file(cohort_path,64*1024))==cohort_pin,"Semantic reading inputs changed");
   report.set("pins_preserved",Json::boolean(true));
