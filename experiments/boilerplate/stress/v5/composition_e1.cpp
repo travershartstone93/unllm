@@ -909,6 +909,9 @@ int audit_semantic_readings(const fs::path &resources,const fs::path &cohort_pat
     if(const auto found=cache.find(id);found!=cache.end()) return found->second;
     auto row=object({{"sentence",s(sentence)},{"sentence_sha256",s(id)}});
     auto attempts=Json::array(), translations=Json::array();
+    // ground_program appends to caller-owned diagnostic arrays, including
+    // rejected interpretations. Null Json values are not valid append targets.
+    auto trace=Json::array(), requirements=Json::array();
     std::set<std::string> possible,common;
     bool first_reading=true,enumeration_complete=true;
     unsigned readings=0;
@@ -955,11 +958,8 @@ int audit_semantic_readings(const fs::path &resources,const fs::path &cohort_pat
       row.set("meaning",meaning.data());
       row.set("program_reading_limit",n(meaning.exhausted_program_readings));
       stage="local_grounding";
-      Json trace,requirements;
       const auto local=ground_program(meaning,resources,&trace,&requirements);
       row.set("local_goal",local);
-      row.set("grounding_trace",trace);
-      row.set("requirement_readings",requirements);
       row.set("status",s("local_goal_only"));
     } catch(const Unsupported &e) {
       row.set("status",s("unsupported"));row.set("diagnostic",s(e.what()));
@@ -972,6 +972,8 @@ int audit_semantic_readings(const fs::path &resources,const fs::path &cohort_pat
       enumeration_complete=false;
       row.set("status",s("error"));row.set("diagnostic",s(e.what()));
     }
+    row.set("grounding_trace",trace);
+    row.set("requirement_readings",requirements);
     row.set("stage",s(stage));
     row.set("attempts",attempts);row.set("translation_dispositions",translations);
     row.set("readings",n(readings));row.set("parse_attempts",n(stats.attempts));
