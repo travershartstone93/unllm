@@ -4,7 +4,8 @@
 
 namespace v5 {
 inline RecordIntake ground_archive_record_intake(const std::string &request,
-                                                 const std::string &answer) {
+                                                 const std::string &answer,
+                                                 const PartialClauseReview &partial_review = {}) {
   using binding_admission::object;
   RecordIntake result;
   auto ask = [&](const std::string &field, const std::string &message) {
@@ -42,11 +43,24 @@ inline RecordIntake ground_archive_record_intake(const std::string &request,
       {"invocation.arguments", std::regex(R"(the executable receives only input and output)", icase), nullptr}
   };
   auto citations = Json::object(), obligations = Json::array(), fields = Json::object();
+  auto partial_evidence=Json::object();
   std::optional<std::int64_t> maximum, empty;
   std::string algorithm;
   for (const auto &[id, clause, citation] : record_source_clauses(request)) {
     obligations.push(Json::string(id));
     citations.set(id, citation);
+    if (partial_review) {
+      const auto evidence=partial_review(RecordSourceClause{id,clause,citation});
+      if (!evidence.null()) {
+        verify_partial_clause_review(evidence,RecordSourceClause{id,clause,citation});
+        if (reviewed_partial_target(evidence["fact"],"exclude_selection","all_matching","entry",Json::parse("[\"directory\"]")) &&
+            !fields.contains("input.directories")) {
+          fields.set("input.directories",Json::string(id));
+          partial_evidence.set(id,evidence);
+        } else ask(id+".source","The partial exclusion does not uniquely match the reviewed ZIP regular-file selection.");
+        continue;
+      }
+    }
     std::smatch capture;
     const auto rule = std::ranges::find_if(rules, [&](const Rule &r) {
       return std::regex_match(clause, capture, r.grammar);
@@ -70,6 +84,7 @@ inline RecordIntake ground_archive_record_intake(const std::string &request,
     }
   }
   result.review.set("citations", citations);
+  if (partial_review) result.review.set("partial_requirement_evidence",partial_evidence);
   result.review.set("field_sources", fields);
   for (const auto &rule : rules)
     if (rule.clarification && !fields.contains(rule.field)) ask(rule.field, rule.clarification);
