@@ -136,7 +136,7 @@ class Fragment {
     auto before=start;
     while(before>0&&(source[before-1]==' '||source[before-1]=='\t')) --before;
     need(before==0 || (source[before-1]!='-'&&source[before-1]!='+'),"unsupported signed measurement");
-    need(start==0 || !(source[start-1]>='0'&&source[start-1]<='9'),"partial numeric token");
+    need(start==0 || source[start-1]==' ' || source[start-1]=='\t',"partial numeric token");
     const auto end=span.at(1).integer(),begin=unit_span.at(0).integer();
     need(begin>end&&source.substr(end,begin-end).find_first_not_of(" \t")==std::string::npos,
          "numeral is not adjacent to its linked measurement unit");
