@@ -351,7 +351,7 @@ int main(int argc, char **argv) try {
   if (argc == 4 && std::string_view(argv[1]) == "--installed")
     return installed_file_build(argv[2], argv[3]);
   if (argc == 7 && std::string_view(argv[1]) == "--review-request")
-    return review_installed_file(argv[2], std::string_view(argv[3]) == "archive",
+    return review_installed_file(argv[2], argv[3],
                                  std::string_view(argv[4]) == "json", argv[5], argv[6]);
   check(argc == 5 || argc == 6 || argc == 9, "Usage: v5-semantic-build resolve PACKAGE PIN "
                                 "TASK | build PACKAGE PIN TASK NEW_DIRECTORY [--reviewed-endpoints PROFILE PIN] | "
@@ -365,7 +365,7 @@ int main(int argc, char **argv) try {
         "Invalid command or argument count");
   const auto pkg = fs::canonical(argv[2]);
   const auto task = Json::parse(read_file(argv[4], 64 * 1024));
-  if (task["version"].text() == standard_goal_version || standard_development) {
+  if (standard_file_goal(task["version"].text()) || standard_development) {
     check(!with_endpoints && !boxed_development, "Standard program uses its exact qualified runtime profile");
     if (mode == "resolve") {
       std::cout << canonical(resolve_standard_program(pkg, argv[3], task)) << '\n';
