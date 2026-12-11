@@ -25,7 +25,7 @@ int main() try {
     } catch (const std::runtime_error &) {
       return;
     }
-    throw std::runtime_error("Unexpectedly admitted invalid point file");
+    throw std::runtime_error("Unexpectedly admitted invalid standard file");
   };
   for (const auto *arguments : {
       R"([{"vector":[1,2]},{"point":[0,0]}])",
@@ -98,6 +98,50 @@ int main() try {
     refused_crossed_aggregate = true;
   }
   require(refused_crossed_aggregate, "Relational aggregate admitted a crossed domain");
+
+#ifdef UNLLM_SQL_FILE_RUNTIME
+  const auto typed_value = [](const char *raw, sql::Type type, const sql::Signature &sig, bool output, bool accepted) {
+    bool admitted = true;
+    try {
+      ::Json::CharReaderBuilder parser;
+      const std::unique_ptr<::Json::CharReader> reader(parser.newCharReader());
+      sql::Wire value;
+      std::string errors;
+      require(reader->parse(raw, raw + std::char_traits<char>::length(raw), &value, &errors), "Bad test literal");
+      sql::value_from(value, type, sig, output);
+    } catch (const std::runtime_error &) {
+      admitted = false;
+    }
+    require(admitted == accepted, raw);
+  };
+  const auto line = sql::type_from("line", relational.domain, false);
+  typed_value(R"({"line":[-1,-2,1]})", line, relational, false, true);
+  typed_value(R"({"line":[0,0,3]})", line, relational, false, false);
+  typed_value(R"({"line":[1,0,1000001]})", line, relational, false, false);
+  const auto inet = sql::type_from("inet", relational.domain, false);
+  typed_value(R"({"inet":"2001:db8::a/64"})", inet, relational, false, true);
+  typed_value(R"({"inet":"192.0.2.3/33"})", inet, relational, false, false);
+  const auto cidr = sql::type_from("cidr", relational.domain, true);
+  typed_value(R"({"cidr":"192.0.2.0/24"})", cidr, relational, true, true);
+  typed_value(R"({"cidr":"192.0.2.3/24"})", cidr, relational, true, false);
+  typed_value(R"({"inet":"192.0.2.0/24"})", cidr, relational, true, false);
+  const auto numeric = sql::type_from("numeric", relational.domain, false);
+  typed_value(R"({"decimal":"-12.1234567890"})", numeric, relational, false, true);
+  typed_value(R"({"decimal":"-12.12345678901"})", numeric, relational, false, false);
+  typed_value(R"({"decimal":"-12.12345678901234567890"})", numeric, relational, true, true);
+  typed_value(R"({"decimal":"1e10"})", numeric, relational, false, false);
+  const auto fixed = sql::type_from("DOUBLE[3]", series.domain, false);
+  typed_value(R"({"array":[1.0,2.0,3.0]})", fixed, series, false, true);
+  typed_value(R"({"array":[1.0,2.0]})", fixed, series, false, false);
+  typed_value(R"({"array":[1.0,2.0,3]})", fixed, series, false, false);
+  typed_value(R"({"list":[1.0,2.0,3.0]})", fixed, series, false, false);
+  const auto interval = sql::type_from("INTERVAL", series.domain, true);
+  typed_value(R"({"interval":"-1000 years -3 days 00:01:00"})", interval, series, true, true);
+  typed_value(R"({"interval":"-00:01:60"})", interval, series, true, false);
+  typed_value(R"({"interval":{"months":0,"days":0,"microseconds":0}})", interval, series, true, false);
+  typed_value(R"({"interval":"16 minutes"})", interval, series, false, true);
+  typed_value(R"({"interval":"17 minutes"})", interval, series, false, false);
+#endif
 } catch (const std::exception &error) {
   std::fprintf(stderr, "%s\n", error.what());
   return 1;

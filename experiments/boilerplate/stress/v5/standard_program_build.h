@@ -5,6 +5,7 @@
 
 namespace v5 {
 inline constexpr auto standard_goal_version = "unllm.standard-program-goal/1";
+inline constexpr auto max_standard_artifact_bytes = 64 * 1024 * 1024;
 inline bool standard_file_goal(const std::string &version) {
   return version == standard_goal_version || version == unllm::file_conversion::version;
 }

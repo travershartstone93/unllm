@@ -5,6 +5,7 @@
 #include <archive.h>
 #include <archive_entry.h>
 #include <json/json.h>
+#include "terminal_typed_expectations.h"
 
 #include <algorithm>
 #include <filesystem>
@@ -212,7 +213,8 @@ unsigned signed_rows(const J &input,const J &expected,const J &claim,const Sourc
   return independent;
 }
 
-J prepare(const J &item,const fs::path &directory,std::map<std::string,std::unique_ptr<SourceArchive>> &sources) {
+J prepare(const J &item,const fs::path &directory,std::map<std::string,std::unique_ptr<SourceArchive>> &sources,
+          const J &expectations) {
   const auto &candidate = item["candidate"], &descriptor = item["descriptor"], &signature = descriptor["signature"];
   const auto &source = candidate["source"]["archive"], &claim = candidate["source_claim"];
   const auto &profile = candidate["profile"];
@@ -233,6 +235,7 @@ J prepare(const J &item,const fs::path &directory,std::map<std::string,std::uniq
                      profile["wire"] == "single-frame-gif-to-png/1";
   const bool scalar = profile["from"] == "application/json";
   require(image || scalar, "No checked adapter for these file ports");
+  const auto model = scalar ? terminal_typed::select(expectations,candidate,descriptor) : std::nullopt;
   J spec;
   spec["signature"] = signature;
   if (image) {
@@ -291,6 +294,29 @@ J prepare(const J &item,const fs::path &directory,std::map<std::string,std::uniq
         c["independent_rows"] = signed_rows(json(input),expected,claim,*sources.at(source["sha256"].asString()));
         c["reference_class"] = "signed_upstream_fixture_readback";
       }
+      if (model) {
+        const auto given = json(input);
+        require(given["schema"] == "unllm.standard-arguments/1" && given["rows"].size() == expected["rows"].size(),
+                "Modeled cases do not join the sealed input extent");
+        J computed;
+        computed["schema"] = "unllm.standard-results/1";
+        computed["rows"] = J(Json::arrayValue);
+        for (Json::ArrayIndex i = 0; i < given["rows"].size(); ++i) {
+          const auto &original = given["rows"][i];
+          require(original["id"] == expected["rows"][i]["id"], "Modeled case crosses the sealed row order");
+          J row;
+          row["id"] = original["id"];
+          row["values"].append(terminal_typed::evaluate(*model,original["arguments"],expectations));
+          computed["rows"].append(row);
+        }
+        c["producer_expected_sha256"] = c["expected_sha256"];
+        fs::rename(dir/"expected.json",dir/"producer-expected.json");
+        write_json(dir/"expected.json",computed);
+        c["expected_sha256"] = hex_hash(bytes(dir/"expected.json"));
+        c["reference_class"] = "independent_typed_law_on_sealed_inputs";
+        c["modeled_rows"] = computed["rows"].size();
+        if (*model == terminal_typed::Law::segment_distance) c["score_wire"] = "ordered_float_json";
+      }
     }
     plan["cases"].append(c);
   }
@@ -300,7 +326,7 @@ J prepare(const J &item,const fs::path &directory,std::map<std::string,std::uniq
   return plan;
 }
 
-int prepare_all(const fs::path &inventory,const fs::path &work) {
+int prepare_all(const fs::path &inventory,const fs::path &work,const J &expectations) {
   const auto input = json(bytes(inventory,64 * 1024 * 1024));
   require(input["schema"] == "unllm.terminal-consumer-inventory/1" && fs::create_directory(work),
           "Expected verified terminal inventory and a fresh plan root");
@@ -311,7 +337,7 @@ int prepare_all(const fs::path &inventory,const fs::path &work) {
     const auto path = work/id;
     require(fs::create_directory(path), "Repeated verified binding identity");
     try {
-      write_json(path/"plan.json",prepare(item,path,sources));
+      write_json(path/"plan.json",prepare(item,path,sources,expectations));
     } catch (const std::exception &error) {
       J held;
       held["binding"] = item["binding"];
@@ -354,19 +380,34 @@ J compare_images(const std::string &reference,const std::string &actual) {
   score["passed"] = score["visible_rgba_match"];
   return score;
 }
+
+bool compare_floating_rows(const J &expected, const J &actual) {
+  if (!actual.isObject() || actual.size() != 2 || expected["schema"] != actual["schema"] ||
+      !actual["rows"].isArray() || expected["rows"].size() != actual["rows"].size()) return false;
+  for (Json::ArrayIndex i = 0; i < expected["rows"].size(); ++i) {
+    const auto &a = expected["rows"][i], &b = actual["rows"][i];
+    if (!b.isObject() || b.size() != 2 || a["id"] != b["id"] || !b["values"].isArray() ||
+        b["values"].size() != 1 || b["values"][0u].type() != Json::realValue) return false;
+    const auto x = a["values"][0u].asDouble(), y = b["values"][0u].asDouble();
+    if (!std::isfinite(y) || std::abs(x - y) > 1e-12 * std::max(1.0, std::abs(x))) return false;
+  }
+  return true;
+}
 } // namespace
 
 int main(int argc,char **argv) {
   try {
-    if (argc == 4 && std::string_view(argv[1]) == "prepare") return prepare_all(argv[2],argv[3]);
-    require(argc == 6 && std::string_view(argv[1]) == "score","Usage: terminal-reference prepare INVENTORY NEW_PLAN | score WIRE EXPECTED ACTUAL RECEIPT");
+    if ((argc == 4 || argc == 5) && std::string_view(argv[1]) == "prepare")
+      return prepare_all(argv[2],argv[3],argc == 5 ? json(bytes(argv[4])) : J{});
+    require(argc == 6 && std::string_view(argv[1]) == "score","Usage: terminal-reference prepare INVENTORY NEW_PLAN [TYPED_POLICY] | score WIRE EXPECTED ACTUAL RECEIPT");
     J score;
     if (std::string_view(argv[2]) == "visible_rgba") score = compare_images(argv[3],argv[4]);
     else {
-      require(std::string_view(argv[2]) == "ordered_json", "Unknown scoring wire");
+      const std::string_view wire = argv[2];
+      require(wire == "ordered_json" || wire == "ordered_float_json", "Unknown scoring wire");
       const auto expected = json(bytes(argv[3])), actual = json(bytes(argv[4]));
       score["rows"] = expected["rows"].size();
-      score["passed"] = expected == actual;
+      score["passed"] = wire == "ordered_float_json" ? compare_floating_rows(expected,actual) : expected == actual;
     }
     score["reference_sha256"] = hex_hash(bytes(argv[3]));
     score["output_sha256"] = hex_hash(bytes(argv[4]));

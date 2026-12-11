@@ -14,6 +14,8 @@
 #ifdef UNLLM_SQL_FILE_RUNTIME
 #include <QDate>
 #include <QStringDecoder>
+#include <arpa/inet.h>
+#include <array>
 #include <cmath>
 #include <cstdint>
 #include <json/json.h>
@@ -31,10 +33,12 @@ inline constexpr int postgres_magnitude = 1000000;
 
 enum class Domain { postgres_strict, duckdb_literal, duckdb_grid };
 enum class Scalar { boolean, int2, int4, int8, hugeint, float4, float8, floating, text, blob,
-                    date, time, timestamp, timestamptz, interval, point, box, circle, lseg };
+                    date, time, timestamp, timestamptz, interval, duck_interval, point, box,
+                    circle, lseg, line, inet, cidr, numeric };
 struct Type {
   Scalar scalar;
   bool list;
+  unsigned fixed_extent = 0;
 };
 struct Signature {
   QVector<Type> arguments;
@@ -84,6 +88,10 @@ inline Type type_from(QString name, Domain profile, bool result) {
     if (name == "box") return {Scalar::box, false};
     if (name == "circle") return {Scalar::circle, false};
     if (name == "lseg") return {Scalar::lseg, false};
+    if (name == "line") return {Scalar::line, false};
+    if (name == "inet") return {Scalar::inet, false};
+    if (name == "cidr") return {Scalar::cidr, false};
+    if (name == "numeric") return {Scalar::numeric, false};
   } else {
     if (!list && name == "boolean") return {Scalar::boolean, false};
     if (name == "integer") return {Scalar::int4, list};
@@ -94,8 +102,28 @@ inline Type type_from(QString name, Domain profile, bool result) {
     if (!list && name == "date") return {Scalar::date, false};
     if (!list && name == "time") return {Scalar::time, false};
     if (!list && name == "timestamp") return {Scalar::timestamp, false};
+    if (profile == Domain::duckdb_grid && !list && name == "interval")
+      return {Scalar::duck_interval, false};
+    if (profile == Domain::duckdb_grid && !list && name == "double[3]")
+      return {Scalar::floating, false, 3};
   }
   throw std::runtime_error("Unsupported type in the reviewed relational SQL transport: " + name.toStdString());
+}
+
+inline bool bounded_complete_series_profile(const QJsonObject &domain) {
+  // The expanded evidence describes a larger mathematical model. Only its
+  // bounded, nonempty, complete-column portion is admitted to the file wire.
+  return fields(domain, {"arity", "kind", "maximum_nested_collection_length", "maximum_scalar_absolute_numeric",
+                        "maximum_series_length", "maximum_text_bytes", "units", "expanding_domain",
+                        "empty_series", "null_policy", "row_alignment", "series_reference", "unspecified"}) &&
+      domain["kind"].toString() == "aggregate" &&
+      domain["empty_series"].toString() == "Outside native file ABI" &&
+      domain["null_policy"].toString() == "Skip incomplete rows within the model; require sampled positives before transport" &&
+      domain["row_alignment"].toString() == "Compare equal-length columns by row in declared argument order" &&
+      domain["series_reference"].toString() == "Nonempty aligned binary64 series of at most 16 rows, finite magnitudes at most 128. Use only complete pairs; skip nulls. Empty transport, degenerate results and overflow are outside observed positive claims." &&
+      domain["unspecified"].toString() == "SQL edge refusals, degeneracy, overflow and range beyond the bounded cases need candidate qualification" &&
+      bound(domain, "maximum_series_length", 16) <= 16 &&
+      bound(domain, "maximum_scalar_absolute_numeric", 128) <= 128;
 }
 
 inline Signature signature_from(const QJsonObject &object) {
@@ -126,8 +154,10 @@ inline Signature signature_from(const QJsonObject &object) {
     signature.input_text_bytes = std::min(max_text_bytes, bound(limits, "max_string_bytes", 4096));
     signature.list_elements = std::min(max_list_elements, bound(limits, "max_list_elements", 64));
   } else {
-    check(fields(domain, {"arity", "kind", "maximum_nested_collection_length", "maximum_scalar_absolute_numeric",
-                         "maximum_series_length", "maximum_text_bytes", "units", "expanding_domain"}) &&
+    const bool complete_series = bounded_complete_series_profile(domain);
+    check((fields(domain, {"arity", "kind", "maximum_nested_collection_length", "maximum_scalar_absolute_numeric",
+                          "maximum_series_length", "maximum_text_bytes", "units", "expanding_domain"}) ||
+           complete_series) &&
               domain["kind"].toString() == kind && !domain["units"].toString().isEmpty() &&
               !domain["expanding_domain"].toString().isEmpty(), "Unsupported DuckDB SQL grid domain");
     signature.domain = Domain::duckdb_grid;
@@ -136,6 +166,12 @@ inline Signature signature_from(const QJsonObject &object) {
     signature.magnitude = bound(domain, "maximum_scalar_absolute_numeric", postgres_magnitude);
     const auto series_limit = bound(domain, "maximum_series_length", 64);
     if (kind == "aggregate") signature.series_length = series_limit;
+    if (complete_series) {
+      check(args.size() <= 2 && object["result"].toObject()["type"].toString() == "DOUBLE",
+            "Unexpected result in the complete-column SQL profile");
+      for (const auto &part : args)
+        check(part.toObject()["type"].toString() == "DOUBLE", "Complete-column SQL profile requires DOUBLE inputs");
+    }
   }
 
   static const QRegularExpression role_syntax(R"([A-Za-z][A-Za-z0-9_]{0,95}\z)");
@@ -210,11 +246,57 @@ inline void hugeint(const Wire &value) {
         "Relational SQL HUGEINT is outside signed 128-bit range");
 }
 
+inline QString bounded_text(const Wire &value, const char *tag, std::size_t max) {
+  const auto &item = tagged(value, tag);
+  check(item.isString(), "Relational SQL tag requires text");
+  const auto bytes = item.asString();
+  check(bytes.size() <= max && bytes.find('\0') == bytes.npos, "Relational SQL tagged text exceeds its domain");
+  return QString::fromStdString(bytes);
+}
+
+inline void network(const Wire &value, bool cidr) {
+  const auto raw = bounded_text(value, cidr ? "cidr" : "inet", 64);
+  const auto address = raw.section('/', 0, 0);
+  const bool ipv6 = address.contains(':');
+  const int bits = ipv6 ? 128 : 32;
+  int prefix = bits;
+  if (raw.contains('/')) {
+    static const QRegularExpression syntax(R"(^[0-9]{1,3}\z)");
+    const auto suffix = raw.section('/', 1);
+    check(syntax.match(suffix).hasMatch(), "Invalid relational SQL network prefix");
+    prefix = suffix.toInt();
+    check(prefix <= bits, "Relational SQL network prefix exceeds address width");
+  }
+  std::array<unsigned char, 16> packed{};
+  check(::inet_pton(ipv6 ? AF_INET6 : AF_INET, address.toLatin1().constData(), packed.data()) == 1,
+        "Relational SQL network requires a numeric address");
+  if (cidr)
+    for (int bit = prefix; bit < bits; ++bit)
+      check(!(packed[bit / 8] & (0x80 >> (bit % 8))), "Relational SQL CIDR has nonzero host bits");
+}
+
+inline void decimal(const Wire &value, bool output) {
+  static const QRegularExpression input(R"(^-?[0-9]{1,12}(?:\.[0-9]{1,10})?\z)");
+  static const QRegularExpression result(R"(^-?[0-9]{1,260}(?:\.[0-9]{1,96})?\z)");
+  check((output ? result : input).match(bounded_text(value, "decimal", output ? 358 : 24)).hasMatch(),
+        "Relational SQL decimal is outside the exact text encoding");
+}
+
+inline void duck_interval(const Wire &value, bool output) {
+  static const QRegularExpression input(R"(^-?(?:[0-9]|1[0-6]) (?:day|hour|minute|second)s?\z)");
+  static const QRegularExpression result(
+      R"(^(?:-?[0-9]{1,9} years?(?: |\z))?(?:-?[0-9]{1,2} months?(?: |\z))?(?:-?[0-9]{1,10} days?(?: |\z))?(?:-?[0-9]{2,10}:[0-5][0-9]:[0-5][0-9](?:\.[0-9]{1,6})?)?\z)");
+  const auto text = bounded_text(value, "interval", 64);
+  check(!text.isEmpty() && !text.endsWith(' ') && (output ? result : input).match(text).hasMatch(),
+        "Relational SQL interval is outside the DuckDB text encoding");
+}
+
 inline void value_from(const Wire &value, Type type, const Signature &signature, bool output) {
-  if (type.list) {
-    const auto &items = tagged(value, "list");
-    check(items.isArray() && !items.empty() &&
-              items.size() <= static_cast<unsigned>(output ? 512 : signature.list_elements),
+  if (type.list || type.fixed_extent) {
+    const auto &items = tagged(value, type.fixed_extent ? "array" : "list");
+    check(items.isArray() && !items.empty() && (type.fixed_extent ?
+              items.size() == type.fixed_extent && (output || type.fixed_extent <= static_cast<unsigned>(signature.list_elements)) :
+              items.size() <= static_cast<unsigned>(output ? 512 : signature.list_elements)),
           "Relational SQL list exceeds its admitted extent");
     for (const auto &item : items) {
       if (type.scalar == Scalar::floating)
@@ -291,6 +373,24 @@ inline void value_from(const Wire &value, Type type, const Signature &signature,
   }
   case Scalar::point:
     point(tagged(value, "point"), magnitude);
+    return;
+  case Scalar::line: {
+    const auto &items = tagged(value, "line");
+    check(items.isArray() && items.size() == 3, "Relational SQL line requires three coefficients");
+    const auto a = finite(items[0], magnitude), b = finite(items[1], magnitude);
+    (void)finite(items[2], magnitude);
+    check(a != 0 || b != 0, "Relational SQL line is degenerate");
+    return;
+  }
+  case Scalar::inet:
+  case Scalar::cidr:
+    network(value, type.scalar == Scalar::cidr);
+    return;
+  case Scalar::numeric:
+    decimal(value, output);
+    return;
+  case Scalar::duck_interval:
+    duck_interval(value, output);
     return;
   case Scalar::box:
   case Scalar::lseg:

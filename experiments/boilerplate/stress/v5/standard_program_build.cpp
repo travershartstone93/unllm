@@ -396,8 +396,17 @@ int build_standard_program(const fs::path &root, const std::string &pin, const J
   const auto wire = conversion_wire(goal);
   const auto raw = decision["selected"]["raw"], runtime = decision["selected"]["descriptor"]["runtime"];
   const auto staged = directory / "runtime";
+  const auto artifacts = artifact_paths(runtime);
+  std::uintmax_t total_bytes = 0;
+  for (const auto &[name, path] : artifacts) {
+    const auto size = fs::file_size(root / path);
+    check(size <= max_standard_artifact_bytes &&
+              total_bytes + size <= 2 * max_standard_artifact_bytes,
+          "Pinned standard runtime exceeds the build staging byte limit");
+    total_bytes += size;
+  }
   fs::create_directory(staged);
-  for (const auto &[name, path] : artifact_paths(runtime)) {
+  for (const auto &[name, path] : artifacts) {
     fs::copy_file(root / path, staged / name);
     check(binding_admission::file_pin(staged / name) == runtime["files"][name].text(), "Copied standard artifact changed");
   }

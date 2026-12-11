@@ -242,7 +242,7 @@ replay_case() {
     check_pin "$ref" "$(jq -er .expected_sha256 <<< "$meta")"
     invoke "$program" "$dir/input" "$out" "$profile"
     rc=$(cat "$out/exit")
-    if [[ "$rc" == 0 ]] && timeout 12 "$reference" score "$wire" "$ref" "$out/actual" "$out/score.json" 2>"$out/score.stderr"; then
+    if [[ "$rc" == 0 ]] && timeout 12 "$reference" score "$(jq -er --arg default "$wire" '.score_wire // $default' <<< "$meta")" +        "$ref" "$out/actual" "$out/score.json" 2>"$out/score.stderr"; then
       passed=true
       rows=$(jq -r .rows <<< "$meta")
       independent=$(jq -r .independent_rows <<< "$meta")
@@ -349,9 +349,18 @@ main() {
   done < <(jq -r '.reference_controls[]?|[.path,.sha256]|@tsv' "$policy")
   jq -c '.reference_controls//[]' "$policy" > "$output/reference-controls.json"
   prepare_cache "$policy"
-  "$reference" prepare "$output/inventory.json" "$output/plan"
+  local -a reference_args=()
+  if jq -e 'has("typed_expectations")' "$policy" >/dev/null; then
+    IFS=$'\t' read -r file digest < <(jq -er '.typed_expectations|[.path,.sha256]|@tsv' "$policy")
+    check_pin "$file" "$digest"
+    cp -- "$file" "$output/typed-expectations.json"
+    check_pin "$output/typed-expectations.json" "$digest"
+    reference_args=("$output/typed-expectations.json")
+  fi
+  "$reference" prepare "$output/inventory.json" "$output/plan" "${reference_args[@]}"
   (cd "$output" && {
     sha256sum inventory.json cache.jsonl reference-controls.json worker-pin.json
+    if [[ -e typed-expectations.json ]]; then sha256sum typed-expectations.json; fi
     find plan -type f -print0 | LC_ALL=C sort -z | xargs -0 sha256sum
   } > PLAN.sha256)
   mkdir "$output/members" "$output/bundles"
@@ -398,6 +407,7 @@ main() {
      ordinary_invocations:($d|sum(.ordinary_invocations)),held_or_failed_members:([$d[]|select(.state!="passed")]|length),
      positive_check_rows:([$d[].cases[]?|select(.passed)]|sum(.passed_rows//0)),
      independent_signed_reference_rows:([$d[].cases[]?|select(.passed)]|sum(.independently_read_signed_rows//0)),
+     independently_modeled_rows:([$d[].cases[]?|select(.passed)]|sum(.modeled_rows//0)),
      original_engine_differential_rows:0,
      exact_removals:([$d[]|select(.removal.ordinary_refused_before_compile)]|length),
      passed_refusals:([$d[].cases[]?|select(.refuse and .passed)]|length),

@@ -73,12 +73,13 @@ inline int build_installed_file(const std::string &task_bytes, const fs::path &r
   const auto libraries = bin.parent_path() / "lib";
   if (fs::is_directory(libraries))
     command.insert(command.end(), {"--ro-bind", libraries.string(), libraries.string()});
+  const auto build_file_bytes = std::to_string(standard ? max_standard_artifact_bytes : 8 * 1024 * 1024);
   command.insert(command.end(), {"--bind", work.string(), work.string(), "--chdir", work.string(),
       "--setenv", "PATH", "/usr/bin", "--setenv", "LANG", "C.UTF-8", "--setenv", "HOME", "/tmp",
       "--setenv", "UNLLM_MODEL", "off", "--setenv", "UNLLM_NO_SERVER", "1",
       "--setenv", "UNLLM_FILE_BUILD_RESOURCES", data.string(), "--",
       "/usr/bin/prlimit", "--core=0", "--cpu=60:60", "--as=1073741824:1073741824",
-      "--fsize=8388608:8388608", "--", tool.string(), "build", catalog.package.string(),
+      "--fsize=" + build_file_bytes + ":" + build_file_bytes, "--", tool.string(), "build", catalog.package.string(),
       catalog.manifest_sha256, saved.string(), job.string()});
   if (!standard)
     command.insert(command.end(), {"--reviewed-endpoints", profile.string(), sha256(profile_bytes)});
