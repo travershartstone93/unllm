@@ -125,10 +125,18 @@ class Fragment {
         quantify(value,number,{"proper_q"});calendar_recovery=true;
       } else quantify(value,number,{"number_q"});
     }
-    const auto literal=arg(number,"CARG"),span=eps[number]["span"],unit_span=eps[unit]["span"];
+    const auto literal=arg(number,"CARG");
+    const auto span=eps[number]["span"],unit_span=eps[unit]["span"];
     need(!protected_literal(eps[number],links),"numeral belongs to technical identifier");
     need(!literal.empty()&&literal.size()<=9&&literal==quote(number)&&
          literal.find_first_not_of("0123456789")==literal.npos,"non-exact numeric source token");
+    const auto start=span.at(0).integer();
+    // The grammar may omit a leading sign or punctuation. Do not turn a
+    // signed or compound token into an unsigned size bound.
+    auto before=start;
+    while(before>0&&(source[before-1]==' '||source[before-1]=='\t')) --before;
+    need(before==0 || (source[before-1]!='-'&&source[before-1]!='+'),"unsupported signed measurement");
+    need(start==0 || !(source[start-1]>='0'&&source[start-1]<='9'),"partial numeric token");
     const auto end=span.at(1).integer(),begin=unit_span.at(0).integer();
     need(begin>end&&source.substr(end,begin-end).find_first_not_of(" \t")==std::string::npos,
          "numeral is not adjacent to its linked measurement unit");
@@ -163,6 +171,8 @@ public:
     const bool exclusion=one_of(p,{"_ignore_v_1","_exclude_v_1","_skip_v_1"});
     const bool bound=one_of(p,{"_limit_v_1","_limit_v_to"});
     need(exclusion||bound,"no reviewed partial requirement frame for root sense");
+    for(const auto &[key,value]:eps[root]["args"].members())
+      need(one_of(key,{"ARG0","ARG1","ARG2","ARG3"}),"unsupported root argument");
     qeq(graph["top"].text(),label(root));
     need(graph["variables"][actor]["PERS"].text()=="2"&&graph["variables"][actor]["PT"].text()=="zero",
          "imperative actor not bound");
