@@ -678,9 +678,145 @@ int execute_cohort(const CatalogRef &baseline, const CatalogRef &stage,
   // A classified refusal is a result, not a verified program or infrastructure error.
   return errors || regressions ? 1 : 0;
 }
+// E5 audits English-to-specification via the real CLI. It never executes
+// a delivered program, changes the production parser, or treats compilation
+// as functional acceptance. Formal field expectations are evaluator-only.
+bool contains_expected(const Json &actual,const Json &expected) {
+  if (!expected.is_object()) return canonical(actual)==canonical(expected);
+  if (!actual.is_object()) return false;
+  for (const auto &[key,value]:expected.members())
+    if (!actual.contains(key) || !contains_expected(actual[key],value)) return false;
+  return true;
+}
+int audit_intake(const fs::path &corpus,const std::string &catalog_pin,const fs::path &cli,
+                 const fs::path &cohort_path,const std::string &cohort_pin,const fs::path &requested_work) {
+  const auto active=corpus/"boilerplate/active";
+  const CatalogRef catalog{fs::canonical(active),catalog_pin};
+  verify_pin(catalog);
+  const auto raw=read_file(cohort_path,64*1024);
+  require(sha256(raw)==cohort_pin,"Frozen intake cohort pin differs");
+  const auto cohort=Json::parse(raw);
+  const auto cases=cohort["cases"];
+  require(cohort["schema"].text()=="unllm.v5-intake-audit/1" && cases.is_array() &&
+          cases.size()>0 && cases.size()<=20,"Invalid bounded intake cohort");
+  const auto worker=fs::canonical("/proc/self/exe").parent_path()/"v5-semantic-build";
+  const auto profile=corpus/"boilerplate/file-build"/catalog.pin/"profile.json";
+  require(fs::is_regular_file(cli) && fs::is_regular_file(worker) &&
+          fs::is_regular_file(profile),"Missing CLI, semantic worker or active reviewed profile");
+  const auto cli_pin=binding_admission::file_pin(cli);
+  const auto worker_pin=binding_admission::file_pin(worker);
+  const auto profile_pin=binding_admission::file_pin(profile);
+  const auto work=fs::canonical(requested_work.parent_path())/requested_work.filename();
+  require(!is_under(work,catalog.path),"Audit output crosses active catalog");
+  std::set<std::string> ids;
+  for (const auto &item:cases.items()) {
+    const auto id=item["id"].text(),request=item["request"].text(),expected=item["expected"].text();
+    require(!id.empty() && id.size()<=64 && id.find_first_not_of("abcdefghijklmnopqrstuvwxyz0123456789_-")==id.npos &&
+      ids.insert(id).second && !request.empty() && request.size()<=8192 &&
+      (expected=="ground" || expected=="clarify") &&
+      (expected!="ground" || item["goal"].is_object()),"Invalid intake test");
+  }
+  make_directory(work);
+  save(work/"frozen-cohort.json",raw);
+  auto report=object({{"schema",s("unllm.v5-intake-audit-result/1")},
+    {"scope",s("development semantic grounding audit through public CLI; no generated executable execution")},
+    {"catalog_sha256",s(catalog.pin)},{"cohort_sha256",s(cohort_pin)},
+    {"cli_sha256",s(cli_pin)},{"worker_sha256",s(worker_pin)},{"profile_sha256",s(profile_pin)},
+    {"runner_sha256",s(binding_admission::file_pin(fs::canonical("/proc/self/exe")))},
+    {"case_denominator",n(cases.size())}});
+  auto results=Json::array();
+  unsigned correct=0,blocked=0,false_grounding=0,unreviewed=0,errors=0,builds=0;
+  for (const auto &item:cases.items()) {
+    const auto id=item["id"].text(),answer=item["answer"].text(),request=item["request"].text();
+    const auto dir=work/id;
+    make_directory(dir);make_directory(dir/"home");
+    auto row=object({{"id",s(id)},{"mode",s(answer.empty()?"direct":"guided")},
+                     {"expected",item["expected"]},{"request_sha256",s(sha256(request))}});
+    std::string status="error";
+    try {
+      const auto started=Clock::now();
+      Args cmd{"/usr/bin/bwrap","--unshare-net","--die-with-parent","--ro-bind","/","/",
+        "--dev-bind","/dev","/dev","--proc","/proc","--tmpfs","/tmp",
+        "--bind",dir.string(),dir.string(),"--chdir",dir.string(),"--clearenv",
+        "--setenv","PATH","/usr/bin","--setenv","HOME",(dir/"home").string(),
+        "--setenv","LANG","C.UTF-8","--setenv","TMPDIR","/tmp",
+        "--setenv","CORPUS_ROOT",corpus.string(),"--setenv","UNLLM_MODEL","off",
+        "--setenv","UNLLM_NO_SERVER","1","--setenv","QT_QPA_PLATFORM","offscreen",
+        "--",cli.string(),"--json","--code","cpp"};
+      if (!answer.empty()) cmd.insert(cmd.end(),{"--file-answer",answer});
+      cmd.insert(cmd.end(),{"--",request});
+      const auto run=Process(cmd,"",4*1024*1024).finish(after_ms(150000));
+      save(dir/"stdout",run.out);save(dir/"stderr",run.err);
+      row.set("exit_code",n(run.exit_code));
+      row.set("elapsed_ms",n(std::chrono::duration_cast<std::chrono::milliseconds>(Clock::now()-started).count()));
+      if (!run.err.empty()) row.set("stderr",s(run.err.substr(0,4096)));
+      Json response;
+      try {response=Json::parse(run.out);} catch(const std::exception &) {}
+      row.set("response",response);
+      const auto schema=response["schema"].text();
+      if (schema=="unllm.installed-file-build/1") {
+        require(response["catalog_sha256"].text()==catalog.pin &&
+          response["profile_sha256"].text()==profile_pin,"Installed build crossed catalog/profile");
+        const auto job=fs::path(required_text(response,"job"));
+        require(job.is_absolute() && is_under(fs::canonical(job.parent_path()),dir),"Build receipt crosses case directory");
+        const auto spec=job.parent_path()/"specification.json";
+        const auto bytes=read_file(spec,64*1024);
+        require(sha256(bytes)==response["specification_sha256"].text(),"Retained specification hash differs");
+        const auto goal=Json::parse(bytes);
+        const auto review_path=fs::path(required_text(response,"intake"));
+        require(review_path==job.parent_path()/"request-review.json","Unexpected intake review path");
+        const auto review=read_json(review_path);
+        require(review["status"].text()=="grounded" && review["request"].text()==request &&
+          sha256(canonical(review))==response["intake_sha256"].text(),"Intake review crossed its source");
+        row.set("goal",goal);row.set("intake",review);
+        const bool matches=item["expected"].text()=="ground" && contains_expected(goal,item["goal"]);
+        status=matches?"correct_grounding":"false_grounding";
+        if (run.exit_code==0) {
+          require(fs::is_regular_file(job/"program") &&
+            binding_admission::file_pin(job/"program")==response["program_sha256"].text(),"Missing or crossed executable");
+          row.set("compiled_not_executed",Json::boolean(true));++builds;
+        } else row.set("construction_blocker",Json::boolean(true));
+      } else if (schema=="unllm.installed-file-review/1") {
+        require(response["request"].text()==request && response["catalog_sha256"].text()==catalog.pin &&
+          response["profile_available"].flag(),"Intake review crossed request or installed profile");
+        require(run.exit_code==2 && response["status"].text()=="clarify" &&
+          response["questions"].is_array(),"Unexpected review disposition");
+        if (!response["catalog_diagnostic"].null()) throw std::runtime_error(response["catalog_diagnostic"].text());
+        require(!fs::exists(dir/".artifacts"),"Clarification unexpectedly emitted artifacts");
+        bool question_matches=false;
+        const auto field=item["question_field"].text();
+        for (const auto &q:response["questions"].items())
+          question_matches|=field.empty() || q["field"].text()==field;
+        if (item["expected"].text()=="clarify" && question_matches) status="correct_clarification";
+        else status="blocked_or_wrong_question";
+      } else status="unreviewed_route";
+    } catch(const std::exception &error) {status="error";row.set("diagnostic",s(error.what()));}
+    correct+=status=="correct_grounding" || status=="correct_clarification";
+    blocked+=status=="blocked_or_wrong_question";
+    false_grounding+=status=="false_grounding";
+    unreviewed+=status=="unreviewed_route";errors+=status=="error";
+    row.set("status",s(status));results.push(row);
+    report.set("cases",results);
+    report.set("correct_dispositions",n(correct));report.set("blocked_or_wrong_question",n(blocked));
+    report.set("false_grounding",n(false_grounding));report.set("unreviewed_route",n(unreviewed));
+    report.set("errors",n(errors));report.set("compiled_not_executed",n(builds));
+    report.set("generated_program_executions",n(0));
+    save(work/"e5-results.json",canonical(report)+"\n");
+  }
+  verify_pin(catalog);
+  require(fs::canonical(active)==catalog.path && binding_admission::file_pin(cli)==cli_pin &&
+    binding_admission::file_pin(worker)==worker_pin && binding_admission::file_pin(profile)==profile_pin &&
+    sha256(read_file(cohort_path,64*1024))==cohort_pin,"Intake audit inputs changed");
+  report.set("pins_preserved",Json::boolean(true));
+  save(work/"e5-results.json",canonical(report)+"\n");
+  std::cout<<canonical(report)<<'\n';
+  return errors || false_grounding ? 1 : 0;
+}
 } // namespace
 
 int main(int argc, char **argv) try {
+  if (argc==8 && std::string(argv[1])=="--audit-intake")
+    return audit_intake(fs::canonical(argv[2]),argv[3],fs::canonical(argv[4]),fs::canonical(argv[5]),argv[6],fs::absolute(argv[7]));
   if (argc == 7 && std::string(argv[1]) == "--execute")
     return execute_matched({fs::canonical(argv[2]), argv[3]},
                            {fs::canonical(argv[4]), argv[5]}, fs::absolute(argv[6]));
