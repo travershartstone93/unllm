@@ -1,0 +1,268 @@
+{
+  "schema": "unllm.v5-polynomial-cohort/1",
+  "cases": [
+    {
+      "id": "ordered_difference",
+      "goal": {
+        "version": "unllm.standard-integer-polynomial-goal/1",
+        "operands": [
+          {
+            "role": "left",
+            "minimum": -8,
+            "maximum": 11
+          },
+          {
+            "role": "right",
+            "minimum": -5,
+            "maximum": 7
+          }
+        ],
+        "terms": [
+          {
+            "coefficient": 1,
+            "powers": [
+              1,
+              0
+            ]
+          },
+          {
+            "coefficient": -1,
+            "powers": [
+              0,
+              1
+            ]
+          }
+        ],
+        "result": "signed_integer",
+        "publication": "atomic_ordered_rows"
+      }
+    },
+    {
+      "id": "signed_affine_three_variable",
+      "goal": {
+        "version": "unllm.standard-integer-polynomial-goal/1",
+        "operands": [
+          {
+            "role": "a",
+            "minimum": -4,
+            "maximum": 3
+          },
+          {
+            "role": "b",
+            "minimum": 1,
+            "maximum": 6
+          },
+          {
+            "role": "c",
+            "minimum": -3,
+            "maximum": 2
+          }
+        ],
+        "terms": [
+          {
+            "coefficient": 1,
+            "powers": [
+              2,
+              1,
+              0
+            ]
+          },
+          {
+            "coefficient": -2,
+            "powers": [
+              0,
+              0,
+              1
+            ]
+          },
+          {
+            "coefficient": 7,
+            "powers": [
+              0,
+              0,
+              0
+            ]
+          }
+        ],
+        "result": "signed_integer",
+        "publication": "atomic_ordered_rows"
+      }
+    },
+    {
+      "id": "difference_of_squares",
+      "goal": {
+        "version": "unllm.standard-integer-polynomial-goal/1",
+        "operands": [
+          {
+            "role": "x",
+            "minimum": -9,
+            "maximum": 7
+          },
+          {
+            "role": "y",
+            "minimum": -5,
+            "maximum": 8
+          }
+        ],
+        "terms": [
+          {
+            "coefficient": 1,
+            "powers": [
+              2,
+              0
+            ]
+          },
+          {
+            "coefficient": -1,
+            "powers": [
+              0,
+              2
+            ]
+          }
+        ],
+        "result": "signed_integer",
+        "publication": "atomic_ordered_rows"
+      }
+    },
+    {
+      "id": "degree_six",
+      "goal": {
+        "version": "unllm.standard-integer-polynomial-goal/1",
+        "operands": [
+          {
+            "role": "x",
+            "minimum": -4,
+            "maximum": 4
+          }
+        ],
+        "terms": [
+          {
+            "coefficient": 1,
+            "powers": [
+              6
+            ]
+          }
+        ],
+        "result": "signed_integer",
+        "publication": "atomic_ordered_rows"
+      }
+    },
+    {
+      "id": "wide_terminal_product",
+      "goal": {
+        "version": "unllm.standard-integer-polynomial-goal/1",
+        "operands": [
+          {
+            "role": "x",
+            "minimum": -1000000,
+            "maximum": 1000000
+          },
+          {
+            "role": "y",
+            "minimum": -1000000,
+            "maximum": 1000000
+          }
+        ],
+        "terms": [
+          {
+            "coefficient": 1,
+            "powers": [
+              1,
+              1
+            ]
+          }
+        ],
+        "result": "signed_integer",
+        "publication": "atomic_ordered_rows"
+      }
+    },
+    {
+      "id": "factorization_needed_for_domain",
+      "goal": {
+        "version": "unllm.standard-integer-polynomial-goal/1",
+        "operands": [
+          {
+            "role": "x",
+            "minimum": 999,
+            "maximum": 1000
+          }
+        ],
+        "terms": [
+          {
+            "coefficient": -1,
+            "powers": [
+              2
+            ]
+          },
+          {
+            "coefficient": 1,
+            "powers": [
+              3
+            ]
+          }
+        ],
+        "result": "signed_integer",
+        "publication": "atomic_ordered_rows"
+      }
+    },
+    {
+      "id": "scaled_mixed_four_variable",
+      "goal": {
+        "version": "unllm.standard-integer-polynomial-goal/1",
+        "operands": [
+          {
+            "role": "a",
+            "minimum": -3,
+            "maximum": 4
+          },
+          {
+            "role": "b",
+            "minimum": -2,
+            "maximum": 5
+          },
+          {
+            "role": "c",
+            "minimum": -4,
+            "maximum": 1
+          },
+          {
+            "role": "d",
+            "minimum": 1,
+            "maximum": 3
+          }
+        ],
+        "terms": [
+          {
+            "coefficient": 2,
+            "powers": [
+              1,
+              1,
+              0,
+              0
+            ]
+          },
+          {
+            "coefficient": -3,
+            "powers": [
+              0,
+              0,
+              1,
+              1
+            ]
+          },
+          {
+            "coefficient": 5,
+            "powers": [
+              0,
+              0,
+              0,
+              0
+            ]
+          }
+        ],
+        "result": "signed_integer",
+        "publication": "atomic_ordered_rows"
+      }
+    }
+  ]
+}
