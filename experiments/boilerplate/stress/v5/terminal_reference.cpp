@@ -2,10 +2,13 @@
 #include <QCryptographicHash>
 #include <QImage>
 #include <QImageReader>
+#include <QProcess>
+#include <QSaveFile>
 #include <archive.h>
 #include <archive_entry.h>
 #include <json/json.h>
 #include "terminal_typed_expectations.h"
+#include "terminal_ecl_expectations.h"
 #include "terminal_boxed_expectations.h"
 
 #include <algorithm>
@@ -370,6 +373,7 @@ J prepare(const J &item,const fs::path &directory,std::map<std::string,std::uniq
   const bool scalar = profile["from"] == "application/json";
   require(image || scalar, "No checked adapter for these file ports");
   const auto model = scalar ? terminal_typed::select(expectations,candidate,descriptor) : std::nullopt;
+  const auto ecl = scalar ? terminal_ecl::select(expectations,candidate,descriptor) : std::nullopt;
   J spec;
   spec["signature"] = signature;
   if (image) {
@@ -428,6 +432,22 @@ J prepare(const J &item,const fs::path &directory,std::map<std::string,std::uniq
         c["independent_rows"] = signed_rows(json(input),expected,claim,*sources.at(source["sha256"].asString()));
         c["reference_class"] = "signed_upstream_fixture_readback";
       }
+      if (ecl) {
+        const auto admitted=json(input);
+        require(admitted["schema"]=="unllm.standard-arguments/1" && admitted["rows"].size()==expected["rows"].size(),
+                "ECL independent model crosses the sealed input rows");
+        J evaluated;
+        evaluated["schema"]="unllm.standard-results/1";
+        for (const auto &row : admitted["rows"]) {
+          J output;
+          output["id"]=row["id"];
+          output["values"]=terminal_ecl::array({terminal_ecl::evaluate(*ecl,row["arguments"])});
+          evaluated["rows"].append(output);
+        }
+        require(evaluated==expected,"Signed ECL producer results disagree with the independent ordered model");
+        c["reference_class"]="independent_ecl_law_on_sealed_inputs";
+        c["modeled_rows"]=evaluated["rows"].size();
+      }
       if (model) {
         const auto given = json(input);
         require(given["schema"] == "unllm.standard-arguments/1" && given["rows"].size() == expected["rows"].size(),
@@ -453,6 +473,29 @@ J prepare(const J &item,const fs::path &directory,std::map<std::string,std::uniq
       }
     }
     plan["cases"].append(c);
+  }
+  if (ecl) {
+    const auto fresh=terminal_ecl::probes(*ecl);
+    for (const bool invalid : {false,true}) {
+      const auto ordinal=plan["cases"].size();
+      const auto part=directory/("case-"+std::to_string(ordinal));
+      fs::create_directory(part);
+      write_json(part/"input",invalid ? fresh.invalid : fresh.input);
+      J one;
+      one["index"]=ordinal;
+      one["input_sha256"]=hex_hash(bytes(part/"input"));
+      one["refuse"]=invalid;
+      if (invalid) {
+        one["existing_destination"]=true;
+        one["reference_class"]="independent_ecl_malformed_trailing_row";
+      } else {
+        write_json(part/"expected.json",fresh.expected);
+        one["expected_sha256"]=hex_hash(bytes(part/"expected.json"));
+        one["reference_class"]="independent_ecl_fresh_inputs";
+        one["rows"]=one["modeled_rows"]=fresh.expected["rows"].size();
+      }
+      plan["cases"].append(one);
+    }
   }
   require(!plan["cases"].empty(), "No authenticated cases");
   plan["spec_sha256"] = hex_hash(bytes(directory/"spec.json"));
@@ -602,10 +645,259 @@ J preview_worksheets(const J &preflight,const J &policy) {
   report["rows"]=rows;
   return report;
 }
+using Tables = std::map<unsigned,J>;
+
+struct CompositionSearch {
+  std::array<Tables,3> by_calls;
+  unsigned visited{};
+};
+
+CompositionSearch bit_composition_search() {
+  CompositionSearch search;
+  search.by_calls[0].emplace(12,"left");
+  search.by_calls[0].emplace(10,"right");
+  for (std::size_t calls=1; calls<search.by_calls.size(); ++calls) {
+    auto &next=search.by_calls[calls];
+    for (const auto &[table,subtree] : search.by_calls[calls-1]) {
+      J node;
+      node["operation"]="subtract";
+      node["arguments"]=terminal_ecl::array({-1,subtree});
+      next.try_emplace(15^table,node);
+      ++search.visited;
+    }
+    for (std::size_t left=0; left<calls; ++left) {
+      for (const auto &[a,left_tree] : search.by_calls[left]) {
+        for (const auto &[b,right_tree] : search.by_calls[calls-1-left]) {
+          for (const bool conjunction : {true,false}) {
+            J node;
+            node["operation"]=conjunction ? "and" : "or";
+            node["arguments"]=terminal_ecl::array({left_tree,right_tree});
+            next.try_emplace(conjunction ? (a&b) : (a|b),node);
+            ++search.visited;
+          }
+        }
+      }
+    }
+  }
+  return search;
+}
+
+void save_ecl_probe(const fs::path &directory,const terminal_ecl::Law &law) {
+  require(fs::create_directory(directory),"Expected a fresh ECL comparison directory");
+  const auto fresh=terminal_ecl::probes(law);
+  write_json(directory/"input.json",fresh.input);
+  write_json(directory/"expected.json",fresh.expected);
+  write_json(directory/"invalid.json",fresh.invalid);
+}
+
+void prepare_ecl_deck(const J &policy,const J &input,const fs::path &work) {
+  require(input["schema"]=="unllm.corpus-mining-preflight/1" && input["candidate_attempts"]==0 &&
+              input["jobs"].isObject() && fs::create_directory(work),
+          "Expected a candidate-free deck and a new comparison directory");
+  const auto search=bit_composition_search();
+  J index;
+  std::set<std::string> projections,bits;
+  J rows(Json::arrayValue);
+  for (const auto &id : input["jobs"].getMemberNames()) {
+    require(id.size()==36 && id.starts_with("family-bulk-") &&
+              id.find_first_not_of("0123456789abcdef",12)==id.npos,"Malformed candidate ID in ECL deck");
+    const auto &candidate=input["jobs"][id];
+    const auto &desc=candidate["standard_program"];
+    const auto law=terminal_ecl::select(policy,candidate,desc);
+    require(law.has_value() && law->kind!=terminal_ecl::Kind::integer_predicate,"Unexpected profile in the ECL deck");
+    auto directory=work/id;
+    save_ecl_probe(directory,*law);
+    J row;
+    row["id"]=id;
+    row["operation"]=desc["operation"];
+    row["signature"]=desc["signature"];
+    row["fresh_rows"]=terminal_ecl::probes(*law).expected["rows"].size();
+    row["sealed_reference_rows_agree"]=0;
+    for (const auto &test : candidate["cases"]) {
+      if (test["refuse"].asBool()) continue;
+      const auto inputs=json(test["bytes"].asString());
+      require(inputs["schema"]=="unllm.standard-arguments/1" && test["expected"]["schema"]=="unllm.standard-results/1" &&
+                  inputs["rows"].size()==test["expected"]["rows"].size(),"Malformed sealed ECL evidence");
+      for (Json::ArrayIndex i=0; i<inputs["rows"].size(); ++i) {
+        const auto &before=inputs["rows"][i], &after=test["expected"]["rows"][i];
+        require(before["id"]==after["id"] && after["values"]==terminal_ecl::array({terminal_ecl::evaluate(*law,before["arguments"])}),
+                "Producer example differs from independent ECL model");
+        row["sealed_reference_rows_agree"]=row["sealed_reference_rows_agree"].asUInt()+1;
+      }
+    }
+    if (law->kind==terminal_ecl::Kind::projection) {
+      row["family"]="cons_projection";
+      row["path_in_evaluation_order"]=law->path;
+      row["within_roster_composition_only"]=law->path.size()>1;
+      row["composition_precondition"]="Input is NIL or pair. At each later step NIL is accepted and a non-NIL atom is outside the path domain.";
+      projections.insert(hex_hash(bytes(directory/"expected.json")));
+    } else {
+      row["family"]="fixed_integer_boolean";
+      row["truth_table"]=law->table;
+      row["semantic_search_bound"]=2;
+      row["candidate_expressions_visited"]=search.visited;
+      for (std::size_t i=0; i<search.by_calls.size(); ++i) {
+        if (const auto position=search.by_calls[i].find(law->table); position!=search.by_calls[i].end()) {
+          row["expression"]=position->second;
+          row["primitive_calls"]=static_cast<unsigned>(i);
+          break;
+        }
+      }
+      require(row["expression"].isObject(),"No bounded expression for the requested truth table");
+      write_json(directory/"expression.json",row["expression"]);
+      bits.insert(hex_hash(bytes(directory/"expected.json")));
+    }
+    rows.append(row);
+  }
+  index["schema"]="unllm.ecl-comparison-reference/1";
+  index["rows"]=rows;
+  index["distinguishable_projection_vectors"]=static_cast<unsigned>(projections.size());
+  index["distinguishable_bit_vectors"]=static_cast<unsigned>(bits.size());
+  index["prospective_base_primitives"]=terminal_ecl::array({"a","d"});
+  index["candidate_runtime_launches"]=0;
+  write_json(work/"index.json",index);
+}
+
+struct ParentAssay {
+  const J &parts;
+  const J &rows;
+  fs::path scratch;
+  unsigned invocations{};
+  using Column=std::vector<int>;
+
+  Column expression(const J &value,unsigned depth=0) {
+    require(depth<=2,"Parent expression exceeds the bounded search");
+    if (value.isInt()) {
+      require(value.asInt()==-1,"Unexpected complement literal");
+      return Column(rows.size(),-1);
+    }
+    if (value=="left" || value=="right") {
+      Column result;
+      const auto position=value=="left" ? 0u : 1u;
+      for (const auto &row : rows) result.push_back(row["arguments"][position].asInt());
+      return result;
+    }
+    require(value.isObject() && value.size()==2 && value["arguments"].isArray() && value["arguments"].size()==2,
+            "Invalid typed parent expression");
+    const auto operation=value["operation"].asString();
+    require(operation=="and" || operation=="or" || operation=="subtract","Unexpected parent operation");
+    const auto left=expression(value["arguments"][0u],depth+1);
+    const auto right=expression(value["arguments"][1u],depth+1);
+    const auto &verified=parts[operation];
+    const fs::path program=verified["path"].asString();
+    require(program.is_absolute() && fs::canonical(program)==program &&
+                hex_hash(bytes(program,64*1024*1024))==verified["sha256"].asString(),"Crossed parent executable pin");
+    const auto &files=verified["runtime"]["runtime"]["files"];
+    require(files.isObject() && !files.empty(),"Parent executable runtime closure is missing");
+    for (const auto &name : files.getMemberNames()) {
+      const fs::path runtime=program.parent_path()/"runtime"/name;
+      require(fs::path(name).filename()==name && fs::canonical(runtime)==runtime &&
+              hex_hash(bytes(runtime,64*1024*1024))==files[name].asString(),"Crossed parent runtime pin");
+    }
+    require(invocations<2,"More native calls than the bounded parent plan");
+    const auto dir=scratch/("step-"+std::to_string(invocations++));
+    require(fs::create_directory(dir),"Parent comparison step already exists");
+    J input;
+    input["schema"]="unllm.standard-arguments/1";
+    for (Json::ArrayIndex i=0;i<rows.size();++i) {
+      require(left[i]>=-32768 && left[i]<=32767 && right[i]>=-32768 && right[i]<=32767,
+              "Signed intermediate cannot be converted losslessly to the typed branch");
+      J row;
+      row["id"]=rows[i]["id"];
+      row["arguments"]=terminal_ecl::array({left[i],right[i]});
+      input["rows"].append(row);
+    }
+    const auto infile=dir/"input.json", outfile=dir/"actual.json";
+    write_json(infile,input);
+    QProcess proc;
+    proc.setWorkingDirectory(QString::fromStdString(dir.string()));
+    proc.setStandardOutputFile(QString::fromStdString((dir/"stdout").string()));
+    proc.setStandardErrorFile(QString::fromStdString((dir/"stderr").string()));
+    proc.start(QString::fromStdString(program.string()),{QString::fromStdString(infile.string()),QString::fromStdString(outfile.string())});
+    if (!proc.waitForFinished(15000)) {
+      proc.kill();
+      proc.waitForFinished();
+      throw std::runtime_error("Ordinary parent step did not finish");
+    }
+    require(proc.exitStatus()==QProcess::NormalExit && proc.exitCode()==0,"Ordinary parent step refused");
+    const auto result=json(bytes(outfile));
+    require(result["schema"]=="unllm.standard-results/1" && result["rows"].size()==rows.size(),"Parent step crossed output envelope");
+    Column actual;
+    for (Json::ArrayIndex i=0;i<rows.size();++i) {
+      const auto &row=result["rows"][i];
+      require(row["id"]==rows[i]["id"] && row["values"].isArray() && row["values"].size()==1 &&
+              row["values"][0u].isInt(),"Parent step crossed ordered integer output");
+      actual.push_back(row["values"][0u].asInt());
+    }
+    J trace;
+    trace["operation"]=operation;
+    trace["program"]=verified;
+    trace["stdout_sha256"]=hex_hash(bytes(dir/"stdout"));
+    trace["output_sha256"]=hex_hash(bytes(outfile));
+    write_json(dir/"verified-use.json",trace);
+    return actual;
+  }
+};
+
+void run_parent_assay(const J &policy,const J &parts,const J &expression,const fs::path &input_path,
+                      const fs::path &output,const fs::path &scratch) {
+  const auto input=json(bytes(input_path,65536));
+  const auto &rows=input["rows"];
+  require(policy["ecl"]["schema"]=="unllm.terminal-ecl-expectations/1" && input.isObject() &&
+              input.size()==2 && input["schema"]=="unllm.standard-arguments/1" && rows.isArray() &&
+              rows.size()>0 && rows.size()<=64,"Invalid parent assay envelope");
+  const auto status=fs::symlink_status(output);
+  require(!fs::exists(status) || (fs::is_regular_file(status) && !fs::equivalent(input_path,output)),
+          "Invalid parent assay destination");
+  std::set<std::string> ids;
+  for (const auto &row : rows) {
+    const auto &args=row["arguments"];
+    require(row.isObject() && row.size()==2 && row["id"].isString() && !row["id"].asString().empty() &&
+                row["id"].asString().size()<=96 && row["id"].asString().find('\0')==std::string::npos &&
+                ids.insert(row["id"].asString()).second && args.isArray() && args.size()==2,
+            "Invalid ordered parent assay row");
+    for (const auto &arg : args)
+      require((arg.type()==Json::intValue || arg.type()==Json::uintValue) && arg.isInt() && arg.asInt()>=-4096 && arg.asInt()<=4096,"Parent assay input crossed bounded signed integers");
+  }
+  require(fs::create_directory(scratch),"Use fresh scratch for a parent expression");
+  ParentAssay assay{parts,rows,scratch};
+  const auto values=assay.expression(expression);
+  J result;
+  result["schema"]="unllm.standard-results/1";
+  for (Json::ArrayIndex i=0;i<rows.size();++i) {
+    J row;
+    row["id"]=rows[i]["id"];
+    row["values"]=terminal_ecl::array({values[i]});
+    result["rows"].append(row);
+  }
+  QSaveFile file(QString::fromStdString(output.string()));
+  file.setDirectWriteFallback(false);
+  Json::StreamWriterBuilder writer;
+  const auto data=QByteArray::fromStdString(Json::writeString(writer,result));
+  require(file.open(QIODevice::WriteOnly) && file.write(data)==data.size() && file.commit(),
+          "Failed to publish the composed parent result atomically");
+}
+
 } // namespace
 
 int main(int argc,char **argv) {
   try {
+    if (argc==5 && std::string_view(argv[1])=="ecl-deck") {
+      prepare_ecl_deck(json(bytes(argv[2])),json(bytes(argv[3],64*1024*1024)),argv[4]);
+      return 0;
+    }
+    if (argc==5 && std::string_view(argv[1])=="ecl-control") {
+      J candidate;
+      candidate["family"]="ecl";
+      const auto law=terminal_ecl::select(json(bytes(argv[2])),candidate,json(bytes(argv[3])));
+      require(law.has_value() && law->kind==terminal_ecl::Kind::integer_predicate,"Expected the qualified INTEGERP control descriptor");
+      save_ecl_probe(argv[4],*law);
+      return 0;
+    }
+    if (argc==8 && std::string_view(argv[1])=="ecl-compose") {
+      run_parent_assay(json(bytes(argv[2])),json(bytes(argv[3])),json(bytes(argv[4])),argv[5],argv[6],argv[7]);
+      return 0;
+    }
     if (argc==5 && std::string_view(argv[1])=="preview-worksheet") {
       require(!fs::exists(argv[4]),"Worksheet preview needs a fresh receipt");
       write_json(argv[4],preview_worksheets(json(bytes(argv[2],64*1024*1024)),json(bytes(argv[3]))));

@@ -626,6 +626,8 @@ target_link_libraries(v5-standard-program-support PUBLIC v5-transfer-support ${S
 add_executable(v5-standard-program-transport-tests "${V5_DIR}/standard_program_transport_test.cpp")
 target_link_libraries(v5-standard-program-transport-tests PRIVATE Qt6::Core)
 if(TARGET PkgConfig::V5_MINER_REFERENCE_ENCODER)
+  add_executable(v5-terminal-reference EXCLUDE_FROM_ALL "${V5_DIR}/terminal_reference.cpp")
+  target_link_libraries(v5-terminal-reference PRIVATE Qt6::Core Qt6::Gui LibArchive::LibArchive PkgConfig::V5_MINER_REFERENCE_ENCODER)
   target_compile_definitions(v5-standard-program-transport-tests PRIVATE UNLLM_SQL_FILE_RUNTIME)
   target_link_libraries(v5-standard-program-transport-tests PRIVATE PkgConfig::V5_MINER_REFERENCE_ENCODER)
 endif()
