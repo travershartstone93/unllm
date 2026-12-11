@@ -1834,7 +1834,8 @@ Json live_file_case(const fs::path &build,const fs::path &where,const std::strin
       require(canonical(Json::parse(actual))==canonical(*expected),"Independent file oracle mismatch");
       row.set("output_sha256",s(sha256(actual)));row.set("checked_values",n(expected->size()));
     } else {
-      require(run.exit_code==1,"Not a confirmed transactional driver refusal");
+      require(run.exit_code==1&&!run.err.starts_with("bwrap:")&&!run.err.starts_with("prlimit:"),
+        "Not an application exit with transactional refusal: "+run.err.substr(0,2048));
       require(existing?(fs::is_regular_file(fs::symlink_status(output))&&read_file(output)==sentinel):
         !fs::exists(fs::symlink_status(output)),"Refusal changed destination");
       row.set("destination_preserved",Json::boolean(true));
@@ -1948,7 +1949,19 @@ int audit_live_delivery(const fs::path &resources,const fs::path &corpus,const s
           row.set("status",s("held"));ok=!positive;
           // Scope controls involving a guided fact must exercise its actual
           // binding, not pass only because the confirmation failed.
-          if(!item["confirmation"].null()&&review.enhanced.review["partial_requirement_evidence"].size()==0) ok=false;
+          const auto used=review.enhanced.review["partial_requirement_evidence"];
+          if(!item["confirmation"].null()&&used.size()==0) ok=false;
+          const auto expected_question=item["required_question"].text();
+          if(!expected_question.empty()) {
+            bool found=false;
+            for(const auto &question:review.enhanced.questions.items()) found|=question["field"].text()==expected_question;
+            ok&=found;
+          }
+          if(item.contains("minimum_bound_facts")) ok&=used.size()>=static_cast<std::size_t>(item["minimum_bound_facts"].integer());
+          bool incomplete=false;
+          for(const auto &[id,probe]:review.probes.members()) incomplete|=!probe["complete_enumeration"].flag();
+          row.set("has_incomplete_grammar",Json::boolean(incomplete));
+          row.set("bound_facts",n(used.size()));
           negative_pass+=ok;
         } else {
           ++grounded;false_admissions+=!positive;
