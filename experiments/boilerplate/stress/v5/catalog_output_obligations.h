@@ -82,7 +82,7 @@ inline std::set<std::string_view> boundary_sides(const std::vector<Token> &piece
 inline std::vector<Requirement> read(std::string_view request) {
   const auto pieces=tokens(request);
   static const std::set<std::string> output_verbs{
-      "calculate","compute","determine","emit","find","generate","give","list","output","produce",
+      "calculate","compute","determine","emit","enumerate","find","generate","give","list","output","produce",
       "report","return","show","write","yield"};
   static const std::set<std::string> modifiers{
       "a","an","all","both","complete","distinct","each","every","one","ordered","separate","sorted","the","unique"};
@@ -98,6 +98,11 @@ inline std::vector<Requirement> read(std::string_view request) {
     if (first>=pieces.size() || last>=pieces.size()) return;
     const bool exists=std::ranges::any_of(result,[&](const Requirement &r){return r.kind==kind && r.detail==detail;});
     if (!exists) result.push_back({kind,std::move(detail),pieces[first].begin,pieces[last].end});
+  };
+  const auto add_completeness=[&](std::size_t first, std::size_t last) {
+    for (auto i=first;i<last;++i)
+      if (pieces[i].word=="all" || pieces[i].word=="every" || pieces[i].word=="complete")
+        add(Kind::completeness,"complete output collection",i,std::min(i+1,pieces.size()-1));
   };
   const auto word=[&](std::size_t i)->std::string_view {
     return i<pieces.size() ? std::string_view(pieces[i].word) : std::string_view{};
@@ -122,6 +127,11 @@ inline std::vector<Requirement> read(std::string_view request) {
         while (member<pieces.size() && modifiers.contains(pieces[member].word)) ++member;
         const auto type=value_kind(word(member));
         add(Kind::collection,type.empty() ? "collection" : type,head,type.empty()?head:member);
+        add_completeness(i+1,member);
+      } else if (head<pieces.size() && (current=="list" || current=="enumerate")) {
+        const auto type=value_kind(word(head));
+        add(Kind::collection,type.empty() ? "collection" : type,i,head);
+        add_completeness(i+1,head);
       } else {
         const auto type=value_kind(word(head));
         if (!type.empty()) {
@@ -173,9 +183,6 @@ inline std::vector<Requirement> read(std::string_view request) {
     if (current=="then" || current=="round" || current=="rounded" || current=="uppercase" ||
         current=="lowercase" || current=="transformed")
       add(Kind::transform,"requested transformation",i,std::min(i+1,pieces.size()-1));
-    if ((current=="all" || current=="every") &&
-        std::ranges::any_of(pieces.begin(),pieces.begin()+i,[&](const Token &piece){return collections.contains(piece.word);}))
-      add(Kind::completeness,"complete output collection",i,std::min(i+1,pieces.size()-1));
     if (current=="population" || current=="sample")
       add(Kind::variant,current,i,i);
     if (current=="if" || current=="unless" || current=="except" || current=="whenever" || current=="where" ||
