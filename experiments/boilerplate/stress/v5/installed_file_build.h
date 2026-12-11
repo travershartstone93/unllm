@@ -6,6 +6,7 @@
 #include "package_record.h"
 #include "reviewed_archive_intake.h"
 #include "reviewed_bitwise_intake.h"
+#include "reviewed_geometry_intake.h"
 #include "reviewed_record_intake.h"
 #include "reviewed_row_report.h"
 #include "standard_program_build.h"
@@ -188,6 +189,10 @@ inline int review_installed_file(const std::string &request, std::string_view ro
       intake = ground_archive_record_intake(request, answer);
     } else if (unllm::row_file::signed_pair_candidate(unllm::row_file::Words(request))) {
       intake = ground_bitwise_rows(request, answer);
+    } else if (const unllm::row_file::Words words(request);
+        unllm::row_file::review_candidate(words) && words.any({"rectangular","rectangle"}) &&
+        words.any({"length","width","height"})) {
+      intake = ground_rectangular_measure(request, answer);
     } else {
       const binding_admission::Package package{catalog.package,
           pinned_json(catalog.package / "manifest.json", catalog.manifest_sha256)};

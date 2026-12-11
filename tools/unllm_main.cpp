@@ -932,6 +932,7 @@ int main(int argc, char** argv) {
                                  version == "unllm.standard-program-goal/1" ||
                                  version == ordered_filter_goal_version ||
                                  version == signed_bitwise_goal_version ||
+                                 version == integer_polynomial_goal_version ||
                                  version == native_math_goal_version ||
                                  version == catalog_search_choice_version ||
                                  version == file_conversion::version;

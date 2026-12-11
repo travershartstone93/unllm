@@ -91,11 +91,11 @@ inline std::optional<Law> law_from(const Json &claims) {
   return std::nullopt;
 }
 
-inline Provider provider_from(const Json &selection, Law law) {
+inline std::pair<std::array<Range, 2>, Range> scalar_domains(const Json &selection) {
   const auto signature = selection["descriptor"]["signature"];
   const auto shape = sql::signature_from(
       QJsonDocument::fromJson(QByteArray::fromStdString(canonical(signature))).object());
-  check(shape.domain == sql::Domain::postgres_strict, "Bitwise component lacks a bounded signed scalar wire");
+  check(shape.domain == sql::Domain::postgres_strict, "Component lacks a bounded signed scalar wire");
   const auto arguments = signature["arguments"];
   std::array<Range, 2> domains;
   for (std::size_t index = 0; index < domains.size(); ++index) {
@@ -103,7 +103,12 @@ inline Provider provider_from(const Json &selection, Law law) {
     domains[index] = {std::max(wire.lower, -std::int64_t{shape.magnitude}),
                       std::min(wire.upper, std::int64_t{shape.magnitude})};
   }
-  return {selection, law, domains, *signed_type(signature["result"]["type"].text())};
+  return {domains, *signed_type(signature["result"]["type"].text())};
+}
+
+inline Provider provider_from(const Json &selection, Law law) {
+  const auto [inputs, output] = scalar_domains(selection);
+  return {selection, law, inputs, output};
 }
 
 struct Value {

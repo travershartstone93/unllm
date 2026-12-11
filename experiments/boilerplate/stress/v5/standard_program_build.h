@@ -10,7 +10,8 @@ using unllm::ordered_filter_goal_version;
 inline constexpr auto max_standard_artifact_bytes = 64 * 1024 * 1024;
 inline bool standard_file_goal(const std::string &version) {
   return version == standard_goal_version || version == ordered_filter_goal_version ||
-      version == unllm::signed_bitwise_goal_version || version == unllm::file_conversion::version;
+      version == unllm::signed_bitwise_goal_version || version == unllm::integer_polynomial_goal_version ||
+      version == unllm::file_conversion::version;
 }
 Json standard_filter_projection(const Json &record, const Json &claims, std::string_view relation, bool count);
 void validate_standard_goal(const Json &goal);

@@ -11,7 +11,7 @@ using namespace unllm::standard_program;
 inline std::size_t active_slot = 0;
 
 inline std::int64_t bounded_integer(const sql::Wire &value, const QJsonObject &interval) {
-  return sql::integer(value, interval["minimum"].toInt(), interval["maximum"].toInt());
+  return sql::integer(value, interval["minimum"].toInteger(), interval["maximum"].toInteger());
 }
 
 inline QByteArray encode(const sql::Wire &file, std::int64_t limit) {
@@ -32,20 +32,21 @@ template <class Invoke>
 void evaluate(const QByteArray &input, const std::string &temporary, const QJsonObject &plan,
               Invoke invoke) {
   using Columns = std::vector<std::vector<std::int64_t>>;
+  const auto operands = plan["operands"].toArray();
+  const auto literals = plan["literals"].toArray();
   sql::Signature public_shape;
-  public_shape.arguments = {{sql::Scalar::int8, false}, {sql::Scalar::int8, false}};
+  public_shape.arguments = QVector<sql::Type>(operands.size(), {sql::Scalar::int8, false});
   public_shape.result = {sql::Scalar::int8, false};
   public_shape.domain = sql::Domain::postgres_strict;
   sql::Wire decoded;
   const auto ids = sql::validate_file(input, public_shape, nullptr, &decoded);
-  const auto operands = plan["operands"].toArray();
-  const auto literal = plan["literal"].toInt();
-  Columns columns(3);
+  Columns columns(operands.size());
   for (const auto &row : decoded["rows"]) {
-    for (unsigned i = 0; i < 2; ++i)
+    for (unsigned i = 0; i < columns.size(); ++i)
       columns[i].push_back(bounded_integer(row["arguments"][i], operands.at(i).toObject()));
-    columns[2].push_back(literal);
   }
+  for (const auto value : literals)
+    columns.emplace_back(ids.ids.size(), value.toInteger());
 
   const auto steps = plan["steps"].toArray();
   for (const auto &item : steps) {

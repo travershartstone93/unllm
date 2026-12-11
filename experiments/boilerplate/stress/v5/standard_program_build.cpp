@@ -1,5 +1,6 @@
 #include "standard_program_build.h"
 #include "catalog_predicate_intent.h"
+#include "integer_polynomial_plan.h"
 #include "qualified_binding_view.h"
 #include "signed_bitwise_driver.h"
 #include "signed_bitwise_search.h"
@@ -269,31 +270,32 @@ Json checked_selection(const Package &pkg, const Json &record, bool development,
   return report;
 }
 
-Json resolve_bitwise(const Package &pkg, const Json &records, const Json &goal, Json result) {
-  std::vector<signed_bitwise::Provider> providers;
+template <class Provider, class LawFrom, class Describe, class Search>
+Json resolve_composition(const Package &pkg, const Json &records, Json result,
+                         LawFrom law_from, Describe describe, Search search) {
+  std::vector<Provider> providers;
   std::map<std::string, Json> ordered;
   for (const auto &record : records.items()) {
     const auto id = required_text(record, "logical_id");
-    check(sha(id) && ordered.emplace(id, record).second, "Invalid bitwise projection identity");
+    check(sha(id) && ordered.emplace(id, record).second, "Invalid composition projection identity");
   }
   auto considered = Json::array();
   for (const auto &[id, record] : ordered) {
     if (!signed_bitwise::ordered_scalar(record) || !bounded_effects(record["effects"])) continue;
     const auto contract = "evidence/retained-bindings/" + id + "/contract.json";
-    check(pkg.pin(contract) == record["contract_sha256"].text(), "Bitwise evidence crosses its descriptor");
-    const auto law = signed_bitwise::law_from(pkg.json(contract)["claims"]);
+    check(pkg.pin(contract) == record["contract_sha256"].text(), "Composition evidence crosses its descriptor");
+    const auto law = law_from(pkg.json(contract)["claims"]);
     if (!law) continue;
     const auto selected = checked_selection(pkg, record, false, nullptr, true, true);
     const bool eligible = !selected.null() && selected["execution_profile"].null();
     if (eligible) {
-      check(signed_bitwise::law_from(selected["checked_claims"]) == law,
-            "Bitwise law differs from the selected qualified contract");
-      providers.push_back(signed_bitwise::provider_from(selected, *law));
+      check(law_from(selected["checked_claims"]) == law, "Law differs from the selected qualified contract");
+      providers.push_back(describe(selected, *law));
     }
     considered.push(object({{"logical_id", s(id)}, {"operation", record["operation"]},
         {"status", s(eligible ? "qualified" : "unavailable_for_composition")}}));
   }
-  const auto plan = signed_bitwise::native_plan(signed_bitwise::read_goal(goal), providers);
+  const auto plan = search(providers);
   result.set("considered", considered);
   result.set("composition", plan);
   result.set("search_complete", plan["search_complete"]);
@@ -477,6 +479,10 @@ Json standard_filter_projection(const Json &record, const Json &claims, std::str
 }
 
 void validate_standard_goal(const Json &goal) {
+  if (goal["version"].text() == unllm::integer_polynomial_goal_version) {
+    (void)integer_polynomial::read_goal(goal);
+    return;
+  }
   if (goal["version"].text() == unllm::signed_bitwise_goal_version) {
     (void)signed_bitwise::read_goal(goal);
     return;
@@ -512,7 +518,8 @@ void validate_standard_goal(const Json &goal) {
 Json resolve_standard_program(const fs::path &root, const std::string &pin, const Json &goal, bool development, bool stream_child) {
   validate_standard_goal(goal);
   const bool bitwise = goal["version"].text() == unllm::signed_bitwise_goal_version;
-  check(!bitwise || !development, "Signed bitwise construction requires ordinary qualified evidence");
+  const bool polynomial = goal["version"].text() == unllm::integer_polynomial_goal_version;
+  check(!(bitwise || polynomial) || !development, "Scalar composition requires ordinary qualified evidence");
   if (goal["version"].text()==ordered_filter_goal_version) {
     check(!development,"Ordered filter requires an ordinary qualified predicate");
     auto result=resolve_standard_program(root,pin,goal["predicate"],false,true);
@@ -545,7 +552,17 @@ Json resolve_standard_program(const fs::path &root, const std::string &pin, cons
   const auto data = pkg.json("standard-programs.json"), records = data["bindings"];
   check(data["schema"].text() == projection && records.is_array() && records.size() <= 2500,
         "Invalid standard program projection");
-  if (bitwise) return resolve_bitwise(pkg, records, goal, result);
+  if (bitwise)
+    return resolve_composition<signed_bitwise::Provider>(
+        pkg, records, result, signed_bitwise::law_from, signed_bitwise::provider_from,
+        [&](const auto &providers) { return signed_bitwise::native_plan(signed_bitwise::read_goal(goal), providers); });
+  if (polynomial)
+    return resolve_composition<integer_polynomial::Provider>(
+        pkg, records, result, integer_polynomial::law_from,
+        [](const Json &selection, integer_polynomial::Law law) {
+          const auto [inputs, output] = signed_bitwise::scalar_domains(selection);
+          return integer_polynomial::Provider{selection, law, inputs, output};
+        }, [&](const auto &providers) { return integer_polynomial::native_plan(integer_polynomial::read_goal(goal), providers); });
   auto considered = Json::array();
   std::vector<Json> matches;
   std::set<std::string> seen;
@@ -619,7 +636,7 @@ void write_sql_validator(const fs::path &directory) {
   save(directory / "standard_program_sql.h", standard_program_sql_source);
 }
 
-int build_bitwise(const fs::path &root, const std::string &pin, const Json &goal, const Json &plan,
+int build_composition(const fs::path &root, const std::string &pin, const Json &goal, const Json &plan,
                   const fs::path &directory, const fs::path &tools) {
   const auto staged = directory / "runtime";
   fs::create_directory(staged);
@@ -652,12 +669,17 @@ int build_bitwise(const fs::path &root, const std::string &pin, const Json &goal
     execution.push(object({{"runtime", Json::number(slot)}, {"inputs", step["inputs"]},
         {"output_interval", step["output_interval"]}, {"signature", descriptor["signature"]}}));
   }
-  check(!shared_plan.null() && !plan["result"].null(), "Cannot emit an empty bitwise composition");
+  check(!shared_plan.null() && !plan["result"].null(), "Cannot emit an empty scalar composition");
   auto all_bricks = Json::array();
   for (const auto &brick : bricks) all_bricks.push(s(brick));
   shared_plan.set("bricks", all_bricks);
+  auto literals = plan["literals"];
+  if (literals.null()) {
+    literals = Json::array();
+    literals.push(plan["literal"]["value"]);
+  }
   const auto execution_plan = object({{"operands", goal["operands"]}, {"steps", execution},
-                                      {"literal", plan["literal"]["value"]}, {"result", plan["result"]}});
+                                      {"literals", literals}, {"result", plan["result"]}});
   auto link = object({{"schema", s("unllm.standard-composition-link/1")}, {"catalog_sha256", s(pin)},
       {"composition_sha256", s(digest(plan))}, {"calls", emitted}, {"execution_plan", execution_plan},
       {"abi", s("unllm_standard_file_1")}, {"validator_sha256", s(V5_STANDARD_TRANSPORT_SHA256)},
@@ -687,7 +709,7 @@ int build_standard_program(const fs::path &root, const std::string &pin, const J
         "Ordinary planner did not select the reviewed binding");
   verify_bundle(root, pin);
   if (!decision["composition"].null())
-    return build_bitwise(root, pin, goal, decision["composition"], directory, tools);
+    return build_composition(root, pin, goal, decision["composition"], directory, tools);
   const auto wire = conversion_wire(goal);
   const auto raw = decision["selected"]["raw"], runtime = decision["selected"]["descriptor"]["runtime"];
   std::uintmax_t total_bytes = 0;
