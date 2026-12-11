@@ -146,6 +146,34 @@ prepare_cache() {
   done < <(jq -r '.artifact_receipts[]?|[.path,.sha256]|@tsv' "$policy")
 }
 
+attach_parent_comparison() {
+  local inventory=$1 index=$2 pin=$3 destination=$4 evidence verified file digest
+  check_pin "$index" "$pin"
+  verified=$(jq -en --slurpfile i "$inventory" --slurpfile p "$index" --arg pin "$pin" '
+    $i[0] as $i | $p[0] as $p |
+    def ordered:
+      if type=="object" then to_entries|sort_by(.key)|map(.value|=ordered)|from_entries
+      elif type=="array" then map(ordered) else . end;
+    def identity:
+      [.operation,.standard_sha256,.standard_anchor,(.signature|ordered)]|tojson;
+    if $i.schema!="unllm.terminal-consumer-inventory/1" or $p.schema!="unllm.ordinary-parent-comparison-index/1"
+      or $i.parent!=$p.parent then error("Crossed parent comparison or inventory")
+    elif ([$p.members[].identity|identity]|unique|length)!=($p.members|length)
+      then error("Ambiguous parent comparison identity")
+    else
+      ($p.members|INDEX(.identity|identity)) as $map |
+      {schema:"unllm.terminal-parent-comparison/1",stage:$i.stage,parent:$i.parent,parent_index_sha256:$pin,
+       members:[$i.members[] | . as $row | $map[($row.descriptor|identity)] as $prior |
+          {job,binding,comparison:(if $prior==null or $row.candidate.declaration!=$prior.signed_declaration then
+                          null else $prior end)}]}
+    end') || die "Parent comparison does not join this terminal"
+  evidence=$(jq -r '.members[].comparison.observations[]?|[.path,.sha256]|@tsv' <<< "$verified")
+  if [[ -n "$evidence" ]]; then
+    while IFS=$'\t' read -r file digest; do check_pin "$file" "$digest"; done <<< "$evidence"
+  fi
+  printf '%s\n' "$verified" > "$destination"
+}
+
 reuse_application() {
   local cache=$1 plan=$2 result=$3 field file digest
   for field in program decision runtime_link; do
@@ -285,7 +313,7 @@ worker() {
 
 main() {
   [[ $# == 5 ]] || die "Usage: terminal_consumer.sh POLICY POLICY_SHA RETURN RETURN_SHA NEW_WORKDIR"
-  local policy=$1 policy_pin=$2 return_file=$3 return_pin=$4 started inventory_count id code file digest
+  local policy=$1 policy_pin=$2 return_file=$3 return_pin=$4 started inventory_count id code file digest parent_index=null
   output=$(realpath -m "$5")
   check_pin "$policy" "$policy_pin"
   check_pin "$return_file" "$return_pin"
@@ -310,6 +338,12 @@ main() {
   IFS=$'\t' read -r parent parent_pin < <(jq -er '.parent|[.path,.sha256]|@tsv' "$output/inventory.json")
   IFS=$'\t' read -r stage stage_pin < <(jq -er '.stage|[.path,.sha256]|@tsv' "$output/inventory.json")
   inventory_count=$(jq -er .member_denominator "$output/inventory.json")
+  if jq -e 'has("parent_comparison")' "$policy" >/dev/null; then
+    IFS=$'\t' read -r file digest < <(jq -er '.parent_comparison|[.path,.sha256]|@tsv' "$policy")
+    attach_parent_comparison "$output/inventory.json" "$file" "$digest" "$output/parent-comparison.json"
+    parent_index=$(jq -cn --arg path "$output/parent-comparison.json" --arg sha "$(sha "$output/parent-comparison.json")" '
+      {path:$path,sha256:$sha}')
+  fi
   while IFS=$'\t' read -r file digest; do
     check_pin "$file" "$digest"
   done < <(jq -r '.reference_controls[]?|[.path,.sha256]|@tsv' "$policy")
@@ -350,13 +384,15 @@ main() {
   jq -n --slurpfile d "$output/dispositions.json" --slurpfile i "$output/inventory.json" \
     --argjson installed_requests "$(find "$output/members" -type f -name argv.nul -printf x | wc -c)" \
     --argjson actual_executions "$(find "$output/members" -type f -path '*/case-*/exit' -printf x | wc -c)" \
+    --argjson parent_comparison "$parent_index" \
     --arg policy "$policy_pin" --arg wall "$(( $(date +%s%3N) - started ))" --arg proof "$(sha "$output/PLAN.sha256")" '
     def sum(f): map(f)|add//0;
     ($d[0]) as $d | [$d[]|select(.state=="passed")] as $passed |
     {schema:"unllm.terminal-consumer-receipt/1",state:(if ($d|length)==($passed|length) then "checked" else "partly_checked" end),
      parent:$i[0].parent,stage:$i[0].stage,return_sha256:$i[0].return_sha256,policy_sha256:$policy,plan_sha256:$proof,
      member_denominator:$i[0].member_denominator,parent_exact_rows:$i[0].parent_exact_rows,stage_exact_rows:$i[0].stage_exact_rows,
-     verified_ordinary_uses:($passed|length),fresh_program_builds:([$d[]|select(.materialization=="ordinary_installed_build")]|length),
+     verified_ordinary_uses:($passed|length),parent_comparison:$parent_comparison,
+     fresh_program_builds:([$d[]|select(.materialization=="ordinary_installed_build")]|length),
      reused_verified_programs:([$d[]|select(.materialization=="content_verified_reuse")]|length),
      installed_requests:$installed_requests,actual_executions:$actual_executions,
      ordinary_invocations:($d|sum(.ordinary_invocations)),held_or_failed_members:([$d[]|select(.state!="passed")]|length),
@@ -373,7 +409,13 @@ main() {
   jq -e '.state=="checked"' "$output/receipt.json" > /dev/null || return 3
 }
 
-if [[ ${1:-} == --worker ]]; then
+[[ "${BASH_SOURCE[0]}" == "$0" ]] || return 0
+
+if [[ ${1:-} == --parent-comparison ]]; then
+  [[ $# == 5 ]] || die "Usage: terminal_consumer.sh --parent-comparison INVENTORY INDEX INDEX_SHA OUTPUT"
+  [[ ! -e "$5" ]] || die "Use a new output path"
+  attach_parent_comparison "$2" "$3" "$4" "$5"
+elif [[ ${1:-} == --worker ]]; then
   shift
   [[ $# == 9 ]] || die "Expected controlled worker arguments"
   cli=$1 compiler=$2 reference=$3 output=$4 stage=$5 stage_pin=$6 parent=$7 parent_pin=$8
