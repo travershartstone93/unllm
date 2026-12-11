@@ -24,7 +24,7 @@
 namespace {
 using namespace v5;
 namespace poly = v5::integer_polynomial;
-using poly::Goal;
+using PolynomialGoal = poly::Goal;
 using poly::Law;
 using poly::Provider;
 using poly::Range;
@@ -68,7 +68,7 @@ I arithmetic(const std::string &law, I a, I b) {
 }
 // Reference evaluates the input polynomial directly; it does not call the
 // planner's interval, factorization, term or provider selection functions.
-I expected(const Goal &g, const std::vector<I> &args) {
+I expected(const PolynomialGoal &g, const std::vector<I> &args) {
   I result = 0;
   for (const auto &term : g.terms) {
     I value = term.coefficient;
@@ -79,7 +79,7 @@ I expected(const Goal &g, const std::vector<I> &args) {
   }
   return result;
 }
-Json goal_json(const Goal &g) {
+Json goal_json(const PolynomialGoal &g) {
   auto operands = Json::array(), terms = Json::array();
   for (std::size_t i = 0; i < g.operands.size(); ++i)
     operands.push(object({{"role", s("argument_" + std::to_string(i))},
@@ -102,15 +102,15 @@ std::vector<Provider> full() {
   return {provider(Law::add), provider(Law::subtract), provider(Law::multiply)};
 }
 const Range small{-3, 3};
-const Goal sum{{small, small}, {{1, {1, 0}}, {1, {0, 1}}}};
-const Goal product{{small, small}, {{1, {1, 1}}}};
-const Goal difference{{small, small}, {{1, {1, 0}}, {-1, {0, 1}}}};
-const Goal reuse{{small}, {{1, {2}}, {1, {3}}}};
-const Goal surface{{{1, 5}, {1, 5}, {1, 5}},
+const PolynomialGoal sum{{small, small}, {{1, {1, 0}}, {1, {0, 1}}}};
+const PolynomialGoal product{{small, small}, {{1, {1, 1}}}};
+const PolynomialGoal difference{{small, small}, {{1, {1, 0}}, {-1, {0, 1}}}};
+const PolynomialGoal reuse{{small}, {{1, {2}}, {1, {3}}}};
+const PolynomialGoal surface{{{1, 5}, {1, 5}, {1, 5}},
                    {{2, {1, 1, 0}}, {2, {1, 0, 1}}, {2, {0, 1, 1}}}};
-const Goal mixed{{small, small, small, small},
+const PolynomialGoal mixed{{small, small, small, small},
                  {{1, {1, 1, 0, 0}}, {1, {0, 0, 1, 1}}, {-3, {0, 0, 0, 0}}}};
-const Goal signed_terms{{small, small},
+const PolynomialGoal signed_terms{{small, small},
                          {{-2, {2, 0}}, {3, {0, 1}}, {5, {0, 0}}}};
 
 std::string selected_law(const Json &selection) {
@@ -138,7 +138,7 @@ Json compact_plan(const Json &plan) {
     {"visited", plan["visited"]}, {"search_complete", plan["search_complete"]},
     {"representation", plan["representation"]}});
 }
-unsigned replay(const Goal &g, const Json &plan) {
+unsigned replay(const PolynomialGoal &g, const Json &plan) {
   require(plan["schema"].text() == "unllm.integer-polynomial-plan/1", "Wrong plan schema");
   require(!plan["result"].null(), "Expected selected plan");
   require(plan["steps"].is_array() && plan["steps"].size() > 0 &&
@@ -198,7 +198,7 @@ struct Suite {
                                Clock::now() - start).count()));
     cases.push(row);
   }
-  void positive(const std::string &id, const Goal &g,
+  void positive(const std::string &id, const PolynomialGoal &g,
                 const std::vector<Provider> &providers, unsigned max_steps = poly::max_calls) {
     test(id, [&](Json &row) {
       const auto request = goal_json(g);
@@ -213,7 +213,7 @@ struct Suite {
               "Identical input produced different plans");
     });
   }
-  void negative(const std::string &id, const Goal &g, const std::vector<Provider> &providers) {
+  void negative(const std::string &id, const PolynomialGoal &g, const std::vector<Provider> &providers) {
     test(id, [&](Json &row) {
       const auto request = goal_json(g);
       row.set("goal", request);
@@ -233,7 +233,7 @@ struct Suite {
     });
   }
 };
-Json catalog_probe(const std::string &id, const Goal &g,
+Json catalog_probe(const std::string &id, const PolynomialGoal &g,
                    const fs::path &package, const std::string &pin) {
   const auto goal = goal_json(g);
   auto row = object({{"id", s(id)}, {"goal", goal}});
@@ -266,7 +266,7 @@ Json catalog_probe(const std::string &id, const Goal &g,
 }
 // E1c: same formal goals, same ordinary worker, different pinned catalogs.
 // Every test artifact is written beneath a fresh experiment directory.
-std::vector<std::pair<std::string, Goal>> matched_goals() {
+std::vector<std::pair<std::string, PolynomialGoal>> matched_goals() {
   return {{"addition", sum}, {"multiplication", product}, {"shared_power", reuse},
           {"factored_surface_area", surface}, {"four_variable_mixed", mixed}};
 }
@@ -296,7 +296,7 @@ Json argument_row(const std::string &id, const std::vector<I> &values) {
 Json arguments(const Json &rows) {
   return object({{"schema", s("unllm.standard-arguments/1")}, {"rows", rows}});
 }
-std::vector<std::vector<I>> samples(const Goal &goal) {
+std::vector<std::vector<I>> samples(const PolynomialGoal &goal) {
   std::vector<std::vector<I>> all;
   std::vector<I> values;
   auto visit = [&](auto &&self, std::size_t axis) -> void {
@@ -417,7 +417,7 @@ void verify_link(const fs::path &build, const CatalogRef &catalog,
   }
   require(selections.empty(), "Not every selected binding was emitted");
 }
-Json build_arm(const fs::path &worker, const CatalogRef &catalog, const Goal &goal,
+Json build_arm(const fs::path &worker, const CatalogRef &catalog, const PolynomialGoal &goal,
                const fs::path &where, bool expect_refusal,
                const Json &exact_goal = {}, bool exploratory = false) {
   make_directory(where);
@@ -1037,7 +1037,7 @@ int main(int argc, char **argv) try {
                           {fs::canonical(argv[4]), argv[5]}, fs::canonical(argv[6]),
                           argv[7], fs::absolute(argv[8]));
   require(argc == 1 || (argc == 4 && std::string(argv[1]) == "--catalog"),
-          "Usage: v5-composition-e1 [--catalog PACKAGE MANIFEST_SHA256 | --execute BASELINE PIN STAGE PIN NEW_WORKDIR | --execute-cohort BASELINE PIN STAGE PIN COHORT COHORT_SHA NEW_WORKDIR]");
+          "Usage: v5-composition-e1 [--catalog PACKAGE MANIFEST_SHA256 | --execute BASELINE PIN STAGE PIN NEW_WORKDIR | --execute-cohort BASELINE PIN STAGE PIN COHORT COHORT_SHA NEW_WORKDIR | --audit-intake CORPUS PIN CLI COHORT COHORT_SHA NEW_WORKDIR | --audit-semantic-readings RESOURCES COHORT COHORT_SHA NEW_WORKDIR]");
   Suite suite;
   suite.positive("addition", sum, full(), 1);
   suite.positive("multiplication", product, full(), 1);
@@ -1049,8 +1049,8 @@ int main(int argc, char **argv) try {
   suite.positive("addition_via_subtraction", sum, {provider(Law::subtract)}, 2);
   // Exact common-monomial fallback: the expanded form exceeds the
   // intermediate domain, while the factored form has a safe terminal result.
-  const Goal common_power{{{999, 1000}}, {{-1, {2}}, {1, {3}}}};
-  const Goal common_product{{{900, 1000}, {900, 1000}, {2, 3}},
+  const PolynomialGoal common_power{{{999, 1000}}, {{-1, {2}}, {1, {3}}}};
+  const PolynomialGoal common_product{{{900, 1000}, {900, 1000}, {2, 3}},
                             {{-1, {1, 1, 0}}, {1, {1, 1, 1}}}};
   suite.positive("recover_common_power", common_power, full(), 3);
   suite.positive("recover_common_product", common_product, full(), 3);
@@ -1061,8 +1061,8 @@ int main(int argc, char **argv) try {
   suite.negative("no_providers", sum, {});
   suite.negative("narrow_input_domain", sum, {provider(Law::add, {-2, 2})});
   suite.negative("narrow_result_domain", sum, {provider(Law::add, {-10, 10}, {-2, 2})});
-  suite.negative("constant_no_native_call", Goal{{small}, {{7, {0}}}}, full());
-  suite.negative("identity_no_native_call", Goal{{small}, {{1, {1}}}}, full());
+  suite.negative("constant_no_native_call", PolynomialGoal{{small}, {{7, {0}}}}, full());
+  suite.negative("identity_no_native_call", PolynomialGoal{{small}, {{1, {1}}}}, full());
 
   auto duplicate = goal_json(sum);
   duplicate["operands"].at(1).set("role", duplicate["operands"].at(0)["role"]);
@@ -1095,7 +1095,7 @@ int main(int argc, char **argv) try {
     require(pin.size() == 64 && binding_admission::file_pin(pkg / "manifest.json") == pin,
             "Catalog manifest does not match supplied pin");
     auto rows = Json::array();
-    for (const auto &[id, g] : std::vector<std::pair<std::string, Goal>>{
+    for (const auto &[id, g] : std::vector<std::pair<std::string, PolynomialGoal>>{
              {"addition", sum}, {"multiplication", product}, {"shared_power", reuse},
              {"factored_surface_area", surface}, {"four_variable_mixed", mixed}}) {
       const auto row = catalog_probe(id, g, pkg, pin);
