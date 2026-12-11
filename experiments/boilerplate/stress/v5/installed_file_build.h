@@ -6,6 +6,7 @@
 #include "package_record.h"
 #include "reviewed_archive_intake.h"
 #include "reviewed_record_intake.h"
+#include "standard_program_build.h"
 #include <cstdlib>
 #include <iostream>
 
@@ -24,9 +25,12 @@ inline int build_installed_file(const std::string &task_bytes, const fs::path &r
                                const unllm::native::ReviewedCatalogSnapshot &catalog,
                                const Json &intake = {}) {
   const auto task = Json::parse(task_bytes);
-  if (task["version"].text() == boxed_goal_version) validate_boxed_goal(task);
+  const auto version = task["version"].text();
+  const bool standard = version == standard_goal_version;
+  if (standard) validate_standard_goal(task);
+  else if (version == boxed_goal_version) validate_boxed_goal(task);
   else {
-    check(task["version"].text() == "unllm.semantic-task/1", "Unsupported reviewed file specification");
+    check(version == "unllm.semantic-task/1", "Unsupported reviewed file specification");
     (void)validate_bounded_file_task(task);
   }
 
@@ -75,8 +79,9 @@ inline int build_installed_file(const std::string &task_bytes, const fs::path &r
       "--setenv", "UNLLM_FILE_BUILD_RESOURCES", data.string(), "--",
       "/usr/bin/prlimit", "--core=0", "--cpu=60:60", "--as=1073741824:1073741824",
       "--fsize=8388608:8388608", "--", tool.string(), "build", catalog.package.string(),
-      catalog.manifest_sha256, saved.string(), job.string(), "--reviewed-endpoints",
-      profile.string(), sha256(profile_bytes)});
+      catalog.manifest_sha256, saved.string(), job.string()});
+  if (!standard)
+    command.insert(command.end(), {"--reviewed-endpoints", profile.string(), sha256(profile_bytes)});
 
   auto report = Json::object();
   report.set("schema", Json::string("unllm.installed-file-build/1"));

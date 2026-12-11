@@ -905,7 +905,8 @@ int main(int argc, char** argv) {
         bool reviewed_file_spec = false;
         try {
             const auto version = unllm::json::Value::parse(question)["version"].text();
-            reviewed_file_spec = version == "unllm.semantic-task/1" || version == "unllm.boxed-formula-goal/1";
+            reviewed_file_spec = version == "unllm.semantic-task/1" || version == "unllm.boxed-formula-goal/1" ||
+                                 version == "unllm.standard-program-goal/1";
         } catch (const std::exception&) {
             // The existing symbolic route reports invalid specifications.
         }

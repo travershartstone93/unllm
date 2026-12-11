@@ -4,6 +4,7 @@
 
 namespace v5 {
 inline constexpr auto standard_goal_version = "unllm.standard-program-goal/1";
+void validate_standard_goal(const Json &goal);
 Json resolve_standard_program(const fs::path &package, const std::string &pin,
                               const Json &goal, bool development = false);
 int build_standard_program(const fs::path &package, const std::string &pin, const Json &goal,

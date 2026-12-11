@@ -1,5 +1,6 @@
 #include "standard_program_build.h"
 #include "qualified_binding_view.h"
+#include "standard_file_profile_source.h"
 #include "standard_program_sql.h"
 #include "standard_program_transport.h"
 #include "standard_program_validation_source.h"
@@ -41,22 +42,6 @@ void fields(const Json &value, std::initializer_list<const char *> expected) {
   for (const auto *key : expected) check(value.contains(key), "Missing standard program field " + std::string(key));
 }
 
-void validate_goal(const Json &goal) {
-  fields(goal, {"version", "operation", "standard_sha256", "signature"});
-  const auto operation = required_text(goal, "operation");
-  const bool relational = goal["signature"]["schema"].text() == sql::schema;
-  static const std::regex identifier("[a-zA-Z][a-zA-Z0-9_.:/-]{0,127}");
-  // An SQL operator is an exact catalog key, never executable SQL.
-  static const std::regex sql_operator("[-+*/<>=~!@#%^&|?]+(?:__postfix)?");
-  check(goal["version"].text() == standard_goal_version && sha(required_text(goal, "standard_sha256")) &&
-            operation.size() <= 128 && (std::regex_match(operation, identifier) ||
-                (relational && std::regex_match(operation, sql_operator))),
-        "Invalid standard program identity");
-  const auto signature = QJsonDocument::fromJson(QByteArray::fromStdString(goal["signature"].dump())).object();
-  if (relational) (void)sql::signature_from(signature);
-  else (void)unllm::standard_program::signature_from(signature);
-}
-
 std::string artifact_name(const std::string &name) {
   check(std::regex_match(name, std::regex("[A-Za-z0-9][A-Za-z0-9_.+-]{0,127}")) &&
             name.find("..") == name.npos, "Invalid standard runtime artifact name");
@@ -93,6 +78,25 @@ fs::path verify_member(const Package &pkg, const std::string &relative, const st
   check(sha(pin) && pkg.pin(relative) == pin && fs::is_regular_file(path) && fs::canonical(path) == path &&
             binding_admission::file_pin(path) == pin, "Crossed standard package member: " + relative);
   return path;
+}
+
+Json measured_execution_profile(const Json &runtime) {
+  // The qualified closure carries file pins, not an execution profile.
+  // The producer established the address-space bound for this Go runtime.
+  // The consumer's matching replays established the allocator setting.
+  constexpr auto library = "d48297da9e23a51a3f9430c99b031c4023f7f531d472ca4c04543756877d37a3";
+  for (const auto &member : runtime["shared_files"].items()) {
+    if (runtime["files"][member.text()].text() != library) continue;
+    return object({{"schema", s("unllm.standard-execution-profile/1")},
+        {"scope", s("verified_shared_runtime")}, {"shared_runtime_sha256", s(library)},
+        {"address_space_bytes", Json::number(std::int64_t{1408} * 1024 * 1024)},
+        {"cpu_count", Json::number(1)}, {"cpu_seconds", Json::number(12)}, {"wall_time_ms", Json::number(24000)},
+        {"file_size_bytes", Json::number(1024 * 1024)}, {"malloc_arena_max", Json::number(1)},
+        {"core_file_bytes", Json::number(0)}, {"network", Json::boolean(false)},
+        {"producer_startup_evidence_sha256", s("f8a28d23cbcfa4de013ca9bcf1d1f2ced55c6ec320132d74f2fe44ef08e7d9d3")},
+        {"consumer_replay_sha256", s("e15ce24f88649296f07af1ba7b8f20156db7cd86e1de8b46135505ef8ca0c3fe")}});
+  }
+  return {};
 }
 
 Json checked_selection(const Package &pkg, const Json &record, bool development) {
@@ -158,6 +162,10 @@ Json checked_selection(const Package &pkg, const Json &record, bool development)
             "Shared standard library does not supply the selected ELF dependency");
     }
   }
+  if (!development) {
+    const auto profile = measured_execution_profile(runtime);
+    if (!profile.null()) report.set("execution_profile", profile);
+  }
   report.set("raw", raw);
   return report;
 }
@@ -169,7 +177,7 @@ std::string replace(std::string code, const std::string &search, const std::stri
   return code;
 }
 
-std::string driver(const Json &signature, const Json &runtime) {
+std::string driver(const Json &signature, const Json &runtime, const Json &profile) {
   auto source = replace(transactional_file_driver, "#include \"component.hpp\"", R"cpp(#include "component.hpp"
 #include "standard_program_validation.h"
 #ifdef UNLLM_SQL_FILE_RUNTIME
@@ -234,13 +242,48 @@ extern "C" int unllm_standard_file_1(const char *input, const char *output) {
 )cpp");
   source = replace(std::move(source), "@signature@",
       QByteArray::fromStdString(canonical(signature)).toBase64().toStdString());
+  if (!profile.null()) {
+    source = replace(std::move(source), "int main(int count, char **arguments) {",
+        std::string(standard_file_profile_source) + R"cpp(
+int main(int count, char **arguments) {
+  if (count == 2 && std::string_view(arguments[1]) == "--standard-file-worker") {
+    try {
+      component_0("/input.json", "/result/output.json");
+      return 0;
+    } catch (const std::exception &error) {
+      std::fprintf(stderr, "%s\n", error.what());
+      return 1;
+    }
+  }
+)cpp");
+    const auto settings = QByteArray::fromStdString(canonical(profile)).toBase64().toStdString();
+    source = replace(std::move(source), "    component_0(input_path.constData(), temporary.c_str());",
+        "    invoke_profiled_standard_file(input_path.constData(), temporary.c_str(), "
+        "document(QByteArray::fromBase64(\"" + settings + "\")));");
+  }
   return replace(std::move(source), "  } catch (...) {", R"cpp(  } catch (const std::exception &error) {
     std::fprintf(stderr, "Standard file: %s\n", error.what());)cpp");
 }
 } // namespace
 
+void validate_standard_goal(const Json &goal) {
+  fields(goal, {"version", "operation", "standard_sha256", "signature"});
+  const auto operation = required_text(goal, "operation");
+  const bool relational = goal["signature"]["schema"].text() == sql::schema;
+  static const std::regex identifier("[a-zA-Z][a-zA-Z0-9_.:/-]{0,127}");
+  // An SQL operator is an exact catalog key, never executable SQL.
+  static const std::regex sql_operator("[-+*/<>=~!@#%^&|?]+(?:__postfix)?");
+  check(goal["version"].text() == standard_goal_version && sha(required_text(goal, "standard_sha256")) &&
+            operation.size() <= 128 && (std::regex_match(operation, identifier) ||
+                (relational && std::regex_match(operation, sql_operator))),
+        "Invalid standard program identity");
+  const auto signature = QJsonDocument::fromJson(QByteArray::fromStdString(goal["signature"].dump())).object();
+  if (relational) (void)sql::signature_from(signature);
+  else (void)unllm::standard_program::signature_from(signature);
+}
+
 Json resolve_standard_program(const fs::path &root, const std::string &pin, const Json &goal, bool development) {
-  validate_goal(goal);
+  validate_standard_goal(goal);
   const Package pkg{root, pinned_json(root / "manifest.json", pin)};
   const auto schema = pkg.manifest["schema"].text();
   check(development ? schema == "unllm.standard-program-development/1" :
@@ -325,7 +368,9 @@ int build_standard_program(const fs::path &root, const std::string &pin, const J
     flags.push_back("-DUNLLM_SQL_FILE_RUNTIME");
     link.set("sql_validator_sha256", s(V5_STANDARD_SQL_SHA256));
   }
-  compile(root / "bundle", directory, plan, driver(goal["signature"], runtime), packages, flags);
+  const auto profile = decision["selected"]["execution_profile"];
+  if (!profile.null()) link.set("execution_profile", profile);
+  compile(root / "bundle", directory, plan, driver(goal["signature"], runtime, profile), packages, flags);
   link.set("program_sha256", s(binding_admission::file_pin(directory / "program")));
   save(directory / "runtime-link.json", canonical(link) + "\n");
   return 0;
