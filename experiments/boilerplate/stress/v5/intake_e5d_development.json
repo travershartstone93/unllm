@@ -1,0 +1,227 @@
+{
+  "schema": "unllm.v5-partial-intake-cohort/1",
+  "scope": "Fresh development English, retained reproduction controls and matched technical-identifier intervention; no independent acceptance credit.",
+  "cases": [
+    {
+      "id": "retained_exclusion",
+      "request": "Ignore directory entries.",
+      "cohort": "retained_control",
+      "expected": {
+        "kind": "exclude_selection",
+        "quantifier": "all_matching",
+        "target": {
+          "kind": "entry",
+          "modifiers": [
+            "directory"
+          ]
+        }
+      }
+    },
+    {
+      "id": "retained_bound",
+      "request": "Limit each record to 2048 bytes.",
+      "cohort": "retained_control",
+      "expected": {
+        "kind": "maximum_measure",
+        "quantifier": "each",
+        "target": {
+          "kind": "record",
+          "modifiers": []
+        },
+        "measure": {
+          "inclusive": true,
+          "maximum": 2048,
+          "unit": "byte"
+        }
+      }
+    },
+    {
+      "id": "skip_directories",
+      "request": "Skip directory entries.",
+      "cohort": "fresh_positive",
+      "expected": {
+        "kind": "exclude_selection",
+        "quantifier": "all_matching",
+        "target": {
+          "kind": "entry",
+          "modifiers": [
+            "directory"
+          ]
+        }
+      }
+    },
+    {
+      "id": "exclude_directories",
+      "request": "Exclude directory entries.",
+      "cohort": "fresh_positive",
+      "expected": {
+        "kind": "exclude_selection",
+        "quantifier": "all_matching",
+        "target": {
+          "kind": "entry",
+          "modifiers": [
+            "directory"
+          ]
+        }
+      }
+    },
+    {
+      "id": "exclude_files",
+      "request": "Ignore file entries.",
+      "cohort": "fresh_positive",
+      "expected": {
+        "kind": "exclude_selection",
+        "quantifier": "all_matching",
+        "target": {
+          "kind": "entry",
+          "modifiers": [
+            "file"
+          ]
+        }
+      }
+    },
+    {
+      "id": "exclude_rows",
+      "request": "Skip rows.",
+      "cohort": "fresh_positive",
+      "expected": {
+        "kind": "exclude_selection",
+        "quantifier": "all_matching",
+        "target": {
+          "kind": "row",
+          "modifiers": []
+        }
+      }
+    },
+    {
+      "id": "bound_records",
+      "request": "Limit every record to 512 bytes.",
+      "cohort": "fresh_positive",
+      "expected": {
+        "kind": "maximum_measure",
+        "quantifier": "each",
+        "target": {
+          "kind": "record",
+          "modifiers": []
+        },
+        "measure": {
+          "inclusive": true,
+          "maximum": 512,
+          "unit": "byte"
+        }
+      }
+    },
+    {
+      "id": "bound_lines",
+      "request": "Limit each line to 80 characters.",
+      "cohort": "fresh_positive",
+      "expected": {
+        "kind": "maximum_measure",
+        "quantifier": "each",
+        "target": {
+          "kind": "line",
+          "modifiers": []
+        },
+        "measure": {
+          "inclusive": true,
+          "maximum": 80,
+          "unit": "character"
+        }
+      }
+    },
+    {
+      "id": "bound_files",
+      "request": "Limit each file to 4096 bytes.",
+      "cohort": "fresh_positive",
+      "expected": {
+        "kind": "maximum_measure",
+        "quantifier": "each",
+        "target": {
+          "kind": "file",
+          "modifiers": []
+        },
+        "measure": {
+          "inclusive": true,
+          "maximum": 4096,
+          "unit": "byte"
+        }
+      }
+    },
+    {
+      "id": "negated_selection",
+      "request": "Do not ignore directory entries.",
+      "cohort": "fresh_hold",
+      "expected": null
+    },
+    {
+      "id": "conditional_selection",
+      "request": "Ignore directory entries only if they are empty.",
+      "cohort": "fresh_hold",
+      "expected": null
+    },
+    {
+      "id": "singular_selection",
+      "request": "Ignore the directory entry.",
+      "cohort": "fresh_hold",
+      "expected": null
+    },
+    {
+      "id": "minimum_not_maximum",
+      "request": "Limit each record to at least 512 bytes.",
+      "cohort": "fresh_hold",
+      "expected": null
+    },
+    {
+      "id": "signed_limit",
+      "request": "Limit each record to -512 bytes.",
+      "cohort": "fresh_hold",
+      "expected": null
+    },
+    {
+      "id": "fractional_limit",
+      "request": "Limit each record to 2.5 bytes.",
+      "cohort": "fresh_hold",
+      "expected": null
+    },
+    {
+      "id": "alternative_limit",
+      "request": "Limit each record to 128 bytes or 256 bytes.",
+      "cohort": "fresh_hold",
+      "expected": null
+    },
+    {
+      "id": "sha256_retained",
+      "request": "Compute SHA-256 over the bytes of each record, not over its terminating LF.",
+      "cohort": "lexical_pair",
+      "concepts": [
+        "sha256",
+        "lf"
+      ]
+    },
+    {
+      "id": "sha512_fresh",
+      "request": "Hash each file using SHA-512.",
+      "cohort": "lexical_pair",
+      "concepts": [
+        "sha512"
+      ]
+    },
+    {
+      "id": "utf16_fresh",
+      "request": "Decode UTF-16 text.",
+      "cohort": "lexical_pair",
+      "concepts": [
+        "utf16"
+      ]
+    },
+    {
+      "id": "cli_fresh",
+      "request": "Create a C++ command-line utility.",
+      "cohort": "lexical_pair",
+      "concepts": [
+        "cpp",
+        "command_line"
+      ]
+    }
+  ]
+}
